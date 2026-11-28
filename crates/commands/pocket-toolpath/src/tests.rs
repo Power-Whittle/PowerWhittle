@@ -1173,3 +1173,74 @@ mod suggesting {
         assert_eq!(s.clearing[0].name, "12 mm in holder 3");
     }
 }
+
+#[test]
+fn a_pocket_inside_an_earlier_deeper_one_lifts_over_its_passes_through_air() {
+    use cut_craft_core::air_removal::{Across, AirRemoval, remove_air};
+    use cut_craft_core::toolpath::MoveKind;
+    // 6 mm deep over 100 mm, then a 60 mm pocket in its middle to 12 mm, both 2 mm a pass
+    let at = |size: f64, depth: f64| {
+        let p = Params {
+            depth,
+            tool: Tool {
+                pass_depth: 2.0,
+                ..Params::default().tool
+            },
+            ..Params::default()
+        };
+        let corner = 150.0 - size / 2.0;
+        made_toolpath::<PocketToolpath>(vec![square(corner, corner, size)], &p).unwrap()
+    };
+    let (first, second) = (at(100.0, 6.0), at(60.0, 12.0));
+    let job = cut_craft_core::document::Job::default();
+    let deepest_passes = |t: &Toolpath| {
+        let mut zs: Vec<String> = (t.moves.iter())
+            .filter(|m| m.kind == MoveKind::Cut)
+            .map(|m| format!("{:.1}", m.to.z))
+            .collect();
+        zs.sort_unstable();
+        zs.dedup();
+        zs
+    };
+    for across in [Across::Lift, Across::StayDown] {
+        let mut paths = [first.clone(), second.clone()];
+        let how = AirRemoval {
+            across,
+            max_rate: [5000.0, 5000.0, 1500.0],
+        };
+        let removed = remove_air(&job, &mut paths, &how);
+        assert!(removed.minutes > 0.0, "{across:?}: {removed:?}");
+        if across == Across::Lift {
+            // the passes at 2 and 4 mm are inside the first pocket's floor: gone
+            assert_eq!(
+                deepest_passes(&paths[1]),
+                ["-10.0", "-12.0", "-6.0", "-8.0"],
+                "{across:?}"
+            );
+        }
+        let doc = cut_craft_core::document::Document {
+            job,
+            material_checked: true,
+            ..cut_craft_core::document::Document::default()
+        };
+        let found = cut_craft_core::preflight::check(
+            &doc,
+            &[&paths[0], &paths[1]],
+            &cut_craft_core::preflight::Limits::default(),
+        );
+        assert!(
+            !found
+                .iter()
+                .any(|f| f.check == cut_craft_core::preflight::Check::Rapids),
+            "{across:?}: {found:?}"
+        );
+    }
+    // saved alone, the inner pocket keeps every pass
+    let mut alone = [second.clone()];
+    let how = AirRemoval {
+        across: Across::Lift,
+        max_rate: [5000.0, 5000.0, 1500.0],
+    };
+    remove_air(&job, &mut alone, &how);
+    assert_eq!(alone[0], second);
+}

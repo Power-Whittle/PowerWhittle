@@ -607,6 +607,7 @@ fn the_log_says_what_a_command_made() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     });
     assert_eq!(

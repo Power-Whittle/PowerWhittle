@@ -353,6 +353,7 @@ fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
         group: None,
         drill_bank: None,
         fallbacks,
+        feeds: vec![],
         across: vec![],
     };
     let toolpath = |fallbacks| Toolpath {
@@ -377,6 +378,7 @@ fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
         group: None,
         drill_bank: None,
         fallbacks,
+        feeds: vec![],
         across: vec![],
     };
     let none = problems(&doc, &toolpath(vec![]));

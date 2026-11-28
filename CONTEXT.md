@@ -69,7 +69,18 @@ _Avoid_: combined (say Both), zigzag
 The toolpath that faces, turns and parts off with A spinning, in **Lathe mode**. Turn roughs and then finishes a **Turned part** to its outline.
 _Avoid_: lathe mode (that means free turning)
 
+## Saving toolpaths
+
+**Air removal**:
+The step between making a toolpath's moves and posting them: the toolpaths being saved are cut in list order on the preview's material, and the cutting moves that stay clear of what the toolpaths before them in the same save left are taken out, the bit lifting over the air or crossing it at a fast feed. Air removal only removes air; it never re-plans passes, reorders cuts or changes a toolpath's shape.
+_Avoid_: path optimisation (too broad), start depth from another toolpath, rest machining (that is about the bits used before)
+
+**Across air**:
+How air removal gets the bit across air: **Lift and rapid** (the usual, only where quicker) or **Stay down at a fast feed** (the same path at the machine's top feed, slowing to the cutting feed before it meets material). A user setting in Options.
+
 ## Relationships
+
+- **Air removal** counts only toolpaths in the same save: a toolpath saved on its own starts on uncut material and keeps every pass. A move that touches material is kept.
 
 - In **Lathe mode**, A's speed is worked out to keep the bit's chipload right, up to the machine's top A speed; finishing only changes the **Step per turn**.
 - A **Carved part** is cut by separate toolpaths: Rotary Roughing, Rotary Finishing, **Locked angles**, **Rotary Details**; one bit each. Saving can group them by tool.

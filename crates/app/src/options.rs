@@ -259,6 +259,8 @@ impl Default for Options {
                 vcarve_style: cmd_vcarve_engrave_toolpath::Style::default(),
                 vcarve_order: cmd_vcarve_engrave_toolpath::Order::default(),
                 vcarve_direction: cmd_vcarve_engrave_toolpath::Direction::default(),
+                remove_air: true,
+                air_across: cut_craft_core::air_removal::Across::default(),
             },
             language: Language::default(),
             icons: IconChoice::default(),

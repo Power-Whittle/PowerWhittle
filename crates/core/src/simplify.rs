@@ -56,7 +56,8 @@ impl Toolpath {
     pub fn thinned(&self, tolerance: f64) -> Self {
         let n = self.moves.len();
         let fits = |v: &[f64]| v.is_empty() || v.len() == n;
-        if tolerance <= 0.0 || !fits(&self.across) || !fits(&self.power) {
+        // air removal's own feeds come after thinning: a toolpath with them is kept as it is
+        if tolerance <= 0.0 || !fits(&self.across) || !fits(&self.power) || !self.feeds.is_empty() {
             return self.clone();
         }
         let keep = kept_moves(&self.moves, &self.across, &self.power, tolerance);
@@ -223,6 +224,7 @@ mod tests {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across,
         }
     }

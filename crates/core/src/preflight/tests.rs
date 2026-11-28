@@ -86,6 +86,7 @@ fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     }
 }

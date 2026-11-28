@@ -204,7 +204,9 @@ impl Output<'_> {
                 left.join(", "),
             ));
         }
-        let thinned = self.tolerances.thinned(self.doc);
+        // as saved: thinned, and the air taken out over every file of this save in turn
+        let order: Vec<EntityId> = plan.iter().flatten().copied().collect();
+        let (thinned, _) = self.tolerances.as_saved(self.doc, &order, self.max_rate());
         let side = (form.add_side && self.doc.job.double_sided.is_some()).then_some(
             if self.doc.bottom_side {
                 "Bottom"
@@ -263,6 +265,11 @@ impl Output<'_> {
             );
         }
         Ok(texts)
+    }
+
+    /// The fastest the active machine's axes go, X, Y, Z, mm/min (nothing known: 0).
+    pub(super) fn max_rate(&self) -> [f64; 3] {
+        self.machine.map_or([0.0; 3], |m| m.max_rate)
     }
 
     /// What the G-code says when the machine's protection had checks switched off as it was

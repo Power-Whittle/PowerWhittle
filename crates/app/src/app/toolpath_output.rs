@@ -507,8 +507,8 @@ impl CutCraftApp {
                 super::CHECKING,
                 "check",
                 move || {
-                    // checked as saved: each toolpath thinned to its tolerance
-                    let doc = tolerances.thinned(&doc);
+                    // checked as saved: each toolpath thinned to its tolerance, its air out
+                    let (doc, _) = tolerances.as_saved(&doc, &ids, limits.max_rate);
                     let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
                         ids.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
                     let mut found = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);
@@ -562,10 +562,13 @@ impl CutCraftApp {
         changes: files::ToolChanges,
     ) -> Vec<cut_craft_core::preflight::Finding> {
         let ids: Vec<EntityId> = plan.iter().flatten().copied().collect();
-        let doc = self.options.toolpaths.thinned(&self.doc);
+        let limits = self.check_limits(&ids, changes);
+        let (doc, _) = self
+            .options
+            .toolpaths
+            .as_saved(&self.doc, &ids, limits.max_rate);
         let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
             ids.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
-        let limits = self.check_limits(&ids, changes);
         let mut found = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);
         found.extend(self.no_tool_changer_for(changes));
         found

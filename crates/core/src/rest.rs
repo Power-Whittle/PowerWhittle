@@ -472,6 +472,7 @@ mod tests {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across: vec![],
         };
         let own = serde_json::json!({ "rest": { "after": [end_mill(10.0)], "minimum_detail": 0.0, "overlap": 0.0 } });
@@ -670,6 +671,7 @@ mod tests {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across: vec![],
         };
         let params = serde_json::json!({ "rest": { "after": [end_mill(10.0)], "minimum_detail": 0.0, "overlap": 0.0 } });

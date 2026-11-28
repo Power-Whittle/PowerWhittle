@@ -915,11 +915,12 @@ impl Values {
 /// an arc replacing a run of its cuts.
 #[derive(Clone, Copy)]
 enum Step {
-    /// A straight move, with a laser's power and, on a rotary, how far off the turning axis
-    /// the bit is held (mm).
-    Line(MoveKind, DVec3, f64, f64),
-    /// An arc cut at the feed rate, or gone down at the plunge rate (a helix).
-    Arc(MoveKind, arcs::Arc),
+    /// A straight move, with a laser's power, on a rotary how far off the turning axis
+    /// the bit is held (mm), and its own feed rate (mm/min; 0: the tool's).
+    Line(MoveKind, DVec3, f64, f64, f64),
+    /// An arc cut at the feed rate, or gone down at the plunge rate (a helix), or at its own
+    /// feed rate (mm/min; 0: the tool's).
+    Arc(MoveKind, arcs::Arc, f64),
 }
 
 /// What `toolpath` writes, in parts: all its moves, or for a drill bank toolpath each plunge
@@ -958,6 +959,7 @@ fn parts(toolpath: &Toolpath) -> Vec<(Option<&BankHit>, std::borrow::Cow<'_, Too
                 power: vec![],
                 drill_bank: None,
                 fallbacks: vec![],
+                feeds: vec![],
                 across: vec![],
                 params: serde_json::Value::Null,
                 vectors: vec![],

@@ -293,10 +293,10 @@ impl CutCraftApp {
             CHECKING_FOR_API,
             "check",
             move || {
-                // checked as saved: each toolpath thinned to its tolerance
-                let doc = tolerances.thinned(&doc);
                 let mut found: BTreeMap<EntityId, Vec<Finding>> = BTreeMap::new();
                 for plan in plans {
+                    // checked as saved: each toolpath thinned to its tolerance, its air out
+                    let (doc, _) = tolerances.as_saved(&doc, &plan, limits.max_rate);
                     let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
                         plan.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
                     let each = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);

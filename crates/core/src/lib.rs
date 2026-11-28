@@ -2,6 +2,7 @@
 
 pub mod accuracy;
 pub mod adaptive;
+pub mod air_removal;
 pub mod bend;
 pub mod bitmap;
 pub mod calc;

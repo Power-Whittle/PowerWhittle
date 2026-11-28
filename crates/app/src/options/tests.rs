@@ -317,6 +317,7 @@ fn saving_thins_each_toolpath_to_its_family_tolerance() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     };
     let mut doc = cut_craft_core::document::Document::default();
