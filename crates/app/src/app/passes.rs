@@ -63,18 +63,93 @@ pub(super) fn cut_depth(params: &Value) -> Option<f64> {
         .filter(|d| *d > 0.0)
 }
 
+/// The deepest a bit cuts in one pass, which no gap between passes may be more than: its
+/// pass depth (none for a bit without one).
+pub(super) fn most_gap(tool: &Tool) -> f64 {
+    if tool.pass_depth > 0.0 {
+        tool.pass_depth
+    } else {
+        f64::INFINITY
+    }
+}
+
+/// The passes either side of pass `i` of `above` (the passes over the cut `depth`, top
+/// down): the top, or the cut depth, where it has none.
+fn neighbours(above: &[f64], i: usize, depth: f64) -> (f64, f64) {
+    let over = if i == 0 { 0.0 } else { above[i - 1] };
+    let under = above.get(i + 1).copied().unwrap_or(depth);
+    (over, under)
+}
+
+/// Where pass `i` of `above`, dragged to `to`, stops: between its neighbours, leaving no gap
+/// deeper than `most`.
+pub(super) fn dragged_to(above: &[f64], i: usize, to: f64, depth: f64, most: f64) -> f64 {
+    let (over, under) = neighbours(above, i, depth);
+    let low = over.max(under - most);
+    let high = under.min(over + most);
+    if low > high {
+        return to.clamp(over, under);
+    }
+    to.clamp(low, high)
+}
+
+/// Whether pass `i` of `above` can come out: the gap it leaves is one the bit can cut.
+pub(super) fn removable(above: &[f64], i: usize, depth: f64, most: f64) -> bool {
+    let (over, under) = neighbours(above, i, depth);
+    under - over <= most + 1e-6
+}
+
+/// The fewest even passes a cut `depth` takes, none deeper than `most`.
+pub(super) fn fewest(depth: f64, most: f64) -> usize {
+    if !most.is_finite() || most <= 0.0 {
+        return 1;
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small count"
+    )]
+    let count = ((depth / most) - 1e-6).ceil().max(1.0) as usize;
+    count
+}
+
+/// The deepest gap of `depths` (top down, the cut depth last), from the top.
+pub(super) fn deepest_gap(depths: &[f64]) -> f64 {
+    let mut over = 0.0;
+    let mut deepest: f64 = 0.0;
+    for &d in depths {
+        deepest = deepest.max(d - over);
+        over = d;
+    }
+    deepest
+}
+
 /// The window's inside: the picture of the passes beside the ways to set them.
 fn editor(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, units: Units) {
     let (per, unit) = form::shown_in("mm", units).unwrap_or((1.0, "mm"));
     let show = |mm: f64| format!("{} {unit}", trimmed(mm / per));
     let depths: Vec<f64> = tool.pass_depths(depth).iter().map(|z| -z).collect();
+    let most = most_gap(tool);
     ui.label(tr!(
         "passes-depth-in-passes",
         depth = show(depth),
         count = depths.len()
     ));
+    if most.is_finite() {
+        ui.weak(tr!("passes-most-a-pass", most = show(most)));
+        if deepest_gap(&depths) > most + 1e-6 {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                tr!(
+                    "passes-gap-too-deep",
+                    gap = show(deepest_gap(&depths)),
+                    most = show(most)
+                ),
+            );
+        }
+    }
     ui.horizontal(|ui| {
-        if let Some(set) = picture(ui, &depths, depth, &show) {
+        if let Some(set) = picture(ui, &depths, depth, most, &show) {
             tool.passes = set;
             tool.last_pass = 0.0;
         }
@@ -90,6 +165,7 @@ fn picture(
     ui: &mut egui::Ui,
     depths: &[f64],
     depth: f64,
+    most: f64,
     show: &dyn Fn(f64) -> String,
 ) -> Option<Vec<f64>> {
     let row = ui.spacing().interact_size.y;
@@ -157,6 +233,7 @@ fn picture(
     }
     let above = &depths[..last];
     let near = |y: f32| above.iter().position(|&d| (y_of(d) - y).abs() <= grab);
+    let response = why_kept(response, above, depth, most, show, &y_of, grab);
     let held = response.id.with("held");
     let at = response.interact_pointer_pos()?;
     let mut set = above.to_vec();
@@ -165,12 +242,13 @@ fn picture(
     }
     if response.dragged() {
         let i = ui.data(|d| d.get_temp::<Option<usize>>(held)).flatten()?;
-        set[i] = d_of(at.y);
+        set[i] = dragged_to(above, i, d_of(at.y), depth, most);
     } else if response.clicked() {
         match near(at.y) {
-            Some(i) => {
+            Some(i) if removable(above, i, depth, most) => {
                 set.remove(i);
             }
+            Some(_) => return None,
             None => set.push(d_of(at.y)),
         }
     } else {
@@ -183,18 +261,53 @@ fn picture(
     Some(set)
 }
 
+/// `response` (the picture's) saying why the pass pointed at cannot come out, if it cannot:
+/// the gap it would leave is deeper than the bit's pass `most`. `y_of` places a depth; a pass `grab` from the pointer is the one pointed at.
+fn why_kept(
+    response: egui::Response,
+    above: &[f64],
+    depth: f64,
+    most: f64,
+    show: &dyn Fn(f64) -> String,
+    y_of: &dyn Fn(f64) -> f32,
+    grab: f32,
+) -> egui::Response {
+    let kept = response
+        .hover_pos()
+        .and_then(|at| above.iter().position(|&d| (y_of(d) - at.y).abs() <= grab))
+        .filter(|&i| !removable(above, i, depth, most));
+    match kept {
+        Some(i) => {
+            let (over, under) = neighbours(above, i, depth);
+            response.on_hover_hint(tr!(
+                "passes-cannot-take-out",
+                gap = show(under - over),
+                most = show(most)
+            ))
+        }
+        None => response,
+    }
+}
+
 /// The number of passes and Spread Evenly, a last pass thickness, and back to the tool's
 /// own pass depth.
 fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f64, unit: &str) {
     let id = egui::Id::unique("edit_passes_count");
-    let mut wanted = ui.data(|d| d.get_temp::<usize>(id)).unwrap_or(count);
+    let most = most_gap(tool);
+    // no fewer than the bit can cut the depth in
+    let fewest = fewest(depth, most).min(100);
+    let mut wanted = ui
+        .data(|d| d.get_temp::<usize>(id))
+        .unwrap_or(count)
+        .max(fewest);
     ui.horizontal(|ui| {
         ui.label(tr!("passes-passes"));
         ui.add(
             Number::new(&mut wanted)
-                .range(1..=100)
+                .range(fewest..=100)
                 .name(tr!("passes-passes")),
-        );
+        )
+        .on_hover_hint(tr!("passes-fewest", count = fewest));
     });
     ui.data_mut(|d| d.insert_temp(id, wanted));
     if ui
@@ -228,7 +341,7 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
         if ui
             .add(
                 Number::new(&mut shown)
-                    .range(0.0..=depth / per)
+                    .range(0.0..=depth.min(most) / per)
                     .speed(0.01)
                     .suffix(format!(" {unit}"))
                     .name("Last Pass Thickness"),
@@ -252,3 +365,6 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
         tool.last_pass = 0.0;
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -116,6 +116,9 @@ impl CutCraftApp {
                 asked.set(tool_picker(
                     ui, form_id, laser, params, tools, &slots, units,
                 ));
+                listed.set(
+                    listed.get() | super::bit_limits::stepover_rows(ui, form_id, params, tools),
+                );
                 if let Some(line) = &reach {
                     super::reach::show(ui, line);
                 }

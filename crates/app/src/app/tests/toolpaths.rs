@@ -469,8 +469,15 @@ fn edit_passes_shows_each_pass_and_a_click_adds_one() {
         set[0] > -3.0 && set[0] < 0.0 && (set[1] + 3.0).abs() < 1e-9,
         "{set:?}"
     );
-    // a click on a pass takes it away
+    // the 3 mm pass stays: without it the next would go more than the bit's 3 mm a pass
     h.click(egui::pos2(top.x - 40.0, half.y), Modifiers::NONE);
+    h.frame(vec![]);
+    assert_eq!(passes(&h).len(), 3, "{:?}", passes(&h));
+    // a click on the one added takes it away
+    h.click(
+        egui::pos2(top.x - 40.0, f32::midpoint(top.y, half.y)),
+        Modifiers::NONE,
+    );
     h.frame(vec![]);
     assert_eq!(passes(&h).len(), 2);
     // a thin last pass
@@ -1221,4 +1228,34 @@ fn a_new_vcarve_carves_as_the_options_say() {
     h.invoke("vcarve_engrave_toolpath");
     assert_eq!(h.form_value("style"), "lift");
     assert_eq!(h.form_value("direction"), "depth_out");
+}
+
+#[test]
+fn a_toolpaths_stepover_starts_at_its_bits_and_goes_no_higher() {
+    let mut h = Harness::new();
+    h.invoke("pocket_toolpath");
+    h.form_tab(crate::form::form_tabs::FormTab::Cutting);
+    let name = h.form_value("tool")["name"].as_str().unwrap().to_owned();
+    let listed = h
+        .library_bit(&name)
+        .expect("the form's bit is in the Bit Library");
+    let most = listed.stepover;
+    let texts = h.texts();
+    assert!(texts.iter().any(|t| t == "Stepover"), "{texts:?}");
+    let up_to = format!(
+        "up to {} % for this bit",
+        super::super::trimmed(most * 100.0)
+    );
+    assert!(texts.iter().any(|t| t == &up_to), "{up_to} in {texts:?}");
+
+    // asked for more than the bit can take, it comes down to the Bit Library's
+    h.edit_form(|p| p["tool"]["stepover"] = serde_json::json!(most + 0.2));
+    h.frame(vec![]);
+    let asked = h.form_value("tool")["stepover"].as_f64().unwrap();
+    assert!((asked - most).abs() < 1e-9, "{asked} is not {most}");
+    // and stays lowered
+    h.edit_form(|p| p["tool"]["stepover"] = serde_json::json!(most / 2.0));
+    h.frame(vec![]);
+    let asked = h.form_value("tool")["stepover"].as_f64().unwrap();
+    assert!((asked - most / 2.0).abs() < 1e-9);
 }

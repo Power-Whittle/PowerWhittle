@@ -102,3 +102,12 @@ summary-acceleration = Machine acceleration
 summary-notes-for = Notes for { $toolpath }
 summary-save-notes = Save Notes
     .tooltip = Keep these notes with the toolpath
+# src/app/bit_limits.rs
+bit-stepover = Stepover
+    .tooltip = How far the bit steps sideways between passes, as a share of its width. It starts at the bit's stepover in the Bit Library, the most this bit can take; lower it here for a gentler cut or a finer finish
+bit-stepover-clearing = Clearing Stepover
+    .tooltip = How far the bit steps sideways while it clears the bulk of the wood, as a share of its width. It starts at the bit's Clearing Stepover in the Bit Library, the most it can take; lower it here for a gentler cut
+bit-stepover-finishing = Finishing Stepover
+    .tooltip = How far the bit steps sideways on the passes that leave the surface you see, as a share of its width. It starts at the bit's Finishing Stepover in the Bit Library, the most it can take; lower it here for finer ridges
+# $most is a number of percent.
+bit-stepover-most = up to { $most } % for this bit

@@ -25,6 +25,12 @@ impl Harness {
         self.app.form.as_ref().map(|f| f.id)
     }
 
+    /// The Bit Library's bit `name`, with its data for the library's material, if it has one.
+    pub(in super::super) fn library_bit(&self, name: &str) -> Option<Tool> {
+        let tools = &self.app.tools;
+        tools.get(name).map(|t| t.for_material(&tools.material))
+    }
+
     /// The open form's setting `key` as it now stands.
     pub(in super::super) fn form_value(&self, key: &str) -> &Value {
         &self.app.form.as_ref().expect("a form is open").params[key]

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-11-28
 see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 
@@ -15,7 +15,7 @@ see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisi
 
    ![Step 2](pictures/tool_database/step-2.png)
 
-Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover).
+Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover). They are the most the bit can take: a toolpath's form can step over less and cut shallower passes in **Edit Passes…**, never more.
 
 ## Bit numbers
 
