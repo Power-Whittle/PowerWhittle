@@ -75,6 +75,15 @@ the form turns to that tab when the warning comes. A **blue dot** means a settin
 changed from what a new form opens with; that setting has a thin blue bar at its left.
 **Calculate**, Close and the warnings stay at the foot of every tab.
 
+### What the bit can take
+
+The bit's stepover and pass depth in the [Bit Library](help:tool_database) are what the bit can
+do; the form says what this toolpath asks of it. On the **Bit & Depth** tab, **Stepover**
+starts at the bit's and can be lowered, never raised: it shows "up to 40 % for this bit".
+In **Edit Passes…**, no pass can go deeper below the one above it than the bit's pass depth: a
+dragged pass stops there, a pass that cannot come out says why when you point at it, and
+**Spread Evenly** takes at least as many passes as the bit needs.
+
 ### Saved settings and defaults
 
 On the **Defaults** tab, **Save as…** keeps the form's settings under a name you type, such as

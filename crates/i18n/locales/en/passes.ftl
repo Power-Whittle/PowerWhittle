@@ -16,3 +16,13 @@ passes-depth-in-passes = { $count ->
     [one] Cut Depth { $depth } in { $count } pass
    *[other] Cut Depth { $depth } in { $count } passes
 }
+# $most comes with its unit.
+passes-most-a-pass = This bit cuts at most { $most } a pass (its Pass Depth in the Bit Library), so no pass can go deeper than that below the one above it
+# $gap and $most come with their units.
+passes-gap-too-deep = One pass here goes { $gap } below the one above it, deeper than the bit's { $most }: add a pass or Spread Evenly
+# $gap and $most come with their units.
+passes-cannot-take-out = This pass stays: without it the next would go { $gap } deep, more than the bit's { $most } a pass
+passes-fewest = { $count ->
+    [one] The bit can cut this depth in one pass
+   *[other] The bit needs at least { $count } passes for this depth, at its Pass Depth
+}

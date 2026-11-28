@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 ---
 
@@ -39,7 +39,7 @@ see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 
    ![Step 8](pictures/pocket_toolpath/step-8.png)
 
-The bit clears the inside in rows that overlap a little. How far over each row moves is the [stepover](help:stepover), set with the bit in the Bit Library.
+The bit clears the inside in rows that overlap a little. How far over each row moves is the [stepover](help:stepover): it starts at the bit's, from the Bit Library, and the form's **Stepover** on the **Bit & Depth** tab can lower it for this pocket, never raise it.
 
 With clearance bits added, a big pocket can take a while to calculate. The progress window
 gives each bit its share of the bar and says about how long is left

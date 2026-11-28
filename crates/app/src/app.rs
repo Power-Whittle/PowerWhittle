@@ -61,6 +61,7 @@ mod settings_3d;
 mod shape_ways;
 pub use settings::*;
 mod bit_changes;
+mod bit_limits;
 #[cfg(test)]
 pub(crate) mod hard_coded_text;
 mod help;

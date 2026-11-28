@@ -1,0 +1,72 @@
+use super::*;
+
+fn bit(stepover: f64, finish: f64) -> Tool {
+    Tool {
+        stepover,
+        finish_stepover: finish,
+        ..Tool::default()
+    }
+}
+
+#[test]
+fn a_form_steps_over_by_the_stepover_its_toolpath_cuts_with() {
+    assert_eq!(steps("pocket_toolpath"), [Step::Clearing]);
+    assert_eq!(steps("3d_finishing_toolpath"), [Step::Finishing]);
+    assert_eq!(
+        steps("vcarve_engrave_toolpath"),
+        [Step::Clearing, Step::Finishing]
+    );
+    assert_eq!(steps("profile_toolpath"), []);
+}
+
+#[test]
+fn the_bit_librarys_stepover_is_the_most_a_toolpath_can_step() {
+    let listed = bit(0.4, 0.1);
+    let mut tool = bit(0.4, 0.1);
+    set(Step::Clearing, &mut tool, &listed, 0.3);
+    assert!((tool.stepover - 0.3).abs() < 1e-9, "lowered");
+    set(Step::Clearing, &mut tool, &listed, 0.6);
+    assert!(
+        (tool.stepover - 0.4).abs() < 1e-9,
+        "never above the library's"
+    );
+    set(Step::Finishing, &mut tool, &listed, 0.5);
+    assert!((tool.finish_stepover - 0.1).abs() < 1e-9);
+}
+
+#[test]
+fn lowering_the_clearing_stepover_keeps_a_finishing_one_that_followed_it() {
+    // a bit whose finishing stepover is "same as clearing" (0)
+    let listed = bit(0.4, 0.0);
+    let mut tool = bit(0.4, 0.0);
+    set(Step::Clearing, &mut tool, &listed, 0.2);
+    assert!((tool.stepover - 0.2).abs() < 1e-9);
+    assert!((tool.finishing_stepover() - 0.4).abs() < 1e-9);
+    assert!((most(Step::Finishing, &listed) - 0.4).abs() < 1e-9);
+}
+
+#[test]
+fn a_stepover_over_a_bit_library_lowered_since_comes_down_to_it() {
+    let listed = bit(0.3, 0.08);
+    let mut tool = bit(0.4, 0.1);
+    assert!(held_to_most(
+        &mut tool,
+        &listed,
+        steps("vcarve_engrave_toolpath")
+    ));
+    assert!((tool.stepover - 0.3).abs() < 1e-9);
+    assert!((tool.finish_stepover - 0.08).abs() < 1e-9);
+    assert!(!held_to_most(
+        &mut tool,
+        &listed,
+        steps("vcarve_engrave_toolpath")
+    ));
+    // one under it stays
+    let mut lower = bit(0.2, 0.05);
+    assert!(!held_to_most(
+        &mut lower,
+        &listed,
+        steps("vcarve_engrave_toolpath")
+    ));
+    assert!((lower.stepover - 0.2).abs() < 1e-9);
+}

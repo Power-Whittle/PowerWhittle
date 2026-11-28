@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-14
+reviewed: 2026-11-28
 see-also: pocket_toolpath
 ---
 
@@ -17,5 +17,9 @@ back and forth in rows. The **stepover** (S) is how far over each new row moves.
 - 40 to 50 % of the bit's width is a safe start for most wood. A finishing pass can go
   smaller, around 10 to 20 %.
 
-Stepover is saved with each bit in the Bit Library, so picking a bit in a toolpath's form
-brings its stepover with it.
+Stepover is saved with each bit in the Bit Library: it is the most that bit can step over.
+Picking the bit in a toolpath's form brings it to the form's **Stepover**, on the **Bit &
+Depth** tab, where it can be lowered for that toolpath (a finer floor, a gentler cut) but never
+raised above the bit's. A form whose toolpath clears and finishes, such as V-Carve, has a
+**Clearing Stepover** and a **Finishing Stepover**. Lower the bit's stepover in the Bit
+Library and every form that asked for more comes down to it.
