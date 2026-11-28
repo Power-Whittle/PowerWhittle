@@ -31,7 +31,7 @@ pub struct Params {
     /// presses down by a share of this
     #[serde(default = "spring_travel")]
     #[schemars(extend("x-unit" = "mm", "x-dim" = "T"), range(min = 0))]
-    #[schemars(extend("x-group" = "Knife"))]
+    #[schemars(extend("x-group" = "Cutting Depths"))]
     pub spring_travel: f64,
     /// How hard the blade presses while cutting, as a share of the spring travel: more for
     /// thicker or tougher material. The knife goes down this share of the spring travel

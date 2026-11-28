@@ -181,3 +181,69 @@ fn letters_are_the_body_text_size_however_big_the_picture_is_drawn() {
     assert_eq!(small, vec![body]);
     assert_eq!(large, vec![body]);
 }
+
+/// What a pictured group of fields misses on its pictures `shown`: each measurement (a
+/// length) needs a letter, and each letter (a length's or an angle's) needs to be on one.
+fn unlettered(fields: &[&crate::form::Field], shown: &[&String]) -> Vec<String> {
+    let mut missing = vec![];
+    for f in fields {
+        let length = matches!(&f.kind, crate::form::Kind::Number { unit, .. }
+            if unit.as_deref() == Some("mm"));
+        if !length && f.dim.is_none() {
+            continue;
+        }
+        match &f.dim {
+            None => missing.push(format!("{} has no letter", f.key)),
+            Some(dim) => {
+                let mark = format!("data-text=\"{dim}\"");
+                if !shown.iter().any(|svg| svg.contains(&mark)) {
+                    missing.push(format!("{dim} ({}) is not on its picture", f.key));
+                }
+            }
+        }
+    }
+    missing
+}
+
+/// A picture shows every measurement of its group, so none is a number the user has to
+/// guess the place of.
+#[test]
+fn every_measurement_of_a_pictured_group_is_lettered_on_its_picture() {
+    let pictures = diagrams();
+    let mut missing = vec![];
+    for command in crate::commands::registry().iter() {
+        let fields = crate::form::fields(&command.schema());
+        let mut names: Vec<&str> = vec![];
+        for name in fields.iter().filter_map(|f| f.group.as_deref()) {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        for name in names {
+            let group: Vec<&crate::form::Field> = fields
+                .iter()
+                .filter(|f| f.group.as_deref() == Some(name))
+                .collect();
+            // the pictures the group can show: one, or one per choice for a `{}` picture
+            let shown: Vec<&String> = group
+                .iter()
+                .filter_map(|f| f.diagram.as_deref())
+                .flat_map(|d| {
+                    let d = d.trim_start_matches("diagrams/");
+                    let (before, after) = d.split_once("{}").unwrap_or((d, ""));
+                    pictures
+                        .iter()
+                        .filter(move |(n, _)| n.starts_with(before) && n.ends_with(after))
+                        .map(|(_, svg)| svg)
+                })
+                .collect();
+            if shown.is_empty() {
+                continue;
+            }
+            for miss in unlettered(&group, &shown) {
+                missing.push(format!("{} / {name}: {miss}", command.id()));
+            }
+        }
+    }
+    assert_eq!(missing, Vec::<String>::new());
+}
