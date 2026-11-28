@@ -75,6 +75,10 @@ the form turns to that tab when the warning comes. A **blue dot** means a settin
 changed from what a new form opens with; that setting has a thin blue bar at its left.
 **Calculate**, Close and the warnings stay at the foot of every tab.
 
+The small windows a form opens stay one page each, short enough to need no tabs, and open
+from the tab they belong to: **Edit Passes…** under the bit on **Bit & Depth**,
+**Cutting…** on the toolpath's own tab, **Entry…** and **Edit Tabs…** on **Movement**.
+
 ### What the bit can take
 
 The bit's stepover and pass depth in the [Bit Library](help:tool_database) are what the bit can

@@ -11,11 +11,12 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 use serde_json::Value;
 
-/// The groups an entry line goes under: Profile's and Pocket's cut settings, by a field
+/// The groups an entry line goes under: Profile's Tabs (on Movement), Pocket's cut settings, by a field
 /// only that form has.
 fn ours(group: &str, params: &Value) -> bool {
     match group {
-        "Machine Vectors…" => params.get("side").is_some(),
+        // Profile's: with how the bit moves, under its tabs
+        "Tabs" => params.get("side").is_some(),
         "Clear Pocket" => params.get("rings").is_some(),
         // V-Carve's
         form::CUTTING_DEPTHS => params.get("flat_depth").is_some(),
