@@ -82,7 +82,6 @@ pub enum Dialog<'a> {
     SculptingBrush,
     Texture,
     ToolpathTemplate,
-    FormSettings,
     /// One exporter, by id.
     Export(&'a str),
     ExportVectors,
@@ -104,7 +103,7 @@ pub enum Dialog<'a> {
 #[cfg(test)]
 impl Dialog<'static> {
     /// Every dialog, for the tests; exporters are covered by [`Dialog::Export`] on each one.
-    pub const ALL: [Dialog<'static>; 27] = [
+    pub const ALL: [Dialog<'static>; 26] = [
         Dialog::OpenJob,
         Dialog::SaveJob,
         Dialog::JobTemplate,
@@ -123,7 +122,6 @@ impl Dialog<'static> {
         Dialog::SculptingBrush,
         Dialog::Texture,
         Dialog::ToolpathTemplate,
-        Dialog::FormSettings,
         Dialog::ExportVectors,
         Dialog::SaveToolpaths {
             post: "GRBL (mm)",
@@ -196,10 +194,6 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
         Dialog::ToolpathTemplate => vec![Filter::new(
             "Toolpath template",
             &[crate::files::TOOLPATH_TEMPLATE_EXTENSION],
-        )],
-        Dialog::FormSettings => vec![Filter::new(
-            "Toolpath settings",
-            &[crate::files::FORM_SETTINGS_EXTENSION],
         )],
         Dialog::Export(id) => registry
             .exporter(id)
@@ -343,7 +337,6 @@ mod tests {
             (Dialog::SculptingBrush, &["ccclip"]),
             (Dialog::Texture, &["vtexture"]),
             (Dialog::ToolpathTemplate, &["cctpt"]),
-            (Dialog::FormSettings, &["ccsettings"]),
             (Dialog::ExportVectors, &["dxf"]),
             (
                 Dialog::SaveToolpaths {

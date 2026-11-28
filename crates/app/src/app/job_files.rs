@@ -208,25 +208,15 @@ impl CutCraftApp {
             form::fields(&cmd.schema()),
             cmd.initial_params(&self.doc),
         );
-        // Orientate 3D Model offers what Options ▸ Importing and Exporting says; one kind alone
-        // is the kind, with no choice shown
         if cmd.id() == "orientate_3d_model" {
-            let offered = match self.options.import.model_types {
-                crate::options::ModelTypes::Full => "full",
-                crate::options::ModelTypes::Flat => "flat",
-                crate::options::ModelTypes::Both => "both",
-            };
-            params["offered"] = Value::from(offered);
-            if offered != "both" {
-                params["model_type"] = Value::from(offered);
-            }
-            params["rotary"] = Value::from(self.doc.job.rotary.is_some());
+            self.offer_model_types(&mut params);
         }
         self.fill_drill_bank(cmd.id(), &mut params);
         self.fill_carving_style(cmd.id(), &mut params);
         // the untouched default bit given the sizes a real one has, so a new form warns of
         // nothing the beginner did not set
         starter_tool(&mut params);
+        let params = users_default(page, &fields, id, meta.label, params);
         // a toolpath's form in the standard order
         let fields = if form::picks_bits(&fields) {
             form::arrange(fields)
@@ -914,4 +904,38 @@ pub(super) enum HandOff {
     Kept,
     /// The copy could not be written: closing asks "Save changes?" as before.
     NotKept,
+}
+
+/// A new toolpath form's settings `params`, with the user's own default for it laid over
+/// them when they set one (Set as Default, on the form's Defaults tab).
+fn users_default(
+    page: crate::pages::Page,
+    fields: &[form::Field],
+    id: &str,
+    label: &str,
+    params: Value,
+) -> Value {
+    match crate::form_sets::templates() {
+        Some(templates) if page == crate::pages::Page::Toolpaths && form::picks_bits(fields) => {
+            crate::form_sets::opened_with(&templates, id, label, &params)
+        }
+        _ => params,
+    }
+}
+
+impl CutCraftApp {
+    /// Orientate 3D Model offers what Options ▸ Importing and Exporting says; one kind alone
+    /// is the kind, with no choice shown.
+    fn offer_model_types(&self, params: &mut Value) {
+        let offered = match self.options.import.model_types {
+            crate::options::ModelTypes::Full => "full",
+            crate::options::ModelTypes::Flat => "flat",
+            crate::options::ModelTypes::Both => "both",
+        };
+        params["offered"] = Value::from(offered);
+        if offered != "both" {
+            params["model_type"] = Value::from(offered);
+        }
+        params["rotary"] = Value::from(self.doc.job.rotary.is_some());
+    }
 }

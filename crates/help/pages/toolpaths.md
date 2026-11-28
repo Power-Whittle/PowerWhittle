@@ -66,8 +66,7 @@ settings are a few short pages instead of one long list:
 - **Movement**: how the bit gets in and moves: ramps, leads, order, start points, corners
   and tabs.
 - **Finishing**: what is left on for a last, cleaner pass.
-- **Defaults**: the toolpath's name, Save Settings… and Load Settings…, and **Reset**, which
-  puts every setting back to PowerWhittle's own and keeps the bit.
+- **Defaults**: the toolpath's name, its saved settings and its default (see below).
 
 A tab with nothing on it for this toolpath is left out. The form opens on **Bit & Depth**.
 
@@ -75,6 +74,19 @@ A **red dot** on a tab means a warning at the foot of the form is about a settin
 the form turns to that tab when the warning comes. A **blue dot** means a setting on it is
 changed from what a new form opens with; that setting has a thin blue bar at its left.
 **Calculate**, Close and the warnings stay at the foot of every tab.
+
+### Saved settings and defaults
+
+On the **Defaults** tab, **Save as…** keeps the form's settings under a name you type, such as
+"Deep hardwood". Pick it from the **Saved settings** list on any later job to fill the form
+with them again; **Rename…** and **Delete** change the one picked. Each toolpath has its own
+list. **Set as Default** makes the form's settings what every new form of this toolpath opens
+with. **Reset** puts every setting back to PowerWhittle's own, keeping the bit you picked.
+
+Saved settings and defaults stay inside PowerWhittle: nothing is saved to a file you pick.
+They are kept with your templates, so **Back Up Settings** keeps them too (see
+[Backups](help:backups)). Settings saved to a file with an older version's **Save
+Settings…** show in their toolpath's list.
 
 To have the whole form on one page instead, set **Options ▸ Appearance ▸ Tool forms** to
 **One page**. To have **Calculate** only on the last tab, with **Next** on the others, set

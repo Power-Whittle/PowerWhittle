@@ -4,8 +4,6 @@
 use super::{CutCraftApp, Page, egui};
 use crate::form::form_tabs::{self, Dot, FormTab};
 use crate::options::{CalculateButton, ToolForms};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 
 /// Which tab a tabbed form shows.
 #[derive(Debug, Default)]
@@ -36,9 +34,13 @@ impl CutCraftApp {
 
     /// What a new form of the open tool opens with: the settings a changed one is told
     /// apart from.
-    fn form_defaults(&self) -> Option<serde_json::Value> {
+    pub(super) fn form_defaults(&self) -> Option<serde_json::Value> {
         let form = self.form.as_ref()?;
-        Some(self.registry.get(form.id)?.default_params())
+        let built_in = self.registry.get(form.id)?.default_params();
+        Some(match crate::form_sets::templates() {
+            Some(t) => crate::form_sets::opened_with(&t, form.id, form.label, &built_in),
+            None => built_in,
+        })
     }
 
     /// Keeps which of the open form's settings are changed from a new form's, for the
@@ -142,32 +144,5 @@ impl CutCraftApp {
                 form.tabs.tab = tabs.get(at + 1).copied().unwrap_or(form.tabs.tab);
             }
         }
-    }
-
-    /// The Defaults tab, under its settings (the toolpath's name): this form's settings
-    /// saved and loaded, and Reset.
-    pub(super) fn defaults_tab(&mut self, ui: &mut egui::Ui) {
-        ui.group(|ui| {
-            ui.set_width(ui.available_width());
-            ui.strong(tr!("form-tab-saved-settings"));
-            let (save, load) = super::form_panel::settings_file_row(ui);
-            let reset = ui
-                .button(tr!("form-reset"))
-                .on_hover_hint(tr!("form-tab-reset-hint"))
-                .clicked();
-            ui.weak(tr!("form-tab-reset-note"));
-            if save || load {
-                self.form_settings_file(save);
-            } else if reset {
-                // the bit picked stays: Reset puts back the form's settings, not the bit
-                let bit = self.form.as_ref().map(|f| f.params["tool"].clone());
-                self.reset_form();
-                if let (Some(bit), Some(form)) = (bit, self.form.as_mut())
-                    && !bit.is_null()
-                {
-                    form.params["tool"] = bit;
-                }
-            }
-        });
     }
 }

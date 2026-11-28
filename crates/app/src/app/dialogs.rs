@@ -31,11 +31,6 @@ pub(super) fn toolpath_template_dialog() -> rfd::FileDialog {
     settings_dialog(Dialog::ToolpathTemplate, "templates")
 }
 
-/// A toolpath form's saved settings, in the same `templates` folder.
-pub(super) fn form_settings_dialog() -> rfd::FileDialog {
-    settings_dialog(Dialog::FormSettings, "templates")
-}
-
 pub(super) fn job_dialog() -> rfd::FileDialog {
     filtered_dialog(Dialog::OpenJob, &cut_craft_core::Registry::default())
 }
