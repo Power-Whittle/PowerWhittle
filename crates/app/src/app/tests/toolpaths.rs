@@ -1259,3 +1259,16 @@ fn a_toolpaths_stepover_starts_at_its_bits_and_goes_no_higher() {
     let asked = h.form_value("tool")["stepover"].as_f64().unwrap();
     assert!((asked - most / 2.0).abs() < 1e-9);
 }
+
+#[test]
+fn a_profiles_entry_window_opens_from_movement_beside_its_tabs() {
+    use crate::form::form_tabs::FormTab;
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("profile_toolpath");
+    h.form_tab(FormTab::Finishing);
+    assert!(h.text_at("Entry…").is_none(), "not with the allowance");
+    h.form_tab(FormTab::Movement);
+    assert!(h.text_at("Entry…").is_some(), "with how the bit moves");
+    assert!(h.text_at("Edit Tabs…").is_some());
+}
