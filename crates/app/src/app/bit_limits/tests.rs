@@ -20,7 +20,7 @@ fn a_form_steps_over_by_the_stepover_its_toolpath_cuts_with() {
 }
 
 #[test]
-fn the_bit_librarys_stepover_is_the_most_a_toolpath_can_step() {
+fn the_bit_library_stepover_is_the_most_a_toolpath_can_step() {
     let listed = bit(0.4, 0.1);
     let mut tool = bit(0.4, 0.1);
     set(Step::Clearing, &mut tool, &listed, 0.3);
