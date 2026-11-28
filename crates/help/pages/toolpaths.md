@@ -276,7 +276,7 @@ sweeping each one, clearing the wider areas), how far it has got and about how l
 left ([Long jobs and the time left](help:progress)); big open areas take longer than the
 rest. Cancel stops it and leaves the toolpath as it was.
 
-![Leave for Edge Pass: the clearing stops A short of the wall, then the bit goes round once at the full depth D and skims A off](bytes://icons/diagrams/edge_pass.svg)
+![Leave for Edge Pass: the clearing stops A short of the wall, then the bit goes round once at the full depth D and skims A off; Pocket Allowance PA stays on the walls after all of it](bytes://icons/diagrams/edge_pass.svg)
 
 Pocket's Clear Pocket section has two settings for straighter walls. Leave for Edge Pass
 (A in the picture) stops the clearing that far short of the walls, so the pass round the edge takes one thin,

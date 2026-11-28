@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
 ---
 
@@ -19,7 +19,7 @@ see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
 
    ![Step 3](pictures/drag_knife_toolpath/step-3.png)
 
-4. Set the **Pressure**: how hard the blade presses while it cuts. Use more for thicker or tougher sheet.
+4. Set the **Pressure**: how hard the blade presses while it cuts, as a share of the holder's **Spring Travel** (T in the picture beside them). Use more for thicker or tougher sheet.
 
    ![Step 4](pictures/drag_knife_toolpath/step-4.png)
 

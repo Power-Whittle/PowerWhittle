@@ -235,7 +235,7 @@ pub struct Params {
     #[schemars(extend("x-dim" = "Dia"))]
     pub diameter: f64,
     /// Cuts the thread this much deeper so it turns freely
-    #[schemars(extend("x-unit" = "mm"), range(min = 0))]
+    #[schemars(extend("x-unit" = "mm", "x-dim" = "T"), range(min = 0))]
     #[schemars(extend("x-group" = "Thread"))]
     pub fit_tolerance: f64,
     /// A thread inside a hole, or round a post
@@ -260,7 +260,7 @@ pub struct Params {
     pub use_selection_order: bool,
     /// From the bottom of the thread mill up to the tip of its tooth, for a bit that is not
     /// a thread mill (a thread mill gives its own)
-    #[schemars(extend("x-unit" = "mm"), range(min = 0))]
+    #[schemars(extend("x-unit" = "mm", "x-dim" = "O"), range(min = 0))]
     #[schemars(extend("x-group" = "Thread"))]
     pub tooth_offset: f64,
     /// A single-point thread mill; its diameter is tip to tip

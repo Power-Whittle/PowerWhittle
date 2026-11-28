@@ -105,7 +105,7 @@ pub struct Params {
     pub direction: Direction,
     /// Left on the walls; negative cuts past the vectors
     #[serde(default)]
-    #[schemars(title = "Pocket Allowance", extend("x-unit" = "mm"))]
+    #[schemars(title = "Pocket Allowance", extend("x-unit" = "mm", "x-dim" = "PA"))]
     #[schemars(extend("x-group" = "Clear Pocket"))]
     pub allowance: f64,
     /// 0° along X, 90° along Y

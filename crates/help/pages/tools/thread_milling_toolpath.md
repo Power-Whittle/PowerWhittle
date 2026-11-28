@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-28
 see-also: drilling_toolpath, pocket_toolpath
 ---
 
@@ -19,7 +19,7 @@ see-also: drilling_toolpath, pocket_toolpath
 
    ![Step 3](pictures/thread_milling_toolpath/step-3.png)
 
-4. On the **Thread** tab, set the thread's **Diameter** (its largest size) and **Pitch** (the distance between ridges), or pick a standard thread.
+4. On the **Thread** tab, set the thread's **Diameter** (its largest size) and **Pitch** (the distance between ridges), or pick a standard thread. The picture beside them letters every size on the tab: **Fit Tolerance** (T) cuts the thread that much deeper so it turns freely, and **Tooth Offset** (O) is how far the tip of the bit's tooth sits above its bottom, for a bit that is not a thread mill.
 
    ![Step 4](pictures/thread_milling_toolpath/step-4.png)
 
