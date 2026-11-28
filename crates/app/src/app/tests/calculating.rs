@@ -151,6 +151,7 @@ fn moving_what_a_toolpath_was_made_from_says_it_is_out_of_date() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     });
     h.make(c.finish(), "made");

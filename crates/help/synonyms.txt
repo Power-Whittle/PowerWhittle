@@ -88,3 +88,4 @@ unsigned, not official, unofficial, untrusted, trust, trusted, signed, signature
 performance, slow computer, lag, laggy, stutter, stuttering, freezes, cpu, processor, cores, threads, priority, resources, responsive
 layout, window layout, workspace, interface, arrangement, ribbon, rail, classic
 backup, back up, backups, export settings, import settings, restore, save settings, copy settings, move to a new computer
+air cutting, cutting air, air removal, air moves, wasted passes, rest machining start depth, start depth from previous toolpath

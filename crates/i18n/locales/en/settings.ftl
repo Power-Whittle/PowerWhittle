@@ -162,6 +162,21 @@ setting-shallow-in-45217a = Shallow in
 setting-from-the-surface-at-a-d5acc2 = From the surface at a point down to depth: no deep plunges, so points chip less
 setting-depth-out-00b3e2 = Depth out
 setting-straight-down-at-the-deep-694eba = Straight down at the deep end, up to the surface at the point
+setting-remove-air-cutting-c0aee1 = Remove air cutting
+setting-before-saving-take-out-cutting-90ee72 =
+    Before saving, take out cutting through air an earlier toolpath in the same save
+    already cleared: the bit lifts over it, or crosses it fast. A toolpath saved on its
+    own keeps every pass
+setting-across-air-e08758 = Across air
+setting-how-the-bit-gets-across-3a3aae = How the bit gets across the air it no longer cuts
+setting-lift-and-rapid-33265b = Lift and rapid
+setting-up-to-the-clearance-height-b6023d =
+    Up to the clearance height, across at the rapid rate, and back down where the cut
+    meets material again: only where that is quicker than cutting the air
+setting-stay-down-at-a-fast-eb8884 = Stay down at a fast feed
+setting-the-same-path-at-a-d82550 =
+    The same path at a fast feed (no extra plunges), slowing to the cutting feed before
+    the bit meets material again
 setting-general-settings-95789c = General Settings
 setting-general-settings-da55d6 = General settings.
 setting-recent-file-list-size-ed84cd = Recent file list size

@@ -350,6 +350,12 @@ say "not implemented yet".
   Run / Pause, Single Step, Run to Retract, Stop (keeps what is cut), a slider to scrub
   along the path and a speed slider over the 3D view; the tool drawn as an upright
   cylinder. Not done: the tool's real shape, Preview All Sides.
+- Air removal (PowerWhittle's own, `cut_craft_core::air_removal`): when toolpaths are saved
+  (and in the checks before cutting and the Web API), the saved toolpaths are cut in order on
+  the height-grid simulation and cutting moves clear of what earlier ones in that save left
+  are lifted over (Lift and rapid) or crossed at the machine's top feed (Stay down at a fast
+  feed); Options ▸ Toolpath Settings ▸ Remove air cutting / Across air. Not yet: the
+  toolpath list's times and the playback still show the moves as calculated.
 - Rest machining for every toolpath (a Rest Machining section in each toolpath form; 3D
   Finishing keeps its own): what the toolpath would leave is simulated, each earlier tool's
   best try at it shows what that tool left, and only the cuts over areas every earlier tool

@@ -35,6 +35,8 @@ a CNC machine cuts them with.
   damage the machine, and the only way past, per machine in Machine Configuration.
 - [Collet and Holder Collisions](help:collisions): the collet nut, spindle or shank
   hitting wood beside a deep cut, shown red in the preview and asked about before saving.
+- [Air removal](help:air_removal): passes through wood an earlier toolpath already cut are
+  taken out when you save, and how the bit gets across instead.
 - [Web API](help:web_api): let a program or script drive PowerWhittle, off until you
   switch it on in Options.
 - [How long the job takes to cut](help:cutting_time): what the machining time counts, and

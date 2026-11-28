@@ -46,6 +46,7 @@ fn job() -> (Document, Vec<EntityId>) {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across: vec![],
         })
     });

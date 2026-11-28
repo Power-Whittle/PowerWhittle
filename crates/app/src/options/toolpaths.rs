@@ -106,6 +106,19 @@ pub struct ToolpathSettings {
         extend("x-widget" = "drop-down", "x-show-when" = {"vcarve_style": "lift"})
     )]
     pub vcarve_direction: VcarveDirection,
+    /// Before saving, take out cutting through air an earlier toolpath in the same save
+    /// already cleared: the bit lifts over it, or crosses it fast. A toolpath saved on its
+    /// own keeps every pass
+    #[serde(default = "on")]
+    #[schemars(title = "Remove air cutting")]
+    pub remove_air: bool,
+    /// How the bit gets across the air it no longer cuts
+    #[serde(default)]
+    #[schemars(
+        title = "Across air",
+        extend("x-widget" = "drop-down", "x-show-when" = {"remove_air": true})
+    )]
+    pub air_across: cut_craft_core::air_removal::Across,
 }
 
 /// Two minutes to stop, change a bit by hand and zero it again.
@@ -161,6 +174,39 @@ impl ToolpathSettings {
             Family::VCarve => self.tolerance_vcarve,
         }
         .clamp(0.0, MAX_TOLERANCE)
+    }
+
+    /// `doc` as the toolpaths `order` are saved, cut in that order on a machine whose axes
+    /// go at most `max_rate` (X, Y, Z, mm/min): each toolpath thinned to its tolerance, then
+    /// (when switched on) the air those before it in `order` left taken out of it; and how
+    /// much air that was. Saving, the checks before cutting and the Web API all save this.
+    pub fn as_saved(
+        &self,
+        doc: &cut_craft_core::document::Document,
+        order: &[cut_craft_core::document::EntityId],
+        max_rate: [f64; 3],
+    ) -> (
+        cut_craft_core::document::Document,
+        cut_craft_core::air_removal::Removed,
+    ) {
+        use cut_craft_core::air_removal::{AirRemoval, remove_air};
+        let mut doc = self.thinned(doc);
+        if !self.remove_air {
+            return (doc, cut_craft_core::air_removal::Removed::default());
+        }
+        let mut toolpaths: Vec<_> = (order.iter())
+            .filter_map(|id| doc.toolpaths.get(id).cloned())
+            .collect();
+        let how = AirRemoval {
+            across: self.air_across,
+            max_rate,
+        };
+        let removed = remove_air(&doc.job, &mut toolpaths, &how);
+        let ids = order.iter().filter(|id| doc.toolpaths.contains_key(id));
+        for (id, toolpath) in ids.copied().collect::<Vec<_>>().into_iter().zip(toolpaths) {
+            doc.toolpaths.insert(id, toolpath);
+        }
+        (doc, removed)
     }
 
     /// `doc` with each toolpath's cuts thinned to its tolerance, ready to save.

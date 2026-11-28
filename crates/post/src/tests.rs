@@ -132,6 +132,7 @@ fn toolpath(name: &str, tool: &str) -> Toolpath {
         visible: true,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     }
 }
@@ -271,6 +272,22 @@ fn renders_header_moves_and_footer() {
             "G0 Z5.000",
             "M5",
             "M30",
+        ]
+    );
+}
+
+#[test]
+fn a_move_with_its_own_feed_is_written_at_it_and_the_next_back_at_the_tools() {
+    // air removal speeds the first cut through the air, then slows to the cutting feed
+    let mut fast = toolpath("Profile 1", "6 mm End Mill");
+    fast.feeds = vec![0.0, 0.0, 5000.0, 0.0, 0.0];
+    let lines = render(BASIC, vec![fast]);
+    assert_eq!(
+        lines[5..8],
+        [
+            "G1 X0.000 Y0.000 Z-3.000 F300.0",
+            "G1 X25.400 Y0.000 Z-3.000 F5000.0",
+            "G1 X25.400 Y25.400 Z-3.000 F1000.0",
         ]
     );
 }
@@ -958,6 +975,7 @@ fn bank_toolpath() -> Toolpath {
         moves,
         drill_bank: Some(BankToolpath { bank, hits }),
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
         ..toolpath("Shelf Pins", "5 mm Drill")
     }

@@ -418,7 +418,7 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
 
 /// Whether `toolpath` is a Surfacing Toolpath flattening the spoilboard: it cuts below the
 /// material on purpose, with the material off the bed.
-fn flattens_spoilboard(toolpath: &Toolpath) -> bool {
+pub(crate) fn flattens_spoilboard(toolpath: &Toolpath) -> bool {
     toolpath.strategy == "surfacing_toolpath" && toolpath.params["area"] == "spoilboard"
 }
 
@@ -1238,12 +1238,7 @@ fn machine(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits, found: &mut
 
 /// Cuts the toolpaths in order from uncut material, finding rapid moves that hit it and
 /// cutting moves that take nothing off.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_precision_loss,
-    reason = "a cell count within bounds; a fraction for a progress bar"
-)]
+#[expect(clippy::cast_precision_loss, reason = "a fraction for a progress bar")]
 fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
     let job = &doc.job;
     let units = job.units;
@@ -1252,21 +1247,10 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
         crate::document::Units::Mm => format!("{mm:.1}"),
         crate::document::Units::Inch => format!("{:.3}", mm / 25.4),
     };
-    // a V-bit's cut is as narrow as it is shallow, however wide the bit: its fine strokes
-    // need the finest cells
-    let smallest = toolpaths
-        .iter()
-        .filter(|t| t.tool.diameter > 0.0)
-        .map(|t| match t.tool.shape {
-            ToolShape::VBit => V_STROKE,
-            _ => t.tool.diameter,
-        })
-        .fold(f64::INFINITY, f64::min);
-    if !smallest.is_finite() || job.width <= 0.0 || job.height <= 0.0 {
+    let Some(cells) = cells_across(job, toolpaths) else {
         return;
-    }
-    let cells = (job.width.max(job.height) / (smallest / 2.0)).clamp(FEWEST_CELLS, MOST_CELLS);
-    let mut material = Material::new(job, cells as usize);
+    };
+    let mut material = Material::new(job, cells);
     // how far through the moves of all the toolpaths, for the progress bar
     let total = toolpaths
         .iter()
@@ -1332,6 +1316,31 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
     }
 }
 
+/// How many cells the simulation puts across the job's longer side for `toolpaths`: about
+/// half the smallest tool across, within bounds; `None` with no tool or no job to cut.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a cell count within bounds"
+)]
+pub(crate) fn cells_across(job: &crate::document::Job, toolpaths: &[&Toolpath]) -> Option<usize> {
+    // a V-bit's cut is as narrow as it is shallow, however wide the bit: its fine strokes
+    // need the finest cells
+    let smallest = toolpaths
+        .iter()
+        .filter(|t| t.tool.diameter > 0.0)
+        .map(|t| match t.tool.shape {
+            ToolShape::VBit => V_STROKE,
+            _ => t.tool.diameter,
+        })
+        .fold(f64::INFINITY, f64::min);
+    if !smallest.is_finite() || job.width <= 0.0 || job.height <= 0.0 {
+        return None;
+    }
+    let cells = (job.width.max(job.height) / (smallest / 2.0)).clamp(FEWEST_CELLS, MOST_CELLS);
+    Some(cells as usize)
+}
+
 /// What cutting one toolpath in order found: its rapid moves into the material (how many,
 /// and the deepest with where it went), and how far it cut, in all and in air.
 struct Cut {
@@ -1363,13 +1372,25 @@ fn cut_in_order(
     };
     // a 3D finish's millions of tiny steps come to far fewer moves within a hair of them,
     // which take off the same material on these cells
-    let simplified = crate::simplify::simplify(&toolpath.moves, SIMPLIFIED);
-    let mut batch: Vec<(DVec3, DVec3, MoveKind)> = Vec::with_capacity(BATCH);
+    // moves air removal speeds through the air are its own: not air cutting to warn about
+    // (they keep their own feeds, so are not simplified)
+    let (simplified, fast) = if toolpath.feeds.is_empty() {
+        let simplified = crate::simplify::simplify(&toolpath.moves, SIMPLIFIED);
+        let fast = vec![false; simplified.len()];
+        (simplified, fast)
+    } else {
+        let fast = (0..toolpath.moves.len())
+            .map(|i| toolpath.feeds.get(i).is_some_and(|&f| f > 0.0))
+            .collect();
+        (toolpath.moves.clone(), fast)
+    };
+    // each move, and whether it is measured as cutting
+    let mut batch: Vec<(DVec3, DVec3, bool)> = Vec::with_capacity(BATCH);
     // cuts and plunges a batch at a time across the cores, each measured against the
     // material as it was before its batch; rapids one at a time against all cut so far
     let flush = |material: &mut Material, batch: &mut Vec<_>, cut: &mut Cut| {
-        let takes = each(batch, |&(a, b, kind): &(DVec3, DVec3, MoveKind)| {
-            (kind == MoveKind::Cut).then(|| material.overcut_near(tool, a, b, &peaks, 2.0 * clear))
+        let takes = each(batch, |&(a, b, measured): &(DVec3, DVec3, bool)| {
+            measured.then(|| material.overcut_near(tool, a, b, &peaks, 2.0 * clear))
         });
         for (&(a, b, _), takes) in batch.iter().zip(takes) {
             let Some(takes) = takes else { continue };
@@ -1387,7 +1408,9 @@ fn cut_in_order(
     for (done, pair) in simplified.windows(2).enumerate() {
         let (a, b) = (pair[0].to, pair[1].to);
         if pair[1].kind != MoveKind::Rapid {
-            batch.push((a, b, pair[1].kind));
+            // a fast move through the air is cut, but not measured as cutting
+            let measured = pair[1].kind == MoveKind::Cut && !fast[done + 1];
+            batch.push((a, b, measured));
             if batch.len() == BATCH {
                 if progress::cancelled() {
                     return None;
@@ -1414,7 +1437,7 @@ fn cut_in_order(
 /// How far clear of the material `tool`'s cut must seem, on cells `cell` wide, to be
 /// cutting air: [`CLEAR`], or more for a V-bit, whose sloping side can pass a cell's centre
 /// by half a cell's diagonal while its tip cuts a groove between the centres.
-fn clear_of(tool: &Tool, cell: f64) -> f64 {
+pub(crate) fn clear_of(tool: &Tool, cell: f64) -> f64 {
     let half = (tool.angle / 2.0).to_radians();
     if tool.shape != ToolShape::VBit || half <= 0.0 || half >= std::f64::consts::FRAC_PI_2 {
         return CLEAR;

@@ -37,6 +37,7 @@ fn preview() -> Playback {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     };
     Playback::new(Material::new(&job, 100), &[&toolpath], 60.0)

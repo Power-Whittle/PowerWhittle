@@ -71,7 +71,8 @@ impl Winding {
         let lines: Vec<(MoveKind, DVec3, f64, f64)> = steps
             .into_iter()
             .map(|s| match s {
-                Step::Line(kind, to, power, across) => (kind, to, power, across),
+                // a rotary toolpath keeps the tool's feeds (air removal leaves rotary jobs alone)
+                Step::Line(kind, to, power, across, _) => (kind, to, power, across),
                 Step::Arc(..) => unreachable!(),
             })
             .collect();
@@ -93,7 +94,7 @@ impl Winding {
                 // a last lift, or cutting straight on from where the file starts: as it is
                 for l in &lines[i..pass_end] {
                     let to = self.moved(l.1, self.turns);
-                    out.push(Step::Line(l.0, to, l.2, l.3));
+                    out.push(Step::Line(l.0, to, l.2, l.3, 0.0));
                     at = to;
                     self.held = l.3;
                 }
@@ -105,7 +106,7 @@ impl Winding {
             if turns == self.turns && !backwards {
                 for l in rapids.iter().chain(pass) {
                     let to = self.moved(l.1, turns);
-                    out.push(Step::Line(l.0, to, l.2, l.3));
+                    out.push(Step::Line(l.0, to, l.2, l.3, 0.0));
                     at = to;
                     self.held = l.3;
                 }
@@ -126,12 +127,12 @@ impl Winding {
                     .fold(self.clearance.max(approach.z), f64::max);
                 if at.z < high - 1e-9 {
                     at.z = high;
-                    out.push(Step::Line(MoveKind::Rapid, at, 0.0, self.held));
+                    out.push(Step::Line(MoveKind::Rapid, at, 0.0, self.held, 0.0));
                 }
                 let over = DVec3::new(above.x, above.y, at.z);
-                out.push(Step::Line(MoveKind::Rapid, over, 0.0, across));
+                out.push(Step::Line(MoveKind::Rapid, over, 0.0, across, 0.0));
                 if (over.z - above.z).abs() > 1e-9 {
-                    out.push(Step::Line(MoveKind::Rapid, above, 0.0, across));
+                    out.push(Step::Line(MoveKind::Rapid, above, 0.0, across, 0.0));
                 }
                 if backwards {
                     out.push(Step::Line(
@@ -139,18 +140,19 @@ impl Winding {
                         self.moved(start, turns),
                         pass[pass.len() - 1].2,
                         across,
+                        0.0,
                     ));
                     for k in (1..pass.len()).rev() {
                         let (kind, _, power, _) = pass[k];
                         let (_, to, _, held) = pass[k - 1];
-                        out.push(Step::Line(kind, self.moved(to, turns), power, held));
+                        out.push(Step::Line(kind, self.moved(to, turns), power, held, 0.0));
                     }
                 } else {
                     for l in pass {
-                        out.push(Step::Line(l.0, self.moved(l.1, turns), l.2, l.3));
+                        out.push(Step::Line(l.0, self.moved(l.1, turns), l.2, l.3, 0.0));
                     }
                 }
-                if let Some(Step::Line(_, to, _, held)) = out.last() {
+                if let Some(Step::Line(_, to, _, held, _)) = out.last() {
                     at = *to;
                     self.held = *held;
                 }

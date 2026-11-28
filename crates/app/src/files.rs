@@ -959,6 +959,7 @@ pub fn toolpath_template(doc: &Document, ids: &[cut_craft_core::document::Entity
                 power: vec![],
                 drill_bank: None,
                 fallbacks: vec![],
+                feeds: vec![],
                 across: vec![],
                 ..t.clone()
             };

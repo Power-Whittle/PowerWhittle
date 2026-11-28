@@ -150,8 +150,8 @@ impl Post {
                 }
                 for step in steps {
                     let (kind, to, across) = match step {
-                        Step::Line(kind, to, _, across) => (kind, to, across),
-                        Step::Arc(kind, arc) => (kind, arc.to, 0.0),
+                        Step::Line(kind, to, _, across, _) => (kind, to, across),
+                        Step::Arc(kind, arc, _) => (kind, arc.to, 0.0),
                     };
                     let from = std::mem::replace(&mut at, to);
                     let moved_across = across - std::mem::replace(&mut held, across);
@@ -167,7 +167,7 @@ impl Post {
                     if let Some(across_at) = &across_at {
                         v.numbers.insert("ACROSS", across_at(across));
                     }
-                    if let (true, Step::Line(_, _, power, _)) = (laser, step) {
+                    if let (true, Step::Line(_, _, power, _, _)) = (laser, step) {
                         v.numbers.insert("P", power);
                         out.jet(&v, kind, power, &mut burning);
                     }
@@ -180,7 +180,13 @@ impl Post {
                             "RAPID_MOVE"
                         }
                     } else {
-                        let rate = if kind == MoveKind::Plunge {
+                        // air removal's fast feed through the air, else the tool's
+                        let own = match step {
+                            Step::Line(.., feed) | Step::Arc(_, _, feed) => feed,
+                        };
+                        let rate = if own > 0.0 {
+                            own
+                        } else if kind == MoveKind::Plunge {
                             toolpath.tool.plunge_rate
                         } else {
                             toolpath.tool.feed_rate
@@ -193,7 +199,7 @@ impl Post {
                             }),
                         );
                         let start = feeding.replace(rate) != Some(rate);
-                        if let Step::Arc(_, arc) = step {
+                        if let Step::Arc(_, arc, _) = step {
                             let (printed_from, arc) = self.as_printed(from, arc);
                             v.arc(printed_from, &arc);
                             self.arc_block(&arc, from, start)
@@ -478,7 +484,7 @@ impl Post {
             }
             _ => None,
         };
-        // (kind, to, laser power, across)
+        // (kind, to, laser power, across, feed)
         let mut lines = Vec::with_capacity(toolpath.moves.len());
         let mut from = at;
         for (i, m) in toolpath.moves.iter().enumerate() {
@@ -491,7 +497,7 @@ impl Post {
             }
             if m.kind != MoveKind::Rapid && from.z > gap + 1e-9 && to.z < gap {
                 let down = from.lerp(to, (from.z - gap) / (from.z - to.z));
-                lines.push((MoveKind::Rapid, down, 0.0, across));
+                lines.push((MoveKind::Rapid, down, 0.0, across, 0.0));
             }
             if let Some((round, high)) = corners
                 && m.kind == MoveKind::Rapid
@@ -504,31 +510,34 @@ impl Post {
                     from.with_z(from.z.max(high)),
                     0.0,
                     held_across,
+                    0.0,
                 ));
-                lines.push((MoveKind::Rapid, to.with_z(to.z.max(high)), 0.0, across));
+                lines.push((MoveKind::Rapid, to.with_z(to.z.max(high)), 0.0, across, 0.0));
             }
             let power = toolpath.power.get(i).copied().unwrap_or(0.0);
-            lines.push((m.kind, to, power, across));
+            let feed = toolpath.feeds.get(i).copied().unwrap_or(0.0);
+            lines.push((m.kind, to, power, across, feed));
             from = to;
             held_across = across;
         }
-        let line = |&(kind, to, power, across): &(MoveKind, DVec3, f64, f64)| {
-            Step::Line(kind, to, power, across)
+        let line = |&(kind, to, power, across, feed): &(MoveKind, DVec3, f64, f64, f64)| {
+            Step::Line(kind, to, power, across, feed)
         };
         let Some(limits) = self.arc_limits(!toolpath.power.is_empty()) else {
             return lines.iter().map(line).collect();
         };
-        // runs of cuts, and of plunges (a helix goes down in arcs at the plunge rate)
+        // runs of cuts, and of plunges (a helix goes down in arcs at the plunge rate), each
+        // at one feed
         let mut steps = Vec::with_capacity(lines.len());
-        for run in lines.chunk_by(|a, b| a.0 == b.0) {
-            let kind = run[0].0;
+        for run in lines.chunk_by(|a, b| a.0 == b.0 && a.4 == b.4) {
+            let (kind, feed) = (run[0].0, run[0].4);
             if kind == MoveKind::Rapid {
                 steps.extend(run.iter().map(line));
             } else {
                 let cuts: Vec<DVec3> = run.iter().map(|l| l.1).collect();
                 steps.extend(arcs::fit(at, &cuts, &limits).into_iter().map(|p| match p {
-                    arcs::Piece::Line(to) => Step::Line(kind, to, 0.0, 0.0),
-                    arcs::Piece::Arc(arc) => Step::Arc(kind, arc),
+                    arcs::Piece::Line(to) => Step::Line(kind, to, 0.0, 0.0, feed),
+                    arcs::Piece::Arc(arc) => Step::Arc(kind, arc, feed),
                 }));
             }
             at = run[run.len() - 1].1;

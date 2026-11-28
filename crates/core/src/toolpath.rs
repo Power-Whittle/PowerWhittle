@@ -75,6 +75,11 @@ pub struct Toolpath {
     /// off-centre and indexed rotary cutting).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub across: Vec<f64>,
+    /// The feed rate of each move, mm/min, 0 where it is the tool's own: air removal speeds
+    /// up cuts through air when it stays down ([`crate::air_removal`]). Empty when every
+    /// move is at the tool's rates (added with air removal).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub feeds: Vec<f64>,
 }
 
 /// The strategies that always cut the 3D model; others do when projected onto it.
@@ -304,6 +309,7 @@ fn machining_time_is_each_move_at_its_rate() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     };
     // 10 mm plunge at 100, 500 mm cut at 1000, 10 mm rapid at 5000
@@ -403,6 +409,7 @@ pub fn made_by<C: Command>(
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     }
 }

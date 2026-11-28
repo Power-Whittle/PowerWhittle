@@ -103,6 +103,7 @@ mod tests {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across: vec![],
         });
         c.add(cut_craft_core::geometry::Path::polyline(

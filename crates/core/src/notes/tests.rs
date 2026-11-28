@@ -227,6 +227,7 @@ fn toolpaths_and_tools_are_numbered_and_listed() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     };
     doc.toolpaths
@@ -287,6 +288,7 @@ fn the_collet_nut_spindle_and_stick_out_come_from_the_machine_and_the_bit() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     };
     let small = Holder {

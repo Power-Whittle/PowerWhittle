@@ -304,6 +304,7 @@ pub fn with_toolpath() -> Document {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     });
     let change = c.finish();

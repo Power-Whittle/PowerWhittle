@@ -442,6 +442,7 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     });
     h.given_previewed(Some(m));

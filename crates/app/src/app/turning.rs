@@ -353,6 +353,7 @@ mod tests {
             group: None,
             drill_bank: None,
             fallbacks: vec![],
+            feeds: vec![],
             across: vec![],
             tool: Tool {
                 shape: ToolShape::EndMill,

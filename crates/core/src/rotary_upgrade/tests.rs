@@ -18,6 +18,7 @@ fn doc_with(strategy: &str, params: Value) -> Document {
         group: None,
         drill_bank: None,
         fallbacks: vec![],
+        feeds: vec![],
         across: vec![],
     });
     doc.apply(&c.finish()).unwrap();
