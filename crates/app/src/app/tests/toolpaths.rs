@@ -622,11 +622,11 @@ fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
 }
 
 #[test]
-fn toolpath_forms_save_their_settings_and_load_them_back() {
+fn toolpath_forms_keep_saved_settings_and_a_default_inside_the_app() {
+    use crate::app::form_defaults_tab::Ask;
     let mut h = Harness::new();
-    let dir = std::env::temp_dir().join(format!("cut-craft-form-settings-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("profile.ccsettings");
+    let templates = std::env::temp_dir().join(format!("pw-form-sets-app-{}", std::process::id()));
+    std::fs::remove_dir_all(&templates).ok();
     h.invoke("profile_toolpath");
     let key = h
         .form_settings()
@@ -637,25 +637,34 @@ fn toolpath_forms_save_their_settings_and_load_them_back() {
         .map(|(k, _)| k.clone())
         .expect("a number setting");
     h.edit_form(|p| p[&key] = serde_json::json!(7.25));
-    h.save_form_settings(&path);
-    assert!(h.status_message().starts_with("Saved the settings"));
-
-    h.edit_form(|p| p[&key] = serde_json::json!(1.0));
-    h.load_form_settings(&path);
-    assert_eq!(h.form_value(&key), &serde_json::json!(7.25));
-    assert!(h.form_dirty(), "the loaded settings are yet to be applied");
-
-    h.close_form();
-    h.invoke("pocket_toolpath");
-    let before = h.form_settings().clone();
-    h.load_form_settings(&path);
-    assert_eq!(h.form_settings(), &before, "left alone");
+    h.form_defaults_ask(&templates, Ask::SaveAs("Deep".into()));
     assert!(
-        h.status_message().starts_with("Could not load"),
+        h.status_message().contains("Deep"),
         "{}",
         h.status_message()
     );
-    std::fs::remove_dir_all(&dir).ok();
+
+    h.edit_form(|p| p[&key] = serde_json::json!(1.0));
+    let set = crate::form_sets::list(&templates, "profile_toolpath").remove(0);
+    h.form_defaults_ask(&templates, Ask::Use(set));
+    assert_eq!(h.form_value(&key), &serde_json::json!(7.25));
+    assert!(h.form_dirty(), "the settings used are yet to be applied");
+
+    // Set as Default: a new Profile form opens with them; Reset puts back PowerWhittle's own
+    h.form_defaults_ask(&templates, Ask::SetDefault);
+    h.close_form();
+    h.invoke("profile_toolpath");
+    assert_eq!(h.form_value(&key), &serde_json::json!(7.25));
+    let bit = h.form_value("tool").clone();
+    h.form_defaults_ask(&templates, Ask::Reset);
+    assert_ne!(h.form_value(&key), &serde_json::json!(7.25));
+    assert_eq!(h.form_value("tool"), &bit, "Reset keeps the bit");
+
+    // another tool's form has none of them
+    h.close_form();
+    h.invoke("pocket_toolpath");
+    assert_eq!(crate::form_sets::list(&templates, "pocket_toolpath"), []);
+    std::fs::remove_dir_all(&templates).ok();
 }
 
 #[test]

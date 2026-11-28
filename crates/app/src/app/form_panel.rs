@@ -2,10 +2,7 @@
 //! foot.
 
 use super::toolpath_output::KEEP_OUT_REFUSED;
-use super::{
-    Align, CutCraftApp, Layout, Page, Value, commit, egui, files, form, form_settings_dialog,
-    saving_path,
-};
+use super::{Align, CutCraftApp, Layout, Value, commit, egui, form};
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_core::Form;
 use cut_craft_i18n::tr;
@@ -56,7 +53,6 @@ impl CutCraftApp {
         let mut new_shape = false;
         let as_new_offered = self.offers_calculate_as_new();
         let waits = self.calculate_waits_for_last_tab();
-        let (save, load) = self.foot_settings_row(ui);
         if committing.is_none() {
             new_shape = live_row(ui, open.kind, drawing, made);
         }
@@ -117,10 +113,6 @@ impl CutCraftApp {
             self.cancel_form();
             return;
         }
-        if save || load {
-            self.form_settings_file(save);
-            return;
-        }
         match (new_job, apply, close) {
             (true, true, _) => self.job_setup_ok(),
             (true, _, true) => self.job_setup_cancel(),
@@ -135,67 +127,6 @@ impl CutCraftApp {
             }
             _ => {}
         }
-    }
-
-    /// Save Settings… and Load Settings… at the foot of a toolpath's form, unless it is
-    /// tabbed (they are on its Defaults tab): whether each was pressed.
-    fn foot_settings_row(&self, ui: &mut egui::Ui) -> (bool, bool) {
-        let toolpath = self
-            .form
-            .as_ref()
-            .is_some_and(|f| f.page == Page::Toolpaths);
-        if toolpath && !self.form_is_tabbed() {
-            settings_file_row(ui)
-        } else {
-            (false, false)
-        }
-    }
-
-    /// Save Settings… (or Load Settings… when not `save`) on a toolpath's form.
-    pub(super) fn form_settings_file(&mut self, save: bool) {
-        let Some(form) = &self.form else { return };
-        let dialog = form_settings_dialog();
-        if save {
-            let Some(path) = dialog
-                .set_file_name(format!("{}.{}", form.label, files::FORM_SETTINGS_EXTENSION))
-                .save_file()
-                .and_then(|path| saving_path(&path, &[files::FORM_SETTINGS_EXTENSION]))
-            else {
-                return;
-            };
-            self.save_form_settings(&path);
-        } else if let Some(path) = dialog.pick_file() {
-            self.load_form_settings(&path);
-        }
-    }
-
-    /// The open form's settings saved to `path`, saying so in the status bar.
-    pub(super) fn save_form_settings(&mut self, path: &std::path::Path) {
-        let Some(form) = &self.form else { return };
-        let bytes = files::form_settings(form.id, form.label, &form.params);
-        let message = match cut_craft_core::file::write_atomic(path, &bytes) {
-            Ok(()) => format!("Saved the settings as {}", path.display()),
-            Err(e) => format!("Could not save the settings to {}: {e}", path.display()),
-        };
-        self.status.set_message(&message);
-    }
-
-    /// The open form filled from the settings saved at `path`, saying so in the status bar.
-    pub(super) fn load_form_settings(&mut self, path: &std::path::Path) {
-        let Some(form) = &mut self.form else { return };
-        let loaded = std::fs::read(path)
-            .map_err(|e| e.to_string())
-            .and_then(|bytes| {
-                files::load_form_settings(form.id, form.label, &mut form.params, &bytes)
-            });
-        let message = match loaded {
-            Ok(()) => {
-                form.dirty = true;
-                format!("Loaded the settings from {}", path.display())
-            }
-            Err(e) => format!("Could not load {}: {e}", path.display()),
-        };
-        self.status.set_message(&message);
     }
 
     /// Import 3D Model's buttons: Import keeps the model as placed and closes; Cancel takes
@@ -690,22 +621,6 @@ pub(super) fn live_row(ui: &mut egui::Ui, kind: Form, drawing: bool, made: bool)
                 .button(tr!("form-new-shape"))
                 .on_hover_hint(tr!("form-new-shape.tooltip"))
                 .clicked()
-    })
-    .inner
-}
-
-/// A toolpath form's Save Settings… and Load Settings…: whether each was pressed.
-pub(super) fn settings_file_row(ui: &mut egui::Ui) -> (bool, bool) {
-    ui.horizontal(|ui| {
-        let save = ui
-            .button(tr!("form-save-settings"))
-            .on_hover_hint(tr!("form-save-settings.tooltip"))
-            .clicked();
-        let load = ui
-            .button(tr!("form-load-settings"))
-            .on_hover_hint(tr!("form-load-settings.tooltip"))
-            .clicked();
-        (save, load)
     })
     .inner
 }

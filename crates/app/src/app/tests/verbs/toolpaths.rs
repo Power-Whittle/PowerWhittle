@@ -38,14 +38,14 @@ impl Harness {
         self.app.load_texture(path)
     }
 
-    /// Save Settings on the open toolpath form.
-    pub(in super::super) fn save_form_settings(&mut self, path: &std::path::Path) {
-        self.app.save_form_settings(path);
-    }
-
-    /// Load Settings on the open toolpath form.
-    pub(in super::super) fn load_form_settings(&mut self, path: &std::path::Path) {
-        self.app.load_form_settings(path);
+    /// Asks the open toolpath form's Defaults tab, with this test's own `templates` folder.
+    pub(in super::super) fn form_defaults_ask(
+        &mut self,
+        templates: &std::path::Path,
+        ask: crate::app::form_defaults_tab::Ask,
+    ) {
+        crate::form_sets::use_folder(templates);
+        self.app.defaults_ask(templates, ask);
     }
 
     /// Import Toolpaths, with `path` picked in its file window.

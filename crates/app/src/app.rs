@@ -29,6 +29,7 @@ mod first_run;
 mod fit_import;
 mod follow;
 mod form_apply;
+pub(crate) mod form_defaults_tab;
 mod form_panel;
 mod form_tab_strip;
 mod gcode_view;
@@ -48,9 +49,8 @@ use tool_sections::{
 mod dialogs;
 pub(crate) use dialogs::message_dialog;
 use dialogs::{
-    DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, form_settings_dialog,
-    job_dialog, on_the_desktop, saving_path, template_dialog, texture_dialog,
-    toolpath_template_dialog,
+    DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, job_dialog,
+    on_the_desktop, saving_path, template_dialog, texture_dialog, toolpath_template_dialog,
 };
 mod readouts;
 use readouts::{

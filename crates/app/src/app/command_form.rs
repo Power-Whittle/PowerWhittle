@@ -155,7 +155,12 @@ impl CutCraftApp {
         if matches!(tab, None | Some(FormTab::Own)) || form_id == "profile_toolpath" {
             self.form_extras(ui, form_id);
         }
-        if tab == Some(FormTab::Defaults) {
+        // the saved settings: on the Defaults tab, or at the foot of a one-page form
+        let one_page_toolpath = tab.is_none()
+            && self.form.as_ref().is_some_and(|f| {
+                f.page == super::Page::Toolpaths && form::form_tabs::tabbed(&f.fields)
+            });
+        if tab == Some(FormTab::Defaults) || one_page_toolpath {
             self.defaults_tab(ui);
         }
         if let Some(ask) = asked.get() {

@@ -36,6 +36,7 @@ mod file_filters;
 mod files;
 mod flyout;
 mod form;
+mod form_sets;
 mod frame_rate;
 mod gadgets;
 mod gui;

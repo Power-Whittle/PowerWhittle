@@ -21,10 +21,6 @@ form-reset = Reset
     .tooltip = Put every setting back to its default and make it again, as if new
 form-new-shape = New Shape
     .tooltip = Leave this shape as it is, to type the numbers for another
-form-save-settings = Save Settings…
-    .tooltip = Save this form's settings to a file, to use again later
-form-load-settings = Load Settings…
-    .tooltip = Fill this form from settings you saved before
 form-calculate-as-new = Calculate as New
     .tooltip = Add another toolpath with these settings, keeping the one already made
 
@@ -77,9 +73,37 @@ form-tab-defaults = Defaults
     .tooltip = The toolpath's name, and this form's saved settings
 form-tab-next = Next
     .tooltip = Go to the next tab. Calculate is on the last tab (Options ▸ Appearance ▸ Calculate button)
-form-tab-saved-settings = Saved settings
 form-tab-reset-hint = Put every setting on this form back to PowerWhittle's own, keeping the bit
 form-tab-reset-note = Reset keeps the bit picked.
+
+# A toolpath form's saved settings, on its Defaults tab. They are kept inside PowerWhittle.
+form-sets-heading = Saved settings
+form-sets-pick = Pick saved settings…
+    .tooltip = Fill this form from settings you saved for it before
+form-sets-none = None saved for this toolpath yet: set it up, then press Save as….
+form-sets-save-as = Save as…
+    .tooltip = Keep this form's settings under a name, to use again on any job
+form-sets-rename = Rename…
+    .tooltip = Give the saved settings picked above another name
+form-sets-delete = Delete
+    .tooltip = Forget the saved settings picked above
+form-sets-name-hint = A name, such as Deep hardwood
+form-sets-save = Save
+form-sets-name-unusable = Type a name without / \ : * ? " < > |
+form-sets-default-heading = Default
+form-sets-set-default = Set as Default
+    .tooltip = New { $tool } forms open with these settings, on any job
+form-sets-default-yours = New { $tool } forms open with your default.
+form-sets-default-built-in = New { $tool } forms open with PowerWhittle's own settings.
+form-sets-no-folder = Saved settings need a settings folder, and none was found.
+# Said in the status bar.
+form-sets-used = Using the saved settings "{ $name }"
+form-sets-saved = Saved these settings as "{ $name }"
+form-sets-renamed = Renamed the saved settings to "{ $name }"
+form-sets-deleted = Deleted the saved settings "{ $name }"
+form-sets-default-set = New forms of this toolpath open with these settings now
+form-sets-reset = Every setting is back to PowerWhittle's own; the bit is kept
+form-sets-failed = Could not do that: { $why }
 
 # A shape drawn more than one way: the choice at the top of its form.
 form-way-caption = Draw from:
