@@ -705,6 +705,113 @@ fn a_pocket_too_small_for_a_helix_says_where_it_went_down_another_way() {
     assert!(tp.fallbacks.iter().all(|f| f.wanted == EntryMode::Helix));
 }
 
+/// A 3 by 2 grid of 20 mm squares, 10 mm apart, pocketed 6 mm deep (two passes) with `order`.
+fn grid(order: CutOrder) -> Toolpath {
+    let squares = (0..6)
+        .map(|i| square(f64::from(i % 3) * 30.0, f64::from(i / 3) * 30.0, 20.0))
+        .collect();
+    let p = Params {
+        depth: 6.0,
+        cut_order: order,
+        ..plain()
+    };
+    made_toolpath::<PocketToolpath>(squares, &p).unwrap()
+}
+
+/// Which grid square each cutting move below the surface is in, in the order they come.
+fn squares_cut(tp: &Toolpath) -> Vec<usize> {
+    let mut visits: Vec<usize> = vec![];
+    for m in tp
+        .moves
+        .iter()
+        .filter(|m| m.kind != MoveKind::Rapid && m.to.z < -1e-9)
+    {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a grid cell"
+        )]
+        let square = (m.to.x / 30.0) as usize + 3 * (m.to.y / 30.0) as usize;
+        if visits.last() != Some(&square) {
+            visits.push(square);
+        }
+    }
+    visits
+}
+
+#[test]
+fn each_pocket_is_cut_to_full_depth_before_the_next() {
+    let tp = grid(CutOrder::OneAtATime);
+    let visits = squares_cut(&tp);
+    assert_eq!(visits.len(), 6, "each pocket once: {visits:?}");
+    assert_eq!(visits[0], 0, "starting with the one nearest the origin");
+    // each pocket is finished: the bit reaches the full depth before it leaves
+    let deepest = |square: usize| {
+        let cuts = tp.moves.iter().filter(|m| m.kind != MoveKind::Rapid);
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a grid cell"
+        )]
+        let mine =
+            cuts.filter(|m| (m.to.x / 30.0) as usize + 3 * (m.to.y / 30.0) as usize == square);
+        mine.map(|m| m.to.z).fold(0.0, f64::min)
+    };
+    assert!((0..6).all(|s| (deepest(s) + 6.0).abs() < 1e-9));
+    // and it goes on to a pocket next to the one it finished, never across the grid
+    for w in visits.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        let apart = (a % 3).abs_diff(b % 3) + (a / 3).abs_diff(b / 3);
+        assert_eq!(apart, 1, "{visits:?}");
+    }
+}
+
+#[test]
+fn all_pockets_each_pass_clears_every_pocket_a_level_at_a_time() {
+    let visits = squares_cut(&grid(CutOrder::AllEachPass));
+    assert_eq!(
+        visits.len(),
+        12,
+        "every pocket at each of two passes: {visits:?}"
+    );
+}
+
+#[test]
+fn a_saved_pocket_from_before_cut_order_cuts_one_pocket_at_a_time() {
+    let mut saved = serde_json::to_value(Params::default()).unwrap();
+    saved.as_object_mut().unwrap().remove("cut_order");
+    let p: Params = serde_json::from_value(saved).unwrap();
+    assert_eq!(p.cut_order, CutOrder::OneAtATime);
+}
+
+#[test]
+fn each_pocket_on_its_own_gets_its_own_helix_and_edge_pass() {
+    for strategy in [Strategy::Offset, Strategy::Raster, Strategy::Adaptive] {
+        let p = Params {
+            depth: 6.0,
+            strategy,
+            edge_full_depth: true,
+            ..helix()
+        };
+        let tp = made_toolpath::<PocketToolpath>(
+            vec![square(0.0, 0.0, 30.0), square(50.0, 0.0, 30.0)],
+            &p,
+        )
+        .unwrap();
+        assert_eq!(entries(&tp), 4, "{strategy:?}: each pocket, each pass");
+        assert!(steepest(&tp) <= 3.0 + 1e-6, "{strategy:?}");
+        // the full-depth edge pass of the first pocket comes before the second is started
+        let firsts: Vec<f64> = tp
+            .moves
+            .iter()
+            .filter(|m| m.kind != MoveKind::Rapid && m.to.z < -1e-9)
+            .map(|m| m.to.x)
+            .collect();
+        let leaves = firsts.iter().position(|&x| x > 40.0).unwrap();
+        assert!(firsts[leaves..].iter().all(|&x| x > 40.0), "{strategy:?}");
+    }
+}
+
 #[test]
 fn clears_each_depth_before_going_deeper() {
     let tp = pocket(

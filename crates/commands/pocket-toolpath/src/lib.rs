@@ -79,6 +79,21 @@ pub enum ProfilePass {
     None,
 }
 
+/// The order a toolpath of several pockets cuts them in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum CutOrder {
+    /// Each pocket cut to its full depth, edge pass and all, before the bit moves on to the
+    /// nearest one left: the fewest trips across the job
+    #[default]
+    #[schemars(title = "One pocket at a time")]
+    OneAtATime,
+    /// Every pocket cleared at one pass depth before any goes deeper: for pockets so close
+    /// together that the thin wall between them is better cut down evenly
+    #[schemars(title = "All pockets each pass")]
+    AllEachPass,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     /// What the toolpath is called in the toolpath list
@@ -88,6 +103,11 @@ pub struct Params {
     #[schemars(title = "Cut Depth", extend("x-group" = "Cutting Depths"))]
     #[schemars(extend("x-dim" = "D", "x-diagram" = "diagrams/depth_pocket.svg"))]
     pub depth: f64,
+    /// With several pockets: finish each one before going to the next, or cut them all a
+    /// pass depth at a time
+    #[serde(default)]
+    #[schemars(title = "Cut Order", extend("x-group" = "Cutting Depths"))]
+    pub cut_order: CutOrder,
     /// The bit that cuts the walls and finishes the pocket; Select… picks one from your bits
     pub tool: Tool,
     /// Bigger bits that clear the pocket first, largest first: each makes a toolpath of its
@@ -185,6 +205,7 @@ impl Default for Params {
         Self {
             name: "Pocket".into(),
             depth: 3.0,
+            cut_order: CutOrder::OneAtATime,
             tool: Tool::default(),
             clearance_tools: vec![],
             strategy: Strategy::Offset,
@@ -299,117 +320,158 @@ fn pocket_edge(
     Ok((ids, edge))
 }
 
-/// The pocket for `p`'s own bit.
+/// The pocket for `p`'s own bit: each pocket on its own, nearest next, or all of them a pass
+/// at a time, as its cut order says.
 fn pocket(doc: &Document, p: &Params) -> Result<cut_craft_core::toolpath::Toolpath, CommandError> {
-    {
-        check(p)?;
-        let (ids, edge) = pocket_edge(doc, p)?;
-        let step = p.tool.stepover * p.tool.diameter;
-        let walls_at = EdgePass::of(p, &edge);
-        let rings = rings_in(walls_at.inner.clone(), step);
-        // the same rings from the outline in: turning the same way, they cut conventional
-        // where the rings from the middle out cut climb (or the other way about)
-        let outline_in: Vec<Path> = rings.iter().rev().cloned().collect();
-        let clearing = doc.job.clearing;
-        let keep_climb = clearing.keeps_climb();
-        let mut loops = vec![];
-        let mut loops_back = vec![];
-        if p.motion == Motion::Trochoidal {
-            loops = trochoidal(&edge, p, &clearing.loops, false);
-            // run back the other way, still turning the same way: still climb
-            loops_back = trochoidal(&edge, p, &clearing.loops, true);
-            if loops.is_empty() {
-                loops.clone_from(&rings); // too narrow for loops: rings
-            }
-        }
-        let plan = adaptive_plan(p, &walls_at.inner, &clearing);
-        // a long adaptive clearing stops where it got to: nothing more to make
-        cut_craft_core::progress::stop_if_cancelled()?;
-        let safe = doc.job.clearance;
-        let entry = entry_for(p, &edge);
-        // each path at depth `z`, entering from the level above; `back` runs it the other
-        // way (Both directions' every other pass)
-        // `lines`: open paths (raster lines) link on at depth too, each from where the last
-        // ended, along the wall
-        let cut_any = |paths: &[Path], z: f64, above: f64, back: bool, lines: bool| -> Vec<Move> {
-            let way = |r: &Path| {
-                let mut points = if r.closed {
-                    oriented(p.direction, r)
-                } else {
-                    cut_points(r)
-                };
-                if back {
-                    points.reverse();
-                }
-                points
-            };
-            if p.entry.is_none() {
-                return paths
-                    .iter()
-                    .flat_map(|r| path_moves(&way(r), r.closed, &[z], above, safe, &entry))
-                    .collect();
-            }
-            linked(
-                paths.iter().map(|r| (way(r), r.closed)).collect(),
-                (z, above),
-                safe,
-                &entry,
-                lines,
-            )
-        };
-        // ponytail: each ring or line retracts between cuts; link them with a stepover move
-        // to save time
-        let mut moves = vec![];
-        let mut above = 0.0;
-        for (pass, z) in p.tool.pass_depths(p.depth).into_iter().enumerate() {
-            let back = p.ways == Ways::Both && pass % 2 == 1;
-            let cut_way = |paths: &[Path], back: bool| cut_any(paths, z, above, back, false);
-            let cut = |paths: &[Path]| cut_way(paths, back);
-            match (p.motion, p.strategy) {
-                (_, Strategy::Adaptive) => {
-                    let walls = walls_at.each_pass.then_some(&edge[..]);
-                    moves.extend(adaptive_pass(&plan, walls, p, (z, above), safe, &entry));
-                }
-                (Motion::Trochoidal, _) => {
-                    if back && keep_climb && !loops_back.is_empty() {
-                        moves.extend(cut_way(&loops_back, false));
-                        moves.extend(cut_way(&edge, true));
-                    } else {
-                        moves.extend(cut(&loops));
-                        moves.extend(cut(&edge));
-                    }
-                }
-                (Motion::Straight, Strategy::Offset) => {
-                    let inward = p.rings.inward(pass);
-                    let mut all = if inward {
-                        outline_in.clone()
-                    } else {
-                        rings.clone()
-                    };
-                    // the skim left for the edge pass, last
-                    if walls_at.each_pass && walls_at.leaves {
-                        all.extend(edge.iter().cloned());
-                    }
-                    moves.extend(cut_way(&all, back));
-                }
-                (Motion::Straight, Strategy::Raster) => {
-                    // rows kept one way stay that way on a pass back
-                    let all = raster_run(&walls_at, &edge, step, p, keep_climb);
-                    moves.extend(cut_any(&all, z, above, back && !keep_climb, true));
-                }
-            }
-            above = z;
-        }
-        if walls_at.at_full_depth {
-            edge_at_full_depth(&mut moves, &edge, p, above, safe, &entry);
-        }
-        if p.project_onto_model {
-            moves = project_onto_model(doc, &p.tool, &moves)?;
-        }
-        let mut toolpath = made_by::<PocketToolpath>(p, p.name.clone(), p.tool.clone(), ids, moves);
-        toolpath.fallbacks = entry.take_fallbacks();
-        Ok(toolpath)
+    check(p)?;
+    let (ids, edge) = pocket_edge(doc, p)?;
+    let areas = match p.cut_order {
+        CutOrder::OneAtATime => polygon::pieces(&edge),
+        CutOrder::AllEachPass => vec![edge],
+    };
+    let mut fallbacks = vec![];
+    let mut each = vec![];
+    for area in &areas {
+        let entry = entry_for(p, area);
+        each.push(clear(doc, p, area, &entry)?);
+        fallbacks.extend(entry.take_fallbacks());
     }
+    let mut moves = nearest_next(each);
+    if p.project_onto_model {
+        moves = project_onto_model(doc, &p.tool, &moves)?;
+    }
+    let mut toolpath = made_by::<PocketToolpath>(p, p.name.clone(), p.tool.clone(), ids, moves);
+    toolpath.fallbacks = fallbacks;
+    Ok(toolpath)
+}
+
+/// `pockets` (each one's moves) one after another: first the one starting nearest the job's
+/// origin, then each time the one starting nearest where the last ended.
+fn nearest_next(mut pockets: Vec<Vec<Move>>) -> Vec<Move> {
+    let first = |m: &[Move]| m.first().map_or(Point::ZERO, |m| m.to.truncate());
+    let mut at = Point::ZERO;
+    let mut moves = vec![];
+    while !pockets.is_empty() {
+        let (next, _) = pockets
+            .iter()
+            .map(|m| first(m).distance(at))
+            .enumerate()
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .expect("a pocket left");
+        let pocket = pockets.remove(next);
+        at = pocket.last().map_or(at, |m| m.to.truncate());
+        moves.extend(pocket);
+    }
+    moves
+}
+
+/// The moves that clear the pocket whose bit centre keeps inside `edge`, every pass, going
+/// in the way `entry` says.
+fn clear(
+    doc: &Document,
+    p: &Params,
+    edge: &[Path],
+    entry: &Entry,
+) -> Result<Vec<Move>, CommandError> {
+    let step = p.tool.stepover * p.tool.diameter;
+    let walls_at = EdgePass::of(p, edge);
+    let rings = rings_in(walls_at.inner.clone(), step);
+    // the same rings from the outline in: turning the same way, they cut conventional
+    // where the rings from the middle out cut climb (or the other way about)
+    let outline_in: Vec<Path> = rings.iter().rev().cloned().collect();
+    let clearing = doc.job.clearing;
+    let keep_climb = clearing.keeps_climb();
+    let mut loops = vec![];
+    let mut loops_back = vec![];
+    if p.motion == Motion::Trochoidal {
+        loops = trochoidal(edge, p, &clearing.loops, false);
+        // run back the other way, still turning the same way: still climb
+        loops_back = trochoidal(edge, p, &clearing.loops, true);
+        if loops.is_empty() {
+            loops.clone_from(&rings); // too narrow for loops: rings
+        }
+    }
+    let plan = adaptive_plan(p, &walls_at.inner, &clearing);
+    // a long adaptive clearing stops where it got to: nothing more to make
+    cut_craft_core::progress::stop_if_cancelled()?;
+    let safe = doc.job.clearance;
+    // each path at depth `z`, entering from the level above; `back` runs it the other
+    // way (Both directions' every other pass)
+    // `lines`: open paths (raster lines) link on at depth too, each from where the last
+    // ended, along the wall
+    let cut_any = |paths: &[Path], z: f64, above: f64, back: bool, lines: bool| -> Vec<Move> {
+        let way = |r: &Path| {
+            let mut points = if r.closed {
+                oriented(p.direction, r)
+            } else {
+                cut_points(r)
+            };
+            if back {
+                points.reverse();
+            }
+            points
+        };
+        if p.entry.is_none() {
+            return paths
+                .iter()
+                .flat_map(|r| path_moves(&way(r), r.closed, &[z], above, safe, entry))
+                .collect();
+        }
+        linked(
+            paths.iter().map(|r| (way(r), r.closed)).collect(),
+            (z, above),
+            safe,
+            entry,
+            lines,
+        )
+    };
+    // ponytail: each ring or line retracts between cuts; link them with a stepover move
+    // to save time
+    let mut moves = vec![];
+    let mut above = 0.0;
+    for (pass, z) in p.tool.pass_depths(p.depth).into_iter().enumerate() {
+        let back = p.ways == Ways::Both && pass % 2 == 1;
+        let cut_way = |paths: &[Path], back: bool| cut_any(paths, z, above, back, false);
+        let cut = |paths: &[Path]| cut_way(paths, back);
+        match (p.motion, p.strategy) {
+            (_, Strategy::Adaptive) => {
+                let walls = walls_at.each_pass.then_some(edge);
+                moves.extend(adaptive_pass(&plan, walls, p, (z, above), safe, entry));
+            }
+            (Motion::Trochoidal, _) => {
+                if back && keep_climb && !loops_back.is_empty() {
+                    moves.extend(cut_way(&loops_back, false));
+                    moves.extend(cut_way(edge, true));
+                } else {
+                    moves.extend(cut(&loops));
+                    moves.extend(cut(edge));
+                }
+            }
+            (Motion::Straight, Strategy::Offset) => {
+                let inward = p.rings.inward(pass);
+                let mut all = if inward {
+                    outline_in.clone()
+                } else {
+                    rings.clone()
+                };
+                // the skim left for the edge pass, last
+                if walls_at.each_pass && walls_at.leaves {
+                    all.extend(edge.iter().cloned());
+                }
+                moves.extend(cut_way(&all, back));
+            }
+            (Motion::Straight, Strategy::Raster) => {
+                // rows kept one way stay that way on a pass back
+                let all = raster_run(&walls_at, edge, step, p, keep_climb);
+                moves.extend(cut_any(&all, z, above, back && !keep_climb, true));
+            }
+        }
+        above = z;
+    }
+    if walls_at.at_full_depth {
+        edge_at_full_depth(&mut moves, edge, p, above, safe, entry);
+    }
+    Ok(moves)
 }
 
 /// Once round `edge` at the bottom, `z`, after `moves` cleared the pocket: from where the
