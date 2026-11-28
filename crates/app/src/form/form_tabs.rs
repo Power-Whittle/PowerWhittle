@@ -1,9 +1,12 @@
 //! A tool form split into tabs across its top, so its settings are a few short pages
-//! instead of one long scroll: the same tabs, in the same order, on every toolpath form.
+//! instead of one long scroll: the same tabs, in the same order, on every form of a kind.
+//! A toolpath's: Bit & Depth, its own, Where, Movement, Finishing, Defaults. A design
+//! tool's: Shape, Size & Place, Options, Defaults.
 //!
-//! Each setting's tab comes from its block (`x-group`), its strip (`x-tab`) or its key, by
-//! one table ([`tab_of`]); a setting the table does not name goes on the toolpath's own tab.
-//! A tab with nothing on it is left out, and Defaults is always last.
+//! Each setting's tab comes from its block (`x-group`), its strip (`x-tab`), its key or its
+//! kind, by one table per kind of form ([`tab_of`]); a toolpath setting the table does not
+//! name goes on the toolpath's own tab. A tab with nothing on it is left out, and Defaults
+//! is always last.
 
 use super::{AFTER_TOOL, CUTTING_DEPTHS, Field, HoverHint, KNIFE, Value, WHICH_SIDE, egui, tr};
 
@@ -24,11 +27,18 @@ pub enum FormTab {
     Movement,
     /// What is left for a last pass: allowances.
     Finishing,
-    /// The toolpath's name, and the form's saved settings.
+    /// A design tool's: what it makes (its style, kind, text, pattern, counts).
+    Shape,
+    /// A design tool's: how big, and where (lengths, positions, spacing, turns).
+    Place,
+    /// A design tool's: what it does with what it made (layers, groups, combining, the
+    /// switches).
+    Options,
+    /// The name, and the form's saved settings.
     Defaults,
 }
 
-/// Every tab, in the order they stand.
+/// Every toolpath tab, in the order they stand.
 pub const ALL: [FormTab; 6] = [
     FormTab::Cutting,
     FormTab::Own,
@@ -37,6 +47,150 @@ pub const ALL: [FormTab; 6] = [
     FormTab::Finishing,
     FormTab::Defaults,
 ];
+
+/// Every design tab, in the order they stand.
+pub const DESIGN: [FormTab; 4] = [
+    FormTab::Shape,
+    FormTab::Place,
+    FormTab::Options,
+    FormTab::Defaults,
+];
+
+/// Which tabs a form has: a toolpath's (it picks a bit) or a design tool's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FormKind {
+    Toolpath,
+    Design,
+}
+
+/// The forms that keep to one page with no saved settings: their settings stand beside a
+/// preview of their own (Trace Bitmap's trace window), set up the job (which has its own
+/// defaults) or place an imported model, or change something already made (a layer's, a component's properties).
+const NOT_A_TOOL: [&str; 6] = [
+    "trace_bitmap",
+    "job_setup",
+    "material_setup",
+    "orientate_3d_model",
+    "keep_out_zones",
+    "notes",
+];
+
+/// The fewest settings a design tool's form splits into tabs at: fewer stand on one page.
+const DESIGN_TABBED_AT: usize = 8;
+
+/// Whether form `id` makes something, so has saved settings and a default: every tool's
+/// but those of [`NOT_A_TOOL`] and the properties of something made.
+pub fn has_defaults(id: &str, fields: &[Field]) -> bool {
+    !fields.is_empty() && !NOT_A_TOOL.contains(&id) && !id.ends_with("_properties")
+}
+
+/// What kind of tabbed form `fields` (form `id`'s) make, if they are tabbed: a toolpath's,
+/// or a design tool's with [`DESIGN_TABBED_AT`] settings or more.
+pub fn kind(id: &str, fields: &[Field]) -> Option<FormKind> {
+    if super::picks_bits(fields) {
+        return Some(FormKind::Toolpath);
+    }
+    let settings = fields.iter().filter(|f| f.key != "name").count();
+    (has_defaults(id, fields) && settings >= DESIGN_TABBED_AT).then_some(FormKind::Design)
+}
+
+/// The blocks of a design tool's that say what it makes.
+const SHAPE_GROUPS: [&str; 4] = ["Pattern", "Sequence", "Include", "Ornament"];
+
+/// The blocks of a design tool's that size it.
+const PLACE_GROUPS: [&str; 2] = ["Depth", "3D carving"];
+
+/// A design tool's settings for how big it is and where.
+const PLACE_KEYS: [&str; 30] = [
+    "x",
+    "y",
+    "position",
+    "placing",
+    "anchor",
+    "datum",
+    "around",
+    "size",
+    "height",
+    "width",
+    "length",
+    "box_size",
+    "margin",
+    "offset",
+    "spacing",
+    "spacing_x",
+    "spacing_y",
+    "shift_x",
+    "shift_y",
+    "distance",
+    "align",
+    "alignment",
+    "orientation",
+    "rotation",
+    "arc_rotation",
+    "turn",
+    "start",
+    "end",
+    "in_material",
+    "fit_material",
+];
+
+/// A design tool's settings for what it does with what it made.
+const OPTION_KEYS: [&str; 16] = [
+    "combine",
+    "group_copies",
+    "group_vectors",
+    "place_on_layer",
+    "layer_name",
+    "layers",
+    "layer_names",
+    "create_copies_on_new_layer",
+    "remove_original_parts",
+    "colour",
+    "appearance",
+    "visible",
+    "bake",
+    "boundary_layer",
+    "filler_layer",
+    "more_sheets",
+];
+
+/// The tab a design tool's setting stands on. Its name (a component's) is one of its
+/// Options.
+fn design_tab(f: &Field) -> FormTab {
+    let key = f.key.as_str();
+    if key == "name" {
+        return FormTab::Options;
+    }
+    if let Some(group) = f.group.as_deref() {
+        return if SHAPE_GROUPS.contains(&group) {
+            FormTab::Shape
+        } else if PLACE_GROUPS.contains(&group) {
+            FormTab::Place
+        } else {
+            FormTab::Options
+        };
+    }
+    let length =
+        matches!(&f.kind, super::Kind::Number { unit, .. } if unit.as_deref() == Some("mm"));
+    if OPTION_KEYS.contains(&key) {
+        FormTab::Options
+    } else if PLACE_KEYS.contains(&key) || length {
+        FormTab::Place
+    } else if matches!(f.kind, super::Kind::Bool) {
+        FormTab::Options
+    } else {
+        FormTab::Shape
+    }
+}
+
+/// The tab setting `f` of form `fields` stands on.
+pub fn tab_of(fields: &[Field], f: &Field) -> FormTab {
+    if super::picks_bits(fields) {
+        toolpath_tab(f)
+    } else {
+        design_tab(f)
+    }
+}
 
 /// The blocks whose settings say what cuts and how deep.
 const CUTTING_GROUPS: [&str; 5] = [
@@ -69,8 +223,8 @@ const MOVEMENT_GROUPS: [&str; 6] = [
 /// The blocks about what a last pass takes off.
 const FINISHING_GROUPS: [&str; 2] = ["Machining Allowance", "Machine Vectors…"];
 
-/// The tab a setting stands on.
-pub fn tab_of(f: &Field) -> FormTab {
+/// The tab a toolpath's setting stands on.
+fn toolpath_tab(f: &Field) -> FormTab {
     let in_group = |groups: &[&str]| f.group.as_deref().is_some_and(|g| groups.contains(&g));
     match f.key.as_str() {
         "name" => return FormTab::Defaults,
@@ -99,21 +253,38 @@ pub fn tab_of(f: &Field) -> FormTab {
     }
 }
 
-/// Whether a form is split into tabs: a toolpath's, which picks its bit.
-pub fn tabbed(fields: &[Field]) -> bool {
-    super::picks_bits(fields)
+/// Whether form `id` is split into tabs: a toolpath's, or a design tool's of two settings or
+/// more.
+pub fn tabbed(id: &str, fields: &[Field]) -> bool {
+    kind(id, fields).is_some()
 }
 
 /// The tabs `fields` fill, in order, Defaults always last.
 pub fn tabs_of(fields: &[Field]) -> Vec<FormTab> {
-    ALL.into_iter()
-        .filter(|&t| t == FormTab::Defaults || fields.iter().any(|f| tab_of(f) == t))
+    let all: &[FormTab] = if super::picks_bits(fields) {
+        &ALL
+    } else {
+        &DESIGN
+    };
+    all.iter()
+        .copied()
+        .filter(|&t| t == FormTab::Defaults || fields.iter().any(|f| tab_of(fields, f) == t))
         .collect()
 }
 
 /// The fields on `tab`, in the form's order.
 pub fn on_tab(fields: &[Field], tab: FormTab) -> Vec<&Field> {
-    fields.iter().filter(|f| tab_of(f) == tab).collect()
+    fields.iter().filter(|f| tab_of(fields, f) == tab).collect()
+}
+
+/// The tab a form's own extras stand on (Profile's Edit Tabs…, a pattern's preview): a
+/// toolpath's own tab, or a design tool's first.
+pub fn extras_tab(fields: &[Field]) -> FormTab {
+    if super::picks_bits(fields) {
+        FormTab::Own
+    } else {
+        tabs_of(fields).first().copied().unwrap_or(FormTab::Shape)
+    }
 }
 
 /// Whether a field's value is not the one a new form opens with. The bits are left out:
@@ -128,7 +299,7 @@ pub fn changed_tabs(fields: &[Field], params: &Value, defaults: &Value) -> Vec<F
     let mut tabs: Vec<FormTab> = fields
         .iter()
         .filter(|f| changed(f, params, defaults))
-        .map(tab_of)
+        .map(|f| tab_of(fields, f))
         .collect();
     tabs.sort();
     tabs.dedup();
@@ -165,7 +336,7 @@ pub fn warned_tabs(fields: &[Field], said: &[&str], about_bit: bool) -> Vec<Form
                     .as_deref()
                     .is_some_and(|t| names(&super::setting_text(t)))
         })
-        .map(tab_of)
+        .map(|f| tab_of(fields, f))
         .collect();
     if about_bit {
         tabs.push(FormTab::Cutting);
@@ -187,7 +358,10 @@ fn names_whole(said: &str, words: &str) -> bool {
 /// to it.
 pub fn tab_of_mark(fields: &[Field], mark: &str) -> Option<FormTab> {
     let key = mark.strip_prefix("field:")?;
-    fields.iter().find(|f| f.key == key).map(tab_of)
+    fields
+        .iter()
+        .find(|f| f.key == key)
+        .map(|f| tab_of(fields, f))
 }
 
 /// A tab's name: the toolpath's own tab is named for the tool (`own`).
@@ -198,6 +372,9 @@ pub fn name(tab: FormTab, own: &str) -> String {
         FormTab::Where => tr!("form-tab-where"),
         FormTab::Movement => tr!("form-tab-movement"),
         FormTab::Finishing => tr!("form-tab-finishing"),
+        FormTab::Shape => tr!("form-tab-shape"),
+        FormTab::Place => tr!("form-tab-place"),
+        FormTab::Options => tr!("form-tab-options"),
         FormTab::Defaults => tr!("form-tab-defaults"),
     }
 }
@@ -221,6 +398,9 @@ pub fn hint(tab: FormTab) -> String {
         FormTab::Where => tr!("form-tab-where.tooltip"),
         FormTab::Movement => tr!("form-tab-movement.tooltip"),
         FormTab::Finishing => tr!("form-tab-finishing.tooltip"),
+        FormTab::Shape => tr!("form-tab-shape.tooltip"),
+        FormTab::Place => tr!("form-tab-place.tooltip"),
+        FormTab::Options => tr!("form-tab-options.tooltip"),
         FormTab::Defaults => tr!("form-tab-defaults.tooltip"),
     }
 }

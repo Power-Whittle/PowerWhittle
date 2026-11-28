@@ -46,9 +46,10 @@ pub struct Appearance {
     #[serde(default)]
     #[schemars(title = "Form pictures")]
     pub form_pictures: FormPictures,
-    /// How a toolpath form's settings are laid out. Tabs: a few short pages across the top
-    /// (Bit & Depth, the toolpath's own, Where, Movement, Finishing, Defaults), a dot on a
-    /// tab with a warning or a changed setting. One page: every setting in one long list
+    /// How a tool form's settings are laid out. Tabs: a long form's are a few short pages
+    /// across the top (a toolpath's Bit & Depth, its own, Where, Movement, Finishing,
+    /// Defaults; a design tool's Shape, Size & Place, Options, Defaults), a dot on a tab with
+    /// a warning or a changed setting. One page: every setting in one long list
     #[serde(default)]
     #[schemars(title = "Tool forms")]
     pub tool_forms: ToolForms,
@@ -60,7 +61,7 @@ pub struct Appearance {
     pub calculate_button: CalculateButton,
 }
 
-/// How a toolpath form's settings are laid out (Options ▸ Appearance ▸ Tool forms).
+/// How a tool form's settings are laid out (Options ▸ Appearance ▸ Tool forms).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ToolForms {

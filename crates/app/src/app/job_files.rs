@@ -216,7 +216,7 @@ impl CutCraftApp {
         // the untouched default bit given the sizes a real one has, so a new form warns of
         // nothing the beginner did not set
         starter_tool(&mut params);
-        let params = users_default(page, &fields, id, meta.label, params);
+        let params = users_default(&fields, id, meta.label, &cmd.default_params(), params);
         // a toolpath's form in the standard order
         let fields = if form::picks_bits(&fields) {
             form::arrange(fields)
@@ -906,21 +906,38 @@ pub(super) enum HandOff {
     NotKept,
 }
 
-/// A new toolpath form's settings `params`, with the user's own default for it laid over
-/// them when they set one (Set as Default, on the form's Defaults tab).
+/// A new form's settings `params`, with the user's own default for it laid over them when
+/// they set one (Set as Default, on the form's Defaults tab). A design tool's settings the
+/// job filled in (`built_in` is what they are without it: sizes from the selection, a
+/// position) keep the job's.
 fn users_default(
-    page: crate::pages::Page,
     fields: &[form::Field],
     id: &str,
     label: &str,
+    built_in: &Value,
     params: Value,
 ) -> Value {
-    match crate::form_sets::templates() {
-        Some(templates) if page == crate::pages::Page::Toolpaths && form::picks_bits(fields) => {
-            crate::form_sets::opened_with(&templates, id, label, &params)
-        }
-        _ => params,
+    let Some(templates) = crate::form_sets::templates() else {
+        return params;
+    };
+    if form::picks_bits(fields) {
+        return crate::form_sets::opened_with(&templates, id, label, &params);
     }
+    if !form::form_tabs::has_defaults(id, fields) {
+        return params;
+    }
+    let users = crate::form_sets::opened_with(&templates, id, label, built_in);
+    let mut params = params;
+    if let Some(map) = params.as_object_mut() {
+        for (key, value) in map.iter_mut() {
+            if built_in.get(key) == Some(value)
+                && let Some(theirs) = users.get(key)
+            {
+                value.clone_from(theirs);
+            }
+        }
+    }
+    params
 }
 
 impl CutCraftApp {

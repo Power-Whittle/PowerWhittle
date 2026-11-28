@@ -7,7 +7,7 @@ fn form(id: &str) -> Vec<Field> {
 }
 
 fn tab(fields: &[Field], key: &str) -> FormTab {
-    tab_of(fields.iter().find(|f| f.key == key).unwrap())
+    tab_of(fields, fields.iter().find(|f| f.key == key).unwrap())
 }
 
 #[test]
@@ -15,7 +15,7 @@ fn every_toolpath_form_is_tabbed_with_the_bit_first_and_defaults_last() {
     let mut checked = 0;
     for command in registry().iter() {
         let f = arrange(fields(&command.schema()));
-        if !tabbed(&f) {
+        if !crate::form::picks_bits(&f) {
             continue;
         }
         checked += 1;
@@ -122,7 +122,7 @@ fn every_toolpath_forms_own_tab_has_a_short_name() {
     let english = cut_craft_i18n::english();
     let missing: Vec<String> = registry()
         .iter()
-        .filter(|c| tabbed(&fields(&c.schema())))
+        .filter(|c| crate::form::picks_bits(&fields(&c.schema())))
         .map(|c| own_key(c.id()))
         .filter(|k| !english.has(k))
         .collect();
@@ -146,4 +146,44 @@ fn a_warning_names_a_setting_only_as_whole_words() {
     // Profile's side is called Cut: "cuts" is not it, "tabs" is the Tabs block
     let said = "This cuts the piece right out with nothing holding it. Add tabs.";
     assert_eq!(warned_tabs(&profile, &[said], false), [FormTab::Movement]);
+}
+
+#[test]
+fn every_design_form_is_tabbed_shape_first_and_defaults_last() {
+    let mut checked = 0;
+    for command in registry().iter() {
+        let f = arrange(fields(&command.schema()));
+        if kind(command.id(), &f) != Some(FormKind::Design) {
+            continue;
+        }
+        checked += 1;
+        let tabs = tabs_of(&f);
+        assert_eq!(tabs.last(), Some(&FormTab::Defaults), "{}", command.id());
+        assert!(tabs.len() >= 2, "{}: {tabs:?}", command.id());
+        assert!(tabs.iter().all(|t| DESIGN.contains(t)), "{}", command.id());
+        let shown: usize = tabs.iter().map(|&t| on_tab(&f, t).len()).sum();
+        assert_eq!(shown, f.len(), "{}", command.id());
+    }
+    assert!(checked > 12, "{checked}");
+}
+
+#[test]
+fn a_design_tools_settings_go_on_shape_size_and_place_or_options() {
+    let f = form("array_copy");
+    assert_eq!(tab(&f, "rows"), FormTab::Shape);
+    assert_eq!(tab(&f, "spacing"), FormTab::Place);
+    assert_eq!(tab(&f, "x"), FormTab::Place);
+    assert_eq!(tab(&f, "group_copies"), FormTab::Options);
+    assert!(tabbed("array_copy", &f));
+    // a short form stands on one page, its saved settings at its foot
+    let f = form("draw_rectangle");
+    assert!(!tabbed("draw_rectangle", &f));
+    assert!(has_defaults("draw_rectangle", &f));
+    let f = form("embellish");
+    assert_eq!(tab(&f, "border_width"), FormTab::Shape, "its Pattern block");
+    assert_eq!(tab(&f, "height"), FormTab::Place, "its 3D carving block");
+    assert_eq!(tab(&f, "name"), FormTab::Options, "the component's");
+    assert!(!tabbed("trace_bitmap", &form("trace_bitmap")));
+    assert!(!has_defaults("layer_properties", &form("layer_properties")));
+    assert!(has_defaults("draw_circle", &form("draw_circle")));
 }

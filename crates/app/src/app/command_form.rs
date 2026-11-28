@@ -155,15 +155,17 @@ impl CutCraftApp {
         open.dirty |= listed.get();
         // what a form adds under its settings goes on its own tab (Profile's Edit Tabs
         // window, open from Movement, stands whichever tab is shown)
-        if matches!(tab, None | Some(FormTab::Own)) || form_id == "profile_toolpath" {
+        let extras_tab = form::form_tabs::extras_tab(&open.fields);
+        if tab.is_none_or(|t| t == extras_tab) || form_id == "profile_toolpath" {
             self.form_extras(ui, form_id);
         }
         // the saved settings: on the Defaults tab, or at the foot of a one-page form
-        let one_page_toolpath = tab.is_none()
-            && self.form.as_ref().is_some_and(|f| {
-                f.page == super::Page::Toolpaths && form::form_tabs::tabbed(&f.fields)
-            });
-        if tab == Some(FormTab::Defaults) || one_page_toolpath {
+        let one_page = tab.is_none()
+            && self
+                .form
+                .as_ref()
+                .is_some_and(|f| form::form_tabs::has_defaults(f.id, &f.fields));
+        if tab == Some(FormTab::Defaults) || one_page {
             self.defaults_tab(ui);
         }
         if let Some(ask) = asked.get() {

@@ -1,7 +1,7 @@
 //! A toolpath form's tabs ([`crate::form::form_tabs`]): the strip across its top, which tab
 //! is shown, and its Defaults tab.
 
-use super::{CutCraftApp, Page, egui};
+use super::{CutCraftApp, egui};
 use crate::form::form_tabs::{self, Dot, FormTab};
 use crate::options::{CalculateButton, ToolForms};
 
@@ -22,7 +22,7 @@ impl CutCraftApp {
             && self
                 .form
                 .as_ref()
-                .is_some_and(|f| f.page == Page::Toolpaths && form_tabs::tabbed(&f.fields))
+                .is_some_and(|f| form_tabs::tabbed(f.id, &f.fields))
     }
 
     /// The tab the open form shows, when it is tabbed.
@@ -44,12 +44,11 @@ impl CutCraftApp {
     }
 
     /// Keeps which of the open form's settings are changed from a new form's, for the
-    /// blue bar beside each; none on a form that is not a toolpath's.
+    /// blue bar beside each. Only a toolpath's: a design tool's form opens on the job's own
+    /// sizes and selection, so most of its settings differ from a new form's.
     pub(super) fn note_changed_settings(&self, ctx: &egui::Context) {
         let keys = match (self.form.as_ref(), self.form_defaults()) {
-            (Some(form), Some(defaults))
-                if form.page == Page::Toolpaths && form_tabs::tabbed(&form.fields) =>
-            {
+            (Some(form), Some(defaults)) if crate::form::picks_bits(&form.fields) => {
                 form_tabs::changed_keys(&form.fields, &form.params, &defaults)
             }
             _ => vec![],
@@ -90,7 +89,11 @@ impl CutCraftApp {
         .flatten()
         .collect();
         let warned = form_tabs::warned_tabs(&form.fields, &said, about_bit);
-        let changed = form_tabs::changed_tabs(&form.fields, &form.params, &defaults);
+        let changed = if crate::form::picks_bits(&form.fields) {
+            form_tabs::changed_tabs(&form.fields, &form.params, &defaults)
+        } else {
+            vec![]
+        };
         let now = said.join("\n");
         if said.is_empty() && !about_bit {
             form.tabs.turned_for = None;
@@ -105,7 +108,7 @@ impl CutCraftApp {
         }
         let tabs = form_tabs::tabs_of(&form.fields);
         if !tabs.contains(&form.tabs.tab) {
-            form.tabs.tab = tabs.first().copied().unwrap_or(FormTab::Cutting);
+            form.tabs.tab = tabs.first().copied().unwrap_or(FormTab::Defaults);
         }
         let own = form_tabs::own_name(
             form.id,
