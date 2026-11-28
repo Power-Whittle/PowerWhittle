@@ -494,10 +494,11 @@ setting-small-at-the-right-of-2d911c = Small, at the right of the settings they 
 setting-full-width-582e90 = Full width
 setting-across-the-form-above-the-e8fcef = Across the form, above the settings they mark
 setting-tool-forms-4b135c = Tool forms
-setting-how-a-toolpath-form-s-6b047d =
-    How a toolpath form's settings are laid out. Tabs: a few short pages across the top
-    (Bit & Depth, the toolpath's own, Where, Movement, Finishing, Defaults), a dot on a
-    tab with a warning or a changed setting. One page: every setting in one long list
+setting-how-a-tool-form-s-c0b908 =
+    How a tool form's settings are laid out. Tabs: a long form's are a few short pages
+    across the top (a toolpath's Bit & Depth, its own, Where, Movement, Finishing,
+    Defaults; a design tool's Shape, Size & Place, Options, Defaults), a dot on a tab with
+    a warning or a changed setting. One page: every setting in one long list
 setting-tabs-c4824d = Tabs
 setting-a-few-short-pages-across-000665 = A few short pages across the top
 setting-one-page-5ca60e = One page

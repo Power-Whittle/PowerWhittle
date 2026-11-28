@@ -184,7 +184,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:text"),
             },
             Step {
-                caption: "Pick a **Font** and set the **Height** of the capital letters. The \
+                caption: "Pick a **Font** on the **Shape** tab, then on the **Size & Place** tab set the **Height** of the capital letters. The \
                           words on the sheet change as you go.",
                 setup: |_, _| {},
                 mark: Mark::At("field:height"),

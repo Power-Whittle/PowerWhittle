@@ -15,6 +15,16 @@ nothing more to press; **New Shape** leaves it as it is to type another. Tools t
 what is selected say **Apply**, toolpaths say **Calculate**. **Close** (or Esc) puts the
 tool away, keeping what is there; **Cancel** takes back what the tool did.
 
+A tool with a long form splits it into tabs across its top, the same on every tool:
+**Shape** (what it makes: its style, text, pattern and counts), **Size & Place** (how big it
+is and where), **Options** (layers, groups, combining, its switches and its name) and
+**Defaults**. A tab with nothing on it is left out. On **Defaults**, **Save as…** keeps the
+form's settings under a name to pick again later, **Set as Default** makes them what the
+tool opens with next time (sizes and places it takes from what you selected stay the
+job's), and **Reset** puts back PowerWhittle's own. A short form, such as Draw Rectangle,
+stands on one page with these at its foot. See [Toolpaths](help:toolpaths) for how saved
+settings are kept.
+
 On the **Layers** tab, the eye shows or hides a layer and the padlock locks it against
 changes. Neither touches anything else about the layer: its name and its material (set
 with right-click ▸ Rename, which toolpaths use to pick feeds and speeds) stay as they are.

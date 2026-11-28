@@ -330,7 +330,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:axis"),
             },
             Step {
-                caption: "Tick **Turn the second segment over** so its far side faces up to be \
+                caption: "On the **Options** tab, tick **Turn the second segment over** so its far side faces up to be \
                           machined.",
                 setup: |_, _| {},
                 mark: Mark::At("field:turn_over"),
@@ -997,7 +997,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:strands"),
             },
             Step {
-                caption: "Set the **Distance** (with Pitch: how far a strand goes in one turn) \
+                caption: "On the **Size & Place** tab, set the **Distance** (with Pitch: how far a strand goes in one turn) \
                           and the **Twist**: which way it turns.",
                 setup: |_, _| {},
                 mark: Mark::At("field:distance"),
