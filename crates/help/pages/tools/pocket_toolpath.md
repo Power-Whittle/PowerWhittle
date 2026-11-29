@@ -41,6 +41,15 @@ see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 
 The bit clears the inside in rows that overlap a little. How far over each row moves is the [stepover](help:stepover): it starts at the bit's, from the Bit Library, and the form's **Stepover** on the **Bit & Depth** tab can lower it for this pocket, never raise it. **Pocket Allowance** (PA on the picture beside the Clear Pocket settings) is left on the walls after all of it, for a later finishing pass; a negative one cuts past the vectors.
 
+## Several pockets in one toolpath
+
+Select several shapes before you press **Pocket** and one toolpath clears them all. **Cut Order**, with the Cut Depth, says in what order:
+
+- **One pocket at a time** (the usual choice): the bit cuts one pocket all the way to its Cut Depth, edge pass and all, then moves to the nearest pocket left. It starts with the pocket nearest the job's origin. This is the fewest trips across the job, so the fastest and least wear on the machine.
+- **All pockets each pass**: the bit clears every pocket to the first pass depth, then goes back round them all for the next pass, and so on. Pick it when pockets sit so close that the thin wall between them is better cut down evenly from both sides.
+
+![One pocket at a time against all pockets each pass, for six pockets cut in two passes](pictures/pocket_toolpath/cut-order.png)
+
 With clearance bits added, a big pocket can take a while to calculate. The progress window
 gives each bit its share of the bar and says about how long is left
 ([Long jobs and the time left](help:progress)).

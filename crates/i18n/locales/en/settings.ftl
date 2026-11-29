@@ -1263,6 +1263,18 @@ setting-drop-the-finished-toolpath-onto-158a5f =
 setting-what-the-toolpath-is-called-2e1d63 = What the toolpath is called in the toolpath list
 
 ## Pocket Toolpath (pocket_toolpath)
+setting-cut-order-388ceb = Cut Order
+setting-with-several-pockets-finish-each-df9d68 =
+    With several pockets: finish each one before going to the next, or cut them all a
+    pass depth at a time
+setting-one-pocket-at-a-time-789270 = One pocket at a time
+setting-each-pocket-cut-to-its-b412a0 =
+    Each pocket cut to its full depth, edge pass and all, before the bit moves on to the
+    nearest one left: the fewest trips across the job
+setting-all-pockets-each-pass-c54f09 = All pockets each pass
+setting-every-pocket-cleared-at-one-17b1fd =
+    Every pocket cleared at one pass depth before any goes deeper: for pockets so close
+    together that the thin wall between them is better cut down evenly
 setting-the-bit-that-cuts-the-681f60 = The bit that cuts the walls and finishes the pocket; Select… picks one from your bits
 setting-clearance-bits-b6bdcb = Clearance Bits
 setting-bigger-bits-that-clear-the-ac906a =
