@@ -1,6 +1,6 @@
 //! A tool: its shape, sizes and cutting data.
 
-use super::{Deserialize, JsonSchema, Serialize, pass_depths};
+use super::{Deserialize, JsonSchema, Serialize, exact_pass_depths, pass_depths};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -227,6 +227,17 @@ pub struct Tool {
     #[serde(default, skip_serializing_if = "is_nothing")]
     #[schemars(skip)]
     pub last_pass: f64,
+    /// This toolpath's own pass depth, set in Edit Passes, no deeper than the bit's
+    /// `pass_depth`; 0 for the bit's. Kept with the toolpath, so a deeper cut later goes on
+    /// at it
+    #[serde(default, skip_serializing_if = "is_nothing")]
+    #[schemars(skip)]
+    pub step: f64,
+    /// When `step` does not go into the cut depth a whole number of times: true for even
+    /// passes no deeper than it, false for passes exactly at it with a shorter last pass
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[schemars(skip)]
+    pub step_even: bool,
     /// The Bit Library group it sits in, `/` between levels (`Metric Bits/End Mills`);
     /// empty at the top (added with tool groups)
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -591,6 +602,26 @@ impl Tool {
         }
     }
 
+    /// How deep each pass goes: the toolpath's own `step` where Edit Passes set one, else
+    /// the bit's pass depth.
+    pub fn per_pass(&self) -> f64 {
+        if self.step > 0.0 {
+            self.step
+        } else {
+            self.pass_depth
+        }
+    }
+
+    /// Passes (negative z) down to `depth` at `per_pass`: even ones for the bit's pass depth
+    /// or an even `step`, else each exactly `step` below the last with what is left over
+    /// the last pass.
+    fn stepped(&self, depth: f64) -> Vec<f64> {
+        if self.step > 0.0 && !self.step_even {
+            return exact_pass_depths(depth, self.step);
+        }
+        pass_depths(depth, self.per_pass())
+    }
+
     /// Its passes (negative z) down to `depth`: those set by hand that are above it (none of
     /// them: one pass), going on at the pass depth below the depth they were set for, or even
     /// ones at the pass depth over all but a set last pass, then `depth` itself.
@@ -607,12 +638,12 @@ impl Tool {
             // set for a shallower cut, they stop where that cut did: the rest goes on at the
             // pass depth, so making the cut deeper later never ends in one heavy pass
             let set_for = self.passes_for;
-            if set_for > 0.0 && depth > set_for + 1e-6 && self.pass_depth > 0.0 {
+            if set_for > 0.0 && depth > set_for + 1e-6 && self.per_pass() > 0.0 {
                 if set.last().is_none_or(|&d| d < set_for - 1e-6) {
                     set.push(set_for);
                 }
                 let below = set_for;
-                let rest = pass_depths(depth - below, self.pass_depth);
+                let rest = self.stepped(depth - below);
                 return set
                     .iter()
                     .map(|d| -d)
@@ -622,11 +653,11 @@ impl Tool {
             return set.iter().map(|d| -d).chain([-depth]).collect();
         }
         if self.last_pass > 0.0 && self.last_pass < depth {
-            let mut depths = pass_depths(depth - self.last_pass, self.pass_depth);
+            let mut depths = self.stepped(depth - self.last_pass);
             depths.push(-depth);
             return depths;
         }
-        pass_depths(depth, self.pass_depth)
+        self.stepped(depth)
     }
 
     /// The side angle (radians) of a tool that tapers out to its shank, if it does.
@@ -781,6 +812,8 @@ impl Default for Tool {
             passes: vec![],
             passes_for: 0.0,
             last_pass: 0.0,
+            step: 0.0,
+            step_even: false,
             group: String::new(),
             notes: String::new(),
             rate_units: RateUnits::default(),

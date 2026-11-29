@@ -110,10 +110,23 @@ impl CutCraftApp {
         self.tools.pick_in(name, &material, &self.materials)
     }
 
-    /// Copies a database tool, cutting the material under the selection, into the open form.
+    /// Copies a database tool, cutting the material under the selection, into the open form,
+    /// keeping the pass depth Edit Passes set where the new bit can cut it (said when not).
     pub(super) fn choose_tool(&mut self, name: &str) {
         let picked = self.pick_tool(name);
-        if let (Some(form), Some(tool)) = (&mut self.form, picked) {
+        if let (Some(form), Some(mut tool)) = (&mut self.form, picked) {
+            let before = serde_json::from_value::<cut_craft_core::toolpath::Tool>(
+                form.params["tool"].clone(),
+            )
+            .ok();
+            if let Some(before) = before
+                && !super::passes::keep_step(&before, &mut tool)
+            {
+                self.status.set_message(&cut_craft_i18n::tr!(
+                    "passes-step-dropped",
+                    name = tool.name.clone()
+                ));
+            }
             form.params["tool"] = serde_json::to_value(tool).expect("tools serialize");
         }
     }

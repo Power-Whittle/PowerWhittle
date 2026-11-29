@@ -119,3 +119,33 @@ fn the_small_view_snaps_only_when_let_go() {
     h.frame(vec![]);
     assert_eq!(h.small_view_corner(), egui::Align2::LEFT_TOP);
 }
+
+#[test]
+fn the_small_views_x_closes_it_and_leaves_the_big_view_up() {
+    let mut h = Harness::new();
+    h.show_view(View::ThreeD);
+    h.given_split(Some(Split::Picture));
+    h.frame(vec![]);
+    h.frame(vec![]);
+    h.click(last_text(&h, "×"), Modifiers::NONE);
+    assert_eq!(h.split(), None, "the small view is gone");
+    assert_eq!(h.view(), &View::ThreeD, "the big view stays up");
+}
+
+#[test]
+fn picture_in_picture_has_no_key_until_one_is_set_for_it() {
+    let mut h = Harness::new();
+    let rows = h.shortcut_rows("picture");
+    let row = rows
+        .iter()
+        .find(|r| r.id == "split_picture")
+        .expect("found by its name in Mouse and Shortcuts");
+    assert_eq!(row.label, "Picture in Picture");
+    assert!(row.shortcuts.is_empty(), "no key of its own");
+    h.add_shortcut("split_picture", shortcut::parse_trigger("F7").unwrap());
+    h.apply_options();
+    h.frame(vec![key(Key::F7)]);
+    assert_eq!(h.split(), Some(Split::Picture), "the key set turns it on");
+    h.frame(vec![key(Key::F7)]);
+    assert_eq!(h.split(), None, "and off again");
+}

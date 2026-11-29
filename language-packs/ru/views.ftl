@@ -103,4 +103,5 @@ views-split-divider = Перетащите, чтобы дать одному в�
 views-split-swap = Поменять виды местами
 views-picture-bar = Перетащите в другой угол
 views-picture-swap = Поменять: сделать этот вид большим
+views-picture-close = Закрыть маленький вид; большой останется
 views-rotary-seam-angle = A { $degrees }°

@@ -119,6 +119,11 @@ pub struct ToolpathSettings {
         extend("x-widget" = "drop-down", "x-show-when" = {"remove_air": true})
     )]
     pub air_across: cut_craft_core::air_removal::Across,
+    /// When a Pass Depth typed in Edit Passes does not go into the cut depth a whole number
+    /// of times: 2 mm passes on a 5 mm cut
+    #[serde(default)]
+    #[schemars(title = "Pass Depth leftover", extend("x-widget" = "drop-down"))]
+    pub pass_leftover: PassLeftover,
     /// Off (safest): Save Toolpaths and Send to Machine wait until every warning from the
     /// checks before cutting is ticked as read. On: the warnings still show, but saving does
     /// not wait for them. Errors and the collet or spindle touching the material still wait
@@ -127,6 +132,19 @@ pub struct ToolpathSettings {
     #[serde(default)]
     #[schemars(title = "Save without ticking warnings")]
     pub save_without_ticking_warnings: bool,
+}
+
+/// What a toolpath's own pass depth does with what is left over at the bottom of the cut.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PassLeftover {
+    /// Every pass exactly as deep as typed, the last one shorter: 2, 4 and 5 mm
+    #[default]
+    #[schemars(title = "Short last pass")]
+    ShortLastPass,
+    /// Even passes no deeper than typed: 1.67, 3.33 and 5 mm
+    #[schemars(title = "Even passes")]
+    Even,
 }
 
 /// Two minutes to stop, change a bit by hand and zero it again.
@@ -144,32 +162,10 @@ pub(super) fn preview_speed() -> f64 {
 }
 
 impl ToolpathSettings {
-    /// The settings without an options file: the display's own starting state `d`, and
-    /// PowerWhittle's own defaults.
-    pub(super) fn starting(d: &Display) -> Self {
-        Self {
-            auto_open_3d_view: d.auto_open_3d,
-            create_2d_previews: d.previews_2d,
-            solid_2d_previews: d.solid_previews,
-            solid_2d_preview_color: d.solid_colour,
-            tolerance_2d: tolerance(),
-            tolerance_3d: tolerance(),
-            tolerance_vcarve: tolerance(),
-            preview_multiplier: preview_speed(),
-            keep_out_labels: d.keep_out_labels,
-            clip_at_keep_out_zones: false,
-            change_by_hand: change_by_hand(),
-            change_by_changer: change_by_changer(),
-            file_name_underscores: false,
-            bit_in_file_names: true,
-            advanced_rotary: false,
-            vcarve_style: cmd_vcarve_engrave_toolpath::Style::default(),
-            vcarve_order: cmd_vcarve_engrave_toolpath::Order::default(),
-            vcarve_direction: cmd_vcarve_engrave_toolpath::Direction::default(),
-            remove_air: true,
-            air_across: cut_craft_core::air_removal::Across::default(),
-            save_without_ticking_warnings: false,
-        }
+    /// Whether a toolpath's own pass depth makes even passes no deeper than it, rather than
+    /// passes exactly at it with a shorter last pass.
+    pub fn even_steps(&self) -> bool {
+        self.pass_leftover == PassLeftover::Even
     }
 
     /// How saved G-code files are named.

@@ -212,6 +212,34 @@ impl Favourites {
     }
 }
 
+/// The toolpath settings to start with, from what the views draw `d`.
+fn toolpath_defaults(d: &Display) -> ToolpathSettings {
+    ToolpathSettings {
+        auto_open_3d_view: d.auto_open_3d,
+        create_2d_previews: d.previews_2d,
+        solid_2d_previews: d.solid_previews,
+        solid_2d_preview_color: d.solid_colour,
+        tolerance_2d: tolerance(),
+        tolerance_3d: tolerance(),
+        tolerance_vcarve: tolerance(),
+        preview_multiplier: preview_speed(),
+        keep_out_labels: d.keep_out_labels,
+        clip_at_keep_out_zones: false,
+        change_by_hand: change_by_hand(),
+        change_by_changer: change_by_changer(),
+        file_name_underscores: false,
+        bit_in_file_names: true,
+        advanced_rotary: false,
+        vcarve_style: cmd_vcarve_engrave_toolpath::Style::default(),
+        vcarve_order: cmd_vcarve_engrave_toolpath::Order::default(),
+        vcarve_direction: cmd_vcarve_engrave_toolpath::Direction::default(),
+        remove_air: true,
+        air_across: cut_craft_core::air_removal::Across::default(),
+        pass_leftover: toolpaths::PassLeftover::default(),
+        save_without_ticking_warnings: false,
+    }
+}
+
 impl Default for Options {
     /// What the views draw without settings: the display's own starting state.
     fn default() -> Self {
@@ -240,7 +268,7 @@ impl Default for Options {
                 smooth_turns: true,
                 home_view: None,
             },
-            toolpaths: ToolpathSettings::starting(&d),
+            toolpaths: toolpath_defaults(&d),
             language: Language::default(),
             icons: IconChoice::default(),
             performance: Performance::default(),

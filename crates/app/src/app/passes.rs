@@ -1,6 +1,7 @@
 //! Edit Passes: a window over a toolpath form showing each pass down to the cut depth as a
 //! line through the material, where passes are clicked on (or off), dragged, spread evenly,
-//! or made to leave a thin last pass. Kept on the form's tool as `passes` and `last_pass`.
+//! set to a pass depth of the toolpath's own, or made to leave a thin last pass. Kept on the
+//! form's tool as `passes`, `step` and `last_pass`.
 
 use super::trimmed;
 use crate::form;
@@ -12,9 +13,10 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 use serde_json::Value;
 
-/// The Edit Passes… button under a form's tool, and its window while open. Whether the
-/// passes changed.
-pub(super) fn edit_passes(ui: &mut egui::Ui, params: &mut Value, units: Units) -> bool {
+/// The Edit Passes… button under a form's tool, and its window while open. `even` is the
+/// setting for a pass depth that does not go into the cut evenly (even passes no deeper
+/// than it, rather than a shorter last pass). Whether the passes changed.
+pub(super) fn edit_passes(ui: &mut egui::Ui, params: &mut Value, units: Units, even: bool) -> bool {
     let Some(depth) = cut_depth(params) else {
         return false;
     };
@@ -30,23 +32,33 @@ pub(super) fn edit_passes(ui: &mut egui::Ui, params: &mut Value, units: Units) -
     {
         open = true;
     }
-    let before = (tool.passes.clone(), tool.last_pass);
+    let before = kept(&tool);
     if open {
         egui::Window::new(tr!("passes-edit-passes"))
             .id(egui::Id::unique("edit_passes_window"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
-            .show(ui.ctx(), |ui| editor(ui, &mut tool, depth, units));
+            .show(ui.ctx(), |ui| editor(ui, &mut tool, depth, units, even));
     }
     ui.data_mut(|d| d.insert_temp(id, open));
-    let changed = before != (tool.passes.clone(), tool.last_pass);
+    let changed = before != kept(&tool);
     if changed {
         // so a deeper cut later goes on below them at the pass depth
         tool.passes_for = if tool.passes.is_empty() { 0.0 } else { depth };
         params["tool"] = serde_json::to_value(&tool).expect("a tool serialises");
     }
     changed
+}
+
+/// What Edit Passes sets on a tool, to tell whether it changed.
+fn kept(tool: &Tool) -> (Vec<f64>, f64, f64, bool) {
+    (
+        tool.passes.clone(),
+        tool.last_pass,
+        tool.step,
+        tool.step_even,
+    )
 }
 
 /// The depth a form cuts to, which Edit Passes splits: its `depth` (Fluting's
@@ -125,7 +137,7 @@ pub(super) fn deepest_gap(depths: &[f64]) -> f64 {
 }
 
 /// The window's inside: the picture of the passes beside the ways to set them.
-fn editor(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, units: Units) {
+fn editor(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, units: Units, even: bool) {
     let (per, unit) = form::shown_in("mm", units).unwrap_or((1.0, "mm"));
     let show = |mm: f64| format!("{} {unit}", trimmed(mm / per));
     let depths: Vec<f64> = tool.pass_depths(depth).iter().map(|z| -z).collect();
@@ -153,7 +165,7 @@ fn editor(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, units: Units) {
             tool.passes = set;
             tool.last_pass = 0.0;
         }
-        ui.vertical(|ui| controls(ui, tool, depth, depths.len(), per, unit));
+        ui.vertical(|ui| controls(ui, tool, depth, &depths, (per, unit), even));
     });
     ui.weak(tr!("passes-click-the-picture-to-add"));
 }
@@ -289,37 +301,82 @@ fn why_kept(
     }
 }
 
-/// The number of passes and Spread Evenly, a last pass thickness, and back to the tool's
-/// own pass depth.
-fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f64, unit: &str) {
-    let id = egui::Id::unique("edit_passes_count");
+/// `count` passes spread evenly down a cut `depth`, the last at it.
+pub(super) fn spread(depth: f64, count: usize) -> Vec<f64> {
+    #[expect(clippy::cast_precision_loss, reason = "a small count")]
+    let step = depth / count.max(1) as f64;
+    #[expect(clippy::cast_precision_loss, reason = "a small count")]
+    let set = (1..=count.max(1)).map(|i| step * i as f64).collect();
+    set
+}
+
+/// Sets `tool`'s own pass depth to `step` (no deeper than the bit cuts, `most`), its passes
+/// then at it: `even` for even passes no deeper than it, else exactly at it with a shorter
+/// last pass. Passes set by hand give way to it; a thin last pass stays.
+pub(super) fn set_step(tool: &mut Tool, step: f64, most: f64, even: bool) {
+    tool.step = step.min(most).max(0.0);
+    tool.step_even = even;
+    tool.passes.clear();
+}
+
+/// The Passes box, always the passes there are, and the Pass Depth box beside it, linked;
+/// Spread Evenly, a last pass thickness, and back to the bit's own pass depth.
+fn controls(
+    ui: &mut egui::Ui,
+    tool: &mut Tool,
+    depth: f64,
+    depths: &[f64],
+    (per, unit): (f64, &str),
+    even: bool,
+) {
     let most = most_gap(tool);
     // no fewer than the bit can cut the depth in
     let fewest = fewest(depth, most).min(100);
-    let mut wanted = ui
-        .data(|d| d.get_temp::<usize>(id))
-        .unwrap_or(count)
-        .max(fewest);
-    ui.horizontal(|ui| {
+    let count = depths.len();
+    let mut wanted = count.max(1);
+    egui::Grid::new("edit_passes_boxes").show(ui, |ui| {
         ui.label(tr!("passes-passes"));
-        ui.add(
-            Number::new(&mut wanted)
-                .range(fewest..=100)
-                .name(tr!("passes-passes")),
-        )
-        .on_hover_hint(tr!("passes-fewest", count = fewest));
+        let typed = ui
+            .add(
+                Number::new(&mut wanted)
+                    .range(fewest..=100)
+                    .name(tr!("passes-passes")),
+            )
+            .on_hover_hint(tr!("passes-fewest", count = fewest));
+        if typed.changed() && wanted != count {
+            tool.passes = spread(depth, wanted);
+            tool.last_pass = 0.0;
+        }
+        ui.end_row();
+        // the toolpath's own pass depth as typed, else the deepest pass there is
+        let by_hand = !tool.passes.is_empty();
+        let uneven = by_hand && !even_gaps(depths);
+        ui.label(tr!("passes-pass-depth"));
+        let mut shown = shown_step(tool, depths) / per;
+        let top = if most.is_finite() { most } else { depth };
+        let typed = ui
+            .add(
+                Number::new(&mut shown)
+                    .range(0.01 / per..=top / per)
+                    .speed(0.01)
+                    .suffix(format!(" {unit}"))
+                    .name(tr!("passes-pass-depth")),
+            )
+            .on_hover_hint(tr!("passes-pass-depth-hint"));
+        if typed.changed() {
+            set_step(tool, shown * per, most, even);
+        }
+        if uneven {
+            ui.weak(tr!("passes-uneven"));
+        }
+        ui.end_row();
     });
-    ui.data_mut(|d| d.insert_temp(id, wanted));
     if ui
         .button(tr!("passes-spread-evenly"))
         .on_hover_hint(tr!("passes-that-many-passes-each-as"))
         .clicked()
     {
-        #[expect(clippy::cast_precision_loss, reason = "a small count")]
-        let step = depth / wanted as f64;
-        #[expect(clippy::cast_precision_loss, reason = "a small count")]
-        let set = (1..=wanted).map(|i| step * i as f64).collect();
-        tool.passes = set;
+        tool.passes = spread(depth, count.max(fewest));
         tool.last_pass = 0.0;
     }
     ui.separator();
@@ -331,7 +388,7 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
     {
         tool.passes.clear();
         tool.last_pass = if thin {
-            (depth / 10.0).min(tool.pass_depth)
+            (depth / 10.0).min(tool.per_pass())
         } else {
             0.0
         };
@@ -344,7 +401,7 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
                     .range(0.0..=depth.min(most) / per)
                     .speed(0.01)
                     .suffix(format!(" {unit}"))
-                    .name("Last Pass Thickness"),
+                    .name(tr!("passes-last-pass-thickness")),
             )
             .changed()
         {
@@ -355,7 +412,7 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
     ui.separator();
     if ui
         .add_enabled(
-            !tool.passes.is_empty() || tool.last_pass > 0.0,
+            !tool.passes.is_empty() || tool.last_pass > 0.0 || tool.step > 0.0,
             egui::Button::new(tr!("passes-from-pass-depth")),
         )
         .on_hover_hint(tr!("passes-even-passes-no-deeper-than"))
@@ -363,7 +420,53 @@ fn controls(ui: &mut egui::Ui, tool: &mut Tool, depth: f64, count: usize, per: f
     {
         tool.passes.clear();
         tool.last_pass = 0.0;
+        tool.step = 0.0;
+        tool.step_even = false;
     }
+}
+
+/// Gives `to` (a bit picked in place of `from`) the pass depth Edit Passes set on `from`,
+/// where `to` can cut that deep in one pass. False when it could not, and so was dropped for
+/// `to`'s own pass depth.
+pub(super) fn keep_step(from: &Tool, to: &mut Tool) -> bool {
+    if from.step <= 0.0 {
+        return true;
+    }
+    if from.step > most_gap(to) + 1e-6 {
+        return false;
+    }
+    to.step = from.step;
+    to.step_even = from.step_even;
+    true
+}
+
+/// What the Pass Depth box shows: the toolpath's own pass depth as typed, unless passes
+/// set by hand took its place, else the deepest pass of `depths`.
+pub(super) fn shown_step(tool: &Tool, depths: &[f64]) -> f64 {
+    if tool.step > 0.0 && tool.passes.is_empty() {
+        tool.step
+    } else {
+        deepest_gap(depths)
+    }
+}
+
+/// Whether every pass of `depths` (top down, the cut depth last) goes as deep as the next,
+/// a shorter last pass left over allowed.
+pub(super) fn even_gaps(depths: &[f64]) -> bool {
+    let mut over = 0.0;
+    let gaps: Vec<f64> = depths
+        .iter()
+        .map(|&d| {
+            let gap = d - over;
+            over = d;
+            gap
+        })
+        .collect();
+    let Some((&first, rest)) = gaps.split_first() else {
+        return true;
+    };
+    let (last, middle) = rest.split_last().map_or((first, &[][..]), |(l, m)| (*l, m));
+    middle.iter().all(|g| (g - first).abs() < 1e-3) && last <= first + 1e-3
 }
 
 #[cfg(test)]

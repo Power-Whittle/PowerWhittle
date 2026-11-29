@@ -214,7 +214,7 @@ impl CutCraftApp {
     }
 
     /// The view picked (2D or 3D) fills the room; the other sits small in a corner. Drag
-    /// the small view's bar to another corner; ⇄ on it swaps which view is big.
+    /// the small view's bar to another corner; ⇄ on it swaps which view is big, × closes it.
     fn picture_in_picture(&mut self, ui: &mut egui::Ui, room: egui::Rect) {
         let big_2d = self.view == View::TwoD;
         self.view_in(ui, room, big_2d);
@@ -255,16 +255,24 @@ impl CutCraftApp {
             egui::TextStyle::Small.resolve(ui.style()),
             ui.visuals().text_color(),
         );
-        let swap = egui::Rect::from_min_size(
+        let close = egui::Rect::from_min_size(
             bar.right_top() - egui::vec2(row, 0.0),
             egui::Vec2::splat(row),
         );
+        let swap = close.translate(egui::vec2(-row, 0.0));
         if ui
             .put(swap, egui::Button::new("⇄"))
             .on_hover_hint(tr!("views-picture-swap"))
             .clicked()
         {
             self.view = if big_2d { View::ThreeD } else { View::TwoD };
+        }
+        if ui
+            .put(close, egui::Button::new("×"))
+            .on_hover_hint(tr!("views-picture-close"))
+            .clicked()
+        {
+            self.split = None;
         }
     }
 }

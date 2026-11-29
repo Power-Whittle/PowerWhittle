@@ -177,6 +177,14 @@ setting-stay-down-at-a-fast-eb8884 = Stay down at a fast feed
 setting-the-same-path-at-a-d82550 =
     The same path at a fast feed (no extra plunges), slowing to the cutting feed before
     the bit meets material again
+setting-pass-depth-leftover-b1ff24 = Pass Depth leftover
+setting-when-a-pass-depth-typed-3b2b5a =
+    When a Pass Depth typed in Edit Passes does not go into the cut depth a whole number
+    of times: 2 mm passes on a 5 mm cut
+setting-short-last-pass-197cf0 = Short last pass
+setting-every-pass-exactly-as-deep-e10403 = Every pass exactly as deep as typed, the last one shorter: 2, 4 and 5 mm
+setting-even-passes-10913e = Even passes
+setting-even-passes-no-deeper-than-1066c0 = Even passes no deeper than typed: 1.67, 3.33 and 5 mm
 setting-save-without-ticking-warnings-6ff35c = Save without ticking warnings
 setting-off-safest-save-toolpaths-and-4c9c35 =
     Off (safest): Save Toolpaths and Send to Machine wait until every warning from the
@@ -1573,11 +1581,19 @@ setting-z-level-665847 = Z Level
 setting-flat-at-each-level-round-0e3738 = Flat at each level, round the model
 setting-3d-raster-8230bf = 3D Raster
 setting-over-the-model-never-deeper-0f0635 = Over the model, never deeper than each level: a more even skin for finishing
-setting-which-order-the-levels-and-7fbb0c = Which order the levels and areas are cut in
+setting-which-area-is-cut-next-79e465 =
+    Which area is cut next. Either way the bit stays down inside each area and lifts once
+    when it is done
 setting-level-by-level-9b3a84 = Level by level
-setting-all-of-each-level-before-d72017 = All of each level before the next one down
+setting-every-area-on-a-level-df3c80 = Every area on a level before the next level down
 setting-depth-first-6a645c = Depth first
 setting-each-separate-area-all-the-820b1b = Each separate area all the way down before moving to the next
+setting-fill-pattern-2ac152 = Fill Pattern
+setting-how-each-level-s-areas-ec8096 =
+    How each level's areas are cleared: lines across them, or rings following their
+    edges in
+setting-straight-lines-back-and-forth-6b6058 = Straight lines back and forth across each area
+setting-rings-round-each-area-s-766ff6 = Rings round each area's edge, stepping in to its middle
 setting-a-pass-round-the-edge-604b15 = A pass round the edge of each level, before or after its raster lines
 setting-round-the-edge-before-the-2139ff = Round the edge before the raster lines
 setting-round-the-edge-after-them-001743 = Round the edge after them

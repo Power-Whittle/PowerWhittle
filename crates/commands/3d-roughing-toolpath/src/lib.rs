@@ -2,11 +2,14 @@
 //! leaving an allowance for the finishing toolpath: flat at each level (Z level), or riding
 //! over the model a pass depth at a time (3D raster).
 
+mod areas;
+
+use areas::{Cutting, LevelRuns};
 use cut_craft_core::accuracy;
 use cut_craft_core::component::{MachiningBoundary, machining_boundary, placed_model};
 use cut_craft_core::compute::compute;
 use cut_craft_core::document::Document;
-use cut_craft_core::entry::{Entry, Ramp, Ramping, path_moves};
+use cut_craft_core::entry::{Entry, Ramp, Ramping};
 use cut_craft_core::geometry::{Path, Point};
 use cut_craft_core::progress;
 use cut_craft_core::simulation::Material;
@@ -47,11 +50,21 @@ pub enum ProfilePass {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Order {
-    /// All of each level before the next one down
+    /// Every area on a level before the next level down
     #[default]
     LevelByLevel,
     /// Each separate area all the way down before moving to the next
     DepthFirst,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Fill {
+    /// Straight lines back and forth across each area
+    #[default]
+    Raster,
+    /// Rings round each area's edge, stepping in to its middle
+    Offset,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
@@ -84,11 +97,18 @@ pub struct Params {
     #[schemars(title = "Roughing Strategy")]
     #[schemars(extend("x-group" = "Strategy"))]
     pub strategy: Strategy,
-    /// Which order the levels and areas are cut in
+    /// Which area is cut next. Either way the bit stays down inside each area and lifts once
+    /// when it is done
     #[serde(default)]
     #[schemars(extend("x-show-when" = {"strategy": "z_level"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub order: Order,
+    /// How each level's areas are cleared: lines across them, or rings following their
+    /// edges in
+    #[serde(default)]
+    #[schemars(title = "Fill Pattern", extend("x-show-when" = {"strategy": "z_level"}))]
+    #[schemars(extend("x-group" = "Strategy"))]
+    pub fill: Fill,
     /// A pass round the edge of each level, before or after its raster lines
     #[serde(default)]
     #[schemars(title = "Profile", extend("x-show-when" = {"strategy": "z_level"}))]
@@ -96,7 +116,7 @@ pub struct Params {
     pub profile: ProfilePass,
     /// Step from line to line the other way: top to bottom along X, left to right along Y
     #[serde(default)]
-    #[schemars(extend("x-show-when" = {"strategy": "z_level"}))]
+    #[schemars(extend("x-show-when" = {"strategy": "z_level", "fill": "raster"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub reverse_step_direction: bool,
     /// Leave out what an earlier pass already cut down to the model
@@ -107,6 +127,7 @@ pub struct Params {
     /// 0° along X, 90° along Y
     #[serde(default)]
     #[schemars(extend("x-unit" = "°"), range(min = 0, max = 90))]
+    #[schemars(extend("x-hide-when" = {"strategy": "z_level", "fill": "offset"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub raster_angle: f64,
     /// Zig zag down from the level above over the ramp distance instead of plunging. Z Level
@@ -143,6 +164,7 @@ impl Default for Params {
             machining_boundary_offset: 0.0,
             strategy: Strategy::ZLevel,
             order: Order::LevelByLevel,
+            fill: Fill::Raster,
             profile: ProfilePass::None,
             reverse_step_direction: false,
             avoid_machined_areas: false,
@@ -169,18 +191,7 @@ impl Command for RoughingToolpath3d {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         let tool = &p.tool;
-        ensure_positive("bit diameter", tool.diameter)?;
-        ensure_positive("pass depth", tool.pass_depth)?;
-        if !(tool.stepover > 0.0 && tool.stepover <= 1.0) {
-            return Err(CommandError::InvalidParams(
-                "set the bit's clearing stepover to more than 0% and at most 100% in the Bit Library".into(),
-            ));
-        }
-        if p.allowance.is_nan() || p.allowance < 0.0 {
-            return Err(CommandError::InvalidParams(
-                "set the allowance to 0 or more".into(),
-            ));
-        }
+        check(p)?;
         // what must be left: the model and the allowance on top of it
         progress::stage("Placing the model");
         let mut leave = placed_model(doc, tool)?;
@@ -212,15 +223,18 @@ impl Command for RoughingToolpath3d {
         } else {
             ProfilePass::None
         };
-        let depth_first_order = z_level && p.order == Order::DepthFirst;
-        let tips = if depth_first_order || profile != ProfilePass::None {
+        // where the bit fits at each level: Z Level's areas and profile passes
+        let tips = if z_level {
             tips(&leave, tool, &regions)
         } else {
             vec![]
         };
+        // offset rings no further apart than the bit's radius, so nothing is left between
+        let fill = if z_level { p.fill } else { Fill::Raster };
+        let pattern = (profile, fill, step.min(tool.diameter / 2.0));
         let steps = levels.len() + 2; // the bar: placing the model, each level, linking
         progress::report_steps(1, steps);
-        let runs: Vec<Vec<Vec<DVec3>>> = levels
+        let runs: Vec<LevelRuns> = levels
             .iter()
             .enumerate()
             .map(|(i, &level)| {
@@ -243,28 +257,32 @@ impl Command for RoughingToolpath3d {
                     over_ceiling: !z_level,
                 };
                 Ok(progress::part(i + 1, steps, || {
-                    level_runs(&drop, &lines, &inside, profile, &tips)
+                    level_runs(&drop, &lines, &inside, pattern, &tips)
                 }))
             })
             .collect::<Result<_, CommandError>>()?;
         progress::stage("Linking the passes");
-        let order = if depth_first_order {
-            depth_first(&leave, &levels, &runs, &tips)
-        } else {
-            (0..levels.len())
-                .flat_map(|i| (0..runs[i].len()).map(move |j| (i, j)))
-                .collect()
-        };
         let clear = |a, b| leave.overcut_on(tool, a, b, &peaks) <= tolerance;
-        let moves = connect(
-            &runs,
-            order,
-            &levels,
-            p,
-            2.0 * step,
-            doc.job.clearance,
-            &clear,
-        );
+        let reach = 2.0 * step;
+        let moves = if z_level {
+            let entry = ramp_entry(p.ramp_distance);
+            Cutting {
+                grid: &leave,
+                tips: &tips,
+                levels: &levels,
+                order: p.order,
+                rings_first: profile == ProfilePass::First,
+                radius: tool.diameter / 2.0,
+                reach,
+                safe: doc.job.clearance,
+                ramp: p.ramp_plunge_moves.then_some(&entry),
+                clear: &clear,
+            }
+            .moves(runs)
+        } else {
+            let runs: Vec<Vec<Vec<DVec3>>> = runs.into_iter().map(|l| l.rasters).collect();
+            connect(&runs, reach, doc.job.clearance, &clear)
+        };
         let mut c = Change::builder(doc);
         c.add_toolpath(made_by::<Self>(
             p,
@@ -277,6 +295,37 @@ impl Command for RoughingToolpath3d {
     }
 }
 
+/// The settings refused before anything is worked out, each saying how to put it right.
+fn check(p: &Params) -> Result<(), CommandError> {
+    let tool = &p.tool;
+    ensure_positive("bit diameter", tool.diameter)?;
+    ensure_positive("pass depth", tool.pass_depth)?;
+    if !(tool.stepover > 0.0 && tool.stepover <= 1.0) {
+        return Err(CommandError::InvalidParams(
+            "set the bit's clearing stepover to more than 0% and at most 100% in the Bit Library"
+                .into(),
+        ));
+    }
+    if p.allowance.is_nan() || p.allowance < 0.0 {
+        return Err(CommandError::InvalidParams(
+            "set the allowance to 0 or more".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Zig zag down from the level above over `distance`.
+fn ramp_entry(distance: f64) -> Entry {
+    Entry {
+        ramp: Ramp::ZigZag,
+        ramping: Ramping {
+            distance,
+            ..Ramping::default()
+        },
+        ..Entry::default()
+    }
+}
+
 /// The progress bar on to level `i` of `count`, unless the person pressed Cancel.
 fn on_level(i: usize, count: usize) -> Result<(), CommandError> {
     progress::stop_if_cancelled()?;
@@ -284,83 +333,76 @@ fn on_level(i: usize, count: usize) -> Result<(), CommandError> {
     Ok(())
 }
 
-/// One level's runs: along the raster lines, with a profile pass round the edge of what the
-/// level cuts first or last, riding up no more than a cell.
+/// One level's runs: along the raster lines, and a profile pass round the edge of what the
+/// level cuts, riding up no more than a cell.
 fn level_runs(
     drop: &Drop,
     lines: &[Vec<Point>],
     inside: &(dyn Fn(Point) -> bool + Sync),
-    profile: ProfilePass,
+    pattern: (ProfilePass, Fill, f64),
     tips: &[f64],
-) -> Vec<Vec<DVec3>> {
-    let mut runs = drop.along_all(lines, inside);
-    if profile != ProfilePass::None {
-        let edge = Drop {
-            ceiling: drop.floor + drop.grid.cell,
-            over_ceiling: false,
-            ..*drop
-        };
-        let rings = edge.along_all(&outline(drop.grid, tips, drop.floor), inside);
-        if profile == ProfilePass::First {
-            runs.splice(0..0, rings);
-        } else {
-            runs.extend(rings);
+) -> LevelRuns {
+    let (profile, fill, spacing) = pattern;
+    // round an edge, riding up no more than a cell where the traced edge meets the model
+    let edge = Drop {
+        ceiling: drop.floor + drop.grid.cell,
+        over_ceiling: false,
+        ..*drop
+    };
+    let rasters = match fill {
+        Fill::Raster => drop.along_all(lines, inside),
+        Fill::Offset => {
+            // a profile pass is the outermost ring already
+            let rings = areas::offset_rings(
+                drop.grid,
+                tips,
+                drop.floor,
+                spacing,
+                profile != ProfilePass::None,
+            );
+            edge.along_all(&rings, inside)
         }
-    }
-    runs
+    };
+    let rings = if profile == ProfilePass::None {
+        vec![]
+    } else {
+        edge.along_all(&outline(drop.grid, tips, drop.floor), inside)
+    };
+    LevelRuns { rasters, rings }
 }
 
-/// The runs cut in `order`, each started with a ramp (Z level, if asked) or a plunge, or
-/// joined at depth to the run before on its level when that ended no more than `reach` away
-/// and `clear` says the move between keeps out of the model.
+/// A 3D raster's runs cut level by level, each plunged into, or joined at depth to the run
+/// before on its level when that ended no more than `reach` away and `clear` says the move
+/// between keeps out of the model.
 fn connect(
     runs: &[Vec<Vec<DVec3>>],
-    order: Vec<(usize, usize)>,
-    levels: &[f64],
-    p: &Params,
     reach: f64,
     safe: f64,
     clear: &dyn Fn(DVec3, DVec3) -> bool,
 ) -> Vec<Move> {
-    let z_level = p.strategy == Strategy::ZLevel;
-    let entry = Entry {
-        ramp: Ramp::ZigZag,
-        ramping: Ramping {
-            distance: p.ramp_distance,
-            ..Ramping::default()
-        },
-        ..Entry::default()
-    };
     let mut moves: Vec<Move> = vec![];
     // where the run before ended, and on which level
     let mut last: Option<(usize, DVec3)> = None;
-    for (i, j) in order {
-        let run = &runs[i][j];
-        let level = levels[i];
-        // stay down to the next run on the same level when it starts close by
-        let near = last.is_some_and(|(at, end)| {
-            at == i && end.truncate().distance(run[0].truncate()) <= reach && clear(end, run[0])
-        });
-        last = run.last().map(|&end| (i, end));
-        if near {
-            moves.pop(); // the rapid up at the end of the run before
-            moves.extend(run.iter().map(|&to| Move {
-                kind: MoveKind::Cut,
-                to,
-            }));
-            moves.push(Move {
-                kind: MoveKind::Rapid,
-                to: run[run.len() - 1].truncate().extend(safe),
+    for (i, level) in runs.iter().enumerate() {
+        for run in level.iter().filter(|r| !r.is_empty()) {
+            // stay down to the next run on the same level when it starts close by
+            let near = last.is_some_and(|(at, end)| {
+                at == i && end.truncate().distance(run[0].truncate()) <= reach && clear(end, run[0])
             });
-            continue;
-        }
-        let flat = run.iter().all(|q| (q.z - level).abs() < 1e-9);
-        if p.ramp_plunge_moves && z_level && flat && run.len() > 1 {
-            let above = if i == 0 { 0.0 } else { levels[i - 1] };
-            let points: Vec<Point> = run.iter().map(|q| q.truncate()).collect();
-            moves.extend(path_moves(&points, false, &[level], above, safe, &entry));
-        } else {
-            moves.extend(follow(run, safe));
+            last = run.last().map(|&end| (i, end));
+            if near {
+                moves.pop(); // the rapid up at the end of the run before
+                moves.extend(run.iter().map(|&to| Move {
+                    kind: MoveKind::Cut,
+                    to,
+                }));
+                moves.push(Move {
+                    kind: MoveKind::Rapid,
+                    to: run[run.len() - 1].truncate().extend(safe),
+                });
+            } else {
+                moves.extend(follow(run, safe));
+            }
         }
     }
     moves
@@ -411,43 +453,6 @@ fn tips(grid: &Material, tool: &Tool, boundary: &[Path]) -> Vec<f64> {
         .collect()
 }
 
-/// The separate areas cut at each level, as a label per cell of the grid: where the bit's
-/// tip ([`tips`]) rests no higher than the level.
-fn areas(grid: &Material, levels: &[f64], tips: &[f64]) -> Vec<Vec<Option<usize>>> {
-    let (columns, rows) = (grid.columns, grid.rows);
-    levels
-        .iter()
-        .map(|&level| {
-            let mut label = vec![None; rows * columns];
-            let mut next = 0;
-            for start in 0..rows * columns {
-                if label[start].is_some() || tips[start] > level + 1e-9 {
-                    continue;
-                }
-                let mut stack = vec![start];
-                label[start] = Some(next);
-                while let Some(i) = stack.pop() {
-                    let (c, r) = (i % columns, i / columns);
-                    let around = [
-                        (c > 0).then(|| i - 1),
-                        (c + 1 < columns).then(|| i + 1),
-                        (r > 0).then(|| i - columns),
-                        (r + 1 < rows).then(|| i + columns),
-                    ];
-                    for j in around.into_iter().flatten() {
-                        if label[j].is_none() && tips[j] <= level + 1e-9 {
-                            label[j] = Some(next);
-                            stack.push(j);
-                        }
-                    }
-                }
-                next += 1;
-            }
-            label
-        })
-        .collect()
-}
-
 /// The edges of what a level cuts: round the cells whose tip rests no higher than it, as
 /// closed lines (the first point again at the end).
 fn outline(grid: &Material, tips: &[f64], level: f64) -> Vec<Vec<Point>> {
@@ -468,84 +473,6 @@ fn outline(grid: &Material, tips: &[f64], level: f64) -> Vec<Vec<Point>> {
             points
         })
         .collect()
-}
-
-/// The runs (level, index) in depth-first order: each separate area at a level, then the
-/// areas under it all the way down, before the next area.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "cell indices from points on the grid"
-)]
-fn depth_first(
-    grid: &Material,
-    levels: &[f64],
-    runs: &[Vec<Vec<DVec3>>],
-    tips: &[f64],
-) -> Vec<(usize, usize)> {
-    let (columns, rows) = (grid.columns, grid.rows);
-    let labels = areas(grid, levels, tips);
-    // the area at a level under a point, or under a cell beside it: a run can start on the
-    // boundary, just off the cells inside it
-    let label = |level: usize, p: DVec3| {
-        let c = ((p.x - grid.origin.x) / grid.cell).floor() as isize;
-        let r = ((p.y - grid.origin.y) / grid.cell).floor() as isize;
-        [
-            (0, 0),
-            (-1, 0),
-            (1, 0),
-            (0, -1),
-            (0, 1),
-            (-1, -1),
-            (1, -1),
-            (-1, 1),
-            (1, 1),
-        ]
-        .iter()
-        .find_map(|&(dc, dr)| {
-            let (c, r) = (c + dc, r + dr);
-            let on = c >= 0 && r >= 0 && (c as usize) < columns && (r as usize) < rows;
-            on.then(|| labels[level][r as usize * columns + c as usize])
-                .flatten()
-        })
-    };
-    // each run's area; a run whose cells were never labelled goes with the first area
-    let area = |level: usize, run: &[DVec3]| run.iter().find_map(|&q| label(level, q)).unwrap_or(0);
-    let mut order = vec![];
-    // areas still to do, deepest pushed last: (level, area)
-    let first: Vec<usize> = {
-        let mut seen = vec![];
-        for run in &runs[0] {
-            let a = area(0, run);
-            if !seen.contains(&a) {
-                seen.push(a);
-            }
-        }
-        seen
-    };
-    let mut stack: Vec<(usize, usize)> = first.into_iter().rev().map(|a| (0, a)).collect();
-    while let Some((level, a)) = stack.pop() {
-        order.extend(
-            runs[level]
-                .iter()
-                .enumerate()
-                .filter(|(_, run)| area(level, run) == a)
-                .map(|(j, _)| (level, j)),
-        );
-        if level + 1 < levels.len() {
-            // the areas one level down that lie under this one
-            let mut under = vec![];
-            for run in &runs[level + 1] {
-                let b = area(level + 1, run);
-                let parent = run.iter().find_map(|&q| label(level, q)).unwrap_or(0);
-                if parent == a && !under.contains(&b) {
-                    under.push(b);
-                }
-            }
-            stack.extend(under.into_iter().rev().map(|b| (level + 1, b)));
-        }
-    }
-    order
 }
 
 /// The closed vectors a Selected Vector(s) boundary is made from, kept with the toolpath so
@@ -883,6 +810,133 @@ mod tests {
                 .y
         };
         assert!(first_y(false) < 10.0 && first_y(true) > 30.0);
+    }
+
+    /// How many times the bit lifts to the safe height after cutting.
+    fn lifts(tp: &Toolpath) -> usize {
+        tp.moves
+            .windows(2)
+            .filter(|w| w[0].kind != MoveKind::Rapid && w[1].kind == MoveKind::Rapid)
+            .count()
+    }
+
+    #[test]
+    fn each_area_is_cut_with_one_lift_at_the_end_in_either_order() {
+        // the flat round the dome is one area at each of the three levels
+        for order in [Order::LevelByLevel, Order::DepthFirst] {
+            let tp = rough(&Params {
+                order,
+                ..Params::default()
+            });
+            assert_eq!(lifts(&tp), levels(&tp).len(), "{order:?}");
+        }
+    }
+
+    #[test]
+    fn staying_down_round_the_model_never_cuts_into_the_allowance() {
+        let shape = model(&domed(), 134);
+        let top = shape
+            .heights
+            .iter()
+            .copied()
+            .fold(f64::NEG_INFINITY, f64::max);
+        for (order, profile) in [
+            (Order::DepthFirst, ProfilePass::None),
+            (Order::LevelByLevel, ProfilePass::First),
+            (Order::DepthFirst, ProfilePass::Last),
+        ] {
+            let tp = rough(&Params {
+                order,
+                profile,
+                ..Params::default()
+            });
+            let into = left_by(&tp)
+                .iter()
+                .zip(&shape.heights)
+                .filter(|&(&z, &h)| z < (h - top + 0.5).min(0.0) - 0.01)
+                .count();
+            assert_eq!(into, 0, "{order:?} {profile:?}");
+            // the profile passes ride up over steps, so count the levels without them
+            let flat = levels(&rough(&Params::default())).len();
+            assert_eq!(lifts(&tp), flat, "{order:?} {profile:?}");
+        }
+    }
+
+    /// The share of a toolpath's cutting length that runs nearer along Y than along X.
+    fn along_y(tp: &Toolpath) -> f64 {
+        let (mut y, mut all) = (0.0, 0.0);
+        for w in tp.moves.windows(2) {
+            if w[1].kind == MoveKind::Cut {
+                let d = w[1].to.truncate() - w[0].to.truncate();
+                all += d.length();
+                if d.y.abs() > d.x.abs() {
+                    y += d.length();
+                }
+            }
+        }
+        y / all
+    }
+
+    #[test]
+    fn an_offset_fill_cuts_rings_round_each_area_where_a_raster_cuts_lines() {
+        let fill = |fill| {
+            rough(&Params {
+                fill,
+                ..Params::default()
+            })
+        };
+        let (raster, offset) = (fill(Fill::Raster), fill(Fill::Offset));
+        assert!(along_y(&raster) < 0.15, "{}", along_y(&raster));
+        assert!(along_y(&offset) > 0.3, "{}", along_y(&offset));
+        // one lift per area: the flat round the dome at each of the three levels
+        assert_eq!(lifts(&offset), 3);
+    }
+
+    #[test]
+    fn an_offset_fill_clears_the_same_floor_without_touching_the_allowance() {
+        for profile in [ProfilePass::None, ProfilePass::First] {
+            let tp = rough(&Params {
+                fill: Fill::Offset,
+                profile,
+                ..Params::default()
+            });
+            let shape = model(&domed(), 134);
+            let top = shape
+                .heights
+                .iter()
+                .copied()
+                .fold(f64::NEG_INFINITY, f64::max);
+            let left = left_by(&tp);
+            let into = left
+                .iter()
+                .zip(&shape.heights)
+                .filter(|&(&z, &h)| z < (h - top + 0.5).min(0.0) - 0.01)
+                .count();
+            assert_eq!(into, 0, "{profile:?}");
+            // nothing left standing on the floor round the dome, out to the corners
+            let mut m = Material::new(&domed().job, 134);
+            m.cut(&tp);
+            for at in [
+                (1.0, 1.0),
+                (39.0, 1.0),
+                (3.0, 20.0),
+                (20.0, 37.0),
+                (8.0, 8.0),
+            ] {
+                let floor = m.at(Point::new(at.0, at.1)).unwrap();
+                assert!((floor + 7.5).abs() < 0.02, "{profile:?} {at:?}: {floor}");
+            }
+        }
+    }
+
+    #[test]
+    fn line_settings_show_only_for_a_raster_fill() {
+        let schema = schemars::schema_for!(Params);
+        let rule = &schema.as_value()["properties"]["reverse_step_direction"]["x-show-when"];
+        assert_eq!(rule["fill"], "raster");
+        let rule = &schema.as_value()["properties"]["raster_angle"]["x-hide-when"];
+        assert_eq!(rule["fill"], "offset");
+        assert_eq!(rule["strategy"], "z_level");
     }
 
     #[test]
