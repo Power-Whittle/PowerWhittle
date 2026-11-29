@@ -1282,11 +1282,14 @@ fn a_toolpaths_stepover_starts_at_its_bits_and_goes_no_higher() {
     let most = listed.stepover;
     let texts = h.texts();
     assert!(texts.iter().any(|t| t == "Stepover"), "{texts:?}");
-    let up_to = format!(
-        "up to {} % for this bit",
-        super::super::trimmed(most * 100.0)
+    // the share, then what it is on this bit, such as "up to 40 % (1.27 mm) for this bit"
+    let up_to = format!("up to {} % (", super::super::trimmed(most * 100.0));
+    assert!(
+        texts
+            .iter()
+            .any(|t| t.starts_with(&up_to) && t.ends_with(" mm) for this bit")),
+        "{up_to} in {texts:?}"
     );
-    assert!(texts.iter().any(|t| t == &up_to), "{up_to} in {texts:?}");
 
     // asked for more than the bit can take, it comes down to the Bit Library's
     h.edit_form(|p| p["tool"]["stepover"] = serde_json::json!(most + 0.2));

@@ -808,7 +808,7 @@ fn the_vector_selector_offers_only_circles_and_their_size() {
         let ctx = egui::Context::default();
         let out = headless(ctx.run_ui(RawInput::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
-                selector_section(ui, section, &[], Units::Inch);
+                selector_section(ui, section, &Document::default(), Units::Inch);
             });
         }));
         out.shapes
@@ -841,6 +841,76 @@ fn the_vector_selector_offers_only_circles_and_their_size() {
     assert!(
         shown.iter().any(|t| t == "1.000"),
         "the diameter in the job's units: {shown:?}"
+    );
+}
+
+#[test]
+fn the_vector_selector_counts_what_passes_and_offers_the_bits_size() {
+    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.run(
+        "draw_circle",
+        &serde_json::json!({ "center": { "x": 80.0, "y": 30.0 }, "radius": 3.175 }),
+    )
+    .unwrap();
+    h.close_form();
+    let doc = h.doc().clone();
+    let texts = |section: &mut Value| -> (Vec<String>, bool) {
+        let ctx = egui::Context::default();
+        let mut select = false;
+        let out = headless(ctx.run_ui(RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                select = selector_section(ui, section, &doc, Units::Mm);
+            });
+        }));
+        let texts = out
+            .shapes
+            .iter()
+            .filter_map(|c| match &c.shape {
+                egui::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect();
+        (texts, select)
+    };
+    let mut section = serde_json::json!({
+        "selector": Selector::default(),
+        "tool": { "diameter": 6.35 },
+    });
+    let (shown, _) = texts(&mut section);
+    assert!(
+        shown.iter().any(|t| t == "2 vectors match now"),
+        "{shown:?}"
+    );
+    assert!(shown.iter().any(|t| t == "(0 open, 2 closed)"), "{shown:?}");
+    assert!(shown.iter().any(|t| t == "Select them"), "{shown:?}");
+    // circles the bit's size: the 6.35 mm circle for a 6.35 mm bit
+    section["selector"] = serde_json::to_value(Selector {
+        closed_kind: ClosedKind::OnlyCircles,
+        circles: Circles::MatchingBit,
+        ..Selector::default()
+    })
+    .unwrap();
+    let (shown, _) = texts(&mut section);
+    assert!(
+        shown.iter().any(|t| t == "Circles the bit's size"),
+        "{shown:?}"
+    );
+    assert!(
+        shown.iter().any(|t| t == "6.35 mm, follows the bit"),
+        "{shown:?}"
+    );
+    assert!(
+        shown.iter().any(|t| t == "1 vector matches now"),
+        "{shown:?}"
+    );
+    // a bit of another size: none, said in orange words that say what to do
+    section["tool"]["diameter"] = serde_json::json!(3.0);
+    let (shown, _) = texts(&mut section);
+    assert!(
+        shown.iter().any(|t| t.starts_with("No vectors match")),
+        "{shown:?}"
     );
 }
 

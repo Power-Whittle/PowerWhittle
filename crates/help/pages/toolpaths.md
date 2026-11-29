@@ -19,6 +19,10 @@ sets how many passes a depth takes and a V-bit's angle sets how deep it carves. 
 bits (Pocket, V-Carve) and 3D Finishing's bits come right under it, then the Cutting Depths
 and which side to cut. Rest Machining and the vector selector stay under the depths.
 
+A very long bit name, such as a whole catalogue listing brought in with the bit, is cut
+short with **…** so the form never gets wider; point at it to read it whole. Rename the bit
+in the Bit Library to give it a short name everywhere.
+
 Beside the bit's name is a small drawing of it, to scale: the orange part is what cuts, the
 grey part is the shank the collet holds. An end mill shows a flat bottom, a ball nose a round
 one, a V-bit its point. Point at the drawing to see it bigger with its flute length and

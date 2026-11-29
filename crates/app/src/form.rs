@@ -10,6 +10,7 @@ mod inputs;
 pub use inputs::*;
 mod layout;
 pub use layout::*;
+mod columns;
 pub mod form_tabs;
 
 /// Choices with this many options or fewer are radio buttons; more make a drop-down.
@@ -100,6 +101,10 @@ pub struct Field {
     /// `x-titles`: other names it takes while another choice says so (`{ "key": { "value":
     /// "title" } }`), as a rotary blank's size is its Diameter, Side or Thickness.
     pub titles: Option<Titles>,
+    /// `x-under`: the named-picture choice (its key) this number stands under, in the column
+    /// of the choice's option of the same name, so an X/Y/Z row of buttons and their three
+    /// numbers take two rows, not four (Interactive Rotation's degrees under its X, Y, Z).
+    pub under: Option<String>,
 }
 
 /// A field's other names, one for each value of another choice ([`Field::titles`]).
@@ -340,6 +345,9 @@ pub enum Kind {
         percent_when: Option<When>,
     },
     Bool,
+    /// A tick shown as a padlock in its section's title (`x-widget: padlock`), shut while off:
+    /// Model Size's lock on the model's size.
+    Padlock,
     /// A pattern's seed (`x-widget: seed`): its number, and a New variation button that picks
     /// another.
     Seed,
@@ -726,7 +734,7 @@ fn blank(kind: &Kind) -> Value {
     match kind {
         Kind::Number { min, .. } => Value::from(min.unwrap_or(0.0).max(0.0)),
         Kind::Seed => Value::from(1),
-        Kind::Bool => Value::Bool(false),
+        Kind::Bool | Kind::Padlock => Value::Bool(false),
         Kind::Text { .. } | Kind::Material | Kind::Sequence => Value::from(""),
         Kind::Choice(options, _) => options
             .first()
@@ -842,6 +850,7 @@ fn after_tool() -> Field {
         diagram: None,
         axis: None,
         titles: None,
+        under: None,
     }
 }
 
@@ -937,6 +946,7 @@ fn object_fields(root: &Value, schema: &Value) -> Vec<Field> {
                 crate::axes::Axis::named,
             ),
             titles: Titles::from_schema(s),
+            under: s["x-under"].as_str().map(String::from),
         })
         .collect()
 }
@@ -991,6 +1001,9 @@ fn kind(root: &Value, property: &Value) -> Kind {
             slider: marked("x-widget").and_then(Value::as_str) == Some("slider"),
             percent_when: marked("x-percent-when").and_then(|rule| When::from_rule(rule, true)),
         },
+        Some("boolean") if marked("x-widget").and_then(Value::as_str) == Some("padlock") => {
+            Kind::Padlock
+        }
         Some("boolean") => Kind::Bool,
         Some("string") if marked("x-widget").and_then(Value::as_str) == Some("sequence") => {
             Kind::Sequence

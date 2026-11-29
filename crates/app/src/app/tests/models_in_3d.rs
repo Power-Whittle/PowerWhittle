@@ -144,7 +144,16 @@ fn right_clicking_a_component_in_the_3d_view_picks_it_and_opens_its_menu() {
         )
         .is_checked
     );
-    h.choose_on_view_3d_menu(&["Component", "Create Vector Boundary"]);
+    assert!(
+        leaf(
+            &h.view_3d_menu_here(),
+            &["Component", "Create Vector Boundary"]
+        )
+        .is_enabled,
+        "still in Component ▸ too"
+    );
+    // on top of the menu, not only inside Component ▸: drawing round a model is common
+    h.choose_on_view_3d_menu(&["Create Vector Boundary"]);
     assert_eq!(h.doc().vectors.len(), 1, "shape to vector outline");
     h.choose_on_view_3d_menu(&["Copy"]);
     h.choose_on_view_3d_menu(&["Paste"]);

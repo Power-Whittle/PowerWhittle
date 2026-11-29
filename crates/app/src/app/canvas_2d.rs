@@ -135,7 +135,7 @@ impl CutCraftApp {
                 let axis = ui.input(|i| i.modifiers.shift) || drag.constrain;
                 self.select_drag_overlay(drag, axis, reach)
             }
-            _ => Overlay::None,
+            _ => self.selector_overlay(),
         };
         self.paint_2d(ui, &canvas, &overlay);
         if let Some(id) = self.empty_sheet_hint(ui, &canvas) {
@@ -680,5 +680,28 @@ impl CutCraftApp {
         let mut c = Change::builder(&self.doc);
         c.set_guides(guides);
         self.record(Ok(c.finish()), "Guides changed");
+    }
+}
+
+impl CutCraftApp {
+    /// While a toolpath form with a Vector Selector is open: the vectors that pass it now, lit
+    /// in the selection colour, so what the toolpath will take shows in the drawing.
+    pub(super) fn selector_overlay(&self) -> Overlay {
+        let Some(form) = &self.form else {
+            return Overlay::None;
+        };
+        let Some(selector) = cut_craft_core::selector::Selector::of(&form.params) else {
+            return Overlay::None;
+        };
+        let paths: Vec<Path> = selector
+            .picked(&self.doc)
+            .into_iter()
+            .filter_map(|id| self.doc.vectors.get(&id).cloned())
+            .collect();
+        if paths.is_empty() {
+            Overlay::None
+        } else {
+            Overlay::Preview(paths)
+        }
     }
 }

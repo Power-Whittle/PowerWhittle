@@ -1021,7 +1021,7 @@ fn rotary_import(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.doc.job =
         cut_craft_core::document::Job::rotary(200.0, 90.0, cut_craft_core::document::Along::X);
     import(app, ctx);
-    // Change size ticked and Scale to Fit Material pressed, as a person would
+    // the Size padlock opened and Scale to Fit Material pressed, as a person would
     if let Some(form) = app.form.as_mut() {
         form.params["size"]["change_size"] = serde_json::Value::Bool(true);
         let doc = cut_craft_core::document::Document {

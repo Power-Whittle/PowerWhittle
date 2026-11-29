@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 see-also: pocket_toolpath
 ---
 
@@ -23,3 +23,8 @@ Depth** tab, where it can be lowered for that toolpath (a finer floor, a gentler
 raised above the bit's. A form whose toolpath clears and finishes, such as V-Carve, has a
 **Clearing Stepover** and a **Finishing Stepover**. Lower the bit's stepover in the Bit
 Library and every form that asked for more comes down to it.
+
+Beside the percentage the form shows what it is on this bit, in your job's units, as you
+type: **40 %** on a 1/8" (3.175 mm) bit reads **= 1.27 mm** (0.05 in), and the limit
+under it reads the same way, such as **up to 40 % (1.27 mm) for this bit**. The distance is
+that share of the bit's diameter.

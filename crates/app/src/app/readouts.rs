@@ -193,6 +193,7 @@ pub(super) fn summary_fields() -> [crate::form::Field; 2] {
             diagram: None,
             axis: None,
             titles: None,
+            under: None,
         },
         crate::form::Field {
             key: "scale_factor".into(),
@@ -219,6 +220,7 @@ pub(super) fn summary_fields() -> [crate::form::Field; 2] {
             diagram: None,
             axis: None,
             titles: None,
+            under: None,
         },
     ]
 }

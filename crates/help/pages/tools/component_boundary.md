@@ -1,7 +1,10 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-29
 see-also: vector_boundary, component_properties, create_component_from_visible_model
 ---
+
+Quickest way: right-click a 3D model in the view and choose **Create Vector Boundary**, near
+the top of the menu (it is under **Component ▸** too).
 
 ## Steps
 

@@ -92,6 +92,20 @@ selector-circles-of-diameter = Circles of this diameter
 selector-diameter = Diameter
 selector-tolerance = Tolerance
     .tooltip = How far a circle's diameter may be from it and still pass
+selector-circles-of-bit = Circles the bit's size
+    .tooltip = Holes this toolpath's bit fits: circles within the tolerance of its diameter. Picking another bit picks the circles of its size
+# $size is the bit's diameter with its unit, such as 6 mm.
+selector-bit-size = { $size }, follows the bit
+selector-no-bit = pick a bit first
+# How many vectors pass the selector now; $open and $closed split $count.
+selector-count = { $count ->
+        [one] 1 vector matches now
+       *[other] { $count } vectors match now
+    }
+selector-count-split = ({ $open } open, { $closed } closed)
+selector-none = No vectors match: this toolpath would cut nothing. Turn some filters off, or loosen them
+selector-select = Select them
+    .tooltip = Select the vectors that match in the drawing, to see which they are
 
 # Toolpaths ▸ Toolpath Summary.
 summary-total = Total machining time: { $time }
@@ -109,5 +123,7 @@ bit-stepover-clearing = Clearing Stepover
     .tooltip = How far the bit steps sideways while it clears the bulk of the wood, as a share of its width. It starts at the bit's Clearing Stepover in the Bit Library, the most it can take; lower it here for a gentler cut
 bit-stepover-finishing = Finishing Stepover
     .tooltip = How far the bit steps sideways on the passes that leave the surface you see, as a share of its width. It starts at the bit's Finishing Stepover in the Bit Library, the most it can take; lower it here for finer ridges
-# $most is a number of percent.
-bit-stepover-most = up to { $most } % for this bit
+# $most is a number of percent; $distance is what it is on this bit, such as 1.27 mm.
+bit-stepover-most = up to { $most } % ({ $distance }) for this bit
+# What the stepover typed is on this bit, such as 1.27 mm.
+bit-stepover-distance = = { $distance }

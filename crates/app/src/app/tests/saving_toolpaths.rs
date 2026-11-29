@@ -143,9 +143,10 @@ fn a_toolpath_with_a_vector_selector_takes_the_vectors_on_its_layers_each_time()
     // box associates a selector
     let ctx = egui::Context::default();
     let mut section = serde_json::json!({});
+    let doc = h.doc().clone();
     let out = headless(ctx.run_ui(RawInput::default(), |ui| {
         egui::CentralPanel::default().show(ui, |ui| {
-            selector_section(ui, &mut section, &["Cut".to_owned()], Units::Mm);
+            selector_section(ui, &mut section, &doc, Units::Mm);
         });
     }));
     assert!(out.shapes.iter().any(|c| matches!(&c.shape,

@@ -167,7 +167,7 @@ undercuts-update = Update Undercuts
     .disabled = Tick Highlight undercuts first
 scale-to-fit = Scale to Fit Material
     .tooltip = Make the model as big as the material allows, turned as it is now. Done once: turning the model after keeps its size
-    .disabled = Tick Change size under Model Size first
+    .disabled = Open the Size padlock in Model Size first
 
 # Sculpting's brushes.
 sculpt-load-brush = Load Brush…

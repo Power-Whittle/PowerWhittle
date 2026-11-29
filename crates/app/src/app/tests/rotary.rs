@@ -70,29 +70,32 @@ fn an_imported_model_shows_whole_on_the_bed_sized_in_three_with_the_rotary_choic
     // the options offer both kinds, and what the options are is never shown
     let over = h.text_at("Initial Orientation").unwrap();
     assert!(
-        h.scroll_to(over, "Change size").is_some(),
-        "the size's lock"
+        h.scroll_to(over, "🔒 Size locked").is_some(),
+        "the size's padlock, shut"
     );
     // the placing is on the same page, Center model left to the alignment buttons
     assert!(h.scroll_to(over, "Depth Below Top").is_some());
     assert!(h.text_at("Center model").is_none());
-    // Scale to Fit Material sits in Model Size, just under the Change size tick that
+    // Scale to Fit Material sits in Model Size, under the padlock in its title that
     // unlocks it, before the next section starts
     let fit = h.scroll_to(over, "Scale to Fit Material").unwrap();
-    let tick = h.text_at("Change size").unwrap();
+    let lock = h.text_at("🔒 Size locked").unwrap();
     let next = h.text_at("Position relative to Modeling Plane").unwrap();
     assert!(
-        tick.y < fit.y && fit.y < next.y,
-        "beside Change size: {tick:?} {fit:?} {next:?}"
+        lock.y < fit.y && fit.y < next.y,
+        "in Model Size: {lock:?} {fit:?} {next:?}"
     );
     // greyed while the size is locked: a click there leaves the size alone
     let scale = |h: &Harness| h.form_value("size")["scale"].clone();
     let before = scale(&h);
     h.click(fit, Modifiers::NONE);
     h.frame(vec![]);
-    assert_eq!(scale(&h), before, "locked until Change size is ticked");
-    // ticked, the same button scales the model to the material once
-    h.set_form_value("/size/change_size", Value::Bool(true));
+    assert_eq!(scale(&h), before, "locked until the padlock is opened");
+    // the padlock opened, the same button scales the model to the material once
+    h.click(lock, Modifiers::NONE);
+    h.frame(vec![]);
+    assert_eq!(h.form_value("size")["change_size"], Value::Bool(true));
+    assert!(h.text_at("🔓 Size unlocked").is_some());
     h.frame(vec![]);
     let fit = h.text_at("Scale to Fit Material").unwrap();
     h.click(fit, Modifiers::NONE);

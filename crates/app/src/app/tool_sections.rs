@@ -84,7 +84,7 @@ pub(super) fn tool_picker(
                 if !knife {
                     bit_picture(ui, tool, PICTURE_HEIGHT, units);
                 }
-                ui.strong(held_name(current, slots));
+                bit_name(ui, &held_name(current, slots));
             });
             if knife {
                 ui.label(KNIFE_LINE);
@@ -366,7 +366,7 @@ pub(super) fn clearing_bit(
 ) -> Option<BitAsk> {
     ui.horizontal(|ui| {
         bit_picture(ui, tool, LISTED_PICTURE_HEIGHT, units);
-        ui.strong(held_name(&tool.name, slots));
+        bit_name(ui, &held_name(&tool.name, slots));
     });
     ui.label(tool_line(tool, None, units));
     // can this bit reach the depth? the same line the form's own Tool has
@@ -423,6 +423,26 @@ pub(super) fn put_listed(params: &mut Value, which: ToolList, at: ListSlot, tool
 }
 
 /// The form tool's name as the tool changer has it: `T3  name` when loaded in holder 3.
+/// How wide a bit's name may be in a form, in rows of the theme's interactive height: a
+/// name past it (a whole catalogue listing) is cut with "…" and shown whole on hover, so the
+/// form never widens for it.
+pub(super) const BIT_NAME_ROWS: f32 = 14.0;
+
+/// A bit's name in a form, in bold on one line, at most [`BIT_NAME_ROWS`] wide.
+pub(super) fn bit_name(ui: &mut egui::Ui, name: &str) -> egui::Response {
+    let most = ui.spacing().interact_size.y * BIT_NAME_ROWS;
+    ui.scope(|ui| {
+        ui.set_max_width(most.min(ui.available_width()));
+        // a name cut short shows whole on hover (egui's own, for a cut label)
+        ui.add(
+            egui::Label::new(egui::RichText::new(name).strong())
+                .truncate()
+                .show_tooltip_when_elided(true),
+        )
+    })
+    .inner
+}
+
 pub(super) fn held_name(name: &str, slots: &[Option<String>]) -> String {
     match slots.iter().position(|s| s.as_deref() == Some(name)) {
         Some(i) => format!("T{}  {name}", i + 1),
@@ -500,7 +520,7 @@ pub(super) fn tool_list(
         ui.push_id((key, i), |ui| {
             ui.horizontal(|ui| {
                 bit_picture(ui, tool, LISTED_PICTURE_HEIGHT, units);
-                ui.strong(held_name(&tool.name, slots));
+                bit_name(ui, &held_name(&tool.name, slots));
             });
             ui.label(tool_line(tool, None, units));
             if tools.get(&tool.name).is_none() {
@@ -580,6 +600,101 @@ pub(super) fn tools_section(
     .inner
 }
 
+/// A length kept in millimetres as the form shows it: in `units`, to three places at most,
+/// with its unit (`3.175 mm`, `0.125 in`).
+pub(super) fn shown_length(mm: f64, units: Units) -> String {
+    format!("{} {}", trimmed(mm / units.per()), units.suffix())
+}
+
+/// A Vector Selector's which circles: all, the bit's size (shown, following the bit), or one
+/// size typed, each size with its tolerance.
+fn circles_choice(
+    ui: &mut egui::Ui,
+    selector: &mut cut_craft_core::selector::Selector,
+    units: Units,
+) {
+    use cut_craft_core::selector::Circles;
+    ui.radio_value(
+        &mut selector.circles,
+        Circles::SelectAllCircles,
+        tr!("selector-all-circles"),
+    );
+    ui.horizontal(|ui| {
+        ui.radio_value(
+            &mut selector.circles,
+            Circles::MatchingBit,
+            tr!("selector-circles-of-bit"),
+        )
+        .on_hover_hint(tr!("selector-circles-of-bit.tooltip"));
+        ui.weak(selector.bit_diameter.map_or_else(
+            || tr!("selector-no-bit"),
+            |d| tr!("selector-bit-size", size = shown_length(d, units)),
+        ));
+    });
+    ui.radio_value(
+        &mut selector.circles,
+        Circles::SelectCirclesMatching,
+        tr!("selector-circles-of-diameter"),
+    );
+    if selector.circles == Circles::MatchingBit {
+        ui.horizontal(|ui| {
+            ui.label(tr!("selector-tolerance"))
+                .on_hover_hint(tr!("selector-tolerance.tooltip"));
+            tabs::length(
+                ui,
+                &tr!("selector-tolerance"),
+                &mut selector.tolerance,
+                units,
+            );
+        });
+    }
+    if selector.circles == Circles::SelectCirclesMatching {
+        egui::Grid::new("circle_size")
+            .num_columns(2)
+            .show(ui, |ui| {
+                ui.label(tr!("selector-diameter"));
+                tabs::length(ui, &tr!("selector-diameter"), &mut selector.diameter, units);
+                ui.end_row();
+                ui.label(tr!("selector-tolerance"))
+                    .on_hover_hint(tr!("selector-tolerance.tooltip"));
+                tabs::length(
+                    ui,
+                    &tr!("selector-tolerance"),
+                    &mut selector.tolerance,
+                    units,
+                );
+                ui.end_row();
+            });
+    }
+}
+
+/// The line under a Vector Selector's tick: how many vectors pass it now, open and closed,
+/// with Select them, or orange when none do. Whether Select them was pressed.
+fn selector_count(
+    ui: &mut egui::Ui,
+    selector: &cut_craft_core::selector::Selector,
+    doc: &cut_craft_core::document::Document,
+) -> bool {
+    let picked = selector.picked(doc);
+    if picked.is_empty() {
+        ui.colored_label(ui.visuals().warn_fg_color, tr!("selector-none"));
+        return false;
+    }
+    let open = picked
+        .iter()
+        .filter(|id| doc.vectors.get(id).is_some_and(|p| !p.closed))
+        .count();
+    let closed = picked.len() - open;
+    ui.horizontal_wrapped(|ui| {
+        ui.strong(tr!("selector-count", count = picked.len()));
+        ui.weak(tr!("selector-count-split", open = open, closed = closed));
+        ui.button(tr!("selector-select"))
+            .on_hover_hint(tr!("selector-select.tooltip"))
+            .clicked()
+    })
+    .inner
+}
+
 /// `value` to three places at most, without trailing zeros.
 pub(super) fn trimmed(value: f64) -> String {
     let text = format!("{value:.3}");
@@ -591,16 +706,23 @@ pub(super) fn trimmed(value: f64) -> String {
 /// detail and overlap. Kept as `rest` in the form's settings.
 /// A toolpath form's Vector Selector: associated, the toolpath takes the vectors that pass
 /// it (open, closed, on which layers) each time it is calculated, as templates need.
+/// Its count of the vectors passing now and its Select them button come from `doc`; whether
+/// Select them was pressed.
 pub(super) fn selector_section(
     ui: &mut egui::Ui,
     params: &mut Value,
-    layer_names: &[String],
+    doc: &cut_craft_core::document::Document,
     units: Units,
-) {
-    use cut_craft_core::selector::{Circles, ClosedKind, Layers, Selector};
+) -> bool {
+    use cut_craft_core::selector::{ClosedKind, Layers, Selector};
+    let layer_names: Vec<String> = doc.layers.iter().map(|l| l.name.clone()).collect();
     let before = Selector::of(params);
     let mut on = before.is_some();
-    let mut selector = before.clone().unwrap_or_default();
+    let mut selector = before.clone().unwrap_or_else(|| Selector {
+        bit_diameter: params["tool"]["diameter"].as_f64(),
+        ..Selector::default()
+    });
+    let mut select = false;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
         ui.checkbox(&mut on, tr!("selector-associate"))
@@ -608,6 +730,7 @@ pub(super) fn selector_section(
         if !on {
             return;
         }
+        select = selector_count(ui, &selector, doc);
         ui.checkbox(&mut selector.open_vectors, tr!("selector-open-vectors"));
         ui.checkbox(&mut selector.closed_vectors, tr!("selector-closed-vectors"));
         // which closed vectors: all, only circles, or only circles of a size
@@ -627,41 +750,7 @@ pub(super) fn selector_section(
                 if selector.closed_kind != ClosedKind::OnlyCircles {
                     return;
                 }
-                ui.indent("circles", |ui| {
-                    ui.radio_value(
-                        &mut selector.circles,
-                        Circles::SelectAllCircles,
-                        tr!("selector-all-circles"),
-                    );
-                    ui.radio_value(
-                        &mut selector.circles,
-                        Circles::SelectCirclesMatching,
-                        tr!("selector-circles-of-diameter"),
-                    );
-                    if selector.circles == Circles::SelectCirclesMatching {
-                        egui::Grid::new("circle_size")
-                            .num_columns(2)
-                            .show(ui, |ui| {
-                                ui.label(tr!("selector-diameter"));
-                                tabs::length(
-                                    ui,
-                                    &tr!("selector-diameter"),
-                                    &mut selector.diameter,
-                                    units,
-                                );
-                                ui.end_row();
-                                ui.label(tr!("selector-tolerance"))
-                                    .on_hover_hint(tr!("selector-tolerance.tooltip"));
-                                tabs::length(
-                                    ui,
-                                    &tr!("selector-tolerance"),
-                                    &mut selector.tolerance,
-                                    units,
-                                );
-                                ui.end_row();
-                            });
-                    }
-                });
+                ui.indent("circles", |ui| circles_choice(ui, &mut selector, units));
             });
         });
         for (layers, label) in [
@@ -672,7 +761,7 @@ pub(super) fn selector_section(
             ui.radio_value(&mut selector.layers, layers, label);
         }
         if selector.layers == Layers::SelectedLayers {
-            for name in layer_names {
+            for name in &layer_names {
                 let mut ticked = selector.layer_names.contains(name);
                 if ui.checkbox(&mut ticked, name).changed() {
                     if ticked {
@@ -698,6 +787,7 @@ pub(super) fn selector_section(
             }
         }
     }
+    select
 }
 
 /// A flat toolpath's Flat on a locked face, on a rotary job: wrapped round the part (off,
