@@ -1573,6 +1573,12 @@ setting-level-by-level-9b3a84 = Level by level
 setting-every-area-on-a-level-df3c80 = Every area on a level before the next level down
 setting-depth-first-6a645c = Depth first
 setting-each-separate-area-all-the-820b1b = Each separate area all the way down before moving to the next
+setting-fill-pattern-2ac152 = Fill Pattern
+setting-how-each-level-s-areas-ec8096 =
+    How each level's areas are cleared: lines across them, or rings following their
+    edges in
+setting-straight-lines-back-and-forth-6b6058 = Straight lines back and forth across each area
+setting-rings-round-each-area-s-766ff6 = Rings round each area's edge, stepping in to its middle
 setting-a-pass-round-the-edge-604b15 = A pass round the edge of each level, before or after its raster lines
 setting-round-the-edge-before-the-2139ff = Round the edge before the raster lines
 setting-round-the-edge-after-them-001743 = Round the edge after them
