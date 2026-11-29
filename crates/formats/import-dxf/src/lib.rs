@@ -27,7 +27,7 @@ impl Importer for ImportDxf {
         let mut left_out = LeftOut::default();
         for e in drawing.entities() {
             match path(&e.specific) {
-                Some(p) => paths.push((p, e.common.layer.clone())),
+                Some(p) => paths.push((p, e.common.layer.clone(), height(e))),
                 None => left_out.add(kind(&e.specific)),
             }
         }
@@ -42,7 +42,7 @@ impl Importer for ImportDxf {
         }
         let size = paths
             .iter()
-            .map(|(p, _)| p.bounds())
+            .map(|(p, _, _)| p.bounds())
             .reduce(Rect::union)
             .map_or(DVec2::ZERO, Rect::size);
         let (scale, unit_guess) = scale(drawing.header.default_drawing_units, size, &doc.job);
@@ -50,8 +50,12 @@ impl Importer for ImportDxf {
         let mut c = Change::builder(doc);
         let mut layers = ImportLayers::make(&mut c, &file_layers(&drawing, bytes));
         let mut selected = vec![];
-        for (p, layer) in paths {
+        for (p, layer, z) in paths {
             let id = c.add(p.transformed(&to_mm).closed_where_ends_meet());
+            // kept for a toolpath that takes its cut depth from it
+            if z != 0.0 {
+                c.set_vector_z(id, Some(z * scale));
+            }
             let (layer, shown) = layers.of(&mut c, &layer);
             c.move_to_layer(id, layer);
             // hidden vectors cannot be picked, so they are not selected either
@@ -425,6 +429,28 @@ fn path(entity: &EntityType) -> Option<Path> {
     }
 }
 
+/// The height the drawing puts an entity at, in the drawing's units: a line's or a spline's
+/// lowest end or point, the elevation of the rest. Arcs, circles and 2D polylines give it
+/// along their extrusion, so one drawn from below is that far down.
+fn height(entity: &dxf::entities::Entity) -> f64 {
+    let along = |z: f64, normal_z: f64| if normal_z < 0.0 { -z } else { z };
+    match &entity.specific {
+        EntityType::Line(l) => l.p1.z.min(l.p2.z),
+        EntityType::Circle(c) => along(c.center.z, c.normal.z),
+        EntityType::Arc(a) => along(a.center.z, a.normal.z),
+        EntityType::LwPolyline(p) => along(entity.common.elevation, p.extrusion_direction.z),
+        EntityType::Polyline(p) => along(p.location.z, p.normal.z),
+        EntityType::Ellipse(e) => e.center.z,
+        EntityType::Spline(s) => s
+            .control_points
+            .iter()
+            .map(|p| p.z)
+            .reduce(f64::min)
+            .unwrap_or(0.0),
+        _ => 0.0,
+    }
+}
+
 /// Arcs, circles and 2D polylines are in object coordinates: a downward extrusion mirrors X.
 fn ocs(path: Path, normal_z: f64) -> Path {
     if normal_z < 0.0 {
@@ -692,6 +718,41 @@ mod tests {
             vec![EntityType::LwPolyline(around)],
         ));
         assert!(paths[0].closed);
+    }
+
+    #[test]
+    fn each_vector_keeps_the_height_the_drawing_gave_it_in_millimetres() {
+        let line = Line::new(
+            DxfPoint::new(0.0, 0.0, -0.25),
+            DxfPoint::new(1.0, 0.0, -0.5),
+        );
+        let circle = Circle::new(DxfPoint::new(5.0, 5.0, -0.125), 1.0);
+        let flat = LwPolyline {
+            vertices: vec![vertex(0.0, 2.0, 0.0), vertex(1.0, 2.0, 0.0)],
+            ..LwPolyline::default()
+        };
+        let mut sunk = Entity::new(EntityType::LwPolyline(flat.clone()));
+        sunk.common.elevation = -1.0;
+        let mut drawing = Drawing::new();
+        drawing.header.version = AcadVersion::R2000;
+        drawing.header.default_drawing_units = Units::Inches;
+        drawing.add_entity(Entity::new(EntityType::Line(line)));
+        drawing.add_entity(Entity::new(EntityType::Circle(circle)));
+        drawing.add_entity(sunk);
+        drawing.add_entity(Entity::new(EntityType::LwPolyline(flat)));
+        let mut bytes = vec![];
+        drawing.save(&mut bytes).unwrap();
+        let mut doc = Document::default();
+        doc.apply(&ImportDxf::import(&doc, &bytes).unwrap())
+            .unwrap();
+        let mut heights: Vec<Option<f64>> =
+            doc.vectors.keys().map(|id| doc.vector_z(*id)).collect();
+        heights.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        assert_eq!(
+            heights,
+            [None, Some(-25.4), Some(-12.7), Some(-3.175)],
+            "a line its lowest end, a circle and a polyline their elevation; none at 0"
+        );
     }
 
     #[test]

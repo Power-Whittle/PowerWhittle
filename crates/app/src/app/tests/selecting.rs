@@ -915,6 +915,62 @@ fn the_vector_selector_counts_what_passes_and_offers_the_bits_size() {
 }
 
 #[test]
+fn a_toolpaths_selector_sets_the_cut_depth_from_the_vectors_z() {
+    use cut_craft_core::selector::Selector;
+    let mut doc = cut_craft_core::testing::document_with(vec![
+        cut_craft_core::testing::square(0.0, 0.0, 10.0),
+        cut_craft_core::testing::square(20.0, 0.0, 10.0),
+    ]);
+    let ids: Vec<_> = doc.vectors.keys().copied().collect();
+    let draw = |section: &mut Value, doc: &cut_craft_core::document::Document| {
+        let ctx = egui::Context::default();
+        let out = headless(ctx.run_ui(RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                selector_section(ui, section, doc, Units::Mm);
+            });
+        }));
+        out.shapes
+            .iter()
+            .filter_map(|c| match &c.shape {
+                egui::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect::<Vec<String>>()
+    };
+    let mut section = serde_json::json!({
+        "depth": 1.0,
+        "selector": Selector { depth_from_z: true, z_offset: 0.5, ..Selector::default() },
+    });
+    // drawn here: no Z, so the depth typed stands, said in orange
+    let shown = draw(&mut section, &doc);
+    assert!(
+        shown.iter().any(|t| t == "Cut depth from the vectors' Z"),
+        "{shown:?}"
+    );
+    assert!(
+        shown
+            .iter()
+            .any(|t| t.starts_with("None of these vectors has a Z")),
+        "{shown:?}"
+    );
+    assert_eq!(section["depth"], 1.0);
+    // imported with heights: the Cut Depth follows the deepest, the offset added
+    let mut c = cut_craft_core::Change::builder(&doc);
+    c.set_vector_z(ids[0], Some(-3.0));
+    c.set_vector_z(ids[1], Some(-4.0));
+    let change = c.finish();
+    doc.apply(&change).unwrap();
+    let shown = draw(&mut section, &doc);
+    assert!(
+        shown
+            .iter()
+            .any(|t| t == "Cuts 4.5 mm deep (the vectors' Z: -4 mm to -3 mm)"),
+        "{shown:?}"
+    );
+    assert_eq!(section["depth"], 4.5, "the form's Cut Depth shows it");
+}
+
+#[test]
 fn a_form_tool_takes_its_shape_from_the_selected_vector() {
     let mut h = Harness::new();
     let profile = serde_json::json!({ "points": [

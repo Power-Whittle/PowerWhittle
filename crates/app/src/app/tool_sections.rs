@@ -668,6 +668,62 @@ fn circles_choice(
     }
 }
 
+/// A toolpath selector's Cut depth from the vectors' Z: the tick, its offset, and the depth
+/// it gives (or, orange, that none of the vectors has a Z, so the depth typed stands).
+fn depth_from_z(
+    ui: &mut egui::Ui,
+    selector: &mut cut_craft_core::selector::Selector,
+    doc: &cut_craft_core::document::Document,
+    units: Units,
+) {
+    ui.checkbox(&mut selector.depth_from_z, tr!("selector-depth-from-z"))
+        .on_hover_hint(tr!("selector-depth-from-z.tooltip"));
+    if !selector.depth_from_z {
+        return;
+    }
+    ui.indent("depth_from_z", |ui| {
+        ui.horizontal(|ui| {
+            ui.label(tr!("selector-z-offset"))
+                .on_hover_hint(tr!("selector-z-offset.tooltip"));
+            let per = units.per();
+            let mut shown = selector.z_offset / per;
+            if ui
+                .add(
+                    cut_craft_bug_report::number::Number::new(&mut shown)
+                        .name(tr!("selector-z-offset"))
+                        .range(-1000.0 / per..=1000.0 / per)
+                        .speed(0.1 / per)
+                        .suffix(format!(" {}", units.suffix())),
+                )
+                .changed()
+            {
+                selector.z_offset = shown * per;
+            }
+        });
+        match (selector.z_range(doc), selector.depth_from_vectors(doc)) {
+            (Some((low, high)), Some(depth)) => {
+                let range = if (high - low).abs() < 1e-9 {
+                    shown_length(low, units)
+                } else {
+                    tr!(
+                        "selector-z-range",
+                        low = shown_length(low, units),
+                        high = shown_length(high, units)
+                    )
+                };
+                ui.label(tr!(
+                    "selector-depth-gives",
+                    depth = shown_length(depth, units),
+                    z = range
+                ));
+            }
+            _ => {
+                ui.colored_label(ui.visuals().warn_fg_color, tr!("selector-no-z"));
+            }
+        }
+    });
+}
+
 /// The line under a Vector Selector's tick: how many vectors pass it now, open and closed,
 /// with Select them, or orange when none do. Whether Select them was pressed.
 fn selector_count(
@@ -772,8 +828,13 @@ pub(super) fn selector_section(
                 }
             }
         }
+        depth_from_z(ui, &mut selector, doc, units);
     });
     let after = on.then_some(selector);
+    if let Some(selector) = &after {
+        // the depth field shows the depth the vectors' Z give, as it will be cut
+        selector.set_depth(doc, params);
+    }
     if after != before {
         match after {
             Some(selector) => {

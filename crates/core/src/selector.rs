@@ -74,7 +74,28 @@ pub struct Selector {
     #[serde(skip)]
     #[schemars(skip)]
     pub bit_diameter: Option<f64>,
+    /// The toolpath cuts as deep as the picked vectors' Z (the height a drawing file gave
+    /// them), [`Selector::z_offset`] added. Only a toolpath's selector has it: Edit ▸ Vector
+    /// Selector cuts nothing
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[schemars(skip)]
+    pub depth_from_z: bool,
+    /// Added to the depth the vectors' Z give, in mm: more to cut deeper, less to leave some
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[schemars(skip)]
+    pub z_offset: f64,
 }
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde's skip_serializing_if"
+)]
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
+/// A toolpath's settings that hold its cut depth, in the order they are looked for.
+const DEPTH_KEYS: [&str; 2] = ["depth", "cut_depth"];
 
 impl Default for Selector {
     fn default() -> Self {
@@ -88,6 +109,8 @@ impl Default for Selector {
             layers: Layers::AllVisibleLayers,
             layer_names: vec![],
             bit_diameter: None,
+            depth_from_z: false,
+            z_offset: 0.0,
         }
     }
 }
@@ -144,6 +167,46 @@ impl Selector {
             .filter(|(id, path)| !doc.is_construction(**id) && on_layer(**id) && keep(path))
             .map(|(&id, _)| id)
             .collect()
+    }
+}
+
+impl Selector {
+    /// The lowest and highest Z of the picked vectors that have one, in mm.
+    pub fn z_range(&self, doc: &Document) -> Option<(f64, f64)> {
+        self.picked(doc)
+            .into_iter()
+            .filter_map(|id| doc.vector_z(id))
+            .fold(None, |range, z| match range {
+                None => Some((z, z)),
+                Some((low, high)) => Some((f64::min(low, z), f64::max(high, z))),
+            })
+    }
+
+    /// How deep the toolpath cuts with [`Selector::depth_from_z`] on: the picked vector
+    /// furthest from Z 0 (a drawing may give depths as Z down or up), [`Selector::z_offset`]
+    /// added, never above the surface. `None` when it is off or no picked vector has a Z.
+    pub fn depth_from_vectors(&self, doc: &Document) -> Option<f64> {
+        if !self.depth_from_z {
+            return None;
+        }
+        let (low, high) = self.z_range(doc)?;
+        Some((low.abs().max(high.abs()) + self.z_offset).max(0.0))
+    }
+
+    /// Puts [`Selector::depth_from_vectors`] into the toolpath's settings `params` as its
+    /// cut depth (`depth`, or `cut_depth` where it has that); whether it changed them.
+    pub fn set_depth(&self, doc: &Document, params: &mut serde_json::Value) -> bool {
+        let Some(depth) = self.depth_from_vectors(doc) else {
+            return false;
+        };
+        let Some(key) = DEPTH_KEYS.iter().find(|k| params[**k].is_number()) else {
+            return false;
+        };
+        if params[*key].as_f64() == Some(depth) {
+            return false;
+        }
+        params[*key] = serde_json::json!(depth);
+        true
     }
 }
 

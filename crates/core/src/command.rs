@@ -514,9 +514,11 @@ impl Registry {
         })?;
         let mut sources = doc.clone();
         sources.remaking = Some(id);
-        let settings = params.unwrap_or(&toolpath.params);
-        // a toolpath with a Vector Selector takes whatever vectors pass it now
-        if let Some(selector) = crate::selector::Selector::of(settings) {
+        let mut settings = params.unwrap_or(&toolpath.params).clone();
+        // a toolpath with a Vector Selector takes whatever vectors pass it now, and the
+        // depth their Z gives where it is set to
+        if let Some(selector) = crate::selector::Selector::of(&settings) {
+            selector.set_depth(doc, &mut settings);
             sources.selection = selector.picked(doc).into_iter().collect();
             if sources.selection.is_empty() {
                 return Err(CommandError::Failed(format!(
@@ -562,7 +564,7 @@ impl Registry {
             }
         }
         let fresh = strategy
-            .run_json(&sources, params.unwrap_or(&toolpath.params))?
+            .run_json(&sources, &settings)?
             .edits
             .into_iter()
             .find_map(|e| match e {
@@ -577,8 +579,8 @@ impl Registry {
                 ))
             })?;
         let mut fresh = fresh;
-        crate::rest::apply(&doc.job, &mut fresh, params.unwrap_or(&toolpath.params))?;
-        crate::locked_face::apply(&doc.job, &mut fresh, params.unwrap_or(&toolpath.params))?;
+        crate::rest::apply(&doc.job, &mut fresh, &settings)?;
+        crate::locked_face::apply(&doc.job, &mut fresh, &settings)?;
         if let Some(selector) = settings.get("selector") {
             fresh.params["selector"] = selector.clone();
         }
