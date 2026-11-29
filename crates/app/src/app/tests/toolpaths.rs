@@ -455,6 +455,14 @@ fn edit_passes_shows_each_pass_and_a_click_adds_one() {
         h.text_at("Cut Depth 6 mm in 2 passes").is_some(),
         "the window"
     );
+    // the Passes box beside its label: the passes there are, whatever was typed before
+    let count_box = |h: &Harness, n: &str| {
+        let label = h.text_at("Passes").expect("the Passes box");
+        h.texts_at(n)
+            .into_iter()
+            .any(|at| at.x > label.x && (at.y - label.y).abs() < 6.0)
+    };
+    assert!(count_box(&h, "2"), "{:?}", h.texts());
     // the picture labels each pass by its depth; a click high in the material adds one
     let top = h.text_at("Top").expect("the picture");
     let half = h.text_at("3 mm").expect("the first pass");
@@ -469,6 +477,8 @@ fn edit_passes_shows_each_pass_and_a_click_adds_one() {
         set[0] > -3.0 && set[0] < 0.0 && (set[1] + 3.0).abs() < 1e-9,
         "{set:?}"
     );
+    h.frame(vec![]);
+    assert!(count_box(&h, "3"), "a click adds one to the box too");
     // the 3 mm pass stays: without it the next would go more than the bit's 3 mm a pass
     h.click(egui::pos2(top.x - 40.0, half.y), Modifiers::NONE);
     h.frame(vec![]);
@@ -480,6 +490,8 @@ fn edit_passes_shows_each_pass_and_a_click_adds_one() {
     );
     h.frame(vec![]);
     assert_eq!(passes(&h).len(), 2);
+    h.frame(vec![]);
+    assert!(count_box(&h, "2"), "and taking one away takes it off");
     // a thin last pass
     h.click(h.text_at("Last Pass Thickness").unwrap(), Modifiers::NONE);
     h.frame(vec![]);

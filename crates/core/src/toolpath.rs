@@ -337,6 +337,64 @@ pub fn pass_depths(depth: f64, pass_depth: f64) -> Vec<f64> {
         .collect()
 }
 
+/// Depth of each pass (negative z) down to `depth`, each exactly `step` below the one above
+/// it, with what is left over the last pass: 2 mm passes on a 5 mm cut are 2, 4 and 5 mm.
+pub fn exact_pass_depths(depth: f64, step: f64) -> Vec<f64> {
+    if step <= 0.0 || depth <= step + 1e-6 {
+        return vec![-depth];
+    }
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small positive count"
+    )]
+    let whole = ((depth / step) - 1e-6).ceil() as u32;
+    (1..whole)
+        .map(|i| -step * f64::from(i))
+        .chain([-depth])
+        .collect()
+}
+
+#[cfg(test)]
+#[test]
+fn exact_passes_go_down_at_the_step_and_leave_the_rest_to_the_last() {
+    assert_eq!(exact_pass_depths(5.0, 2.0), [-2.0, -4.0, -5.0]);
+    assert_eq!(exact_pass_depths(6.0, 2.0), [-2.0, -4.0, -6.0]);
+    assert_eq!(exact_pass_depths(1.5, 2.0), [-1.5]);
+    assert_eq!(exact_pass_depths(3.0, 0.0), [-3.0]);
+}
+
+#[cfg(test)]
+#[test]
+fn a_toolpaths_own_pass_depth_sets_its_passes() {
+    let tool = Tool {
+        pass_depth: 3.0,
+        step: 2.0,
+        ..Tool::default()
+    };
+    assert_eq!(tool.pass_depths(5.0), [-2.0, -4.0, -5.0], "exactly 2 mm");
+    let even = Tool {
+        step_even: true,
+        ..tool.clone()
+    };
+    let got = even.pass_depths(5.0);
+    assert_eq!(got.len(), 3, "{got:?}");
+    assert!((got[0] + 5.0 / 3.0).abs() < 1e-9, "even: {got:?}");
+    // a thin last pass under passes at the step
+    let thin = Tool {
+        last_pass: 0.5,
+        ..tool.clone()
+    };
+    assert_eq!(thin.pass_depths(6.5), [-2.0, -4.0, -6.0, -6.5]);
+    // passes set by hand for 4 mm, the cut made 8 mm: the rest at the step, not the bit's
+    let hand = Tool {
+        passes: vec![1.0, 4.0],
+        passes_for: 4.0,
+        ..tool
+    };
+    assert_eq!(hand.pass_depths(8.0), [-1.0, -4.0, -6.0, -8.0]);
+}
+
 /// Cuts along `points` once per depth: rapid above the start, plunge, cut, and finally
 /// retract. A closed contour plunges straight to its next pass; an open one retracts and
 /// returns to its start first.

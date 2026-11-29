@@ -462,7 +462,7 @@ pub(super) fn tool_line(
         ToolShape::SurfacingBit => format!("{across} surfacing bit"),
         ToolShape::Laser => unreachable!("said above"),
     };
-    let pass = length(tool.pass_depth);
+    let pass = length(tool.per_pass());
     let line = format!("{line}, {pass} a pass");
     match passes {
         Some(passes) => {

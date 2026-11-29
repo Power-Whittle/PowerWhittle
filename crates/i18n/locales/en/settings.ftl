@@ -177,6 +177,14 @@ setting-stay-down-at-a-fast-eb8884 = Stay down at a fast feed
 setting-the-same-path-at-a-d82550 =
     The same path at a fast feed (no extra plunges), slowing to the cutting feed before
     the bit meets material again
+setting-pass-depth-leftover-b1ff24 = Pass Depth leftover
+setting-when-a-pass-depth-typed-3b2b5a =
+    When a Pass Depth typed in Edit Passes does not go into the cut depth a whole number
+    of times: 2 mm passes on a 5 mm cut
+setting-short-last-pass-197cf0 = Short last pass
+setting-every-pass-exactly-as-deep-e10403 = Every pass exactly as deep as typed, the last one shorter: 2, 4 and 5 mm
+setting-even-passes-10913e = Even passes
+setting-even-passes-no-deeper-than-1066c0 = Even passes no deeper than typed: 1.67, 3.33 and 5 mm
 setting-general-settings-95789c = General Settings
 setting-general-settings-da55d6 = General settings.
 setting-recent-file-list-size-ed84cd = Recent file list size

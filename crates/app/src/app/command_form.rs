@@ -70,6 +70,7 @@ impl CutCraftApp {
         let form_id = open.id;
         let laser = open.kind.needs() == cut_craft_core::Needs::Laser;
         let rotary = self.doc.job.rotary.is_some();
+        let even_steps = self.options.toolpaths.even_steps();
         let tool = |ui: &mut egui::Ui, key: &str, params: &mut Value| {
             if key == "clearance_tools" {
                 let (changed, ask) = super::clearing_section(
@@ -122,7 +123,8 @@ impl CutCraftApp {
                 if let Some(line) = &reach {
                     super::reach::show(ui, line);
                 }
-                listed.set(listed.get() | super::passes::edit_passes(ui, params, units));
+                listed
+                    .set(listed.get() | super::passes::edit_passes(ui, params, units, even_steps));
             });
         };
         let stock = form_stock(&self.doc, &open.params, units, bed(&self.machines));
