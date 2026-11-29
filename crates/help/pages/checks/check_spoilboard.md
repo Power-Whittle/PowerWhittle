@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 see-also: checks_before_cutting, check_reach, protect_the_machine
 ---
 
@@ -20,6 +20,20 @@ Spoilboard) is a reminder, not a problem.
 
 Both are set per machine in [Protect the Machine](help:protect_the_machine), where
 **Spoilboard depth** can also be switched off.
+
+## On the toolpath's form
+
+You don't have to wait for the save to find out. On every toolpath's form, a depth set
+deeper than the material (Cut Depth, Flute Depth, Max Depth and the like, with any Start
+Depth added) turns red: its letter, a red frame round the box, and a line under it saying
+how far past the bottom it goes. **Calculate** then asks first: **OK** makes it as set,
+**Cancel** goes back with the depth set to the material's thickness.
+
+A depth of exactly the material's thickness gets an amber line instead: it cuts right
+through, so anything cut out comes loose unless tabs or something else hold it.
+
+A toolpath projected onto the 3D model is measured from the model, so its depth isn't
+judged on the form.
 
 ## Why it matters
 

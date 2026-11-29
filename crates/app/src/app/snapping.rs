@@ -328,6 +328,7 @@ impl CutCraftApp {
                     group_end: None,
                     materials: None,
                     pattern: None,
+                    cuts: false,
                 };
                 egui::CentralPanel::default().show(ui, |ui| {
                     egui::ScrollArea::vertical().show(ui, |ui| {

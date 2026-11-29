@@ -37,6 +37,7 @@ fn placed(width: f32) -> [egui::Rect; 3] {
         group_end: None,
         materials: None,
         pattern: None,
+        cuts: false,
     };
     let input = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
@@ -107,6 +108,7 @@ fn a_size_has_x_and_y_in_a_row_under_its_picture_z_beside_it_and_a_padlock_in_it
         group_end: None,
         materials: None,
         pattern: None,
+        cuts: false,
     };
     let draw = |params: &mut Value, events: Vec<egui::Event>| {
         let input = egui::RawInput {

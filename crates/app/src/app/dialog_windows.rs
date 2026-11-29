@@ -336,6 +336,7 @@ impl CutCraftApp {
                 group_end: None,
                 materials: None,
                 pattern: None,
+                cuts: false,
             };
             if crate::form::show(ui, &fields, &mut values, &look)
                 && let Ok(style) = serde_json::from_value(values)
@@ -412,6 +413,7 @@ impl CutCraftApp {
                 group_end: None,
                 materials: None,
                 pattern: None,
+                cuts: false,
             };
             if crate::form::show(ui, &fields, &mut values, &look)
                 && let Ok(style) = serde_json::from_value(values)
@@ -567,6 +569,7 @@ impl CutCraftApp {
                 group_end: None,
                 materials: None,
                 pattern: None,
+                cuts: false,
             };
             if crate::form::show(ui, &fields, &mut values, &look)
                 && let Ok(settings) = serde_json::from_value(values)

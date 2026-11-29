@@ -12,6 +12,7 @@ mod layout;
 pub use layout::*;
 mod columns;
 pub mod form_tabs;
+pub mod past_material;
 
 /// Choices with this many options or fewer are radio buttons; more make a drop-down.
 const MOST_RADIOS: usize = 5;
@@ -273,6 +274,9 @@ pub struct Look<'a> {
     pub materials: Option<&'a cut_craft_core::material_library::MaterialLibrary>,
     /// Draws a Sequence's samples and makes up a random one; `None` shows the box alone.
     pub pattern: Option<PatternMaker<'a>>,
+    /// A toolpath's form: its cut depths turn red past the material's bottom
+    /// ([`past_material`]).
+    pub cuts: bool,
 }
 
 /// A sample's outlines: rings of points, along x and across y.
@@ -298,6 +302,7 @@ impl Look<'_> {
             group_end: None,
             materials: None,
             pattern: None,
+            cuts: false,
         }
     }
 }
