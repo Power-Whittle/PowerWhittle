@@ -26,3 +26,8 @@ passes-fewest = { $count ->
     [one] The bit can cut this depth in one pass
    *[other] The bit needs at least { $count } passes for this depth, at its Pass Depth
 }
+passes-pass-depth = Pass Depth
+passes-pass-depth-hint = How deep each pass goes in this toolpath, no deeper than the bit's Pass Depth in the Bit Library. The Passes box follows it
+passes-uneven = (uneven)
+# $name is the bit just picked.
+passes-step-dropped = { $name } cannot cut as deep a pass as this toolpath's Pass Depth, so its passes now follow the bit's own Pass Depth

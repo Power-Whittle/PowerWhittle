@@ -119,6 +119,24 @@ pub struct ToolpathSettings {
         extend("x-widget" = "drop-down", "x-show-when" = {"remove_air": true})
     )]
     pub air_across: cut_craft_core::air_removal::Across,
+    /// When a Pass Depth typed in Edit Passes does not go into the cut depth a whole number
+    /// of times: 2 mm passes on a 5 mm cut
+    #[serde(default)]
+    #[schemars(title = "Pass Depth leftover", extend("x-widget" = "drop-down"))]
+    pub pass_leftover: PassLeftover,
+}
+
+/// What a toolpath's own pass depth does with what is left over at the bottom of the cut.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PassLeftover {
+    /// Every pass exactly as deep as typed, the last one shorter: 2, 4 and 5 mm
+    #[default]
+    #[schemars(title = "Short last pass")]
+    ShortLastPass,
+    /// Even passes no deeper than typed: 1.67, 3.33 and 5 mm
+    #[schemars(title = "Even passes")]
+    Even,
 }
 
 /// Two minutes to stop, change a bit by hand and zero it again.
@@ -136,6 +154,12 @@ pub(super) fn preview_speed() -> f64 {
 }
 
 impl ToolpathSettings {
+    /// Whether a toolpath's own pass depth makes even passes no deeper than it, rather than
+    /// passes exactly at it with a shorter last pass.
+    pub fn even_steps(&self) -> bool {
+        self.pass_leftover == PassLeftover::Even
+    }
+
     /// How saved G-code files are named.
     pub fn file_names(&self) -> crate::files::FileNames {
         crate::files::FileNames {

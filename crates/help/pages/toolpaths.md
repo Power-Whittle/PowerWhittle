@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 see-also: preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -87,6 +87,30 @@ starts at the bit's and can be lowered, never raised: it shows "up to 40 % for t
 In **Edit Passes…**, no pass can go deeper below the one above it than the bit's pass depth: a
 dragged pass stops there, a pass that cannot come out says why when you point at it, and
 **Spread Evenly** takes at least as many passes as the bit needs.
+
+### Edit Passes
+
+**Edit Passes…**, under the bit on **Bit & Depth**, shows the cut from the top of the material
+down to the cut depth, with a line for each pass and its depth beside it.
+
+1. **Passes** says how many passes there are now. Type a number, or use its arrows, to spread
+   that many passes evenly down the cut.
+2. **Pass Depth** is how deep each pass goes in this toolpath. Type one, such as 2 mm, and the
+   passes go down 2 mm at a time; **Passes** changes to match. It can't be deeper than the
+   bit's own pass depth in the Bit Library, and it stays with this toolpath: make the cut
+   deeper later and the new passes go on at it. Pick another bit that can't cut that deep in
+   one pass and the toolpath goes back to the new bit's own pass depth, and says so.
+3. **Click the picture** to add a pass where you click; click a pass to take it away. Drag a
+   pass to move it. **Passes** follows every click. Passes placed by hand are often uneven:
+   **Pass Depth** then shows the deepest of them, marked "(uneven)", and **Spread Evenly**
+   evens them out at the same number of passes.
+4. **Last Pass Thickness** leaves a thin last pass, for a clean floor.
+5. **From Pass Depth** puts everything back to the bit's own pass depth.
+
+When a Pass Depth doesn't go into the cut a whole number of times, such as 2 mm passes on a
+5 mm cut, **Edit ▸ Options ▸ Toolpath Settings ▸ Pass Depth leftover** decides what happens. **Short
+last pass** (the usual) cuts exactly 2 mm each time and 1 mm last: 2, 4 and 5 mm. **Even
+passes** makes every pass the same and no deeper than you typed: 1.67, 3.33 and 5 mm.
 
 ### Saved settings and defaults
 
