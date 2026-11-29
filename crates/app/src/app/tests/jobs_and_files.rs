@@ -423,7 +423,7 @@ fn cancel_takes_back_what_a_tool_did_and_closes_it() {
     h.start_command("draw_circle");
     h.frame(vec![]);
     h.frame(vec![]);
-    assert!(h.text_at("Cancel").is_some());
+    assert!(h.button_at("Cancel").is_some());
     let undoable = h.undo_steps();
     h.close_form();
     // Import 3D Model puts the model in the job at once
@@ -432,8 +432,8 @@ fn cancel_takes_back_what_a_tool_did_and_closes_it() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert_eq!(h.doc().components.len(), 1, "placed while the form is open");
-    let over = h.text_at("Initial Orientation").unwrap();
-    let cancel = h.scroll_to(over, "Cancel").expect("a Cancel button");
+    // pinned at the foot of the form, never scrolled away
+    let cancel = h.button_at("Cancel").expect("a Cancel button");
     h.click(cancel, Modifiers::NONE);
     h.frame(vec![]);
     assert!(h.form_id().is_none(), "closed");

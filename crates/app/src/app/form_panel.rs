@@ -67,26 +67,21 @@ impl CutCraftApp {
                 apply = marked_commit_button(ui, label, hint);
             }
             reset = reset_button(ui, open.id);
+            // Close and Cancel are icons, so the row fits the narrowest form (Canvas's)
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                close = ui
-                    .button(tr!(close_key))
-                    .on_hover_hint(tr!(&format!("{close_key}.tooltip")))
-                    .clicked();
+                close = self.form_icon_button(ui, CLOSE_ICON, close_key, true);
                 if !new_job {
-                    cancel = ui
-                        .add_enabled(done, egui::Button::new(tr!("form-cancel")))
-                        .on_hover_hint(tr!("form-cancel.tooltip"))
-                        .on_disabled_hover_text(tr!("form-cancel.disabled"))
-                        .clicked();
-                }
-                if job_setup {
-                    default = ui
-                        .button(tr!("job-setup-set-as-default"))
-                        .on_hover_hint(tr!("job-setup-set-as-default.tooltip"))
-                        .clicked();
+                    cancel = self.form_icon_button(ui, CANCEL_ICON, "form-cancel", done);
                 }
             });
         });
+        // a row of its own under OK or Apply, never over the buttons above
+        if job_setup {
+            default = ui
+                .button(tr!("job-setup-set-as-default"))
+                .on_hover_hint(tr!("job-setup-set-as-default.tooltip"))
+                .clicked();
+        }
         if next {
             self.next_form_tab();
             return;
@@ -129,6 +124,22 @@ impl CutCraftApp {
         }
     }
 
+    /// A form's icon button for Fluent `key` (Cancel, Close): `icon` (its name when the icon
+    /// theme has none), its tooltip `key.tooltip` (`key.disabled` while not `enabled`), and
+    /// named `key` for screen readers. Whether it was pressed.
+    fn form_icon_button(&self, ui: &mut egui::Ui, icon: &str, key: &str, enabled: bool) -> bool {
+        let name = tr!(key);
+        let edge = ui.spacing().interact_size.y - 2.0 * ui.spacing().button_padding.y;
+        let mut response = ui
+            .add_enabled(enabled, self.icon_button(icon, "", &name, edge))
+            .on_hover_hint(tr!(&format!("{key}.tooltip")));
+        if !enabled {
+            response = response.on_disabled_hover_text(tr!(&format!("{key}.disabled")));
+        }
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name));
+        response.clicked()
+    }
+
     /// Import 3D Model's buttons: Import keeps the model as placed and closes; Cancel takes
     /// back what the form made and closes.
     fn import_buttons(&mut self, ui: &mut egui::Ui) {
@@ -143,10 +154,7 @@ impl CutCraftApp {
         let (mut import, mut cancel) = (false, false);
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                cancel = ui
-                    .button(tr!("import-model-cancel"))
-                    .on_hover_hint(tr!("import-model-cancel.tooltip"))
-                    .clicked();
+                cancel = self.form_icon_button(ui, CANCEL_ICON, "import-model-cancel", true);
                 import = ui
                     .add_enabled(placed, egui::Button::new(tr!("import-model-import")))
                     .on_hover_hint(tr!("import-model-import.tooltip"))
@@ -588,6 +596,12 @@ pub(super) const CLIP_HOW: &str = "Keep-out zones (red outlines, such as clamps)
 /// the form, New Shape to let it go and type another; whether New Shape was pressed.
 /// Forms with a Reset button: their settings back to the defaults, the look made again as
 /// if new.
+/// Close's icon on a form: it closes, keeping what is there.
+const CLOSE_ICON: &str = "common/error_close.png";
+
+/// Cancel's icon on a form: it takes back what the form did, as Undo does.
+const CANCEL_ICON: &str = "file/undo.png";
+
 pub(super) const RESET_FORMS: &[&str] = &["embellish"];
 
 /// Forms whose changing text (the Next line, the red text at the foot) has a fixed place,

@@ -20,14 +20,14 @@ commit-none = Changes show as you make them
 form-close = Close
     .tooltip = Close, keeping what is there
 form-cancel = Cancel
-    .tooltip = Undo what this tool did since it opened, and close it. A change made in the toolpath list meanwhile is kept
-    .disabled = Nothing done yet to take back
+    .tooltip = Cancel: undo what this tool did since it opened, and close it. A change made in the toolpath list meanwhile is kept
+    .disabled = Cancel: nothing done yet to take back
 
 # A new job's setup form.
 job-setup-ok = OK
     .tooltip = Accept these settings and start the job
 job-setup-cancel = Cancel
-    .tooltip = Leave the job as it was
+    .tooltip = Cancel: leave the job as it was
 job-setup-set-as-default = Set as Default
     .tooltip = Start every new job with these settings (your Clearing Settings default is kept)
 

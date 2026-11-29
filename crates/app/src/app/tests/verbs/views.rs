@@ -22,6 +22,35 @@ impl Harness {
         out.platform_output.accesskit_update.expect("a tree")
     }
 
+    /// Every named button on screen, and where it is, as a screen reader is told.
+    pub(in super::super) fn buttons(&mut self) -> Vec<(String, Rect)> {
+        use egui::accesskit::Role;
+        let tree = self.accessibility_tree();
+        tree.nodes
+            .iter()
+            .filter(|(_, n)| n.role() == Role::Button)
+            .filter_map(|(_, n)| {
+                let b = n.bounds()?;
+                #[allow(clippy::cast_possible_truncation)]
+                let rect = Rect::from_min_max(
+                    egui::pos2(b.x0 as f32, b.y0 as f32),
+                    egui::pos2(b.x1 as f32, b.y1 as f32),
+                );
+                Some((n.label().unwrap_or_default().to_owned(), rect))
+            })
+            .collect()
+    }
+
+    /// The middle of the lowest button named `name` (an icon button's name too): a form's
+    /// Cancel or Close rather than the title bar's.
+    pub(in super::super) fn button_at(&mut self, name: &str) -> Option<Pos2> {
+        self.buttons()
+            .into_iter()
+            .filter(|(n, _)| n == name)
+            .map(|(_, r)| r.center())
+            .max_by(|a, b| a.y.total_cmp(&b.y))
+    }
+
     /// The view that has the window (or the big part of a split).
     pub(in super::super) fn view(&self) -> &View {
         &self.app.view

@@ -579,7 +579,7 @@ fn a_drawing_tools_form_creates_until_its_shape_is_drawn() {
     assert_eq!(h.doc().vectors.len(), 1);
     assert!(h.text_at("Create").is_none(), "drawn: it follows the form");
     assert!(h.text_at("Apply").is_none());
-    assert!(h.text_at("Close").is_some() && h.text_at("Cancel").is_some());
+    assert!(h.button_at("Close").is_some() && h.button_at("Cancel").is_some());
     assert!(
         h.text_at(&commit::live_note(cut_craft_core::Form::Apply, true))
             .is_some(),

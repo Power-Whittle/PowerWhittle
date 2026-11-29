@@ -795,7 +795,7 @@ fn add_tabs_with_nothing_selected_and_delete_all_tabs_leave_the_tab_settings_alo
 /// Wheels the form under `over` down until `text` sits clear of the buttons pinned at its
 /// foot, and gives where it is.
 fn scroll_above_foot(h: &mut Harness, over: Pos2, text: &str) -> Pos2 {
-    let apply = h.text_at("Close").expect("the form's buttons");
+    let apply = h.button_at("Close").expect("the form's buttons");
     for _ in 0..40 {
         if let Some(at) = h.text_at(text).filter(|at| at.y < apply.y - 80.0) {
             return at;

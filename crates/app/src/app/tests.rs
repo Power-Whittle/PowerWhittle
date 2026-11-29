@@ -18,6 +18,7 @@ mod customize_toolbars;
 mod did_you_know;
 mod drawing;
 mod favourites_bar;
+mod form_buttons;
 mod help_pages;
 mod how_to;
 mod interface;
