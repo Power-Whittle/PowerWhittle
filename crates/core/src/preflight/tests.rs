@@ -656,6 +656,47 @@ fn the_collet_hitting_the_material_asks_first() {
     );
 }
 
+#[test]
+fn only_uncut_material_taller_than_the_flutes_is_too_deep() {
+    let doc = Document {
+        job: Job {
+            thickness: 40.0,
+            ..job().job
+        },
+        ..job()
+    };
+    let reach = |toolpaths: &[&Toolpath]| -> Vec<String> {
+        check(&doc, toolpaths, &Limits::default())
+            .into_iter()
+            .filter(|f| f.check == Check::Reach)
+            .map(|f| f.message)
+            .collect()
+    };
+    let with = |mut path: Toolpath| {
+        path.tool.flute_length = 22.0;
+        path.tool.stickout = 60.0;
+        path
+    };
+    // 24.5 mm in one go with 22 mm flutes
+    let once = with(slot("Profile", 100.0, 50.0, 150.0, 24.5));
+    let said = reach(&[&once]);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(
+        said[0].starts_with("Profile cuts 2.5 mm of uncut material"),
+        "{said:?}"
+    );
+    // the same depth in passes of 6 mm: the flutes only ever take 6 mm
+    let mut passes = once.clone();
+    passes.moves = vec![mv(MoveKind::Rapid, 50.0, 100.0, 5.0)];
+    for z in [-6.0, -12.0, -18.0, -24.0, -24.5] {
+        passes.moves.push(mv(MoveKind::Plunge, 50.0, 100.0, z));
+        passes.moves.push(mv(MoveKind::Cut, 150.0, 100.0, z));
+        passes.moves.push(mv(MoveKind::Rapid, 150.0, 100.0, 5.0));
+        passes.moves.push(mv(MoveKind::Rapid, 50.0, 100.0, 5.0));
+    }
+    assert_eq!(reach(&[&passes]), Vec::<String>::new());
+}
+
 fn messages(found: &[Finding], severity: Severity) -> Vec<&str> {
     found
         .iter()

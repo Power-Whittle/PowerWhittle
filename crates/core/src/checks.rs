@@ -64,7 +64,12 @@ pub fn problems_by_check(doc: &Document, toolpath: &Toolpath, left: f64) -> Vec<
                 .into_iter()
                 .map(|p| (Check::CanCut, p)),
         );
-    } else if let Some(deep) = too_deep(name, tool, deepest, units) {
+    } else if doc.job.rotary.is_some()
+        && let Some(deep) = too_deep(name, tool, deepest, units)
+    {
+        // a flat job's flutes are checked where Save Toolpaths cuts the toolpaths in order:
+        // only uncut material taller than the flutes, cut at once, is too deep
+        // ([`crate::collision::flutes_sentence`]); a rotary job is not cut that way
         found.push((Check::Reach, deep));
     }
     if let Some(loose) = comes_loose(doc, toolpath, deepest) {
@@ -504,13 +509,25 @@ mod tests {
     }
 
     #[test]
-    fn a_cut_deeper_than_the_flutes_is_flagged() {
+    fn a_cut_deeper_than_the_flutes_is_flagged_on_a_rotary_job() {
         let tool = Tool {
             name: "1/4 end mill".into(),
             flute_length: 22.0,
             ..Tool::default()
         };
-        let doc = domed();
+        // a flat job: taken in passes it may be fine, which Save Toolpaths finds out
+        assert_eq!(
+            problems(&domed(), &toolpath(tool.clone(), "pocket", 25.0)),
+            Vec::<String>::new()
+        );
+        let rotary = |mut doc: crate::document::Document| {
+            doc.job.rotary = Some(crate::document::Rotary::round(
+                50.0,
+                crate::document::Along::X,
+            ));
+            doc
+        };
+        let doc = rotary(domed());
         assert_eq!(
             problems(&doc, &toolpath(tool.clone(), "pocket", 20.0)),
             Vec::<String>::new()
@@ -522,7 +539,7 @@ mod tests {
             "{found:?}"
         );
         // an inch job says it in inches
-        let mut inch = domed();
+        let mut inch = rotary(domed());
         inch.job.units = crate::document::Units::Inch;
         let found = problems(&inch, &toolpath(tool, "pocket", 25.4));
         assert!(

@@ -252,6 +252,10 @@ pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Fi
             crate::collision::sentence(&t.name, &t.tool, hits, doc.job.units)
                 .map(|m| Finding::must_ask(Check::Collisions, m))
         }));
+        found.extend(toolpaths.iter().zip(&hits).filter_map(|(t, hits)| {
+            crate::collision::flutes_sentence(&t.name, &t.tool, hits, doc.job.units)
+                .map(|m| Finding::warning(Check::Reach, m))
+        }));
     }
     // stable: each severity keeps toolpath order
     found.sort_by_key(|f| std::cmp::Reverse(f.severity));

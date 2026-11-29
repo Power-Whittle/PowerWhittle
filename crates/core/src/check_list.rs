@@ -39,7 +39,7 @@ pub enum Check {
     AirCutting,
     /// The shank, collet nut and spindle clear of the material.
     Collisions,
-    /// No cutting deeper than the bit's flutes reach.
+    /// No uncut material taller than the bit's flutes cut at once.
     Reach,
     /// No cutting well below the material, into the spoilboard.
     Spoilboard,
@@ -69,7 +69,8 @@ pub enum Phase {
     Machine,
     /// The toolpaths cut in order from uncut material.
     Cutting,
-    /// The shank, collet nut and spindle followed down every deep cut.
+    /// The shank, collet nut, spindle and the top of the flutes followed down every deep
+    /// cut.
     Collisions,
 }
 
@@ -77,7 +78,8 @@ pub enum Phase {
 const SETTINGS_STAGE: &str = "Checking the settings and reach of ";
 const MACHINE_STAGE: &str = "Checking the toolpaths fit the machine";
 const CUTTING_STAGE: &str = "Cutting the toolpaths in order to look for crashes and air cutting";
-const COLLISIONS_STAGE: &str = "Looking for the collet or spindle hitting the material";
+const COLLISIONS_STAGE: &str =
+    "Looking for the collet or spindle hitting the material, and cuts taller than the flutes";
 
 impl Phase {
     /// What the progress says while this phase runs (the settings' for `toolpath`).
@@ -251,8 +253,10 @@ impl Check {
                  even when ticked"
             }
             Self::Reach => {
-                "No toolpath cuts deeper than the bit's flutes reach, so the shank does not \
-                 rub and burn, and the bit does not snap"
+                "No bit has to cut uncut material taller than its flutes in one go (a single \
+                 pass deeper than the flutes, or a cut into a wall nothing cut first), so the \
+                 shank does not rub and burn, and the bit does not snap. Going deeper than \
+                 the flutes in passes, or after clearing, is fine"
             }
             Self::Spoilboard => {
                 "No cut goes more than a little below the material into the spoilboard \
@@ -335,7 +339,7 @@ impl Check {
             | Self::BitShapes
             | Self::RotarySetup => Phase::Machine,
             Self::Rapids | Self::AirCutting => Phase::Cutting,
-            Self::Collisions => Phase::Collisions,
+            Self::Collisions | Self::Reach => Phase::Collisions,
             _ => Phase::Settings,
         }
     }

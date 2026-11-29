@@ -321,10 +321,14 @@ mod tests {
     fn checks_wait_run_and_finish_in_phase_order() {
         assert_eq!(running(Check::Rapids, None), Now::Waiting);
         let settings = Some(Phase::Settings);
-        assert_eq!(running(Check::Reach, settings), Now::Running);
+        assert_eq!(running(Check::Plunges, settings), Now::Running);
         assert_eq!(running(Check::Bed, settings), Now::Waiting);
         let cutting = Some(Phase::Cutting);
-        assert_eq!(running(Check::Reach, cutting), Now::Checked);
+        assert_eq!(running(Check::Plunges, cutting), Now::Checked);
+        // the flutes are followed down each cut with the collet and spindle
+        assert_eq!(running(Check::Reach, cutting), Now::Waiting);
+        let collisions = Some(Phase::Collisions);
+        assert_eq!(running(Check::Reach, collisions), Now::Running);
         assert_eq!(running(Check::KeepOut, cutting), Now::Checked);
         assert_eq!(running(Check::AirCutting, cutting), Now::Running);
     }

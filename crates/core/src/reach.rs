@@ -254,6 +254,11 @@ pub fn too_deep(name: &str, tool: &Tool, depth: f64, units: Units) -> Option<Str
 /// The bit's reach as one short line for its toolpath form: what it can't reach, or that it
 /// reaches everything; nothing before a bit is picked. `depth` is how deep the form cuts, and `missed` the spots it is too
 /// wide for, when the form's shapes are known. `None` when there is nothing to say yet.
+///
+/// Deeper than the flutes is only too deep when each pass is (Matthew's rule: a bit cuts
+/// with its tip, so passes, or clearing first, keep what it takes within its flutes). Save
+/// Toolpaths finds the rest, cutting the toolpaths in order
+/// ([`crate::collision::flutes_sentence`]).
 pub fn form_line(
     tool: &Tool,
     depth: Option<f64>,
@@ -264,6 +269,7 @@ pub fn form_line(
         return None;
     }
     let mut problems = vec![];
+    let mut in_passes = None;
     if let (Some(depth), Some(flutes)) = (depth, tool.cutting_length())
         && depth > flutes + 1e-6
     {
@@ -272,11 +278,22 @@ pub fn form_line(
         } else {
             "its flutes"
         };
-        problems.push(format!(
-            "too deep: the cut is {}, {part} {}",
-            units.length(depth, 1),
-            units.length(flutes, 1)
-        ));
+        // no pass depth set: the whole depth in one pass
+        let pass = Some(tool.pass_depth)
+            .filter(|p| p.is_finite() && *p > 0.0)
+            .map_or(depth, |p| p.min(depth));
+        if pass > flutes + 1e-6 {
+            problems.push(format!(
+                "too deep: each pass is {}, {part} {}",
+                units.length(pass, 1),
+                units.length(flutes, 1)
+            ));
+        } else {
+            in_passes = Some(format!(
+                "Reaches everything in passes: deeper than {part} ({})",
+                units.length(flutes, 1)
+            ));
+        }
     }
     if let Some(m) = missed.filter(|m| m.any()) {
         let spots = if m.spots == 1 {
@@ -295,7 +312,8 @@ pub fn form_line(
             problems.join("; ")
         )));
     }
-    (depth.is_some() || missed.is_some()).then(|| Line::Reaches("Reaches everything".into()))
+    (depth.is_some() || missed.is_some())
+        .then(|| Line::Reaches(in_passes.unwrap_or_else(|| "Reaches everything".into())))
 }
 
 /// A form's reach line, and how it looks.
@@ -468,10 +486,20 @@ mod tests {
             form_line(&tool, Some(2.1), None, Units::Mm),
             Some(Line::Reaches("Reaches everything".into()))
         );
-        let Some(Line::Short(short)) = form_line(&tool, Some(12.0), None, Units::Mm) else {
+        let once = Tool {
+            pass_depth: 0.0,
+            ..tool.clone()
+        };
+        let Some(Line::Short(short)) = form_line(&once, Some(12.0), None, Units::Mm) else {
             panic!("too deep is said");
         };
         assert!(short.contains("the V 9.5 mm"), "{short}");
+        assert_eq!(
+            form_line(&tool, Some(12.0), None, Units::Mm),
+            Some(Line::Reaches(
+                "Reaches everything in passes: deeper than the V (9.5 mm)".into()
+            ))
+        );
     }
 
     #[test]
@@ -524,9 +552,34 @@ mod tests {
             form_line(&tool, Some(10.0), Some(&none), Units::Mm),
             Some(Line::Reaches("Reaches everything".into()))
         );
-        let deep = form_line(&tool, Some(25.0), None, Units::Mm).unwrap();
+        // no pass depth: the 25 mm cut is one pass, deeper than the 20 mm flutes
+        let once = Tool {
+            pass_depth: 0.0,
+            ..tool.clone()
+        };
+        let deep = form_line(&once, Some(25.0), None, Units::Mm).unwrap();
         assert!(matches!(deep, Line::Short(_)), "{deep:?}");
         assert!(deep.text().contains("too deep"), "{deep:?}");
+        // in passes of 6 mm: each within the flutes, so it reaches (Save looks for walls)
+        let passes = Tool {
+            pass_depth: 6.0,
+            ..tool.clone()
+        };
+        assert_eq!(
+            form_line(&passes, Some(25.0), None, Units::Mm),
+            Some(Line::Reaches(
+                "Reaches everything in passes: deeper than its flutes (20.0 mm)".into()
+            ))
+        );
+        let thick = Tool {
+            pass_depth: 22.0,
+            ..tool.clone()
+        };
+        let deep = form_line(&thick, Some(25.0), None, Units::Mm).unwrap();
+        assert_eq!(
+            deep.text(),
+            "Can't reach everything: too deep: each pass is 22.0 mm, its flutes 20.0 mm"
+        );
         let m = Missed {
             spots: 2,
             area: 50.0,
@@ -534,10 +587,10 @@ mod tests {
         };
         let wide = form_line(&tool, Some(10.0), Some(&m), Units::Mm).unwrap();
         assert!(wide.text().contains("too wide for 2 spots"), "{wide:?}");
-        let deep = form_line(&tool, Some(25.4), None, Units::Inch).unwrap();
+        let deep = form_line(&once, Some(25.4), None, Units::Inch).unwrap();
         assert!(
             deep.text()
-                .contains("the cut is 1.000 in, its flutes 0.787 in"),
+                .contains("each pass is 1.000 in, its flutes 0.787 in"),
             "{deep:?}"
         );
         let unknown = Tool {
