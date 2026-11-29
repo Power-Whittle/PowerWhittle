@@ -330,7 +330,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:axis"),
             },
             Step {
-                caption: "On the **Options** tab, tick **Turn the second segment over** so its far side faces up to be \
+                caption: "On the **Size & Place** tab, tick **Turn the second segment over** so its far side faces up to be \
                           machined.",
                 setup: |_, _| {},
                 mark: Mark::At("field:turn_over"),

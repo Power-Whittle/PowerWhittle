@@ -7,6 +7,9 @@
 //! kind, by one table per kind of form ([`tab_of`]); a toolpath setting the table does not
 //! name goes on the toolpath's own tab. A tab with nothing on it is left out, and Defaults
 //! is always last.
+//!
+//! A tab that would hold only one setting folds into a neighbour ([`FOLDS`]), keeping its
+//! block's heading, so no tab is turned to for a single thing.
 
 use super::{AFTER_TOOL, CUTTING_DEPTHS, Field, HoverHint, KNIFE, Value, WHICH_SIDE, egui, tr};
 
@@ -183,14 +186,96 @@ fn design_tab(f: &Field) -> FormTab {
     }
 }
 
-/// The tab setting `f` of form `fields` stands on.
+/// The tab setting `f` of form `fields` stands on, once a tab of one setting or block has
+/// folded into its neighbour.
 pub fn tab_of(fields: &[Field], f: &Field) -> FormTab {
+    Folds::of(fields).of_tab(own_tab(fields, f))
+}
+
+/// The tab setting `f` of form `fields` belongs on, before any tab folds.
+fn own_tab(fields: &[Field], f: &Field) -> FormTab {
     if super::picks_bits(fields) {
         toolpath_tab(f)
     } else {
         design_tab(f)
     }
 }
+
+/// Where a tab of one setting goes, tried in order, the first that holds anything taking
+/// it: Where onto the toolpath's own tab, Finishing onto Movement, Movement onto the own
+/// tab, the own tab onto Bit & Depth, and a Bit & Depth of the bit alone onto the own tab
+/// (the bit still first on it); a design tool's Options onto Size & Place, and each of Shape
+/// and Size & Place onto the other. Taken in this order, so a tab that took another's
+/// setting has two, and stays.
+pub const FOLDS: [(FormTab, &[FormTab]); 8] = [
+    (FormTab::Where, &[FormTab::Own, FormTab::Cutting]),
+    (
+        FormTab::Finishing,
+        &[FormTab::Movement, FormTab::Own, FormTab::Cutting],
+    ),
+    (FormTab::Movement, &[FormTab::Own, FormTab::Cutting]),
+    (FormTab::Own, &[FormTab::Cutting]),
+    (
+        FormTab::Cutting,
+        &[
+            FormTab::Own,
+            FormTab::Where,
+            FormTab::Movement,
+            FormTab::Finishing,
+        ],
+    ),
+    (FormTab::Options, &[FormTab::Place, FormTab::Shape]),
+    (FormTab::Place, &[FormTab::Shape, FormTab::Options]),
+    (FormTab::Shape, &[FormTab::Place, FormTab::Options]),
+];
+
+/// Which tab each tab's settings stand on, once the tabs of one setting have folded
+/// ([`FOLDS`]).
+struct Folds([FormTab; TAB_COUNT]);
+
+/// How many kinds of tab there are.
+const TAB_COUNT: usize = FormTab::Defaults as usize + 1;
+
+impl Folds {
+    fn of(fields: &[Field]) -> Self {
+        let mut onto = ORDER;
+        let own: Vec<FormTab> = fields.iter().map(|f| own_tab(fields, f)).collect();
+        // the settings on `tab`, as the tabs stand folded so far
+        let settings = |onto: &[FormTab; TAB_COUNT], tab: FormTab| -> usize {
+            own.iter().filter(|&&t| onto[t as usize] == tab).count()
+        };
+        for (from, to) in FOLDS {
+            if settings(&onto, from) != 1 {
+                continue;
+            }
+            if let Some(&to) = to.iter().find(|&&t| settings(&onto, t) > 0) {
+                for tab in &mut onto {
+                    if *tab == from {
+                        *tab = to;
+                    }
+                }
+            }
+        }
+        Self(onto)
+    }
+
+    fn of_tab(&self, tab: FormTab) -> FormTab {
+        self.0[tab as usize]
+    }
+}
+
+/// Every kind of tab, by its number.
+const ORDER: [FormTab; TAB_COUNT] = [
+    FormTab::Cutting,
+    FormTab::Own,
+    FormTab::Where,
+    FormTab::Movement,
+    FormTab::Finishing,
+    FormTab::Shape,
+    FormTab::Place,
+    FormTab::Options,
+    FormTab::Defaults,
+];
 
 /// The blocks whose settings say what cuts and how deep.
 const CUTTING_GROUPS: [&str; 5] = [
@@ -266,22 +351,32 @@ pub fn tabs_of(fields: &[Field]) -> Vec<FormTab> {
     } else {
         &DESIGN
     };
+    let folds = Folds::of(fields);
+    let filled: Vec<FormTab> = fields
+        .iter()
+        .map(|f| folds.of_tab(own_tab(fields, f)))
+        .collect();
     all.iter()
         .copied()
-        .filter(|&t| t == FormTab::Defaults || fields.iter().any(|f| tab_of(fields, f) == t))
+        .filter(|&t| t == FormTab::Defaults || filled.contains(&t))
         .collect()
 }
 
-/// The fields on `tab`, in the form's order.
+/// The fields on `tab`, in the form's order (a setting folded onto it stands where it would
+/// on one page: the bit first, what is cut under the depths).
 pub fn on_tab(fields: &[Field], tab: FormTab) -> Vec<&Field> {
-    fields.iter().filter(|f| tab_of(fields, f) == tab).collect()
+    let folds = Folds::of(fields);
+    fields
+        .iter()
+        .filter(|f| folds.of_tab(own_tab(fields, f)) == tab)
+        .collect()
 }
 
 /// The tab a form's own extras stand on (Profile's Edit Tabs…, a pattern's preview): a
 /// toolpath's own tab, or a design tool's first.
 pub fn extras_tab(fields: &[Field]) -> FormTab {
     if super::picks_bits(fields) {
-        FormTab::Own
+        Folds::of(fields).of_tab(FormTab::Own)
     } else {
         tabs_of(fields).first().copied().unwrap_or(FormTab::Shape)
     }
@@ -339,7 +434,7 @@ pub fn warned_tabs(fields: &[Field], said: &[&str], about_bit: bool) -> Vec<Form
         .map(|f| tab_of(fields, f))
         .collect();
     if about_bit {
-        tabs.push(FormTab::Cutting);
+        tabs.push(Folds::of(fields).of_tab(FormTab::Cutting));
     }
     tabs.sort();
     tabs.dedup();

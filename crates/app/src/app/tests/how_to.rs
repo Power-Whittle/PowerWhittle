@@ -127,6 +127,17 @@ fn a_tour_step_on_a_later_tab_names_the_tab() {
             if tab != first && !step.caption.contains(&named) {
                 unnamed.push(format!("{} step {}: {named}", tour.tool, n + 1));
             }
+            // nor names only a tab it is not on (one folded into another since)
+            let elsewhere = form_tabs::ALL
+                .iter()
+                .chain(&form_tabs::DESIGN)
+                .filter(|&&t| form_tabs::name(t, &own) != form_tabs::name(tab, &own))
+                .map(|&t| format!("**{}** tab", form_tabs::name(t, &own)))
+                .find(|wrong| step.caption.contains(wrong))
+                .filter(|_| !step.caption.contains(&format!("{named} tab")));
+            if let Some(wrong) = elsewhere {
+                unnamed.push(format!("{} step {}: not {wrong}", tour.tool, n + 1));
+            }
         }
     }
     assert!(unnamed.is_empty(), "say the tab:\n{}", unnamed.join("\n"));

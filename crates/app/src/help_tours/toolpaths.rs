@@ -404,7 +404,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:flute_depth"),
             },
             Step {
-                caption: "On the **Fluting** tab, choose the **Flute Type**: taper down over the \
+                caption: "On the **Bit & Depth** tab, choose the **Flute Type**: taper down over the \
                           whole line, taper at the start only, or taper in at the start and out \
                           at the end.",
                 setup: |app, _| set(app, "flute_type", "ramp_at_start_and_end".into()),
@@ -888,7 +888,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:3d_roughing_toolpath"),
             },
             Step {
-                caption: "On the **Finishing** tab, set the **Allowance**: the wood left on the \
+                caption: "On the **Movement** tab, set the **Allowance**: the wood left on the \
                           model for the finishing toolpath to take off cleanly.",
                 setup: |app, ctx| app.invoke(ctx, "3d_roughing_toolpath"),
                 mark: Mark::At("field:allowance"),

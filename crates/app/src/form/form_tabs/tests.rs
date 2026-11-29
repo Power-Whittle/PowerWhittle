@@ -20,9 +20,20 @@ fn every_toolpath_form_is_tabbed_with_the_bit_first_and_defaults_last() {
         }
         checked += 1;
         let tabs = tabs_of(&f);
-        assert_eq!(tabs.first(), Some(&FormTab::Cutting), "{}", command.id());
+        // the bit first: on Bit & Depth, or, alone there, first on the toolpath's own tab
+        let first = tabs.first().copied().unwrap();
+        assert!(
+            matches!(first, FormTab::Cutting | FormTab::Own),
+            "{}",
+            command.id()
+        );
+        assert!(
+            crate::form::drawn_by_tool(&on_tab(&f, first)[0].key),
+            "{}",
+            command.id()
+        );
         assert_eq!(tabs.last(), Some(&FormTab::Defaults), "{}", command.id());
-        assert!(tabs.len() >= 3, "{}: {tabs:?}", command.id());
+        assert!(tabs.len() >= 2, "{}: {tabs:?}", command.id());
         assert!(tabs.windows(2).all(|w| w[0] < w[1]), "{}", command.id());
         // every setting stands on one of the form's tabs
         let shown: usize = tabs.iter().map(|&t| on_tab(&f, t).len()).sum();
@@ -54,7 +65,8 @@ fn profiles_side_is_with_its_depth_and_its_leads_and_tabs_are_movement() {
     assert_eq!(tab(&profile, "start_at"), FormTab::Movement);
     assert_eq!(tab(&profile, "sharp_corners"), FormTab::Movement);
     assert_eq!(tab(&profile, "tabs"), FormTab::Movement);
-    assert_eq!(tab(&profile, "allowance"), FormTab::Finishing);
+    // Machine Vectors…, alone on Finishing, joins Movement
+    assert_eq!(tab(&profile, "allowance"), FormTab::Movement);
 }
 
 #[test]
@@ -130,14 +142,18 @@ fn every_toolpath_forms_own_tab_has_a_short_name() {
 }
 
 #[test]
-fn the_cutting_order_is_movement_and_stock_left_on_is_finishing() {
+fn the_cutting_order_and_stock_left_on_alone_are_movement() {
     let drilling = form("drilling_toolpath");
     assert_eq!(
         tab(&drilling, "use_vector_selection_order"),
         FormTab::Movement
     );
-    let rotary = form("rotary_roughing_toolpath");
-    assert_eq!(tab(&rotary, "allowance"), FormTab::Finishing);
+    let roughing = form("3d_roughing_toolpath");
+    assert_eq!(
+        tab(&roughing, "allowance"),
+        FormTab::Movement,
+        "alone, it joins Movement"
+    );
 }
 
 #[test]
@@ -173,7 +189,8 @@ fn a_design_tools_settings_go_on_shape_size_and_place_or_options() {
     assert_eq!(tab(&f, "rows"), FormTab::Shape);
     assert_eq!(tab(&f, "spacing"), FormTab::Place);
     assert_eq!(tab(&f, "x"), FormTab::Place);
-    assert_eq!(tab(&f, "group_copies"), FormTab::Options);
+    // Options would hold it alone: it joins Size & Place
+    assert_eq!(tab(&f, "group_copies"), FormTab::Place);
     assert!(tabbed("array_copy", &f));
     // a short form stands on one page, its saved settings at its foot
     let f = form("draw_rectangle");
@@ -186,4 +203,78 @@ fn a_design_tools_settings_go_on_shape_size_and_place_or_options() {
     assert!(!tabbed("trace_bitmap", &form("trace_bitmap")));
     assert!(!has_defaults("layer_properties", &form("layer_properties")));
     assert!(has_defaults("draw_circle", &form("draw_circle")));
+}
+
+#[test]
+fn no_tab_is_turned_to_for_one_setting() {
+    let mut checked = 0;
+    for command in registry().iter() {
+        let f = arrange(fields(&command.schema()));
+        if !tabbed(command.id(), &f) {
+            continue;
+        }
+        checked += 1;
+        let tabs = tabs_of(&f);
+        let settings: Vec<FormTab> = tabs
+            .iter()
+            .copied()
+            .filter(|&t| t != FormTab::Defaults)
+            .collect();
+        for &t in &settings {
+            let on = on_tab(&f, t);
+            // a form of one setting has nowhere to fold it
+            assert!(
+                on.len() > 1 || settings.len() == 1,
+                "{}: {t:?} holds only {:?} ({tabs:?})",
+                command.id(),
+                on[0].key
+            );
+        }
+    }
+    assert!(checked > 40, "{checked}");
+}
+
+#[test]
+fn drill_banks_where_folds_into_its_own_tab() {
+    let f = form("drill_bank_toolpath");
+    assert_eq!(
+        tab(&f, AFTER_TOOL),
+        FormTab::Own,
+        "one setting alone gets no tab"
+    );
+    assert!(!tabs_of(&f).contains(&FormTab::Where));
+}
+
+#[test]
+fn a_bit_alone_folds_onto_the_toolpaths_own_tab_and_stays_first() {
+    let f = form("rotary_roughing_toolpath");
+    assert_eq!(tab(&f, "tool"), FormTab::Own);
+    assert_eq!(tabs_of(&f).first(), Some(&FormTab::Own));
+    assert_eq!(on_tab(&f, FormTab::Own)[0].key, "tool");
+    assert_eq!(
+        warned_tabs(&f, &["Nothing to cut"], true),
+        [FormTab::Own],
+        "a warning about the bit marks the tab it is on"
+    );
+    // stock left on, alone on Finishing, joins the strategy
+    assert_eq!(tab(&f, "allowance"), FormTab::Own);
+}
+
+#[test]
+fn a_tab_of_one_setting_folds_into_the_neighbour_the_table_names() {
+    let onto = |from: FormTab| FOLDS.iter().find(|(f, _)| *f == from).unwrap().1;
+    assert_eq!(onto(FormTab::Where)[0], FormTab::Own);
+    assert_eq!(onto(FormTab::Finishing)[0], FormTab::Movement);
+    assert_eq!(onto(FormTab::Movement)[0], FormTab::Own);
+    assert_eq!(onto(FormTab::Own), [FormTab::Cutting]);
+    assert!(FOLDS.iter().all(|(f, _)| *f != FormTab::Defaults));
+}
+
+#[test]
+fn a_tour_finds_a_setting_on_the_tab_it_folded_into() {
+    let f = form("drill_bank_toolpath");
+    assert_eq!(
+        tab_of_mark(&f, &format!("field:{AFTER_TOOL}")),
+        Some(FormTab::Own)
+    );
 }

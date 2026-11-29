@@ -72,7 +72,13 @@ settings are a few short pages instead of one long list:
 - **Finishing**: what is left on for a last, cleaner pass.
 - **Defaults**: the toolpath's name, its saved settings and its default (see below).
 
-A tab with nothing on it for this toolpath is left out. The form opens on **Bit & Depth**.
+A tab with nothing on it for this toolpath is left out, and a tab that would hold only one
+setting is folded into its neighbour, under its own heading, so you never open a tab for one
+thing: **Where** goes onto the toolpath's own tab (Drill Bank's Vector Selector is on its
+**Drill Bank** tab), **Finishing** onto **Movement**, **Movement** onto the toolpath's own tab,
+and an own tab of one setting onto **Bit & Depth**. A **Bit & Depth** holding only the bit goes
+onto the toolpath's own tab, with the bit still first. The form opens on its first tab, the one
+with the bit.
 
 A **red dot** on a tab means a warning at the foot of the form is about a setting on it, and
 the form turns to that tab when the warning comes. A **blue dot** means a setting on it is

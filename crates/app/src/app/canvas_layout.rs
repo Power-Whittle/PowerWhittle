@@ -12,8 +12,13 @@ use crate::tool_names::{group_name, page_tab_name};
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_i18n::tr;
 
-/// How much of the view's height the floating form may take.
+/// How much of the view's height a floating form opens at, the frame before it is
+/// measured to fit what it shows.
 const FORM_SHARE: f32 = 0.8;
+
+/// The fewest rows a floating form is, however little its tab holds.
+const FORM_FEWEST_ROWS: f32 = 6.0;
+
 /// How much of the view's height an open list (Sheets, Layers, Toolpaths…) may take.
 const LIST_SHARE: f32 = 0.6;
 
@@ -130,7 +135,11 @@ impl CutCraftApp {
         }
         if self.form.is_some() {
             let width = super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x;
-            let height = FORM_SHARE * (room.bottom() - top);
+            // as tall as the tab shown needs, up to the room there is, scrolling only past
+            // that; a new form opens at the share kept for one until it is measured
+            let most = room.bottom() - top;
+            let fits = |h: f32| h.clamp(FORM_FEWEST_ROWS * row, most.max(FORM_FEWEST_ROWS * row));
+            let height = super::form_panel::fitted_height(ui.ctx()).map_or(FORM_SHARE * most, fits);
             // beside the toolpaths bar on the right, not over it, following it as it moves
             // and as the window changes size
             let right = toolpaths
@@ -147,6 +156,13 @@ impl CutCraftApp {
                         self.form_panel(ui);
                     });
                 });
+            // another tab, or a block opened or closed: drawn again at its new height before
+            // it is shown, so it never shows a frame at the old one
+            if let Some(wanted) = super::form_panel::fitted_height(ui.ctx())
+                && (fits(wanted) - height).abs() > 0.5
+            {
+                ui.ctx().request_discard("form height");
+            }
         }
         self.canvas_chips(ui, room);
     }
