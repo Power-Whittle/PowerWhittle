@@ -1574,9 +1574,11 @@ setting-z-level-665847 = Z Level
 setting-flat-at-each-level-round-0e3738 = Flat at each level, round the model
 setting-3d-raster-8230bf = 3D Raster
 setting-over-the-model-never-deeper-0f0635 = Over the model, never deeper than each level: a more even skin for finishing
-setting-which-order-the-levels-and-7fbb0c = Which order the levels and areas are cut in
+setting-which-area-is-cut-next-79e465 =
+    Which area is cut next. Either way the bit stays down inside each area and lifts once
+    when it is done
 setting-level-by-level-9b3a84 = Level by level
-setting-all-of-each-level-before-d72017 = All of each level before the next one down
+setting-every-area-on-a-level-df3c80 = Every area on a level before the next level down
 setting-depth-first-6a645c = Depth first
 setting-each-separate-area-all-the-820b1b = Each separate area all the way down before moving to the next
 setting-a-pass-round-the-edge-604b15 = A pass round the edge of each level, before or after its raster lines
