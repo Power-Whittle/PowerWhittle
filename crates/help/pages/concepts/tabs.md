@@ -45,7 +45,9 @@ another way (screws, tape or a vacuum table).
   half the cut) and twice as long as it is thick. A 1/4" bit taking 1/4" passes leaves tabs
   1/2" long and 1/4" thick.
 - Turn it off to type a **Length** (along the path) and **Thickness** (up from the bottom
-  of the cut) yourself. Thin tabs are easier to break; thick ones hold small parts better.
+  of the cut) yourself. When the cut goes deeper than the material, to cut cleanly into the
+  spoilboard, the tabs stand up from the material's bottom instead, so they are never lost
+  under it. Thin tabs are easier to break; thick ones hold small parts better.
 - **2D Tabs** are flat-topped blocks: the bit goes straight up at the start of each tab,
   across it, and straight down at its end.
 - **3D Tabs** have the same flat top, at the full length and thickness, with a slope at each

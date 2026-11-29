@@ -806,9 +806,9 @@ fn projected_onto_the_model_it_follows_the_dome() {
 }
 
 /// The material a profile round a 150 x 100 mm rectangle leaves across a tab clicked in the
-/// middle of its bottom side, cut 6 mm deep with this bit: the heights 1 mm apart from 8 mm
+/// middle of its bottom side, in 6 mm material cut `depth` deep with this bit: the heights 1 mm apart from 8 mm
 /// before the tab's middle to 8 mm after, along the middle of the groove.
-fn across_the_tab(tabs: Tabs, diameter: f64) -> Vec<f64> {
+fn across_the_tab(tabs: Tabs, diameter: f64, depth: f64) -> Vec<f64> {
     use cut_craft_core::simulation::Material;
     let mut doc = Document::default();
     doc.job.width = 300.0;
@@ -833,7 +833,7 @@ fn across_the_tab(tabs: Tabs, diameter: f64) -> Vec<f64> {
     let p = Params {
         tabs,
         tool,
-        depth: 6.0,
+        depth,
         tab: TabSettings {
             spacing: TabSpacing::Placed,
             ..TabSettings::default()
@@ -860,7 +860,7 @@ fn across_the_tab(tabs: Tabs, diameter: f64) -> Vec<f64> {
 fn a_3d_tab_is_as_long_and_thick_as_the_form_says_with_sloped_ends() {
     // sized from the bit: 3 mm passes make a 3 mm thick, 6 mm long tab
     for diameter in [6.0, 3.175] {
-        let heights = across_the_tab(Tabs::Ramped, diameter);
+        let heights = across_the_tab(Tabs::Ramped, diameter, 6.0);
         // full thickness over its 6 mm length (a cell either side for the grid)
         for (k, &h) in heights[6..=10].iter().enumerate() {
             assert!(
@@ -874,10 +874,22 @@ fn a_3d_tab_is_as_long_and_thick_as_the_form_says_with_sloped_ends() {
         assert!((heights[16] + 6.0).abs() < 1e-9, "{heights:?}");
     }
     // a 2D tab is as long and thick, with straight ends
-    let flat = across_the_tab(Tabs::Flat, 6.0);
+    let flat = across_the_tab(Tabs::Flat, 6.0, 6.0);
     assert!(
         flat[6..=10].iter().all(|h| (h + 3.0).abs() < 0.05),
         "{flat:?}"
     );
     assert!((flat[4] + 6.0).abs() < 1e-9, "{flat:?}");
+}
+
+#[test]
+fn a_cut_deeper_than_the_material_still_leaves_the_tabs_on_the_material() {
+    // 6 mm material cut 10 mm deep (into the spoilboard): measured from the bottom of the
+    // cut, a 3 mm tab would stand 7 mm down, under the material, and hold nothing
+    for tabs in [Tabs::Flat, Tabs::Ramped] {
+        let heights = across_the_tab(tabs, 6.0, 10.0);
+        for &h in &heights[6..=10] {
+            assert!((h + 3.0).abs() < 0.05, "{tabs:?}: {heights:?}");
+        }
+    }
 }

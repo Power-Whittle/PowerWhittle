@@ -298,12 +298,14 @@ impl Command for ProfileToolpath {
             return Err(tool_does_not_fit(&p.tool, Some("cut Outside instead")));
         }
         let depths = p.tool.pass_depths(depth);
-        let mut tab = p.tab.sized(p.tool.pass_depth, depth);
+        // tabs stand on the material's bottom, even when the cut goes on into the spoilboard
+        let held = cut_craft_core::entry::tab_depth(depth, doc.job.thickness);
+        let mut tab = p.tab.sized(p.tool.pass_depth, held);
         // tabs placed (by Add Tabs or clicks) are the ones cut, however they were spread
         if !p.tab_points.is_empty() {
             tab.spacing = TabSpacing::Placed;
         }
-        let entry = entry_for(p, depth, tab);
+        let entry = entry_for(p, held, tab);
         let lines = ordered(cuts(&centre_line, &paths, p), &paths, p);
         // a helix goes in the waste: inside a hole's centre line, or outside every part's
         let parts: Vec<Vec<Point>> = lines
@@ -379,7 +381,7 @@ impl Command for ProfileToolpath {
     }
 }
 
-/// How `p` gets into and out of its paths, for a cut `depth` deep with tabs `tab`; the side,
+/// How `p` gets into and out of its paths, its tabs `tab` standing up from `depth` down; the side,
 /// the room and the placed tabs are each path's own.
 fn entry_for(p: &Params, depth: f64, tab: TabSettings) -> Entry {
     Entry {
