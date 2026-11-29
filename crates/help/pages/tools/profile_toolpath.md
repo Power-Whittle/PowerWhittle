@@ -27,7 +27,7 @@ see-also: tabs, pocket_toolpath, save_toolpaths
 
    ![Step 5](pictures/profile_toolpath/step-5.png)
 
-6. On the **Movement** tab, add **Tabs**: small bridges that hold the part in the board until the last pass, so it cannot fly loose.
+6. On the **Movement** tab, add **Tabs**: small bridges that hold the part in the board until the last pass, so it cannot fly loose. Tabs stand on the board's bottom even when the cut goes a little deeper into the spoilboard, so a cut made deep to come clean through still keeps them. See [Tabs](help:tabs).
 
    ![Step 6](pictures/profile_toolpath/step-6.png)
 
