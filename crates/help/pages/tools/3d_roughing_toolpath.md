@@ -15,7 +15,7 @@ see-also: 3d_finishing_toolpath, create_shape
 
    ![Step 2](pictures/3d_roughing_toolpath/step-2.png)
 
-3. On the **Finishing** tab, set the **Allowance**: the wood left on the model for the finishing toolpath to take off cleanly.
+3. On the **Movement** tab, set the **Allowance**: the wood left on the model for the finishing toolpath to take off cleanly.
 
    ![Step 3](pictures/3d_roughing_toolpath/step-3.png)
 

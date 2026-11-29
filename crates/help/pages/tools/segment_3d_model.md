@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-29
 see-also: import_component_3d_model, slice, orientate_3d_model
 ---
 
@@ -19,7 +19,7 @@ Model...**. The pieces are laid side by side as components, their tops at the ma
 
    ![Step 2](pictures/segment_3d_model/step-2.png)
 
-3. Tick **Turn the second segment over** so its far side faces up to be machined.
+3. On the **Size & Place** tab, tick **Turn the second segment over** so its far side faces up to be machined.
 
    ![Step 3](pictures/segment_3d_model/step-3.png)
 

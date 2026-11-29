@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
@@ -23,6 +23,10 @@ it, both at once: the **Modeling** bar on the left, for drawing and modeling, an
    by icon and name, with what the tool you point at does under them.
 3. Click a tool. Its settings float on the right, beside the Toolpaths bar, and the list
    closes. Moving the pointer away from the bar and the list closes it too.
+
+The floating settings are as tall as what they show: a short tab makes a short form, and
+it grows or shrinks at once when you pick another tab. Only a form taller than the window
+scrolls, with **Calculate** or **Apply** still at its foot.
 
 **Save for the Machine** holds [Save Toolpaths](help:save_toolpaths),
 [View G-code](help:view_gcode) and [Machine Files](help:machine_files), so the last step of

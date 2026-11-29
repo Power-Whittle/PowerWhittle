@@ -20,7 +20,8 @@ even a narrow form; point at one to see its name and what it does.
 A tool with a long form splits it into tabs across its top, the same on every tool:
 **Shape** (what it makes: its style, text, pattern and counts), **Size & Place** (how big it
 is and where), **Options** (layers, groups, combining, its switches and its name) and
-**Defaults**. A tab with nothing on it is left out. On **Defaults**, **Save as…** keeps the
+**Defaults**. A tab with nothing on it is left out, and a tab that would hold only one
+setting is folded into its neighbour (**Options** onto **Size & Place**). On **Defaults**, **Save as…** keeps the
 form's settings under a name to pick again later, **Set as Default** makes them what the
 tool opens with next time (sizes and places it takes from what you selected stay the
 job's), and **Reset** puts back PowerWhittle's own. A short form, such as Draw Rectangle,

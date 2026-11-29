@@ -36,7 +36,8 @@ out. Toolpaths can follow the same filters, so new holes join the toolpath when 
 
 ## In a toolpath's form
 
-Tick **Associate a Vector Selector with this toolpath** on the form's **Where** tab and the
+Tick **Associate a Vector Selector with this toolpath** on the form's **Where** tab (on the
+toolpath's own tab when it is all **Where** would hold, as on Drill Bank) and the
 toolpath takes whatever vectors pass these filters each time it is calculated.
 
 - Right under the tick a line counts what passes now, such as **7 vectors match now (2 open,

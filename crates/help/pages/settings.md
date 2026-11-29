@@ -137,7 +137,8 @@ form's text, and **Text size** makes both bigger or smaller together.
 setting it starts with, splits a long one into a few short pages across its top: a
 toolpath's into **Bit & Depth**, the toolpath's own, **Where**, **Movement**, **Finishing**
 and **Defaults** (see [Toolpaths](help:toolpaths)); a design tool's into **Shape**, **Size &
-Place**, **Options** and **Defaults** (see [Design](help:design)). **One page** shows every
+Place**, **Options** and **Defaults** (see [Design](help:design)). A tab that would hold only
+one setting is folded into its neighbour. **One page** shows every
 setting in one long list, as before.
 
 **Options ▸ Appearance ▸ Calculate button** sets where a tabbed form's **Calculate** is.

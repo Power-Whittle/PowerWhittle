@@ -275,8 +275,10 @@ impl CutCraftApp {
 
     /// The open form filling `ui`: its settings scroll, while what went wrong and the
     /// buttons stay pinned at the foot, so Apply (or Calculate) and the reason it failed are
-    /// never scrolled out of sight.
+    /// never scrolled out of sight. Notes how tall it would be with nothing scrolled
+    /// ([`fitted_height`]), for a floating form to grow and shrink to fit the tab shown.
     pub(super) fn form_panel(&mut self, ui: &mut egui::Ui) {
+        let given = ui.max_rect().height();
         egui::Panel::bottom("form_foot").show(ui, |ui| {
             ui.add_space(ui.spacing().item_spacing.y);
             self.form_error(ui);
@@ -284,6 +286,7 @@ impl CutCraftApp {
         });
         // Notes fill the panel with their own editor and Variable Explorer
         if self.form.as_ref().is_some_and(|f| f.id == "notes") {
+            forget_fitted_height(ui.ctx());
             cut_craft_bug_report::mark(ui, "Tool form: Notes");
             self.form_heading(ui);
             self.notes_editor(ui);
@@ -296,7 +299,13 @@ impl CutCraftApp {
                 self.form_tab_strip(ui);
             });
         }
-        egui::ScrollArea::vertical().show(ui, |ui| self.command_form(ui));
+        // filling the room left, so what it lacks or has spare is the room less its content
+        let settings = egui::ScrollArea::vertical()
+            .auto_shrink([true, false])
+            .show(ui, |ui| self.command_form(ui));
+        let wanted = given - settings.inner_rect.height() + settings.content_size.y;
+        ui.ctx()
+            .data_mut(|d| d.insert_temp(fitted_height_id(), wanted));
     }
 
     /// The warning for a toolpath form whose tool is a drill (it cuts only straight down)
@@ -653,4 +662,20 @@ pub(super) fn marked_commit_button(ui: &mut egui::Ui, label: &str, hint: &str) -
     let button = ui.button(label);
     crate::marks::note(ui, &format!("button:{label}"), button.rect);
     button.on_hover_hint(hint).clicked()
+}
+
+/// How tall the open form would be with its settings (the tab shown, on a tabbed form)
+/// standing in full, nothing scrolled, as [`CutCraftApp::form_panel`] last measured it; none
+/// before it is first drawn, or for a form that fills its room another way (Notes).
+pub(super) fn fitted_height(ctx: &egui::Context) -> Option<f32> {
+    ctx.data(|d| d.get_temp::<f32>(fitted_height_id()))
+}
+
+/// Forgets the form's measured height, for a form that does not measure it.
+pub(super) fn forget_fitted_height(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.remove_temp::<f32>(fitted_height_id()));
+}
+
+fn fitted_height_id() -> egui::Id {
+    egui::Id::unique("form_fitted_height")
 }
