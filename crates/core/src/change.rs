@@ -110,6 +110,12 @@ pub enum Edit {
         before: bool,
         after: bool,
     },
+    /// Sets or clears (`None`) the height a drawing file gave a vector.
+    SetVectorZ {
+        id: EntityId,
+        before: Option<f64>,
+        after: Option<f64>,
+    },
     /// Moves a vector between layers; `None` is "not on any layer" (added or removed).
     SetLayer {
         id: EntityId,
@@ -268,6 +274,11 @@ impl Edit {
                 after: before,
             },
             Self::SetConstruction { id, before, after } => Self::SetConstruction {
+                id,
+                before: after,
+                after: before,
+            },
+            Self::SetVectorZ { id, before, after } => Self::SetVectorZ {
                 id,
                 before: after,
                 after: before,
@@ -453,6 +464,7 @@ impl Change {
             current_layer: doc.current_layer,
             vector_layers: BTreeMap::new(),
             construction: BTreeMap::new(),
+            vector_z: BTreeMap::new(),
             levels: BTreeMap::new(),
             sheets: (doc.sheets.clone(), doc.active_sheet),
             side: (doc.bottom_side, doc.other_side.clone()),
@@ -848,7 +860,8 @@ impl Change {
             match edit {
                 Edit::Replace { id, .. }
                 | Edit::Remove { id, .. }
-                | Edit::SetConstruction { id, .. } => {
+                | Edit::SetConstruction { id, .. }
+                | Edit::SetVectorZ { id, .. } => {
                     vectors.insert(*id);
                 }
                 Edit::ReplaceBitmap { id, .. } | Edit::RemoveBitmap { id, .. } => {
@@ -1097,6 +1110,8 @@ pub struct ChangeBuilder<'a> {
     vector_layers: BTreeMap<EntityId, Option<LayerId>>,
     /// Construction lines as this change has left them, shadowing `doc`.
     construction: BTreeMap<EntityId, bool>,
+    /// Vectors' heights as this change has left them, shadowing `doc`.
+    vector_z: BTreeMap<EntityId, Option<f64>>,
     /// Levels as this change has left them (`None` = removed), shadowing `doc`.
     levels: BTreeMap<u64, Option<Level>>,
     /// The sheet list and active sheet as this change has left them.

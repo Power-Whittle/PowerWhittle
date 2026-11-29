@@ -272,6 +272,15 @@ impl Document {
                     self.construction.remove(id);
                 }
             }
+            Edit::SetVectorZ { id, before, after } => {
+                if self.vector_z.get(id) != before.as_ref() {
+                    return Err(ApplyError::Conflict(*id));
+                }
+                match after {
+                    Some(z) => self.vector_z.insert(*id, *z),
+                    None => self.vector_z.remove(id),
+                };
+            }
             Edit::SetLayer { id, before, after } => {
                 if self.vector_layers.get(id) != before.as_ref() {
                     return Err(ApplyError::Conflict(*id));

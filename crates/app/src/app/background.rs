@@ -430,8 +430,15 @@ fn command_change_of(
     doc: &Document,
     params: &Value,
 ) -> Result<Change, String> {
+    let mut with_depth = None;
     let change = match cut_craft_core::selector::Selector::of(params) {
         Some(selector) => {
+            let mut settings = params.clone();
+            let params = if selector.set_depth(doc, &mut settings) {
+                with_depth.insert(settings)
+            } else {
+                params
+            };
             let mut sources = doc.clone();
             sources.selection = selector.picked(doc).into_iter().collect();
             if sources.selection.is_empty() {

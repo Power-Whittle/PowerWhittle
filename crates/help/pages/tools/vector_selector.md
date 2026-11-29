@@ -48,3 +48,10 @@ toolpath takes whatever vectors pass these filters each time it is calculated.
 - With **Only circles**, **Circles the bit's size** picks the holes this toolpath's bit fits:
   circles within the **Tolerance** of its diameter. Pick another bit and it picks the circles
   of that size instead.
+- **Cut depth from the vectors' Z** cuts as deep as the height a DXF gave the vectors that
+  pass (see [Import Vectors](help:import_vectors)), with the **Offset** added: more to cut
+  deeper, below 0 to leave some. The form's **Cut Depth** shows the depth it gives and
+  follows the vectors when they change. A line under it says the depth and the vectors' Z,
+  such as **Cuts 4.5 mm deep (the vectors' Z: -4 mm)**. If their Z differ, it cuts to the one
+  furthest from 0, so put each depth on its own layer and pick that layer. When none of them
+  has a Z the line turns orange and the Cut Depth you typed stands.

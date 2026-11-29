@@ -49,6 +49,7 @@ impl ChangeBuilder<'_> {
                 self.move_to_layer(copy, doc.layer_of(id));
                 // a copy of a construction line is one too
                 self.set_construction(copy, doc.is_construction(id));
+                self.set_vector_z(copy, doc.vector_z(id));
             }
             all.extend(copies);
         }
@@ -138,6 +139,7 @@ impl ChangeBuilder<'_> {
         }
         self.pending.insert(id, None);
         self.set_construction(id, false);
+        self.set_vector_z(id, None);
         self.edits.push(Edit::Remove { id, path });
         self.set_vector_layer(id, None);
         // a removed vector leaves its group; the last one out takes the group's text with it
@@ -372,6 +374,23 @@ impl ChangeBuilder<'_> {
         if before != after {
             self.construction.insert(id, after);
             self.edits.push(Edit::SetConstruction { id, before, after });
+        }
+    }
+
+    /// The height a drawing file gave vector `id`, as this change has left it.
+    pub fn vector_z(&self, id: EntityId) -> Option<f64> {
+        self.vector_z
+            .get(&id)
+            .copied()
+            .unwrap_or_else(|| self.doc.vector_z(id))
+    }
+
+    /// Sets or clears (`None`) the height a drawing file gave vector `id`.
+    pub fn set_vector_z(&mut self, id: EntityId, after: Option<f64>) {
+        let before = self.vector_z(id);
+        if before != after {
+            self.vector_z.insert(id, after);
+            self.edits.push(Edit::SetVectorZ { id, before, after });
         }
     }
 

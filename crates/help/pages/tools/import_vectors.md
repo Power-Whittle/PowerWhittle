@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-20
+reviewed: 2026-11-29
 see-also: import_vectors_bitmap, vector_validator, join_vectors, layer_properties, show_hide
 ---
 
@@ -48,3 +48,10 @@ Where the layers come from:
   in. Shapes not on any layer go on the current layer.
 - **Job files** (`.crv3d`): each vector goes on its layer by name. Their colours are not
   read yet, so they use the usual vector colour.
+
+## Heights from a DXF
+
+A DXF can put each line at a height (its Z, or a polyline's elevation). The vectors come in
+flat on the drawing, but each keeps that height, in your job's units. A toolpath can then cut
+each layer to its own depth: tick **Cut depth from the vectors' Z** in its
+[Vector Selector](help:vector_selector).

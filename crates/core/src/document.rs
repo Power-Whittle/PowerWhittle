@@ -309,6 +309,10 @@ pub struct Document {
     /// picked. View state like `selection`, never saved.
     #[serde(skip)]
     pub hide_construction: bool,
+    /// The height a drawing file gave a vector (a DXF line's elevation), in mm, for a
+    /// toolpath that takes its cut depth from it. Vectors drawn here have none.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub vector_z: BTreeMap<EntityId, f64>,
 }
 
 impl Default for Document {
@@ -348,6 +352,7 @@ impl Default for Document {
             material_checked: false,
             construction: std::collections::BTreeSet::new(),
             hide_construction: false,
+            vector_z: BTreeMap::new(),
             tiling: None,
             tiling_kept: None,
             bottom_side: false,
@@ -771,6 +776,11 @@ impl Document {
     /// Whether vector `id` is a construction line: used to place things, never cut.
     pub fn is_construction(&self, id: EntityId) -> bool {
         self.construction.contains(&id)
+    }
+
+    /// The height a drawing file gave vector `id`, if it gave one.
+    pub fn vector_z(&self, id: EntityId) -> Option<f64> {
+        self.vector_z.get(&id).copied()
     }
 
     fn hidden_construction(&self, id: EntityId) -> bool {
