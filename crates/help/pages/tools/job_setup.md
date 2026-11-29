@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 see-also: setup_material, material_setup, settings, air_removal, draw_rectangle, rotary_firmware, check_rotary_setup, rotary_machining_toolpath, view_2d
 ---
 
@@ -34,8 +34,8 @@ The **clearance** height under More settings is how high the bit lifts between c
 ## The same settings for every new job
 
 **Edit ▸ Options ▸ Job Defaults** holds these settings for every new job: set them once for
-your machine and each blank job starts with them. **Set as Default** here does the same from
-this job's settings. Changing either leaves the job that is open as it is.
+your machine and each blank job starts with them. **Set as Default**, on its own row under
+**OK** or **Apply**, does the same from this job's settings. Changing either leaves the job that is open as it is.
 
 ## Classic Startup Flow
 

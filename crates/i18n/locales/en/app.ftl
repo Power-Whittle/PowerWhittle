@@ -156,7 +156,7 @@ spelling-a-word-added = a word added…
 
 # Import 3D Model's buttons and placing.
 import-model-cancel = Cancel
-    .tooltip = Close without importing the model (Esc does the same)
+    .tooltip = Cancel: close without importing the model (Esc does the same)
 import-model-import = Import
     .tooltip = Keep the model as placed
     .waiting = Nothing is placed yet: change the settings above until the model shows, or press Cancel

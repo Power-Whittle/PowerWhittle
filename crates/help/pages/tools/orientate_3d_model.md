@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-11-29
 see-also: import_component_3d_model, generate_border, scale_model_z_height, slice, view_3d, material_setup, rotary_machining_toolpath, rotary_lathe_toolpath, view_controls
 ---
 
@@ -41,7 +41,7 @@ Steps:
 
 **Import** is greyed until the model shows in the 3D view. If the file holds nothing that
 can be placed, or a setting stops it from showing, the foot of the form says why in red:
-change that setting, or press **Cancel**. Hover the greyed button to see why it waits.
+change that setting, or press **Cancel** (the orange back arrow beside **Import**). Hover the greyed button to see why it waits.
 
 Nothing is imported until you press **Import**, so the reset buttons need no **Undo**. Undo
 takes back an import that is already made. Each reset button is greyed while there is

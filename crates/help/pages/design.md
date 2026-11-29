@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-29
 see-also:
 ---
 
@@ -12,8 +12,10 @@ tabs: **Design** (these tools), **Sheets**, **Layers**, **Components** and **Lib
 Pick a tool to open its form on the page. Drag on the canvas to draw, or type the numbers
 and press **Create**. Once drawn, the shape changes as you change the form, so there is
 nothing more to press; **New Shape** leaves it as it is to type another. Tools that change
-what is selected say **Apply**, toolpaths say **Calculate**. **Close** (or Esc) puts the
-tool away, keeping what is there; **Cancel** takes back what the tool did.
+what is selected say **Apply**, toolpaths say **Calculate**. At the right of the same row,
+**Close** (the red cross, or Esc) puts the tool away, keeping what is there, and **Cancel**
+(the orange back arrow) takes back what the tool did. They are pictures so the row fits
+even a narrow form; point at one to see its name and what it does.
 
 A tool with a long form splits it into tabs across its top, the same on every tool:
 **Shape** (what it makes: its style, text, pattern and counts), **Size & Place** (how big it
