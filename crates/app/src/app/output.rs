@@ -368,6 +368,33 @@ pub(super) fn all_acknowledged(
         .all(|f| acknowledged.contains(&f.message))
 }
 
+/// What "Tick all ⚠" ticks in `found`: every orange warning, the collet or spindle hitting
+/// the material too (it still asks Save Anyway). Errors are ticked one at a time and a risk
+/// of damage to the machine has no tick.
+pub(super) fn to_tick(found: &[Finding]) -> Vec<String> {
+    (found.iter())
+        .filter(|f| f.severity < Severity::Error)
+        .map(|f| f.message.clone())
+        .collect()
+}
+
+/// `acknowledged` with every plain warning in `found` counted as ticked, for Options ▸
+/// Toolpaths' "Save without ticking warnings": the warnings still show, but Save Toolpaths
+/// and Send to Machine do not wait for them. The collet or spindle hitting the material,
+/// errors and risks of damage to the machine are not among them.
+pub(super) fn warnings_passed(
+    found: &[Finding],
+    acknowledged: &std::collections::BTreeSet<String>,
+) -> std::collections::BTreeSet<String> {
+    let mut passed = acknowledged.clone();
+    passed.extend(
+        (found.iter())
+            .filter(|f| f.severity == Severity::Warning)
+            .map(|f| f.message.clone()),
+    );
+    passed
+}
+
 /// What the checks before cutting allow with what they `found`: asked about (Save Anyway)
 /// unless every problem was ticked as read in `acknowledged`, or `accepted` already answers
 /// Save Anyway for each of them. Errors and the collet or spindle hitting the material

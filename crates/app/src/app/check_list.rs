@@ -1,8 +1,9 @@
 //! The checks before cutting as Save Toolpaths and the Analyse tab show them: every check
 //! by name, waiting, running or checked while they run, then passed, to read and tick,
 //! must fix or not checked (with why), each with a ? that opens its help. A warning is
-//! ticked as read before the toolpaths are saved or sent: the ⚠ and the asking are never
-//! switched off.
+//! ticked as read before the toolpaths are saved or sent, one at a time or all at once with
+//! Tick all ⚠; Options ▸ Toolpaths' Save without ticking warnings lets plain warnings
+//! through unticked, still shown. Errors and risks of damage are never let through so.
 
 use super::{CutCraftApp, Info, egui};
 use cut_craft_bug_report::hint::HoverHint;
@@ -97,13 +98,15 @@ const STATUS_WIDTH: f32 = 22.0;
 impl CutCraftApp {
     /// The checks before cutting: the heading with its ?, then every check while they run
     /// or once they have, with what each found; the warnings are ticked as read here.
-    /// `found` is `None` while they run or once they were cancelled. Whether Check Again
-    /// was pressed.
+    /// `found` is `None` while they run or once they were cancelled. With `fill` the list
+    /// takes all the height left under it (Save Toolpaths, its buttons pinned below), else
+    /// a box of [`ROWS_SHOWN`] lines. Whether Check Again was pressed.
     pub(super) fn check_list(
         &mut self,
         ui: &mut egui::Ui,
         found: Option<&[Finding]>,
         skipped: &[(Check, String)],
+        fill: bool,
     ) -> bool {
         let mut help = None;
         ui.horizontal(|ui| {
@@ -120,7 +123,7 @@ impl CutCraftApp {
                     ui.spinner();
                     ui.label(tr!("check-list-checking-the-toolpaths-a-big"));
                 });
-                rows_area(ui, |ui| {
+                rows_area(ui, fill, |ui| {
                     for check in Check::ALL {
                         if let Some(topic) = running_row(ui, check, running(check, phase)) {
                             help = Some(topic);
@@ -132,19 +135,9 @@ impl CutCraftApp {
                 again = self.checks_waiting(ui);
             }
             Some(found) => {
-                ui.label(summary(found, skipped));
-                if found.iter().any(|f| f.severity == Severity::Damage) {
-                    ui.colored_label(ui.visuals().error_fg_color, tr!("check-list-refused"));
-                }
-                if (found.iter()).any(|f| f.severity < Severity::Error)
-                    && !self.all_acknowledged(found)
-                {
-                    ui.colored_label(
-                        ui.visuals().warn_fg_color,
-                        tr!("check-list-read-each-and-tick"),
-                    );
-                }
-                rows_area(ui, |ui| {
+                self.summary_lines(ui, found, skipped);
+                rows_area(ui, fill, |ui| {
+                    self.tick_all_button(ui, found);
                     // what needs a look first, then what passed, then what was not checked
                     let mut order = Check::ALL;
                     order.sort_by_key(|&c| match outcome(c, found, skipped) {
@@ -165,6 +158,50 @@ impl CutCraftApp {
             self.info = Some(Info::Help(topic));
         }
         again
+    }
+
+    /// The summary of what the checks found, then what holds up saving: read each ⚠ and
+    /// tick it, or, with Options ▸ Toolpaths' Save without ticking warnings, that saving does
+    /// not wait for the ticks.
+    fn summary_lines(&self, ui: &mut egui::Ui, found: &[Finding], skipped: &[(Check, String)]) {
+        ui.label(summary(found, skipped));
+        if found.iter().any(|f| f.severity == Severity::Damage) {
+            ui.colored_label(ui.visuals().error_fg_color, tr!("check-list-refused"));
+        }
+        let warnings = super::output::to_tick(found);
+        let ticks = self.ticks(found);
+        if warnings.iter().any(|w| !ticks.contains(w)) {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                tr!("check-list-read-each-and-tick"),
+            );
+        } else if warnings.iter().any(|w| !self.acknowledged.contains(w)) {
+            ui.weak(tr!("check-list-warnings-do-not-wait"));
+        }
+    }
+
+    /// Tick all ⚠ at the head of the list, or Untick all once every ⚠ is ticked: in the
+    /// list's own box, so the Analyse tab grows no taller. Nothing without a ⚠.
+    fn tick_all_button(&mut self, ui: &mut egui::Ui, found: &[Finding]) {
+        let warnings = super::output::to_tick(found);
+        if warnings.is_empty() {
+            return;
+        }
+        if warnings.iter().all(|w| self.acknowledged.contains(w)) {
+            if (ui.small_button(tr!("check-list-untick-all")))
+                .on_hover_hint(tr!("check-list-untick-all-hint"))
+                .clicked()
+            {
+                for w in &warnings {
+                    self.acknowledged.remove(w);
+                }
+            }
+        } else if (ui.small_button(tr!("check-list-tick-all")))
+            .on_hover_hint(tr!("check-list-tick-all-hint"))
+            .clicked()
+        {
+            self.acknowledged.extend(warnings);
+        }
     }
 
     /// One check once the checks have run: how it came out, then each thing it found (a
@@ -246,9 +283,18 @@ impl CutCraftApp {
 /// while the checks run as once they have, and the buttons under it never move.
 const ROWS_SHOWN: f32 = 9.0;
 
-/// The checks' lines, in a box of their own that scrolls.
-fn rows_area(ui: &mut egui::Ui, rows: impl FnOnce(&mut egui::Ui)) {
-    let height = ui.spacing().interact_size.y * ROWS_SHOWN;
+/// The fewest lines of checks a list that fills the window shows, however little is left.
+const FEWEST_ROWS: f32 = 4.0;
+
+/// The checks' lines, in a box of their own that scrolls: [`ROWS_SHOWN`] lines tall, or
+/// with `fill` all the height left (at least [`FEWEST_ROWS`] lines).
+fn rows_area(ui: &mut egui::Ui, fill: bool, rows: impl FnOnce(&mut egui::Ui)) {
+    let line = ui.spacing().interact_size.y;
+    let height = if fill {
+        ui.available_height().max(line * FEWEST_ROWS)
+    } else {
+        line * ROWS_SHOWN
+    };
     egui::ScrollArea::vertical()
         .id_salt("check_list_rows")
         .auto_shrink([false, false])

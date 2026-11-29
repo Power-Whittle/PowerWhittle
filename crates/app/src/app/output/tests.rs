@@ -538,3 +538,62 @@ fn files_made_with_the_machines_protection_off_say_so_at_the_top() {
     let text = &marked(texts, &[], Some(&off))[0].1;
     assert_eq!(text, &format!("(Header)\n({off})\nG21\n"));
 }
+
+#[test]
+fn tick_all_ticks_every_orange_warning_but_no_error_or_damage() {
+    let found = [
+        finding(Severity::Warning, "Generic bit"),
+        finding(Severity::MustAsk, "Collet touches the material"),
+        finding(Severity::Error, "Bit too wide"),
+        finding(Severity::Damage, "Past the bed"),
+    ];
+    assert_eq!(
+        to_tick(&found),
+        vec![
+            "Generic bit".to_owned(),
+            "Collet touches the material".into()
+        ]
+    );
+    assert_eq!(to_tick(&[]), Vec::<String>::new());
+}
+
+#[test]
+fn saving_without_ticking_lets_plain_warnings_through_and_nothing_else() {
+    let none = BTreeSet::new();
+    let warnings = [
+        finding(Severity::Warning, "Generic bit"),
+        finding(Severity::Warning, "Air cutting"),
+    ];
+    // ticked as read, though nobody ticked them
+    let passed = warnings_passed(&warnings, &none);
+    assert!(all_acknowledged(&warnings, &passed));
+    assert_eq!(verdict(&warnings, &passed, &[]), Verdict::Go);
+    // what was ticked stays ticked
+    let ticked: BTreeSet<String> = ["Earlier".to_owned()].into();
+    assert!(warnings_passed(&warnings, &ticked).contains("Earlier"));
+    // the collet or spindle hitting the material still waits for its tick, then asks
+    let collision = [
+        finding(Severity::Warning, "Generic bit"),
+        finding(Severity::MustAsk, "Collet touches the material"),
+    ];
+    let passed = warnings_passed(&collision, &none);
+    assert!(!all_acknowledged(&collision, &passed));
+    assert!(matches!(verdict(&collision, &passed, &[]), Verdict::Ask(_)));
+    // an error still waits for its tick and Save Anyway
+    let error = [
+        finding(Severity::Warning, "Generic bit"),
+        finding(Severity::Error, "Bit too wide"),
+    ];
+    let passed = warnings_passed(&error, &none);
+    assert!(!all_acknowledged(&error, &passed));
+    assert!(matches!(verdict(&error, &passed, &[]), Verdict::Ask(_)));
+    // a risk of damage is still refused
+    let damage = [
+        finding(Severity::Warning, "Generic bit"),
+        finding(Severity::Damage, "Past the bed"),
+    ];
+    assert!(matches!(
+        verdict(&damage, &warnings_passed(&damage, &none), &[]),
+        Verdict::Refused(_)
+    ));
+}

@@ -123,6 +123,25 @@ impl Harness {
         self.app.acknowledged.contains(message)
     }
 
+    /// Whether nothing in `found` holds up Save Toolpaths: each warning ticked as read, or
+    /// let through by Options ▸ Toolpaths.
+    pub(in super::super) fn nothing_holds_up_saving(
+        &self,
+        found: &[cut_craft_core::preflight::Finding],
+    ) -> bool {
+        self.app.all_acknowledged(found)
+    }
+
+    /// Whether nothing at all is ticked as read.
+    pub(in super::super) fn nothing_ticked(&self) -> bool {
+        self.app.acknowledged.is_empty()
+    }
+
+    /// Options ▸ Toolpaths' Save without ticking warnings switched on.
+    pub(in super::super) fn given_saving_without_ticking_warnings(&mut self) {
+        self.app.options.toolpaths.save_without_ticking_warnings = true;
+    }
+
     // ---- the toolpath summary ----
 
     /// The toolpath summary's settings: rate, units, scale, the toolpath picked, notes.

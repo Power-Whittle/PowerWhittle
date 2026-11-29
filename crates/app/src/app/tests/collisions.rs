@@ -1137,3 +1137,61 @@ fn checks_asked_for_while_other_work_runs_wait_their_turn_without_holding_up_the
         "checked once the worker was free"
     );
 }
+
+#[test]
+fn tick_all_ticks_every_warning_and_untick_all_takes_them_off() {
+    // Matthew (2026-11-29): ticking each warning one by one is slow; one button ticks them all
+    let mut h = analysing();
+    let until = std::time::Instant::now() + std::time::Duration::from_mins(1);
+    h.frame(vec![]);
+    while !h.first_checks_done() && std::time::Instant::now() < until {
+        h.frame(vec![]);
+    }
+    h.frame(vec![]);
+    let found = h.first_found().expect("checked");
+    let warnings = crate::app::output::to_tick(&found);
+    assert!(!warnings.is_empty(), "the job has warnings to tick");
+    assert!(
+        h.text_at("Read each ⚠ and tick it to say you have: Save Toolpaths and Send to Machine wait until every one is ticked")
+            .is_some()
+    );
+    let at = h.text_at("Tick all ⚠").expect("Tick all ⚠ shown");
+    h.click(at, Modifiers::NONE);
+    h.frame(vec![]);
+    assert!(warnings.iter().all(|w| h.ticked_as_read(w)));
+    assert!(h.nothing_holds_up_saving(&found));
+    let at = h
+        .text_at("Untick all")
+        .expect("Untick all once all are ticked");
+    h.click(at, Modifiers::NONE);
+    h.frame(vec![]);
+    assert!(warnings.iter().all(|w| !h.ticked_as_read(w)));
+    assert!(h.text_at("Tick all ⚠").is_some());
+}
+
+#[test]
+fn saving_without_ticking_warnings_lets_them_through_still_shown() {
+    let mut h = analysing();
+    h.given_saving_without_ticking_warnings();
+    let until = std::time::Instant::now() + std::time::Duration::from_mins(1);
+    h.frame(vec![]);
+    while !h.first_checks_done() && std::time::Instant::now() < until {
+        h.frame(vec![]);
+    }
+    h.frame(vec![]);
+    let found = h.first_found().expect("checked");
+    assert!(
+        found
+            .iter()
+            .all(|f| f.severity == cut_craft_core::preflight::Severity::Warning),
+        "{found:?}"
+    );
+    assert!(h.nothing_ticked(), "nothing ticked");
+    assert!(h.nothing_holds_up_saving(&found), "nothing holds up saving");
+    assert!(
+        h.text_at("Save Toolpaths and Send to Machine do not wait for the ⚠ ticks (Options ▸ Toolpaths): read each before you cut")
+            .is_some()
+    );
+    // the warnings still show
+    assert!(h.text_at("Bits from a maker's catalogue").is_some());
+}

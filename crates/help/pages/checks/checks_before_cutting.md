@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-29
 see-also: toolpaths, save_toolpaths, protect_the_machine
 ---
 
@@ -50,6 +50,23 @@ with how to fix what it found.
 **Save Toolpaths...** and **Send to Machine** stay greyed until every ✖ and ⚠ is ticked.
 Ticking says *I have read this, and it is what I want*: you decide. Only a ⛔ Could
 damage the machine is refused, whatever is ticked.
+
+**Tick all ⚠**, at the end of the orange *Read each ⚠* line, ticks every ⚠ at once once
+you have read them. It turns into **Untick all** when they are all ticked. Each ✖ Must fix
+is still ticked on its own.
+
+### Saving without ticking warnings
+
+If you would rather not tick the ⚠ warnings at all, switch on **Save without ticking
+warnings** in [Edit ▸ Options ▸ Toolpaths](help:settings). The ⚠ warnings still show,
+but **Save Toolpaths...** and **Send to Machine** no longer wait for them. It is off at
+first. It never covers:
+
+- a ✖ Must fix, which still needs its tick and Save Anyway;
+- the collet or spindle touching the material, which still needs its tick and asks Save
+  Anyway every time;
+- a ⛔ Could damage the machine, which is still refused until you switch its check off in
+  [Protect the Machine](help:protect_the_machine).
 
 ## Saving with errors
 

@@ -1304,3 +1304,48 @@ fn air_cutting() -> super::super::output::Asking {
         ..Default::default()
     }
 }
+
+#[test]
+fn save_toolpaths_buttons_sit_at_the_foot_with_the_checks_filling_the_window() {
+    // Matthew (2026-11-29): a giant blank space under the buttons, the checks squeezed into a
+    // short box over it; now the buttons sit at the foot and the checks fill what is over them
+    let mut h = ready_for_output();
+    // a tall screen, as Matthew's: the window opens at a share of it
+    h.window = egui::vec2(1920.0, 1600.0);
+    h.frame(vec![]);
+    h.invoke("save_toolpaths");
+    let form = h.save_form();
+    let post = h.form_post(&form).unwrap();
+    h.given_checks_found(&form, &post, vec![]);
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let window = h
+        .ctx
+        .memory(|m| m.area_rect(egui::Id::unique("save_toolpaths")))
+        .expect("the window is shown");
+    let button = h
+        .text_at("Save Toolpaths...")
+        .expect("Save Toolpaths... shown");
+    let line = 20.0;
+    assert!(
+        window.bottom() - button.y < line * 2.0,
+        "the buttons sit at the foot: button at {button:?}, window {window:?}"
+    );
+    // the checks' box runs on down to just over the buttons, not stopping at nine lines
+    let name = cut_craft_core::preflight::Check::ALL[0].name();
+    let list = (h.shapes.iter())
+        .find(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.text() == name))
+        .map(|c| c.clip_rect)
+        .expect("the checks listed");
+    assert!(
+        button.y - list.bottom() < line * 2.0,
+        "no blank space over the buttons: the checks end at {}, button at {}",
+        list.bottom(),
+        button.y
+    );
+    assert!(
+        list.height() > line * 12.0,
+        "taller than the old nine lines: {list:?}"
+    );
+}

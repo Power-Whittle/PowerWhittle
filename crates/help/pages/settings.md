@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-11-28
-see-also: toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
+reviewed: 2026-11-29
+see-also: checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
 # Changing settings
@@ -39,6 +39,14 @@ Closing the window, with **Close** or its own close box, while changes are waiti
 1. **Apply and Close** uses the changes and closes.
 2. **Discard Changes** throws them away and closes.
 3. **Keep Editing** takes you back to the settings. Pressing Esc does the same.
+
+## Toolpaths: saving without ticking warnings
+
+**Toolpaths ▸ Save without ticking warnings** is off at first, so Save Toolpaths waits
+until you tick each ⚠ warning from the [checks before cutting](help:checks_before_cutting)
+as read. Switch it on and the warnings still show, but saving no longer waits for them.
+Errors, the collet or spindle touching the material, and anything that could damage the
+machine still hold the save as before.
 
 ## Job Defaults: what every new job starts with
 

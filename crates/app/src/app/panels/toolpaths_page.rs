@@ -94,7 +94,7 @@ impl CutCraftApp {
         let changes = self.default_changes();
         let found = self.save_checks(&plan, changes).map(<[_]>::to_vec);
         let skipped = self.not_checked(&plan, changes);
-        if self.check_list(ui, found.as_deref(), &skipped) {
+        if self.check_list(ui, found.as_deref(), &skipped, false) {
             self.check_again();
         }
         let stale = self.doc.toolpaths.values().filter(|t| t.stale).count();

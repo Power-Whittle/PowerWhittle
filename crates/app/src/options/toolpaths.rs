@@ -124,6 +124,14 @@ pub struct ToolpathSettings {
     #[serde(default)]
     #[schemars(title = "Pass Depth leftover", extend("x-widget" = "drop-down"))]
     pub pass_leftover: PassLeftover,
+    /// Off (safest): Save Toolpaths and Send to Machine wait until every warning from the
+    /// checks before cutting is ticked as read. On: the warnings still show, but saving does
+    /// not wait for them. Errors and the collet or spindle touching the material still wait
+    /// for their tick and ask Save Anyway, and a risk of damage to the machine is still
+    /// refused
+    #[serde(default)]
+    #[schemars(title = "Save without ticking warnings")]
+    pub save_without_ticking_warnings: bool,
 }
 
 /// What a toolpath's own pass depth does with what is left over at the bottom of the cut.

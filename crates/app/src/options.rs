@@ -236,6 +236,7 @@ fn toolpath_defaults(d: &Display) -> ToolpathSettings {
         remove_air: true,
         air_across: cut_craft_core::air_removal::Across::default(),
         pass_leftover: toolpaths::PassLeftover::default(),
+        save_without_ticking_warnings: false,
     }
 }
 

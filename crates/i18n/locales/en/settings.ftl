@@ -185,6 +185,13 @@ setting-short-last-pass-197cf0 = Short last pass
 setting-every-pass-exactly-as-deep-e10403 = Every pass exactly as deep as typed, the last one shorter: 2, 4 and 5 mm
 setting-even-passes-10913e = Even passes
 setting-even-passes-no-deeper-than-1066c0 = Even passes no deeper than typed: 1.67, 3.33 and 5 mm
+setting-save-without-ticking-warnings-6ff35c = Save without ticking warnings
+setting-off-safest-save-toolpaths-and-4c9c35 =
+    Off (safest): Save Toolpaths and Send to Machine wait until every warning from the
+    checks before cutting is ticked as read. On: the warnings still show, but saving does
+    not wait for them. Errors and the collet or spindle touching the material still wait
+    for their tick and ask Save Anyway, and a risk of damage to the machine is still
+    refused
 setting-general-settings-95789c = General Settings
 setting-general-settings-da55d6 = General settings.
 setting-recent-file-list-size-ed84cd = Recent file list size
