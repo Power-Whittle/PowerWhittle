@@ -754,6 +754,33 @@ fn the_profile_form_shows_which_side_it_cuts_just_under_the_depth() {
 }
 
 #[test]
+fn projection_with_passes_or_tabs_is_warned_of_on_the_form() {
+    let mut h = profile_form();
+    let over = h.form_heading("Profile Toolpath") + egui::vec2(0.0, 200.0);
+    // projected, 6 mm deep in passes: every pass is measured from the model's surface
+    h.edit_form(|p| p["project_onto_model"] = true.into());
+    // tabs are on the form's Movement tab
+    h.form_tab(crate::form::form_tabs::FormTab::Movement);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    scroll_above_foot(&mut h, over, "Edit Tabs…");
+    assert!(h.text_at(&super::tabs::projected()).is_some(), "passes");
+    // a shallow cut in one pass, no tabs: what projection is for
+    h.edit_form(|p| p["depth"] = 1.0.into());
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(
+        h.text_at(&super::tabs::projected()).is_none(),
+        "one shallow pass"
+    );
+    // with tabs it is warned of again
+    h.edit_form(|p| p["tabs"] = "flat".into());
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(h.text_at(&super::tabs::projected()).is_some(), "tabs");
+}
+
+#[test]
 fn a_cut_right_through_with_no_tabs_is_warned_of_with_add_tabs() {
     let mut h = profile_form();
     let thickness = h.doc().job.thickness;

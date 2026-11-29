@@ -45,4 +45,18 @@ see-also: tabs, pocket_toolpath, save_toolpaths
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 
+## Project toolpath onto 3D Model
+
+Ticked, the cut follows the face of a 3D model: a **Cut Depth** of 1 mm rides 1 mm under the
+model's surface wherever the bit goes, rising and falling with it. Use it for shallow cuts
+drawn on the model's face, such as a line or border engraved on a relief, usually with
+**On** and a small V-bit or ball nose.
+
+It is not for cutting a part out. Depths are measured from the model's surface, and where
+no model is under the bit, from the model's base, which can be the bottom of the board. A
+profile round the outside of a model would then cut right through in one pass, tabs and
+all. The form warns about this when projection has more than one pass or tabs, and Checks
+before cutting lists it before you save. To cut a model out, untick projection and cut the board's full
+thickness with [tabs](help:tabs).
+
 The **Bit** box on the form says which bit cuts it: **Select…** picks another from the [Bit Library](help:tool_database), and **Edit…** changes its sizes, feeds and speeds there.

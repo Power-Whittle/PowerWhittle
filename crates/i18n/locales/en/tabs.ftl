@@ -2,6 +2,8 @@
 # Shown at the foot of a Profile Toolpath form's Tabs, and in its Edit Tabs window.
 
 # At the foot of the form's Tabs.
+# On the Profile form when Project toolpath onto 3D Model is ticked with passes or tabs.
+tabs-projected = Projected onto the 3D model, every pass and tab is measured from the model's surface, and where no model is under the bit, from the model's base. Over bare board the cut can go right through in one pass, tabs and all. Projection is for shallow cuts drawn on the model's face.
 tabs-loose = This cuts the piece right out with nothing holding it, so it can move into the cutter or be thrown. Add tabs, or hold it down another way (tape, screws, a vacuum table).
 # $count: how many of the shapes cut out have no tab.
 tabs-untabbed = { $count ->
