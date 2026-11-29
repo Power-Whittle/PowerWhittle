@@ -185,7 +185,7 @@ fn a_rotary_job_starts_at_the_file_s_size_with_its_size_locked() {
     assert!(!p.fit_material);
     assert!(
         !p.size.change_size,
-        "the size is locked until Change size is ticked"
+        "the size is locked until the Size padlock is opened"
     );
     assert_eq!(p.size.scale, [1.0; 3]);
 }

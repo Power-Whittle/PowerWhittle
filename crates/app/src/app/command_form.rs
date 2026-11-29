@@ -769,8 +769,8 @@ pub(super) fn show_form(
 /// The Model Size section that holds Import 3D Model's Scale to Fit Material.
 pub(super) const SIZE_SECTION: &str = "Model Size";
 
-/// Import 3D Model's Scale to Fit Material, at the foot of Model Size just under the
-/// Change size tick that unlocks it. Greyed until Change size is ticked, so the size never
+/// Import 3D Model's Scale to Fit Material, at the foot of Model Size, unlocked by the Size
+/// padlock in its title. Greyed until the padlock is opened, so the size never
 /// changes unseen; true when clicked, for [`scale_to_fit`] to do once the form is drawn.
 pub(super) fn scale_to_fit_button(ui: &mut egui::Ui, section: &str, params: &Value) -> bool {
     if section != SIZE_SECTION {
