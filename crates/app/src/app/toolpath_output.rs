@@ -344,7 +344,7 @@ impl CutCraftApp {
                 }));
             return None;
         };
-        match output::verdict(&found, &self.acknowledged, &accepted) {
+        match output::verdict(&found, &self.ticks(&found), &accepted) {
             output::Verdict::Refused(damage) => {
                 self.status.set_message(&output::refusal(&damage));
                 None
@@ -709,9 +709,23 @@ impl CutCraftApp {
         )
     }
 
-    /// Whether every warning in `found` was ticked as read.
+    /// Whether every warning in `found` was ticked as read, or need not be (Options ▸
+    /// Toolpaths' Save without ticking warnings).
     pub(super) fn all_acknowledged(&self, found: &[cut_craft_core::preflight::Finding]) -> bool {
-        output::all_acknowledged(found, &self.acknowledged)
+        output::all_acknowledged(found, &self.ticks(found))
+    }
+
+    /// What in `found` counts as ticked as read: what was ticked, and every plain warning
+    /// while Options ▸ Toolpaths says to save without ticking them.
+    pub(super) fn ticks(
+        &self,
+        found: &[cut_craft_core::preflight::Finding],
+    ) -> std::collections::BTreeSet<String> {
+        if self.options.toolpaths.save_without_ticking_warnings {
+            output::warnings_passed(found, &self.acknowledged)
+        } else {
+            self.acknowledged.clone()
+        }
     }
 
     /// How the active machine holds its bits, for the collet and holder checks (the usual

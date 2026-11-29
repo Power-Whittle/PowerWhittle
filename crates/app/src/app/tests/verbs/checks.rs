@@ -108,6 +108,11 @@ impl Harness {
             .is_some_and(|c| c.found.is_some())
     }
 
+    /// What the first set of checks found, once they have run.
+    pub(in super::super) fn first_found(&self) -> Option<Vec<cut_craft_core::preflight::Finding>> {
+        self.app.save_checks.first().and_then(|c| c.found.clone())
+    }
+
     /// The first set of checks as Cancel leaves it: the plan known, nothing found.
     pub(in super::super) fn given_first_checks_cancelled(&mut self) {
         self.app.save_checks[0].found = None;

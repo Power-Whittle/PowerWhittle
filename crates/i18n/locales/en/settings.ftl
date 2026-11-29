@@ -177,6 +177,13 @@ setting-stay-down-at-a-fast-eb8884 = Stay down at a fast feed
 setting-the-same-path-at-a-d82550 =
     The same path at a fast feed (no extra plunges), slowing to the cutting feed before
     the bit meets material again
+setting-save-without-ticking-warnings-6ff35c = Save without ticking warnings
+setting-off-safest-save-toolpaths-and-4c9c35 =
+    Off (safest): Save Toolpaths and Send to Machine wait until every warning from the
+    checks before cutting is ticked as read. On: the warnings still show, but saving does
+    not wait for them. Errors and the collet or spindle touching the material still wait
+    for their tick and ask Save Anyway, and a risk of damage to the machine is still
+    refused
 setting-general-settings-95789c = General Settings
 setting-general-settings-da55d6 = General settings.
 setting-recent-file-list-size-ed84cd = Recent file list size

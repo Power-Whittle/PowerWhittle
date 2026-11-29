@@ -101,31 +101,17 @@ impl CutCraftApp {
 
     /// Save Toolpaths: the machine and post, which toolpaths go in which file, and Save.
     pub(super) fn save_toolpaths_window(&mut self, ctx: &egui::Context) {
-        use crate::files::SaveMode;
         let Some(mut form) = self.save_form.clone() else {
             return;
         };
         let mut open = true;
         let mut pressed = (false, false, None, false);
         let mut machine_changed = None;
-        let choices = self.post_choices();
-        let default = self.output_post().map(|p| p.name);
         let post = self.form_post(&form);
         let plan = post
             .as_ref()
             .map_err(Clone::clone)
             .and_then(|p| self.plan(&form, p));
-        let split = match &post {
-            Ok(p) if super::output::split_for(&form, p) => Some(if p.changes_tools() {
-                "Each tool gets a file of its own. Run them in order, changing the tool \
-                 between files."
-            } else {
-                "This post-processor cannot change tools, so each tool gets a file of its own. \
-                 Run them in order, changing the tool between files."
-            }),
-            _ => None,
-        };
-        let changer = self.has_tool_changer();
         // `None` while the checks run, or once they were cancelled
         let found = match &plan {
             Ok(plan) => self.save_checks(plan, form.changes).map(<[_]>::to_vec),
@@ -136,59 +122,38 @@ impl CutCraftApp {
             .map_or_else(|_| vec![], |p| self.not_checked(p, form.changes));
         let mut again = false;
         let (id, size) = (egui::Id::unique("save_toolpaths"), dialog_size(ctx));
-        cut_craft_bug_report::dialog(ctx, id, "Save Toolpaths", size, &mut open, |ui| {
-            ui.strong(tr!("views-machine-and-post-processor"));
-            if !self.machines.machines.is_empty() {
-                let active = self.machines.active;
-                let shown = self.machines.active().map_or("", |m| m.name.as_str());
-                egui::ComboBox::from_label("Machine")
-                    .selected_text(shown)
-                    .show_ui(ui, |ui| {
-                        for (n, m) in self.machines.machines.iter().enumerate() {
-                            if ui.selectable_label(n == active, &m.name).clicked() && n != active {
-                                machine_changed = Some(n);
-                            }
-                        }
+        cut_craft_bug_report::dialog_with_panels(
+            ctx,
+            id,
+            "Save Toolpaths",
+            size,
+            &mut open,
+            |ui| {
+                // the buttons at the foot of the window, so the checks fill all that is over them
+                // (a tick in the list counts from the next frame, drawn at once)
+                let unticked = found.as_deref().is_some_and(|f| !self.all_acknowledged(f));
+                // what could damage the machine is never saved or sent, ticked or not
+                let refused = found
+                    .as_deref()
+                    .is_some_and(|f| !super::output::refused(f).is_empty());
+                let ready = plan.is_ok() && found.is_some() && !unticked && !refused;
+                egui::Panel::bottom("save_toolpaths_buttons")
+                    .show_separator_line(false)
+                    .show(ui, |ui| {
+                        ui.add_space(ui.spacing().item_spacing.y);
+                        pressed = self.save_buttons(ui, ready, unticked);
                     });
-            }
-            post_combo(ui, "save_post", &mut form.post, &default, &choices);
-            ui.separator();
-            ui.strong(tr!("views-toolpaths-to-save"));
-            for (mode, label) in [
-                (SaveMode::Selected, "Selected toolpath"),
-                (SaveMode::VisibleToOneFile, "Visible toolpaths to one file"),
-                (
-                    SaveMode::VisibleToMultipleFiles,
-                    "Visible toolpaths to multiple files",
-                ),
-            ] {
-                ui.radio_value(&mut form.mode, mode, label);
-            }
-            ui.add_enabled(
-                form.mode == SaveMode::VisibleToMultipleFiles,
-                egui::Checkbox::new(&mut form.group, tr!("views-merge-toolpaths-in-a-row")),
-            )
-            .on_hover_hint(tr!("views-toolpaths-next-to-each-other"));
-            tool_changes_section(ui, &mut form.changes, changer);
-            if self.doc.job.double_sided.is_some() {
-                ui.checkbox(&mut form.add_side, tr!("views-add-side-to-toolpath-name"));
-            }
-            ui.checkbox(&mut form.job_sheet, tr!("views-save-a-job-sheet-with"))
-                .on_hover_hint(tr!("views-the-project-s-sheet-to"));
-            ui.separator();
-            files_section(ui, &self.doc, &plan, split);
-            ui.separator();
-            again = self.check_list(ui, found.as_deref(), &skipped);
-            ui.add_space(ui.spacing().item_spacing.y);
-            // ticked in the list this frame counts at once
-            let unticked = found.as_deref().is_some_and(|f| !self.all_acknowledged(f));
-            // what could damage the machine is never saved or sent, ticked or not
-            let refused = found
-                .as_deref()
-                .is_some_and(|f| !super::output::refused(f).is_empty());
-            let ready = plan.is_ok() && found.is_some() && !unticked && !refused;
-            pressed = self.save_buttons(ui, ready, unticked);
-        });
+                egui::CentralPanel::default().show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .id_salt("save_toolpaths_form")
+                        .auto_shrink(false)
+                        .show(ui, |ui| {
+                            machine_changed = self.save_form_settings(ui, &mut form, &plan);
+                            again = self.check_list(ui, found.as_deref(), &skipped, true);
+                        });
+                });
+            },
+        );
         if again {
             self.check_again();
         }
@@ -200,6 +165,75 @@ impl CutCraftApp {
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);
+    }
+
+    /// Save Toolpaths' settings over the checks: the machine and post, which toolpaths go
+    /// in which file, bit changes, the job sheet and the files they make; the machine
+    /// picked, when another was.
+    fn save_form_settings(
+        &self,
+        ui: &mut egui::Ui,
+        form: &mut super::SaveForm,
+        plan: &Result<Vec<Vec<EntityId>>, String>,
+    ) -> Option<usize> {
+        use crate::files::SaveMode;
+        let choices = self.post_choices();
+        let default = self.output_post().map(|p| p.name);
+        let changer = self.has_tool_changer();
+        let post = self.form_post(form);
+        let split = match &post {
+            Ok(p) if super::output::split_for(form, p) => Some(if p.changes_tools() {
+                "Each tool gets a file of its own. Run them in order, changing the tool \
+                 between files."
+            } else {
+                "This post-processor cannot change tools, so each tool gets a file of its own. \
+                 Run them in order, changing the tool between files."
+            }),
+            _ => None,
+        };
+        let mut picked = None;
+        ui.strong(tr!("views-machine-and-post-processor"));
+        if !self.machines.machines.is_empty() {
+            let active = self.machines.active;
+            let shown = self.machines.active().map_or("", |m| m.name.as_str());
+            egui::ComboBox::from_label("Machine")
+                .selected_text(shown)
+                .show_ui(ui, |ui| {
+                    for (n, m) in self.machines.machines.iter().enumerate() {
+                        if ui.selectable_label(n == active, &m.name).clicked() && n != active {
+                            picked = Some(n);
+                        }
+                    }
+                });
+        }
+        post_combo(ui, "save_post", &mut form.post, &default, &choices);
+        ui.separator();
+        ui.strong(tr!("views-toolpaths-to-save"));
+        for (mode, label) in [
+            (SaveMode::Selected, "Selected toolpath"),
+            (SaveMode::VisibleToOneFile, "Visible toolpaths to one file"),
+            (
+                SaveMode::VisibleToMultipleFiles,
+                "Visible toolpaths to multiple files",
+            ),
+        ] {
+            ui.radio_value(&mut form.mode, mode, label);
+        }
+        ui.add_enabled(
+            form.mode == SaveMode::VisibleToMultipleFiles,
+            egui::Checkbox::new(&mut form.group, tr!("views-merge-toolpaths-in-a-row")),
+        )
+        .on_hover_hint(tr!("views-toolpaths-next-to-each-other"));
+        tool_changes_section(ui, &mut form.changes, changer);
+        if self.doc.job.double_sided.is_some() {
+            ui.checkbox(&mut form.add_side, tr!("views-add-side-to-toolpath-name"));
+        }
+        ui.checkbox(&mut form.job_sheet, tr!("views-save-a-job-sheet-with"))
+            .on_hover_hint(tr!("views-the-project-s-sheet-to"));
+        ui.separator();
+        files_section(ui, &self.doc, plan, split);
+        ui.separator();
+        picked
     }
 
     /// Does what Save Toolpaths' buttons asked (as [`Self::save_buttons`] says).

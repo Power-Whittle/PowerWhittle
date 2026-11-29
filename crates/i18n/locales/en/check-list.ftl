@@ -13,6 +13,11 @@ check-list-count-must-fix = ✖ { $count } must fix
 check-list-count-not-checked = { $count } not checked
 check-list-what-each-check-looks-for = What each check looks for, and how to fix what it finds
 check-list-read-each-and-tick = Read each ⚠ and tick it to say you have: Save Toolpaths and Send to Machine wait until every one is ticked
+check-list-tick-all = Tick all ⚠
+check-list-tick-all-hint = Tick every ⚠ as read at once. Red ✖ items are still ticked one at a time
+check-list-untick-all = Untick all
+check-list-untick-all-hint = Take the tick off every ⚠, to read them again
+check-list-warnings-do-not-wait = Save Toolpaths and Send to Machine do not wait for the ⚠ ticks (Options ▸ Toolpaths): read each before you cut
 check-list-refused = ⛔ Not saved or sent while this could damage the machine: put it right, or switch its check off in Machine Configuration's Protect the Machine
 check-list-switch-off-to-save = No tick: this could damage the machine. Put it right, or switch the check off in Machine Configuration's Protect the Machine
 # A check's problem that could damage the machine: never saved while so.
