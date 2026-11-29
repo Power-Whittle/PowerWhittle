@@ -3,6 +3,7 @@ use crate::commands::registry;
 use cut_craft_core::document::Units;
 
 mod choice_pictures;
+mod columns;
 
 fn schema(id: &str) -> Value {
     registry().get(id).unwrap().schema()

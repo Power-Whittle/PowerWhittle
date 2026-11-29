@@ -583,8 +583,13 @@ impl MenuSystem {
         if !menu.is_empty() {
             menu.push(MenuItem::separator());
         }
+        let boundary = boundary_item(chosen);
         let [duplicate, group, ungroup, component, move_to] =
             component_items(doc, chosen, layers.collect());
+        // a model under the click: drawing round it comes first
+        if let Some(boundary) = boundary {
+            menu.extend([boundary, MenuItem::separator()]);
+        }
         menu.extend([
             edit("Cut"),
             edit("Copy"),

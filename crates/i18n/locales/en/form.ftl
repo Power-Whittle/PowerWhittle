@@ -31,3 +31,9 @@ form-sample-as-designed = The repeat as designed
 form-sample-flipped-ud = Flipped UD: up and down, across the line
 form-sample-flipped-lr = Flipped LR: left and right, along the line
 form-sample-flipped-both = Flipped LR and UD
+
+# A padlock in a section's title; $name is what it guards, such as Size.
+form-padlock-shut = { $name } locked
+    .tooltip = Locked: click to unlock it and change it
+form-padlock-open = { $name } unlocked
+    .tooltip = Unlocked: click to lock it again, so nothing changes it by accident

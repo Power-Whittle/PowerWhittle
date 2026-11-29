@@ -176,7 +176,7 @@ fn design_tab(f: &Field) -> FormTab {
         FormTab::Options
     } else if PLACE_KEYS.contains(&key) || length {
         FormTab::Place
-    } else if matches!(f.kind, super::Kind::Bool) {
+    } else if matches!(f.kind, super::Kind::Bool | super::Kind::Padlock) {
         FormTab::Options
     } else {
         FormTab::Shape

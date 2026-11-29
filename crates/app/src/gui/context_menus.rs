@@ -434,6 +434,12 @@ pub(super) fn move_to_level(doc: &Document, component: &Component) -> MenuItem {
     )
 }
 
+/// The view menu's Create Vector Boundary: on top, not only inside Component ▸, as drawing
+/// round a model is one of the commonest things done with one. `None` with no component.
+pub(super) fn boundary_item(chosen: Option<(EntityId, &Component)>) -> Option<MenuItem> {
+    chosen.map(|_| MenuItem::with_action("Create Vector Boundary", "component_boundary"))
+}
+
 /// The view menu's items that act on the chosen component (Duplicate, Group, Ungroup,
 /// Component ▸, Move To ▸), or for vectors when there is none.
 pub(super) fn component_items(

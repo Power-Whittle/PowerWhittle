@@ -19,6 +19,8 @@ pub(super) fn show_within(
         // a section's own settings decide first, as for greying ([`super::When::judged`]):
         // a setting shown while its neighbour is ticked follows that neighbour
         .filter(|f| f.when.as_ref().is_none_or(|w| w.judged(params, top)))
+        // a padlock is drawn in its section's title
+        .filter(|f| !super::columns::is_padlock(f))
         .collect();
     let mut changed = false;
     // neighbours in one tab strip, or one group, make a block; the rest stand as they are
@@ -231,43 +233,36 @@ pub(super) fn plain(
         let shown = ui.add_enabled_ui(enabled, |ui| {
             ui.group(|ui| {
                 ui.set_width(ui.available_width());
-                hover(
-                    ui.strong(super::setting_text(&section.label)),
-                    section.help.as_ref(),
-                );
-                let value = &mut params[&section.key];
-                let picture = section
-                    .icon
-                    .as_ref()
-                    .and_then(|template| (look.picture)(&icon_path(template, value)));
-                let edited = ui
+                // a padlock in the title line, after its name (Model Size's size lock); not
+                // pushed to the right edge, which can lie past what the panel shows
+                let locked = ui
                     .horizontal(|ui| {
-                        if let Some(picture) = picture {
-                            ui.add(picture);
-                        }
-                        ui.vertical(|ui| match &section.kind {
-                            Kind::Group(inner) => {
-                                let inner: Vec<&Field> = inner.iter().collect();
-                                show_within(ui, &inner, value, look, top)
-                            }
-                            kind => edit(
-                                ui,
-                                &super::setting_text(&section.label),
-                                kind,
-                                value,
-                                &Value::Null,
-                                look,
-                            ),
-                        })
-                        .inner
+                        hover(
+                            ui.strong(super::setting_text(&section.label)),
+                            section.help.as_ref(),
+                        );
+                        let Kind::Group(inner) = &section.kind else {
+                            return false;
+                        };
+                        super::columns::padlock(ui, inner, &mut params[&section.key])
                     })
                     .inner;
+                let (edited, spare) =
+                    section_body(ui, section, &mut params[&section.key], look, top);
                 // more under the section's settings (Model Position in Material's
                 // picture), given the settings holding the section
-                let ended = look
-                    .group_end
-                    .is_some_and(|end| end(ui, &section.label, params));
-                edited | ended
+                let ended = look.group_end.is_some_and(|end| match spare {
+                    Some(room) => {
+                        let mut beside = ui.new_child(
+                            egui::UiBuilder::new()
+                                .max_rect(room)
+                                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                        );
+                        end(&mut beside, &section.label, params)
+                    }
+                    None => end(ui, &section.label, params),
+                });
+                edited | ended | locked
             })
             .inner
         });
@@ -364,6 +359,64 @@ pub(super) fn grid(
             }
         });
     changed
+}
+
+/// A framed section's settings `value` under its title, with its picture: beside them, or
+/// big with settings under it ([`super::columns::picture_box`]); numbers under a row of
+/// pictures ([`super::columns::show`]) leave room under the first pictures, given back for
+/// the section's own buttons (Reset rotation). Whether anything changed, and that room.
+fn section_body(
+    ui: &mut egui::Ui,
+    section: &Field,
+    value: &mut Value,
+    look: &Look,
+    top: &Value,
+) -> (bool, Option<egui::Rect>) {
+    let picture = section
+        .icon
+        .as_ref()
+        .and_then(|template| (look.picture)(&icon_path(template, value)));
+    let mut spare = None;
+    let edited = ui
+        .horizontal(|ui| {
+            if let Kind::Group(inner) = &section.kind
+                && super::columns::under_picture(inner)
+            {
+                return ui
+                    .vertical(|ui| {
+                        super::columns::picture_box(ui, picture.as_ref(), inner, value, look, top)
+                    })
+                    .inner;
+            }
+            if let Some(picture) = picture {
+                ui.add(picture);
+            }
+            ui.vertical(|ui| match &section.kind {
+                Kind::Group(inner) => {
+                    let columns = super::columns::wanted(inner)
+                        .then(|| super::columns::show(ui, inner, value, look))
+                        .flatten();
+                    if let Some((changed, super::columns::Spare(left))) = columns {
+                        spare = left;
+                        changed
+                    } else {
+                        let inner: Vec<&Field> = inner.iter().collect();
+                        show_within(ui, &inner, value, look, top)
+                    }
+                }
+                kind => edit(
+                    ui,
+                    &super::setting_text(&section.label),
+                    kind,
+                    value,
+                    &Value::Null,
+                    look,
+                ),
+            })
+            .inner
+        })
+        .inner;
+    (edited, spare)
 }
 
 /// The form's top-level settings `top` with those of the section being drawn (`local`) laid

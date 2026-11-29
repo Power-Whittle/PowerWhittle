@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-29
 see-also: select_vectors_inside, select_all_vectors, unselect_all
 ---
 
@@ -33,3 +33,18 @@ hole of one size to drill.
 
 Vectors on hidden or locked layers are never selected: the form says in red how many were left
 out. Toolpaths can follow the same filters, so new holes join the toolpath when it is made again.
+
+## In a toolpath's form
+
+Tick **Associate a Vector Selector with this toolpath** on the form's **Where** tab and the
+toolpath takes whatever vectors pass these filters each time it is calculated.
+
+- Right under the tick a line counts what passes now, such as **7 vectors match now (2 open,
+  5 closed)**, and changes as you tick. While the form is open, the vectors that pass are lit
+  in the selection colour in the 2D view.
+- **Select them** selects those vectors in the drawing, to see exactly which they are.
+- When nothing passes the line turns orange: the toolpath would cut nothing. Turn some
+  filters off, or loosen them.
+- With **Only circles**, **Circles the bit's size** picks the holes this toolpath's bit fits:
+  circles within the **Tolerance** of its diameter. Pick another bit and it picks the circles
+  of that size instead.

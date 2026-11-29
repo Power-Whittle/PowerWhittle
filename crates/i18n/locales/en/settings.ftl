@@ -3151,7 +3151,7 @@ setting-rotation-about-z-axis-a61fc9 = Rotation about Z Axis
 setting-then-a-turn-about-the-83749e = Then a turn about the upright axis, in degrees
 setting-model-size-0bf94f = Model Size
 setting-the-model-s-size-the-b7cca2 = The model's size, the ratio lock and the file's units.
-setting-lock-xyz-ratio-50762e = Lock XYZ ratio
+setting-keep-proportions-3a4cfb = Keep proportions
 setting-keep-the-model-s-proportions-af8904 = Keep the model's proportions: the size changed sets the others
 setting-the-model-s-length-once-65c596 =
     The model's length once placed. Typing one scales the model once; turning it after
@@ -3168,10 +3168,10 @@ setting-mm-dfff2f = Mm
 setting-the-file-was-drawn-in-fa983f = The file was drawn in millimetres
 setting-inches-732201 = Inches
 setting-the-file-was-drawn-in-824f2e = The file was drawn in inches
-setting-change-size-4c405e = Change size
-setting-unlocks-the-size-x-y-4e768f =
-    Unlocks the size: X, Y, Z and Scale to Fit Material can change it. Off, the model
-    keeps the size it has, so nothing resizes it by accident
+setting-size-478e7c = Size
+setting-the-padlock-on-the-size-a5c854 =
+    The padlock on the size: open, X, Y, Z and Scale to Fit Material can change it; shut,
+    the model keeps the size it has, so nothing resizes it by accident
 setting-position-relative-to-modeling-plane-5a6c04 = Position relative to Modeling Plane
 setting-where-the-model-sits-relative-eec65c = Where the model sits relative to the modelling plane.
 setting-where-the-model-s-lower-6f4dd4 = Where the model's lower-left corner goes when not centred

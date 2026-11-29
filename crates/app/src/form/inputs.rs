@@ -71,7 +71,7 @@ pub(super) fn edit(
         }
         Kind::Seed => seed(ui, name, value),
         Kind::Sequence => sequence(ui, value, around, look),
-        Kind::Bool => {
+        Kind::Bool | Kind::Padlock => {
             let mut b = value.as_bool().unwrap_or_default();
             let changed = ui.checkbox(&mut b, "").changed();
             if changed {

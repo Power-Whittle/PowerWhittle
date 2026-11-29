@@ -26,6 +26,11 @@ pub enum Circles {
     SelectAllCircles,
     /// Circles within the tolerance of the diameter
     SelectCirclesMatching,
+    /// Circles within the tolerance of the toolpath's bit: holes its bit drills. Only a
+    /// toolpath's selector offers it (Edit ▸ Vector Selector has no bit), so it is not in the
+    /// schema; it follows the bit when the bit changes
+    #[schemars(skip)]
+    MatchingBit,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -64,6 +69,11 @@ pub struct Selector {
     #[serde(default)]
     #[schemars(extend("x-show-when" = {"layers": "selected_layers"}))]
     pub layer_names: Vec<String>,
+    /// The toolpath's bit's diameter, for [`Circles::MatchingBit`]: read from the toolpath's
+    /// settings by [`Selector::of`], never kept
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub bit_diameter: Option<f64>,
 }
 
 impl Default for Selector {
@@ -77,6 +87,7 @@ impl Default for Selector {
             tolerance: 0.1,
             layers: Layers::AllVisibleLayers,
             layer_names: vec![],
+            bit_diameter: None,
         }
     }
 }
@@ -84,7 +95,19 @@ impl Default for Selector {
 impl Selector {
     /// The selector a toolpath's settings associate with it (`selector` in them), if any.
     pub fn of(params: &serde_json::Value) -> Option<Self> {
-        serde_json::from_value(params.get("selector")?.clone()).ok()
+        let mut selector: Self = serde_json::from_value(params.get("selector")?.clone()).ok()?;
+        selector.bit_diameter = params["tool"]["diameter"].as_f64();
+        Some(selector)
+    }
+
+    /// The circle size picked: the one typed, or the bit's ([`Circles::MatchingBit`]).
+    #[must_use]
+    pub fn circle_size(&self) -> Option<f64> {
+        match self.circles {
+            Circles::SelectAllCircles => None,
+            Circles::SelectCirclesMatching => Some(self.diameter),
+            Circles::MatchingBit => self.bit_diameter,
+        }
     }
 
     /// The vectors of `doc` that pass, in the order they were drawn.
@@ -101,7 +124,10 @@ impl Selector {
                 (ClosedKind::OnlyCircles, None) => false,
                 (ClosedKind::OnlyCircles, Some(d)) => match self.circles {
                     Circles::SelectAllCircles => true,
-                    Circles::SelectCirclesMatching => (d - self.diameter).abs() <= self.tolerance,
+                    // no bit to match: nothing, rather than a guess
+                    _ => self
+                        .circle_size()
+                        .is_some_and(|size| (d - size).abs() <= self.tolerance),
                 },
             }
         };

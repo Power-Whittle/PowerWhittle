@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-11-29
 see-also: import_component_3d_model, generate_border, scale_model_z_height, slice, view_3d, material_setup, rotary_machining_toolpath, rotary_lathe_toolpath, view_controls
 ---
 
@@ -31,8 +31,10 @@ Steps:
 
 1. Press **Import 3D Model** and pick your file. The model shows in the 3D view with the
    rings round it.
-2. Drag a ring to turn the model about that axis, or type the angle, in degrees, into its box.
-3. Changed your mind? Press **↺ Reset rotation** at the foot of Interactive Rotation. The
+2. Drag a ring to turn the model about that axis, or type the angle, in degrees, into its box:
+   each box sits right under its own **X**, **Y** or **Z** button in Interactive Rotation.
+3. Changed your mind? Press **↺ Reset rotation**, under the two view buttons in Interactive
+   Rotation. The
    model goes back to how its file has it: its top up, every turn back to 0.
 4. Moved it with **Align in Material**, a position or Depth Below Top? Press
    **⌖ Reset position** at the foot of **Position relative to Modeling Plane**. The model goes
@@ -108,20 +110,26 @@ Material button again to go back to lining it up.
 A model comes in at the size its file says. Its size is **locked**, so turning it or
 nudging a setting never resizes it without you knowing:
 
-1. Under **Model Size**, tick **Change size**. Until you do, X, Y, Z, **Lock XYZ ratio**
-   and the **Scale to Fit Material** button just under the tick are greyed out (point at
-   the button and it says to tick Change size first).
-2. Either type a new **X**, **Y** or **Z** (with Lock XYZ ratio ticked the other two
-   follow), or press **Scale to Fit Material**, right under **Change size** in the same
-   box. It makes the model as big as the material allows (on a rotary job, as long as the
-   job and out to the material's radius), turned the way it is now.
-3. Untick **Change size** to lock the new size in.
+1. Click the padlock in the **Model Size** title, **🔒 Size locked**, to open it
+   (**🔓 Size unlocked**). Until you do, X, Y, Z, **Keep proportions** and the **Scale to
+   Fit Material** button are greyed out (point at the button and it says to open the
+   padlock first).
+2. Either type a new **X**, **Y** or **Z** (with Keep proportions ticked the other two
+   follow), or press **Scale to Fit Material** at the foot of the same box. It makes the
+   model as big as the material allows (on a rotary job, as long as the job and out to the
+   material's radius), turned the way it is now.
+3. Click the padlock again to lock the new size in.
+
+The picture beside the sizes shows which is which, in the same colours as the boxes and the
+3D view's axes: **X** (red) along the front and **Y** (green) along the side, with their
+boxes in one row under the picture, and **Z** (blue) the height, its box beside the
+picture at the model's middle.
 
 Either way the model is scaled **once**. Turn it afterwards with **Interactive Rotation**
 and it keeps that size: it is not fitted again at every step of the turn. If a turn makes
 it poke out of the material, press **Scale to Fit Material** again.
 
-![A rotary import: Change size ticked under Model Size, Scale to Fit Material just under it, and the model scaled to fit, shown round the axis inside the material](pictures/rotary-import-scale-to-fit.png)
+![A rotary import: the Model Size padlock open, Scale to Fit Material at the foot of the box, and the model scaled to fit, shown round the axis inside the material](pictures/rotary-import-scale-to-fit.png)
 
 ## When it doesn't fit
 

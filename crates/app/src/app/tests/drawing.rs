@@ -564,6 +564,44 @@ fn a_form_tool_reads_in_one_line_in_the_jobs_units() {
     assert_eq!(held_name("Other", &slots), "Other");
 }
 
+#[test]
+fn a_long_bit_name_is_cut_short_and_never_widens_the_form() {
+    let name = "SpeTool W01016 CNC 2D and 3D Carving 6.28 Deg Tapered Angle Ball Nose 1/64\" \
+                Radius x 1/4\" Shank x 1\" Cutting Length x 2-1/2\" Long 2 Flute SC ZrN Coated \
+                Upcut Router Bit [Acrylic]";
+    let ctx = egui::Context::default();
+    let mut shown = egui::Rect::NOTHING;
+    let mut most = 0.0;
+    let out = headless(ctx.run_ui(RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            most = ui.spacing().interact_size.y * super::tool_sections::BIT_NAME_ROWS;
+            shown = super::tool_sections::bit_name(ui, name).rect;
+        });
+    }));
+    assert!(
+        shown.width() <= most + 0.5,
+        "{} wide, most {most}",
+        shown.width()
+    );
+    let elided = out
+        .shapes
+        .iter()
+        .find_map(|c| match &c.shape {
+            egui::Shape::Text(t) if t.galley.text().starts_with("SpeTool") => Some(t.galley.elided),
+            _ => None,
+        })
+        .expect("the name is drawn");
+    assert!(elided, "cut short with …");
+    // a short name is shown whole
+    let out = headless(ctx.run_ui(RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            super::tool_sections::bit_name(ui, "1/8 in End Mill");
+        });
+    }));
+    assert!(out.shapes.iter().any(|c| matches!(&c.shape,
+        egui::Shape::Text(t) if t.galley.text() == "1/8 in End Mill")));
+}
+
 /// A drawing tool's form offers Create until its shape is drawn; then the shape follows the
 /// form, so there is nothing to press, and New Shape lets it go to type another.
 #[test]

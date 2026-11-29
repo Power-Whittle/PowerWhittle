@@ -5,6 +5,7 @@
 
 use super::{HoverHint, Tool, ToolDatabase, Value, egui, tr, trimmed};
 use cut_craft_bug_report::number::Number;
+use cut_craft_core::document::Units;
 
 /// Which of a bit's two stepovers a toolpath steps by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,6 +92,7 @@ pub(super) fn stepover_rows(
     form: &str,
     params: &mut Value,
     tools: &ToolDatabase,
+    units: Units,
 ) -> bool {
     let steps = steps(form);
     if steps.is_empty() {
@@ -132,13 +134,28 @@ pub(super) fn stepover_rows(
                 set(step, &mut tool, &listed, percent / 100.0);
                 changed = true;
             }
-            ui.weak(tr!("bit-stepover-most", most = trimmed(top)));
+            // what the percentage is on this bit, as it changes
+            ui.label(tr!(
+                "bit-stepover-distance",
+                distance = distance(percent, &tool, units)
+            ));
+            ui.weak(tr!(
+                "bit-stepover-most",
+                most = trimmed(top),
+                distance = distance(top, &listed, units)
+            ));
         });
     }
     if changed {
         params["tool"] = serde_json::to_value(&tool).expect("a tool serialises");
     }
     changed
+}
+
+/// How far `percent` of `tool`'s width steps sideways, in `units` with its unit (`1.27 mm`,
+/// `0.05 in`): stepovers are a share of the bit's diameter.
+pub(super) fn distance(percent: f64, tool: &Tool, units: Units) -> String {
+    super::tool_sections::shown_length(percent / 100.0 * tool.diameter, units)
 }
 
 #[cfg(test)]

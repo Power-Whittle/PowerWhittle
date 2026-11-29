@@ -70,3 +70,14 @@ fn a_stepover_over_a_bit_library_lowered_since_comes_down_to_it() {
     ));
     assert!((lower.stepover - 0.2).abs() < 1e-9);
 }
+
+#[test]
+fn a_stepover_shows_what_it_is_on_the_bit_in_the_jobs_units() {
+    let eighth = Tool {
+        diameter: 3.175,
+        ..Tool::default()
+    };
+    assert_eq!(distance(40.0, &eighth, Units::Mm), "1.27 mm");
+    assert_eq!(distance(40.0, &eighth, Units::Inch), "0.05 in");
+    assert_eq!(distance(26.0, &eighth, Units::Mm), "0.826 mm");
+}

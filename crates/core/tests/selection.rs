@@ -119,3 +119,36 @@ fn a_vector_selector_takes_only_circles_or_only_circles_of_a_size() {
     };
     assert_eq!(sized.picked(&doc), [small], "only the 6 mm circle");
 }
+
+#[test]
+fn a_toolpaths_selector_can_take_the_circles_its_bit_fits() {
+    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    let mut doc = doc();
+    let mut c = Change::builder(&doc);
+    let small = c.add(Path::circle(p(80.0, 50.0), 3.0));
+    doc.apply(&c.finish()).unwrap();
+    let selector = Selector {
+        closed_kind: ClosedKind::OnlyCircles,
+        open_vectors: false,
+        circles: Circles::MatchingBit,
+        tolerance: 0.1,
+        ..Selector::default()
+    };
+    let params = |diameter: f64| {
+        serde_json::json!({
+            "selector": serde_json::to_value(&selector).unwrap(),
+            "tool": { "diameter": diameter },
+        })
+    };
+    // the toolpath's own bit sets the size, and a new bit picks again
+    let six = Selector::of(&params(6.0)).expect("a selector");
+    assert_eq!(
+        six.picked(&doc),
+        [small],
+        "only the 6 mm circle, for a 6 mm bit"
+    );
+    let three = Selector::of(&params(3.0)).expect("a selector");
+    assert_eq!(three.picked(&doc), [], "no 3 mm circle");
+    // without a bit (Edit ▸ Vector Selector) it matches nothing rather than guessing
+    assert_eq!(selector.picked(&doc), []);
+}

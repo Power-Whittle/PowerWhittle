@@ -3126,7 +3126,7 @@ setting-rotation-about-z-axis-a61fc9 = Поворот вокруг оси Z
 setting-then-a-turn-about-the-83749e = Затем поворот вокруг вертикальной оси, в градусах
 setting-model-size-0bf94f = Размер модели
 setting-the-model-s-size-the-b7cca2 = Размер модели, блокировка пропорций и единицы измерения файла.
-setting-lock-xyz-ratio-50762e = Сохранять пропорции XYZ
+setting-keep-proportions-3a4cfb = Сохранять пропорции
 setting-keep-the-model-s-proportions-af8904 = Сохранять пропорции модели: изменённый размер задаёт остальные
 setting-the-model-s-length-once-65c596 =
     Длина модели после размещения. Ввод значения один раз масштабирует модель; последующий
@@ -3143,9 +3143,9 @@ setting-mm-dfff2f = мм
 setting-the-file-was-drawn-in-fa983f = Файл нарисован в миллиметрах
 setting-inches-732201 = Дюймы
 setting-the-file-was-drawn-in-824f2e = Файл нарисован в дюймах
-setting-change-size-4c405e = Изменить размер
-setting-unlocks-the-size-x-y-4e768f =
-    Разблокирует размер: его можно менять через X, Y, Z и «Вписать в материал». Если выключено,
+setting-size-478e7c = Размер
+setting-the-padlock-on-the-size-a5c854 =
+    Замок на размере: открыт — его можно менять через X, Y, Z и «Вписать в материал»; закрыт —
     модель сохраняет свой размер, и ничто не изменит его случайно
 setting-position-relative-to-modeling-plane-5a6c04 = Положение относительно плоскости моделирования
 setting-where-the-model-sits-relative-eec65c = Где находится модель относительно плоскости моделирования.

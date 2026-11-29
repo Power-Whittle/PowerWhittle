@@ -46,7 +46,9 @@ impl CutCraftApp {
         let list_ask = std::cell::RefCell::new(None);
         let listed = std::cell::Cell::new(false);
         let tools = &self.tools;
-        let layers: Vec<String> = self.doc.layers.iter().map(|l| l.name.clone()).collect();
+        let doc = &self.doc;
+        // the Vector Selector's Select them, pressed: its settings
+        let select_picked = std::cell::RefCell::new(None);
         let finishing_smallest = open.id != "vcarve_engrave_toolpath";
         // a form that only uses its tool's shape (Relief from Photo) has no passes to cut
         let cuts = open.id != "relief_from_photo";
@@ -93,8 +95,8 @@ impl CutCraftApp {
                 {
                     *list_ask.borrow_mut() = Some((super::ToolList::Rest, ask));
                 }
-                if extras {
-                    selector_section(ui, params, &layers, units);
+                if extras && selector_section(ui, params, doc, units) {
+                    *select_picked.borrow_mut() = Some(params["selector"].clone());
                 }
                 if extras && rotary && !laser {
                     locked_face_section(ui, params);
@@ -117,7 +119,8 @@ impl CutCraftApp {
                     ui, form_id, laser, params, tools, &slots, units,
                 ));
                 listed.set(
-                    listed.get() | super::bit_limits::stepover_rows(ui, form_id, params, tools),
+                    listed.get()
+                        | super::bit_limits::stepover_rows(ui, form_id, params, tools, units),
                 );
                 if let Some(line) = &reach {
                     super::reach::show(ui, line);
@@ -188,6 +191,17 @@ impl CutCraftApp {
         }
         if let Some((which, ask)) = list_ask.into_inner() {
             self.ask_listed(ui.ctx(), which, ask);
+        }
+        // Select them: the vectors that pass, selected in the drawing (the bit's size read
+        // from the form, as the toolpath will)
+        if let Some(selector) = select_picked.into_inner()
+            && let Some(form) = &self.form
+        {
+            let settings = serde_json::json!({ "selector": selector, "tool": form.params["tool"] });
+            if let Some(selector) = cut_craft_core::selector::Selector::of(&settings) {
+                let picked = selector.picked(&self.doc);
+                self.select(picked, false);
+            }
         }
     }
 

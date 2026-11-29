@@ -130,15 +130,21 @@ pub struct Orientation {
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct ModelSize {
     /// Keep the model's proportions: the size changed sets the others
-    #[schemars(title = "Lock XYZ ratio", extend("x-enable-when" = {"change_size": "true"}))]
+    #[schemars(title = "Keep proportions", extend("x-enable-when" = {"change_size": "true"}))]
     pub lock_ratio: bool,
     /// The model's length once placed. Typing one scales the model once; turning it after
     /// keeps that scale
-    #[schemars(title = "X", extend("x-unit" = "mm", "x-enable-when" = {"change_size": "true"}))]
+    #[schemars(
+        title = "X",
+        extend("x-unit" = "mm", "x-under" = "picture", "x-enable-when" = {"change_size": "true"})
+    )]
     pub x: f64,
     /// The model's width once placed. Typing one scales the model once; turning it after
     /// keeps that scale
-    #[schemars(title = "Y", extend("x-unit" = "mm", "x-enable-when" = {"change_size": "true"}))]
+    #[schemars(
+        title = "Y",
+        extend("x-unit" = "mm", "x-under" = "picture", "x-enable-when" = {"change_size": "true"})
+    )]
     pub y: f64,
     /// The model's height once placed. Typing one scales the model once; turning it after
     /// keeps that scale
@@ -148,9 +154,9 @@ pub struct ModelSize {
     /// The numbers in the file are in these units
     #[schemars(extend("x-widget" = "row"))]
     pub units: FileUnits,
-    /// Unlocks the size: X, Y, Z and Scale to Fit Material can change it. Off, the model
-    /// keeps the size it has, so nothing resizes it by accident
-    #[schemars(title = "Change size")]
+    /// The padlock on the size: open, X, Y, Z and Scale to Fit Material can change it; shut,
+    /// the model keeps the size it has, so nothing resizes it by accident
+    #[schemars(title = "Size", extend("x-widget" = "padlock"))]
     #[serde(default)]
     pub change_size: bool,
     /// How much the model is scaled from the file's size, along the job's X, Y and Z: set
@@ -254,13 +260,13 @@ pub struct Turn {
     )]
     pub mode: TurnMode,
     /// How far the model is turned about the X axis, in degrees
-    #[schemars(title = "X", extend("x-unit" = "deg"))]
+    #[schemars(title = "X", extend("x-unit" = "deg", "x-under" = "mode"))]
     pub x: f64,
     /// How far the model is turned about the Y axis, in degrees
-    #[schemars(title = "Y", extend("x-unit" = "deg"))]
+    #[schemars(title = "Y", extend("x-unit" = "deg", "x-under" = "mode"))]
     pub y: f64,
     /// How far the model is turned about the Z axis, in degrees
-    #[schemars(title = "Z", extend("x-unit" = "deg"))]
+    #[schemars(title = "Z", extend("x-unit" = "deg", "x-under" = "mode"))]
     pub z: f64,
 }
 
@@ -310,7 +316,7 @@ pub struct Params {
     #[schemars(
         title = "Model Size",
         extend("x-section" = true),
-        extend("x-icon" = "import/model_size_xyz.png")
+        extend("x-icon" = "import/model_size_xyz.svg")
     )]
     pub size: ModelSize,
     #[schemars(
