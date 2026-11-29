@@ -72,7 +72,9 @@ pub fn problems_by_check(doc: &Document, toolpath: &Toolpath, left: f64) -> Vec<
         // ([`crate::collision::flutes_sentence`]); a rotary job is not cut that way
         found.push((Check::Reach, deep));
     }
-    if let Some(loose) = comes_loose(doc, toolpath, deepest) {
+    if let Some(dropped) = projected_through(doc, toolpath, deepest) {
+        found.push((Check::LooseParts, dropped));
+    } else if let Some(loose) = comes_loose(doc, toolpath, deepest) {
         found.push((Check::LooseParts, loose));
     }
     if toolpath.strategy == DRILLING {
@@ -337,6 +339,33 @@ fn finished_after(doc: &Document, toolpath: &Toolpath) -> bool {
         let after = |v: &serde_json::Value| v.as_array().is_some_and(|a| a.iter().any(same));
         other.vectors == toolpath.vectors
             && (after(&other.params["after"]) || after(&other.params["rest"]["after"]))
+    })
+}
+
+/// A profile projected onto the 3D model that goes right through the material when its form
+/// asks for less: where no model is under it, its depth is taken from the model's base, so
+/// every pass, and any tabs, can drop to the material's bottom at once.
+fn projected_through(doc: &Document, toolpath: &Toolpath, deepest: f64) -> Option<String> {
+    let params = &toolpath.params;
+    if toolpath.strategy != PROFILE || params["project_onto_model"] != true {
+        return None;
+    }
+    let thickness = doc.job.thickness;
+    let asked = if params["through"] == true {
+        thickness
+    } else {
+        params["depth"].as_f64().unwrap_or(deepest)
+    };
+    let through = thickness > 0.0 && deepest + THROUGH >= thickness;
+    (through && asked + THROUGH < thickness).then(|| {
+        format!(
+            "{} is projected onto the 3D model, so its depth is measured from the model's \
+             surface, and where no model is under it, from the model's base: it cuts right \
+             through the material, every pass and tab dropped to the bottom at once. \
+             Projection is for shallow cuts drawn on the model's face: draw the vectors \
+             there, or untick Project toolpath onto 3D Model to cut from the material's top",
+            toolpath.name
+        )
     })
 }
 
@@ -637,6 +666,40 @@ mod tests {
 
     fn loose(found: &[String]) -> bool {
         found.iter().any(|f| f.contains("comes loose"))
+    }
+
+    #[test]
+    fn a_projected_profile_dropped_right_through_is_flagged_tabs_or_not() {
+        let mut doc = crate::testing::sample_document();
+        doc.job.thickness = 20.0;
+        // asked for 6 mm, but projected onto a model whose base is the material's bottom:
+        // every pass and the tabs end up 20 mm down
+        let mut dropped = profile(&[1], "outside", "flat", 20.0);
+        dropped.params["depth"] = 6.0.into();
+        dropped.params["project_onto_model"] = true.into();
+        let found = problems(&doc, &dropped);
+        assert!(
+            found
+                .iter()
+                .any(|f| f.contains("projected") && f.contains("right through")),
+            "{found:?}"
+        );
+        // not projected, or projected and only as deep as asked: nothing to say about it
+        let mut flat = dropped.clone();
+        flat.params["project_onto_model"] = false.into();
+        assert!(
+            !problems(&doc, &flat)
+                .iter()
+                .any(|f| f.contains("projected"))
+        );
+        let mut shallow = profile(&[1], "on", "none", 1.0);
+        shallow.params["depth"] = 1.0.into();
+        shallow.params["project_onto_model"] = true.into();
+        assert!(
+            !problems(&doc, &shallow)
+                .iter()
+                .any(|f| f.contains("projected"))
+        );
     }
 
     #[test]

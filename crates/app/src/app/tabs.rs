@@ -75,6 +75,24 @@ pub(super) fn through_as_depth(params: &mut serde_json::Value, stock: Stock) -> 
     true
 }
 
+/// The warning in Tabs when a profile is projected onto the model with passes or tabs.
+pub(super) fn projected() -> String {
+    tr!("tabs-projected")
+}
+
+/// Whether a Profile Toolpath form's `params` project onto the model with more than one
+/// pass, or with tabs: depths from the model's surface (from its base where no model is), so
+/// over bare board every pass and tab can drop right through at once.
+fn projected_with_layers(params: &serde_json::Value) -> bool {
+    if params["project_onto_model"] != true {
+        return false;
+    }
+    let tool: Tool = serde_json::from_value(params["tool"].clone()).unwrap_or_default();
+    let depth = params["depth"].as_f64().unwrap_or_default();
+    let passes = params["through"] == true || depth > tool.pass_depth + 1e-9;
+    passes || params["tabs"].as_str().is_some_and(|t| t != "none")
+}
+
 /// The words over Add Tabs when a profile would cut its piece loose.
 pub(super) fn loose() -> String {
     tr!("tabs-loose")
@@ -182,6 +200,9 @@ pub(super) fn group_end(
         changed |= through_as_depth(params, stock);
     }
     if group == "Tabs" {
+        if projected_with_layers(params) {
+            ui.colored_label(ui.visuals().warn_fg_color, projected());
+        }
         if stock.untabbed > 0 && !cuts_loose(params, stock) && through(params, stock) {
             ui.colored_label(
                 ui.visuals().warn_fg_color,
