@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-24
+reviewed: 2026-11-29
 see-also: 3d_finishing_toolpath, create_shape
 ---
 
@@ -22,6 +22,8 @@ see-also: 3d_finishing_toolpath, create_shape
 4. On the **3D Roughing** tab, choose the **Strategy**: **Z level** clears flat steps, one pass depth at a time; **3D raster** rides over the model in rows.
 
    ![Step 4](pictures/3d_roughing_toolpath/step-4.png)
+
+   With **Z level**, each level is cut an area at a time. An area is a stretch of floor the bit can reach at that level without touching the model, such as the flat all the way round a carving. The bit stays down inside an area: it goes round the model at depth, through floor it has already cleared where it can, and lifts to the safe height only when the area is done. **Order** chooses which area comes next: **Level by level** cuts every area on a level before going down, **Depth first** takes one area all the way down before moving to the next. When the whole job is one area at every level, the two orders cut the same way.
 
 5. Use a big end mill to clear quickly, then press **Calculate**.
 
