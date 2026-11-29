@@ -5,9 +5,13 @@
 # (scripts/sign-release, which also checks them against the key built into Cut Craft) and adds
 # the signatures to that release. Files already signed are left alone, so running it again
 # changes nothing.
-# Runs every hour and by "Run workflow". Only the repositories in ADDONS are ever signed.
+# Runs every hour and by "Run workflow". The add-ons are found, not listed (Matthew,
+# 2026-11-29: "just add a rule to autosign it"): every repository Power-Whittle itself owns
+# that carries the topic in ADDON_TOPIC and is not a fork or archived. Only people who can
+# change a Power-Whittle repository's settings can add that topic.
+# One add-on that fails is reported and the rest are still signed; the run then fails.
 # Needs MINISIGN_SECRET_KEY and MINISIGN_PASSWORD (the release key) and ADDON_SIGN_TOKEN: a
-# fine-grained token on Power-Whittle with Contents read and write on those repositories.
+# fine-grained token on Power-Whittle with Contents read and write on all its repositories.
 name: Sign add-ons
 
 on:
@@ -30,11 +34,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ADDONS: >-
-    Power-Whittle/CutCraft-Borders
-    Power-Whittle/CutCraft-Depth
-    Power-Whittle/CutCraft-Icons-3D
-    Power-Whittle/CutCraft-Translations
+  ADDON_OWNER: Power-Whittle
+  ADDON_TOPIC: powerwhittle-addon
 
 jobs:
   sign:
@@ -52,29 +53,36 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::warning::ADDON_SIGN_TOKEN is not set: add a Power-Whittle token with Contents read and write on the add-on repositories"
+            echo "::warning::ADDON_SIGN_TOKEN is not set: add a Power-Whittle token with Contents read and write on its repositories"
             exit 0
           fi
-          repos=$ADDONS
+          # a failed listing stops the run (set -e), never reads as "no add-ons"
+          found=$(gh repo list "$ADDON_OWNER" --topic "$ADDON_TOPIC" --source --no-archived \
+            --limit 1000 --json nameWithOwner --jq '.[].nameWithOwner' | sort)
+          addons=$(echo $found)
+          echo "Add-ons ($ADDON_TOPIC): ${addons:-none}"
+          repos=$addons
           if [[ -n "$ONLY_REPO" ]]; then
-            if [[ " $ADDONS " != *" $ONLY_REPO "* ]]; then
-              echo "::error::$ONLY_REPO is not an official add-on repository ($ADDONS)"
+            if [[ " $addons " != *" $ONLY_REPO "* ]]; then
+              echo "::error::$ONLY_REPO is not an add-on repository: give it the $ADDON_TOPIC topic ($addons)"
               exit 1
             fi
             repos=$ONLY_REPO
           fi
-          for repo in $repos; do
-            tag=$TAG
+          sign_one() {
+            local repo=$1 tag=$TAG
             if [[ -z "$tag" ]]; then
               tag=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>/dev/null || true)
             fi
             if [[ -z "$tag" ]]; then
               echo "$repo: no release yet"
-              continue
+              return 0
             fi
             # the names are read first, so nothing run in the loop can read them from stdin;
-            # a failed listing stops the run (set -e), never reads as "everything is signed"
+            # a failed listing fails this add-on, never reads as "everything is signed"
+            local listing
             listing=$(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name')
+            local names
             mapfile -t names <<< "$listing"
             declare -A have=()
             for name in "${names[@]}"; do have[$name]=1; done
@@ -85,14 +93,31 @@ jobs:
               gh release download "$tag" --repo "$repo" --pattern "$name" --dir out
             done
             shopt -s nullglob
-            files=(out/*)
+            local files=(out/*)
             if (( ${#files[@]} == 0 )); then
               echo "$repo $tag: everything is signed"
-              continue
+              return 0
             fi
             scripts/sign-release out
-            sigs=(out/*.minisig)
+            local sigs=(out/*.minisig)
             gh release upload "$tag" "${sigs[@]}" --repo "$repo" --clobber
             echo "::notice::$repo $tag: signed ${#sigs[@]} file(s)"
+          }
+          failed=()
+          for repo in $repos; do
+            # each add-on in its own subshell with set -e on, outside any if or ||, so its
+            # first error ends only that add-on and the next one is still signed
+            set +e
+            (set -euo pipefail; sign_one "$repo")
+            status=$?
+            set -e
+            if (( status != 0 )); then
+              echo "::error::$repo: signing failed (exit $status); the other add-ons carried on"
+              failed+=("$repo")
+            fi
           done
           rm -rf out
+          if (( ${#failed[@]} > 0 )); then
+            echo "::error::Not signed: ${failed[*]}"
+            exit 1
+          fi
