@@ -438,7 +438,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.split_toggle(Split::Stacked)),
     act("split_side_by_side", "2D beside 3D", "2D beside 3D: shows the 2D and 3D views side by side; press again for one view at a time")
         .run(|a, _| a.split_toggle(Split::SideBySide)),
-    act("split_picture", "One View in a Corner", "One View in a Corner: shows one view small in a corner of the other; press again for one view at a time")
+    act("split_picture", "Picture in Picture", "Picture in Picture: shows one view small in a corner of the other; press again for one view at a time")
         .run(|a, _| a.split_toggle(Split::Picture)),
     act("toggle_grid_snapping", "Grid Snapping", "Grid Snapping: turns snapping to the grid on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.snap_to_grid)),
