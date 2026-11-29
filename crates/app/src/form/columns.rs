@@ -41,6 +41,8 @@ pub fn show(
         return None;
     }
     let mut changed = false;
+    // the choice's name over its pictures, as a row of them has no room for it beside
+    ui.label(&choice.label);
     let left = ui.cursor().min.x;
     for f in fields.iter().filter(|f| f.under.is_none()) {
         changed |= edit(
