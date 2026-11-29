@@ -80,6 +80,27 @@ pub(super) fn loose() -> String {
     tr!("tabs-loose")
 }
 
+/// How big a Profile Toolpath form's tabs are, in words (sized from the bit when set so):
+/// what the status bar says over a placed tab.
+pub(super) fn size_words(params: &serde_json::Value, units: Units) -> String {
+    let tab: TabSettings = serde_json::from_value(params["tab"].clone()).unwrap_or_default();
+    let tool: Tool = serde_json::from_value(params["tool"].clone()).unwrap_or_default();
+    let depth = params["depth"].as_f64().unwrap_or_default();
+    let sized = tab.sized(tool.pass_depth, depth);
+    tr!(
+        "tabs-hover",
+        size = tr!(
+            if tab.size_from_tool {
+                "tabs-summary-size-from-tool"
+            } else {
+                "tabs-summary-size"
+            },
+            length = shown(sized.length, units),
+            thickness = shown(sized.thickness, units)
+        )
+    )
+}
+
 /// A Profile Toolpath form's tabs in one line, for the form (their settings are in Edit
 /// Tabs): their size, and how many go where. None without tabs.
 fn form_summary(params: &serde_json::Value, units: Units) -> Option<String> {
@@ -118,6 +139,10 @@ pub(super) fn summary(
         length = shown(tab.length, units),
         thickness = shown(tab.thickness, units)
     );
+    // placed by hand, or with Add Tabs: those are what is cut
+    if placed > 0 {
+        return Some(tr!("tabs-summary-placed", size = size, placed = placed));
+    }
     let spread = match tab.spacing {
         TabSpacing::Automatic => tr!(
             "tabs-summary-automatic",
@@ -237,11 +262,11 @@ impl CutCraftApp {
             if spread.spacing == TabSpacing::Placed {
                 spread.spacing = TabSpacing::ConstantNumber;
             }
-            // tabs added are placed, to move by hand, and turn tabs on; with nothing selected
-            // none are added and the settings stay as they were
+            // tabs added are placed, to move by hand, and turn tabs on; how many and where
+            // stay as picked, for adding again. With nothing selected none are added and the
+            // settings stay as they were
             let on = if tabs == Tabs::None { Tabs::Flat } else { tabs };
             if add && self.add_tabs(on, spread, tool.diameter) {
-                tab.spacing = TabSpacing::Placed;
                 tabs = on;
             }
             let Some(form) = self.form.as_mut() else {
@@ -310,9 +335,12 @@ fn settings(
     ui.horizontal(|ui| {
         ui.radio_value(tabs, Tabs::Flat, tr!("tabs-flat"))
             .on_hover_hint(tr!("tabs-flat.tooltip"));
-        ui.radio_value(tabs, Tabs::Triangular, tr!("tabs-triangular"))
-            .on_hover_hint(tr!("tabs-triangular.tooltip"));
+        ui.radio_value(tabs, Tabs::Ramped, tr!("tabs-ramped"))
+            .on_hover_hint(tr!("tabs-ramped.tooltip"));
     });
+    if *tabs == Tabs::Ramped {
+        ramp_angle(ui, tab);
+    }
     ui.checkbox(&mut tab.size_from_tool, tr!("tabs-size-from-tool"))
         .on_hover_hint(tr!("tabs-size-from-tool.tooltip"));
     let sized = tab.sized(tool.pass_depth, depth);
@@ -397,6 +425,21 @@ fn settings(
             tr!("tabs-not-on-corners"),
         )
         .on_hover_hint(tr!("tabs-not-on-corners.tooltip"));
+    });
+}
+
+/// A 3D tab's Ramp angle, in degrees from level.
+fn ramp_angle(ui: &mut egui::Ui, tab: &mut TabSettings) {
+    ui.horizontal(|ui| {
+        ui.label(tr!("tabs-ramp-angle"))
+            .on_hover_hint(tr!("tabs-ramp-angle.tooltip"));
+        ui.add(
+            Number::new(&mut tab.ramp_angle)
+                .range(5.0..=90.0)
+                .speed(1.0)
+                .suffix("°")
+                .name(tr!("tabs-ramp-angle")),
+        );
     });
 }
 

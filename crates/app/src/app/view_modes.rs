@@ -172,7 +172,7 @@ impl CutCraftApp {
         self.form.as_ref().is_some_and(|f| {
             f.id == "profile_toolpath"
                 && f.params["tabs"].as_str().is_some_and(|t| t != "none")
-                && f.params["tab"]["spacing"] == "placed"
+                && cut_craft_core::checks::placed_by_hand(&f.params)
         })
     }
 
@@ -220,6 +220,13 @@ impl CutCraftApp {
         } else {
             self.select_drop(drag, shift, reach);
         }
+    }
+
+    /// Over a placed tab while placing them: how big it is and what a click or drag does.
+    pub(super) fn tab_hint(&self, at: Point, reach: f64) -> Option<String> {
+        let form = self.form.as_ref()?;
+        (self.placing_tabs() && self.on_a_tab(at, reach))
+            .then(|| super::tabs::size_words(&form.params, self.doc.job.units))
     }
 
     /// Whether `at` is on one of the open form's placed tabs.

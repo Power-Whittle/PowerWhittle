@@ -804,3 +804,80 @@ fn projected_onto_the_model_it_follows_the_dome() {
         "a millimetre below the dome's surface"
     );
 }
+
+/// The material a profile round a 150 x 100 mm rectangle leaves across a tab clicked in the
+/// middle of its bottom side, cut 6 mm deep with this bit: the heights 1 mm apart from 8 mm
+/// before the tab's middle to 8 mm after, along the middle of the groove.
+fn across_the_tab(tabs: Tabs, diameter: f64) -> Vec<f64> {
+    use cut_craft_core::simulation::Material;
+    let mut doc = Document::default();
+    doc.job.width = 300.0;
+    doc.job.height = 250.0;
+    doc.job.thickness = 6.0;
+    let o = doc.job.area().min + Point::new(50.0, 50.0);
+    let rect = Path::polyline(
+        &[
+            o,
+            o + Point::new(150.0, 0.0),
+            o + Point::new(150.0, 100.0),
+            o + Point::new(0.0, 100.0),
+        ],
+        true,
+    );
+    let mut c = Change::builder(&doc);
+    let id = c.add(rect);
+    c.select([id]);
+    doc.apply(&c.finish()).unwrap();
+    let mut tool = plain().tool;
+    tool.diameter = diameter;
+    let p = Params {
+        tabs,
+        tool,
+        depth: 6.0,
+        tab: TabSettings {
+            spacing: TabSpacing::Placed,
+            ..TabSettings::default()
+        },
+        tab_points: vec![o + Point::new(75.0, 0.0)],
+        ..plain()
+    };
+    let change = ProfileToolpath::run(&doc, &p).unwrap();
+    doc.apply(&change).unwrap();
+    let toolpath = doc.toolpaths.values().next().unwrap();
+    let mut material = Material::new(&doc.job, 1200);
+    material.cut(toolpath);
+    let y = o.y - diameter / 2.0;
+    (-8..=8)
+        .map(|k| {
+            material
+                .at(Point::new(o.x + 75.0 + f64::from(k), y))
+                .unwrap()
+        })
+        .collect()
+}
+
+#[test]
+fn a_3d_tab_is_as_long_and_thick_as_the_form_says_with_sloped_ends() {
+    // sized from the bit: 3 mm passes make a 3 mm thick, 6 mm long tab
+    for diameter in [6.0, 3.175] {
+        let heights = across_the_tab(Tabs::Ramped, diameter);
+        // full thickness over its 6 mm length (a cell either side for the grid)
+        for (k, &h) in heights[6..=10].iter().enumerate() {
+            assert!(
+                (h + 3.0).abs() < 0.05,
+                "{diameter} mm bit, {k}: {heights:?}"
+            );
+        }
+        // sloping down at 45° to the bottom of the cut 3 mm beyond each end
+        assert!(heights[4] < -3.5 && heights[4] > -5.5, "{heights:?}");
+        assert!((heights[0] + 6.0).abs() < 1e-9, "{heights:?}");
+        assert!((heights[16] + 6.0).abs() < 1e-9, "{heights:?}");
+    }
+    // a 2D tab is as long and thick, with straight ends
+    let flat = across_the_tab(Tabs::Flat, 6.0);
+    assert!(
+        flat[6..=10].iter().all(|h| (h + 3.0).abs() < 0.05),
+        "{flat:?}"
+    );
+    assert!((flat[4] + 6.0).abs() < 1e-9, "{flat:?}");
+}

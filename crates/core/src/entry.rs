@@ -515,9 +515,11 @@ pub enum Tabs {
     /// Up at the start of each tab, across, and down at its end
     #[schemars(title = "2D Tabs")]
     Flat,
-    /// Up to the tab's thickness at its middle and down the other side, without stopping
+    /// Up a slope to the tab's thickness, across its length, and down a slope at its end:
+    /// no sudden lift (tabs made before ramps, which only peaked at their middle, are these)
     #[schemars(title = "3D Tabs")]
-    Triangular,
+    #[serde(alias = "triangular")]
+    Ramped,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -580,6 +582,14 @@ pub struct TabSettings {
     /// Where tabs spread by number or distance go (added with tab placement)
     #[serde(default)]
     pub placement: TabPlacement,
+    /// 3D tabs: how steeply each end slopes up, from level (90° is straight up, as a 2D tab)
+    #[serde(default = "ramp_angle")]
+    #[schemars(title = "Ramp Angle", extend("x-unit" = "°"), range(min = 5, max = 90))]
+    pub ramp_angle: f64,
+}
+
+fn ramp_angle() -> f64 {
+    45.0
 }
 
 fn yes() -> bool {
@@ -607,11 +617,26 @@ impl Default for TabSettings {
             minimum: one(),
             maximum: many(),
             placement: TabPlacement::Evenly,
+            ramp_angle: ramp_angle(),
         }
     }
 }
 
 impl TabSettings {
+    /// How far along the path a 3D tab's slope runs at each end, for `tabs` (none for 2D).
+    #[must_use]
+    pub fn ramp_run(&self, tabs: Tabs) -> f64 {
+        if tabs != Tabs::Ramped {
+            return 0.0;
+        }
+        let angle = self.ramp_angle.clamp(5.0, 90.0).to_radians();
+        if angle >= std::f64::consts::FRAC_PI_2 - 1e-9 {
+            0.0
+        } else {
+            self.thickness / angle.tan()
+        }
+    }
+
     /// The settings with the size worked out from the tool, if asked, for a cut `depth`
     /// deep taken in passes `pass_depth` deep.
     #[must_use]
@@ -939,7 +964,7 @@ fn tab_centres(line: &Line, entry: &Entry) -> Vec<f64> {
                 3.0
             };
             // what is lifted over for each tab, so a third of the path at most
-            let lifted = t.length + entry.tool_diameter;
+            let lifted = t.length + entry.tool_diameter + 2.0 * t.ramp_run(entry.tabs);
             let room = if lifted > 0.0 {
                 (line.length / (3.0 * lifted)).floor()
             } else {
@@ -969,7 +994,7 @@ fn tab_centres(line: &Line, entry: &Entry) -> Vec<f64> {
     }
     // the nearest place, within half a spacing either way, where the tab sits on a stretch
     // that turns less than a few degrees
-    let half = f64::midpoint(t.length, entry.tool_diameter);
+    let half = f64::midpoint(t.length, entry.tool_diameter) + t.ramp_run(entry.tabs);
     let straight = |c: f64| {
         let turns = |a: f64, b: f64| line.turning(a, b);
         let (a, b) = (c - half, c + half);

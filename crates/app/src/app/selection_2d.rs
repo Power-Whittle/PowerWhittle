@@ -249,6 +249,15 @@ impl CutCraftApp {
         }
         // in the view, the status bar says what the tool in hand does next
         let handles_shown = handled || self.view_tool == Some(ViewTool::Transform);
+        // over a placed tab, its size
+        if let Some(words) = canvas
+            .cursor()
+            .filter(|_| modes.placing_tabs)
+            .and_then(|at| self.tab_hint(at, reach))
+        {
+            cut_craft_bug_report::hint::hint(ui.ctx(), &words);
+            return;
+        }
         if canvas.hover().is_some()
             && !(handles_shown && self.on_any_handle(canvas, reach))
             && let Some(step) = self.step_hint(modes)

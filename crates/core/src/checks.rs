@@ -433,7 +433,7 @@ pub fn shapes_without_placed_tabs(
     vectors: &[EntityId],
     params: &serde_json::Value,
 ) -> usize {
-    if params["tabs"] == "none" || params["tab"]["spacing"] != "placed" {
+    if !placed_by_hand(params) {
         return 0;
     }
     let clicks: Vec<Point> =
@@ -462,6 +462,16 @@ pub fn shapes_without_placed_tabs(
 
 /// Whether a profile's settings leave tabs that hold the piece: tabs on, and either sized
 /// from the tool (never nothing) or given a thickness.
+/// Whether a profile's tabs are the ones placed by hand: when set to be placed where clicked,
+/// or once any are placed (Add Tabs places them, keeping how many and where as picked).
+pub fn placed_by_hand(params: &serde_json::Value) -> bool {
+    params["tabs"] != "none"
+        && (params["tab"]["spacing"] == "placed"
+            || params["tab_points"]
+                .as_array()
+                .is_some_and(|points| !points.is_empty()))
+}
+
 pub fn held_by_tabs(params: &serde_json::Value) -> bool {
     let tab = &params["tab"];
     let sized_by_tool = tab["size_from_tool"].as_bool().unwrap_or(true);

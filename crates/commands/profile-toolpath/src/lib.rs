@@ -298,7 +298,11 @@ impl Command for ProfileToolpath {
             return Err(tool_does_not_fit(&p.tool, Some("cut Outside instead")));
         }
         let depths = p.tool.pass_depths(depth);
-        let tab = p.tab.sized(p.tool.pass_depth, depth);
+        let mut tab = p.tab.sized(p.tool.pass_depth, depth);
+        // tabs placed (by Add Tabs or clicks) are the ones cut, however they were spread
+        if !p.tab_points.is_empty() {
+            tab.spacing = TabSpacing::Placed;
+        }
         let entry = entry_for(p, depth, tab);
         let lines = ordered(cuts(&centre_line, &paths, p), &paths, p);
         // a helix goes in the waste: inside a hole's centre line, or outside every part's

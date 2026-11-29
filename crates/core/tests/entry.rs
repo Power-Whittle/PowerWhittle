@@ -208,8 +208,8 @@ fn a_circular_lead_meets_the_path_along_it() {
     assert!(last.y.abs() < 0.1 * last.x && last.x > 0.0, "{last}");
 }
 
-fn tabbed(tabs: Tabs) -> Vec<Move> {
-    let entry = Entry {
+fn tab_entry(tabs: Tabs) -> Entry {
+    Entry {
         tabs,
         tab: TabSettings {
             size_from_tool: false,
@@ -224,8 +224,11 @@ fn tabbed(tabs: Tabs) -> Vec<Move> {
         tab_top: -6.0 + 2.0,
         tool_diameter: 6.0,
         ..Entry::default()
-    };
-    path_moves(&square(), true, &[-3.0, -6.0], 0.0, SAFE, &entry)
+    }
+}
+
+fn tabbed(tabs: Tabs) -> Vec<Move> {
+    path_moves(&square(), true, &[-3.0, -6.0], 0.0, SAFE, &tab_entry(tabs))
 }
 
 #[test]
@@ -263,14 +266,35 @@ fn flat_tabs_lift_over_length_and_diameter_only_on_passes_below_them() {
 }
 
 #[test]
-fn triangular_tabs_peak_at_the_middle() {
-    let moves = tabbed(Tabs::Triangular);
-    let peak = moves.iter().find(|m| (m.to.z + 4.0).abs() < 1e-9).unwrap();
+fn ramped_tabs_leave_their_full_size_with_sloped_ends() {
+    // 4 mm long, 2 mm thick, 45° ramps, 6 mm bit: the bit's centre is at the tab's top from
+    // x = 15 to 25 (the length and the bit, as a 2D tab) and slopes 2 mm out each side
+    let moves = tabbed(Tabs::Ramped);
+    let bottom_side: Vec<&Move> = moves
+        .iter()
+        .filter(|m| m.to.y.abs() < 1e-9 && m.to.z < -3.0 - 1e-9)
+        .collect();
+    let at_top: Vec<f64> = bottom_side
+        .iter()
+        .filter(|m| (m.to.z + 4.0).abs() < 1e-9)
+        .map(|m| m.to.x)
+        .collect();
+    let (lo, hi) = at_top
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(l, h), &x| (l.min(x), h.max(x)));
     assert!(
-        peak.to.truncate().distance(Point::new(20.0, 0.0)) < 1e-9,
-        "{}",
-        peak.to
+        (lo - 15.0).abs() < 1e-9 && (hi - 25.0).abs() < 1e-9,
+        "flat top over the length and the bit: {at_top:?}"
     );
+    // the ramps start 2 mm further out, at the bottom of the cut
+    let height = |x: f64| {
+        bottom_side
+            .iter()
+            .find(|m| (m.to.x - x).abs() < 1e-9)
+            .map(|m| m.to.z)
+    };
+    assert_eq!(height(13.0), Some(-6.0), "ramp starts at x = 13");
+    assert_eq!(height(27.0), Some(-6.0), "ramp ends at x = 27");
     let ups = moves
         .windows(2)
         .filter(|w| {
@@ -282,10 +306,32 @@ fn triangular_tabs_peak_at_the_middle() {
     assert_eq!(ups, 0, "no straight lifts");
 }
 
-/// Where the tabs' tops are along a 40 mm square, for this many tabs placed this way.
+#[test]
+fn steeper_ramps_are_shorter_and_straight_up_is_a_2d_tab() {
+    let reach = |angle: f64| {
+        let mut entry = tab_entry(Tabs::Ramped);
+        entry.tab.ramp_angle = angle;
+        let moves = path_moves(&square(), true, &[-6.0], 0.0, SAFE, &entry);
+        // where the bottom side leaves the bottom of the cut, before the tab at x = 20
+        moves
+            .iter()
+            .filter(|m| m.to.y.abs() < 1e-9 && (m.to.z + 6.0).abs() < 1e-9 && m.to.x < 20.0)
+            .map(|m| m.to.x)
+            .fold(f64::MIN, f64::max)
+    };
+    let slope = |angle: f64| 15.0 - 2.0 / f64::to_radians(angle).tan();
+    assert!((reach(30.0) - slope(30.0)).abs() < 1e-6, "{}", reach(30.0));
+    assert!((reach(60.0) - slope(60.0)).abs() < 1e-6, "{}", reach(60.0));
+    assert!(
+        (reach(90.0) - 15.0).abs() < 1e-6,
+        "90° is straight up at the 2D tab's end"
+    );
+}
+
+/// Where the tabs' middles are along a 40 mm square, for this many tabs placed this way.
 fn tab_middles(placement: TabPlacement, number: u32) -> Vec<Point> {
     let entry = Entry {
-        tabs: Tabs::Triangular,
+        tabs: Tabs::Ramped,
         tab: TabSettings {
             size_from_tool: false,
             length: 4.0,
@@ -300,11 +346,7 @@ fn tab_middles(placement: TabPlacement, number: u32) -> Vec<Point> {
         tool_diameter: 2.0,
         ..Entry::default()
     };
-    path_moves(&square(), true, &[-6.0], 0.0, SAFE, &entry)
-        .iter()
-        .filter(|m| (m.to.z + 4.0).abs() < 1e-9)
-        .map(|m| m.to.truncate())
-        .collect()
+    spread_tabs(&square(), true, &entry)
 }
 
 #[test]
