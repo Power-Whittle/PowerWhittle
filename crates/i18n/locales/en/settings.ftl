@@ -1216,7 +1216,9 @@ setting-no-tabs-the-part-comes-119090 = No tabs: the part comes loose when cut t
 setting-2d-tabs-a75ac9 = 2D Tabs
 setting-up-at-the-start-of-3aca35 = Up at the start of each tab, across, and down at its end
 setting-3d-tabs-63a8e2 = 3D Tabs
-setting-up-to-the-tab-s-e93560 = Up to the tab's thickness at its middle and down the other side, without stopping
+setting-up-a-slope-to-the-31cdda =
+    Up a slope to the tab's thickness, across its length, and down a slope at its end:
+    no sudden lift (tabs made before ramps, which only peaked at their middle, are these)
 setting-lead-in-out-208d8f = Lead in / out
 setting-how-the-bit-comes-onto-49ca85 =
     How the bit comes onto each path, from the waste side; a ramp then runs along the

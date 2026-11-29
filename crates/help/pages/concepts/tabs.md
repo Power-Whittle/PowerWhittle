@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-22
+reviewed: 2026-11-29
 see-also: profile_toolpath, nest_parts, tool_database
 ---
 
@@ -26,11 +26,17 @@ another way (screws, tape or a vacuum table).
    - **Number**: this many on every shape, spread along it.
    - **Distance apart**: one about every this far along each shape, with **At least** and
      **At most** per shape.
-   - **Where clicked**: press **Add Tabs**, then click on the vectors in the 2D view to add
-     a tab, click one to take it off, or drag one to move it.
-4. Leave **Not on corners** ticked so tabs sit on straight or gently curved parts, where
+   - **Where clicked**: click on the selected vectors in the 2D view to add a tab, click one
+     to take it off, or drag one to move it.
+4. To start from a spread and then adjust by hand, select the vectors and press **Add Tabs**.
+   The tabs go where the choice above puts them, and the choice stays as you picked it, so
+   pressing **Add Tabs** again spreads them the same way. Once tabs are placed, those are
+   the tabs that get cut, and you can click or drag them as with **Where clicked**. Hold the
+   pointer over a placed tab and the status bar says how long and thick it is. **Delete All
+   Tabs** goes back to spreading them by the choice.
+5. Leave **Not on corners** ticked so tabs sit on straight or gently curved parts, where
    they are easier to clean up.
-5. Press **Calculate** in the Profile form. The preview shows each tab as a bump left
+6. Press **Calculate** in the Profile form. The preview shows each tab as a bump left
    standing in the cut.
 
 ## Size
@@ -40,8 +46,12 @@ another way (screws, tape or a vacuum table).
   1/2" long and 1/4" thick.
 - Turn it off to type a **Length** (along the path) and **Thickness** (up from the bottom
   of the cut) yourself. Thin tabs are easier to break; thick ones hold small parts better.
-- **2D Tabs** are flat-topped blocks. **3D Tabs** ramp up and down, which is gentler on the
-  bit and leaves less to clean up.
+- **2D Tabs** are flat-topped blocks: the bit goes straight up at the start of each tab,
+  across it, and straight down at its end.
+- **3D Tabs** have the same flat top, at the full length and thickness, with a slope at each
+  end instead of a straight lift. That is gentler on the bit and the machine. **Ramp angle**
+  sets how steep the slopes are: 45° to start; a lower angle is gentler and makes the tab
+  longer at its foot, and 90° is straight up, the same as a 2D tab.
 
 Tabs that are too few or too thin for a heavy part can let it shift on the last pass. If in
 doubt, use more tabs rather than thicker ones.

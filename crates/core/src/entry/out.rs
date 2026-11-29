@@ -382,11 +382,21 @@ impl Out<'_> {
     pub(super) fn along(&mut self, from: f64, to: f64, z: f64, start: Option<f64>, kind: MoveKind) {
         let lift = self.tab_lift(z);
         let mut stations = self.line.stations(from, to);
-        if let Some((half, _, _)) = lift {
+        if let Some(lift) = lift {
             let period = self.line.length;
+            // where each slope meets this pass's floor, as well as the bottom of the cut
+            let meets = lift.half + lift.slope_run(z);
             for &c in &self.tabs {
                 for turn in [0.0, period, 2.0 * period] {
-                    for edge in [c - half, c, c + half] {
+                    for edge in [
+                        c - lift.half - lift.run,
+                        c - meets,
+                        c - lift.half,
+                        c,
+                        c + lift.half,
+                        c + meets,
+                        c + lift.half + lift.run,
+                    ] {
                         let at = edge + turn;
                         if at > from && at < to {
                             stations.push(at);
@@ -395,12 +405,19 @@ impl Out<'_> {
                 }
             }
             stations.sort_by(f64::total_cmp);
+            stations.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
         }
         let depth = |at: f64| start.map_or(z, |top| top + (z - top) * (at - from) / (to - from));
         for at in stations.into_iter().skip(1) {
             let point = self.line.point(at);
             let base = depth(at);
-            let Some((half, top, flat)) = lift else {
+            let Some(TabLift {
+                half,
+                run,
+                top,
+                thickness,
+            }) = lift
+            else {
                 self.push(kind, point, base);
                 continue;
             };
@@ -413,7 +430,7 @@ impl Out<'_> {
                     gap.min(self.line.length - gap)
                 })
                 .fold(f64::INFINITY, f64::min);
-            if flat {
+            if run <= 0.0 {
                 let edge = (off - half).abs() < 1e-9;
                 let entering = edge && self.moves.last().is_some_and(|m| m.to.z < top - 1e-9);
                 if edge {
@@ -425,21 +442,22 @@ impl Out<'_> {
                     self.push(kind, point, if off < half { top.max(base) } else { base });
                 }
             } else {
-                let rise = (top - base) * (1.0 - off / half);
-                self.push(kind, point, base + rise.max(0.0));
+                // flat over the length and the bit, sloping down to the bottom of the cut
+                // over `run` beyond it
+                let sloped = top - thickness * ((off - half) / run).max(0.0);
+                self.push(kind, point, sloped.max(base));
             }
         }
     }
 
-    /// Half a tab's lifted length, its top, and whether it is flat, when `z` is below it.
-    pub(super) fn tab_lift(&self, z: f64) -> Option<(f64, f64, bool)> {
+    /// How the tabs are lifted over, when `z` is below their top.
+    pub(super) fn tab_lift(&self, z: f64) -> Option<TabLift> {
         let e = self.entry;
-        (e.tabs != Tabs::None && !self.tabs.is_empty() && z < e.tab_top - 1e-9).then(|| {
-            (
-                f64::midpoint(e.tab.length, e.tool_diameter),
-                e.tab_top,
-                e.tabs == Tabs::Flat,
-            )
+        (e.tabs != Tabs::None && !self.tabs.is_empty() && z < e.tab_top - 1e-9).then(|| TabLift {
+            half: f64::midpoint(e.tab.length, e.tool_diameter),
+            run: e.tab.ramp_run(e.tabs),
+            top: e.tab_top,
+            thickness: e.tab.thickness,
         })
     }
 
@@ -522,5 +540,28 @@ pub(super) fn lead(entry: &Entry, at: Point, tangent: Point, side: f64, out: boo
         points
     } else {
         points.into_iter().rev().collect()
+    }
+}
+
+/// How a pass lifts over a tab.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct TabLift {
+    /// Half the stretch the bit's centre stays at the tab's top: half its length and the bit.
+    pub half: f64,
+    /// How far along the path each end's slope runs (0: straight up, a 2D tab).
+    pub run: f64,
+    /// The tab's top, as a depth.
+    pub top: f64,
+    /// How far the tab stands up from the bottom of the cut.
+    pub thickness: f64,
+}
+
+impl TabLift {
+    /// How far out from the flat top the slope comes down to `z`.
+    fn slope_run(&self, z: f64) -> f64 {
+        if self.run <= 0.0 || self.thickness <= 0.0 {
+            return 0.0;
+        }
+        (self.run * (self.top - z) / self.thickness).clamp(0.0, self.run)
     }
 }

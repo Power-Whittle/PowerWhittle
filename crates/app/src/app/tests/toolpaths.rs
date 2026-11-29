@@ -253,6 +253,14 @@ fn tabs_are_placed_and_removed_by_clicking_the_vector() {
         1,
         "the click placed a tab, not a selection"
     );
+    // over the tab, the status bar says how big it is, sized from the bit as it is here
+    h.frame(vec![Event::PointerMoved(h.at(60.0, 30.0))]);
+    h.frame(vec![]);
+    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    assert!(
+        hint.contains("long") && hint.contains("thick") && hint.contains("from the bit"),
+        "{hint}"
+    );
     // a drag from the tab moves it along the vector
     h.given_options(|o| o.snapping.smart_snapping = false);
     h.drag(h.at(60.0, 30.0), h.at(60.5, 45.0));
@@ -563,10 +571,24 @@ fn edit_tabs_adds_tabs_by_number_off_the_corners_and_sets_2d_or_3d() {
         );
     }
     assert_eq!(params["tabs"], "flat");
-    assert_eq!(params["tab"]["spacing"], "placed", "to move by hand after");
+    // the choices stay as picked; the tabs are placed, to move by hand after
+    assert_eq!(
+        params["tab"]["spacing"], "constant_number",
+        "still by number"
+    );
+    assert_eq!(
+        params["tab"]["placement"], "avoid_corners",
+        "still off corners"
+    );
     assert!(h.text_at("4 tabs placed").is_some());
+    // adding again spreads them the same way, not by some other number
+    h.click(h.text_at("Add Tabs").unwrap(), Modifiers::NONE);
+    h.frame(vec![]);
+    let again: Vec<Point> =
+        serde_json::from_value(h.form_settings()["tab_points"].clone()).unwrap();
+    assert_eq!(again, tabs, "the same 4 tabs");
     h.click(h.text_at("3D Tabs").unwrap(), Modifiers::NONE);
-    assert_eq!(h.form_settings()["tabs"], "triangular");
+    assert_eq!(h.form_settings()["tabs"], "ramped");
     h.click(h.text_at("Delete All Tabs").unwrap(), Modifiers::NONE);
     assert_eq!(h.form_settings()["tab_points"], serde_json::json!([]));
 }
@@ -843,7 +865,7 @@ fn the_tabs_read_in_one_line_on_the_form() {
         ..tab
     };
     assert_eq!(
-        tabs::summary(Tabs::Triangular, by_number, false, 0, mm).unwrap(),
+        tabs::summary(Tabs::Ramped, by_number, false, 0, mm).unwrap(),
         "12.7 mm long, 6.35 mm thick, 4 a shape, off the corners"
     );
     let placed = TabSettings {
@@ -854,6 +876,12 @@ fn the_tabs_read_in_one_line_on_the_form() {
         tabs::summary(Tabs::Flat, placed, false, 5, mm)
             .unwrap()
             .ends_with("5 placed by hand")
+    );
+    // spread by number, then placed with Add Tabs: the placed ones are what is cut
+    assert!(
+        tabs::summary(Tabs::Flat, by_number, false, 4, mm)
+            .unwrap()
+            .ends_with("4 placed by hand")
     );
 }
 

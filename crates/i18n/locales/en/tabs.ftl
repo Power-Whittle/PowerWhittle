@@ -46,8 +46,12 @@ tabs-added = { $count ->
 
 tabs-flat = 2D Tabs
     .tooltip = Up at the start of each tab, across it flat, down at its end
-tabs-triangular = 3D Tabs
-    .tooltip = Up to the tab's thickness at its middle and down the other side
+tabs-ramped = 3D Tabs
+    .tooltip = Up a slope to the tab's thickness, across its length, and down a slope at its end, so the bit never lifts straight up
+tabs-ramp-angle = Ramp angle
+    .tooltip = How steeply each end of a 3D tab slopes up, from level. 45° suits most work; lower is gentler on the bit and makes a longer tab, 90° is straight up like a 2D tab
+# The status bar over a placed tab in the 2D view; $size is a tabs-summary-size line.
+tabs-hover = This tab: { $size }. Click it to take it off, drag it to move it
 tabs-size-from-tool = Size from the bit
     .tooltip = As thick as the pass depth (at most half the cut), twice as long
 tabs-length = Length (width along the path)
