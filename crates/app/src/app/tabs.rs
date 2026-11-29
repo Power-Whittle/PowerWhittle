@@ -7,7 +7,9 @@ use crate::form;
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_bug_report::number::Number;
 use cut_craft_core::document::Units;
-use cut_craft_core::entry::{Entry, TabPlacement, TabSettings, TabSpacing, Tabs, spread_tabs};
+use cut_craft_core::entry::{
+    Entry, TabPlacement, TabSettings, TabSpacing, Tabs, spread_tabs, tab_depth,
+};
 use cut_craft_core::toolpath::Tool;
 use cut_craft_i18n::tr;
 use eframe::egui;
@@ -82,10 +84,10 @@ pub(super) fn loose() -> String {
 
 /// How big a Profile Toolpath form's tabs are, in words (sized from the bit when set so):
 /// what the status bar says over a placed tab.
-pub(super) fn size_words(params: &serde_json::Value, units: Units) -> String {
+pub(super) fn size_words(params: &serde_json::Value, units: Units, thickness: f64) -> String {
     let tab: TabSettings = serde_json::from_value(params["tab"].clone()).unwrap_or_default();
     let tool: Tool = serde_json::from_value(params["tool"].clone()).unwrap_or_default();
-    let depth = params["depth"].as_f64().unwrap_or_default();
+    let depth = tab_depth(params["depth"].as_f64().unwrap_or_default(), thickness);
     let sized = tab.sized(tool.pass_depth, depth);
     tr!(
         "tabs-hover",
@@ -103,11 +105,11 @@ pub(super) fn size_words(params: &serde_json::Value, units: Units) -> String {
 
 /// A Profile Toolpath form's tabs in one line, for the form (their settings are in Edit
 /// Tabs): their size, and how many go where. None without tabs.
-fn form_summary(params: &serde_json::Value, units: Units) -> Option<String> {
+fn form_summary(params: &serde_json::Value, units: Units, thickness: f64) -> Option<String> {
     let tabs: Tabs = serde_json::from_value(params["tabs"].clone()).unwrap_or_default();
     let tab: TabSettings = serde_json::from_value(params["tab"].clone()).unwrap_or_default();
     let tool: Tool = serde_json::from_value(params["tool"].clone()).unwrap_or_default();
-    let depth = params["depth"].as_f64().unwrap_or_default();
+    let depth = tab_depth(params["depth"].as_f64().unwrap_or_default(), thickness);
     let placed = params["tab_points"].as_array().map_or(0, Vec::len);
     summary(
         tabs,
@@ -199,7 +201,7 @@ pub(super) fn group_end(
                 changed = true;
             }
         }
-        if let Some(line) = form_summary(params, stock.units) {
+        if let Some(line) = form_summary(params, stock.units, stock.thickness) {
             ui.label(line);
         }
         if ui
@@ -233,7 +235,10 @@ impl CutCraftApp {
                 serde_json::from_value(params["tab"].clone()).unwrap_or_default();
             let placed = params["tab_points"].as_array().map_or(0, Vec::len);
             let tool: Tool = serde_json::from_value(params["tool"].clone()).unwrap_or_default();
-            let depth = params["depth"].as_f64().unwrap_or_default();
+            let depth = tab_depth(
+                params["depth"].as_f64().unwrap_or_default(),
+                self.doc.job.thickness,
+            );
             let mut clear = false;
             egui::Window::new(tr!("tabs-window-title"))
                 .id(egui::Id::unique("edit_tabs_window"))

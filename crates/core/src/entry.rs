@@ -563,7 +563,7 @@ pub struct TabSettings {
     /// Of the material left in each tab, along the path
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     pub length: f64,
-    /// Up from the bottom of the cut
+    /// Up from the bottom of the cut (of the material, when the cut goes past it)
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     pub thickness: f64,
     pub spacing: TabSpacing,
@@ -619,6 +619,18 @@ impl Default for TabSettings {
             placement: TabPlacement::Evenly,
             ramp_angle: ramp_angle(),
         }
+    }
+}
+
+/// How deep a cut `depth` deep goes into material `thickness` thick (0: not known), which is
+/// what tabs stand up from: a cut past the material's bottom (into the spoilboard) still
+/// leaves its tabs on the material, not under it.
+#[must_use]
+pub fn tab_depth(depth: f64, thickness: f64) -> f64 {
+    if thickness > 0.0 {
+        depth.min(thickness)
+    } else {
+        depth
     }
 }
 
