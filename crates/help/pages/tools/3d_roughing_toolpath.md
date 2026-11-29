@@ -25,6 +25,8 @@ see-also: 3d_finishing_toolpath, create_shape
 
    With **Z level**, each level is cut an area at a time. An area is a stretch of floor the bit can reach at that level without touching the model, such as the flat all the way round a carving. The bit stays down inside an area: it goes round the model at depth, through floor it has already cleared where it can, and lifts to the safe height only when the area is done. **Order** chooses which area comes next: **Level by level** cuts every area on a level before going down, **Depth first** takes one area all the way down before moving to the next. When the whole job is one area at every level, the two orders cut the same way.
 
+   **Fill pattern** chooses how each area is cleared: **Raster** cuts straight lines back and forth across it, **Offset** cuts rings that follow the area's edges and step in to its middle. Offset follows the shape of the floor round a carving, so it suits a border or frame; Raster is quicker over wide open floor. With Offset, the rings are never further apart than half the bit's width, so nothing is left standing between them.
+
 5. Use a big end mill to clear quickly, then press **Calculate**.
 
    ![Step 5](pictures/3d_roughing_toolpath/step-5.png)

@@ -57,6 +57,16 @@ pub enum Order {
     DepthFirst,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Fill {
+    /// Straight lines back and forth across each area
+    #[default]
+    Raster,
+    /// Rings round each area's edge, stepping in to its middle
+    Offset,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     /// What the toolpath is called in the toolpath list
@@ -93,6 +103,12 @@ pub struct Params {
     #[schemars(extend("x-show-when" = {"strategy": "z_level"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub order: Order,
+    /// How each level's areas are cleared: lines across them, or rings following their
+    /// edges in
+    #[serde(default)]
+    #[schemars(title = "Fill Pattern", extend("x-show-when" = {"strategy": "z_level"}))]
+    #[schemars(extend("x-group" = "Strategy"))]
+    pub fill: Fill,
     /// A pass round the edge of each level, before or after its raster lines
     #[serde(default)]
     #[schemars(title = "Profile", extend("x-show-when" = {"strategy": "z_level"}))]
@@ -100,7 +116,7 @@ pub struct Params {
     pub profile: ProfilePass,
     /// Step from line to line the other way: top to bottom along X, left to right along Y
     #[serde(default)]
-    #[schemars(extend("x-show-when" = {"strategy": "z_level"}))]
+    #[schemars(extend("x-show-when" = {"strategy": "z_level", "fill": "raster"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub reverse_step_direction: bool,
     /// Leave out what an earlier pass already cut down to the model
@@ -111,6 +127,7 @@ pub struct Params {
     /// 0° along X, 90° along Y
     #[serde(default)]
     #[schemars(extend("x-unit" = "°"), range(min = 0, max = 90))]
+    #[schemars(extend("x-hide-when" = {"strategy": "z_level", "fill": "offset"}))]
     #[schemars(extend("x-group" = "Strategy"))]
     pub raster_angle: f64,
     /// Zig zag down from the level above over the ramp distance instead of plunging. Z Level
@@ -147,6 +164,7 @@ impl Default for Params {
             machining_boundary_offset: 0.0,
             strategy: Strategy::ZLevel,
             order: Order::LevelByLevel,
+            fill: Fill::Raster,
             profile: ProfilePass::None,
             reverse_step_direction: false,
             avoid_machined_areas: false,
@@ -211,6 +229,9 @@ impl Command for RoughingToolpath3d {
         } else {
             vec![]
         };
+        // offset rings no further apart than the bit's radius, so nothing is left between
+        let fill = if z_level { p.fill } else { Fill::Raster };
+        let pattern = (profile, fill, step.min(tool.diameter / 2.0));
         let steps = levels.len() + 2; // the bar: placing the model, each level, linking
         progress::report_steps(1, steps);
         let runs: Vec<LevelRuns> = levels
@@ -236,7 +257,7 @@ impl Command for RoughingToolpath3d {
                     over_ceiling: !z_level,
                 };
                 Ok(progress::part(i + 1, steps, || {
-                    level_runs(&drop, &lines, &inside, profile, &tips)
+                    level_runs(&drop, &lines, &inside, pattern, &tips)
                 }))
             })
             .collect::<Result<_, CommandError>>()?;
@@ -318,18 +339,33 @@ fn level_runs(
     drop: &Drop,
     lines: &[Vec<Point>],
     inside: &(dyn Fn(Point) -> bool + Sync),
-    profile: ProfilePass,
+    pattern: (ProfilePass, Fill, f64),
     tips: &[f64],
 ) -> LevelRuns {
-    let rasters = drop.along_all(lines, inside);
+    let (profile, fill, spacing) = pattern;
+    // round an edge, riding up no more than a cell where the traced edge meets the model
+    let edge = Drop {
+        ceiling: drop.floor + drop.grid.cell,
+        over_ceiling: false,
+        ..*drop
+    };
+    let rasters = match fill {
+        Fill::Raster => drop.along_all(lines, inside),
+        Fill::Offset => {
+            // a profile pass is the outermost ring already
+            let rings = areas::offset_rings(
+                drop.grid,
+                tips,
+                drop.floor,
+                spacing,
+                profile != ProfilePass::None,
+            );
+            edge.along_all(&rings, inside)
+        }
+    };
     let rings = if profile == ProfilePass::None {
         vec![]
     } else {
-        let edge = Drop {
-            ceiling: drop.floor + drop.grid.cell,
-            over_ceiling: false,
-            ..*drop
-        };
         edge.along_all(&outline(drop.grid, tips, drop.floor), inside)
     };
     LevelRuns { rasters, rings }
@@ -824,6 +860,83 @@ mod tests {
             let flat = levels(&rough(&Params::default())).len();
             assert_eq!(lifts(&tp), flat, "{order:?} {profile:?}");
         }
+    }
+
+    /// The share of a toolpath's cutting length that runs nearer along Y than along X.
+    fn along_y(tp: &Toolpath) -> f64 {
+        let (mut y, mut all) = (0.0, 0.0);
+        for w in tp.moves.windows(2) {
+            if w[1].kind == MoveKind::Cut {
+                let d = w[1].to.truncate() - w[0].to.truncate();
+                all += d.length();
+                if d.y.abs() > d.x.abs() {
+                    y += d.length();
+                }
+            }
+        }
+        y / all
+    }
+
+    #[test]
+    fn an_offset_fill_cuts_rings_round_each_area_where_a_raster_cuts_lines() {
+        let fill = |fill| {
+            rough(&Params {
+                fill,
+                ..Params::default()
+            })
+        };
+        let (raster, offset) = (fill(Fill::Raster), fill(Fill::Offset));
+        assert!(along_y(&raster) < 0.15, "{}", along_y(&raster));
+        assert!(along_y(&offset) > 0.3, "{}", along_y(&offset));
+        // one lift per area: the flat round the dome at each of the three levels
+        assert_eq!(lifts(&offset), 3);
+    }
+
+    #[test]
+    fn an_offset_fill_clears_the_same_floor_without_touching_the_allowance() {
+        for profile in [ProfilePass::None, ProfilePass::First] {
+            let tp = rough(&Params {
+                fill: Fill::Offset,
+                profile,
+                ..Params::default()
+            });
+            let shape = model(&domed(), 134);
+            let top = shape
+                .heights
+                .iter()
+                .copied()
+                .fold(f64::NEG_INFINITY, f64::max);
+            let left = left_by(&tp);
+            let into = left
+                .iter()
+                .zip(&shape.heights)
+                .filter(|&(&z, &h)| z < (h - top + 0.5).min(0.0) - 0.01)
+                .count();
+            assert_eq!(into, 0, "{profile:?}");
+            // nothing left standing on the floor round the dome, out to the corners
+            let mut m = Material::new(&domed().job, 134);
+            m.cut(&tp);
+            for at in [
+                (1.0, 1.0),
+                (39.0, 1.0),
+                (3.0, 20.0),
+                (20.0, 37.0),
+                (8.0, 8.0),
+            ] {
+                let floor = m.at(Point::new(at.0, at.1)).unwrap();
+                assert!((floor + 7.5).abs() < 0.02, "{profile:?} {at:?}: {floor}");
+            }
+        }
+    }
+
+    #[test]
+    fn line_settings_show_only_for_a_raster_fill() {
+        let schema = schemars::schema_for!(Params);
+        let rule = &schema.as_value()["properties"]["reverse_step_direction"]["x-show-when"];
+        assert_eq!(rule["fill"], "raster");
+        let rule = &schema.as_value()["properties"]["raster_angle"]["x-hide-when"];
+        assert_eq!(rule["fill"], "offset");
+        assert_eq!(rule["strategy"], "z_level");
     }
 
     #[test]

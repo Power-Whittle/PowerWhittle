@@ -167,6 +167,9 @@ impl Cutting<'_> {
                     at = run.last().copied();
                     continue;
                 };
+                for run in &mut pending {
+                    start_nearest(run, end);
+                }
                 let next = self
                     .beside(end, &pending, reversible)
                     .map(|(j, reverse)| (j, reverse, vec![]))
@@ -430,6 +433,146 @@ impl Cutting<'_> {
 )]
 fn clamped_cell(at: f64, most: usize) -> usize {
     at.floor().clamp(0.0, most as f64) as usize
+}
+
+/// A closed loop started again at its point nearest `to` (an open run is left as it is).
+fn start_nearest(run: &mut Vec<DVec3>, to: DVec3) {
+    let n = run.len();
+    if n < 3 || run[0].distance(run[n - 1]) > 1e-6 {
+        return;
+    }
+    let flat = to.truncate();
+    let nearest = (0..n - 1)
+        .min_by(|&a, &b| {
+            let d = |k: usize| run[k].truncate().distance(flat);
+            d(a).total_cmp(&d(b))
+        })
+        .unwrap_or(0);
+    if nearest > 0 {
+        run.pop();
+        run.rotate_left(nearest);
+        run.push(run[0]);
+    }
+}
+
+/// Rings `spacing` apart round the edges of what a level cuts, from the edge (or one
+/// ring in, `past_edge`) to the middle of each area: where the bit's centre goes to clear
+/// it from the outside in. Each is a closed line (its first point again at the end).
+pub(crate) fn offset_rings(
+    grid: &Material,
+    tips: &[f64],
+    level: f64,
+    spacing: f64,
+    past_edge: bool,
+) -> Vec<Vec<Point>> {
+    use cut_craft_core::trace::{self, Grid};
+    let at = Grid {
+        columns: grid.columns,
+        rows: grid.rows,
+        origin: grid.origin,
+        cell: grid.cell,
+    };
+    let cuts = |i: usize| tips[i] <= level + 1e-9;
+    // how far in from the area's edge each cell's centre is, mm
+    let inset: Vec<f64> = distances(grid.columns, grid.rows, cuts)
+        .into_iter()
+        .map(|d| d.sqrt() * grid.cell - grid.cell)
+        .collect();
+    let mut rings = vec![];
+    for k in usize::from(past_edge).. {
+        #[expect(clippy::cast_precision_loss, reason = "a ring count")]
+        let from = k as f64 * spacing - 1e-9;
+        if !inset.iter().any(|&d| d >= from) {
+            break;
+        }
+        for ring in trace::outlines(at, |c, r| inset[r * grid.columns + c] >= from) {
+            let mut points = trace::simplify(&ring, grid.cell / 2.0);
+            if let Some(&first) = points.first() {
+                points.push(first);
+                rings.push(points);
+            }
+        }
+    }
+    rings
+}
+
+/// The squared distance, in cells, from each cell where `inside` holds to the nearest cell
+/// where it does not (or off the grid); 0 for those. Exact, by lower envelopes of parabolas
+/// a column and then a row at a time.
+fn distances(columns: usize, rows: usize, inside: impl Fn(usize) -> bool) -> Vec<f64> {
+    // a border of outside cells round the grid
+    let (w, h) = (columns + 2, rows + 2);
+    let mut d: Vec<f64> = (0..w * h)
+        .map(|i| {
+            let (c, r) = (i % w, i / w);
+            let on = c > 0 && r > 0 && c <= columns && r <= rows;
+            if on && inside((r - 1) * columns + c - 1) {
+                f64::INFINITY
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let mut line = vec![];
+    for c in 0..w {
+        line.clear();
+        line.extend((0..h).map(|r| d[r * w + c]));
+        for (r, v) in envelope(&line).into_iter().enumerate() {
+            d[r * w + c] = v;
+        }
+    }
+    for r in 0..h {
+        let row = envelope(&d[r * w..(r + 1) * w]);
+        d[r * w..(r + 1) * w].copy_from_slice(&row);
+    }
+    (0..columns * rows)
+        .map(|i| d[(i / columns + 1) * w + i % columns + 1])
+        .collect()
+}
+
+/// One line of the distance transform: for each place, the least of `f[q] + (place - q)²`.
+#[expect(clippy::cast_precision_loss, reason = "grid indices")]
+fn envelope(f: &[f64]) -> Vec<f64> {
+    let len = f.len();
+    // the parabolas on the lower envelope, and where each takes over
+    let mut hull: Vec<usize> = vec![];
+    let mut starts: Vec<f64> = vec![];
+    for q in 0..len {
+        if f[q].is_infinite() {
+            continue;
+        }
+        loop {
+            let Some(&top) = hull.last() else {
+                hull.push(q);
+                starts.push(f64::NEG_INFINITY);
+                break;
+            };
+            let (qf, pf) = (q as f64, top as f64);
+            let meets = ((f[q] + qf * qf) - (f[top] + pf * pf)) / (2.0 * (qf - pf));
+            if meets <= starts[starts.len() - 1] {
+                hull.pop();
+                starts.pop();
+            } else {
+                hull.push(q);
+                starts.push(meets);
+                break;
+            }
+        }
+    }
+    let mut out = vec![f64::INFINITY; len];
+    if hull.is_empty() {
+        return out;
+    }
+    let mut at = 0;
+    for (x, value) in out.iter_mut().enumerate() {
+        let xf = x as f64;
+        while at + 1 < hull.len() && starts[at + 1] < xf {
+            at += 1;
+        }
+        let nearest = hull[at] as f64;
+        *value = (xf - nearest) * (xf - nearest) + f[hull[at]];
+    }
+    out
 }
 
 /// How far `p` is from the segment `a`-`b`.
