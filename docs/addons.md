@@ -125,11 +125,15 @@ checks them when present.
 The official Power-Whittle add-ons are signed here, not in their own repositories
 (Matthew, 2026-11-26): each publishes its release unsigned, and the **Sign add-ons**
 workflow (`.github/workflows/sign-addons.yml`) signs every file that has no `.minisig` yet
-in the newest release of each repository in its `ADDONS` list, every hour or when run by
-hand (one repository and tag can be named). It uses the release key's secrets and
-`ADDON_SIGN_TOKEN`, a fine-grained Power-Whittle token with Contents read and write on those
-repositories. So no add-on repository holds a copy of the key. A new official add-on goes in
-`ADDONS` and in that token's repositories.
+in the newest release of each add-on repository, every hour or when run by hand (one
+repository and tag can be named). It finds the add-ons itself (Matthew, 2026-11-29): every
+repository that Power-Whittle owns with the topic `powerwhittle-addon`, leaving out forks and
+archived ones. Only someone who can change a Power-Whittle repository's settings can add that
+topic. If one add-on fails, the run says which, still signs the others, and then fails. It uses
+the release key's secrets and `ADDON_SIGN_TOKEN`, a fine-grained Power-Whittle token with
+Contents read and write on **all** Power-Whittle repositories. So no add-on repository holds a
+copy of the key, and a new official add-on needs only the `powerwhittle-addon` topic (and an
+entry in `addon::OFFICIAL` to be listed in the Add-ons window).
 
 - **Signed** means every file in the release has a `.minisig` that checks out against
   the release key built into Cut Craft (`crates/updater/release-key.pub`, the updater's
