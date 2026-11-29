@@ -1,6 +1,7 @@
 //! A toolpath set to cut deeper than the material is thick: Calculate stops to say the bit
 //! will go into the machine bed, OK makes it as set and Cancel goes back with the cut depth
-//! put at the material's thickness.
+//! put at the material's thickness. Every toolpath's depth settings are judged so
+//! ([`crate::form::past_material`]), as the form's red fields show while typing.
 
 use super::CutCraftApp;
 use cut_craft_bug_report::hint::HoverHint;
@@ -9,33 +10,27 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 use serde_json::Value;
 
-/// The forms whose `depth` is how far below the material's surface they cut.
-const CHECKED: [&str; 1] = ["profile_toolpath"];
-
-/// How far past the material's bottom a cut must go to be warned of, mm: a cut to exactly
-/// the thickness (a clean cut right through) is not.
-const PAST: f64 = 1e-3;
-
-/// A Calculate held back for the warning: the form, its settings and the depth they cut to.
+/// A Calculate held back for the warning: the form, its settings, the depth they cut to and
+/// the setting that does it.
 #[derive(Clone, Debug)]
 pub(super) struct DeepCut {
     pub id: &'static str,
     pub params: Value,
     pub depth: f64,
+    pub key: &'static str,
 }
 
-/// How deep form `id`'s `params` cut, when that is past the bottom of material `thickness`
-/// thick. A toolpath dropped onto the 3D model never goes below the material, so is not.
-pub(super) fn too_deep(id: &str, params: &Value, thickness: f64) -> Option<f64> {
-    if !CHECKED.contains(&id) || thickness <= 0.0 || params["project_onto_model"] == true {
+/// How deep toolpath form `id`'s `params` cut, and with which setting, when that is past the
+/// bottom of material `thickness` thick. A toolpath dropped onto the 3D model is measured
+/// from the model, so is judged after it is made instead.
+pub(super) fn too_deep(id: &str, params: &Value, thickness: f64) -> Option<(&'static str, f64)> {
+    if !id.ends_with("_toolpath") {
         return None;
     }
-    let depth = if params["through"] == true {
-        thickness
-    } else {
-        params["depth"].as_f64()?
-    };
-    (depth > thickness + PAST).then_some(depth)
+    if params["through"] == true {
+        return None;
+    }
+    crate::form::past_material::deepest_past(params, thickness)
 }
 
 /// The warning's words: how deep, and how thick the material is.
@@ -82,8 +77,13 @@ impl CutCraftApp {
         if ok {
             self.calculate(held.id, &held.params);
         } else if let Some(form) = self.form.as_mut().filter(|f| f.id == held.id) {
-            form.params["depth"] = thickness.into();
-            form.params["through"] = false.into();
+            // the cut ends at the material's bottom, after any Start Depth
+            let start = if held.key == "start_depth" {
+                0.0
+            } else {
+                form.params["start_depth"].as_f64().unwrap_or(0.0)
+            };
+            form.params[held.key] = (thickness - start).max(0.0).into();
             form.dirty = true;
             self.status
                 .set_message(&cut_craft_i18n::tr!("status-cut-depth-is-thickness"));
@@ -93,11 +93,12 @@ impl CutCraftApp {
     /// A form's Calculate (or Apply): held back for the warning when it cuts past the
     /// material, else made.
     pub(super) fn calculate_checked(&mut self, id: &'static str, params: &Value) {
-        if let Some(depth) = too_deep(id, params, self.doc.job.thickness) {
+        if let Some((key, depth)) = too_deep(id, params, self.doc.job.thickness) {
             self.deep_cut = Some(DeepCut {
                 id,
                 params: params.clone(),
                 depth,
+                key,
             });
             return;
         }

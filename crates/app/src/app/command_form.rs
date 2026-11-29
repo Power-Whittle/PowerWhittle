@@ -148,6 +148,7 @@ impl CutCraftApp {
             group_end: Some(&group_end),
             materials: Some(&self.materials),
             pattern: Some(pattern_maker()),
+            cuts: open.id.ends_with("_toolpath"),
         };
         let icon = |path: &str| self.icons.find(path, "").map(|p| self.icons.image(p));
         // Trace Bitmap's settings are in its trace window, beside the preview

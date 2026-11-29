@@ -337,6 +337,7 @@ fn job_setups_datum_x_and_y_follow_the_datum_sections_own_tick_when_drawn() {
             group_end: None,
             materials: None,
             pattern: None,
+            cuts: false,
         };
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
@@ -607,6 +608,7 @@ fn drawn(fields: &[Field], params: &mut Value, units: Units) -> Vec<String> {
         group_end: None,
         materials: None,
         pattern: None,
+        cuts: false,
     };
     let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
         egui::CentralPanel::default().show(ui, |ui| {
@@ -1270,6 +1272,7 @@ fn drawn_with_pictures(fields: &[Field], params: &mut Value) -> (Vec<String>, Ve
         group_end: None,
         materials: None,
         pattern: None,
+        cuts: false,
     };
     let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
         egui::CentralPanel::default().show(ui, |ui| show(ui, fields, params, &look));

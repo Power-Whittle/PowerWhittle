@@ -493,7 +493,10 @@ fn a_cut_deeper_than_the_material_asks_first() {
     use super::depth::too_deep;
     let thickness = 18.0;
     let deep = serde_json::json!({ "depth": 20.0 });
-    assert_eq!(too_deep("profile_toolpath", &deep, thickness), Some(20.0));
+    assert_eq!(
+        too_deep("profile_toolpath", &deep, thickness),
+        Some(("depth", 20.0))
+    );
     let exact = serde_json::json!({ "depth": 18.0 });
     assert_eq!(
         too_deep("profile_toolpath", &exact, thickness),
@@ -502,7 +505,16 @@ fn a_cut_deeper_than_the_material_asks_first() {
     );
     let projected = serde_json::json!({ "depth": 20.0, "project_onto_model": true });
     assert_eq!(too_deep("profile_toolpath", &projected, thickness), None);
-    assert_eq!(too_deep("pocket_toolpath", &deep, thickness), None);
+    assert_eq!(
+        too_deep("pocket_toolpath", &deep, thickness),
+        Some(("depth", 20.0)),
+        "every toolpath is checked"
+    );
+    let cut = serde_json::json!({ "cut_depth": 20.0 });
+    assert_eq!(
+        too_deep("fluting_toolpath", &cut, thickness),
+        Some(("cut_depth", 20.0))
+    );
     assert!(
         super::depth::warning(20.0, 18.0, Units::Mm)
             .contains("20 mm deep, 2 mm past the bottom of the 18 mm thick material")
@@ -545,6 +557,39 @@ fn a_cut_deeper_than_the_material_asks_first() {
     assert!(!h.asking_deeper_cut());
     assert_eq!(h.form_value("depth").as_f64(), Some(thickness));
     assert!(h.form_id().is_some(), "still on the form");
+}
+
+/// A toolpath's depth set past the material's bottom says so in red under the field, how far
+/// into the spoilboard; set to exactly the thickness it says the part cuts loose.
+#[test]
+fn a_depth_past_the_material_goes_red_on_the_form() {
+    let shown = |h: &Harness, words: &str| {
+        h.shapes
+            .iter()
+            .any(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.text().contains(words)))
+    };
+    let mut h = profile_form();
+    let thickness = h.doc().job.thickness;
+    let past = "deeper than your";
+    let through = "Cuts right through the";
+    // each depth on the Bit & Depth tab (the form turns to a tab whose warning is new)
+    let set = |h: &mut Harness, depth: f64| {
+        h.edit_form(|p| p["depth"] = depth.into());
+        h.frame(vec![]);
+        h.form_tab(crate::form::form_tabs::FormTab::Cutting);
+    };
+    set(&mut h, thickness / 4.0);
+    assert!(h.text_at("Cut Depth").is_some(), "on the depth's tab");
+    assert!(
+        !shown(&h, past) && !shown(&h, through),
+        "inside: nothing said"
+    );
+    set(&mut h, thickness + 2.0);
+    assert!(shown(&h, past), "past the bottom: the red line");
+    assert!(shown(&h, "is 2 mm deeper than your"), "by how far");
+    set(&mut h, thickness);
+    assert!(!shown(&h, past));
+    assert!(shown(&h, through), "right through: the heads-up");
 }
 
 #[test]

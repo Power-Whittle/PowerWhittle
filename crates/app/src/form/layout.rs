@@ -156,9 +156,9 @@ fn diagram(fields: &[&Field], params: &Value, look: &Look) -> Option<egui::Image
         .find_map(|path| (look.picture)(&path))
 }
 
-/// A measurement's callout letter, as the picture above it marks it.
-pub(super) fn dim_letter(ui: &mut egui::Ui, dim: &str) {
-    let colour = super::dim_colour(ui.visuals().dark_mode);
+/// A measurement's callout letter, as the picture above it marks it, in `colour` (red on a
+/// depth past the material).
+fn dim_letter(ui: &mut egui::Ui, dim: &str, colour: egui::Color32) {
     ui.label(egui::RichText::new(dim).strong().color(colour))
         .on_hover_hint(tr!("form-marked-on-picture", dim = dim));
 }
@@ -295,6 +295,9 @@ pub(super) fn grid(
                     .filter(|_| own)
                     .and_then(|template| (look.picture)(&icon_path(template, &params[&f.key])));
                 let enabled = f.enabled.as_ref().is_none_or(|w| w.judged(params, top));
+                // a cut depth reaching the material's bottom, or going past it
+                let said = super::past_material::judged(&f.key, params, look);
+                let red = said.as_ref().is_some_and(|(_, past)| *past);
                 let label_rect = ui
                     .add_enabled_ui(enabled, |ui| {
                         ui.horizontal(|ui| {
@@ -303,7 +306,13 @@ pub(super) fn grid(
                                 ui.add(picture.fit_to_exact_size(egui::vec2(edge, edge)));
                             }
                             if let Some(dim) = &f.dim {
-                                dim_letter(ui, dim);
+                                let dark = ui.visuals().dark_mode;
+                                let colour = if red {
+                                    ui.visuals().error_fg_color
+                                } else {
+                                    super::dim_colour(dark)
+                                };
+                                dim_letter(ui, dim, colour);
                             }
                             let name = f.label_for(params, top);
                             let label = match f.axis {
@@ -355,7 +364,13 @@ pub(super) fn grid(
                 changed |= edited.inner;
                 let place = label_rect.union(edited.response.rect);
                 crate::marks::note(ui, &format!("field:{}", f.key), place);
+                if red {
+                    super::past_material::mark(ui, edited.response.rect);
+                }
                 ui.end_row();
+                if let Some((words, past)) = said {
+                    super::past_material::say(ui, &words, past);
+                }
             }
         });
     changed

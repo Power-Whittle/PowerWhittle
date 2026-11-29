@@ -623,6 +623,7 @@ impl CutCraftApp {
             group_end: None,
             materials: None,
             pattern: None,
+            cuts: false,
         };
         open.dirty |= form::show(ui, &open.fields, &mut open.params, &look);
         let Ok(p) = serde_json::from_value::<Params>(open.params.clone()) else {
