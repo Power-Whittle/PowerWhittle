@@ -684,15 +684,31 @@ fn the_chamfer_form_says_when_it_goes_deeper_than_the_v() {
         matches!(line, cut_craft_core::reach::Line::Reaches(_)),
         "{line:?}"
     );
-    // from 5 below the surface it is 8 deep, past the V
-    h.edit_form(|p| p["start_depth"] = 5.0.into());
+    // from 5 below the surface it is 8 deep, past the V: fine in passes within the V
+    // (Matthew 2026-11-29: a bit cuts with its tip), which Save checks against the walls
+    h.edit_form(|p| {
+        p["start_depth"] = 5.0.into();
+        p["tool"]["pass_depth"] = 3.0.into();
+    });
+    h.frame(vec![]);
+    let line = h.form_reach().expect("a reach line");
+    assert!(
+        matches!(line, cut_craft_core::reach::Line::Reaches(_)),
+        "{line:?}"
+    );
+    assert!(
+        line.text().contains("in passes: deeper than the V"),
+        "{line:?}"
+    );
+    // in one pass deeper than the V, it can't
+    h.edit_form(|p| p["tool"]["pass_depth"] = 8.0.into());
     h.frame(vec![]);
     let line = h.form_reach().expect("a reach line");
     assert!(
         matches!(line, cut_craft_core::reach::Line::Short(_)),
         "{line:?}"
     );
-    assert!(line.text().contains("the cut is 8.0 mm"), "{line:?}");
+    assert!(line.text().contains("each pass is 8.0 mm"), "{line:?}");
 }
 
 #[test]

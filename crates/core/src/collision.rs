@@ -64,6 +64,10 @@ pub const GUESSED_STICKOUT: f64 = 25.0;
 /// samples cell centres, so a part passing a wall it has just cut beside can seem to touch.
 const TOUCHES: f64 = 0.5;
 
+/// How far above the top of the flutes uncut material must stand to count as cut by what
+/// is above them, mm: a little, as the grid's cells only sample the wall.
+const OVER_FLUTES: f64 = 0.1;
+
 /// How much wider than the cutting part a shank must be to rub where the flutes did not
 /// cut, mm.
 const WIDER: f64 = 0.05;
@@ -194,6 +198,20 @@ pub struct Found {
     pub clamp_count: usize,
     /// The first of them.
     pub clamp: Option<ClampHit>,
+    /// Steps where the bit has to cut uncut material standing above the top of its flutes,
+    /// in all: a wall taller than the flutes taken in one go.
+    pub over_flutes_count: usize,
+    /// The tallest of them.
+    pub over_flutes: Option<OverFlutes>,
+}
+
+/// Uncut material the bit has to cut above the top of its flutes, where nothing cuts it:
+/// a single pass deeper than the flutes, or a cut into a wall no earlier pass took down.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverFlutes {
+    /// How far above the flutes' top it stands, mm, and where (the tallest cell's centre).
+    pub into: f64,
+    pub at: Point,
 }
 
 /// A part above the flutes coming down over a clamp: a keep-out zone standing above the
@@ -221,7 +239,15 @@ impl Found {
         }
     }
 
-    /// Whether anything hits.
+    fn add_over_flutes(&mut self, over: OverFlutes) {
+        self.over_flutes_count += 1;
+        if self.over_flutes.is_none_or(|w| over.into > w.into) {
+            self.over_flutes = Some(over);
+        }
+    }
+
+    /// Whether the shank, collet nut or spindle hits anything (material above the flutes
+    /// is [`Self::over_flutes`], said by [`flutes_sentence`]).
     pub fn any(&self) -> bool {
         self.count > 0 || self.clamp_count > 0
     }
@@ -252,6 +278,11 @@ pub fn find(
     let mut found = vec![Found::default(); toolpaths.len()];
     let bands: Vec<Vec<Band>> = toolpaths.iter().map(|t| bands(&t.tool, machine)).collect();
     let lowest = |bands: &[Band]| bands.iter().map(|b| b.rise).fold(f64::INFINITY, f64::min);
+    let flutes: Vec<Option<f64>> = toolpaths.iter().map(|t| t.tool.cutting_length()).collect();
+    // the lowest thing looked at above the tip: the flutes' top, else the lowest band
+    let looked = |bands: &[Band], flutes: Option<f64>| {
+        flutes.map_or(lowest(bands), |top| top.min(lowest(bands)))
+    };
     if job.rotary.is_none() {
         for ((toolpath, bands), found) in toolpaths.iter().zip(&bands).zip(&mut found) {
             if !cuts_nothing(toolpath) {
@@ -259,10 +290,14 @@ pub fn find(
             }
         }
     }
-    let deep_anywhere = toolpaths.iter().zip(&bands).any(|(t, bands)| {
-        let rise = lowest(bands);
-        !cuts_nothing(t) && t.moves.iter().any(|m| m.to.z + rise < 0.0)
-    });
+    let deep_anywhere = toolpaths
+        .iter()
+        .zip(&bands)
+        .zip(&flutes)
+        .any(|((t, bands), &flutes)| {
+            let rise = looked(bands, flutes);
+            !cuts_nothing(t) && t.moves.iter().any(|m| m.to.z + rise < 0.0)
+        });
     if !deep_anywhere || job.rotary.is_some() || job.width <= 0.0 || job.height <= 0.0 {
         return found;
     }
@@ -276,14 +311,21 @@ pub fn find(
     }
     let cells = (job.width.max(job.height) / (smallest / 2.0)).clamp(FEWEST_CELLS, MOST_CELLS);
     let mut material = Material::new(job, cells as usize);
-    for ((toolpath, bands), found) in toolpaths.iter().zip(&bands).zip(&mut found) {
+    for (((toolpath, bands), &flutes), found) in
+        toolpaths.iter().zip(&bands).zip(&flutes).zip(&mut found)
+    {
         if progress::cancelled() {
             break;
         }
         if cuts_nothing(toolpath) {
             continue;
         }
-        cut_and_look(&mut material, toolpath, bands, lowest(bands), found);
+        let parts = Parts {
+            bands,
+            lowest: looked(bands, flutes),
+            flutes,
+        };
+        cut_and_look(&mut material, toolpath, &parts, found);
     }
     found
 }
@@ -322,15 +364,24 @@ fn over_clamps(toolpath: &Toolpath, bands: &[Band], clamps: &[KeepOutZone], foun
     }
 }
 
-/// Cuts `toolpath` into `material`, adding to `found` each move after which one of `bands`
-/// stands in material.
-fn cut_and_look(
-    material: &mut Material,
-    toolpath: &Toolpath,
-    bands: &[Band],
+/// What is looked at above a toolpath's tip: the parts that must not touch the material,
+/// the lowest height above the tip anything is looked at, and the top of the flutes (when
+/// their length is known).
+struct Parts<'a> {
+    bands: &'a [Band],
     lowest: f64,
-    found: &mut Found,
-) {
+    flutes: Option<f64>,
+}
+
+/// Cuts `toolpath` into `material`, adding to `found` each move after which one of the
+/// parts' bands stands in material, and each step that has to cut uncut material above the
+/// top of the flutes.
+fn cut_and_look(material: &mut Material, toolpath: &Toolpath, parts: &Parts, found: &mut Found) {
+    let Parts {
+        bands,
+        lowest,
+        flutes,
+    } = *parts;
     let tool = &toolpath.tool;
     // the peaks only come down as the material is cut, so they stay safe to search by
     let peaks = material.peaks();
@@ -366,19 +417,49 @@ fn cut_and_look(
             reason = "a positive count of steps"
         )]
         let count = pieces as usize;
+        // how far out the flutes cut at their top, kept a little inside it so the wall a
+        // step cuts beside is not taken for material it cuts
+        let flute_top = flutes.map(|top| {
+            let radius = tool.reach_below(top);
+            (top, (radius - material.cell / 2.0).max(radius / 2.0))
+        });
         let mut hit = false;
+        let mut over = false;
         for piece in 0..count {
             #[expect(clippy::cast_precision_loss, reason = "a small count of steps")]
             let (from, to) = (
                 a.lerp(b, piece as f64 / pieces),
                 a.lerp(b, (piece + 1) as f64 / pieces),
             );
+            // what stands above the flutes is looked at before they cut it: after, it is gone
+            if !over && let Some((top, radius)) = flute_top {
+                over = over_flutes(material, (from, to), top, radius, &peaks, found);
+            }
             material.sweep(from, to, tool);
             // the first hit says enough for this move, which is still cut to its end
             hit = hit || look(material, (from, to), bands, &peaks, found);
         }
     }
     material.sweep_each(&batch, tool);
+}
+
+/// Adds to `found` the uncut material standing more than [`OVER_FLUTES`] above the flutes'
+/// `top`, within `radius`, on the way from `a` to `b`; whether there was any.
+fn over_flutes(
+    material: &Material,
+    (a, b): (DVec3, DVec3),
+    top: f64,
+    radius: f64,
+    peaks: &Tiles,
+    found: &mut Found,
+) -> bool {
+    match material.above_part(a, b, radius, top, peaks) {
+        Some((into, at)) if into > OVER_FLUTES => {
+            found.add_over_flutes(OverFlutes { into, at });
+            true
+        }
+        _ => false,
+    }
 }
 
 /// Adds to `found` the lowest of `bands` that stands in `material` on the way from `a` to
@@ -421,6 +502,40 @@ pub fn sentence(name: &str, tool: &Tool, found: &Found, units: Units) -> Option<
     .flatten()
     .collect();
     (!said.is_empty()).then(|| said.join(". "))
+}
+
+/// What to say of `found`'s uncut material above the top of the flutes, for the toolpath
+/// `name` cutting with `tool`: how much, where and what to do; `None` when there is none.
+pub fn flutes_sentence(name: &str, tool: &Tool, found: &Found, units: Units) -> Option<String> {
+    let over = found.over_flutes?;
+    let flutes = tool.cutting_length()?;
+    let times = match found.over_flutes_count {
+        1 => String::new(),
+        n => format!(" ({n} places in all)"),
+    };
+    let at = format!(
+        "near X{} Y{}{times}",
+        position(over.at.x, units),
+        position(over.at.y, units)
+    );
+    let into = units.length(over.into, 1);
+    let long = units.length(flutes, 1);
+    Some(if tool.shape == ToolShape::VBit {
+        format!(
+            "{name} cuts {into} of uncut material above the top of the V of {} (the V is only \
+             {long} deep) {at}, so its shank rubs there: cut in passes no deeper than the V, \
+             clear the material first, or pick a wider V-bit",
+            tool.name
+        )
+    } else {
+        format!(
+            "{name} cuts {into} of uncut material above the top of the flutes of {} (they \
+             are only {long} long) {at}, so its shank rubs and burns there: cut in passes no \
+             deeper than the flutes, clear the material first, or pick a bit with longer \
+             flutes",
+            tool.name
+        )
+    })
 }
 
 /// What to say of a part coming down over a clamp; `None` when none does.
@@ -852,5 +967,122 @@ mod tests {
         assert!(said.starts_with("Slot: the collet nut would hit the material near X"));
         assert!(said.contains("sticks out 25.0 mm below the collet nut."));
         assert!(said.contains("Clear the material round the cut first"));
+    }
+
+    /// The slot along x = 100 cut in passes `step` deep down to `depth`, each pass the full
+    /// length of the slot.
+    fn slot_in_passes(tool: Tool, depth: f64, step: f64) -> Toolpath {
+        let mut moves = vec![(100.0, 50.0, 5.0)];
+        let mut z = 0.0;
+        while z > -depth + 1e-9 {
+            z = (z - step).max(-depth);
+            moves.push((100.0, 50.0, z));
+            moves.push((100.0, 150.0, z));
+            moves.push((100.0, 50.0, z));
+        }
+        path("Profile", tool, &moves)
+    }
+
+    /// Matthew's bit: a 6 mm end mill with 22 mm flutes, standing out far enough that the
+    /// collet nut never comes into it.
+    fn short_fluted() -> Tool {
+        Tool {
+            flute_length: 22.0,
+            stickout: 60.0,
+            ..bit()
+        }
+    }
+
+    #[test]
+    fn one_pass_deeper_than_the_flutes_cuts_above_them() {
+        let found = find(
+            &job(),
+            &[&slot(short_fluted(), 24.5)],
+            &Holding::default(),
+            &[],
+        );
+        let over = found[0].over_flutes.expect("2.5 mm above the flutes");
+        assert!((over.into - 2.5).abs() < 0.1, "{}", over.into);
+        assert!((over.at.x - 100.0).abs() < 3.0, "{:?}", over.at);
+        // not a collision: only the bit itself is asked to cut too much
+        assert!(!found[0].any(), "{:?}", found[0].worst);
+    }
+
+    #[test]
+    fn passes_within_the_flutes_go_deeper_than_them_safely() {
+        let found = find(
+            &job(),
+            &[&slot_in_passes(short_fluted(), 24.5, 6.0)],
+            &Holding::default(),
+            &[],
+        );
+        assert_eq!(found[0].over_flutes, None);
+        assert_eq!(found[0].over_flutes_count, 0);
+    }
+
+    #[test]
+    fn a_profile_after_clearing_takes_only_what_is_left() {
+        // Matthew's case: cleared 15 deep first, then a 16 mm cut with 15 mm flutes
+        let mut clear = slot(bit(), 15.0);
+        clear.name = "Clear".into();
+        clear.tool = Tool {
+            diameter: 60.0,
+            flute_length: 40.0,
+            stickout: 60.0,
+            ..bit()
+        };
+        let tool = Tool {
+            flute_length: 15.0,
+            ..short_fluted()
+        };
+        let found = find(
+            &job(),
+            &[&clear, &slot(tool.clone(), 16.0)],
+            &Holding::default(),
+            &[],
+        );
+        assert_eq!(found[1].over_flutes, None);
+        // the same cut into a wall nothing cut first is too much
+        let alone = find(&job(), &[&slot(tool, 16.0)], &Holding::default(), &[]);
+        assert!(alone[0].over_flutes.is_some());
+    }
+
+    #[test]
+    fn a_bit_with_no_flute_length_is_never_over_its_flutes() {
+        let tool = Tool {
+            flute_length: 0.0,
+            ..short_fluted()
+        };
+        let found = find(&job(), &[&slot(tool, 40.0)], &Holding::default(), &[]);
+        assert_eq!(found[0].over_flutes, None);
+    }
+
+    #[test]
+    fn the_flutes_sentence_says_how_much_where_and_what_to_do() {
+        let tool = short_fluted();
+        let found = find(
+            &job(),
+            &[&slot(tool.clone(), 24.5)],
+            &Holding::default(),
+            &[],
+        );
+        let said = flutes_sentence("Profile 1", &tool, &found[0], Units::Mm).unwrap();
+        assert!(
+            said.starts_with("Profile 1 cuts 2.5 mm of uncut material above the top of the flutes"),
+            "{said}"
+        );
+        assert!(said.contains("22.0 mm long"), "{said}");
+        assert!(said.contains(" near X99.0 Y49.0"), "{said}");
+        assert!(said.contains("cut in passes"), "{said}");
+        let fine = find(
+            &job(),
+            &[&slot(tool.clone(), 10.0)],
+            &Holding::default(),
+            &[],
+        );
+        assert_eq!(
+            flutes_sentence("Profile 1", &tool, &fine[0], Units::Mm),
+            None
+        );
     }
 }
