@@ -21,7 +21,7 @@ const MISSING: &str = "<span class=\"missing\">NO LOCAL FILE</span>";
 // ponytail: Toolpath Summary's default; the sheet does not read the window's own setting
 const RAPID: f64 = 5000.0;
 
-/// The Job Setup Sheet Editor's settings: how every job sheet looks.
+/// The Job Sheet Editor's settings: how every job sheet looks.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[expect(
     clippy::struct_excessive_bools,

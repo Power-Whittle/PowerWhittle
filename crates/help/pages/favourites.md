@@ -35,7 +35,8 @@ be deleted.
 Rather have them out of the way? Right-click the dots and pick **Attach to Header** (or
 **Attach to Rail**, **Attach to Design Tab**):
 
-- **Ribbon** and **Canvas**: a **Favourites** tab in the header.
+- **Ribbon** and **Canvas**: a **Favourites** tab after the menus in the menu bar (in the
+  header, with Options ▸ Appearance ▸ **Tabs in the menu bar** off).
 - **Rail**: the **★** button at the foot of the column of group icons.
 - **Classic**: right-click the **Design** or **Toolpaths** side tab and pick **Show
   Favourites**. That page then shows only your favourites. **Show All Tools** brings every

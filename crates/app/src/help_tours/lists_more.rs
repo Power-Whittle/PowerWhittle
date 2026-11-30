@@ -651,7 +651,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Choose **Edit ▸ Align Selected Objects ▸ Bottom To Top**. The gaps \
+                caption: "Choose **Edit ▸ Align Selected Objects ▸ Space Bottom to Top**. The gaps \
                           between them are now even up the job.",
                 setup: |app, _| {
                     let params = serde_json::json!({ "order": "bottom_to_top", "inside_last_vector": false });

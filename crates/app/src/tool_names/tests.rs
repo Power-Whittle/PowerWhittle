@@ -103,6 +103,8 @@ fn every_menu_item() -> Vec<String> {
             items.push(gui::favourite_item(page, "draw_circle", favourite));
         }
     }
+    // a tool's right-click menu ends with its help page
+    items.push(gui::tool_help_item("draw_circle"));
     for set in [gui::DESIGN, gui::TOOLPATHS] {
         let name = set.tabs[0].name;
         items.extend(set.menu(name, &[]));

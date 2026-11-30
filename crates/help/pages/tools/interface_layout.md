@@ -40,7 +40,7 @@ tools by name. The open tool's settings are on the right.
 
 **[Canvas](help:layout_canvas)**: the whole window is your drawing. A Modeling bar of
 tool groups on the left, a Toolpaths bar on the right, the open tool's settings and your sheets, layers and toolpaths float over it, and a
-box in the header finds a tool by name.
+box at the right of the menu bar (or in the header) finds a tool by name.
 
 ![The Canvas layout, light theme on the left and dark on the right](pictures/layouts/canvas-light-and-dark.png)
 
