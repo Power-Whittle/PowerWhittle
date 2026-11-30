@@ -308,7 +308,7 @@ impl CutCraftApp {
         cut_craft_bug_report::dialog_with_panels(
             ctx,
             id,
-            "Snapping Options",
+            &t!("Snapping Options"),
             size,
             &mut open,
             |ui| {

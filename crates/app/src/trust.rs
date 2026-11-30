@@ -227,7 +227,7 @@ pub fn refusal(code: &Code) -> String {
 /// Asks, in a system dialog, whether to run unsigned `code`.
 fn ask(code: &Code) -> Answer {
     let answer = crate::app::message_dialog()
-        .set_title("Unsigned code")
+        .set_title(t!("Unsigned code"))
         .set_description(warning(code))
         .set_level(rfd::MessageLevel::Warning)
         .set_buttons(rfd::MessageButtons::YesNoCancelCustom(

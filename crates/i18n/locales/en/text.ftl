@@ -2,17 +2,80 @@
 # each keyed by its English words (`text-`, its first words and a check of the whole text),
 # so a key changes when its English does. Each line says where the text is.
 
+## src/addons.rs
+text-add-ons-6cd87f = Add-ons
+
 ## src/app/canvas_2d.rs
 text-nothing-drawn-yet-226f94 = Nothing drawn yet
 text-draw-a-shape-with-the-189188 = Draw a shape with the tools on the Design page, or drop a picture, SVG or DXF here.
 text-open-a-recent-file-d3dffd = Open a recent file
 text-try-a-sample-project-e547e8 = Try a sample project
 
+## src/app/command_form.rs
+text-suggesting-clearing-bits-b1d0be = Suggesting clearing bits
+text-no-texture-toolpath-form-is-1803f4 = no Texture Toolpath form is open
+text-left-side-on-the-material-d4d9f3 = Left side on the material's left
+text-centred-left-to-right-3c074e = Centred left to right
+text-right-side-on-the-material-6a18b3 = Right side on the material's right
+text-top-side-on-the-material-69592d = Top side on the material's top
+text-centred-top-to-bottom-75ccc5 = Centred top to bottom
+text-bottom-side-on-the-material-56de1b = Bottom side on the material's bottom
+text-centred-on-the-material-0d8169 = Centred on the material
+text-bottom-b5f34a = Bottom
+text-the-model-s-bottom-on-7dda88 = The model's bottom on the zero plane
+text-middle-92c238 = Middle
+text-the-model-in-the-middle-d8cf3f = The model in the middle of the material's thickness
+text-top-9b73dc = Top
+text-the-model-s-top-at-9e09ee = The model's top at the material's top
+
+## src/app/cutting.rs
+text-every-raster-row-cuts-climb-94b90f = Every raster row cuts climb: the tool comes back through the row it just cut. Loops on a pass back keep turning the same way, so they cut climb too. Gentler on the bit and the wall.
+text-raster-rows-go-back-and-ac1125 = Raster rows go back and forth, one climb, the next conventional, and loops on a pass back turn the other way. Quicker, but the wall is a little rougher.
+
 ## src/app/dialog_windows.rs
+text-machine-changed-b69a2e = Machine changed
+text-each-tool-gets-a-file-f92a98 = Each tool gets a file of its own. Run them in order, changing the tool between files.
+text-this-post-processor-cannot-change-302f7f = This post-processor cannot change tools, so each tool gets a file of its own. Run them in order, changing the tool between files.
+text-machine-a5be0e = Machine
+text-selected-toolpath-4c3dcd = Selected toolpath
+text-visible-toolpaths-to-one-file-93d376 = Visible toolpaths to one file
+text-visible-toolpaths-to-multiple-files-fe596f = Visible toolpaths to multiple files
 text-tick-each-and-under-checks-dcf3c6 = Tick each ✖ and ⚠ under Checks before cutting to say you have read it, then save
+text-this-machine-s-files-folder-49a194 = This machine's files folder is not set: set it in Machine ▸ Machine Configuration, under G-code Files
+text-view-g-code-0d8ddb = View G-code…
+text-read-the-g-code-saving-9965b9 = Read the G-code saving would write, through the machine's post-processor, without saving a file. Copy it from there if you need it
+
+## src/app/dialogs.rs
+text-replace-d54f63 = Replace
+text-cancel-afca3b = Cancel
+
+## src/app/edit_apply.rs
+text-import-cut-list-395b44 = Import Cut List
+text-toolpaths-recalculated-778642 = Toolpaths recalculated
+
+## src/app/first_run.rs
+text-starter-tools-in-your-units-396479 = Starter tools in your units shown first
+text-machine-set-up-c865b3 = Machine set up
+
+## src/app/form_apply.rs
+text-and-29c2a6 = and
+text-edit-options-toolpath-settings-clip-bdae4b = Edit ▸ Options ▸ Toolpath Settings ▸ Clip toolpaths at keep-out zones
+
+## src/app/form_panel.rs
+text-a-closed-vector-goes-all-f4b706 = A closed vector goes all the way round and ends where it starts, so it has an inside to pocket or carve. An open vector is a line with two loose ends: Pocket, V-Carve and the other area toolpaths leave it out. Join open ends with Join Open Ends, and see them with View ▸ Show Open Vector Ends
+text-not-made-to-keep-out-6de469 = Not made, to keep out of a keep-out zone
 
 ## src/app/gestures_2d.rs
 text-inside-a-group-click-an-37b17e = Inside a group: click an item to move, size or change it on its own, double-click a group in it to go further in or text to edit it; Esc or a double-click on empty space steps out
+
+## src/app/machine_setup.rs
+text-tool-changer-changed-41b905 = Tool changer changed
+text-tool-changer-changed-bits-numbered-889dd2 = Tool changer changed; bits numbered by their slots
+text-machines-saved-47f4a4 = Machines saved
+
+## src/app/options_window.rs
+text-changing-these-can-freeze-powerwhittle-8611af = ⚠ Changing these can freeze PowerWhittle or spoil a cut.
+text-they-set-how-hard-powerwhittle-264dc0 = They set how hard PowerWhittle works your computer and how exactly it cuts. Leave them alone unless you know why you are changing one; Reset to defaults puts them all back.
 
 ## src/app/panels/layers.rs
 text-move-the-active-layer-up-2a9744 = Move the active layer up the list
@@ -23,6 +86,32 @@ text-unlock-799975 = Unlock
 text-lock-b42d62 = Lock
 text-the-layer-s-own-colour-343d43 = The layer's own colour: click to change it
 text-the-usual-vector-colour-click-96fce9 = The usual vector colour: click to give the layer its own
+
+## src/app/panels/playback.rs
+text-pause-f9bf2d = Pause
+text-run-57e66a = Run
+text-speed-6b8020 = Speed
+
+## src/app/panels/toolpaths_page.rs
+text-analyse-check-before-cutting-9b7fb3 = Analyse: check before cutting
+text-create-a-toolpath-pick-how-ba375b = Create a toolpath: pick how to cut
+text-make-a-toolpath-first-then-a068b4 = Make a toolpath first, then save it here
+text-output-the-file-your-machine-a39281 = Output: the file your machine runs
+text-save-toolpaths-for-the-machine-302c65 = Save Toolpaths for the Machine…
+
+## src/app/panels/tools.rs
+text-materials-library-saved-32f999 = Materials Library saved
+text-the-bits-feeds-were-saved-251fc4 = the bits' feeds were saved to the bit library
+text-bit-library-saved-932ae0 = Bit library saved
+text-pinned-0ba1af = Pinned
+text-pin-479a34 = Pin
+
+## src/app/panels.rs
+text-this-toolpath-follows-a-vector-4a239f = This toolpath follows a Vector Selector: each time it is calculated it takes the vectors that pass its filters (open or closed, circles, layers), so vectors added later are cut too once it is recalculated
+text-delete-from-disk-6e86bb = Delete from Disk
+
+## src/app/readouts.rs
+text-rapid-rate-units-98efde = Rapid rate units
 
 ## src/app/selection_2d.rs
 text-moved-the-picture-0422c5 = Moved the picture
@@ -55,11 +144,50 @@ text-cross-section-drag-a-line-8368f2 = Cross Section: drag a line across the mo
 text-trim-click-a-piece-of-7e52b4 = Trim: click a piece of a vector to cut it away back to the crossings either side, or drag across pieces to cut each one
 text-draw-text-click-to-place-185052 = Draw Text: click to place the text; click between two letters to bring them together (Shift: apart, Ctrl: by more); Shift-click text to edit it
 
+## src/app/send.rs
+text-not-sent-the-files-on-3ef5e6 = Not sent: the files on the machine were kept
+text-not-uploaded-the-files-on-ce5154 = Not uploaded: the files on the machine were kept
+text-delete-it-and-all-in-1e86e1 = Delete it and all in it
+text-delete-it-d03453 = Delete it
+
+## src/app/setup_material.rs
+text-more-settings-for-this-job-d5f6f3 = More settings for this job…
+text-change-my-defaults-565567 = Change my defaults…
+
+## src/app/shortcuts_page.rs
+text-press-a-key-with-ctrl-1430fd = Press a key (with Ctrl, Alt or Shift if you like: Shift+M is a shortcut of its own, apart from M) or a mouse button: the wheel, or a thumb button. Esc stops.
+text-the-arrow-keys-nudge-the-662137 = The arrow keys nudge the selection (with Shift or Ctrl for smaller steps), so they can't be shortcuts. Press another key or button.
+text-ctrl-c-ctrl-x-and-158220 = Ctrl+C, Ctrl+X and Ctrl+V always copy, cut and paste, so they can't run anything else. Press another key or button.
+text-the-right-button-opens-menus-cd4017 = The right button opens menus, so it can't be a shortcut. Press another key or button.
+text-panning-is-done-by-holding-81ed8a = Panning is done by holding a mouse button and dragging, so it needs a button: press the wheel, or a thumb button.
+
+## src/app/snapping.rs
+text-snapping-options-a80827 = Snapping Options
+
 ## src/app/surfacing.rs
 text-this-cuts-your-spoilboard-not-63183d = This cuts your spoilboard, not your material. Take everything off the bed first. Zero X and Y at the spoilboard's front-left corner, and Z on top of the spoilboard.
 text-select-the-closed-outline-of-6674fc = Select the closed outline of what to flatten
 
+## src/app/tips.rs
+text-getting-started-50521e = Getting started
+text-drawing-and-editing-b481cc = Drawing and editing
+text-3d-models-9dfe30 = 3D models
+text-toolpaths-524ed9 = Toolpaths
+text-preview-save-and-send-d1b063 = Preview, save and send
+text-settings-help-and-updates-5a6aa8 = Settings, help and updates
+text-cutting-safely-ac5923 = Cutting safely
+text-short-tips-for-getting-more-038b37 = Short tips for getting more out of PowerWhittle. One is shown each time PowerWhittle starts, one you have not seen yet (a few come up more often than others), until you have seen them all and they come round again; turn that off in the tip's window or in **Edit ▸ Options ▸ General**. A tip counts as seen once it is on screen, from **Next** or **Previous** too. Which you have seen is kept with your settings on this computer and goes nowhere else. The tip's window stays in front of PowerWhittle until you close it (see [Windows that open beside PowerWhittle](help:contents)). Each tip's **Tell me more** opens the help page about it.
+text-tell-me-more-ca75bd = Tell me more
+
+## src/app/title_bar.rs
+text-minimise-ee83c0 = Minimise
+text-restore-f87f71 = Restore
+text-maximise-642b7a = Maximise
+text-close-86acc3 = Close
+
 ## src/app/tool_sections.rs
+text-drag-knife-zero-z-with-2ae04e = Drag knife: zero Z with the blade tip touching the material. It presses in by the Pressure, a share of the Spring Travel, so no flute length is needed
+text-not-a-surfacing-bit-it-a1ead8 = Not a surfacing bit: it works, but a wide surfacing bit (Bit Type Surfacing Bit) flattens in fewer rows
 text-not-in-the-bit-library-1bfad5 = Not in the Bit Library: Select… one, or add it there
 text-no-bit-picked-yet-select-3cf169 = No bit picked yet: Select… one
 text-clear-with-bigger-bits-first-124334 = Clear with bigger bits first
@@ -76,6 +204,22 @@ text-all-visible-layers-6cbebc = All visible layers
 text-current-layer-only-e1bbf3 = Current layer only
 text-selected-layers-d4275e = Selected layers
 
+## src/app/toolpath_output.rs
+text-all-toolpaths-recalculated-589b77 = All toolpaths recalculated
+text-move-the-part-or-the-04fee0 = Move the part or the zone (laser and drill bank toolpaths are not clipped)
+text-toolpath-recalculated-1a3805 = Toolpath recalculated
+text-visible-toolpaths-recalculated-63dba0 = Visible toolpaths recalculated
+
+## src/app/tools_materials.rs
+text-materials-library-77c87e = Materials Library
+text-bit-library-57d44b = Bit library
+
+## src/app/trace_window.rs
+text-picture-186b29 = Picture
+
+## src/app/view_modes.rs
+text-measure-inspect-410ac6 = Measure / Inspect
+
 ## src/app/views.rs
 text-drop-to-open-or-import-8b9385 = Drop to open or import
 text-bottom-side-652dcd = Bottom Side
@@ -85,8 +229,21 @@ text-top-side-3356bf = Top Side
 text-web-api-running-adcc92 = WEB API Running
 text-web-api-not-running-8e060b = WEB API Not Running
 
+## src/form.rs
+text-none-458a20 = (none)
+
+## src/startup.rs
+text-powerwhittle-can-t-start-2ff5ae = PowerWhittle can't start
+
+## src/trust.rs
+text-unsigned-code-40a57f = Unsigned code
+
+## src/update.rs
+text-powerwhittle-updates-271141 = PowerWhittle Updates
+
 ## bug-report/src/lib.rs
 text-report-a-bug-here-8a183c = Report a Bug Here…
+text-report-a-bug-0cdb3a = Report a Bug
 text-tell-its-translators-abd49f = Tell its translators
 text-title-d471a9 = Title
 text-what-went-wrong-and-what-df8e3c = What went wrong, and what you expected
@@ -94,7 +251,6 @@ text-add-pictures-a70c71 = Add Pictures…
 text-leave-it-out-ff8ec9 = Leave it out
 text-submit-to-github-c468ad = Submit to GitHub
 text-give-it-a-title-a2eaec = Give it a title
-text-cancel-afca3b = Cancel
 text-sending-46e7bf = Sending…
 text-may-powerwhittle-send-these-with-bec8b1 = May PowerWhittle send these with your report?
 text-reports-are-public-on-github-6754ad = Reports are public on GitHub, so anyone can read them. Tick only what you are happy to share.
@@ -109,13 +265,13 @@ text-no-designs-or-files-only-4b6c09 = No designs or files: only these lines.
 text-no-named-part-of-the-cb83f4 = No named part of the window here
 
 ## bug-report/src/unapplied.rs
+text-changes-not-applied-yet-7de464 = ● Changes not applied yet
 text-your-changes-take-effect-when-e43d98 = Your changes take effect when you press Apply. Cancel throws them away.
 text-no-changes-waiting-bed35c = No changes waiting
 text-apply-77bbdb = Apply
 text-use-the-changes-now-and-aca9c4 = Use the changes now and keep this window open
 text-nothing-has-changed-yet-3a0940 = Nothing has changed yet
 text-throw-away-the-changes-not-99339e = Throw away the changes not applied yet and close
-text-close-86acc3 = Close
 text-close-this-window-if-some-cfc8ff = Close this window; if some changes aren't applied yet, it asks first
 text-apply-your-changes-bb5c50 = Apply your changes?
 text-you-changed-some-settings-but-a177bf = You changed some settings but haven't pressed Apply.
@@ -291,7 +447,6 @@ text-copy-settings-from-b0009f = Copy settings from
 text-the-name-made-from-the-d60735 = The name made from the tool's own sizes: leave empty to type the name. Modifiers: |U upper case, |L lower case, |0.00 decimals, |F inches as a fraction
 text-set-as-default-846d44 = Set as Default
 text-new-bits-of-this-type-36f97b = New bits of this type are named by this format
-text-restore-f87f71 = Restore
 text-form-851367 = Form
 text-use-selected-vector-2fb72c = Use Selected Vector
 text-half-the-tool-s-section-a881f8 = Half the tool's section, drawn upright: the axis at its left, the tip at its lowest point
@@ -331,12 +486,13 @@ text-finishing-stepover-6f4e82 = Finishing Stepover
 text-how-far-the-tool-moves-6438cc = How far the tool moves sideways between finishing passes, which leave the surface you see: 3D finishing, V-carved edges, chamfers and mouldings. A smaller step leaves finer ridges but takes longer; 8-10% suits a ball nose
 text-same-as-clearing-until-changed-3c4440 = same as clearing until changed
 text-spindle-speed-781c1f = Spindle Speed
-text-speed-6b8020 = Speed
 text-feed-rate-fde2e5 = Feed Rate
 text-rate-units-24479c = Rate Units
 text-plunge-rate-c2790c = Plunge Rate
 
 ## tool-database/src/manager.rs
+text-select-bit-014152 = Select Bit
+text-bit-library-f8a8eb = Bit Library
 text-cut-with-the-tool-shown-edfe00 = Cut with the tool shown, with its saved feeds, speeds and pass depth (any edits made here are kept); a catalogue's tool is copied into My Bits first
 text-pick-a-bit-in-the-b9c296 = Pick a bit in the list first
 text-pick-a-bit-in-the-90e118 = Pick a bit in the list

@@ -4,6 +4,8 @@
 ## Undo, the preview, gadgets and imports
 # $problems: what went wrong with each, separated by semicolons.
 status-gadgets-not-loaded = Some gadgets could not be loaded: { $problems }
+# $toolpath: its name; $zones: the zones' names joined by "and"; $setting: where clipping is turned on.
+status-cuts-into-keep-out = { $toolpath } cuts into keep-out zone { $zones } and will not be saved: move the part or the zone, or turn on clipping ({ $setting })
 status-undone = Undone
 status-redone = Redone
 status-no-machine-yet = No machine yet: add one in Machine ▸ Machine Configuration

@@ -210,8 +210,7 @@ pub(super) fn startup_tip(layout: WindowLayout, seen: &mut Vec<u64>, roll: u64) 
 /// The Help window's page of every tip, by subject, each linked to its help page.
 pub(super) fn markdown() -> String {
     let mut md = format!(
-        "[{}](help:contents)\n\n# {}\n\n{}\n",
-        t!("Contents"),
+        "# {}\n\n{}\n",
         tr!("tools-did-you-know"),
         t!(
             "Short tips for getting more out of PowerWhittle. One is shown each time PowerWhittle \

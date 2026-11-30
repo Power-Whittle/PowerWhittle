@@ -1,6 +1,7 @@
 //! A tool form's frame: its buttons, saved settings, heading and the errors and warnings at its
 //! foot.
 
+use super::panels::SELECTION_COUNT_HINT;
 use super::toolpath_output::KEEP_OUT_REFUSED;
 use super::{Align, CutCraftApp, Layout, Value, commit, egui, form};
 use cut_craft_bug_report::hint::HoverHint;
@@ -236,7 +237,7 @@ impl CutCraftApp {
             // the count beside the name, not on a row of its own
             if counts && let Some(text) = count.text() {
                 ui.weak(text)
-                    .on_hover_hint(super::panels::SELECTION_COUNT_HINT);
+                    .on_hover_hint(t!(SELECTION_COUNT_HINT));
             }
         });
         let step = self.form_guidance();
@@ -262,7 +263,7 @@ impl CutCraftApp {
                 && let Some(left_out) = count.left_out(open.label)
             {
                 ui.colored_label(ui.visuals().warn_fg_color, left_out)
-                    .on_hover_hint(super::panels::SELECTION_COUNT_HINT);
+                    .on_hover_hint(t!(SELECTION_COUNT_HINT));
             }
             if let Some(area) = texture_area_note(open.id, &open.params, count) {
                 if count.open > 0 {
@@ -270,7 +271,7 @@ impl CutCraftApp {
                 } else {
                     ui.weak(area)
                 }
-                .on_hover_hint(super::panels::SELECTION_COUNT_HINT);
+                .on_hover_hint(t!(SELECTION_COUNT_HINT));
             }
         }
     }

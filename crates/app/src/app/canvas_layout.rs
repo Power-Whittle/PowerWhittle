@@ -237,9 +237,10 @@ impl CutCraftApp {
     pub(super) fn canvas_search(&mut self, ui: &mut egui::Ui) {
         let row = ui.spacing().interact_size.y;
         let mut text = self.search.clone().unwrap_or_default();
+        let hint = self.named_with_keys(ui.ctx(), tr!("layouts-canvas-find"), "find_tool");
         let edit = ui.add(
             egui::TextEdit::singleline(&mut text)
-                .hint_text(tr!("layouts-canvas-find"))
+                .hint_text(hint)
                 .desired_width(SEARCH_ROWS * row),
         );
         // Ctrl+K opened it empty: the keyboard goes to the box

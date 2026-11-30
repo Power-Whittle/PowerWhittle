@@ -224,7 +224,7 @@ impl Updates {
         let id = egui::Id::unique("updates_window");
         let size = egui::vec2(460.0, 320.0);
         let pressed =
-            cut_craft_bug_report::dialog(ctx, id, "PowerWhittle Updates", size, &mut open, |ui| {
+            cut_craft_bug_report::dialog(ctx, id, &t!("PowerWhittle Updates"), size, &mut open, |ui| {
                 ui.set_max_width(440.0);
                 self.body(ui)
             })

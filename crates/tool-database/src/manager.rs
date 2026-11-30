@@ -492,10 +492,10 @@ impl Manager {
         cut_craft_bug_report::dialog_with_panels(
             ctx,
             tool_window(),
-            if self.selecting {
-                "Select Bit"
+            &if self.selecting {
+                cut_craft_i18n::t!("Select Bit")
             } else {
-                "Bit Library"
+                cut_craft_i18n::t!("Bit Library")
             },
             size,
             &mut open,

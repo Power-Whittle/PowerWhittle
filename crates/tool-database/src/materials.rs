@@ -253,7 +253,7 @@ impl MaterialsWindow {
         cut_craft_bug_report::dialog_with_panels(
             ctx,
             egui::Id::unique("materials_library_window"),
-            "Materials Library",
+            &cut_craft_i18n::t!("Materials Library"),
             size,
             &mut open,
             |ui| {

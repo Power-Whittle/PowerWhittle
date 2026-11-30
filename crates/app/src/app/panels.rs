@@ -166,7 +166,7 @@ fn confirm_delete(doomed: &[std::path::PathBuf]) -> bool {
         format!("these {} files", doomed.len())
     };
     let answer = super::message_dialog()
-        .set_title("Delete from Disk")
+        .set_title(t!("Delete from Disk"))
         .set_description(format!(
             "Delete {what} from your disk?\n\n{}\n\nThis can't be undone: they don't go \
              to the bin.",

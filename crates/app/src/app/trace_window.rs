@@ -507,7 +507,7 @@ impl CutCraftApp {
                     }
                 });
             if view.look == Look::Outlines {
-                ui.add(egui::Slider::new(&mut view.fade, 0.0..=1.0).text("Picture"))
+                ui.add(egui::Slider::new(&mut view.fade, 0.0..=1.0).text(t!("Picture")))
                     .on_hover_hint(tr!("trace-window-how-strongly-the-picture-shows"));
             }
             if ui

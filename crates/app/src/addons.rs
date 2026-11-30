@@ -276,7 +276,7 @@ impl Addons {
         let pressed = cut_craft_bug_report::dialog(
             ctx,
             id,
-            "Add-ons",
+            &t!("Add-ons"),
             egui::vec2(520.0, 420.0),
             &mut open,
             |ui| self.body(ui),

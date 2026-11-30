@@ -27,7 +27,7 @@ impl CutCraftApp {
             }
             Err(e) => {
                 message_dialog()
-                    .set_title("Import Cut List")
+                    .set_title(t!("Import Cut List"))
                     .set_description(format!("The cut list could not be imported.\n\n{e}"))
                     .show();
             }
@@ -491,7 +491,7 @@ impl CutCraftApp {
         if stale.is_empty() {
             self.warn(&made, &notes);
         } else {
-            self.recalculate_in_background(stale, "Toolpaths recalculated", move |app| {
+            self.recalculate_in_background(stale, &t!("Toolpaths recalculated"), move |app| {
                 app.warn(&made, &notes);
             });
         }

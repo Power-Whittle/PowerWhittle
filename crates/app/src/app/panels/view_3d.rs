@@ -404,7 +404,7 @@ impl CutCraftApp {
         }
         let mut speed = self.options.view_3d.spin_speed();
         let slider = egui::Slider::new(&mut speed, 2.0..=90.0)
-            .text("Speed")
+            .text(t!("Speed"))
             .suffix(" °/s")
             .fixed_decimals(0);
         let changed = ui

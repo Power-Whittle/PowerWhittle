@@ -650,7 +650,7 @@ impl Reporter {
         let (mut open, mut submit_now, mut cancel) = (true, false, false);
         let size = ctx.content_rect().size() * egui::vec2(FORM_SHARE, DIALOG_HEIGHT_SHARE);
         let id = egui::Id::unique("report_a_bug");
-        dialog(ctx, id, "Report a Bug", size, &mut open, |ui| {
+        dialog(ctx, id, &cut_craft_i18n::t!("Report a Bug"), size, &mut open, |ui| {
             if let Some((language, url)) = &translation {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(wording_note(language));

@@ -52,6 +52,17 @@ const SHOWN: &[&str] = &[
     "SelectableLabel::new",
     "set_message",
     "colored_label",
+    // windows, message boxes, drop-downs and links
+    "dialog",
+    "dialog_with_panels",
+    "from_label",
+    "set_description",
+    "set_title",
+    "link",
+    // status lines passed through the app's own helpers
+    "machines_changed",
+    "tools_changed",
+    "recalculate_in_background",
 ];
 
 pub(crate) fn sources() -> Vec<PathBuf> {
