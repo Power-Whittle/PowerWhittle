@@ -332,7 +332,11 @@ fn a_wide_window_widens_the_pages_to_keep_the_view_four_by_three() {
     let [Some(left), Some(right)] = wide[2] else {
         panic!("both docked")
     };
-    assert_eq!(left, right, "the pages share the room evenly");
+    // evenly, to the rounding of the split
+    assert!(
+        (left - right).abs() < 0.01,
+        "the pages share the room evenly: {left} {right}"
+    );
     assert!(left > narrow[0].unwrap(), "{left} from {narrow:?}");
     assert_eq!(wide[1], wide[2], "settled in the frame the window changed");
     let view = h.view_2d_area();
