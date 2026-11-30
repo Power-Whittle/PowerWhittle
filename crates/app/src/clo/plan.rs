@@ -121,13 +121,6 @@ pub enum Note {
 }
 
 impl Plan {
-    /// Every blank in sheet order, with the sheet it is cut from.
-    pub fn blanks(&self) -> impl Iterator<Item = (&Sheet, &Blank)> {
-        self.sheets
-            .iter()
-            .flat_map(|s| s.blanks.iter().map(move |b| (s, b)))
-    }
-
     /// How many copies were placed, on the saw and on blanks.
     pub fn placed(&self) -> usize {
         self.sheets
@@ -161,7 +154,7 @@ mod tests {
         let plan: Plan = serde_json::from_str(ANSWER).unwrap();
         assert_eq!(plan.sheets.len(), 1);
         assert_eq!(plan.placed(), 2);
-        assert_eq!(plan.blanks().next().unwrap().1.label, "A");
+        assert_eq!(plan.sheets[0].blanks[0].label, "A");
         assert_eq!(plan.unplaced[0].reason, Reason::TooBigForBed);
         assert_eq!(plan.unplaced[1].reason, Reason::Other);
         assert_eq!(

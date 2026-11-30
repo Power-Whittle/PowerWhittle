@@ -5,6 +5,7 @@
 
 pub mod diagram;
 pub mod plan;
+pub mod send;
 pub mod window;
 
 use cut_craft_core::cut_list::{CutList, CutSettings};
@@ -152,6 +153,7 @@ mod tests {
                 preset: "4 × 8 ft".into(),
                 ..CutStock::default()
             }],
+            ..CutList::default()
         }
     }
 

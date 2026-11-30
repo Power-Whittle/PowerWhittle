@@ -92,7 +92,7 @@ fn colours(ui: &egui::Ui) -> Colours {
 /// What a piece is called on the diagrams, by its id: its name and, for several copies, which.
 pub type Names = BTreeMap<String, (String, u32)>;
 
-fn title(names: &Names, p: &Placement) -> String {
+pub fn title(names: &Names, p: &Placement) -> String {
     match names.get(&p.piece) {
         Some((name, qty)) if *qty > 1 => format!("{name} {}", p.copy),
         Some((name, _)) => name.clone(),

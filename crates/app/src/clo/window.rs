@@ -21,6 +21,7 @@ pub enum Ask {
     Install,
     Settings,
     ShowOnCanvas(u64),
+    SendToJob,
 }
 
 /// The window's own state: what is shown, kept while it is open.
@@ -92,6 +93,15 @@ pub fn show(ui: &mut egui::Ui, view: &mut View, s: Shown<'_>) -> Vec<Ask> {
                 });
         });
     egui::CentralPanel::default().show(ui, |ui| {
+        let ready = plan.is_some_and(|p| !p.sheets.is_empty()) && !out_of_date && !busy;
+        if ui
+            .add_enabled(ready, egui::Button::new(tr!("clo-send-to-job")))
+            .on_hover_text(tr!("clo-send-to-job-hint"))
+            .on_disabled_hover_text(tr!("clo-send-to-job-not-ready"))
+            .clicked()
+        {
+            asks.push(Ask::SendToJob);
+        }
         egui::ScrollArea::vertical()
             .id_salt("clo-diagrams-scroll")
             .show(ui, |ui| diagrams(ui, view, list, plan, units));
@@ -529,8 +539,8 @@ fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
     }
 }
 
-/// What each piece is called on the diagrams.
-fn names(list: &CutList) -> Names {
+/// What each piece is called on the diagrams and in the job.
+pub fn piece_names(list: &CutList) -> Names {
     list.pieces
         .iter()
         .map(|p| (p.id.clone(), (p.name.clone(), p.qty)))
@@ -542,7 +552,7 @@ fn diagrams(ui: &mut egui::Ui, view: &mut View, list: &CutList, plan: Option<&Pl
         ui.label(tr!("clo-no-plan"));
         return;
     };
-    let names = names(list);
+    let names = piece_names(list);
     view.sheet = view.sheet.min(plan.sheets.len() - 1);
     ui.horizontal_wrapped(|ui| {
         for (i, s) in plan.sheets.iter().enumerate() {
@@ -574,7 +584,7 @@ fn diagrams(ui: &mut egui::Ui, view: &mut View, list: &CutList, plan: Option<&Pl
     }
 }
 
-fn stock_title(s: &CutStock, units: Units) -> String {
+pub fn stock_title(s: &CutStock, units: Units) -> String {
     let size = if s.preset.is_empty() {
         shop_size(s.length, s.width, units)
     } else {

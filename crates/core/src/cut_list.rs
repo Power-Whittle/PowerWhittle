@@ -14,11 +14,14 @@ use serde::{Deserialize, Serialize};
 pub struct CutList {
     pub pieces: Vec<CutPiece>,
     pub stock: Vec<CutStock>,
+    /// The names of the sheets Send to Job made, so sending again updates them in place.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sent: Vec<String>,
 }
 
 impl CutList {
     pub fn is_empty(&self) -> bool {
-        self.pieces.is_empty() && self.stock.is_empty()
+        self.pieces.is_empty() && self.stock.is_empty() && self.sent.is_empty()
     }
 
     /// An id no piece or stock line has yet: `prefix` and a number.

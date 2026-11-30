@@ -5,7 +5,7 @@
 use super::{CutCraftApp, egui};
 use crate::clo::{self, plan::Plan, window};
 use cut_craft_core::Change;
-use cut_craft_core::cut_list::{CutList, CutPiece, CutSettings};
+use cut_craft_core::cut_list::{AddPieces, CutList, CutPiece, CutSettings};
 use cut_craft_i18n::tr;
 
 /// The window's state while PowerWhittle runs.
@@ -59,11 +59,9 @@ impl CutCraftApp {
         let mut settings = self.options.cut_list_optimizer.clone();
         let installed = self.addons.dir().and_then(clo::find).is_some();
         let (bit, bed, units) = (self.clo_bit(), self.clo_bed(), self.doc.job.units);
-        let out_of_date = self
-            .clo
-            .planned_for
-            .as_ref()
-            .is_some_and(|(l, s)| *l != list || *s != settings);
+        let out_of_date = self.clo.planned_for.as_ref().is_some_and(|(l, s)| {
+            (&l.pieces, &l.stock) != (&list.pieces, &list.stock) || *s != settings
+        });
         let mut open = true;
         let mut asks = Vec::new();
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(70.0, 40.0));
@@ -127,6 +125,7 @@ impl CutCraftApp {
             window::Ask::Settings => {
                 self.clo.settings = Some(self.options.cut_list_optimizer.clone());
             }
+            window::Ask::SendToJob => self.clo_send(),
             window::Ask::ShowOnCanvas(id) => {
                 let id = cut_craft_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
@@ -172,8 +171,35 @@ impl CutCraftApp {
         let (_, list, settings) = self.clo.running.take().expect("checked above");
         match answer {
             Ok(plan) => {
+                let straight_away = settings.add_pieces == AddPieces::StraightAway;
                 self.clo.plan = Some(plan);
                 self.clo.planned_for = Some((list, settings));
+                self.clo.error = None;
+                // Straight away: each new plan goes into the drawing without Send to Job
+                if straight_away {
+                    self.clo_send();
+                }
+            }
+            Err(e) => self.clo.error = Some(e),
+        }
+    }
+
+    /// Send to Job: the plan's sheets into the job, as one Undo step.
+    fn clo_send(&mut self) {
+        let Some(plan) = &self.clo.plan else {
+            return;
+        };
+        let list = self
+            .clo
+            .draft
+            .clone()
+            .unwrap_or_else(|| self.doc.cut_list.clone());
+        match clo::send::send(&self.doc, &list, plan) {
+            Ok(change) => {
+                self.record(Ok(change), &tr!("clo-sent"));
+                // the job now remembers the sheets sent: the window shows that list
+                self.clo.draft = Some(self.doc.cut_list.clone());
+                self.clo.seen = Some(self.doc.cut_list.clone());
                 self.clo.error = None;
             }
             Err(e) => self.clo.error = Some(e),

@@ -21,6 +21,22 @@ add-on; the first time, press **Install Cut List Optimizer Add-on** in its windo
    in red, numbered in the order to make them. Sizes read like a tape: inches to the nearest
    1/16, millimetres to the tenth.
 
+## Send to Job
+
+Press **Send to Job** to put the plan into the job. Each stock sheet becomes a sheet of its own,
+with its saw pieces and CNC blanks drawn on the locked **Saw** layer as a guide for the table
+saw. Each CNC blank becomes a sheet too, its size and material taken from the stock, with its
+parts on the **CNC** layer ready for toolpaths. Every piece is a named part. A piece added from a
+shape is that shape, turned the way the plan placed it; any other piece is a rectangle.
+
+Press it again after changing the cut list and optimizing: the same sheets are updated, and
+anything else on them, such as toolpaths, stays. A sheet no longer needed goes, unless you added
+something to it. Send to Job won't change the sheet that is open: open another sheet first. The
+whole send is one Undo step.
+
+With **Add pieces to the drawing** set to **Straight away**, every Optimize sends the plan by
+itself.
+
 ## Cut preference
 
 - **Either (least waste)**: shapes go to the CNC and plain rectangles to the table saw, unless
@@ -52,6 +68,7 @@ Press **⚙ Settings** for:
 - **Smallest offcut kept**: smaller leftovers count as scrap.
 - **Bit between CNC parts**: the gap between parts on a blank. By default it is the job's
   Profile bit, or 1/4 in when there is none.
-- **Add pieces to the drawing**: when Send to Job puts the pieces into the drawing.
+- **Add pieces to the drawing**: **When sent** (press Send to Job) or **Straight away** (each
+  Optimize sends the plan).
 
 The cut list is saved with the job, and each change to it is one Undo step.
