@@ -886,10 +886,7 @@ impl CutCraftApp {
                     }
                     ui.separator();
                 }
-                ui.label(tr!(
-                    "panels-current-tool",
-                    tool = self.status.current_tool.as_str()
-                ));
+                ui.label(tr!("panels-current-tool", tool = self.shown_tool()));
                 ui.separator();
                 if self.screen == Screen::Job
                     && let Some(count) = self.doc.selected_vector_count().text()

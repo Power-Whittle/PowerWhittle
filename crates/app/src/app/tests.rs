@@ -32,6 +32,7 @@ mod materials;
 mod models_3d;
 mod models_in_3d;
 mod moving;
+mod node_edit_on_click;
 mod nodes_and_text;
 mod previews;
 mod ribbon;

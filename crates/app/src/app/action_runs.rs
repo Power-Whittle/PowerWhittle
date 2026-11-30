@@ -270,31 +270,38 @@ impl CutCraftApp {
             .unwrap_or("contents")
     }
 
-    /// Pan, Measure and Zoom Box: a tool of the 2D view's own in hand, named `id` in the
-    /// status bar.
-    pub(super) fn pick_view_tool(&mut self, tool: ViewTool, id: &str) {
+    /// Pan, Measure and Zoom Box: a tool of the 2D view's own in hand. The status bar names
+    /// it from the tool itself ([`Self::shown_tool`]), so however it is put away the name
+    /// goes with it.
+    pub(super) fn pick_view_tool(&mut self, tool: ViewTool) {
         self.view_tool = Some(tool);
-        self.status.current_tool = self.tool_label(id);
+    }
+
+    /// The tool the status bar names: the view tool in hand, else the tool or form under it.
+    pub(super) fn shown_tool(&self) -> String {
+        match self.view_tool {
+            Some(tool) => self.tool_label(tool.id()),
+            None => self.status.current_tool.clone(),
+        }
     }
 
     /// Transform: the move and rotate handles, or back to Select.
     pub(super) fn toggle_transform(&mut self) {
         self.rotating = false;
-        self.toggle_view_tool(ViewTool::Transform, "transform");
+        self.toggle_view_tool(ViewTool::Transform);
     }
 
     /// Node Edit (N): the nodes' handles, or back to Select.
     pub(super) fn toggle_node_edit(&mut self) {
         self.node_mirror = [false, false];
-        self.toggle_view_tool(ViewTool::NodeEdit, "node_edit");
+        self.toggle_view_tool(ViewTool::NodeEdit);
     }
 
-    fn toggle_view_tool(&mut self, tool: ViewTool, id: &str) {
+    fn toggle_view_tool(&mut self, tool: ViewTool) {
         if self.view_tool == Some(tool) {
             self.view_tool = None;
-            self.status.current_tool = self.tool_label("select");
         } else {
-            self.pick_view_tool(tool, id);
+            self.pick_view_tool(tool);
         }
     }
 

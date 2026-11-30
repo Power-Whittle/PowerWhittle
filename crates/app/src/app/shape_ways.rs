@@ -125,11 +125,11 @@ impl CutCraftApp {
     /// Whether tool `id`'s button shows as in hand: its tool is, or another way to draw its
     /// shape that has no button of its own.
     pub(super) fn tool_in_hand(&self, id: &str) -> bool {
-        let current = &self.status.current_tool;
-        *current == self.tool_label(id)
+        let current = self.shown_tool();
+        current == self.tool_label(id)
             || flyout::ways_of(id).iter().any(|w| {
                 !flyout::has_button(w.id, self.options.general.other_ways)
-                    && *current == self.tool_label(w.id)
+                    && current == self.tool_label(w.id)
             })
     }
 }

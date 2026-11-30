@@ -239,7 +239,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("transform", "Transform", "Transform: click an object to move, size or rotate it with handles you drag; click it again to switch between sizing and rotating")
         .run(|a, _| a.toggle_transform()),
     act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centres as drawing does; hold Shift to place them freely), or click an object to see its size")
-        .run(|a, _| a.pick_view_tool(ViewTool::Measure, "measure_inspect")),
+        .run(|a, _| a.pick_view_tool(ViewTool::Measure)),
     act("print", "Print to PDF", "Print to PDF: opens the 2D view as a PDF in your PDF viewer, to check and print from there").window()
         .run(|a, _| a.print_drawing()),
     act("save_all_visible_toolpaths_as_template", "Save All Visible Toolpaths as Template", "Save the settings and tools of every toolpath shown in the list, to make the same \
@@ -361,9 +361,9 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("interface_layout", "Window Layout", "Window Layout: pick how the window is arranged: Ribbon, Rail, Canvas or Classic").window()
         .run(|a, _| a.open_layout_picker()),
     act("pan", "Pan", "Pan: drag the 2D view to slide the drawing round, without changing how close you are").icon("view/pan.png")
-        .run(|a, _| a.pick_view_tool(ViewTool::Pan, "pan")),
+        .run(|a, _| a.pick_view_tool(ViewTool::Pan)),
     act("zoom_box", "Zoom Box", "Zoom Box: drag a box round the part of the drawing you want to fill the view").icon("view/zoom_box.png")
-        .run(|a, _| a.pick_view_tool(ViewTool::ZoomBox, "zoom_box")),
+        .run(|a, _| a.pick_view_tool(ViewTool::ZoomBox)),
     act("zoom_to_job", "Zoom to Job", "Zoom to Job: fits the whole material into the view, however far you zoomed").icon("view/zoom_to_job.png")
         .run(|a, _| a.camera = None),
     act("zoom_to_drawing", "Zoom to Drawing", "Zoom to Drawing: fits everything you have drawn into the view, even what is off the material. In the 3D view F does it too, with the pointer over the view and no text box being typed in; F6 always does").keys("F6")

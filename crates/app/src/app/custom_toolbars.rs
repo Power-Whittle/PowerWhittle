@@ -476,7 +476,7 @@ impl CutCraftApp {
                             ),
                             None => egui::Button::new(&label),
                         }
-                        .selected(self.status.current_tool == label);
+                        .selected(self.shown_tool() == label);
                         let response = ui.add_enabled(self.available(id), button);
                         self.with_guidance(response, id)
                             .on_disabled_hover_text(self.unavailable_why(id))
