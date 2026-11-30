@@ -114,7 +114,7 @@ each and pick one, or use **View ▸ Window Layout** or **Options ▸ General �
 Every tool is in every layout; only where the buttons sit changes. **Ctrl+K** finds a tool by
 name whichever you use.
 
-**General ▸ Customize Toolbars...**, at the top of the page, opens
+**General ▸ Customize Toolbars…**, at the top of the page, opens
 [Customize Toolbars](help:customize_toolbars) at once, to build your own toolbars.
 
 **General ▸ Show a tip when PowerWhittle starts** shows a [Did You Know?](help:tips) tip you have

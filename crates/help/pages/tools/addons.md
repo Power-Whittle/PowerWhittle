@@ -10,7 +10,7 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
 ## Steps
 
-1. Open **Gadgets ▸ Add-ons...** and press **Install** beside the add-on you want. One that is not official asks before it installs.
+1. Open **Gadgets ▸ Add-ons…** and press **Install** beside the add-on you want. One that is not official asks before it installs.
 
    ![Step 1](pictures/addons/step-1.png)
 
@@ -20,7 +20,7 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
 ## Install an add-on
 
-1. Open **Gadgets ▸ Add-ons...** (also at the foot of **Gadgets ▸ My Gadgets**).
+1. Open **Gadgets ▸ Add-ons…** (also at the foot of **Gadgets ▸ My Gadgets**).
 2. Press **Install** beside the add-on you want. For one that is not on the list, type its
    GitHub repository under **Install from GitHub** (such as `owner/name`, or paste its link)
    and press **Install**.
@@ -102,7 +102,7 @@ unsigned code only after you have said yes in the window.
 
 ## Update or remove
 
-Open **Add-ons...** again: an add-on with a newer release shows an **Update** button.
+Open **Add-ons…** again: an add-on with a newer release shows an **Update** button.
 **Remove** asks first, because you would have to download it again to use it. A removed
 add-on leaves My Gadgets at once; a removed gadget leaves the menu when PowerWhittle restarts.
 

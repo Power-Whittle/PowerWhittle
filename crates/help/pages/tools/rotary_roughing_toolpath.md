@@ -53,7 +53,7 @@ the list's order changes above it, it goes out of date (⚠) until it is recalcu
 toolpaths in the list asks first, with **Put it back** to undo the move.
 
 **Advanced rotary mode** (Edit ▸ Options ▸ Toolpath Settings, or **Toolpaths ▸ Advanced Rotary
-Mode...**, which opens it with the setting ringed) turns this off for every rotary toolpath:
+Mode…**, which opens it with the setting ringed) turns this off for every rotary toolpath:
 each then cuts the whole blank, as if nothing were above it, and you decide what it cuts with
 its **Start**, **End** and **Allowance**.
 

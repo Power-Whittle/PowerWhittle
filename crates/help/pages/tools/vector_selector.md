@@ -3,13 +3,13 @@ reviewed: 2026-11-29
 see-also: select_vectors_inside, select_all_vectors, unselect_all
 ---
 
-**Vector Selector** (Edit ▸ Selection ▸ Vector Selector...) selects vectors by what they are, not
+**Vector Selector** (Edit ▸ Selection ▸ Vector Selector…) selects vectors by what they are, not
 by clicking them: open ones, closed ones, circles, or circles of one size. Use it to pick every
 hole of one size to drill.
 
 ## Steps
 
-1. Choose **Edit ▸ Selection ▸ Vector Selector...** to select vectors by what they are, not by clicking.
+1. Choose **Edit ▸ Selection ▸ Vector Selector…** to select vectors by what they are, not by clicking.
 
    ![Step 1](pictures/vector_selector/step-1.png)
 

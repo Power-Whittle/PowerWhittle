@@ -68,6 +68,19 @@ text-not-made-to-keep-out-6de469 = Not made, to keep out of a keep-out zone
 ## src/app/gestures_2d.rs
 text-inside-a-group-click-an-37b17e = Inside a group: click an item to move, size or change it on its own, double-click a group in it to go further in or text to edit it; Esc or a double-click on empty space steps out
 
+## src/app/help.rs
+text-powerwhittle-help-ddff2e = PowerWhittle Help
+text-other-tools-like-this-9f76eb = Other tools like this
+text-related-2466d8 = Related
+text-what-links-here-c381e4 = What links here
+text-help-contents-962274 = Help Contents
+text-design-page-25546e = Design page
+text-toolpaths-page-ee8890 = Toolpaths page
+text-design-8d02ef = Design
+text-toolpaths-524ed9 = Toolpaths
+text-no-help-written-for-this-1cee75 = No help written for this tool yet.
+text-settings-058728 = Settings
+
 ## src/app/machine_setup.rs
 text-tool-changer-changed-41b905 = Tool changer changed
 text-tool-changer-changed-bits-numbered-889dd2 = Tool changer changed; bits numbered by their slots
@@ -172,7 +185,6 @@ text-select-the-closed-outline-of-6674fc = Select the closed outline of what to 
 text-getting-started-50521e = Getting started
 text-drawing-and-editing-b481cc = Drawing and editing
 text-3d-models-9dfe30 = 3D models
-text-toolpaths-524ed9 = Toolpaths
 text-preview-save-and-send-d1b063 = Preview, save and send
 text-settings-help-and-updates-5a6aa8 = Settings, help and updates
 text-cutting-safely-ac5923 = Cutting safely

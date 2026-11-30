@@ -19,7 +19,7 @@ GitHub whether there is a new version. If there is, it asks you:
 
 **Help ▸ Check for Updates** asks GitHub straight away, whenever you like. So does the
 version number in the bottom-right corner of the window: right-click it (for example
-**v0.7.6**) and choose **Check for Updates...**.
+**v0.7.6**) and choose **Check for Updates…**.
 
 ![Right-clicking the version number in the bottom-right corner, with Check for Updates in its menu](pictures/update-version-menu.png)
 

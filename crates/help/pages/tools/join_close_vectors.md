@@ -4,7 +4,7 @@ see-also: join_vectors, join_open_ends, select_all_open_vectors
 ---
 
 **Join / Close Vectors** joins two open vectors into one at their closest ends, or closes one
-open vector. Right-click the selection ▸ **Join / Close Vectors...**.
+open vector. Right-click the selection ▸ **Join / Close Vectors…**.
 
 ## Steps
 
@@ -12,7 +12,7 @@ open vector. Right-click the selection ▸ **Join / Close Vectors...**.
 
    ![Step 1](pictures/join_close_vectors/step-1.png)
 
-2. Right-click and choose **Join / Close Vectors...**, then pick how the gap is filled.
+2. Right-click and choose **Join / Close Vectors…**, then pick how the gap is filled.
 
    ![Step 2](pictures/join_close_vectors/step-2.png)
 

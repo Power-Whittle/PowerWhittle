@@ -14,10 +14,10 @@ changes.
 
 ## Saving a backup yourself
 
-1. Choose **Help ▸ Back Up Settings...**.
+1. Choose **Help ▸ Back Up Settings…**.
 2. Every part is ticked to start with. **Untick** any you don't want in this backup.
    Point at a part to see what it holds.
-3. Press **Save Backup...** and choose where to save it. The file ends in `.ccbackup`.
+3. Press **Save Backup…** and choose where to save it. The file ends in `.ccbackup`.
 
 The status bar says where the backup was saved.
 
@@ -75,7 +75,7 @@ and why. Its settings:
 - **Backups to keep**: 10 to start with. When there are more, the oldest automatic backup is
   removed. Backups you save yourself, even into that folder, are never removed.
 
-**Back Up Now...** opens **Help ▸ Back Up Settings**, and **Open Backups Folder** shows
+**Back Up Now…** opens **Help ▸ Back Up Settings**, and **Open Backups Folder** shows
 the folder.
 
 ## Restoring a backup

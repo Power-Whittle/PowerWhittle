@@ -47,7 +47,7 @@ with how to fix what it found.
 
 ![Every warning ticked, Save Toolpaths ready](pictures/checks/checks-ticked.png)
 
-**Save Toolpaths...** and **Send to Machine** stay greyed until every ✖ and ⚠ is ticked.
+**Save Toolpaths…** and **Send to Machine** stay greyed until every ✖ and ⚠ is ticked.
 Ticking says *I have read this, and it is what I want*: you decide. Only a ⛔ Could
 damage the machine is refused, whatever is ticked.
 
@@ -59,7 +59,7 @@ is still ticked on its own.
 
 If you would rather not tick the ⚠ warnings at all, switch on **Save without ticking
 warnings** in [Edit ▸ Options ▸ Toolpaths](help:settings). The ⚠ warnings still show,
-but **Save Toolpaths...** and **Send to Machine** no longer wait for them. It is off at
+but **Save Toolpaths…** and **Send to Machine** no longer wait for them. It is off at
 first. It never covers:
 
 - a ✖ Must fix, which still needs its tick and Save Anyway;

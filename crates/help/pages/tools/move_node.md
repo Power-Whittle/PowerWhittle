@@ -6,7 +6,7 @@ see-also: move_nodes, move_handle, node_edit, insert_point
 Drag a node (one of the squares) in [Node Edit](help:node_edit) to move it; a curve's handles
 move with it. To bend a curve instead, drag one of its round handles
 ([Move Handle](help:move_handle)). To put a node exactly where you want it, right-click it and
-choose **Node Position...**, then type where it goes.
+choose **Node Position…**, then type where it goes.
 
 ## Steps
 
@@ -14,7 +14,7 @@ choose **Node Position...**, then type where it goes.
 
    ![Step 1](pictures/move_node/step-1.png)
 
-2. Choose **Node Position...** and type where the node goes.
+2. Choose **Node Position…** and type where the node goes.
 
    ![Step 2](pictures/move_node/step-2.png)
 

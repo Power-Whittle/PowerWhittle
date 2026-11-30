@@ -5,11 +5,11 @@ see-also: import_component_3d_model, slice, orientate_3d_model
 
 **Segment 3D Model** cuts a model into pieces with flat planes, so a model with undercuts can be
 machined in parts on a 3-axis machine and glued together. Choose **File ▸ Import ▸ Segment 3D
-Model...**. The pieces are laid side by side as components, their tops at the material's surface.
+Model…**. The pieces are laid side by side as components, their tops at the material's surface.
 
 ## Steps
 
-1. Choose **File ▸ Import ▸ Segment 3D Model...** and pick the model's STL file.
+1. Choose **File ▸ Import ▸ Segment 3D Model…** and pick the model's STL file.
 
    ![Step 1](pictures/segment_3d_model/step-1.png)
 
