@@ -353,7 +353,7 @@ pub enum IntersectionCheck {
 pub struct JobDefaults {
     /// Start with the start page (recent files, the sample project) and fill in every job
     /// setting before a new job opens, as PowerWhittle used to. Off opens a blank job straight
-    /// away, made with the settings below; Setup Material changes its size any time
+    /// away, made with the settings below; Set Up Material changes its size any time
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[schemars(title = "Classic Startup Flow")]
     pub classic_startup: bool,

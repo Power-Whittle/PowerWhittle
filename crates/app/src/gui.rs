@@ -687,7 +687,7 @@ impl MenuSystem {
             MenuItem::submenu("Text", text_items(doc)),
             MenuItem::separator(),
             MenuItem::with_action("Name Part...", "name_part"),
-            MenuItem::with_action("Object Properties", "object_properties"),
+            MenuItem::with_action("Object Properties...", "object_properties"),
             MenuItem::with_action("Bitmap Properties", "bitmap_properties")
                 .enabled(!doc.selected_bitmaps.is_empty()),
             MenuItem::separator(),

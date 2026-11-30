@@ -78,7 +78,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "job_setup",
         steps: &[
             Step {
-                caption: "Job Setup holds every setting of this job's material. Press **Setup \
+                caption: "Job Setup holds every setting of this job's material. Press **Set Up \
                           Material** (under File Operations).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);

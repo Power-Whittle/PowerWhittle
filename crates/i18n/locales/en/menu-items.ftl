@@ -89,6 +89,7 @@ menu-item-fold-tool-groups-into-one-button = Fold Tool Groups into One Button
 menu-item-move-earlier = Move Earlier
 menu-item-move-later = Move Later
 menu-item-remove-from-favourites = Remove from Favourites
+menu-item-help-on-this-tool = Help on This Tool
 menu-item-show-as-its-own-section = Show as Its Own Section
 menu-item-all-tabs-in-one-row = All Tabs in One Row
 menu-item-every-tab-as-its-own-section = Every Tab as Its Own Section
