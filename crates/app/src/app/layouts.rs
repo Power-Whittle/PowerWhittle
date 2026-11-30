@@ -160,7 +160,8 @@ impl CutCraftApp {
         cut_craft_bug_report::mark(ui, "Browser");
         ui.horizontal_wrapped(|ui| {
             for (i, tab) in INSPECTOR_TABS.iter().enumerate() {
-                ui.selectable_value(&mut self.inspector_tab, i, page_tab_name(tab));
+                let head = ui.selectable_value(&mut self.inspector_tab, i, page_tab_name(tab));
+                crate::marks::note(ui, &format!("list:{tab}"), head.rect);
             }
         });
         ui.separator();

@@ -173,7 +173,7 @@ fn a_ribbon_group_with_no_tool_for_this_machine_is_left_off() {
 /// and a frame for a list opened then to draw.
 fn revealed(h: &mut Harness, mark: &str) -> bool {
     crate::marks::forget(&h.ctx, mark);
-    h.app.reveal(mark);
+    h.reveal(mark);
     for _ in 0..3 {
         h.frame(vec![]);
     }
@@ -188,23 +188,20 @@ fn a_tool_is_shown_on_the_ribbon_tab_that_holds_it_its_group_list_opened_if_need
     h.frame(vec![]);
     // on another tab: the Ribbon turns to it
     assert!(revealed(&mut h, "tool:pocket_toolpath"));
-    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Toolpaths");
+    assert_eq!(h.ribbon_tab(), "Toolpaths");
     assert!(revealed(&mut h, "tool:sculpt"));
-    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Model");
+    assert_eq!(h.ribbon_tab(), "Model");
     // among its group's icons: no list opens over the window
     assert!(revealed(&mut h, "tool:draw_rectangle"));
-    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Design");
+    assert_eq!(h.ribbon_tab(), "Design");
     assert!(!egui::Popup::is_any_open(&h.ctx));
     // a tool past the icons its group has room for: the group's list opens, the tool in it
-    let group = h
-        .app
-        .toolbar
-        .groups
+    let tools = h.group_tools("Create Vectors");
+    let late = tools
         .iter()
-        .find(|g| g.name == "Create Vectors")
-        .copied()
+        .rev()
+        .find(|id| h.offered(id))
         .expect("Create Vectors");
-    let late = *group.tools.iter().rev().find(|id| h.offered(id)).unwrap();
     crate::marks::forget(&h.ctx, &format!("tool:{late}"));
     h.frame(vec![]);
     h.frame(vec![]);
@@ -223,12 +220,15 @@ fn a_row_is_shown_with_the_browser_open_on_its_list() {
     h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
     crate::marks::switch_on(&h.ctx);
     h.frame(vec![]);
-    let layer = format!("layer:{}", h.app.doc.layers[0].name);
+    let layer = format!("layer:{}", h.first_layer_name());
     assert!(revealed(&mut h, &layer));
-    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Layers");
+    assert_eq!(h.inspector_tab(), "Layers");
     assert!(revealed(&mut h, "tool:add_sheet"));
-    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Sheets");
+    assert_eq!(h.inspector_tab(), "Sheets");
+    // a list's own tab, with its list open
+    assert!(revealed(&mut h, "list:Components"));
+    assert_eq!(h.inspector_tab(), "Components");
     // the toolpath list's buttons are in its list too
     assert!(revealed(&mut h, "button:toolpaths_new_group"));
-    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Toolpaths");
+    assert_eq!(h.inspector_tab(), "Toolpaths");
 }

@@ -307,7 +307,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "A flat component covering the material joins the Components list.",
                 setup: |app, ctx| app.invoke(ctx, "add_zero_plane"),
-                mark: Mark::None,
+                mark: Mark::At("component:Zero Plane"),
             },
         ],
     },
@@ -434,7 +434,7 @@ pub(super) const TOURS: &[Tour] = &[
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
                 },
-                mark: Mark::None,
+                mark: Mark::At("component:Shape"),
             },
             Step {
                 caption: "Open **Model** and press **Sculpt** (under Shape Editing).",
@@ -457,7 +457,7 @@ pub(super) const TOURS: &[Tour] = &[
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
                 },
-                mark: Mark::None,
+                mark: Mark::At("component:Shape"),
             },
             Step {
                 caption: "Open **Model** and press **Smooth Selected Components** (under Shape \
@@ -826,7 +826,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "A new part holding the model joins the Components list; the others are hidden.",
                 setup: |app, ctx| app.invoke(ctx, "create_component_from_visible_model"),
-                mark: Mark::None,
+                mark: Mark::At("component:Visible Model"),
             },
         ],
     },

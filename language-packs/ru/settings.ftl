@@ -2173,8 +2173,6 @@ setting-gap-a1b96f = Зазор
 setting-x-and-y-are-the-156819 = X и Y — зазоры между габаритами копий
 setting-the-distance-between-copies-across-ff7e75 = Расстояние между копиями поперёк задания
 setting-the-distance-between-copies-up-25e799 = Расстояние между копиями вверх по заданию
-setting-only-cc6917 = Только
-setting-set-on-each-array-toolpath-278a82 = Задаётся для каждой созданной траектории массива: единственный копируемый источник
 
 ## Merged Toolpath (merged_toolpath)
 setting-what-the-toolpath-is-called-8a726a =

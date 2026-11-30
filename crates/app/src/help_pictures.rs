@@ -40,6 +40,8 @@ pub enum Mark {
     Shape(f64, f64),
     /// Every shape in the job.
     Everything,
+    /// The shapes selected, all of them.
+    Selected,
 }
 
 /// One step: its words, how the app is set up for it, and what to ring.
@@ -220,19 +222,14 @@ pub(super) fn where_is(app: &CutCraftApp, ctx: &egui::Context, mark: Mark) -> Op
     match mark {
         Mark::None => None,
         Mark::At(name) => crate::marks::get(ctx, name),
-        Mark::Everything => {
-            let view = app.views_drawn.transform()?;
-            let bounds = app
-                .doc
-                .vectors
-                .values()
-                .map(cut_craft_core::geometry::Path::bounds)
-                .reduce(cut_craft_core::geometry::Rect::union)?;
-            Some(egui::Rect::from_two_pos(
-                view.to_screen(bounds.min),
-                view.to_screen(bounds.max),
-            ))
-        }
+        Mark::Everything => around(app, app.doc.vectors.values()),
+        Mark::Selected => around(
+            app,
+            app.doc
+                .selection
+                .iter()
+                .filter_map(|id| app.doc.vectors.get(id)),
+        ),
         Mark::Shape(x, y) => {
             let at = app.doc.job.area().min + Point::new(x, y);
             let id = app.doc.pick(at, 2.0)?;
@@ -244,6 +241,21 @@ pub(super) fn where_is(app: &CutCraftApp, ctx: &egui::Context, mark: Mark) -> Op
             ))
         }
     }
+}
+
+/// Where on screen the box round `shapes` is, if there are any.
+fn around<'a>(
+    app: &CutCraftApp,
+    shapes: impl Iterator<Item = &'a cut_craft_core::geometry::Path>,
+) -> Option<egui::Rect> {
+    let view = app.views_drawn.transform()?;
+    let bounds = shapes
+        .map(cut_craft_core::geometry::Path::bounds)
+        .reduce(cut_craft_core::geometry::Rect::union)?;
+    Some(egui::Rect::from_two_pos(
+        view.to_screen(bounds.min),
+        view.to_screen(bounds.max),
+    ))
 }
 
 /// An orange ring round `rect` with the step's number beside it, over everything else.
@@ -302,7 +314,36 @@ fn crop(
         (cw, ch),
         (w32, h32),
     );
+    // the whole ring and its number in the picture, where it fits
+    let ring = place.expand(RING_REACH);
+    let x = take_in(x, cw, (ring.min.x, ring.max.x), pixels_per_point, w32);
+    let y = take_in(y, ch, (ring.min.y, ring.max.y), pixels_per_point, h32);
     image::imageops::crop_imm(&whole, x, y, cw, ch).to_image()
+}
+
+/// How far past the ringed thing the ring and its number reach, points.
+const RING_REACH: f32 = 22.0;
+
+/// A crop's `start` along one side, `size` long, slid the least that takes all of `span`
+/// (points) in, when it fits; still inside the window's `whole` length.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss
+)]
+fn take_in(start: u32, size: u32, span: (f32, f32), pixels_per_point: f32, whole: u32) -> u32 {
+    let (lo, hi) = (span.0 * pixels_per_point, span.1 * pixels_per_point);
+    if hi - lo > size as f32 {
+        return start;
+    }
+    let start = if hi > (start + size) as f32 {
+        hi.ceil() as u32 - size
+    } else if lo < start as f32 {
+        lo.max(0.0) as u32
+    } else {
+        start
+    };
+    start.min(whole.saturating_sub(size))
 }
 
 /// [`CROP`] in pixels, never more than the window.
@@ -350,6 +391,19 @@ mod tests {
             (800, 500),
             "never past the window"
         );
+    }
+
+    #[test]
+    fn a_crop_takes_in_a_long_ring_that_fits() {
+        // a form row from x 1000 to 1500 centred at 1250: an 880 crop there would end at 1690,
+        // past the window, so it slides back to 720 and holds the whole row
+        assert_eq!(take_in(720, 880, (1000.0, 1500.0), 1.0, 1600), 720);
+        // a row off the crop's right is taken in by sliding right, no further than needed
+        assert_eq!(take_in(0, 880, (500.0, 1000.0), 1.0, 1600), 120);
+        // and one off its left by sliding left
+        assert_eq!(take_in(600, 880, (400.0, 700.0), 1.0, 1600), 400);
+        // one longer than the crop stays centred
+        assert_eq!(take_in(300, 880, (100.0, 1500.0), 1.0, 1600), 300);
     }
 
     #[test]

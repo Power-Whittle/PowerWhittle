@@ -1,11 +1,12 @@
 //! Bringing a place in the window into sight the way a person gets there: a tool's button on
 //! the Ribbon tab that holds it, its group's list opened when the tool is not among the
-//! group's icons; a row of a list (a layer, a sheet, a component, a toolpath) in the
-//! browser with that list open. The help's step pictures and the How-to suite show each
-//! step's place so ([`super::help_pictures::set_up`]), in whatever layout the window has.
+//! group's icons; a row of a list (a layer, a sheet, a component, a toolpath), or the list's
+//! own tab, in the browser with that list open. The help's step pictures and the How-to
+//! suite show each step's place so ([`super::help_pictures::set_up`]), in whatever layout
+//! the window has.
 
 use super::installed::GADGETS;
-use super::{CutCraftApp, RIBBON_TABS};
+use super::{CutCraftApp, INSPECTOR_TABS, RIBBON_TABS};
 use crate::options::WindowLayout;
 
 /// The Ribbon tabs a tool is looked for on, in order, after the one shown: those holding tool
@@ -33,8 +34,12 @@ const LIST_ROWS: [(&str, &str); 7] = [
     ("button:toolpaths_", "Toolpaths"),
 ];
 
-/// The browser list holding the place called `name`, if a list holds it.
+/// The browser list holding the place called `name`, if a list holds it: a list's own tab
+/// (`list:<name>`) is shown with that list open, as a click on it leaves it.
 pub(super) fn list_holding(name: &str) -> Option<&'static str> {
+    if let Some(list) = name.strip_prefix("list:") {
+        return INSPECTOR_TABS.iter().copied().find(|&t| t == list);
+    }
     let tool = name.strip_prefix("tool:");
     LIST_TOOLS
         .iter()

@@ -409,7 +409,7 @@ pub(super) const TOURS: &[Tour] = &[
                         .get("profile_toolpath")
                         .map(cut_craft_core::DynCommand::default_params);
                     if let Some(params) = params {
-                        let _ = app.apply("profile_toolpath", &params);
+                        super::apply_checked(app, "profile_toolpath", &params);
                     }
                     app.doc.selection.clear();
                     app.pages.set_pinned(Page::Toolpaths, true);

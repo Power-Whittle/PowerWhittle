@@ -24,7 +24,7 @@ pub(super) const TOURS: &[Tour] = &[
                     run(app, "add_sheet", serde_json::json!({ "name": "Sheet 2" }));
                     on_list(app, SHEETS);
                 },
-                mark: Mark::At("sheet:Sheet 2"),
+                mark: Mark::At("list:Sheets"),
             },
             Step {
                 caption: "Click a sheet's name, or right-click it and choose **Activate**. The \
@@ -387,7 +387,7 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Press **Delete** on the keyboard (or **Edit ▸ Delete**). Changed your \
                           mind? **Undo** (Ctrl+Z) brings it back.",
                 setup: |app, ctx| app.invoke(ctx, "delete"),
-                mark: Mark::Everything,
+                mark: Mark::None,
             },
         ],
     },
@@ -464,8 +464,9 @@ pub(super) const TOURS: &[Tour] = &[
                 setup: |app, _| {
                     run(app, "delete_layer", serde_json::json!({ "layer": 2 }));
                     on_list(app, LAYERS);
+                    app.show_inspector_tab("Layers");
                 },
-                mark: Mark::At("layer:Layer 1"),
+                mark: Mark::None,
             },
         ],
     },
@@ -591,7 +592,7 @@ pub(super) const TOURS: &[Tour] = &[
                     }
                     on_list(app, COMPONENTS);
                 },
-                mark: Mark::At("component:Shape"),
+                mark: Mark::At("component:Shape copy"),
             },
         ],
     },

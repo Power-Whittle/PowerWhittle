@@ -788,7 +788,7 @@ pub(super) const TOURS: &[Tour] = &[
                 setup: |app, ctx| {
                     if let Some(open) = &app.form {
                         let (id, params) = (open.id, open.params.clone());
-                        let _ = app.apply(id, &params);
+                        super::apply_checked(app, id, &params);
                     }
                     app.form = None;
                     app.view = View::ThreeD;

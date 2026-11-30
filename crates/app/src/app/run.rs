@@ -49,12 +49,14 @@ pub enum Pictures {
 impl CutCraftApp {
     /// Takes `pictures` of itself from the next frame on, then quits.
     pub(super) fn take_pictures(&mut self, ctx: &egui::Context, pictures: Pictures) {
+        // the window a new install opens with, whatever this computer's options say
+        self.options.general.layout = crate::options::WindowLayout::Ribbon;
+        self.options.appearance = crate::options::Appearance::default();
+        // no tooltip from wherever the pointer happens to rest over the window
+        ctx.all_styles_mut(|style| style.interaction.tooltip_delay = f32::INFINITY);
         match pictures {
             Pictures::Readme(dir) => self.shots = Some(screenshots::Shots::new(dir)),
             Pictures::Help(dir, only) => {
-                // the window a new install opens with, whatever this computer's options say
-                self.options.general.layout = crate::options::WindowLayout::Ribbon;
-                self.options.appearance = crate::options::Appearance::default();
                 self.help_shots = Some(help_pictures::HelpShots::new(ctx, dir, &only));
             }
         }

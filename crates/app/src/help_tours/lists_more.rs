@@ -387,7 +387,7 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Choose **Edit ▸ Selection ▸ Select All Open Vectors** to find them \
                           all, then join or close them.",
                 setup: |app, ctx| app.invoke(ctx, "select_all_open_vectors"),
-                mark: Mark::Shape(140.0, 80.0),
+                mark: Mark::Selected,
             },
         ],
     },
@@ -458,7 +458,7 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Right-click and choose **Select Vectors Inside**. Everything inside \
                           the shape is selected in its place.",
                 setup: |app, ctx| app.invoke(ctx, "select_vectors_inside"),
-                mark: Mark::Shape(132.0, 140.0),
+                mark: Mark::Selected,
             },
         ],
     },
@@ -946,7 +946,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "Pick circles only, or circles of one size (**Circle diameter**): every hole of one \
                           size, ready to drill.",
-                setup: |app, _| set(app, "closed_kind", "circles".into()),
+                setup: |app, _| set(app, "closed_kind", "only_circles".into()),
                 mark: Mark::At("field:circles"),
             },
             Step {
@@ -1005,7 +1005,7 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Press **Create**. The strands are laid out on the unrolled surface; \
                           wrapped round, they are a spiral.",
                 setup: |app, _| apply_form(app),
-                mark: Mark::Everything,
+                mark: Mark::None,
             },
         ],
     },

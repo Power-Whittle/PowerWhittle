@@ -25,7 +25,7 @@ a block of material to look for crashes. **Cancel** stops it; **Check Again** ru
 
 ![What the checks found](pictures/checks/checks-found.png)
 
-The line at the top counts them up, such as *✔ 15 passed · ⚠ 3 to read · 2 not checked*.
+The line at the top counts them up, such as *✔ 19 passed · ⚠ 2 to read · 4 not checked*.
 Each check then shows how it came out, with what needs you first:
 
 - **⛔ Could damage the machine** (red): a cut into a keep-out zone, past the bed or the Z

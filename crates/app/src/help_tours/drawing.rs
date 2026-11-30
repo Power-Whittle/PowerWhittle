@@ -608,7 +608,7 @@ pub(super) const TOURS: &[Tour] = &[
                         "at": { "x": RECT_X + RECT_W / 2.0, "y": RECT_Y },
                         "reach": 2.0,
                     });
-                    let _ = app.apply("span_to_bezier", &at);
+                    super::apply_checked(app, "span_to_bezier", &at);
                 },
                 mark: Mark::None,
             },
@@ -624,7 +624,7 @@ pub(super) const TOURS: &[Tour] = &[
                         },
                         "to": { "x": RECT_X + RECT_W / 3.0, "y": RECT_Y - 45.0 },
                     });
-                    let _ = app.apply("move_handle", &params);
+                    super::apply_checked(app, "move_handle", &params);
                 },
                 mark: Mark::None,
             },

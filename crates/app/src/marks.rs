@@ -3,7 +3,8 @@
 //! unless the help pictures are being taken.
 //!
 //! Names: `tool:<tool id>` for a tool's button, `field:<setting key>` for a form's setting
-//! (its name and its box together), `button:<words>` for a form's own buttons.
+//! (its name and its box together), `button:<words>` for a form's own buttons, `list:<name>`
+//! for the tab of a list in the browser (Sheets, Layers…).
 
 use eframe::egui;
 

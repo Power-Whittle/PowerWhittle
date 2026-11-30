@@ -409,7 +409,7 @@ bit changes are, or copy a few lines into a forum post. **View G-code…** on th
 tool groups, and in the Save Toolpaths window, shows the G-code saving would
 write, in a window of its own, without saving a file.
 
-![The View G-code window over the Output tab: the post-processor, what the checks before cutting found, the file, its lines numbered, and Copy All, Save Toolpaths… and Refresh](pictures/view-gcode.png)
+![The View G-code window over the main window: the post-processor, what the checks before cutting found, the file, its lines numbered, and Copy All, Save Toolpaths… and Refresh](pictures/view-gcode.png)
 
 1. Make your toolpaths and tick the ones you want in the toolpath list.
 2. Press **View G-code…** under **Save for the Machine** (on the **Output** tab in Classic).

@@ -127,8 +127,8 @@ The start page: start a new job, open one, or pick a recent file.
 
 ![The start page](docs/screenshots/01-start-page.png)
 
-Shapes on a new job in the 2D view. The tool groups are down the left; the view, sheet,
-layer, level and snapping controls are along the top.
+Shapes on a new job in the 2D view. The tool groups are on the Ribbon across the top; the
+view, sheet, layer, level and snapping controls are along the top of the view.
 
 ![Designing in 2D](docs/screenshots/02-design-2d.png)
 
@@ -155,7 +155,7 @@ Machine Configuration: a machine with a five-slot tool changer and three tools l
 ![Machine Configuration](docs/screenshots/08-machine-configuration.png)
 
 Importing a 3D model: it shows in the scene at once over the modeling plane, faces a cutter
-cannot reach in red (Show undercuts turns that off), and the settings on the left move and
+cannot reach in red (Highlight undercuts turns that off), and the settings on the right move and
 size it as they change. A model with more faces than **Options ▸ Importing and Exporting ▸ Model
 preview faces** shows as the surface it makes, with only its unreachable faces drawn over
 it, so a model of millions of faces does not make the view drag. **Scale model to fit
@@ -171,10 +171,11 @@ Window Layout**), and each comes in a light and a dark theme (**Options ▸ Appe
 Theme**, or follow the desktop's own). Each picture below shows the light theme on the left
 and the dark theme on the right.
 
-Classic is the layout above: the Design page with its tool groups down the left, the
-Toolpaths page on the right, and tabs down the side to switch between them.
+Ribbon is the layout a new install starts in: Design, Model and Toolpaths tabs of tool
+groups across the top, the browser on the left and the open form on the right. **Ctrl+K**
+finds a tool by name in any layout.
 
-![The Classic layout, light and dark](docs/screenshots/03-design-2d-light-and-dark.png)
+![The Ribbon layout, light and dark](docs/screenshots/13-ribbon-layout-light-and-dark.png)
 
 Rail puts one icon per tool group down the left; clicking one lists that group's tools by
 name, and the inspector on the right holds the open tool's form or the sheets, layers,
@@ -182,16 +183,16 @@ components, library and toolpath list.
 
 ![The Rail layout, light and dark](docs/screenshots/11-rail-layout-light-and-dark.png)
 
-Ribbon puts Design, Model and Toolpaths tabs of tool groups across the top, the browser on
-the left and the open form on the right. **Ctrl+K** finds a tool by name in any layout.
-
-![The Ribbon layout, light and dark](docs/screenshots/13-ribbon-layout-light-and-dark.png)
-
 Canvas gives the whole window to the drawing. A palette of tool groups floats down the left,
 the open form floats on the right, the sheets, layers and toolpaths open from chips along
 the foot, and a box in the header finds a tool by name.
 
 ![The Canvas layout, light and dark](docs/screenshots/15-canvas-layout-light-and-dark.png)
+
+Classic has the Design page with its tool groups down the left, the Toolpaths page on the
+right, and tabs down the side to switch between them.
+
+![The Classic layout, light and dark](docs/screenshots/79-classic-layout-light-and-dark.png)
 
 These pictures are made by the app itself and can be made again at any time (see
 [Screenshots](#screenshots)).
