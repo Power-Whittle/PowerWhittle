@@ -116,9 +116,9 @@ impl CutCraftApp {
             (Some(Gesture::Dragging(drag)), Some(ViewTool::Transform), _) => {
                 self.transform_overlay(ui, drag, reach)
             }
-            (gesture, None, Some("draw_polyline")) => Overlay::Preview(
-                self.polyline_overlay(gesture, snap.map(|s| s.at).or(canvas.cursor())),
-            ),
+            (gesture, None, Some("draw_polyline")) => {
+                self.polyline_view(gesture, snap.map(|s| s.at).or(canvas.cursor()))
+            }
             (Some(Gesture::Dragging(drag)), _, Some(id)) => {
                 Overlay::Preview(match self.text_arc_drag(drag, reach) {
                     Some(bent) => self.text_preview(&bent),
@@ -305,6 +305,11 @@ impl CutCraftApp {
             (_, Some(ViewTool::Measure), _) => self.measure(gesture, reach),
             (Some(Gesture::Click { at, shift }), Some(ViewTool::NodeEdit), _) => {
                 self.click_select(at, shift, reach);
+                // a click on nothing: back to selecting
+                if !shift && self.doc.selection.is_empty() {
+                    self.view_tool = None;
+                    self.picked_nodes.clear();
+                }
             }
             (gesture, Some(ViewTool::Transform), _) => self.transform_gesture(ui, gesture, reach),
             (gesture, None, Some(id)) => {
@@ -335,6 +340,12 @@ impl CutCraftApp {
             (Some(Gesture::Click { at, .. }), None, None) if joining_ends => {
                 self.join_ends_click(at, reach);
             }
+            // the one vector selected, clicked again: its nodes, to edit
+            (Some(Gesture::Click { at, shift: false }), None, None)
+                if self.clicked_again(at, canvas.pick_tolerance(ui)) =>
+            {
+                self.toggle_node_edit();
+            }
             (Some(Gesture::Click { at, shift }), None, None) => {
                 self.click_select(at, shift, canvas.pick_tolerance(ui));
             }
@@ -354,7 +365,6 @@ impl CutCraftApp {
             ));
         }
         self.view_tool = None;
-        self.status.current_tool = self.tool_label("select");
     }
 
     /// What open forms mark in the 2D view: Draw Text's arc handles, Sketch Carving's areas,

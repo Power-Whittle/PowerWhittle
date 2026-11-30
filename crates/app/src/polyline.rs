@@ -61,7 +61,7 @@ impl Draft {
     pub fn drag(&mut self, at: Point, handle: Point) {
         if let Some(&prev) = self.points.last() {
             let out = self.out.unwrap_or_else(|| prev.lerp(at, 1.0 / 3.0));
-            self.curves.push(Some([out, at - (handle - at)]));
+            self.curves.push(Some([out, mirrored(at, handle)]));
         }
         self.points.push(at);
         self.out = Some(handle);
@@ -170,6 +170,12 @@ fn segment(to: Point, curve: Option<[Point; 2]>) -> Segment {
         Some([c1, c2]) => Segment::Cubic { c1, c2, to },
         None => Segment::Line { to },
     }
+}
+
+/// The other end of a curve's handle dragged from `at` to `handle`: as far the other way,
+/// where the span coming into `at` is pulled from.
+pub fn mirrored(at: Point, handle: Point) -> Point {
+    at - (handle - at)
 }
 
 #[cfg(test)]

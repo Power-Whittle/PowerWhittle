@@ -434,6 +434,19 @@ enum ViewTool {
     Transform,
 }
 
+impl ViewTool {
+    /// The id of the action that picks it up, which names it.
+    fn id(self) -> &'static str {
+        match self {
+            Self::Pan => "pan",
+            Self::ZoomBox => "zoom_box",
+            Self::NodeEdit => "node_edit",
+            Self::Measure => "measure_inspect",
+            Self::Transform => "transform",
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 enum View {
     TwoD,

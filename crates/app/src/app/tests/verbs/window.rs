@@ -15,6 +15,11 @@ impl Harness {
         &self.app.status.current_tool
     }
 
+    /// The tool the status bar names: the view tool in hand, else the tool under it.
+    pub(in super::super) fn shown_tool(&self) -> String {
+        self.app.shown_tool()
+    }
+
     /// The job is the file at `path`, as if opened from it.
     pub(in super::super) fn given_job_path(&mut self, path: std::path::PathBuf) {
         self.app.session.path = Some(path);

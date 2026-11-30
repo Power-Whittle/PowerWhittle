@@ -2,8 +2,8 @@
 //! areas, arc handles and drawing polylines.
 
 use super::{
-    BRUSH_FINE_STEP, BRUSH_STEP, Canvas, Change, CutCraftApp, Drag, EntityId, Gesture, Path, Point,
-    SCROLL_NOTCH, Value, egui, view2d,
+    BRUSH_FINE_STEP, BRUSH_STEP, Canvas, Change, CutCraftApp, Drag, EntityId, Gesture, Overlay,
+    Path, Point, SCROLL_NOTCH, Value, egui, view2d,
 };
 
 impl CutCraftApp {
@@ -463,15 +463,40 @@ impl CutCraftApp {
 
     /// The polyline being drawn, on to the pointer (or along a drag in progress).
     /// `pointer` is where the pointer is over the view, in job coordinates.
+    /// What the view draws for the polyline being drawn: while a curve is dragged out, its
+    /// point and the handle pulled, as Node Edit shows them; else the line on to `pointer`.
+    pub(super) fn polyline_view(
+        &self,
+        gesture: Option<Gesture>,
+        pointer: Option<Point>,
+    ) -> Overlay {
+        match gesture {
+            Some(Gesture::Dragging(drag)) => Overlay::Nodes {
+                at: vec![drag.start],
+                picked: vec![],
+                moving: self.polyline_overlay(gesture, None),
+                handles: vec![
+                    (drag.start, crate::polyline::mirrored(drag.start, drag.end)),
+                    (drag.start, drag.end),
+                ],
+            },
+            _ => Overlay::Preview(self.polyline_overlay(gesture, pointer)),
+        }
+    }
+
     pub(super) fn polyline_overlay(
         &self,
         gesture: Option<Gesture>,
         pointer: Option<Point>,
     ) -> Vec<Path> {
         let mut draft = self.polyline.clone();
+        // a curve being dragged out: its handle too, a line through the point
+        let mut handle = None;
         let pointer = match gesture {
             Some(Gesture::Dragging(drag)) => {
                 draft.drag(drag.start, drag.end);
+                let back = crate::polyline::mirrored(drag.start, drag.end);
+                handle = Some(Path::polyline(&[back, drag.end], false));
                 None
             }
             _ => pointer,
@@ -479,6 +504,7 @@ impl CutCraftApp {
         draft
             .path(false, pointer.filter(|_| !draft.is_empty()))
             .into_iter()
+            .chain(handle)
             .collect()
     }
 

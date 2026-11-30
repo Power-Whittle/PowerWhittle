@@ -18,14 +18,7 @@ impl CutCraftApp {
             area.min + egui::vec2(row, row) + gap,
             egui::pos2(area.max.x - gap.x, area.max.y),
         );
-        let in_hand = |id: &str| match self.view_tool {
-            Some(ViewTool::Pan) => id == "pan",
-            Some(ViewTool::ZoomBox) => id == "zoom_box",
-            Some(ViewTool::NodeEdit) => id == "node_edit",
-            Some(ViewTool::Measure) => id == "measure_inspect",
-            Some(ViewTool::Transform) => id == "transform",
-            None => false,
-        };
+        let in_hand = |id: &str| self.view_tool.is_some_and(|t| t.id() == id);
         let mut clicked = None;
         // The toolpath drawing toggles over the top left of the 2D view
         ui.scope_builder(egui::UiBuilder::new().max_rect(room), |ui| {

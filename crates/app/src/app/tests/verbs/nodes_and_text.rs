@@ -50,6 +50,11 @@ impl Harness {
         self.app.sketch_areas.as_ref().map(|s| s.areas.as_slice())
     }
 
+    /// What the view draws for the polyline being drawn while `gesture` goes on.
+    pub(in super::super) fn polyline_overlay(&self, gesture: Option<Gesture>) -> Vec<Path> {
+        self.app.polyline_overlay(gesture, None)
+    }
+
     /// Whether the polyline being drawn makes curves (C) instead of straight lines.
     pub(in super::super) fn polyline_curved(&self) -> bool {
         self.app.polyline.curved

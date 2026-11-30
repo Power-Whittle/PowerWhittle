@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-22
+reviewed: 2026-11-30
 see-also: transform, node_edit, bitmap_properties
 ---
 
@@ -9,7 +9,7 @@ see-also: transform, node_edit, bitmap_properties
 
    ![Step 1](pictures/select/step-1.png)
 
-2. Click a shape's line to select it. Handles appear round it: drag them to move, size or turn it.
+2. Click a shape's line to select it. Handles appear round it: drag them to move, size or turn it. Click it again to edit its points ([Node Edit](help:node_edit)).
 
    ![Step 2](pictures/select/step-2.png)
 

@@ -217,6 +217,23 @@ impl CutCraftApp {
         }
     }
 
+    /// Whether a click at `at` lands on the one vector selected, alone and picked on its own
+    /// (not one of a group, not text): clicking it again edits its nodes.
+    pub(super) fn clicked_again(
+        &self,
+        at: cut_craft_core::geometry::Point,
+        tolerance: f64,
+    ) -> bool {
+        let pick = |p| self.doc.pick(p, tolerance);
+        let hit = self.wrap().map_or_else(|| pick(at), |w| w.pick(at, pick));
+        hit.is_some_and(|id| {
+            self.doc.selection.len() == 1
+                && self.doc.selection.contains(&id)
+                && self.picked_with(id) == [id]
+                && self.doc.text_group(id).is_none()
+        })
+    }
+
     /// The vectors a click on `id` picks: its whole group, or, stepped inside a group, the
     /// one item in it that holds `id`.
     pub(super) fn picked_with(&self, id: EntityId) -> Vec<EntityId> {

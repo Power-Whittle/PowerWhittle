@@ -161,7 +161,7 @@ impl CutCraftApp {
     /// The tool in hand's guidance, for the box when no tool is hovered: its form's tool, or
     /// the view tool or selecting.
     pub(super) fn in_hand_tip(&self) -> Tip {
-        let label = self.status.current_tool.clone();
+        let label = self.shown_tool();
         let about = self
             .form
             .as_ref()

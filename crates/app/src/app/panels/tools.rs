@@ -567,7 +567,7 @@ impl CutCraftApp {
         let in_hand = button
             .members
             .iter()
-            .any(|m| self.status.current_tool == self.tool_label(m));
+            .any(|m| self.shown_tool() == self.tool_label(m));
         let others: Vec<String> = button
             .members
             .iter()
