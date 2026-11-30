@@ -12,6 +12,7 @@ mod web_api;
 
 mod calculating;
 mod canvas;
+mod chrome;
 mod collisions;
 mod custom_toolbars;
 mod customize_toolbars;

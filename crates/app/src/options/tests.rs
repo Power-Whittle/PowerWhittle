@@ -154,6 +154,44 @@ fn an_older_file_read_setting_by_setting_still_keeps_classic() {
     assert_eq!(read.options.general.layout, WindowLayout::Classic);
 }
 
+/// The owner's rule: never move a button under an existing user's hand. A new install has
+/// the tabs in the menu bar and the 3D view's buttons over the view; options saved before
+/// those settings keep the tabs' row and the 3D view's row of buttons.
+#[test]
+fn a_new_install_has_the_compact_chrome_and_older_options_keep_their_rows() {
+    let fresh = Options::default();
+    assert!(fresh.appearance.tabs_in_menu_bar);
+    assert_eq!(fresh.appearance.view_3d_buttons, View3dButtons::Floating);
+    let mut file = serde_json::to_value(Options::default()).unwrap();
+    let appearance = file["appearance"].as_object_mut().unwrap();
+    for (setting, _) in Appearance::before_the_settings() {
+        assert!(appearance.remove(setting).is_some(), "{setting} is saved");
+    }
+    let old: Options = serde_json::from_value(file.clone()).unwrap();
+    assert!(!old.appearance.tabs_in_menu_bar, "the tabs keep their row");
+    assert_eq!(
+        old.appearance.view_3d_buttons,
+        View3dButtons::Row,
+        "the 3D view keeps its row"
+    );
+    let read = Options::read_bytes(&serde_json::to_vec(&file).unwrap());
+    assert!(!read.options.appearance.tabs_in_menu_bar);
+    assert_eq!(read.options.appearance.view_3d_buttons, View3dButtons::Row);
+    // and read setting by setting, past one this version cannot read
+    file["appearance"]["theme"] = "neon".into();
+    let read = Options::read_bytes(&serde_json::to_vec(&file).unwrap());
+    assert_eq!(read.unread, ["appearance ▸ theme"]);
+    assert!(!read.options.appearance.tabs_in_menu_bar);
+    assert_eq!(read.options.appearance.view_3d_buttons, View3dButtons::Row);
+    // a new install's, saved, stay as they are
+    let back = Options::read_bytes(&serde_json::to_vec(&fresh).unwrap());
+    assert!(back.options.appearance.tabs_in_menu_bar);
+    assert_eq!(
+        back.options.appearance.view_3d_buttons,
+        View3dButtons::Floating
+    );
+}
+
 #[test]
 fn layouts_are_listed_ribbon_rail_canvas_classic_last() {
     assert_eq!(

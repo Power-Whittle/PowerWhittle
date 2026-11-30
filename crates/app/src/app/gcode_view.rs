@@ -229,13 +229,23 @@ impl CutCraftApp {
         let id = egui::Id::unique("view_gcode");
         let size = super::dialog_size(ctx);
         cut_craft_bug_report::dialog_with_panels(ctx, id, "View G-code", size, &mut open, |ui| {
+            // which post-processor made it (or failed to), on its own row while there is
+            // no file row to share
+            let post = |ui: &mut egui::Ui| {
+                if !view.post.is_empty() {
+                    ui.label(tr!("gcode-view-post-processor"));
+                    ui.strong(&view.post);
+                }
+            };
             let files = match &view.files {
                 Ok(files) if !files.is_empty() => files,
                 Ok(_) => {
+                    ui.horizontal_wrapped(post);
                     ui.label(tr!("gcode-view-there-is-nothing-to-cut"));
                     return;
                 }
                 Err(why) => {
+                    ui.horizontal_wrapped(post);
                     ui.colored_label(ui.visuals().warn_fg_color, why);
                     refresh = ui.button(tr!("gcode-view-refresh")).clicked();
                     return;
@@ -266,9 +276,8 @@ impl CutCraftApp {
                 ));
                 if !view.post.is_empty() {
                     ui.separator();
-                    ui.label(tr!("gcode-view-post-processor"));
-                    ui.strong(&view.post);
                 }
+                post(ui);
             });
             ui.weak(tr!("gcode-view-what-saving-would-write-through"));
             let (_, text) = &files[view.shown];

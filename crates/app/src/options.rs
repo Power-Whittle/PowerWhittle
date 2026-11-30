@@ -420,6 +420,17 @@ impl Options {
                 serde_json::to_value(WindowLayout::before_the_setting()).expect("layout serialises")
             });
         }
+        // options saved before the menu bar held the tabs, and before the 3D view's buttons
+        // floated, keep them where they were: said here, so a file read setting by setting
+        // keeps them too
+        if let Some(appearance) = file
+            .get_mut("appearance")
+            .and_then(serde_json::Value::as_object_mut)
+        {
+            for (setting, was) in Appearance::before_the_settings() {
+                appearance.entry(setting).or_insert(was);
+            }
+        }
         let (mut options, unread) = match serde_json::from_value::<Self>(file.clone()) {
             Ok(options) => (options, vec![]),
             Err(_) => Self::read_each(file),

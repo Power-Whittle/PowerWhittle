@@ -20,6 +20,12 @@ enum Button {
     Close,
 }
 
+/// How wide the window buttons are together, with the room between them.
+pub(super) fn buttons_width(ui: &egui::Ui) -> f32 {
+    let height = ui.spacing().interact_size.y;
+    3.0 * (height * BUTTON_ASPECT + ui.spacing().item_spacing.x)
+}
+
 fn maximised(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.viewport().maximized.unwrap_or(false))
 }
