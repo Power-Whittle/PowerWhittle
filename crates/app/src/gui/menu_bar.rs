@@ -105,7 +105,7 @@ impl MenuSystem {
                                 b("select_all_vectors_on_current_layer"),
                                 i("Select Vectors Inside"),
                                 i("Unselect All"),
-                                i("Vector Selector..."),
+                                i("Vector Selector…"),
                             ],
                         ),
                         sub(
@@ -132,11 +132,11 @@ impl MenuSystem {
                             ],
                         ),
                         k("Join Vectors", "J"),
-                        a("Join Open Ends...", "join_open_ends"),
+                        a("Join Open Ends…", "join_open_ends"),
                         a("Fit Curves to Vectors", "fit_curves_to_vectors"),
                         a("Nest Parts", "nest_parts"),
-                        a("Name Part...", "name_part"),
-                        a("Engrave Part Names...", "engrave_part_names"),
+                        a("Name Part…", "name_part"),
+                        a("Engrave Part Names…", "engrave_part_names"),
                         sep(),
                         b("job_size_and_position"),
                         sub(
@@ -243,8 +243,8 @@ impl MenuSystem {
                         b("save_toolpaths"),
                         b("view_gcode"),
                         sep(),
-                        MenuItem::with_action("Keep-Out Zones...", "keep_out_zones"),
-                        MenuItem::with_action("Toolpath Tiling...", "toolpath_tiling"),
+                        MenuItem::with_action("Keep-Out Zones…", "keep_out_zones"),
+                        MenuItem::with_action("Toolpath Tiling…", "toolpath_tiling"),
                         sub(
                             "Toolpath Drawing",
                             vec![
@@ -286,7 +286,7 @@ impl MenuSystem {
                         sep(),
                         b("clearing_settings"),
                         b("advanced_rotary_mode"),
-                        a("Preview Colors...", "materials"),
+                        a("Preview Colors…", "materials"),
                         sep(),
                         b("tool_database"),
                     ],

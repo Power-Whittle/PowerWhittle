@@ -423,7 +423,7 @@ pub fn node_menu(doc: &Document, at: &cut_craft_core::nodes::NodeAt) -> Vec<Menu
         MenuItem::run::<cmd_delete_point::DeletePoint>("Delete Point", at),
         MenuItem::run::<cmd_smooth_point::SmoothPoint>("Smooth Point", at),
         MenuItem::form::<cmd_move_node::MoveNode>(
-            "Node Position...",
+            "Node Position…",
             &cmd_move_node::Params {
                 from: at.clone(),
                 to: node,
@@ -482,7 +482,7 @@ fn my_gadgets_items(installed: &[(String, String)]) -> Vec<MenuItem> {
     items.extend([
         MenuItem::separator(),
         MenuItem::built_in(OPEN_GADGETS_FOLDER),
-        MenuItem::with_action("Add-ons...", "addons"),
+        MenuItem::with_action("Add-ons…", "addons"),
     ]);
     items
 }
@@ -498,7 +498,7 @@ impl MenuSystem {
         let Some(menu) = self.menus.iter_mut().find(|m| m.name == "Gadgets") else {
             return;
         };
-        // Add-ons... stays last, after the gadgets
+        // Add-ons… stays last, after the gadgets
         let addons = menu.items.iter().position(|i| i.action == "addons");
         let tail: Vec<MenuItem> =
             addons.map_or_default(|at| menu.items.drain(at.saturating_sub(1)..).collect());
@@ -612,7 +612,7 @@ impl MenuSystem {
             MenuItem::submenu("Text", text_items(doc)).enabled(text),
             MenuItem::separator(),
             MenuItem::form::<cmd_join_close_vectors::JoinCloseVectors>(
-                "Join / Close Vectors...",
+                "Join / Close Vectors…",
                 &cmd_join_close_vectors::Params::default(),
             )
             .enabled(vectors),
@@ -653,9 +653,9 @@ impl MenuSystem {
             MenuItem::with_action("Select Vectors Inside", "select_vectors_inside"),
             MenuItem::with_action(
                 if crate::app::line_to_import_along(doc) {
-                    "Import Along This Line..."
+                    "Import Along This Line…"
                 } else {
-                    "Import into This Shape..."
+                    "Import into This Shape…"
                 },
                 "import_into_shape",
             )
@@ -686,7 +686,7 @@ impl MenuSystem {
             },
             MenuItem::submenu("Text", text_items(doc)),
             MenuItem::separator(),
-            MenuItem::with_action("Name Part...", "name_part"),
+            MenuItem::with_action("Name Part…", "name_part"),
             MenuItem::with_action("Object Properties", "object_properties"),
             MenuItem::with_action("Bitmap Properties", "bitmap_properties")
                 .enabled(!doc.selected_bitmaps.is_empty()),
@@ -707,9 +707,9 @@ impl MenuSystem {
 /// clamp), and showing or hiding the labels.
 pub fn keep_out_menu(label: &str, machine: bool, labels_shown: bool) -> Vec<MenuItem> {
     let edit = if machine {
-        MenuItem::with_action("Edit Machine Keep-Out Zones...", "machine_configuration")
+        MenuItem::with_action("Edit Machine Keep-Out Zones…", "machine_configuration")
     } else {
-        MenuItem::with_action("Edit Keep-Out Zones...", "keep_out_zones")
+        MenuItem::with_action("Edit Keep-Out Zones…", "keep_out_zones")
     };
     vec![
         MenuItem::with_action(label, "").enabled(false),
@@ -729,7 +729,7 @@ pub fn keep_out_menu(label: &str, machine: bool, labels_shown: bool) -> Vec<Menu
 /// The 2D view's menu on a guide: its properties, locking it, deleting it.
 pub fn guide_menu(index: usize, locked: bool) -> Vec<MenuItem> {
     vec![
-        MenuItem::with_action("Guide Properties...", &format!("{GUIDE}props:{index}")),
+        MenuItem::with_action("Guide Properties…", &format!("{GUIDE}props:{index}")),
         MenuItem::with_action(
             if locked { "Unlock Guide" } else { "Lock Guide" },
             &format!("{GUIDE}lock:{index}"),
@@ -745,7 +745,7 @@ pub fn guides_submenu() -> MenuItem {
         vec![
             MenuItem::with_action("Insert Horizontal Guide", &format!("{GUIDE}insert:h")),
             MenuItem::with_action("Insert Vertical Guide", &format!("{GUIDE}insert:v")),
-            MenuItem::with_action("Insert Angled Guide...", &format!("{GUIDE}insert:a")),
+            MenuItem::with_action("Insert Angled Guide…", &format!("{GUIDE}insert:a")),
         ],
     )
 }

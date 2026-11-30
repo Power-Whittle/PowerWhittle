@@ -2,6 +2,7 @@
 //! windows.
 
 use super::{CutCraftApp, Dialog, egui, file_dialog, files, filtered_dialog, on_the_desktop};
+use cut_craft_i18n::tr;
 
 impl CutCraftApp {
     /// The active machine's tool changer slots (empty without one), for `[T]`.
@@ -30,14 +31,16 @@ impl CutCraftApp {
             Err(e) => {
                 log::warn!("machines not read: {e}");
                 let aside = path.with_extension("json.bad");
-                let kept = match std::fs::copy(path, &aside) {
-                    Ok(_) => format!("a copy is kept as {}", aside.display()),
-                    Err(_) => "it is left as it is".to_owned(),
+                let said = if std::fs::copy(path, &aside).is_ok() {
+                    tr!(
+                        "status-machines-not-read-copied",
+                        error = e.clone(),
+                        path = aside.display().to_string()
+                    )
+                } else {
+                    tr!("status-machines-not-read", error = e.clone())
                 };
-                self.status.set_message(&format!(
-                    "Your machines could not be read ({e}); {kept}. Machine changes will not \
-                     be saved until it is fixed or moved away and PowerWhittle is restarted"
-                ));
+                self.status.set_message(&said);
                 self.machines = cut_craft_machines::Machines::default();
                 self.machines_path = None;
                 self.machines_unsaved = true;
@@ -50,21 +53,20 @@ impl CutCraftApp {
     pub(super) fn tool_changer_changed(&mut self) {
         // the checks made so far used the slots just changed
         self.forget_save_checks();
-        self.machines_changed("Tool changer changed");
+        self.machines_changed(&t!("Tool changer changed"));
         let slots = self.machines.active().map_or_default(|m| m.slots.clone());
         if self.tools.number_by_slots(&slots) {
-            self.tools_changed("Tool changer changed; bits numbered by their slots");
+            self.tools_changed(&t!("Tool changer changed; bits numbered by their slots"));
             self.refresh_form_tool();
         }
     }
 
-    /// Writes the machines, if they have a file, and reports `done` or the failure.
+    /// Writes the machines, if they have a file, and reports `done` (words in the language in
+    /// use, as `t!` or `tr!` gives them) or the failure.
     pub(super) fn machines_changed(&mut self, done: &str) {
         if self.machines_unsaved {
-            self.status.set_message(&format!(
-                "{done}, but not saved: the machines file could not be read when PowerWhittle \
-                 started, so it is not saved over"
-            ));
+            self.status
+                .set_message(&tr!("status-machines-not-saved", done = done.to_owned()));
             return;
         }
         let result = self
@@ -97,7 +99,7 @@ impl CutCraftApp {
         let (added, here) = window.draft.install(package);
         let done = installed_machines(added, here);
         self.status
-            .set_message(&format!("{done}; Apply or OK keeps them"));
+            .set_message(&tr!("status-apply-or-ok-keeps", done = done));
     }
 
     /// The machine package at `path`, read; `None` with the status bar saying why not.
@@ -132,20 +134,20 @@ impl CutCraftApp {
         let machine = self.machines.active_mut().expect("a machine was just made");
         if machine.posts.is_empty() {
             machine.posts.push(entry.name.clone());
-            let done = format!(
-                "Installed {}; {} saves toolpaths through it",
-                entry.name, machine.name
+            let done = tr!(
+                "status-post-installed-for",
+                post = entry.name.clone(),
+                machine = machine.name.clone()
             );
             self.machines_changed(&done);
         } else if entry.name.contains(" (copy ") {
-            self.status.set_message(&format!(
-                "Installed as {}: a post with its name was already listed, so this one is \
-                 kept beside it. Pick it in Machine Configuration to use it",
-                entry.name
+            self.status.set_message(&tr!(
+                "status-post-installed-as-copy",
+                post = entry.name.clone()
             ));
         } else {
             self.status
-                .set_message(&format!("Installed {}", entry.name));
+                .set_message(&tr!("status-post-installed", post = entry.name.clone()));
         }
     }
 
@@ -174,7 +176,7 @@ impl CutCraftApp {
                     } else if let Some(w) = &mut self.machine_window {
                         w.applied();
                     }
-                    self.machines_changed("Machines saved");
+                    self.machines_changed(&t!("Machines saved"));
                     if self.sync_machine_keep_out() {
                         self.keep_out_changed();
                     }
@@ -249,37 +251,43 @@ impl CutCraftApp {
                 }
                 // the post picked is the one toolpaths save through from now on
                 machine.default_post = Some(name.clone());
-                let mut done = format!("{} now saves through {name}", machine.name);
+                let mut done = tr!(
+                    "status-saves-through",
+                    machine = machine.name.clone(),
+                    post = name.clone()
+                );
                 // the default is used only for jobs it suits (flat, or wrapping the same
                 // side): a job it does not suit saves through the machine's first that does
                 if let Some(picked) = picked.filter(|p| p.as_deref() != wraps) {
-                    let kind = match &picked {
-                        None => "flat jobs".to_owned(),
-                        Some(axis) => format!("rotary jobs wrapping {axis} onto A"),
-                    };
-                    let job = if wraps.is_some() {
-                        "this job wraps round"
-                    } else {
-                        "this job is flat"
-                    };
+                    // the post's axis, or `none` for a flat post (an axis is a letter)
+                    let axis = picked.unwrap_or_else(|| "none".to_owned());
+                    let job = if wraps.is_some() { "yes" } else { "no" };
                     let used = (machine.posts.iter())
                         .find(|n| self.posts.load(n).is_ok_and(|p| p.wraps() == wraps));
-                    done = match used {
-                        Some(used) => format!(
-                            "{} now saves {kind} through {name}; {job}, so it saves through \
-                             {used}",
-                            machine.name
-                        ),
-                        None => format!(
-                            "{} now saves {kind} through {name}; {job}, and none of its posts \
-                             suits it: add one in Machine Configuration",
-                            machine.name
-                        ),
+                    done = if let Some(used) = used {
+                        tr!(
+                            "status-saves-other-jobs-through",
+                            machine = machine.name.clone(),
+                            axis = axis,
+                            post = name.clone(),
+                            wraps = job,
+                            used = used.clone()
+                        )
+                    } else {
+                        tr!(
+                            "status-saves-other-jobs-none-suits",
+                            machine = machine.name.clone(),
+                            axis = axis,
+                            post = name.clone(),
+                            wraps = job
+                        )
                     };
                 }
                 if self.machine_window.is_some() {
-                    self.status
-                        .set_message(&format!("{done} once Machine Configuration is applied"));
+                    self.status.set_message(&tr!(
+                        "status-once-machine-configuration-applied",
+                        done = done
+                    ));
                 } else {
                     self.machines_changed(&done);
                 }
@@ -303,10 +311,5 @@ pub(super) fn bed(machines: &cut_craft_machines::Machines) -> [f64; 2] {
 
 /// What Install Offline Package did: `added` machines, `here` already here by name.
 pub(super) fn installed_machines(added: usize, here: usize) -> String {
-    let here = if here > 0 {
-        format!(", {here} already here")
-    } else {
-        String::new()
-    };
-    format!("Installed {added} machines{here}")
+    tr!("status-installed-machines", added = added, here = here)
 }

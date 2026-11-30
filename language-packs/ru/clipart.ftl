@@ -1,4 +1,4 @@
-clipart-add-folder = Добавить папку...
+clipart-add-folder = Добавить папку…
 clipart-add = Добавить
 clipart-cancel = Отмена
 clipart-clear = Очистить
@@ -15,7 +15,7 @@ clipart-nothing-here-matches-clear-the = Ничего не найдено. Оч�
 clipart-nothing-here-yet-3d-models = Здесь пока ничего нет. Здесь появляются 3D-модели (STL, OBJ, .ccclip), изображения и чертежи (SVG, DXF).
 clipart-open-folder = Открыть папку
 clipart-properties = Свойства
-clipart-reading-your-folders = Чтение ваших папок...
+clipart-reading-your-folders = Чтение ваших папок…
 clipart-remove-folder = Убрать папку
 clipart-remove-tag = Убрать метку
 clipart-search-names-and-tags = Поиск по именам и меткам
@@ -39,7 +39,7 @@ clipart-some-files-in = { $count ->
     [many] { $shown } из { $count } файлов: { $place }
    *[other] { $shown } из { $count } файла: { $place }
     }
-clipart-connecting = Подключение: { $place }...
+clipart-connecting = Подключение: { $place }…
 clipart-no-preview = Нет предпросмотра: { $trouble }
 clipart-tag-files = { $count ->
     [one] Метка:
@@ -58,7 +58,7 @@ clipart-could-not-read = Не удалось прочитать { $name }: { $er
 clipart-nothing-to-show = В { $name } нечего показать
 clipart-could-not-save-tags = Не удалось сохранить метки Библиотеки: { $error }
 clipart-all-folders = Все папки ({ $count })
-clipart-folder-connecting = подключение...
+clipart-folder-connecting = подключение…
 clipart-folder-cant-reach = нет доступа
 clipart-folder-not-found = не найдена
 clipart-cant-reach-on-network = Сейчас нет доступа к сетевому расположению: { $place }. Убедитесь, что компьютер или NAS, на котором оно находится, включён и что вы в той же сети. Если файловый менеджер запрашивает для него пароль, один раз откройте его там. Как только доступ появится, оно само снова появится здесь.
@@ -67,5 +67,5 @@ clipart-tile-hint = { $name }: дважды щёлкните, чтобы доб�
 clipart-menu-count = { $what } ({ $count })
 clipart-menu-add-to-project = Добавить в проект
 clipart-menu-add-to-level = Добавить на уровень
-clipart-menu-add-tag = Добавить метку...
-clipart-menu-delete-from-disk = Удалить с диска...
+clipart-menu-add-tag = Добавить метку…
+clipart-menu-delete-from-disk = Удалить с диска…

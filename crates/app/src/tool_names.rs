@@ -135,7 +135,7 @@ fn named_as_its_tool(item: &MenuItem) -> bool {
 }
 
 /// The tool a menu item runs: its action, or the command a `run:`/`form:` item runs with
-/// settings of its own (Insert Point, Node Position...).
+/// settings of its own (Insert Point, Node Position…).
 pub fn item_tool(item: &MenuItem) -> &str {
     crate::gui::command_action(&item.action).map_or(item.action.as_str(), |(_, id, _)| id)
 }
@@ -155,12 +155,12 @@ pub fn menu_item_name(item: &MenuItem) -> String {
     if named_as_its_tool(item) {
         return tr(&tool_key(item_tool(item)));
     }
-    // a built-in action's item is named as the action is everywhere, "..." on one that opens
+    // a built-in action's item is named as the action is everywhere, "…" on one that opens
     // a window
     if let Some(b) = crate::app::built_ins::get(&item.action).filter(|b| item.name == b.menu_name())
     {
         let name = tr(&tool_key(b.id));
-        return if b.dots() { format!("{name}...") } else { name };
+        return if b.dots() { format!("{name}…") } else { name };
     }
     tr_or(&menu_item_key(&item.name), &item.name)
 }

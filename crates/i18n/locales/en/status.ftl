@@ -94,6 +94,8 @@ status-no-recovery-copies = Warning: unsaved work cannot be copied for recovery,
 status-recovery-copy-not-kept = could not keep the recovery copy: { $error }
 status-new-jobs-start-so = New jobs will start with these settings
 status-new-job-created = New job created
+# A system message box asking before a save replaces a file. $name: the file's name.
+status-file-already-exists = { $name } already exists. Replace it?
 
 ## Keys
 status-end-let-go = End let go
@@ -151,6 +153,63 @@ status-bits-joined = Bits listed once per material are now one bit each. { $firs
         [one] {" "}(and 1 more; see the log)
        *[other] {" "}(and { $more } more; see the log)
     }
+# $library: the library's name (Bit library, Materials Library). $path: its file.
+status-library-not-saved = { $library } not saved: { $path } could not be read when PowerWhittle started, so it is not written over. Fix or rename that file, then restart PowerWhittle; your changes are kept only until it closes
+# $machine: the machine whose tool changer the Bit Library loaded.
+status-bit-library-saved-loaded = Bit library saved; { $machine } loaded
+# $count: how many bits. $file: the file's name.
+status-exported-bits = { $count ->
+        [one] Exported { $count } bit to { $file }
+       *[other] Exported { $count } bits to { $file }
+    }
+status-imported-bits = { $count ->
+        [one] Imported { $count } bit from { $file }
+       *[other] Imported { $count } bits from { $file }
+    }
+# $done: what was done (status-imported-bits).
+status-ok-keeps-them = { $done }; OK keeps them
+# $done: what was done. $note: what else happened, as the Bit Library said it.
+status-done-and-note = { $done }; { $note }
+
+## Machines and posts
+# $error: why the file could not be read. $path: where a copy of it is kept.
+status-machines-not-read-copied = Your machines could not be read ({ $error }); a copy is kept as { $path }. Machine changes will not be saved until it is fixed or moved away and PowerWhittle is restarted
+status-machines-not-read = Your machines could not be read ({ $error }); it is left as it is. Machine changes will not be saved until it is fixed or moved away and PowerWhittle is restarted
+# $done: what was changed, such as "Machines saved".
+status-machines-not-saved = { $done }, but not saved: the machines file could not be read when PowerWhittle started, so it is not saved over
+status-apply-or-ok-keeps = { $done }; Apply or OK keeps them
+# $done: what was changed, said as if it were applied.
+status-once-machine-configuration-applied = { $done } once Machine Configuration is applied
+# $added: how many machines were added. $here: how many were here already by name.
+status-installed-machines = { $added ->
+        [one] Installed { $added } machine
+       *[other] Installed { $added } machines
+    }{ $here ->
+        [0] {""}
+       *[other] , { $here } already here
+    }
+# $post: the post-processor's name. $machine: the machine's name.
+status-post-installed = Installed { $post }
+status-post-installed-for = Installed { $post }; { $machine } saves toolpaths through it
+status-post-installed-as-copy = Installed as { $post }: a post with its name was already listed, so this one is kept beside it. Pick it in Machine Configuration to use it
+status-saves-through = { $machine } now saves through { $post }
+# Picking a post that suits other jobs than this one. $axis: the axis it wraps onto A, or
+# none for a post for flat jobs. $wraps: yes when this job wraps round, else no. $used: the
+# post this job saves through instead.
+status-saves-other-jobs-through = { $machine } now saves { $axis ->
+        [none] flat jobs
+       *[other] rotary jobs wrapping { $axis } onto A
+    } through { $post }; { $wraps ->
+        [yes] this job wraps round
+       *[no] this job is flat
+    }, so it saves through { $used }
+status-saves-other-jobs-none-suits = { $machine } now saves { $axis ->
+        [none] flat jobs
+       *[other] rotary jobs wrapping { $axis } onto A
+    } through { $post }; { $wraps ->
+        [yes] this job wraps round
+       *[no] this job is flat
+    }, and none of its posts suits it: add one in Machine Configuration
 
 ## Importing
 status-import-cancelled = Import cancelled

@@ -162,7 +162,7 @@ impl CutCraftApp {
             self.machines.active = n;
             form.post = None;
             form.changes = self.default_changes();
-            self.machines_changed("Machine changed");
+            self.machines_changed(&t!("Machine changed"));
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);

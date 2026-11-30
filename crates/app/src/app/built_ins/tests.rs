@@ -78,14 +78,14 @@ fn the_menus_name_each_action_and_show_its_shortcut_as_the_table_says() {
             assert_eq!(item.shortcut, b.keys, "{}", b.id);
         }
     }
-    // a window's item ends in "...", and the action's own name is the same as on its button
+    // a window's item ends in "…", and the action's own name is the same as on its button
     let open = items.iter().find(|i| i.action == "open").unwrap();
-    assert_eq!(open.name, "Open...");
+    assert_eq!(open.name, "Open…");
     assert_eq!(open.shortcut, "Ctrl+O");
     let import = (items.iter())
         .find(|i| i.action == "import_vectors_bitmap")
         .unwrap();
-    assert_eq!(import.name, "Import Vectors or Picture...");
+    assert_eq!(import.name, "Import Vectors or Picture…");
     assert_eq!(
         crate::gui::built_in_label("import_vectors_bitmap"),
         Some("Import Vectors or Picture")
@@ -95,7 +95,7 @@ fn the_menus_name_each_action_and_show_its_shortcut_as_the_table_says() {
 #[test]
 fn a_menu_item_of_an_action_shows_the_actions_name_in_the_language_in_use() {
     let item = MenuItem::built_in("save_as");
-    assert_eq!(crate::tool_names::menu_item_name(&item), "Save As...");
+    assert_eq!(crate::tool_names::menu_item_name(&item), "Save As…");
     let undo = MenuItem::built_in("undo");
     assert_eq!(crate::tool_names::menu_item_name(&undo), "Undo");
 }

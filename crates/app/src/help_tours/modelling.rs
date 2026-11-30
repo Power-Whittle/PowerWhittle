@@ -337,7 +337,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "addons",
         steps: &[
             Step {
-                caption: "Open **Gadgets ▸ Add-ons...** and press **Install** beside the add-on you want. One that is not signed asks before it installs.",
+                caption: "Open **Gadgets ▸ Add-ons…** and press **Install** beside the add-on you want. One that is not signed asks before it installs.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     depth_installed(app);

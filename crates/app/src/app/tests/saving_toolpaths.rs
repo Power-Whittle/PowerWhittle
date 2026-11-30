@@ -80,7 +80,7 @@ fn save_toolpaths_opens_its_form_and_saves_each_shown_toolpath_to_a_file_of_its_
     h.frame(vec![]);
     assert!(h.save_form_open());
     assert!(h.text_at("Visible toolpaths to multiple files").is_some());
-    assert!(h.text_at("Save Toolpaths...").is_some());
+    assert!(h.text_at("Save Toolpaths…").is_some());
     let dir = std::env::temp_dir().join(format!("cut-craft-save-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let form = SaveForm {
@@ -700,7 +700,7 @@ fn first_time_setup_picks_the_machine_units_and_material_for_new_jobs() {
     use super::first_run::Maker;
     let mut h = Harness::at_start();
     assert!(!h.first_run_open(), "tests start without it");
-    h.choose_on_menu_bar("Help", &["Run First-Time Setup Again..."]);
+    h.choose_on_menu_bar("Help", &["Run First-Time Setup Again…"]);
     // a window sizes itself unseen on its first frame
     h.frame(vec![]);
     h.frame(vec![]);
@@ -1164,14 +1164,14 @@ fn save_toolpaths_window_steps_aside_while_the_save_asks_then_comes_back() {
     h.frame(vec![]);
     h.frame(vec![]);
     // Matthew: each warning is acknowledged before saving; Save waits, greyed
-    h.click(h.text_at("Save Toolpaths...").unwrap(), Modifiers::NONE);
+    h.click(h.text_at("Save Toolpaths…").unwrap(), Modifiers::NONE);
     h.frame(vec![]);
     assert!(h.save_form_open(), "greyed until the warning is ticked");
     assert!(!h.save_waiting());
     h.click(h.text_at("⚠ Air cutting").unwrap(), Modifiers::NONE);
     h.frame(vec![]);
     assert!(h.ticked_as_read("Air cutting"), "ticked as read");
-    h.click(h.text_at("Save Toolpaths...").unwrap(), Modifiers::NONE);
+    h.click(h.text_at("Save Toolpaths…").unwrap(), Modifiers::NONE);
     assert!(!h.save_form_open(), "the form closes first");
     assert!(h.save_waiting(), "the save waits for it to go");
     assert!(
@@ -1325,9 +1325,7 @@ fn save_toolpaths_buttons_sit_at_the_foot_with_the_checks_filling_the_window() {
         .ctx
         .memory(|m| m.area_rect(egui::Id::unique("save_toolpaths")))
         .expect("the window is shown");
-    let button = h
-        .text_at("Save Toolpaths...")
-        .expect("Save Toolpaths... shown");
+    let button = h.text_at("Save Toolpaths…").expect("Save Toolpaths… shown");
     let line = 20.0;
     assert!(
         window.bottom() - button.y < line * 2.0,

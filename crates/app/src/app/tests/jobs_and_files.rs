@@ -969,7 +969,7 @@ fn my_gadgets_lists_what_is_installed_and_how_to_add_more() {
     };
     assert!(named(&nothing, "Open My Gadgets Folder"));
     let (last, action, _) = nothing.last().unwrap();
-    assert_eq!((last.as_str(), action.as_str()), ("Add-ons...", "addons"));
+    assert_eq!((last.as_str(), action.as_str()), ("Add-ons…", "addons"));
     assert!(h.available(gui::OPEN_GADGETS_FOLDER));
     assert_eq!(h.gadget_tools(), [""; 0]);
 
@@ -988,7 +988,7 @@ fn my_gadgets_lists_what_is_installed_and_how_to_add_more() {
             "clicking it opens the tool it brings; not signed, so marked"
         );
         assert!(!named(&installed, "Nothing installed yet"));
-        assert!(named(&installed, "Add-ons..."));
+        assert!(named(&installed, "Add-ons…"));
     }
     assert_eq!(h.gadget_tools(), ["relief_from_photo"]);
 

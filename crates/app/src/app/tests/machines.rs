@@ -330,7 +330,7 @@ fn short_names_never_send_two_files_under_one_name() {
         machine.send_to.short_names = true;
     });
     h.given_job_path(std::path::PathBuf::from("/jobs/Oak sign front.ccjob"));
-    // a post that can't change tools writes one file per tool, Oak sign front_1_6_mm... and
+    // a post that can't change tools writes one file per tool, Oak sign front_1_6_mm… and
     // Oak sign front_2_3_mm...: cut to 8 letters both are Oaksignf.nc
     let plain = cut_craft_post::Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
@@ -673,7 +673,7 @@ fn print_is_one_honest_item_and_no_post_database_update() {
     assert!(!all.iter().any(|(_, a)| a == "print_preview"));
     let prints: Vec<_> = all.iter().filter(|(_, a)| a == "print").collect();
     assert_eq!(prints.len(), 1, "{prints:?}");
-    assert_eq!(prints[0].0, "Print to PDF...");
+    assert_eq!(prints[0].0, "Print to PDF…");
     assert!(h.available("print"));
 }
 

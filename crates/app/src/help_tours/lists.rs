@@ -70,7 +70,7 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "Open **Sheets** at the top of the Design page and press **Add New \
-                          Sheet...** under the list.",
+                          Sheet…** under the list.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     on_list(app, SHEETS);
@@ -750,7 +750,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "import_toolpaths",
         steps: &[
             Step {
-                caption: "Choose **File ▸ Import ▸ Import Toolpaths...** and pick a G-code file your \
+                caption: "Choose **File ▸ Import ▸ Import Toolpaths…** and pick a G-code file your \
                           machine runs; the file is on the form's **Import** tab.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
@@ -838,7 +838,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Right-click and choose **Join / Close Vectors...**, then pick how the \
+                caption: "Right-click and choose **Join / Close Vectors…**, then pick how the \
                           gap is filled.",
                 setup: |app, ctx| app.invoke(ctx, "join_close_vectors"),
                 mark: Mark::At("field:method"),
