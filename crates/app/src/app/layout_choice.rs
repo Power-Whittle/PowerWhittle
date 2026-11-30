@@ -166,10 +166,7 @@ impl CutCraftApp {
             ui.weak(tr!("layout-choice-change-any-time"));
             ui.separator();
             ui.horizontal(|ui| {
-                let use_it = egui::Button::new(
-                    egui::RichText::new(tr!("layout-choice-use-this-layout")).strong(),
-                )
-                .fill(ui.visuals().selection.bg_fill);
+                let use_it = super::chrome::primary(ui, tr!("layout-choice-use-this-layout"));
                 if ui.add(use_it).clicked() {
                     answered = Some(Some(question.chosen));
                 }

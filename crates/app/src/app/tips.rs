@@ -306,60 +306,70 @@ impl CutCraftApp {
         let scene = matches!(tip.picture, Picture::Scene(_));
         let (cache, icons) = (&mut self.tips_cache, &self.icons);
         let id = egui::Id::unique("did_you_know");
-        cut_craft_bug_report::dialog(ctx, id, "Did You Know?", size, &mut open, |ui| {
-            ui.weak(tr!("tips-tip-of", number = n + 1, count = TIPS.len()));
-            // the picture across the top, in a 2:1 space, then the words under it: a scene
-            // fills the space; an icon is shown no bigger than it is drawn, in its middle
-            let wide = ui
-                .available_width()
-                .min(22.0 * ui.spacing().interact_size.y);
-            let picture = match &key {
-                Some(key) => icons.image(key),
-                None => egui::Image::from_bytes("bytes://splash-logo.jpg", SPLASH_LOGO),
-            };
-            let high = if scene || key.is_none() {
-                wide / 2.0
-            } else {
-                (wide / 2.0).min(7.0 * ui.spacing().interact_size.y)
-            };
-            let gap = (wide / 2.0 - high) / 2.0;
-            ui.add_space(gap);
-            ui.vertical_centered(|ui| {
-                // a measurement picture's letters stay the size of the words under it
-                crate::lettered::show(
-                    ui,
-                    &picture,
-                    egui::vec2(wide, high),
-                    crate::lettered::Fit::Whole,
-                );
-            });
-            ui.add_space(gap);
-            ui.add_space(ui.spacing().item_spacing.y);
-            egui_commonmark::CommonMarkViewer::new().show(ui, cache, tip.text);
-            ui.add_space(ui.spacing().item_spacing.y);
-            ui.horizontal(|ui| {
-                if ui.button(tr!("tips-previous")).clicked() {
-                    press = Some(Press::Previous);
-                }
-                if ui.button(tr!("tips-next")).clicked() {
-                    press = Some(Press::Next);
-                }
-                if ui.button(tr!("tips-tell-me-more")).clicked() {
-                    press = Some(Press::More(tip.topic));
-                }
-                if let Some(layout) = tip.tries {
-                    let name = super::layout_choice::name(layout);
-                    if ui.button(tr!("tips-try-layout", layout = name)).clicked() {
-                        press = Some(Press::Try(layout));
-                    }
-                }
-            });
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut show, tr!("tips-show-a-tip-when-cut"));
-                if ui.button(tr!("tips-close")).clicked() {
-                    press = Some(Press::Close);
-                }
+        cut_craft_bug_report::dialog_with_panels(ctx, id, "Did You Know?", size, &mut open, |ui| {
+            // the tick box and Close stay in sight below however long the tip is
+            egui::Panel::bottom("tips_footer")
+                .frame(super::chrome::nested())
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut show, tr!("tips-show-a-tip-when-cut"));
+                        if ui.button(tr!("tips-close")).clicked() {
+                            press = Some(Press::Close);
+                        }
+                    });
+                });
+            egui::CentralPanel::default().show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| {
+                        ui.weak(tr!("tips-tip-of", number = n + 1, count = TIPS.len()));
+                        // the picture across the top, in a 2:1 space, then the words under it: a scene
+                        // fills the space; an icon is shown no bigger than it is drawn, in its middle
+                        let wide = ui
+                            .available_width()
+                            .min(22.0 * ui.spacing().interact_size.y);
+                        let picture = match &key {
+                            Some(key) => icons.image(key),
+                            None => egui::Image::from_bytes("bytes://splash-logo.jpg", SPLASH_LOGO),
+                        };
+                        let high = if scene || key.is_none() {
+                            wide / 2.0
+                        } else {
+                            (wide / 2.0).min(7.0 * ui.spacing().interact_size.y)
+                        };
+                        let gap = (wide / 2.0 - high) / 2.0;
+                        ui.add_space(gap);
+                        ui.vertical_centered(|ui| {
+                            // a measurement picture's letters stay the size of the words under it
+                            crate::lettered::show(
+                                ui,
+                                &picture,
+                                egui::vec2(wide, high),
+                                crate::lettered::Fit::Whole,
+                            );
+                        });
+                        ui.add_space(gap);
+                        ui.add_space(ui.spacing().item_spacing.y);
+                        egui_commonmark::CommonMarkViewer::new().show(ui, cache, tip.text);
+                        ui.add_space(ui.spacing().item_spacing.y);
+                        ui.horizontal(|ui| {
+                            if ui.button(tr!("tips-previous")).clicked() {
+                                press = Some(Press::Previous);
+                            }
+                            if ui.button(tr!("tips-next")).clicked() {
+                                press = Some(Press::Next);
+                            }
+                            if ui.button(tr!("tips-tell-me-more")).clicked() {
+                                press = Some(Press::More(tip.topic));
+                            }
+                            if let Some(layout) = tip.tries {
+                                let name = super::layout_choice::name(layout);
+                                if ui.button(tr!("tips-try-layout", layout = name)).clicked() {
+                                    press = Some(Press::Try(layout));
+                                }
+                            }
+                        });
+                    });
             });
         });
         if show != self.options.general.show_tips_at_startup {

@@ -74,13 +74,14 @@ form-tab-defaults = Defaults
 form-tab-next = Next
     .tooltip = Go to the next tab. Calculate is on the last tab (Options ▸ Appearance ▸ Calculate button)
 form-tab-reset-hint = Put every setting on this form back to PowerWhittle's own, keeping the bit
+form-tab-reset-hint-no-bit = Put every setting on this form back to PowerWhittle's own
 form-tab-reset-note = Reset keeps the bit picked.
 
 # A toolpath form's saved settings, on its Defaults tab. They are kept inside PowerWhittle.
 form-sets-heading = Saved settings
 form-sets-pick = Pick saved settings…
     .tooltip = Fill this form from settings you saved for it before
-form-sets-none = None saved for this toolpath yet: set it up, then press Save as….
+form-sets-none = None saved for this tool yet: set it up, then press Save as…
 form-sets-save-as = Save as…
     .tooltip = Keep this form's settings under a name, to use again on any job
 form-sets-rename = Rename…
@@ -101,8 +102,9 @@ form-sets-used = Using the saved settings "{ $name }"
 form-sets-saved = Saved these settings as "{ $name }"
 form-sets-renamed = Renamed the saved settings to "{ $name }"
 form-sets-deleted = Deleted the saved settings "{ $name }"
-form-sets-default-set = New forms of this toolpath open with these settings now
+form-sets-default-set = New { $tool } forms open with these settings now
 form-sets-reset = Every setting is back to PowerWhittle's own; the bit is kept
+form-sets-reset-no-bit = Every setting is back to PowerWhittle's own
 form-sets-failed = Could not do that: { $why }
 
 # A shape drawn more than one way: the choice at the top of its form.

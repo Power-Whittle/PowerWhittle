@@ -29,8 +29,14 @@ pub(super) const SETTLE: Duration = Duration::from_millis(200);
 /// The result picture's longest edge, in pixels.
 const DRAWN_EDGE: usize = 1200;
 
-/// The settings column's width, in points.
-const SETTINGS_WIDTH: f32 = 300.0;
+/// The settings column's width, in rows of the theme's interactive height (so it follows the
+/// text size).
+const SETTINGS_ROWS: f32 = 14.5;
+
+/// The settings column's width (see [`SETTINGS_ROWS`]).
+fn settings_width(ui: &egui::Ui) -> f32 {
+    SETTINGS_ROWS * ui.spacing().interact_size.y
+}
 
 /// How the preview shows the trace.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -324,13 +330,16 @@ impl CutCraftApp {
         if view.open {
             let mut open = true;
             let mut pressed = None;
+            // sized in rows, and never past the window it opens over
+            let row = ctx.global_style().spacing.interact_size.y;
+            let room = ctx.content_rect().size();
             egui::Window::new(tr!("trace-window-trace-bitmap"))
                 .id(egui::Id::unique("trace_window"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(true)
-                .default_size([980.0, 640.0])
-                .min_size([640.0, 420.0])
+                .default_size((egui::vec2(47.0, 31.0) * row).min(room * 0.9))
+                .min_size((egui::vec2(31.0, 20.0) * row).min(room * 0.9))
                 .show(ctx, |ui| pressed = self.trace_window_body(ui, &mut view));
             view.open = open;
             match pressed {
@@ -442,7 +451,7 @@ impl CutCraftApp {
             .min(egui::vec2(screen.x * 0.8, screen.y * 0.8));
         ui.horizontal_top(|ui| {
             let size = egui::vec2(
-                (full.x - SETTINGS_WIDTH - ui.spacing().item_spacing.x).max(200.0),
+                (full.x - settings_width(ui) - ui.spacing().item_spacing.x).max(200.0),
                 full.y.max(300.0),
             );
             ui.vertical(|ui| {
@@ -456,7 +465,7 @@ impl CutCraftApp {
             });
             ui.separator();
             ui.vertical(|ui| {
-                ui.set_width(SETTINGS_WIDTH);
+                ui.set_width(settings_width(ui));
                 let foot = 3.0 * ui.spacing().interact_size.y;
                 egui::ScrollArea::vertical()
                     .max_height((full.y - foot).max(100.0))
@@ -467,7 +476,7 @@ impl CutCraftApp {
                 }
                 ui.horizontal(|ui| {
                     if ui
-                        .button(tr!("trace-window-trace"))
+                        .add(super::chrome::primary(ui, tr!("trace-window-trace")))
                         .on_hover_hint(tr!("trace-window-trace-the-whole-picture-into"))
                         .clicked()
                     {

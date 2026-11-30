@@ -140,6 +140,11 @@ pub(super) fn choose(
         *value = Value::String(current.clone());
     }
     let picked = match widget {
+        // two side by side on one row when both fit, as most of these are short (Climb,
+        // Conventional): one row of the form, not two
+        Widget::Auto if options.len() == 2 && fits_in_a_row(ui, options) => {
+            ui.horizontal(|ui| radios(ui, options, &current)).inner
+        }
         Widget::Auto if options.len() <= MOST_RADIOS => {
             // stacked, so their size does not depend on the width the layout gives them
             ui.vertical(|ui| radios(ui, options, &current)).inner
@@ -312,6 +317,29 @@ pub(super) fn radios(ui: &mut egui::Ui, options: &[Choice], current: &str) -> Op
         hover(radio, o.help.as_ref());
     }
     picked
+}
+
+/// Whether `options` drawn as radios side by side fit in the width the form gives them.
+#[expect(clippy::cast_precision_loss, reason = "a handful of choices")]
+fn fits_in_a_row(ui: &egui::Ui, options: &[Choice]) -> bool {
+    let spacing = ui.spacing();
+    let radio = spacing.icon_width + spacing.icon_spacing;
+    let gaps = spacing.item_spacing.x * (options.len().saturating_sub(1) as f32);
+    let text: f32 = options
+        .iter()
+        .map(|o| {
+            egui::WidgetText::from(o.label.as_str())
+                .into_galley(
+                    ui,
+                    Some(egui::TextWrapMode::Extend),
+                    f32::INFINITY,
+                    egui::TextStyle::Button,
+                )
+                .size()
+                .x
+        })
+        .sum();
+    text + radio * options.len() as f32 + gaps <= ui.available_width()
 }
 
 pub(super) fn drop_down(ui: &mut egui::Ui, options: &[Choice], current: &str) -> Option<String> {

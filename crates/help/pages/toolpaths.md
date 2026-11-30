@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -128,7 +128,7 @@ On the **Defaults** tab, **Save as…** keeps the form's settings under a name y
 "Deep hardwood". Pick it from the **Saved settings** list on any later job to fill the form
 with them again; **Rename…** and **Delete** change the one picked. Each toolpath has its own
 list. **Set as Default** makes the form's settings what every new form of this toolpath opens
-with. **Reset** puts every setting back to PowerWhittle's own, keeping the bit you picked.
+with. **Reset**, beside it, puts every setting back to PowerWhittle's own, keeping the bit you picked.
 
 Saved settings and defaults stay inside PowerWhittle: nothing is saved to a file you pick.
 They are kept with your templates, so **Back Up Settings** keeps them too (see

@@ -391,10 +391,7 @@ impl CutCraftApp {
             let start = ui
                 .add_enabled(
                     setup.ready(),
-                    egui::Button::new(
-                        egui::RichText::new(tr!("first-run-start-using-cut-craft")).strong(),
-                    )
-                    .fill(ui.visuals().selection.bg_fill),
+                    super::chrome::primary(ui, tr!("first-run-start-using-cut-craft")),
                 )
                 .on_disabled_hover_text(tr!("first-run-pick-your-machine-first-or"));
             if start.clicked() {

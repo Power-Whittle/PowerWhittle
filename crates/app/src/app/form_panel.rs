@@ -216,7 +216,10 @@ impl CutCraftApp {
     /// nothing to work on, or how to draw with it (see [`Self::form_guidance`]).
     pub(super) fn form_heading(&self, ui: &mut egui::Ui) {
         let Some(open) = &self.form else { return };
-        ui.horizontal(|ui| {
+        // what a toolpath (or the Vector Selector) will be made from, and what it leaves out
+        let counts = open.kind.is_toolpath() || open.id == "vector_selector";
+        let count = self.doc.selected_vector_count();
+        ui.horizontal_wrapped(|ui| {
             if let Some(path) = self.icons.find(open.icon, open.id) {
                 let edge = ui.spacing().interact_size.y;
                 ui.add(
@@ -230,6 +233,11 @@ impl CutCraftApp {
                 open.id,
                 open.label,
             ));
+            // the count beside the name, not on a row of its own
+            if counts && let Some(text) = count.text() {
+                ui.weak(text)
+                    .on_hover_hint(super::panels::SELECTION_COUNT_HINT);
+            }
         });
         let step = self.form_guidance();
         if FIXED_TEXT_FORMS.contains(&open.id) {
@@ -249,13 +257,7 @@ impl CutCraftApp {
                 ui.label(step);
             });
         }
-        // what a toolpath (or the Vector Selector) will be made from, and what it leaves out
-        if open.kind.is_toolpath() || open.id == "vector_selector" {
-            let count = self.doc.selected_vector_count();
-            if let Some(text) = count.text() {
-                ui.weak(text)
-                    .on_hover_hint(super::panels::SELECTION_COUNT_HINT);
-            }
+        if counts {
             if closed_only_toolpath(open.id, &open.params)
                 && let Some(left_out) = count.left_out(open.label)
             {

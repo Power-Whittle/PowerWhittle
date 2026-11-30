@@ -193,6 +193,12 @@ pub(super) fn tabs(
         .copied()
         .filter(|f| f.tab.as_deref() == Some(name))
         .collect();
+    // a tab that is one section is framed by it already: no frame inside a frame
+    if let [only] = shown[..]
+        && only.section
+    {
+        return plain(ui, &shown, params, look, top);
+    }
     ui.group(|ui| {
         ui.set_width(ui.available_width());
         plain(ui, &shown, params, look, top)
@@ -444,7 +450,23 @@ pub(super) fn within(local: &Value, top: &Value) -> Value {
     all
 }
 
-pub(super) fn hover(label: egui::Response, help: Option<&String>) {
+/// A section's settings without its frame or title: for a page that is the section, its name
+/// already shown beside it (an Options page, named in the list on its left); true when
+/// anything changed.
+pub fn section_contents(
+    ui: &mut egui::Ui,
+    section: &Field,
+    params: &mut Value,
+    look: &Look,
+) -> bool {
+    let top = params.clone();
+    let shown = ui.scope(|ui| section_body(ui, section, &mut params[&section.key], look, &top).0);
+    crate::marks::note(ui, &format!("field:{}", section.key), shown.response.rect);
+    shown.inner
+}
+
+/// `label`'s help, shown while the pointer is on it.
+pub fn hover(label: egui::Response, help: Option<&String>) {
     if let Some(help) = help {
         if label.contains_pointer() {
             note_help(&label.ctx, help);

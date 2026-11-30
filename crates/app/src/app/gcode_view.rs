@@ -229,12 +229,6 @@ impl CutCraftApp {
         let id = egui::Id::unique("view_gcode");
         let size = super::dialog_size(ctx);
         cut_craft_bug_report::dialog_with_panels(ctx, id, "View G-code", size, &mut open, |ui| {
-            if !view.post.is_empty() {
-                ui.horizontal(|ui| {
-                    ui.label(tr!("gcode-view-post-processor"));
-                    ui.strong(&view.post);
-                });
-            }
             let files = match &view.files {
                 Ok(files) if !files.is_empty() => files,
                 Ok(_) => {
@@ -249,7 +243,8 @@ impl CutCraftApp {
             };
             found_list(ui, &checks);
             view.shown = view.shown.min(files.len() - 1);
-            ui.horizontal(|ui| {
+            // the file, when it was made and through which post-processor, on one row
+            ui.horizontal_wrapped(|ui| {
                 ui.label(tr!("gcode-view-file"));
                 if files.len() > 1 {
                     egui::ComboBox::from_id_salt("gcode_file")
@@ -269,6 +264,11 @@ impl CutCraftApp {
                     count = view.starts[view.shown].len(),
                     time = view.made.format("%H:%M:%S").to_string()
                 ));
+                if !view.post.is_empty() {
+                    ui.separator();
+                    ui.label(tr!("gcode-view-post-processor"));
+                    ui.strong(&view.post);
+                }
             });
             ui.weak(tr!("gcode-view-what-saving-would-write-through"));
             let (_, text) = &files[view.shown];
@@ -416,11 +416,14 @@ impl CutCraftApp {
                 let anyway = ui
                     .add_enabled(
                         all_ticked,
-                        egui::Button::new(if ask.sending {
-                            tr!("gcode-view-send-anyway")
-                        } else {
-                            tr!("gcode-view-save-anyway")
-                        }),
+                        super::chrome::primary(
+                            ui,
+                            if ask.sending {
+                                tr!("gcode-view-send-anyway")
+                            } else {
+                                tr!("gcode-view-save-anyway")
+                            },
+                        ),
                     )
                     .on_hover_hint(if errors {
                         tr!("gcode-view-go-ahead-with-errors")

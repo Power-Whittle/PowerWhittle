@@ -79,24 +79,27 @@ pub(super) fn tool_picker(
                 .map(|depth| tool.pass_depths(depth).len() as f64);
             // the bit's own shape beside its name; a drag knife's blade has none to draw
             let knife = id == cut_craft_core::drag_knife::STRATEGY;
+            // the name and sizes stand beside the picture, not under it
             ui.horizontal(|ui| {
                 if !knife {
-                    bit_picture(ui, tool, PICTURE_HEIGHT, units);
+                    bit_picture(ui, tool, rows(ui, PICTURE_ROWS), units);
                 }
-                bit_name(ui, &held_name(current, slots));
+                ui.vertical(|ui| {
+                    bit_name(ui, &held_name(current, slots));
+                    if knife {
+                        ui.label(KNIFE_LINE);
+                    } else if laser && tool.is_laser() {
+                        // a laser from before lasers were a tool type reads as the laser it is
+                        let laser = Tool {
+                            shape: cut_craft_core::toolpath::ToolShape::Laser,
+                            ..tool.clone()
+                        };
+                        ui.label(tool_line(&laser, None, units));
+                    } else {
+                        ui.label(tool_line(tool, passes, units));
+                    }
+                });
             });
-            if knife {
-                ui.label(KNIFE_LINE);
-            } else if laser && tool.is_laser() {
-                // a laser from before lasers were a tool type reads as the laser it is
-                let laser = Tool {
-                    shape: cut_craft_core::toolpath::ToolShape::Laser,
-                    ..tool.clone()
-                };
-                ui.label(tool_line(&laser, None, units));
-            } else {
-                ui.label(tool_line(tool, passes, units));
-            }
             if surfacing::wants_surfacing_bit(top, tool) {
                 ui.weak(surfacing::NOT_A_SURFACING_BIT);
             }
@@ -141,10 +144,16 @@ pub(super) fn tool_picker(
     .or(use_library.then_some(ToolAsk::UseLibrary))
 }
 
-/// How tall the picture of a form's bit is, beside its name.
-const PICTURE_HEIGHT: f32 = 48.0;
-/// How tall a listed bit's picture is (clearing bits, 3D Finishing's bits).
-const LISTED_PICTURE_HEIGHT: f32 = 32.0;
+/// How tall the picture of a form's bit is, beside its name and sizes, in rows of the
+/// theme's interactive height (so it follows the text size).
+const PICTURE_ROWS: f32 = 2.7;
+/// How tall a listed bit's picture is (clearing bits, 3D Finishing's bits), in rows.
+const LISTED_PICTURE_ROWS: f32 = 1.8;
+
+/// `n` rows of the theme's interactive height.
+fn rows(ui: &egui::Ui, n: f32) -> f32 {
+    n * ui.spacing().interact_size.y
+}
 /// How tall a bit's picture is while the pointer is on it.
 const HOVERED_PICTURE_HEIGHT: f32 = 200.0;
 
@@ -364,7 +373,7 @@ pub(super) fn clearing_bit(
     units: cut_craft_core::document::Units,
 ) -> Option<BitAsk> {
     ui.horizontal(|ui| {
-        bit_picture(ui, tool, LISTED_PICTURE_HEIGHT, units);
+        bit_picture(ui, tool, rows(ui, LISTED_PICTURE_ROWS), units);
         bit_name(ui, &held_name(&tool.name, slots));
     });
     ui.label(tool_line(tool, None, units));
@@ -518,7 +527,7 @@ pub(super) fn tool_list(
     for (i, tool) in items.iter().enumerate() {
         ui.push_id((key, i), |ui| {
             ui.horizontal(|ui| {
-                bit_picture(ui, tool, LISTED_PICTURE_HEIGHT, units);
+                bit_picture(ui, tool, rows(ui, LISTED_PICTURE_ROWS), units);
                 bit_name(ui, &held_name(&tool.name, slots));
             });
             ui.label(tool_line(tool, None, units));
