@@ -12,8 +12,6 @@ of date when it moves.
 
 ## Steps
 
-![The steps, one after another](pictures/move/tour.gif)
-
 1. Move the selection to an exact place, or by an exact distance. Select it.
 
    ![Step 1](pictures/move/step-1.png)

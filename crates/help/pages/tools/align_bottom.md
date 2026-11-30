@@ -5,8 +5,6 @@ see-also: align_top, center_vertically, space_vertically
 
 ## Steps
 
-![The steps, one after another](pictures/align_bottom/tour.gif)
-
 1. Line up the bottoms of the selected shapes.
 
    ![Step 1](pictures/align_bottom/step-1.png)

@@ -8,8 +8,6 @@ own vectors, components, pictures and toolpaths. Choose **Edit ▸ Swap Sides**.
 
 ## Steps
 
-![The steps, one after another](pictures/swap_sides/tour.gif)
-
 1. A double-sided job has a top and a bottom side, each with its own vectors, models and toolpaths.
 
    ![Step 1](pictures/swap_sides/step-1.png)

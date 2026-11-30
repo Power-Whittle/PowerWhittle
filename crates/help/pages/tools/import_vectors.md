@@ -5,8 +5,6 @@ see-also: import_vectors_bitmap, vector_validator, join_vectors, layer_propertie
 
 ## Steps
 
-![The steps, one after another](pictures/import_vectors/tour.gif)
-
 1. Bring in a drawing made in another program: DXF or SVG.
 
    ![Step 1](pictures/import_vectors/step-1.png)

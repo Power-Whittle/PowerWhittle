@@ -8,8 +8,6 @@ becomes a closed shape you can pocket or cut out inside or outside. It is on nod
 
 ## Steps
 
-![The steps, one after another](pictures/close_with_line/tour.gif)
-
 1. Select an open vector, then press **Node Edit** on the Design page (under **Edit**).
 
    ![Step 1](pictures/close_with_line/step-1.png)

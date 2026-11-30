@@ -8,8 +8,6 @@ node to reshape that side. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/insert_point/tour.gif)
-
 1. Select the shape and press **Node Edit**, then right-click on a span where a new node should go.
 
    ![Step 1](pictures/insert_point/step-1.png)

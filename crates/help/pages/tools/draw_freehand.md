@@ -5,8 +5,6 @@ see-also: draw_curve, fit_curves_to_vectors, node_edit
 
 ## Steps
 
-![The steps, one after another](pictures/draw_freehand/tour.gif)
-
 1. Draw by hand, like a pencil: the line follows the pointer and is smoothed.
 
    ![Step 1](pictures/draw_freehand/step-1.png)

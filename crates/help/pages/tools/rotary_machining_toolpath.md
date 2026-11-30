@@ -20,8 +20,6 @@ nick the side of a narrow ridge. This one keeps the bit clear of all of it.
 
 ## Steps
 
-![The steps, one after another](pictures/rotary_machining_toolpath/tour.gif)
-
 1. 4-Axis Rotary Machining finishes a model all the way round a turning cylinder. Start a
    **rotary** job and place a full 3D model in it: here, a turned bead.
 
@@ -48,6 +46,8 @@ nick the side of a narrow ridge. This one keeps the bit clear of all of it.
 6. Press **Calculate**, the button this form shows, to make the toolpath: a ring round the part at each step along it.
 
    ![Step 6](pictures/rotary_machining_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right, [save it for your machine](help:save_toolpaths) through a **Rotary A** post.
 

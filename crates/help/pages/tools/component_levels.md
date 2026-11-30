@@ -5,8 +5,6 @@ see-also: level_properties, insert_level, move_to_level
 
 ## Steps
 
-![The steps, one after another](pictures/component_levels/tour.gif)
-
 1. Levels stack 3D parts: each level is combined on its own, then the levels are combined, so one part can sit on another.
 
    ![Step 1](pictures/component_levels/step-1.png)

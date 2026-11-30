@@ -5,8 +5,6 @@ see-also: join_vectors, join_straight_line, join_smooth_curve
 
 ## Steps
 
-![The steps, one after another](pictures/join_move_end_points/tour.gif)
-
 1. Join the selected open lines by moving their ends together.
 
    ![Step 1](pictures/join_move_end_points/step-1.png)

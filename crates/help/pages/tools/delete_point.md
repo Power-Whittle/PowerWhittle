@@ -8,8 +8,6 @@ line. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/delete_point/tour.gif)
-
 1. Select the shape and press **Node Edit**, then right-click the node to take out.
 
    ![Step 1](pictures/delete_point/step-1.png)

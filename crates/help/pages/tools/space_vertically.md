@@ -8,8 +8,6 @@ It is in **Edit ▸ Align Selected Objects**.
 
 ## Steps
 
-![The steps, one after another](pictures/space_vertically/tour.gif)
-
 1. Select three or more shapes, clicking them in the order you want them from bottom to top.
 
    ![Step 1](pictures/space_vertically/step-1.png)

@@ -8,8 +8,6 @@ made from stay, and **Undo** brings it back.
 
 ## Steps
 
-![The steps, one after another](pictures/delete_toolpath/tour.gif)
-
 1. Click the toolpath to remove in the Toolpath List.
 
    ![Step 1](pictures/delete_toolpath/step-1.png)

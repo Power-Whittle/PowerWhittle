@@ -5,8 +5,6 @@ see-also: 3d_roughing_toolpath, create_shape, stepover
 
 ## Steps
 
-![The steps, one after another](pictures/3d_finishing_toolpath/tour.gif)
-
 1. 3D finishing runs a ball nose bit over a 3D model in fine rows, as low as it can go without cutting into it. Make or load the model first: here, a dome.
 
    ![Step 1](pictures/3d_finishing_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: 3d_roughing_toolpath, create_shape, stepover
 6. Press **Preview All Toolpaths** to see the smooth dome.
 
    ![Step 6](pictures/3d_finishing_toolpath/step-6.png)
+
+## Good to know
 
 On a tall model, clear most of the wood first with [3D Roughing](help:3d_roughing_toolpath). When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

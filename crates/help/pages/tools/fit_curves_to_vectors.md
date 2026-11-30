@@ -5,8 +5,6 @@ see-also: trace_bitmap, draw_freehand, node_edit
 
 ## Steps
 
-![The steps, one after another](pictures/fit_curves_to_vectors/tour.gif)
-
 1. Fit Curves redraws rough shapes (from a trace or a scan) as smooth arcs and curves. Select them.
 
    ![Step 1](pictures/fit_curves_to_vectors/step-1.png)

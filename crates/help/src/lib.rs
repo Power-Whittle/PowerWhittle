@@ -352,6 +352,49 @@ mod tests {
         assert!(missing.is_empty(), "{missing:#?}");
     }
 
+    /// The first line after a page's numbered steps that is neither a step, a step's own
+    /// indented lines, a heading nor blank: words that would read as part of the last step.
+    fn runs_on_after_steps(body: &str) -> Option<&str> {
+        let lines: Vec<&str> = body.lines().collect();
+        let last = lines.iter().rposition(|l| {
+            l.trim_start()
+                .strip_prefix("![Step ")
+                .is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()))
+        })?;
+        let numbered = |l: &str| {
+            let digits = l.chars().take_while(char::is_ascii_digit).count();
+            digits > 0 && l[digits..].starts_with(". ")
+        };
+        lines[last + 1..]
+            .iter()
+            .copied()
+            .find(|l| !l.trim().is_empty() && !l.starts_with(' ') && !numbered(l))
+            .filter(|l| !l.starts_with('#'))
+    }
+
+    #[test]
+    fn words_after_the_steps_come_under_a_heading() {
+        // in the window, a paragraph straight after the last step's picture reads as part
+        // of that step: start it with a heading such as `## Good to know`
+        let steps = "## Steps\n\n1. Press it.\n\n   ![Step 1](pictures/a/step-1.png)\n\n";
+        assert_eq!(
+            runs_on_after_steps(&format!("{steps}Then cut.")),
+            Some("Then cut.")
+        );
+        assert_eq!(
+            runs_on_after_steps(&format!("{steps}## Good to know\n\nThen.")),
+            None
+        );
+        assert_eq!(
+            runs_on_after_steps(&format!("{steps}2. And this.\n   More of it.\n")),
+            None
+        );
+        let running_on: Vec<String> = pages()
+            .filter_map(|p| runs_on_after_steps(p.body).map(|l| format!("{}: {l}", p.id)))
+            .collect();
+        assert!(running_on.is_empty(), "{running_on:#?}");
+    }
+
     #[test]
     fn contents_links_back_from_the_pages_it_lists() {
         assert!(linked_from("design").contains(&"contents"));

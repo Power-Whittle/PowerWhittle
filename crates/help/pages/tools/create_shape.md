@@ -10,8 +10,6 @@ profile picked.
 
 ## Steps
 
-![The steps, one after another](pictures/create_shape/tour.gif)
-
 1. Select one or more closed vectors: the shape rises from their edges.
 
    ![Step 1](pictures/create_shape/step-1.png)

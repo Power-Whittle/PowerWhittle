@@ -5,8 +5,6 @@ see-also: create_shape, create_shape_round, create_shape_flat
 
 ## Steps
 
-![The steps, one after another](pictures/create_shape_angled/tour.gif)
-
 1. An angled shape rises in straight slopes, like a roof or a pyramid. Select the closed shape.
 
    ![Step 1](pictures/create_shape_angled/step-1.png)

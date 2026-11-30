@@ -9,8 +9,6 @@ component in **Components** ▸ **Properties**, or **Model ▸ Component Propert
 
 ## Steps
 
-![The steps, one after another](pictures/component_properties/tour.gif)
-
 1. Open **Components** at the top of the Design page, right-click the component and choose **Properties**.
 
    ![Step 1](pictures/component_properties/step-1.png)

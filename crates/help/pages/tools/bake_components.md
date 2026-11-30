@@ -5,8 +5,6 @@ see-also: component_properties, group_components, export_as_stl
 
 ## Steps
 
-![The steps, one after another](pictures/bake_components/tour.gif)
-
 1. Bake joins all the visible 3D parts into one.
 
    ![Step 1](pictures/bake_components/step-1.png)

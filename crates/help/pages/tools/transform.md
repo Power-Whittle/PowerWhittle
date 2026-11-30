@@ -7,8 +7,6 @@ To make one model taller or lower, click it in the 3D view and drag one of its h
 
 ## Steps
 
-![The steps, one after another](pictures/transform/tour.gif)
-
 1. Transform moves, turns and resizes with the handles round the selection. Select the shape.
 
    ![Step 1](pictures/transform/step-1.png)

@@ -5,8 +5,6 @@ see-also: draw_text, break_text_into_lines, text_on_a_curve
 
 ## Steps
 
-![The steps, one after another](pictures/auto_layout_text/tour.gif)
-
 1. Fit text to fill a shape as big as it will go, wrapping it onto lines. Select the text and the shape.
 
    ![Step 1](pictures/auto_layout_text/step-1.png)

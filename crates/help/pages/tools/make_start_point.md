@@ -8,8 +8,6 @@ it start, and plunge, at that node. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/make_start_point/tour.gif)
-
 1. Select the closed shape and press **Node Edit**, then right-click the node the cut should start from.
 
    ![Step 1](pictures/make_start_point/step-1.png)

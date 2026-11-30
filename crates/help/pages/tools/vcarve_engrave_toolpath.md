@@ -5,8 +5,6 @@ see-also: draw_text, save_toolpaths
 
 ## Steps
 
-![The steps, one after another](pictures/vcarve_engrave_toolpath/tour.gif)
-
 1. Select the letters or shapes to carve. V-carving suits lettering and shapes with sharp corners.
 
    ![Step 1](pictures/vcarve_engrave_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: draw_text, save_toolpaths
 6. Press **Preview All Toolpaths** to see the carving in 3D.
 
    ![Step 6](pictures/vcarve_engrave_toolpath/step-6.png)
+
+## Good to know
 
 V-carving needs a V-bit; pick one from the [Bit Library](help:tool_database).
 

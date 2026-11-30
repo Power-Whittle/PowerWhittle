@@ -5,8 +5,6 @@ see-also: join_vectors, join_close_vectors, select_all_open_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/join_open_ends/tour.gif)
-
 1. Join two open ends by clicking them.
 
    ![Step 1](pictures/join_open_ends/step-1.png)

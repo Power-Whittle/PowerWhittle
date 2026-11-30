@@ -8,8 +8,6 @@ List.
 
 ## Steps
 
-![The steps, one after another](pictures/rename_toolpath_group/tour.gif)
-
 1. In the Toolpath List, right-click a group's name and choose **Rename**.
 
    ![Step 1](pictures/rename_toolpath_group/step-1.png)

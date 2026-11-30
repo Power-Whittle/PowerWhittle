@@ -8,8 +8,6 @@ setup are set in [Job Setup](help:job_setup) while it is active.
 
 ## Steps
 
-![The steps, one after another](pictures/sheet_properties/tour.gif)
-
 1. Open **Sheets**, right-click a sheet and choose **Rename**.
 
    ![Step 1](pictures/sheet_properties/step-1.png)

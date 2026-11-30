@@ -5,11 +5,15 @@ see-also:
 
 # Design
 
-![Design down the left, where you draw; Toolpaths down the right, where you say how to cut it](pictures/basics/design_then_toolpaths.svg)
+![The Ribbon: the Design, Model and Toolpaths tabs across the top, light theme on the left and dark on the right](pictures/layouts/ribbon-light-and-dark.png)
 
-The Design page, down the left, draws and edits vectors, then models them in 3D. Its side
-tabs: **Design** (these tools), **Sheets**, **Layers**, **Components** and **Library** (your own folders of models, pictures and drawings: pick a folder in the tree, or All folders, then double-click or drag one in; right-click for more).
-Pick a tool to open its form on the page. Drag on the canvas to draw, or type the numbers
+The Design page draws and edits vectors, then models them in 3D: the **Design** tab (and
+**Model** for 3D) in the Ribbon, the page down the left in Classic. Its lists are tabs of their
+own: **Sheets**, **Layers**, **Components** and **Library** (your own folders of models,
+pictures and drawings: pick a folder in the tree, or All folders, then double-click or drag one
+in; right-click for more). In the Ribbon they are in the left-hand panel; in Classic they are
+side tabs beside **Design**.
+Pick a tool to open its form. Drag on the canvas to draw, or type the numbers
 and press **Create**. Once drawn, the shape changes as you change the form, so there is
 nothing more to press; **New Shape** leaves it as it is to type another. Tools that change
 what is selected say **Apply**, toolpaths say **Calculate**. At the right of the same row,
@@ -36,7 +40,7 @@ another: Delete ▸ Empty leaves it, Delete Layer tells you which sheet still us
 Merge Visible brings the other sheets' vectors onto the layer it merges into.
 
 Hover over a tool's button to see what it does, and what to do next, in the box under the
-buttons. The buttons stay where they are while you hover; tools that do one job different
+buttons (at the foot of the left-hand panel in the Ribbon). The buttons stay where they are while you hover; tools that do one job different
 ways sit together in a box named for that job.
 
 **Notes** keeps notes with the job, with headings, lists, check boxes, links and live

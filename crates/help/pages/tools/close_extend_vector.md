@@ -5,8 +5,6 @@ see-also: join_vectors, select_all_open_vectors, close_with_line
 
 ## Steps
 
-![The steps, one after another](pictures/close_extend_vector/tour.gif)
-
 1. Close an open line into a shape, so it can be pocketed or cut round. Select the open lines.
 
    ![Step 1](pictures/close_extend_vector/step-1.png)

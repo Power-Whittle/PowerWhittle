@@ -5,8 +5,6 @@ see-also: draw_polyline, draw_arc, node_edit
 
 ## Steps
 
-![The steps, one after another](pictures/draw_curve/tour.gif)
-
 1. Draw a smooth curve that passes through every point you click.
 
    ![Step 1](pictures/draw_curve/step-1.png)

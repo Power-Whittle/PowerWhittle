@@ -10,8 +10,6 @@ smooth closed vectors, the rails [Extrude and Weave](help:extrude_and_weave) tur
 
 ## Steps
 
-![The steps, one after another](pictures/celtic_weave/tour.gif)
-
 1. On the **Gadgets** menu, choose **Celtic Weave Creator**. Set the knot grid's **Columns**, **Rows** and cell size.
 
    ![Step 1](pictures/celtic_weave/step-1.png)

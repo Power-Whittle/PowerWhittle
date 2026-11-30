@@ -5,8 +5,6 @@ see-also: draw_circle, select, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/draw_rectangle/tour.gif)
-
 1. On the Design page, press **Draw Rectangle**.
 
    ![Step 1](pictures/draw_rectangle/step-1.png)
@@ -22,6 +20,8 @@ see-also: draw_circle, select, profile_toolpath
 4. **Corners** can be square, rounded or cut in; **Radius** sets how big the rounding is.
 
    ![Step 4](pictures/draw_rectangle/step-4.png)
+
+## Good to know
 
 Next, make a toolpath for it: a [Profile](help:profile_toolpath) cuts it out, a [Pocket](help:pocket_toolpath) clears its inside.
 

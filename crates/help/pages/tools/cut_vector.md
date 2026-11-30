@@ -8,8 +8,6 @@ and an open one is cut in two. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/cut_vector/tour.gif)
-
 1. Select the vector, press **Node Edit**, then right-click the node where it should open.
 
    ![Step 1](pictures/cut_vector/step-1.png)

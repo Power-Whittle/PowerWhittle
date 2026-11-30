@@ -5,8 +5,6 @@ see-also: center_horizontally_in_material, center_in_material, job_setup
 
 ## Steps
 
-![The steps, one after another](pictures/center_vertically_in_material/tour.gif)
-
 1. Centre the selection front to back on the board.
 
    ![Step 1](pictures/center_vertically_in_material/step-1.png)

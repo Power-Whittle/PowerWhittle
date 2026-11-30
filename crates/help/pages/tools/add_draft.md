@@ -5,8 +5,6 @@ see-also: create_shape, sculpt, offset_model
 
 ## Steps
 
-![The steps, one after another](pictures/add_draft/tour.gif)
-
 1. Add Draft makes the model's steep walls slope, so it lifts out of a mould.
 
    ![Step 1](pictures/add_draft/step-1.png)

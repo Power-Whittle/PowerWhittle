@@ -9,8 +9,6 @@ Model...**. The pieces are laid side by side as components, their tops at the ma
 
 ## Steps
 
-![The steps, one after another](pictures/segment_3d_model/tour.gif)
-
 1. Choose **File ▸ Import ▸ Segment 3D Model...** and pick the model's STL file.
 
    ![Step 1](pictures/segment_3d_model/step-1.png)

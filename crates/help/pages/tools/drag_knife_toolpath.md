@@ -5,8 +5,6 @@ see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/drag_knife_toolpath/tour.gif)
-
 1. A drag knife cuts thin sheet (vinyl, card, thin plastic) with a blade that trails behind like a castor. Select the shapes to cut.
 
    ![Step 1](pictures/drag_knife_toolpath/step-1.png)
@@ -34,5 +32,7 @@ see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
 7. The path follows each line, with small loops at the sharp points where the blade swivels round.
 
    ![Step 7](pictures/drag_knife_toolpath/step-7.png)
+
+## Good to know
 
 A knife needs a flat surface: make it the first toolpath, or put it straight after a [Surfacing](help:surfacing_toolpath) toolpath. When it looks right in the preview, [save it for your machine](help:save_toolpaths).

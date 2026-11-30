@@ -20,7 +20,7 @@ or the size it used to be.
 
 ## How to fix it
 
-Press **Recalculate All Toolpaths** on the Analyse tab, or open the toolpath and press
+Press **Toolpaths ▸ Recalculate All Toolpaths**, or open the toolpath and press
 **Calculate**.
 
 See also [Checks before cutting](help:checks_before_cutting).

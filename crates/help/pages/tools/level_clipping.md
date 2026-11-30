@@ -9,8 +9,6 @@ changing its components. Use it to trim a model to a plaque's outline. Right-cli
 
 ## Steps
 
-![The steps, one after another](pictures/level_clipping/tour.gif)
-
 1. Draw a closed vector round the part of the model to keep, and select it.
 
    ![Step 1](pictures/level_clipping/step-1.png)

@@ -8,8 +8,6 @@ is. Use it to line a traced or modelled picture up with your drawing.
 
 ## Steps
 
-![The steps, one after another](pictures/bitmap_properties/tour.gif)
-
 1. Click the picture to select it, then right-click it and choose **Bitmap Properties**.
 
    ![Step 1](pictures/bitmap_properties/step-1.png)
@@ -21,6 +19,8 @@ is. Use it to line a traced or modelled picture up with your drawing.
 3. Press **Apply**. The picture moves and resizes; the picture itself stays as it was.
 
    ![Step 3](pictures/bitmap_properties/step-3.png)
+
+## Good to know
 
 To move a picture roughly, you don't need this form: drag the picture in the 2D view.
 

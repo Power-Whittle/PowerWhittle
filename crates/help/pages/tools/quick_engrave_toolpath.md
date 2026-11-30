@@ -5,8 +5,6 @@ see-also: vcarve_engrave_toolpath, drag_knife_toolpath, draw_text
 
 ## Steps
 
-![The steps, one after another](pictures/quick_engrave_toolpath/tour.gif)
-
 1. Quick Engrave marks shapes or lettering at a shallow depth. Select what to engrave.
 
    ![Step 1](pictures/quick_engrave_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: vcarve_engrave_toolpath, drag_knife_toolpath, draw_text
 6. With Fill, the lines step in from the outline until the star is covered.
 
    ![Step 6](pictures/quick_engrave_toolpath/step-6.png)
+
+## Good to know
 
 For deeper lettering with crisp corners, use [V-Carve](help:vcarve_engrave_toolpath). When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

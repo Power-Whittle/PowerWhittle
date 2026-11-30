@@ -8,8 +8,6 @@ each line. Each line can then be moved, sized or edited on its own, and stays ed
 
 ## Steps
 
-![The steps, one after another](pictures/break_text_into_lines/tour.gif)
-
 1. Select a block of text with more than one line, made with **Draw Text**.
 
    ![Step 1](pictures/break_text_into_lines/step-1.png)

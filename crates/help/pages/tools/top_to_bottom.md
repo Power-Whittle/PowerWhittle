@@ -5,8 +5,6 @@ see-also: bottom_to_top, left_to_right, right_to_left
 
 ## Steps
 
-![The steps, one after another](pictures/top_to_bottom/tour.gif)
-
 1. Space the selected shapes out evenly from top to bottom.
 
    ![Step 1](pictures/top_to_bottom/step-1.png)

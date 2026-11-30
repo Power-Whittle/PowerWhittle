@@ -5,8 +5,6 @@ see-also: scale_model_z_height, create_shape, sculpt
 
 ## Steps
 
-![The steps, one after another](pictures/offset_model/tour.gif)
-
 1. Offset Model grows or shrinks the whole visible model by a distance, all round.
 
    ![Step 1](pictures/offset_model/step-1.png)

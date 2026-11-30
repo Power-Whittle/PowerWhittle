@@ -5,8 +5,6 @@ see-also: profile_toolpath, prism_toolpath, moulding_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/chamfer_toolpath/tour.gif)
-
 1. A chamfer is a sloped edge. Select the shapes whose edges you want sloped.
 
    ![Step 1](pictures/chamfer_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: profile_toolpath, prism_toolpath, moulding_toolpath
 6. Press **Preview All Toolpaths** to see the sloped edge.
 
    ![Step 6](pictures/chamfer_toolpath/step-6.png)
+
+## Good to know
 
 Cut the part out afterwards with a [Profile](help:profile_toolpath). When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

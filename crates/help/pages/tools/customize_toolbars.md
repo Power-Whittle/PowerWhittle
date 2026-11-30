@@ -8,8 +8,6 @@ build a toolbar without hunting for each tool's right-click menu. Open it from *
 Customize Toolbars...**, from **Options ▸ General ▸ Customize Toolbars...**, or right-click
 the dots at the start of any bar and pick **Customize Toolbars...**.
 
-![The steps, one after another](pictures/customize_toolbars/tour.gif)
-
 1. Open **View ▸ Customize Toolbars...**. Find a tool on the left (or pick a group's name for
    the whole group), then press **Add →**.
 

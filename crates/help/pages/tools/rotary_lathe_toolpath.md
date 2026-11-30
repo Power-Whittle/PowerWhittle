@@ -10,8 +10,6 @@ finished piece off.
 
 ## Steps
 
-![The steps, one after another](pictures/rotary_lathe_toolpath/tour.gif)
-
 1. Rotary Lathe spins the material like a lathe while the bit stays over the turning axis. Start a **rotary** job: here, a bead in a 60 mm bar.
 
    ![Step 1](pictures/rotary_lathe_toolpath/step-1.png)
@@ -39,6 +37,8 @@ finished piece off.
 7. Press **Calculate**: a turn round the part at each step along it, a level at a time, only where there is material.
 
    ![Step 7](pictures/rotary_lathe_toolpath/step-7.png)
+
+## Good to know
 
 When it looks right, [save it for your machine](help:save_toolpaths) through a **Rotary A** post.
 

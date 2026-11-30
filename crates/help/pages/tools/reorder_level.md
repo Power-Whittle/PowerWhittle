@@ -9,8 +9,6 @@ model.
 
 ## Steps
 
-![The steps, one after another](pictures/reorder_level/tour.gif)
-
 1. Open **Components** and right-click the level to move: levels combine from the bottom up.
 
    ![Step 1](pictures/reorder_level/step-1.png)

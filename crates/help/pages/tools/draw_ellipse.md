@@ -5,8 +5,6 @@ see-also: draw_circle, draw_rectangle, draw_polygon
 
 ## Steps
 
-![The steps, one after another](pictures/draw_ellipse/tour.gif)
-
 1. Draw an oval: a stretched circle, for plaques and frames.
 
    ![Step 1](pictures/draw_ellipse/step-1.png)

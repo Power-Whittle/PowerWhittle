@@ -5,8 +5,6 @@ see-also: name_part, part_labels, quick_engrave_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/engrave_part_names/tour.gif)
-
 1. Draw each name as text in the middle of its shape, so a quick engrave marks them all. Name the shapes first.
 
    ![Step 1](pictures/engrave_part_names/step-1.png)

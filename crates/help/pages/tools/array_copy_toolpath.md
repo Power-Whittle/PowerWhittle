@@ -5,8 +5,6 @@ see-also: profile_toolpath, merged_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/array_copy_toolpath/tour.gif)
-
 1. Array Copy repeats a toolpath in a grid, to cut several of the same part from one board. Make the toolpath for one part first: here a Profile round a circle.
 
    ![Step 1](pictures/array_copy_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: profile_toolpath, merged_toolpath
 6. Six parts from one toolpath.
 
    ![Step 6](pictures/array_copy_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 
