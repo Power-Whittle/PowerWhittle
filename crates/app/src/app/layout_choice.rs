@@ -1,6 +1,6 @@
 //! Choosing the window layout: the same choices, each with a picture, wherever it is
 //! asked. First-time setup asks it, installs that had PowerWhittle before ask it once after
-//! updating, and the Interface Layout button (under 2D View Control) opens it any time
+//! updating, and the Window Layout button (under 2D View Control) opens it any time
 //! (`docs/superpowers/specs/2026-11-24-shared-tool-model-design.md`).
 
 use super::CutCraftApp;
@@ -117,7 +117,7 @@ pub(super) fn layout_choices(ui: &mut egui::Ui, chosen: &mut WindowLayout) {
 }
 
 impl CutCraftApp {
-    /// Interface Layout: the layout question, starting from the layout in use.
+    /// Window Layout: the layout question, starting from the layout in use.
     pub(super) fn open_layout_picker(&mut self) {
         self.layout_question = Some(LayoutQuestion {
             chosen: self.options.general.layout,

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-30
 see-also: layout_ribbon, layout_rail, layout_canvas, layout_classic, favourites, find_tool, settings
 ---
 
@@ -14,7 +14,7 @@ buttons sit changes. PowerWhittle starts in **Ribbon**.
 
    ![Step 1](pictures/interface_layout/step-1.png)
 
-2. Press **Interface Layout** (under 2D View Control).
+2. Press **Window Layout** (under 2D View Control).
 
    ![Step 2](pictures/interface_layout/step-2.png)
 
@@ -40,7 +40,7 @@ tools by name. The open tool's settings are on the right.
 
 **[Canvas](help:layout_canvas)**: the whole window is your drawing. A Modeling bar of
 tool groups on the left, a Toolpaths bar on the right, the open tool's settings and your sheets, layers and toolpaths float over it, and a
-box in the header finds a tool by name.
+box at the right of the menu bar (or in the header) finds a tool by name.
 
 ![The Canvas layout, light theme on the left and dark on the right](pictures/layouts/canvas-light-and-dark.png)
 

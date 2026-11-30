@@ -88,7 +88,7 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "Right-click them and choose **Move to Layer**, then the layer. In \
-                          **Layers**, right-click a layer ▸ **Move Selection Here** does the \
+                          **Layers**, right-click a layer ▸ **Move Selected Vectors Here** does the \
                           same.",
                 setup: |app, _| {
                     run(app, "move_to_layer", serde_json::json!({ "layer": 2 }));
@@ -628,7 +628,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Choose **Edit ▸ Align Selected Objects ▸ Left To Right**. The gaps \
+                caption: "Choose **Edit ▸ Align Selected Objects ▸ Space Left to Right**. The gaps \
                           between them are now even across.",
                 setup: |app, _| {
                     let params = serde_json::json!({ "order": "left_to_right", "inside_last_vector": false });
@@ -651,7 +651,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Choose **Edit ▸ Align Selected Objects ▸ Bottom To Top**. The gaps \
+                caption: "Choose **Edit ▸ Align Selected Objects ▸ Space Bottom to Top**. The gaps \
                           between them are now even up the job.",
                 setup: |app, _| {
                     let params = serde_json::json!({ "order": "bottom_to_top", "inside_last_vector": false });

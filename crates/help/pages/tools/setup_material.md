@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-24
+reviewed: 2026-11-30
 see-also: job_setup, material_setup, new, settings
 ---
 
@@ -7,7 +7,7 @@ see-also: job_setup, material_setup, new, settings
 
 ![The steps, one after another](pictures/setup_material/tour.gif)
 
-1. PowerWhittle opens with a blank job, made with your Job Defaults. To change this job's material, press **Setup Material** (under File Operations, at the top of the Design page).
+1. PowerWhittle opens with a blank job, made with your Job Defaults. To change this job's material, press **Set Up Material** (under File Operations, at the top of the Design page).
 
    ![Step 1](pictures/setup_material/step-1.png)
 
@@ -29,7 +29,7 @@ see-also: job_setup, material_setup, new, settings
 
 ## What it shows
 
-Setup Material asks only what changes from one job to the next: what kind of job it is and
+Set Up Material asks only what changes from one job to the next: what kind of job it is and
 how big the material is. A **Double Sided** job also asks how the board is turned over, and a
 **Rotary** job asks its shape, which way it lies and where its Z zero is, because getting
 those wrong spoils the part.

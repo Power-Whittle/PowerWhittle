@@ -371,10 +371,10 @@ setting-how-powerwhittle-starts-and-what-ef49d9 =
     How PowerWhittle starts, and what every new job starts with: the material, where X0 Y0
     and Z zero are, the rapid heights and home (the job settings under it).
 setting-classic-startup-flow-cf3436 = Classic Startup Flow
-setting-start-with-the-start-page-d9a7fb =
+setting-start-with-the-start-page-e9fed7 =
     Start with the start page (recent files, the sample project) and fill in every job
     setting before a new job opens, as PowerWhittle used to. Off opens a blank job straight
-    away, made with the settings below; Setup Material changes its size any time
+    away, made with the settings below; Set Up Material changes its size any time
 setting-confirmation-choices-cade2c = Confirmation Choices
 setting-what-happens-when-something-looks-a51fa3 = What happens when something looks wrong.
 setting-toolpath-vector-intersections-check-8545dd = Toolpath vector intersections check
@@ -540,6 +540,11 @@ setting-ribbon-and-canvas-their-tabs-824f0a =
     Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
     row, after the menus, so the drawing has a row more. Off: a row of their own under
     the menus
+setting-screen-transitions-18436d = Screen transitions
+setting-screens-pages-and-tabs-fade-06345d =
+    Screens, pages and tabs fade in as they change (the Start page to a job, another
+    layout, the 2D and 3D views, a form's tabs, an Options page, the next tip), so the
+    eye sees what changed. Off: they change at once
 setting-mouse-and-shortcuts-0e0f82 = Mouse and Shortcuts
 setting-the-mouse-in-the-2d-ecb865 = The mouse in the 2D and 3D views, and the shortcuts set in place of PowerWhittle's own.
 setting-tilting-the-wheel-left-or-0d309e = Tilting the wheel left or right
@@ -779,7 +784,7 @@ setting-rotate-snap-angle-with-ctrl-006914 = Rotate snap angle with Ctrl
 setting-the-finer-angle-a-rotate-2896e6 = The finer angle a rotate drag snaps to while Ctrl is held
 
 ## Job Setup Sheet
-setting-the-job-setup-sheet-editor-9a4a12 = The Job Setup Sheet Editor's settings: how every job sheet looks.
+setting-the-job-sheet-editor-s-0132c7 = The Job Sheet Editor's settings: how every job sheet looks.
 setting-title-d471a9 = Title
 setting-header-color-31daf7 = Header color
 setting-footer-color-672bd9 = Footer color

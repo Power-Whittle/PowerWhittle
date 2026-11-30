@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: toolbars, interface_layout, settings, find_tool
 ---
 
@@ -35,7 +35,8 @@ be deleted.
 Rather have them out of the way? Right-click the dots and pick **Attach to Header** (or
 **Attach to Rail**, **Attach to Design Tab**):
 
-- **Ribbon** and **Canvas**: a **Favourites** tab in the header.
+- **Ribbon** and **Canvas**: a **Favourites** tab after the menus in the menu bar (in the
+  header, with Options ▸ Appearance ▸ **Tabs in the menu bar** off).
 - **Rail**: the **★** button at the foot of the column of group icons.
 - **Classic**: right-click the **Design** or **Toolpaths** side tab and pick **Show
   Favourites**. That page then shows only your favourites. **Show All Tools** brings every
@@ -53,6 +54,6 @@ Right-click the tab or the **★** and pick **Detach** to make it a bar again.
 Favourites are kept between runs and are the same in every layout. In the Ribbon, a
 group's list also lets you pin a tool to show it as an icon (see
 [Ribbon layout](help:layout_ribbon)). To pick another layout,
-use [Interface Layout](help:interface_layout).
+use [Window Layout](help:interface_layout).
 
 Want more than one set? Make [toolbars of your own](help:toolbars).

@@ -14,7 +14,7 @@ impl Command for CloseWithLine {
 
     fn meta() -> Meta {
         Meta {
-            label: "Close With a Line",
+            label: "Close with a Line",
             group: "Node Editing",
             icon: "",
             shortcut: "",

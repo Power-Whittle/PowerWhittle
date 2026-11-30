@@ -108,6 +108,8 @@ impl Harness {
         h.app.display.animate_preview = false;
         // and the 3D view jumps to a new view at once unless a test turns it smoothly
         h.app.options.view_3d.smooth_turns = false;
+        // screens, pages and tabs change at once unless a test watches one fade in
+        h.app.options.appearance.screen_transitions = false;
         // slow jobs finish in place, as quick ones do, unless a test waits on one
         h.app.wait_before_showing = std::time::Duration::from_mins(10);
         // no browser opens from a test
@@ -1007,5 +1009,36 @@ pub(crate) fn document_menus() -> (Vec<gui::MenuItem>, Vec<String>) {
         }
     }
     menus.extend(gui::version_menu());
+    // the 3D view's, over a model and over none
+    let model: Vec<EntityId> = doc.components.keys().copied().collect();
+    let mut picked = doc.clone();
+    picked.selected_components = model.iter().copied().collect();
+    menus.extend(h.app.menus.view_3d_menu(&picked, &model));
+    menus.extend(h.app.menus.view_3d_menu(doc, &[]));
+    // a guide's, locked and not, and a keep-out zone's, the job's and the machine's
+    for locked in [false, true] {
+        menus.extend(gui::guide_menu(0, locked));
+    }
+    for (machine, shown) in [(false, true), (true, false)] {
+        menus.extend(gui::keep_out_menu("Clamp", machine, shown));
+    }
+    names.push("Clamp".to_owned());
+    menus.extend(node_menus());
     (menus, names)
+}
+
+/// The node menu, on an open line's end node (which offers Edit Polyline too).
+fn node_menus() -> Vec<gui::MenuItem> {
+    let mut h = Harness::new();
+    let line = serde_json::json!({
+        "points": [{ "x": 10.0, "y": 10.0 }, { "x": 50.0, "y": 10.0 }], "closed": false
+    });
+    h.run("draw_polyline", &line).unwrap();
+    let id = *h.doc().vectors.keys().next().unwrap();
+    let at = cut_craft_core::nodes::NodeAt {
+        vector: id,
+        at: cut_craft_core::params::Xy::new(50.0, 10.0),
+        reach: 1.0,
+    };
+    gui::node_menu(h.doc(), &at)
 }

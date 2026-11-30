@@ -350,7 +350,7 @@ setting-how-powerwhittle-starts-and-what-ef49d9 =
     Как запускается PowerWhittle и с чем начинается каждое новое задание: материал,
     положение X0 Y0 и нуля Z, высоты холостых ходов и исходная точка (настройки задания ниже).
 setting-classic-startup-flow-cf3436 = Классический запуск
-setting-start-with-the-start-page-d9a7fb =
+setting-start-with-the-start-page-e9fed7 =
     Начинать с начальной страницы (недавние файлы, пример проекта) и заполнять все
     настройки задания перед открытием нового, как раньше в PowerWhittle. Если выключено,
     сразу открывается пустое задание с настройками ниже; «Настройка материала» меняет
@@ -732,7 +732,7 @@ setting-rotate-snap-angle-with-ctrl-006914 = Шаг угла поворота с
 setting-the-finer-angle-a-rotate-2896e6 = Более мелкий угол, к которому привязывается поворот перетаскиванием при нажатой Ctrl
 
 ## Job Setup Sheet
-setting-the-job-setup-sheet-editor-9a4a12 = Настройки редактора листа настройки задания: как выглядит каждый лист задания.
+setting-the-job-sheet-editor-s-0132c7 = Настройки редактора листа задания: как выглядит каждый лист задания.
 setting-title-d471a9 = Заголовок
 setting-header-color-31daf7 = Цвет верхнего колонтитула
 setting-footer-color-672bd9 = Цвет нижнего колонтитула

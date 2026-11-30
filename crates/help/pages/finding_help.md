@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: find_tool, tips, getting_started, keyboard_shortcuts
 icon: view/zoom_selected.png
 ---
@@ -24,6 +24,9 @@ from a quick note under the pointer to a full page with pictures.
 
 With a tool's form open, press **F1**. Help opens on that tool's page: what it does, the
 steps, pictures and every setting. With no form open, F1 opens **Help Contents**.
+
+To read about a tool before you use it, right-click its button and pick **Help on This Tool**.
+**Help ▸ Help on the Open Tool** does what F1 does.
 
 ## Search help
 

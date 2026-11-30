@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-22
+reviewed: 2026-11-30
 see-also: checks_before_cutting, setup_material, material_setup
 ---
 
@@ -26,7 +26,7 @@ whole job off the board.
 ## How to fix it
 
 Zero the bit on the machine where the message says. To zero it somewhere else for this job,
-open **Material Setup** on the Toolpaths page (or [Setup Material](help:setup_material) ▸
+open **Material Setup** on the Toolpaths page (or [Set Up Material](help:setup_material) ▸
 **More settings for this job…**), change **Z Zero** or **XY Datum Position**, and save the
 toolpaths again. Once Material Setup has been opened for the job, this check passes.
 

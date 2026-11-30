@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-30
 see-also: swap_sides, mirror, add_sheet
 ---
 
@@ -15,7 +15,7 @@ out that is cut half from each side, or holes that meet in the middle.
 
    ![Step 1](pictures/copy_to_other_side/step-1.png)
 
-2. Right-click them and choose **Copy To ▸ Other Side**. **Swap Sides** shows the copy there, mirrored so it lines up through the board.
+2. Right-click them and choose **Copy to Other Side**. **Swap Sides** shows the copy there, mirrored so it lines up through the board.
 
    ![Step 2](pictures/copy_to_other_side/step-2.png)
 

@@ -322,6 +322,8 @@ impl CutCraftApp {
                 egui::ScrollArea::vertical()
                     .auto_shrink(false)
                     .show(ui, |ui| {
+                        // the next tip fades in
+                        super::chrome::fade_in(ui, egui::Id::unique("tip_fade"), n);
                         ui.weak(tr!("tips-tip-of", number = n + 1, count = TIPS.len()));
                         // the picture across the top, in a 2:1 space, then the words under it: a scene
                         // fills the space; an icon is shown no bigger than it is drawn, in its middle

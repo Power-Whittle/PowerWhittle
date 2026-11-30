@@ -381,7 +381,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         Area::Drawing,
         "fit_curves_to_vectors",
         "Traced or imported shapes made of thousands of tiny lines cut slowly and roughly. **Edit \
-         ▸ Curve Fit Vectors** redraws them as arcs and smooth curves within a tolerance.",
+         ▸ Fit Curves to Vectors** redraws them as arcs and smooth curves within a tolerance.",
     ),
     icon(
         Area::Drawing,
@@ -495,7 +495,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
     tool(
         Area::Drawing,
         "import_into_shape",
-        "**Import Into Selected Shape** brings in a drawing or picture sized to fit inside a \
+        "**Import into Selected Shape** brings in a drawing or picture sized to fit inside a \
          selected shape, or bent along a selected line, like lettering round an arc.",
     ),
     tool(
@@ -648,7 +648,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
     icon(
         Area::Modelling,
         "toolpaths/recalculate_toolpath.png",
-        "**Auto-rotate**, at the end of the row along the top of the 3D view, turns the job round \
+        "**Auto-rotate**, the last of the 3D view's buttons at its top left, turns the job round \
          and round, so you can check every side of it.",
         "view_3d",
     ),
@@ -1217,7 +1217,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
     tool(
         Area::Cutting,
         "create_job_sheet",
-        "**Gadgets ▸ Job Setup Sheet Editor** chooses what the job sheet shows: the job, its bits \
+        "**Gadgets ▸ Job Sheet Editor** chooses what the job sheet shows: the job, its bits \
          and its toolpaths.",
     ),
     icon(
@@ -1273,7 +1273,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         Area::Program,
         "tips/four_layouts.svg",
         "PowerWhittle can arrange its window four ways: **Ribbon**, **Rail**, **Canvas** or \
-         **Classic**. Press **Interface Layout** (under 2D View Control) to see each and pick \
+         **Classic**. Press **Window Layout** (under 2D View Control) to see each and pick \
          one. Every tool is in every layout.",
         "interface_layout",
     ),
@@ -1282,7 +1282,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "tips/canvas_layout.svg",
         "Want more room to draw? The **Canvas** layout gives the drawing the whole window: the \
          tools float in a small palette at the left and open as you point at them, and the \
-         open form floats on the right. Press **Try Canvas** to switch, and **Interface \
+         open form floats on the right. Press **Try Canvas** to switch, and **Window \
          Layout** to switch back.",
         "layout_canvas",
     )
@@ -1334,7 +1334,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         Area::Program,
         "open",
         "Open a drawing or picture with PowerWhittle from your file manager and it is brought into \
-         a new, blank job: change the material's size with **Setup Material**.",
+         a new, blank job: change the material's size with **Set Up Material**.",
         "saving_jobs",
     ),
     icon(

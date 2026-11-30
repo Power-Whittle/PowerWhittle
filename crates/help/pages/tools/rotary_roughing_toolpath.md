@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-11-30
 see-also: rotary_finishing_toolpath, rotary_locked_angles_toolpath, rotary_machining_toolpath, rotary_lathe_toolpath, rotary_firmware, job_setup, collisions, save_toolpaths, tool_database
 ---
 
@@ -52,10 +52,10 @@ If nothing is left to cut, it says so in red. When a toolpath above it is calcul
 the list's order changes above it, it goes out of date (⚠) until it is recalculated: moving
 toolpaths in the list asks first, with **Put it back** to undo the move.
 
-**Advanced rotary mode** (Edit ▸ Options ▸ Toolpath Settings, or **Toolpaths ▸ Turn On Advanced
-Rotary Mode...**, which opens it with the setting ringed) turns this off for every rotary
-toolpath: each then cuts the whole blank, as if nothing were above it, and you decide what it
-cuts with its **Start**, **End** and **Allowance**.
+**Advanced rotary mode** (Edit ▸ Options ▸ Toolpath Settings, or **Toolpaths ▸ Advanced Rotary
+Mode...**, which opens it with the setting ringed) turns this off for every rotary toolpath:
+each then cuts the whole blank, as if nothing were above it, and you decide what it cuts with
+its **Start**, **End** and **Allowance**.
 
 ## Settings
 

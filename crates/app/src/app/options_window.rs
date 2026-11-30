@@ -142,6 +142,8 @@ impl CutCraftApp {
                 let Some(category) = fields.get(*page) else {
                     return;
                 };
+                // another page fades in
+                super::chrome::fade_in(ui, egui::Id::unique("options_page_fade"), *page);
                 if category.key == "advanced" {
                     ui.colored_label(ui.visuals().warn_fg_color, crate::options::WARNING);
                     ui.label(crate::options::WARNING_MORE);

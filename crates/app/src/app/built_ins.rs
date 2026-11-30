@@ -101,9 +101,15 @@ impl BuiltIn {
         }
     }
 
+    /// Whether its menu item ends in "...": it opens a window, and its name does not end in
+    /// a question mark already ("Did You Know?", not "Did You Know?...").
+    pub fn dots(&self) -> bool {
+        self.window && !self.name.ends_with('?')
+    }
+
     /// Its name as a menu item writes it: with "..." when it opens a window.
     pub fn menu_name(&self) -> String {
-        if self.window {
+        if self.dots() {
             format!("{}...", self.name)
         } else {
             self.name.to_owned()
@@ -118,9 +124,9 @@ pub(crate) fn get(id: &str) -> Option<&'static BuiltIn> {
 
 /// Every built-in action.
 pub(crate) const BUILT_INS: &[BuiltIn] = &[
-    act("setup_material", "Setup Material", "Setup Material: sets this job's material: single sided, double sided or rotary, and its size")
+    act("setup_material", "Set Up Material", "Set Up Material: sets this job's material: single sided, double sided or rotary, and its size")
         .run(|a, _| a.open_setup_material()),
-    act("import_into_shape", "Import Into Selected Shape", "Select a closed shape first (a circle, plaque or heart), then bring in a drawing or \
+    act("import_into_shape", "Import into Selected Shape", "Select a closed shape first (a circle, plaque or heart), then bring in a drawing or \
          picture sized to fit inside it: scaled, stretched or bent to follow its outline. \
          Select an open line instead to bend the drawing along it, like lettering on an arc")
         .run(|a, _| a.import_into_shape()),
@@ -196,13 +202,13 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("create_shape_flat", "Create Shape Flat", "Create Shape, Flat: raises the selected closed vectors into a flat-topped 3D shape, \
          all one height, like a plateau")
         .run(|a, _| a.create_shape_with("flat")),
-    act("left_to_right", "Left To Right", "Space Left to Right: spreads the selected objects evenly across, in the order you picked them from the left; the outer ones stay put")
+    act("left_to_right", "Space Left to Right", "Space Left to Right: spreads the selected objects evenly across, in the order you picked them from the left; the outer ones stay put")
         .run(|a, _| a.space_in_order("left_to_right")),
-    act("right_to_left", "Right To Left", "Space Right to Left: spreads the selected objects evenly across, in the order you picked them from the right; the outer ones stay put")
+    act("right_to_left", "Space Right to Left", "Space Right to Left: spreads the selected objects evenly across, in the order you picked them from the right; the outer ones stay put")
         .run(|a, _| a.space_in_order("right_to_left")),
-    act("top_to_bottom", "Top To Bottom", "Space Top to Bottom: spreads the selected objects evenly up and down, in the order you picked them from the top; the outer ones stay put")
+    act("top_to_bottom", "Space Top to Bottom", "Space Top to Bottom: spreads the selected objects evenly up and down, in the order you picked them from the top; the outer ones stay put")
         .run(|a, _| a.space_in_order("top_to_bottom")),
-    act("bottom_to_top", "Bottom To Top", "Space Bottom to Top: spreads the selected objects evenly up and down, in the order you picked them from the bottom; the outer ones stay put")
+    act("bottom_to_top", "Space Bottom to Top", "Space Bottom to Top: spreads the selected objects evenly up and down, in the order you picked them from the bottom; the outer ones stay put")
         .run(|a, _| a.space_in_order("bottom_to_top")),
     act("delete_all_guides", "Delete All Guides", "Delete All Guides: removes every guide line from the 2D view")
         .run(|a, _| a.set_guides(vec![])),
@@ -210,7 +216,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.lock_guides(true)),
     act("unlock_all_existing_guides", "Unlock All Existing Guides", "Unlock All Existing Guides: lets the guide lines be dragged again")
         .run(|a, _| a.lock_guides(false)),
-    act("options", "Options", "Options: PowerWhittle's settings, such as units, colours and where files are kept")
+    act("options", "Options", "Options: PowerWhittle's settings, such as units, colours and where files are kept").window()
         .run(CutCraftApp::open_options),
     act("segment_3d_model_file", "Segment 3D Model", "Segment 3D Model File: splits a 3D model file into pieces thin enough for your material, to carve in layers").window()
         .run(|a, _| a.segment_model_file()),
@@ -226,7 +232,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
          The note after importing names the units used for each, so a heading missing its \
          unit shows up").window()
         .run(|a, _| a.import_cut_list_picked()),
-    act("snap_options", "Snap Options", "Snap Options: chooses what the pointer snaps to as you draw: the grid, guides, ends, middles and centres").keys("F4")
+    act("snap_options", "Snap Options", "Snap Options: chooses what the pointer snaps to as you draw: the grid, guides, ends, middles and centres").window().keys("F4")
         .run(|a, _| a.snap.open = true),
     act("node_edit", "Node Edit", "Node Edit: shows the points (nodes) a vector is made of, to drag them, or right-click to add, delete or change them. Del deletes the nodes picked with a box; picked nodes are let go when you pick another vector, undo or leave Node Edit").keys("N")
         .run(|a, _| a.toggle_node_edit()),
@@ -234,9 +240,9 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_transform()),
     act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centres as drawing does; hold Shift to place them freely), or click an object to see its size")
         .run(|a, _| a.pick_view_tool(ViewTool::Measure, "measure_inspect")),
-    act("print", "Print (opens a PDF)", "Print (opens a PDF): opens the 2D view as a PDF in your PDF viewer, to check and print from there").window()
+    act("print", "Print to PDF", "Print to PDF: opens the 2D view as a PDF in your PDF viewer, to check and print from there").window()
         .run(|a, _| a.print_drawing()),
-    act("save_all_visible_toolpaths_as_template", "Save All Shown Toolpaths as Template", "Save the settings and tools of every toolpath shown in the list, to make the same \
+    act("save_all_visible_toolpaths_as_template", "Save All Visible Toolpaths as Template", "Save the settings and tools of every toolpath shown in the list, to make the same \
          cuts on another job").window().icon("toolpaths/save_all_as_template.png")
         .when(CutCraftApp::any_toolpath_shown, "actions-why-none-shown")
         .run(|a, _| a.save_toolpath_template(true)),
@@ -291,7 +297,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(CutCraftApp::check_for_updates),
     act("addons", "Add-ons", "Add-ons: installs, turns on and removes add-ons that bring new tools into PowerWhittle. An add-on from GitHub never replaces PowerWhittle's own add-ons or one installed from another repository. Remove asks first; a removed gadget leaves the Gadgets menu when PowerWhittle restarts").window()
         .run(|a, ctx| a.addons.show(ctx)),
-    act("open_gadgets_folder", "Open Gadgets Folder", "Open My Gadgets Folder: opens the folder where your own .lua gadget files go. Each one shows up in Gadgets ▸ My Gadgets when PowerWhittle starts")
+    act("open_gadgets_folder", "Open My Gadgets Folder", "Open My Gadgets Folder: opens the folder where your own .lua gadget files go. Each one shows up in Gadgets ▸ My Gadgets when PowerWhittle starts")
         .run(|a, _| a.open_gadgets_folder()),
     act("undo", "Undo", "Undo: takes back the last change").keys("Ctrl+Z")
         .when(|a| a.history.can_undo(), "actions-why-nothing-to-undo")
@@ -327,7 +333,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("delete_toolpath", "Delete Toolpath", "Delete Toolpath: removes a toolpath from the toolpath list")
         .when(|a| a.toolpath_pick.picked().is_some(), "actions-why-pick-toolpath")
         .run(|a, _| a.delete_selected_toolpath()),
-    act("save_toolpaths", "Save Toolpaths", "Save Toolpaths: writes the toolpaths as a G-code file for your machine to run")
+    act("save_toolpaths", "Save Toolpaths", "Save Toolpaths: writes the toolpaths as a G-code file for your machine to run").window()
         .when(|a| !a.doc.toolpaths.is_empty(), "actions-why-no-toolpaths")
         .run(|a, _| a.save_form = Some(a.default_save_form())),
     act("view_gcode", "View G-code", "View G-code: reads the G-code saving would write, through the machine's post-processor, without saving a file. Copy it from there if you need it").window()
@@ -340,9 +346,9 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.close_job()),
     act("select", "Select", "Select: puts away the tool in hand, so clicking picks objects, Shift-click adds to the pick, dragging draws a box round them (a slip of a pixel or two is still a click, not a move), and right-clicking an object picks it and opens its menu")
         .run(CutCraftApp::put_tool_away),
-    act("select_all_vectors_on_current_layer", "Select All Vectors On Current Layer", "Select All Vectors on Current Layer: selects every vector on the layer you are working on")
+    act("select_all_vectors_on_current_layer", "Select All Vectors on Current Layer", "Select All Vectors on Current Layer: selects every vector on the layer you are working on")
         .run(CutCraftApp::select_current_layer),
-    act("job_size_and_position", "Job Size and Position", "Job Size and Position: changes the material's size, thickness and where its origin is")
+    act("job_size_and_position", "Job Size and Position", "Job Size and Position: changes the material's size, thickness and where its origin is").window()
         .run(|a, _| a.start_command("job_setup")),
     act("show_toolpaths_tab", "Show Toolpaths Tab", "Show Toolpaths Page: opens the Toolpaths page, where toolpaths are made and previewed")
         .run(CutCraftApp::show_toolpaths_tab),
@@ -352,7 +358,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.pages = Pages::machining_layout()),
     act("customize_toolbars", "Customize Toolbars", "Customize Toolbars: every tool on one side, your toolbars and Favourites on the other; add, take off, move, make, rename and delete").window()
         .run(|a, _| a.open_customize()),
-    act("interface_layout", "Interface Layout", "Interface Layout: pick how the window is arranged: Ribbon, Rail, Canvas or Classic")
+    act("interface_layout", "Window Layout", "Window Layout: pick how the window is arranged: Ribbon, Rail, Canvas or Classic").window()
         .run(|a, _| a.open_layout_picker()),
     act("pan", "Pan", "Pan: drag the 2D view to slide the drawing round, without changing how close you are").icon("view/pan.png")
         .run(|a, _| a.pick_view_tool(ViewTool::Pan, "pan")),
@@ -386,12 +392,12 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("edit_object", "Edit Object", "Edit Object: opens the selected object in the tool that made it, with its settings, to change them").keys("E")
         .when(|a| a.object_to_edit().is_some() || a.shape_to_edit(), "actions-why-select-shape")
         .run(CutCraftApp::edit_object),
-    act("job_sheet_editor", "Job Setup Sheet Editor", "Job Setup Sheet Editor: chooses what the printed job sheet shows: the job, its bits and its toolpaths").window()
+    act("job_sheet_editor", "Job Sheet Editor", "Job Sheet Editor: chooses what the printed job sheet shows: the job, its bits and its toolpaths").window()
         .run(|a, _| a.job_sheet_window = true),
     act("reset_preview", "Reset Preview", "Reset Preview: clears the preview back to uncut material; Undo Last Preview brings it back")
         .when(|a| a.preview.material.is_some() || a.player.playback.is_some() || a.player.kept.is_some(), "actions-why-preview-first")
         .run(CutCraftApp::reset_preview),
-    act("export_as_stl", "Export Model as STL", "Save the 3D model as an STL file, for a 3D printer or another program")
+    act("export_as_stl", "Export Model as STL", "Save the 3D model as an STL file, for a 3D printer or another program").window()
         .run(|a, _| (a.stl_window, a.stl_result) = (true, None)),
     act("export_as_grayscale_bitmap", "Export Model as Grayscale Picture", "Save the 3D model as a PNG picture where lighter is higher, for another carving \
          program")
@@ -406,7 +412,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("clearing_settings", "Clearing Settings", "How adaptive and trochoidal clearing cut in this job: the light step, the loops, \
          and whether rows and loops keep climb on the way back").window()
         .run(|a, _| a.clearing_window = true),
-    act("advanced_rotary_mode", "Turn On Advanced Rotary Mode", "Open Options at Advanced rotary mode: each rotary toolpath then cuts the whole blank, \
+    act("advanced_rotary_mode", "Advanced Rotary Mode", "Open Options at Advanced rotary mode: each rotary toolpath then cuts the whole blank, \
          not only what the toolpaths above it leave").window()
         .run(CutCraftApp::open_advanced_rotary_mode),
     act("cut_list", "Save Cut List", "Save a list of the job's parts and their sizes, as a spreadsheet (CSV)").window()
@@ -423,13 +429,13 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.view = View::TwoD),
     act("view_3d", "3D View", "3D View: shows the material, the 3D model and the toolpath previews in 3D").keys("F3")
         .run(|a, _| a.view = View::ThreeD),
-    act("tile_windows_horizontal", "Tile Windows Horizontal", "Tile Windows Horizontal: shows the 2D and 3D views together, one above the other").keys("PgDn")
+    act("tile_windows_horizontal", "Show 2D over 3D", "Show 2D over 3D: shows the 2D and 3D views together, one above the other").keys("PgDn")
         .when(CutCraftApp::job_open, "actions-why-job-first")
         .run(|a, _| a.split = Some(Split::Stacked)),
-    act("tile_windows_vertical", "Tile Windows Vertical", "Tile Windows Vertical: shows the 2D and 3D views together, side by side").keys("PgUp")
+    act("tile_windows_vertical", "Show 2D beside 3D", "Show 2D beside 3D: shows the 2D and 3D views together, side by side").keys("PgUp")
         .when(CutCraftApp::job_open, "actions-why-job-first")
         .run(|a, _| a.split = Some(Split::SideBySide)),
-    act("cascade_windows", "Cascade Windows", "Cascade Windows: back to one view at a time, the 2D and 3D views on tabs")
+    act("cascade_windows", "Show One View at a Time", "Show One View at a Time: back to one view at a time, the 2D and 3D views on tabs")
         .when(CutCraftApp::job_open, "actions-why-job-first")
         .run(|a, _| a.split = None),
     act("add_clipart_folder", "Add Clipart Folder", "Add Clipart Folder: picks a folder of drawings, pictures or 3D clipart to show in the Library tab")
@@ -446,7 +452,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_snapping(|s| &mut s.smart_snapping)),
     act("toggle_geometry_snapping", "Geometry Snapping", "Geometry Snapping: turns snapping to the ends, middles and centres of vectors on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.geometry_snapping)),
-    act("object_properties", "Object Properties", "Object Properties: opens the form of the selected shape, to change its size, place or settings")
+    act("object_properties", "Object Properties", "Object Properties: opens the form of the selected shape, to change its size, place or settings").window()
         .when(|a| a.object_properties().is_some(), "actions-why-select-shape")
         .run(CutCraftApp::open_object_properties),
 ];

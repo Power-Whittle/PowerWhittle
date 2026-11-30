@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-20
+reviewed: 2026-11-30
 see-also: import_vectors, import_component_3d_model, create_shape
 ---
 
@@ -11,6 +11,6 @@ see-also: import_vectors, import_component_3d_model, create_shape
 
    ![Step 1](pictures/import_into_shape/step-1.png)
 
-2. Under **Import**, press **Import Into Selected Shape** and pick the file. Choose to scale it, stretch it or bend it to the outline. Select an open line instead to bend the drawing along it.
+2. Under **Import**, press **Import into Selected Shape** and pick the file. Choose to scale it, stretch it or bend it to the outline. Select an open line instead to bend the drawing along it.
 
    ![Step 2](pictures/import_into_shape/step-2.png)

@@ -108,18 +108,26 @@ fn what_follows_the_favourites_item_depends_on_where_the_tool_is_shown() {
             .map(|m| m.name.clone())
             .collect::<Vec<_>>()
     };
+    // every place ends with the tool's help
+    let help = ["", "Help on This Tool"];
     // a row in a list: nothing to fold, nowhere to move it
-    assert_eq!(names(Place::Row, false), ["Add to Favourites"]);
+    assert_eq!(
+        names(Place::Row, false),
+        [&["Add to Favourites"][..], &help].concat()
+    );
     // among the favourites it moves along them
     assert_eq!(
         names(Place::Favourites, false),
-        ["Add to Favourites", "Move Earlier", "Move Later"]
+        [
+            &["Add to Favourites", "Move Earlier", "Move Later"][..],
+            &help
+        ]
+        .concat()
     );
     // a grid of icons can fold its tool groups, ticked while it does
     let grid = model.menu("draw_circle", Place::Grid, &favourites, true);
-    assert_eq!(
-        grid.last().unwrap().name,
-        "Fold Tool Groups into One Button"
-    );
-    assert!(grid.last().unwrap().is_checked);
+    let fold = &grid[grid.len() - 3];
+    assert_eq!(fold.name, "Fold Tool Groups into One Button");
+    assert!(fold.is_checked);
+    assert_eq!(grid.last().unwrap().action, "tool_help:draw_circle");
 }

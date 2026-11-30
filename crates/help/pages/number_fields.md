@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: document_variables, setup_material, getting_started, keyboard_shortcuts
 icon: diagrams/size_wh.svg
 ---
@@ -58,7 +58,7 @@ setting to nonsense.
 ## Millimetres or inches
 
 A number field shows the job's units: **mm** or **in** beside the value. Change the units
-for the whole job with **Edit ▸ Units**, or in [Setup Material](help:setup_material).
+for the whole job with **Edit ▸ Units**, or in [Set Up Material](help:setup_material).
 Every measurement in the job converts exactly, so nothing changes size. See
 [Your first job](help:getting_started).
 

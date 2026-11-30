@@ -1070,7 +1070,7 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "Rounding turns a square or round blank into a smooth cylinder on a \
-                          rotary axis. Press **Setup Material** and pick **Rotary**, with the \
+                          rotary axis. Press **Set Up Material** and pick **Rotary**, with the \
                           finished diameter.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);

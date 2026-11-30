@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-24
+reviewed: 2026-11-30
 see-also:
 ---
 
@@ -94,7 +94,7 @@ click it in the taskbar or dock to bring it back.
 
 ## Printing
 
-**File ▸ Print (opens a PDF)...** opens the 2D view as a PDF in your computer's PDF viewer.
+**File ▸ Print to PDF...** opens the 2D view as a PDF in your computer's PDF viewer.
 Check it there, then print from the viewer as you would any PDF. To print what the machine
 operator needs, use **Toolpaths ▸ Print Job Sheet** or **Toolpaths ▸ Print Part Labels** instead.
 

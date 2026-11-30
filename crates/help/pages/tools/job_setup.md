@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: setup_material, material_setup, settings, air_removal, draw_rectangle, rotary_firmware, check_rotary_setup, rotary_machining_toolpath, view_2d
 ---
 
@@ -7,7 +7,7 @@ see-also: setup_material, material_setup, settings, air_removal, draw_rectangle,
 
 ![The steps, one after another](pictures/job_setup/tour.gif)
 
-1. Job Setup holds every setting of this job's material. Press **Setup Material** (under File Operations).
+1. Job Setup holds every setting of this job's material. Press **Set Up Material** (under File Operations).
 
    ![Step 1](pictures/job_setup/step-1.png)
 

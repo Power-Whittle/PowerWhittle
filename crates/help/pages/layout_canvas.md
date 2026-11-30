@@ -43,8 +43,8 @@ Draw Rectangle and Draw Circle are listed once each: **Draw from**, at the top o
 settings, picks how the shape is drawn ([Settings](help:settings) can list each way on its
 own instead).
 
-To find a tool by name, click the **Find a tool** box in the header, or press **Ctrl+K**,
-and type part of its name. The tools that match drop down under it: click one, or press
+To find a tool by name, click the **Find a tool** box at the right of the menu bar (or in
+the header, with **Tabs in the menu bar** off), or press **Ctrl+K**, and type part of its name. The tools that match drop down under it: click one, or press
 **Enter** for the first. **Esc** clears the box. See [Find Tool](help:find_tool).
 
 ## Moving the bars
@@ -77,11 +77,12 @@ again to close it. **Checks** shows what would stop or spoil the cut before you 
 
 Right-click a tool in a list, or a group's icon, and pick **Add to Favourites**. Your
 favourites float over the drawing as a bar of their own. Right-click its dots and pick
-**Attach to Header** to make them a **Favourites** tab in the header instead: click it to
+**Attach to Header** to make them a **Favourites** tab after the menus (in the header, with
+**Tabs in the menu bar** off) instead: click it to
 list them beside the Modeling bar, and click it again to close the list. Once you install a
 gadget or add-on, a **Gadgets** tab comes last, and opens and closes its list the same way. See [Favourites](help:favourites).
 
 The view's own bar (2D or 3D, the split, the sheet, layer and level, and snapping) stays at
 the top of the view, as in every layout.
 
-To pick another layout, press [Interface Layout](help:interface_layout).
+To pick another layout, press [Window Layout](help:interface_layout).

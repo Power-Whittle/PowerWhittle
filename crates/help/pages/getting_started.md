@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: design, toolpaths, setup_material, finding_help, first_time_setup
 icon: file/new.png
 ---
@@ -40,7 +40,7 @@ differently, but the two steps are the same.
 
 ## Your own first job, step by step
 
-1. **Set up the material.** Press [Setup Material](help:setup_material), measure your
+1. **Set up the material.** Press [Set Up Material](help:setup_material), measure your
    board and type its width, height and thickness.
 2. **Draw.** For a simple sign, [Draw Rectangle](help:draw_rectangle) for the outline and
    [Draw Text](help:draw_text) for the words.

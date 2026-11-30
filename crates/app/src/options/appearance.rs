@@ -70,6 +70,12 @@ pub struct Appearance {
     #[serde(default = "super::view::yes")]
     #[schemars(title = "Tabs in the menu bar")]
     pub tabs_in_menu_bar: bool,
+    /// Screens, pages and tabs fade in as they change (the Start page to a job, another
+    /// layout, the 2D and 3D views, a form's tabs, an Options page, the next tip), so the
+    /// eye sees what changed. Off: they change at once
+    #[serde(default = "super::view::yes")]
+    #[schemars(title = "Screen transitions")]
+    pub screen_transitions: bool,
 }
 
 /// How a menu's groups of items are set apart (Options ▸ Appearance ▸ Menu groups).
@@ -168,6 +174,7 @@ impl Default for Appearance {
             calculate_button: CalculateButton::default(),
             menu_groups: MenuGroups::default(),
             tabs_in_menu_bar: true,
+            screen_transitions: true,
         }
     }
 }

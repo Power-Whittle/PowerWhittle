@@ -68,7 +68,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "Press **Save All Shown Toolpaths as Template** (under Templates) and \
+                caption: "Press **Save All Visible Toolpaths as Template** (under Templates) and \
                           name the file. Use **Load Toolpath Template** to bring them into \
                           another job.",
                 setup: |app, _| {
@@ -225,7 +225,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "Press **New** (under File Operations, at the top of the Design page). A blank sheet opens: change its size with [Setup Material](help:setup_material).",
+                caption: "Press **New** (under File Operations, at the top of the Design page). A blank sheet opens: change its size with [Set Up Material](help:setup_material).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:new"),
             },
@@ -396,7 +396,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Under **Import**, press **Import Into Selected Shape** and pick the file. Choose to scale it, stretch it or bend it to the outline. Select an open line instead to bend the drawing along it.",
+                caption: "Under **Import**, press **Import into Selected Shape** and pick the file. Choose to scale it, stretch it or bend it to the outline. Select an open line instead to bend the drawing along it.",
                 setup: |app, _| on_design_tab(app, 4),
                 mark: Mark::At("tool:import_into_shape"),
             },
@@ -593,7 +593,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "Press **Interface Layout** (under 2D View Control).",
+                caption: "Press **Window Layout** (under 2D View Control).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:interface_layout"),
             },

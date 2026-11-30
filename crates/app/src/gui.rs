@@ -437,7 +437,7 @@ pub fn node_menu(doc: &Document, at: &cut_craft_core::nodes::NodeAt) -> Vec<Menu
         MenuItem::run::<cmd_cut_vector::CutVector>("Cut Vector", at),
         MenuItem::run::<cmd_make_start_point::MakeStartPoint>("Make Start Point", at),
         MenuItem::run::<cmd_reverse_direction::ReverseDirection>("Reverse Direction", at),
-        MenuItem::run::<cmd_close_with_line::CloseWithLine>("Close With a Line", at),
+        MenuItem::run::<cmd_close_with_line::CloseWithLine>("Close with a Line", at),
     ];
     // an open vector's end node draws on from there
     let end = at.path(doc).ok().filter(|p| !p.closed).and_then(|path| {
@@ -481,7 +481,7 @@ fn my_gadgets_items(installed: &[(String, String)]) -> Vec<MenuItem> {
     }
     items.extend([
         MenuItem::separator(),
-        MenuItem::with_action("Open My Gadgets Folder", OPEN_GADGETS_FOLDER),
+        MenuItem::built_in(OPEN_GADGETS_FOLDER),
         MenuItem::with_action("Add-ons...", "addons"),
     ]);
     items
@@ -608,35 +608,23 @@ impl MenuSystem {
             MenuItem::with_action("Activate Layer of Selection", "activate_layer_of_selection")
                 .enabled(vectors),
             MenuItem::separator(),
-            // ponytail: the Text ▸ also removes text from a curve and breaks a block
-            // into lines; neither exists yet
-            MenuItem::submenu(
-                "Text",
-                vec![MenuItem::with_action(
-                    "Convert to Vectors",
-                    "convert_text_to_curves",
-                )],
-            )
-            .enabled(text),
+            // the same Text ▸ as the 2D view's
+            MenuItem::submenu("Text", text_items(doc)).enabled(text),
             MenuItem::separator(),
             MenuItem::form::<cmd_join_close_vectors::JoinCloseVectors>(
                 "Join / Close Vectors...",
                 &cmd_join_close_vectors::Params::default(),
             )
             .enabled(vectors),
-            MenuItem::with_action("Node Edit Mode", "node_edit").enabled(vectors),
+            MenuItem::with_action("Node Edit", "node_edit").enabled(vectors),
             MenuItem::separator(),
             // Appearance fades a picture's greyscale in the 2D view: Bitmap Properties
             MenuItem::with_action("Appearance", "bitmap_properties")
                 .enabled(!doc.selected_bitmaps.is_empty()),
             component,
-            MenuItem::submenu(
-                "Copy To",
-                vec![
-                    MenuItem::with_action("Other Side", "copy_to_other_side")
-                        .enabled(doc.job.double_sided.is_some()),
-                ],
-            ),
+            // one item, so no submenu: the 2D view's own
+            MenuItem::with_action("Copy to Other Side", "copy_to_other_side")
+                .enabled(doc.job.double_sided.is_some()),
             move_to,
         ]);
         menu
@@ -665,9 +653,9 @@ impl MenuSystem {
             MenuItem::with_action("Select Vectors Inside", "select_vectors_inside"),
             MenuItem::with_action(
                 if crate::app::line_to_import_along(doc) {
-                    "Import Along This Line…"
+                    "Import Along This Line..."
                 } else {
-                    "Import Into This Shape…"
+                    "Import into This Shape..."
                 },
                 "import_into_shape",
             )
@@ -677,8 +665,8 @@ impl MenuSystem {
             MenuItem::with_action("Copy to Other Side", "copy_to_other_side")
                 .enabled(doc.job.double_sided.is_some()),
             MenuItem::separator(),
-            MenuItem::with_action("Weld", "weld_vectors"),
-            MenuItem::with_action("Subtract", "subtract_vectors"),
+            MenuItem::with_action("Weld Vectors", "weld_vectors"),
+            MenuItem::with_action("Subtract Vectors", "subtract_vectors"),
             MenuItem::with_action("Overlap", "overlap_intersect"),
             edit("Join Vectors"),
             MenuItem::with_action("Group", "group"),
@@ -699,7 +687,7 @@ impl MenuSystem {
             MenuItem::submenu("Text", text_items(doc)),
             MenuItem::separator(),
             MenuItem::with_action("Name Part...", "name_part"),
-            MenuItem::with_action("Object Properties", "object_properties"),
+            MenuItem::with_action("Object Properties...", "object_properties"),
             MenuItem::with_action("Bitmap Properties", "bitmap_properties")
                 .enabled(!doc.selected_bitmaps.is_empty()),
             MenuItem::separator(),
@@ -719,9 +707,9 @@ impl MenuSystem {
 /// clamp), and showing or hiding the labels.
 pub fn keep_out_menu(label: &str, machine: bool, labels_shown: bool) -> Vec<MenuItem> {
     let edit = if machine {
-        MenuItem::with_action("Edit Machine Keep-Out Zones…", "machine_configuration")
+        MenuItem::with_action("Edit Machine Keep-Out Zones...", "machine_configuration")
     } else {
-        MenuItem::with_action("Edit Keep-Out Zones…", "keep_out_zones")
+        MenuItem::with_action("Edit Keep-Out Zones...", "keep_out_zones")
     };
     vec![
         MenuItem::with_action(label, "").enabled(false),
@@ -741,7 +729,7 @@ pub fn keep_out_menu(label: &str, machine: bool, labels_shown: bool) -> Vec<Menu
 /// The 2D view's menu on a guide: its properties, locking it, deleting it.
 pub fn guide_menu(index: usize, locked: bool) -> Vec<MenuItem> {
     vec![
-        MenuItem::with_action("Guide Properties…", &format!("{GUIDE}props:{index}")),
+        MenuItem::with_action("Guide Properties...", &format!("{GUIDE}props:{index}")),
         MenuItem::with_action(
             if locked { "Unlock Guide" } else { "Lock Guide" },
             &format!("{GUIDE}lock:{index}"),
@@ -757,7 +745,7 @@ pub fn guides_submenu() -> MenuItem {
         vec![
             MenuItem::with_action("Insert Horizontal Guide", &format!("{GUIDE}insert:h")),
             MenuItem::with_action("Insert Vertical Guide", &format!("{GUIDE}insert:v")),
-            MenuItem::with_action("Insert Angled Guide…", &format!("{GUIDE}insert:a")),
+            MenuItem::with_action("Insert Angled Guide...", &format!("{GUIDE}insert:a")),
         ],
     )
 }
@@ -790,6 +778,7 @@ fn text_items(doc: &Document) -> Vec<MenuItem> {
             },
         )
         .enabled(lines > 1),
+        MenuItem::with_action("Convert Text to Curves", "convert_text_to_curves"),
     ]
 }
 

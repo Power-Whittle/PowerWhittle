@@ -250,7 +250,7 @@ fn the_selection_menu_runs_edit_tools_on_the_selection() {
     h.choose_on_selection_menu(&["Move to Layer", "Top"]);
     let doc = h.doc();
     assert!(doc.vectors.keys().all(|&id| doc.layer_of(id) == LayerId(2)));
-    h.choose_on_selection_menu(&["Weld"]);
+    h.choose_on_selection_menu(&["Weld Vectors"]);
     assert_eq!(h.doc().vectors.len(), 1);
     h.choose_on_selection_menu(&["Undo"]);
     assert_eq!(h.doc().vectors.len(), 2);
@@ -268,7 +268,9 @@ fn right_clicking_the_view_opens_the_selection_menu() {
     h.rectangle(30.0, 30.0, 40.0, 40.0);
     h.invoke("select_all_vectors");
     h.right_click(h.at(90.0, 90.0));
-    let weld = h.text_at("Weld").expect("the selection menu is open");
+    let weld = h
+        .text_at("Weld Vectors")
+        .expect("the selection menu is open");
     h.click(weld, Modifiers::NONE);
     assert_eq!(h.doc().vectors.len(), 1, "{}", h.status_message());
 }

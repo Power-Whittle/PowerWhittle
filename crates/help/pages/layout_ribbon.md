@@ -55,4 +55,4 @@ as a bar of their own; right-click its dots and pick **Attach to Header** to mak
 you install a gadget or add-on, a **Gadgets** tab appears at the end. See
 [Favourites](help:favourites).
 
-To pick another layout, press [Interface Layout](help:interface_layout).
+To pick another layout, press [Window Layout](help:interface_layout).

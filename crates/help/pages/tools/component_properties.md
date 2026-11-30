@@ -1,11 +1,11 @@
 ---
-reviewed: 2026-11-26
+reviewed: 2026-11-30
 see-also: component_levels, scale_model_z_height, delete_component
 ---
 
 **Component Properties** changes one 3D component: its name, how it combines with the model
 under it, whether it is part of the model, and its height, base, fade and tilt. Right-click the
-component in **Components** ▸ **Properties**, or **Model ▸ Selected Component Properties**.
+component in **Components** ▸ **Properties**, or **Model ▸ Component Properties**.
 
 ## Steps
 

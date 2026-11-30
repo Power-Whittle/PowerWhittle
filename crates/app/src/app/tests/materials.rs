@@ -641,7 +641,7 @@ fn setup_material_takes_job_setups_place_in_file_operations() {
     );
     assert_eq!(
         gui::built_in_label("setup_material"),
-        Some("Setup Material")
+        Some("Set Up Material")
     );
     assert!(icon_set().contains("file/setup_material.png"));
 }
@@ -652,7 +652,7 @@ fn setup_material_shows_the_kind_and_size_with_the_rest_one_link_away() {
     h.invoke("setup_material");
     h.frame(vec![]);
     assert_eq!(h.form_id(), Some("job_setup"), "Setup Material's form");
-    assert_eq!(h.form_label(), "Setup Material");
+    assert_eq!(h.form_label(), "Set Up Material");
     let keys = h.form_fields();
     assert!(
         keys.iter().all(|k| setup_material::BRIEF.contains(k)),

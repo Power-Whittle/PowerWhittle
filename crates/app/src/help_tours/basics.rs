@@ -37,7 +37,7 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "PowerWhittle opens with a blank job, made with your Job Defaults. To \
-                          change this job's material, press **Setup Material** (under File \
+                          change this job's material, press **Set Up Material** (under File \
                           Operations, at the top of the Design page).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
@@ -78,7 +78,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "job_setup",
         steps: &[
             Step {
-                caption: "Job Setup holds every setting of this job's material. Press **Setup \
+                caption: "Job Setup holds every setting of this job's material. Press **Set Up \
                           Material** (under File Operations).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);

@@ -406,8 +406,7 @@ impl CutCraftApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.title = title;
         }
-        crate::form::set_pictures(ctx, self.options.appearance.form_pictures);
-        super::chrome::set_menu_groups(ctx, self.options.appearance.menu_groups);
+        self.share_appearance(ctx);
         self.capture_shortcut(ctx);
         self.polyline_keys(ctx);
         self.sculpt_keys(ctx);
@@ -446,6 +445,7 @@ impl CutCraftApp {
             self.refresh_installed();
         }
         self.welcome_windows(ctx);
+        self.fade_screen(ui);
         match self.screen {
             Screen::Start => {
                 egui::Panel::left("start_page").show(ui, |ui| self.start_page(ui));
@@ -470,6 +470,12 @@ impl CutCraftApp {
             ui.add(egui::Separator::default().spacing(super::settings::VIEWS_LINE));
             // a preview playing: its controls over whichever view shows, Stop always to hand
             self.playback_bar(ui);
+            // the 2D view, the 3D view or both, fading in as they change
+            super::chrome::fade_in(
+                ui,
+                egui::Id::unique("views_fade"),
+                (format!("{:?}", self.split), format!("{:?}", self.view)),
+            );
             if let Some(split) = self.split {
                 self.split_views(ui, split);
                 return;
@@ -482,6 +488,27 @@ impl CutCraftApp {
                 }
             }
         });
+    }
+
+    /// Options ▸ Appearance's settings that windows and forms read as they draw.
+    fn share_appearance(&self, ctx: &egui::Context) {
+        crate::form::set_pictures(ctx, self.options.appearance.form_pictures);
+        super::chrome::set_menu_groups(ctx, self.options.appearance.menu_groups);
+        // pictures being taken show each screen as it settles, never half faded in
+        let taking = self.shots.is_some() || self.help_shots.is_some();
+        super::chrome::set_transitions(ctx, self.options.appearance.screen_transitions && !taking);
+    }
+
+    /// The Start page, a new job and a job, in each layout, fade in as they change.
+    fn fade_screen(&self, ui: &mut egui::Ui) {
+        super::chrome::fade_in(
+            ui,
+            egui::Id::unique("screen_fade"),
+            (
+                std::mem::discriminant(&self.screen),
+                format!("{:?}", self.options.general.layout),
+            ),
+        );
     }
 
     /// A job's panels around the views, as its window layout arranges them.

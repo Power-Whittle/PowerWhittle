@@ -1,4 +1,4 @@
-//! Setup Material (File Operations): Job Setup with only the job type and the material's
+//! Set Up Material (File Operations): Job Setup with only the job type and the material's
 //! size, as a blank job needs; the rest of a job's settings come from Options ▸ Job
 //! Defaults, and "More settings for this job…" shows them on the same form.
 
@@ -50,13 +50,13 @@ pub(super) fn job_defaults_section(
 
 /// The action, its button and its form's heading.
 pub(super) const ID: &str = "setup_material";
-pub(super) const LABEL: &str = "Setup Material";
+pub(super) const LABEL: &str = "Set Up Material";
 /// Its links to the rest of the job's settings, for this job and for every new one.
 pub(super) const MORE: &str = "More settings for this job…";
 pub(super) const DEFAULTS: &str = "Change my defaults…";
-/// The command whose form Setup Material is.
+/// The command whose form Set Up Material is.
 const JOB_SETUP: &str = "job_setup";
-/// Job Setup's settings Setup Material shows: what kind of job and its size, and what only
+/// Job Setup's settings Set Up Material shows: what kind of job and its size, and what only
 /// one kind needs (how a double-sided board turns over, a rotary blank's axis and zero).
 pub(super) const BRIEF: [&str; 5] = ["job_type", "size", "sides", "orientation", "rotary_z_zero"];
 
@@ -118,7 +118,7 @@ pub(super) fn summary(job: &Job) -> String {
 }
 
 impl CutCraftApp {
-    /// Setup Material: Job Setup's form showing only [`BRIEF`].
+    /// Set Up Material: Job Setup's form showing only [`BRIEF`].
     pub(super) fn open_setup_material(&mut self) {
         self.start_command(JOB_SETUP);
         if let Some(form) = self.form.as_mut().filter(|f| f.id == JOB_SETUP) {
@@ -129,7 +129,7 @@ impl CutCraftApp {
         }
     }
 
-    /// Under Setup Material's settings: the rest of the job's settings in a line, with
+    /// Under Set Up Material's settings: the rest of the job's settings in a line, with
     /// links to change them for this job (the whole of Job Setup) or for every new job
     /// (Options ▸ Job Defaults).
     pub(super) fn setup_material_extras(&mut self, ui: &mut egui::Ui) {
@@ -157,7 +157,7 @@ impl CutCraftApp {
         }
     }
 
-    /// Setup Material's form becomes the whole of Job Setup, with what was set kept.
+    /// Set Up Material's form becomes the whole of Job Setup, with what was set kept.
     pub(super) fn show_all_job_settings(&mut self) {
         let Some(cmd) = self.registry.get(JOB_SETUP) else {
             return;

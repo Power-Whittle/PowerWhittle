@@ -156,7 +156,7 @@ fn the_layer_menu_acts_on_the_layer_clicked() {
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     h.run("add_layer", &serde_json::json!({ "name": "Top" }))
         .unwrap();
-    h.choose_on_layer(1, &["Move Selection Here"]);
+    h.choose_on_layer(1, &["Move Selected Vectors Here"]);
     assert!(
         h.doc()
             .vectors

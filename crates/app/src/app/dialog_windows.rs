@@ -315,7 +315,7 @@ impl CutCraftApp {
         (save, send, manage, view)
     }
 
-    /// Gadgets ▸ Job Setup Sheet Editor: the job sheets' title, colours, logo and sections,
+    /// Gadgets ▸ Job Sheet Editor: the job sheets' title, colours, logo and sections,
     /// kept with the options.
     pub(super) fn job_sheet_window(&mut self, ctx: &egui::Context) {
         if !self.job_sheet_window {
@@ -333,7 +333,7 @@ impl CutCraftApp {
         );
         let mut changed = None;
         let mut pick_logo = false;
-        cut_craft_bug_report::dialog(ctx, id, "Job Setup Sheet Editor", size, &mut open, |ui| {
+        cut_craft_bug_report::dialog(ctx, id, "Job Sheet Editor", size, &mut open, |ui| {
             let picture = |_: &str| None;
             let look = crate::form::Look {
                 units,

@@ -229,6 +229,15 @@ pub fn favourite_named(item: MenuItem, favourite: bool, name: &str) -> MenuItem 
 /// them out: then `true` or `false` (Options ▸ General ▸ Fold tool groups into one button).
 pub const FOLD_TOOL_GROUPS: &str = "fold_tool_groups:";
 
+/// A tool's Help on This Tool: then the tool's id, whose help page it opens.
+pub const TOOL_HELP: &str = "tool_help:";
+
+/// A tool's Help on This Tool, at the foot of its right-click menu: what it does, read before
+/// running it.
+pub fn tool_help_item(id: &str) -> MenuItem {
+    MenuItem::with_action("Help on This Tool", &format!("{TOOL_HELP}{id}"))
+}
+
 /// Pinning a tool to the Ribbon or taking it off (its group's list keeps it either way):
 /// then `on:` or `off:` and the tool's id.
 pub const RIBBON_PIN: &str = "ribbon_pin:";
@@ -274,10 +283,10 @@ pub const COMBINE_MODES: [(&str, Combine, &str); 5] = [
 /// A level's Mirror Mode submenu, in the standard order.
 pub(super) const MIRROR_MODES: [(&str, Mirror); 9] = [
     ("Off", Mirror::Off),
-    ("Left To Right", Mirror::LeftToRight),
-    ("Right To Left", Mirror::RightToLeft),
-    ("Top To Bottom", Mirror::TopToBottom),
-    ("Bottom To Top", Mirror::BottomToTop),
+    ("Left to Right", Mirror::LeftToRight),
+    ("Right to Left", Mirror::RightToLeft),
+    ("Top to Bottom", Mirror::TopToBottom),
+    ("Bottom to Top", Mirror::BottomToTop),
     ("Top Left Quadrant", Mirror::TopLeft),
     ("Top Right Quadrant", Mirror::TopRight),
     ("Bottom Left Quadrant", Mirror::BottomLeft),
@@ -520,7 +529,10 @@ pub fn component_menu(doc: &Document, id: EntityId, component: &Component) -> Ve
             "Delete",
             &cmd_delete_component::Params { component: id },
         ),
-        MenuItem::with_action("Save as Sculpting Brush…", &format!("{SAVE_BRUSH}{}", id.0)),
+        MenuItem::with_action(
+            "Save as Sculpting Brush...",
+            &format!("{SAVE_BRUSH}{}", id.0),
+        ),
         move_to_level(doc, component),
         MenuItem::form::<cmd_group_components::GroupComponents>(
             "Group",
@@ -546,7 +558,7 @@ pub fn component_menu(doc: &Document, id: EntityId, component: &Component) -> Ve
         menu.splice(
             0..0,
             [
-                MenuItem::with_action("Re-import Model…", &again),
+                MenuItem::with_action("Re-import Model...", &again),
                 MenuItem::separator(),
             ],
         );
@@ -659,7 +671,7 @@ pub fn layer_menu(doc: &Document, layer: &Layer) -> Vec<MenuItem> {
             &cmd_select_layer_vectors::Params { layer: id },
         ),
         MenuItem::run::<cmd_move_to_layer::MoveToLayer>(
-            "Move Selection Here",
+            "Move Selected Vectors Here",
             &cmd_move_to_layer::Params { layer: id },
         )
         .enabled(!doc.selection.is_empty()),
