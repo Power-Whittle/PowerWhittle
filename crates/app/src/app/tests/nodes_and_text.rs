@@ -70,7 +70,7 @@ fn node_editing_drags_a_corner_and_offers_its_menu() {
     // Smooth Point turns the corner's spans into Béziers; Node Position opens Move Node there
     let smooth = leaf(&menu, &["Smooth Point"]);
     assert!(smooth.action.contains("smooth_point"), "{}", smooth.action);
-    let position = leaf(&menu, &["Node Position..."]);
+    let position = leaf(&menu, &["Node Position…"]);
     assert!(position.action.contains("move_node"), "{}", position.action);
     let delete = leaf(&menu, &["Delete Point"]);
     h.invoke(&delete.action);
@@ -904,7 +904,7 @@ fn gadgets_ends_with_add_ons_which_opens_its_window() {
     let last = gadgets.last().unwrap();
     assert_eq!(
         (last.name.as_str(), last.action.as_str()),
-        ("Add-ons...", "addons")
+        ("Add-ons…", "addons")
     );
     assert!(h.available("addons"));
     h.invoke("addons");

@@ -12,6 +12,7 @@
 //! one, or through the person's own GitHub CLI (`gh`, already signed in) when they chose that
 //! ([`send`]). A report that cannot be sent is kept on disk and opened in the browser.
 
+mod dialog_keys;
 mod github;
 pub mod hint;
 pub mod logs;
@@ -28,6 +29,7 @@ use std::panic::Location;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
 
+pub use dialog_keys::{keep_keys, set_help_key, take_help_asked};
 pub use github::{Report, compose, issue_url, open_with_platform, png, submit};
 pub use spot::widget_at;
 
@@ -69,9 +71,11 @@ fn frame_id() -> egui::Id {
 pub const DIALOG_HEIGHT_SHARE: f32 = 0.8;
 
 /// A dialog in a window of its own beside the main one (the Bit Library, Machine
-/// Configuration, Report a Bug...), closed with the desktop's own button: `open` goes false
-/// then. It stays above the main window until it closes ([`cut_craft_window_owner`]). Its content scrolls when it is taller than the window. Where no second window can
-/// open (the web, tests), an egui window inside the main one instead.
+/// Configuration, Report a Bug...), closed with the desktop's own button or Esc: `open` goes
+/// false then. Help on the Open Tool's key (F1) there asks for its help
+/// ([`take_help_asked`]). It stays above the main window until it closes
+/// ([`cut_craft_window_owner`]). Its content scrolls when it is taller than the window. Where
+/// no second window can open (the web, tests), an egui window inside the main one instead.
 pub fn dialog<R>(
     ctx: &egui::Context,
     id: egui::Id,
@@ -131,6 +135,10 @@ fn dialog_in<R>(
             // before the controls run: a file dialog one opens belongs to this window
             let focused = ui.ctx().input(|i| i.viewport().focused) == Some(true);
             step = cut_craft_window_owner::dialog_seen(key, frame, focused);
+            // its own keys, before the content takes Esc to close a list or leave a field
+            if dialog_keys::before_content(ui.ctx(), id) {
+                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+            }
             let out = egui::CentralPanel::default()
                 .show(ui, |ui| {
                     let add = add.take()?;
@@ -642,64 +650,71 @@ impl Reporter {
         let (mut open, mut submit_now, mut cancel) = (true, false, false);
         let size = ctx.content_rect().size() * egui::vec2(FORM_SHARE, DIALOG_HEIGHT_SHARE);
         let id = egui::Id::unique("report_a_bug");
-        dialog(ctx, id, "Report a Bug", size, &mut open, |ui| {
-            if let Some((language, url)) = &translation {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(wording_note(language));
-                    ui.hyperlink_to(cut_craft_i18n::t!("Tell its translators"), url);
-                });
-                ui.separator();
-            }
-            ui.label(cut_craft_i18n::t!("Title"));
-            ui.add(egui::TextEdit::singleline(&mut draft.title).desired_width(f32::INFINITY));
-            ui.label(cut_craft_i18n::t!("What went wrong, and what you expected"));
-            ui.add(
-                egui::TextEdit::multiline(&mut draft.text)
-                    .desired_rows(TEXT_ROWS)
-                    .desired_width(f32::INFINITY),
-            );
-            what_is_sent(ui, draft);
-            ui.horizontal(|ui| {
-                if ui.button(cut_craft_i18n::t!("Add Pictures…")).clicked() {
-                    draft.pictures.extend((host.pick_pictures)());
+        dialog(
+            ctx,
+            id,
+            &cut_craft_i18n::t!("Report a Bug"),
+            size,
+            &mut open,
+            |ui| {
+                if let Some((language, url)) = &translation {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(wording_note(language));
+                        ui.hyperlink_to(cut_craft_i18n::t!("Tell its translators"), url);
+                    });
+                    ui.separator();
                 }
-                let mut remove = None;
-                for (i, p) in draft.pictures.iter().enumerate() {
-                    let name = p
-                        .file_name()
-                        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-                    if ui
-                        .small_button(format!("{name} ✕"))
-                        .on_hover_text(cut_craft_i18n::t!("Leave it out"))
-                        .clicked()
-                    {
-                        remove = Some(i);
+                ui.label(cut_craft_i18n::t!("Title"));
+                ui.add(egui::TextEdit::singleline(&mut draft.title).desired_width(f32::INFINITY));
+                ui.label(cut_craft_i18n::t!("What went wrong, and what you expected"));
+                ui.add(
+                    egui::TextEdit::multiline(&mut draft.text)
+                        .desired_rows(TEXT_ROWS)
+                        .desired_width(f32::INFINITY),
+                );
+                what_is_sent(ui, draft);
+                ui.horizontal(|ui| {
+                    if ui.button(cut_craft_i18n::t!("Add Pictures…")).clicked() {
+                        draft.pictures.extend((host.pick_pictures)());
                     }
+                    let mut remove = None;
+                    for (i, p) in draft.pictures.iter().enumerate() {
+                        let name = p
+                            .file_name()
+                            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+                        if ui
+                            .small_button(format!("{name} ✕"))
+                            .on_hover_text(cut_craft_i18n::t!("Leave it out"))
+                            .clicked()
+                        {
+                            remove = Some(i);
+                        }
+                    }
+                    if let Some(i) = remove {
+                        draft.pictures.remove(i);
+                    }
+                });
+                if let Some(e) = &draft.error {
+                    ui.colored_label(ui.visuals().error_fg_color, e);
                 }
-                if let Some(i) = remove {
-                    draft.pictures.remove(i);
-                }
-            });
-            if let Some(e) = &draft.error {
-                ui.colored_label(ui.visuals().error_fg_color, e);
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                let ready = !draft.title.trim().is_empty() && !sending;
-                submit_now = ui
-                    .add_enabled(
-                        ready,
-                        egui::Button::new(cut_craft_i18n::t!("Submit to GitHub")),
-                    )
-                    .on_disabled_hover_text(cut_craft_i18n::t!("Give it a title"))
-                    .clicked();
-                cancel = ui.button(cut_craft_i18n::t!("Cancel")).clicked();
-                if sending {
-                    ui.spinner();
-                    ui.label(cut_craft_i18n::t!("Sending…"));
-                }
-            });
-        });
+                ui.separator();
+                ui.horizontal(|ui| {
+                    let ready = !draft.title.trim().is_empty() && !sending;
+                    submit_now = ui
+                        .add_enabled(
+                            ready,
+                            egui::Button::new(cut_craft_i18n::t!("Submit to GitHub")),
+                        )
+                        .on_disabled_hover_text(cut_craft_i18n::t!("Give it a title"))
+                        .clicked();
+                    cancel = ui.button(cut_craft_i18n::t!("Cancel")).clicked();
+                    if sending {
+                        ui.spinner();
+                        ui.label(cut_craft_i18n::t!("Sending…"));
+                    }
+                });
+            },
+        );
         if !open || cancel {
             self.draft = None;
             return;

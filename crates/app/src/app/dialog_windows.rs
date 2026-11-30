@@ -1,6 +1,8 @@
 //! The app's smaller windows: Tool Changer, Save Toolpaths, Job Sheet, Part Labels, Clearing, Save
 //! STL, previews and saving straight away.
 
+use super::panels::{VIEW_GCODE, VIEW_GCODE_ABOUT};
+use super::send::NO_MACHINE_FOLDER;
 use super::views::{TICK_TO_SAVE, files_section, post_combo, tool_changes_section};
 use super::{CutCraftApp, Drag, EntityId, Path, dialog_size, egui, saving_path};
 use cut_craft_bug_report::hint::HoverHint;
@@ -125,7 +127,7 @@ impl CutCraftApp {
         cut_craft_bug_report::dialog_with_panels(
             ctx,
             id,
-            "Save Toolpaths",
+            &tr!("tools-save-toolpaths"),
             size,
             &mut open,
             |ui| {
@@ -162,7 +164,7 @@ impl CutCraftApp {
             self.machines.active = n;
             form.post = None;
             form.changes = self.default_changes();
-            self.machines_changed("Machine changed");
+            self.machines_changed(&t!("Machine changed"));
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);
@@ -184,11 +186,15 @@ impl CutCraftApp {
         let post = self.form_post(form);
         let split = match &post {
             Ok(p) if super::output::split_for(form, p) => Some(if p.changes_tools() {
-                "Each tool gets a file of its own. Run them in order, changing the tool \
-                 between files."
+                t!(
+                    "Each tool gets a file of its own. Run them in order, changing the tool \
+                    between files."
+                )
             } else {
-                "This post-processor cannot change tools, so each tool gets a file of its own. \
-                 Run them in order, changing the tool between files."
+                t!(
+                    "This post-processor cannot change tools, so each tool gets a file of its \
+                    own. Run them in order, changing the tool between files."
+                )
             }),
             _ => None,
         };
@@ -197,7 +203,7 @@ impl CutCraftApp {
         if !self.machines.machines.is_empty() {
             let active = self.machines.active;
             let shown = self.machines.active().map_or("", |m| m.name.as_str());
-            egui::ComboBox::from_label("Machine")
+            egui::ComboBox::from_label(t!("Machine"))
                 .selected_text(shown)
                 .show_ui(ui, |ui| {
                     for (n, m) in self.machines.machines.iter().enumerate() {
@@ -211,11 +217,14 @@ impl CutCraftApp {
         ui.separator();
         ui.strong(tr!("views-toolpaths-to-save"));
         for (mode, label) in [
-            (SaveMode::Selected, "Selected toolpath"),
-            (SaveMode::VisibleToOneFile, "Visible toolpaths to one file"),
+            (SaveMode::Selected, t!("Selected toolpath")),
+            (
+                SaveMode::VisibleToOneFile,
+                t!("Visible toolpaths to one file"),
+            ),
             (
                 SaveMode::VisibleToMultipleFiles,
-                "Visible toolpaths to multiple files",
+                t!("Visible toolpaths to multiple files"),
             ),
         ] {
             ui.radio_value(&mut form.mode, mode, label);
@@ -232,7 +241,7 @@ impl CutCraftApp {
         ui.checkbox(&mut form.job_sheet, tr!("views-save-a-job-sheet-with"))
             .on_hover_hint(tr!("views-the-project-s-sheet-to"));
         ui.separator();
-        files_section(ui, &self.doc, plan, split);
+        files_section(ui, &self.doc, plan, split.as_deref());
         ui.separator();
         picked
     }
@@ -301,15 +310,15 @@ impl CutCraftApp {
                 response.clicked()
             } else {
                 response
-                    .on_disabled_hover_text(super::send::NO_MACHINE_FOLDER)
+                    .on_disabled_hover_text(t!(NO_MACHINE_FOLDER))
                     .clicked()
             };
             if reachable && ui.button(tr!("views-machine-files")).clicked() {
                 manage = machine.map(|m| (m.name.clone(), m.send_to.clone()));
             }
             view = ui
-                .button(super::panels::VIEW_GCODE)
-                .on_hover_hint(super::panels::VIEW_GCODE_ABOUT)
+                .button(t!(VIEW_GCODE))
+                .on_hover_hint(t!(VIEW_GCODE_ABOUT))
                 .clicked();
         });
         (save, send, manage, view)
@@ -333,40 +342,47 @@ impl CutCraftApp {
         );
         let mut changed = None;
         let mut pick_logo = false;
-        cut_craft_bug_report::dialog(ctx, id, "Job Sheet Editor", size, &mut open, |ui| {
-            let picture = |_: &str| None;
-            let look = crate::form::Look {
-                units,
-                picture: &picture,
-                material: crate::form::material(&self.doc, units),
-                tool: None,
-                group_end: None,
-                materials: None,
-                pattern: None,
-                cuts: false,
-            };
-            if crate::form::show(ui, &fields, &mut values, &look)
-                && let Ok(style) = serde_json::from_value(values)
-            {
-                changed = Some(style);
-            }
-            ui.horizontal(|ui| {
-                pick_logo = ui.button(tr!("views-change-logo")).clicked();
-                let has_logo = !self.options.job_sheet.logo.is_empty();
-                if ui
-                    .add_enabled(has_logo, egui::Button::new(tr!("views-remove-logo")))
-                    .clicked()
+        cut_craft_bug_report::dialog(
+            ctx,
+            id,
+            &tr!("tools-job-sheet-editor"),
+            size,
+            &mut open,
+            |ui| {
+                let picture = |_: &str| None;
+                let look = crate::form::Look {
+                    units,
+                    picture: &picture,
+                    material: crate::form::material(&self.doc, units),
+                    tool: None,
+                    group_end: None,
+                    materials: None,
+                    pattern: None,
+                    cuts: false,
+                };
+                if crate::form::show(ui, &fields, &mut values, &look)
+                    && let Ok(style) = serde_json::from_value(values)
                 {
-                    let mut style = self.options.job_sheet.clone();
-                    style.logo.clear();
                     changed = Some(style);
                 }
-                if ui.button(tr!("views-restore-default-sheet")).clicked() {
-                    changed = Some(fmt_create_job_sheet::Style::default());
-                }
-            });
-            ui.weak(tr!("views-a-logo-is-scaled-to"));
-        });
+                ui.horizontal(|ui| {
+                    pick_logo = ui.button(tr!("views-change-logo")).clicked();
+                    let has_logo = !self.options.job_sheet.logo.is_empty();
+                    if ui
+                        .add_enabled(has_logo, egui::Button::new(tr!("views-remove-logo")))
+                        .clicked()
+                    {
+                        let mut style = self.options.job_sheet.clone();
+                        style.logo.clear();
+                        changed = Some(style);
+                    }
+                    if ui.button(tr!("views-restore-default-sheet")).clicked() {
+                        changed = Some(fmt_create_job_sheet::Style::default());
+                    }
+                });
+                ui.weak(tr!("views-a-logo-is-scaled-to"));
+            },
+        );
         if pick_logo
             && let Some(path) =
                 super::filtered_dialog(super::Dialog::JobSheetLogo, &self.registry).pick_file()
@@ -412,7 +428,7 @@ impl CutCraftApp {
             super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
         );
         let (mut changed, mut print) = (None, false);
-        cut_craft_bug_report::dialog(ctx, id, "Print Part Labels", size, &mut open, |ui| {
+        cut_craft_bug_report::dialog(ctx, id, &tr!("tools-part-labels"), size, &mut open, |ui| {
             ui.label(tr!("views-a-label-for-each-part"));
             let picture = |_: &str| None;
             let look = crate::form::Look {
@@ -486,7 +502,7 @@ impl CutCraftApp {
         cut_craft_bug_report::dialog(
             ctx,
             id,
-            "Clearing Settings",
+            &tr!("tools-clearing-settings"),
             dialog_size(ctx),
             &mut open,
             |ui| {
@@ -572,37 +588,44 @@ impl CutCraftApp {
             super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
         );
         let (mut changed, mut triangulate, mut save) = (None, false, false);
-        cut_craft_bug_report::dialog(ctx, id, "Export Model as STL", size, &mut open, |ui| {
-            let picture = |_: &str| None;
-            let look = crate::form::Look {
-                units,
-                picture: &picture,
-                material: crate::form::material(&self.doc, units),
-                tool: None,
-                group_end: None,
-                materials: None,
-                pattern: None,
-                cuts: false,
-            };
-            if crate::form::show(ui, &fields, &mut values, &look)
-                && let Ok(settings) = serde_json::from_value(values)
-            {
-                changed = Some(settings);
-            }
-            ui.horizontal(|ui| {
-                triangulate = ui.button(tr!("views-triangulate")).clicked();
-                save = ui
-                    .add(super::chrome::primary(ui, tr!("views-save-stl")))
-                    .clicked();
-            });
-            if let Some((count, error)) = result {
-                ui.label(tr!("views-triangles-made", count = count));
-                ui.label(tr!(
-                    "views-maximum-error",
-                    error = super::length(error, units)
-                ));
-            }
-        });
+        cut_craft_bug_report::dialog(
+            ctx,
+            id,
+            &tr!("tools-export-as-stl"),
+            size,
+            &mut open,
+            |ui| {
+                let picture = |_: &str| None;
+                let look = crate::form::Look {
+                    units,
+                    picture: &picture,
+                    material: crate::form::material(&self.doc, units),
+                    tool: None,
+                    group_end: None,
+                    materials: None,
+                    pattern: None,
+                    cuts: false,
+                };
+                if crate::form::show(ui, &fields, &mut values, &look)
+                    && let Ok(settings) = serde_json::from_value(values)
+                {
+                    changed = Some(settings);
+                }
+                ui.horizontal(|ui| {
+                    triangulate = ui.button(tr!("views-triangulate")).clicked();
+                    save = ui
+                        .add(super::chrome::primary(ui, tr!("views-save-stl")))
+                        .clicked();
+                });
+                if let Some((count, error)) = result {
+                    ui.label(tr!("views-triangles-made", count = count));
+                    ui.label(tr!(
+                        "views-maximum-error",
+                        error = super::length(error, units)
+                    ));
+                }
+            },
+        );
         if let Some(settings) = changed {
             self.options.stl = settings;
             self.stl_result = None;

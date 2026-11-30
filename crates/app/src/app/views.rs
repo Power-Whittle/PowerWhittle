@@ -528,47 +528,65 @@ impl CutCraftApp {
         self.toolbar_changes(ui.ctx());
     }
 
-    /// The top bar's sheet, layer and level drop-downs: a command to apply, if one was
-    /// picked; actions to invoke go in `clicked`.
-    /// `icons`: each drop-down's icon before it (left out on a bar too narrow for them).
+    /// The top bar's sheet, layer and level drop-downs, in `room` at most: a command to apply,
+    /// if one was picked (actions to invoke go in `clicked`), and how much wider they would be
+    /// drawn in full.
+    /// `icons`: each drop-down's icon before it (left out on a bar too narrow for them). A
+    /// name too long for its share of the room is cut short in its drop-down.
     pub(super) fn drop_downs(
         &self,
         ui: &mut egui::Ui,
         clicked: &mut Option<&'static str>,
         icons: bool,
-    ) -> Option<(&'static str, Value)> {
+        room: f32,
+    ) -> DropDowns {
         let doc = &self.doc;
         let mut apply = None;
         let edge = ui.spacing().interact_size.y;
-        // each drop-down: its icon, then the name with a drop-down arrow, as wide as the
-        // name needs
-        let drop_down =
-            |ui: &mut egui::Ui, icon: &str, name: &str, contents: &mut dyn FnMut(&mut egui::Ui)| {
-                if icons && let Some(path) = self.icons.find(icon, "") {
-                    ui.add(
-                        self.icons
-                            .image(path)
-                            .fit_to_exact_size(egui::vec2(edge, edge)),
-                    );
-                }
-                let font = egui::TextStyle::Button.resolve(ui.style());
-                let text = ui
-                    .painter()
-                    .layout_no_wrap(name.to_owned(), font, egui::Color32::PLACEHOLDER)
-                    .size()
-                    .x;
-                let s = ui.spacing();
-                let width = text + s.icon_width + s.icon_spacing + 2.0 * s.button_padding.x;
-                egui::ComboBox::from_id_salt(icon)
-                    .selected_text(name)
-                    .width(width)
-                    .show_ui(ui, |ui| contents(ui));
+        let DropDownPlan {
+            names,
+            wants,
+            found,
+            widths,
+            icon_room,
+        } = self.drop_down_plan(ui, icons, room);
+        let mut short = if icons { 0.0 } else { icon_room };
+        let mut n = 0;
+        let mut drop_down = |ui: &mut egui::Ui, contents: &mut dyn FnMut(&mut egui::Ui)| {
+            let ((icon, name), width) = (names[n], widths[n]);
+            if icons && let Some(path) = found[n] {
+                ui.add(
+                    self.icons
+                        .image(path)
+                        .fit_to_exact_size(egui::vec2(edge, edge)),
+                );
+            }
+            // a name with all it wants is never cut short by a rounding of what it wants
+            let cut = width < wants[n] - 0.01;
+            let most = if cut {
+                width
+            } else {
+                ui.available_width().max(width)
             };
-        let sheet = doc
-            .sheets
-            .get(doc.active_sheet)
-            .map_or("", |s| s.name.as_str());
-        drop_down(ui, "view/interface_layout.png", sheet, &mut |ui| {
+            let drawn = ui
+                .allocate_ui_with_layout(
+                    egui::vec2(most, edge),
+                    Layout::left_to_right(Align::Center),
+                    |ui| {
+                        egui::ComboBox::from_id_salt(icon)
+                            .selected_text(name)
+                            .width(width)
+                            .truncate()
+                            .show_ui(ui, |ui| contents(ui));
+                    },
+                )
+                .response
+                .rect
+                .width();
+            short += (wants[n] - drawn).max(0.0);
+            n += 1;
+        };
+        drop_down(ui, &mut |ui| {
             bordered(ui, 0, |ui| {
                 for (i, s) in doc.sheets.iter().enumerate() {
                     if ui.radio(i == doc.active_sheet, &s.name).clicked() {
@@ -584,8 +602,7 @@ impl CutCraftApp {
                 }
             });
         });
-        let layer = doc.layer(doc.current_layer).map_or("", |l| l.name.as_str());
-        drop_down(ui, "view/layers.png", layer, &mut |ui| {
+        drop_down(ui, &mut |ui| {
             bordered(ui, 0, |ui| {
                 for l in doc.layers.iter().rev() {
                     if ui.radio(l.id == doc.current_layer, &l.name).clicked() {
@@ -602,12 +619,7 @@ impl CutCraftApp {
                 }
             });
         });
-        // the level new components go on: the picked component's, else the top shown one
-        let level = doc
-            .levels
-            .get(&doc.new_component_level())
-            .map_or("", |l| l.name.as_str());
-        drop_down(ui, "view/component_levels.png", level, &mut |ui| {
+        drop_down(ui, &mut |ui| {
             bordered(ui, 0, |ui| {
                 for (&id, l) in doc.levels.iter().rev() {
                     let mut shown = l.visible;
@@ -622,7 +634,52 @@ impl CutCraftApp {
                 }
             });
         });
-        apply
+        DropDowns { apply, short }
+    }
+
+    /// What the top bar's drop-downs show and how wide each is, in `room` (with their icons
+    /// while `icons`).
+    fn drop_down_plan(&self, ui: &egui::Ui, icons: bool, room: f32) -> DropDownPlan<'_> {
+        let doc = &self.doc;
+        let edge = ui.spacing().interact_size.y;
+        let gap = ui.spacing().item_spacing.x;
+        let sheet = doc
+            .sheets
+            .get(doc.active_sheet)
+            .map_or("", |s| s.name.as_str());
+        let layer = doc.layer(doc.current_layer).map_or("", |l| l.name.as_str());
+        // the level new components go on: the picked component's, else the top shown one
+        let level = doc
+            .levels
+            .get(&doc.new_component_level())
+            .map_or("", |l| l.name.as_str());
+        let names = [
+            ("view/interface_layout.png", sheet),
+            ("view/layers.png", layer),
+            ("view/component_levels.png", level),
+        ];
+        // each drop-down as wide as its name needs, its icon before it
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let s = ui.spacing();
+        let wants = names.map(|(_, name)| {
+            let text = ui
+                .painter()
+                .layout_no_wrap(name.to_owned(), font.clone(), egui::Color32::PLACEHOLDER)
+                .size()
+                .x;
+            text + s.icon_width + s.icon_spacing + 2.0 * s.button_padding.x
+        });
+        let found = names.map(|(icon, _)| self.icons.find(icon, ""));
+        let icon_room: f32 = found.iter().flatten().map(|_| edge + gap).sum();
+        // what is left once the icons and the room between the drop-downs are taken
+        let shared = room - if icons { icon_room } else { 0.0 } - 2.0 * gap;
+        DropDownPlan {
+            names,
+            wants,
+            found,
+            widths: fair_widths(&wants, shared),
+            icon_room,
+        }
     }
 
     /// The top bar's geometry, smart and grid snapping toggles, right to left.
@@ -666,7 +723,8 @@ impl CutCraftApp {
     /// drop-downs, and the geometry, smart and grid snapping toggles. The middle is centred
     /// on the bar but never runs over either end: on a narrow bar it sits just after the
     /// left end, and while the bar is too narrow for all of it drawn in full, the 2D and 3D
-    /// names are short and the drop-downs have no icons.
+    /// names are short and the drop-downs have no icons; narrower still, long names are cut
+    /// short in their drop-downs, and the middle is clipped to the room between the ends.
     pub(super) fn top_bar(&mut self, ui: &mut egui::Ui) {
         cut_craft_bug_report::mark(ui, "Top bar");
         let edge = ui.spacing().interact_size.y;
@@ -680,8 +738,15 @@ impl CutCraftApp {
         // how wide each part is drawn in full (long names, icons), as last measured so
         let ids = TopBarWidths::ids(ui);
         let full = TopBarWidths::read(ui, &ids);
-        let roomy = full.left + full.middle + full.right + 4.0 * gap <= bar.width();
-        let left = ui
+        // drawn short last frame, it takes a little more room to go back to full, so it
+        // never flips between the two from one frame to the next
+        let was_roomy = ui.data(|d| d.get_temp::<bool>(ids[3])).unwrap_or(true);
+        let slack = if was_roomy { 0.0 } else { TOP_BAR_SLACK };
+        let roomy = full.left + full.middle + full.right + 4.0 * gap + slack <= bar.width();
+        if roomy != was_roomy {
+            ui.data_mut(|d| d.insert_temp(ids[3], roomy));
+        }
+        let (left, left_short) = ui
             .scope_builder(egui::UiBuilder::new().max_rect(bar), |ui| {
                 self.top_bar_views(ui, roomy, edge, &mut clicked)
             })
@@ -696,32 +761,40 @@ impl CutCraftApp {
                 .left()
             })
             .inner;
-        // the middle by last frame's width
+        // the middle by last frame's width, in the room between the ends: never over them,
+        // for the eye or the pointer
         let width_id = ui.scope_id().with("top_bar_middle_width");
         let width: f32 = ui.data(|d| d.get_temp(width_id)).unwrap_or_default();
-        let x = middle_left(bar.center().x, width, (left + gap, right - gap));
+        let (from, to) = (left + gap, right - gap);
+        let room = (to - from).max(0.0);
+        let x = middle_left(bar.center().x, width.min(room), (from, to));
         let middle = egui::Rect::from_min_size(egui::pos2(x, bar.top()), egui::vec2(width, height));
-        let drawn = ui
+        let between = egui::Rect::from_x_y_ranges(from..=from.max(to), bar.y_range());
+        let (drawn, short) = ui
             .scope_builder(egui::UiBuilder::new().max_rect(middle), |ui| {
-                ui.horizontal_centered(|ui| {
+                ui.shrink_clip_rect(between);
+                let row = ui.horizontal_centered(|ui| {
+                    let start = ui.cursor().min.x;
                     self.side_button(ui, &mut clicked);
-                    apply = self.drop_downs(ui, &mut clicked, roomy);
-                })
-                .response
-                .rect
-                .width()
+                    let used = ui.cursor().min.x - start;
+                    let made = self.drop_downs(ui, &mut clicked, roomy, room - used);
+                    apply = made.apply;
+                    made.short
+                });
+                (row.response.rect.width(), row.inner)
             })
             .inner;
         if (drawn - width).abs() > 0.5 {
             ui.data_mut(|d| d.insert_temp(width_id, drawn));
             ui.ctx().request_repaint();
         }
+        // what each part would take drawn in full, measured short or in full alike
         let now = TopBarWidths {
-            left: left - bar.left(),
-            middle: drawn,
+            left: left - bar.left() + left_short,
+            middle: drawn + short,
             right: bar.right() - right,
         };
-        now.keep(ui, &ids, &full, roomy);
+        now.keep(ui, &ids, &full);
         if let Some((id, params)) = apply
             && let Err(e) = self.apply(id, &params)
         {
@@ -733,20 +806,31 @@ impl CutCraftApp {
     }
 
     /// The top bar's left end: 2D and 3D (short names unless `roomy`) and the three splits;
-    /// where it ends.
+    /// where it ends, and how much wider it would be with the long names.
     fn top_bar_views(
         &mut self,
         ui: &mut egui::Ui,
         roomy: bool,
         edge: f32,
         clicked: &mut Option<&'static str>,
-    ) -> f32 {
-        ui.horizontal_centered(|ui| {
+    ) -> (f32, f32) {
+        let mut longer = 0.0;
+        let row = ui.horizontal_centered(|ui| {
+            let font = egui::TextStyle::Button.resolve(ui.style());
+            let text = |ui: &egui::Ui, words: String| {
+                ui.painter()
+                    .layout_no_wrap(words, font.clone(), egui::Color32::PLACEHOLDER)
+                    .size()
+                    .x
+            };
             for (view, id, long, short) in [
                 (View::TwoD, "view_2d", "views-2d-view", "views-2d"),
                 (View::ThreeD, "view_3d", "views-3d-view", "views-3d"),
             ] {
                 let tip = self.with_keys(ui.ctx(), id);
+                if !roomy {
+                    longer += (text(ui, tr!(long)) - text(ui, tr!(short))).max(0.0);
+                }
                 ui.selectable_value(&mut self.view, view, tr!(if roomy { long } else { short }))
                     .on_hover_hint(tip);
             }
@@ -775,10 +859,8 @@ impl CutCraftApp {
                     *clicked = Some(id);
                 }
             }
-        })
-        .response
-        .rect
-        .right()
+        });
+        (row.response.rect.right(), longer)
     }
 
     /// A double-sided job's Top Side / Bottom Side button, which swaps them.
@@ -803,11 +885,22 @@ impl CutCraftApp {
     /// A tool's name with its shortcut, as its hover hint shows it: `3D View (F3)`, or the
     /// name alone while it has none; the shortcut as set in Options, as menus show it.
     pub(super) fn with_keys(&self, ctx: &egui::Context, id: &str) -> String {
-        let name = self.tool_label(id);
-        match self.shortcut_text(id).filter(|k| !k.is_empty()) {
-            Some(keys) => format!("{name} ({})", super::shortcut_label(ctx, &keys)),
+        self.named_with_keys(ctx, self.tool_label(id), id)
+    }
+
+    /// `name` with the shortcut of action `id` beside it, as [`Self::with_keys`]: `Help (F1)`
+    /// for the page's own help button, which F1 also opens.
+    pub(super) fn named_with_keys(&self, ctx: &egui::Context, name: String, id: &str) -> String {
+        match self.keys_of(ctx, id) {
+            Some(keys) => format!("{name} ({keys})"),
             None => name,
         }
+    }
+
+    /// The shortcut of action `id` as menus show it (`F3`, `⌘K` on a Mac), while it has one.
+    pub(super) fn keys_of(&self, ctx: &egui::Context, id: &str) -> Option<String> {
+        let keys = self.shortcut_text(id).filter(|k| !k.is_empty())?;
+        Some(super::shortcut_label(ctx, &keys).into_owned())
     }
 
     /// The job the views show: while Job Setup is open, the one being set up.
@@ -1010,9 +1103,51 @@ pub(super) fn move_cross(
 /// How far the move handle's arrows reach past its middle, in the handle's half size.
 const MOVE_ARM_SHARE: f32 = 1.6;
 
-/// How wide the top bar's three parts are, each measured while drawn in full (the left
-/// end's long names, the middle's icons): kept between frames, so whether the bar has room
-/// for them in full never flips from one frame to the next.
+/// The top bar's sheet, layer and level drop-downs, before they are drawn.
+struct DropDownPlan<'a> {
+    /// Each one's icon (which names its drop-down too) and the name it shows.
+    names: [(&'static str, &'a str); 3],
+    /// How wide each would be with its whole name.
+    wants: [f32; 3],
+    /// Each one's icon, where it has one.
+    found: [Option<&'a str>; 3],
+    /// How wide each is drawn: what it wants, or its share of the room.
+    widths: [f32; 3],
+    /// How wide their icons are, with the room after each.
+    icon_room: f32,
+}
+
+/// The top bar's sheet, layer and level drop-downs, as drawn.
+pub(super) struct DropDowns {
+    /// The command picked in one of them, to apply.
+    pub(super) apply: Option<(&'static str, Value)>,
+    /// How much wider they would be drawn in full: their icons, and their names whole.
+    pub(super) short: f32,
+}
+
+/// How much more room, in points, the top bar needs to go back to its full names and icons
+/// than it needs to keep them, so it never flips between the two.
+const TOP_BAR_SLACK: f32 = 2.0;
+
+/// Shares `room` out among items that each want `wants`: one that wants less than an even
+/// share has what it wants, and the rest share what it leaves.
+pub(super) fn fair_widths<const N: usize>(wants: &[f32; N], room: f32) -> [f32; N] {
+    let mut order: Vec<usize> = (0..N).collect();
+    order.sort_by(|&a, &b| wants[a].total_cmp(&wants[b]));
+    let mut widths = *wants;
+    let mut left = room.max(0.0);
+    for (done, &i) in order.iter().enumerate() {
+        #[expect(clippy::cast_precision_loss, reason = "a few drop-downs")]
+        let share = left / (N - done) as f32;
+        widths[i] = wants[i].min(share);
+        left -= widths[i];
+    }
+    widths
+}
+
+/// How wide the top bar's three parts are drawn in full (the left end's long names, the
+/// middle's icons and whole names), measured whichever way they are drawn: kept between
+/// frames, so whether the bar has room for them in full follows what they hold.
 #[derive(Clone, Copy, Default)]
 struct TopBarWidths {
     left: f32,
@@ -1021,16 +1156,18 @@ struct TopBarWidths {
 }
 
 impl TopBarWidths {
-    fn ids(ui: &egui::Ui) -> [egui::Id; 3] {
+    /// Where the three widths are kept, and whether the bar was drawn in full.
+    fn ids(ui: &egui::Ui) -> [egui::Id; 4] {
         let id = ui.scope_id();
         [
             id.with("top_bar_left_full"),
             id.with("top_bar_middle_full"),
             id.with("top_bar_right_full"),
+            id.with("top_bar_roomy"),
         ]
     }
 
-    fn read(ui: &egui::Ui, ids: &[egui::Id; 3]) -> Self {
+    fn read(ui: &egui::Ui, ids: &[egui::Id; 4]) -> Self {
         let get = |id: egui::Id| ui.data(|d| d.get_temp::<f32>(id)).unwrap_or_default();
         Self {
             left: get(ids[0]),
@@ -1039,19 +1176,16 @@ impl TopBarWidths {
         }
     }
 
-    /// Keeps these widths, measured this frame, where they changed: the left end and the
-    /// middle only while drawn in full (`full_drawn`).
-    fn keep(self, ui: &egui::Ui, ids: &[egui::Id; 3], before: &Self, full_drawn: bool) {
+    /// Keeps these widths, measured this frame, where they changed.
+    fn keep(self, ui: &egui::Ui, ids: &[egui::Id; 4], before: &Self) {
         let put = |id: egui::Id, now: f32, was: f32| {
             if (now - was).abs() > 0.5 {
                 ui.data_mut(|d| d.insert_temp(id, now));
                 ui.ctx().request_repaint();
             }
         };
-        if full_drawn {
-            put(ids[0], self.left, before.left);
-            put(ids[1], self.middle, before.middle);
-        }
+        put(ids[0], self.left, before.left);
+        put(ids[1], self.middle, before.middle);
         put(ids[2], self.right, before.right);
     }
 }
@@ -1065,7 +1199,19 @@ pub(super) fn middle_left(centre: f32, width: f32, room: (f32, f32)) -> f32 {
 
 #[cfg(test)]
 mod middle_tests {
-    use super::middle_left;
+    use super::{fair_widths, middle_left};
+
+    #[test]
+    fn drop_downs_that_fit_keep_their_widths() {
+        assert_eq!(fair_widths(&[50.0, 80.0, 60.0], 300.0), [50.0, 80.0, 60.0]);
+    }
+
+    #[test]
+    fn a_long_name_gives_way_before_the_short_ones() {
+        // 150 between three: the short one keeps its 30, the others share the 120
+        assert_eq!(fair_widths(&[30.0, 200.0, 90.0], 150.0), [30.0, 60.0, 60.0]);
+        assert_eq!(fair_widths(&[30.0, 200.0, 90.0], -5.0), [0.0, 0.0, 0.0]);
+    }
 
     #[test]
     fn the_middle_is_centred_while_it_fits() {

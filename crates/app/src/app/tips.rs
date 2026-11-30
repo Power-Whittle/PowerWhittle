@@ -33,16 +33,16 @@ impl Area {
         Self::Safety,
     ];
 
-    /// The page's heading for this subject.
-    pub fn heading(self) -> &'static str {
+    /// The page's heading for this subject, in the language in use.
+    pub fn heading(self) -> String {
         match self {
-            Self::Start => "Getting started",
-            Self::Drawing => "Drawing and editing",
-            Self::Modelling => "3D models",
-            Self::Toolpaths => "Toolpaths",
-            Self::Cutting => "Preview, save and send",
-            Self::Program => "Settings, help and updates",
-            Self::Safety => "Cutting safely",
+            Self::Start => t!("Getting started"),
+            Self::Drawing => t!("Drawing and editing"),
+            Self::Modelling => t!("3D models"),
+            Self::Toolpaths => t!("Toolpaths"),
+            Self::Cutting => t!("Preview, save and send"),
+            Self::Program => t!("Settings, help and updates"),
+            Self::Safety => t!("Cutting safely"),
         }
     }
 }
@@ -57,7 +57,8 @@ pub(super) enum Picture {
     Icon(&'static str),
 }
 
-/// A tip: its picture, what it says (Markdown), what it is about and the help page that says
+/// A tip: its picture, what it says (Markdown, in English: `tips-list.ftl` holds it for
+/// translating, under [`Tip::words_key`]), what it is about and the help page that says
 /// more (Tell Me More…); how often it comes up at start beside the others (`weight`), and the
 /// layout it offers to try, if any (not shown to someone already in that layout).
 #[derive(Clone, Copy, Debug)]
@@ -91,6 +92,18 @@ impl Tip {
         self.text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
             (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
         })
+    }
+
+    /// The key of this tip's words in `locales/en/tips-list.ftl`: `tip-`, its first words and
+    /// a check of them all, so a reworded tip gets a new key and an old translation never
+    /// shows for it.
+    pub fn words_key(&self) -> String {
+        cut_craft_i18n::text_key("tip", self.text)
+    }
+
+    /// What this tip says (Markdown) in the language in use, in English when it has none.
+    pub fn words(&self) -> String {
+        cut_craft_i18n::tr_or(&self.words_key(), self.text)
     }
 }
 
@@ -196,20 +209,25 @@ pub(super) fn startup_tip(layout: WindowLayout, seen: &mut Vec<u64>, roll: u64) 
 
 /// The Help window's page of every tip, by subject, each linked to its help page.
 pub(super) fn markdown() -> String {
-    let mut md = String::from(
-        "[Contents](help:contents)\n\n# Did You Know?\n\nShort tips for getting more out of \
-         PowerWhittle. One is shown each time PowerWhittle starts, one you have not seen yet (a few \
-         come up more often than others), until you have seen them all and they come round \
-         again; turn that off in the tip's window or in **Edit ▸ Options ▸ General**. A tip \
-         counts as seen once it is on screen, from **Next** or **Previous** too. Which you \
-         have seen is kept with your settings on this computer and goes nowhere else. The tip's window stays in front of PowerWhittle \
-         until you close it (see [Windows that open beside PowerWhittle](help:contents)). Each \
-         tip's **Tell me more** opens the help page about it.\n",
+    let mut md = format!(
+        "# {}\n\n{}\n",
+        tr!("tools-did-you-know"),
+        t!(
+            "Short tips for getting more out of PowerWhittle. One is shown each time PowerWhittle \
+             starts, one you have not seen yet (a few come up more often than others), until you \
+             have seen them all and they come round again; turn that off in the tip's window or in \
+             **Edit ▸ Options ▸ General**. A tip counts as seen once it is on screen, from \
+             **Next** or **Previous** too. Which you have seen is kept with your settings on this \
+             computer and goes nowhere else. The tip's window stays in front of PowerWhittle until \
+             you close it (see [Windows that open beside PowerWhittle](help:contents)). Each tip's \
+             **Tell me more** opens the help page about it."
+        )
     );
+    let more = t!("Tell me more");
     for area in Area::ALL {
         let _ = write!(md, "\n## {}\n\n", area.heading());
-        for t in TIPS.iter().filter(|t| t.area == area) {
-            let _ = writeln!(md, "- {} [Tell me more](help:{})", t.text, t.topic);
+        for tip in TIPS.iter().filter(|t| t.area == area) {
+            let _ = writeln!(md, "- {} [{more}](help:{})", tip.words(), tip.topic);
         }
     }
     md
@@ -304,9 +322,11 @@ impl CutCraftApp {
         let tip = TIPS[n];
         let key = self.tip_picture(&tip).map(str::to_owned);
         let scene = matches!(tip.picture, Picture::Scene(_));
+        let words = tip.words();
+        let title = tr!("tools-did-you-know");
         let (cache, icons) = (&mut self.tips_cache, &self.icons);
         let id = egui::Id::unique("did_you_know");
-        cut_craft_bug_report::dialog_with_panels(ctx, id, "Did You Know?", size, &mut open, |ui| {
+        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // the tick box and Close stay in sight below however long the tip is
             egui::Panel::bottom("tips_footer")
                 .frame(super::chrome::nested())
@@ -352,7 +372,7 @@ impl CutCraftApp {
                         });
                         ui.add_space(gap);
                         ui.add_space(ui.spacing().item_spacing.y);
-                        egui_commonmark::CommonMarkViewer::new().show(ui, cache, tip.text);
+                        egui_commonmark::CommonMarkViewer::new().show(ui, cache, &words);
                         ui.add_space(ui.spacing().item_spacing.y);
                         ui.horizontal(|ui| {
                             if ui.button(tr!("tips-previous")).clicked() {
@@ -432,5 +452,64 @@ mod tests {
         seen.push(TIPS[0].key());
         assert!(startup_tip(WindowLayout::Ribbon, &mut seen, 1).is_some());
         assert!(seen.is_empty(), "all seen: round again");
+    }
+
+    #[test]
+    fn every_tip_has_its_english_words() {
+        let english = cut_craft_i18n::english();
+        let problems: Vec<String> = TIPS
+            .iter()
+            .filter_map(|tip| {
+                let key = tip.words_key();
+                match english.words(&key, None) {
+                    Some(got) if got == tip.text => None,
+                    Some(got) => {
+                        let said = tip.text;
+                        Some(format!("{key} = {got:?}, but the code says {said:?}"))
+                    }
+                    None => Some(format!("{key} is missing ({:?})", tip.text)),
+                }
+            })
+            .collect();
+        assert!(
+            problems.is_empty(),
+            "crates/i18n/locales/en/tips-list.ftl does not match the tips; run `cargo test -p \
+             cut-craft --bin cut-craft write_tip_words -- --ignored` to write it again:\n{}",
+            problems.join("\n")
+        );
+        let keys: Vec<String> = TIPS.iter().map(Tip::words_key).collect();
+        let stale: Vec<&String> = english
+            .keys()
+            .iter()
+            .filter(|k| k.starts_with("tip-") && !keys.contains(k))
+            .collect();
+        assert!(stale.is_empty(), "no tip says these any more: {stale:?}");
+    }
+
+    /// Writes `locales/en/tips-list.ftl` from the tips (`cargo test -p cut-craft --bin
+    /// cut-craft write_tip_words -- --ignored`), after a tip is added or reworded.
+    #[test]
+    #[ignore = "writes a file; run by hand"]
+    fn write_tip_words() {
+        let mut out = String::from(
+            "# Every Did You Know? tip (src/app/tips/list.rs), by subject, keyed by its English \
+             words (`tip-`, its\n# first words and a check of the whole tip), so a reworded tip \
+             gets a new key. Each is Markdown:\n# keep its **bold**, its links and its \
+             menu ▸ paths.\n",
+        );
+        for area in Area::ALL {
+            let _ = write!(out, "\n## {}\n", area.heading());
+            for tip in TIPS.iter().filter(|t| t.area == area) {
+                let _ = writeln!(
+                    out,
+                    "{} ={}",
+                    tip.words_key(),
+                    cut_craft_i18n::ftl_value(tip.text)
+                );
+            }
+        }
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../i18n/locales/en/tips-list.ftl");
+        std::fs::write(path, out).unwrap();
     }
 }

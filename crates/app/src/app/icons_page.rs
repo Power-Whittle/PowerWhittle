@@ -8,8 +8,13 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 
 /// The page: `chosen` is the set picked (its key; empty for the flat icons). The set picked
-/// now, when another was clicked.
-pub(super) fn show(ui: &mut egui::Ui, sets: &[IconSet], chosen: &str) -> Option<String> {
+/// now, when another was clicked; `get_more` turns true when Get Icon Themes… is pressed.
+pub(super) fn show(
+    ui: &mut egui::Ui,
+    sets: &[IconSet],
+    chosen: &str,
+    get_more: &mut bool,
+) -> Option<String> {
     let mut picked = chosen.to_owned();
     ui.radio_value(&mut picked, String::new(), tr!("icons-flat"));
     for set in sets {
@@ -24,6 +29,11 @@ pub(super) fn show(ui: &mut egui::Ui, sets: &[IconSet], chosen: &str) -> Option<
     if sets.is_empty() {
         ui.weak(tr!("icons-none-installed"));
     }
+    // always there: more sets can be installed beside those already in
+    *get_more |= ui
+        .button(tr!("icons-get-more"))
+        .on_hover_hint(tr!("icons-get-more.tooltip"))
+        .clicked();
     ui.separator();
     ui.weak(tr!("icons-fallback"));
     (picked != chosen).then_some(picked)

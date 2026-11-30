@@ -26,7 +26,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Shape(RECT_X + RECT_W, RECT_Y + RECT_H / 2.0),
             },
             Step {
-                caption: "Choose **Node Position...** and type where the node goes.",
+                caption: "Choose **Node Position…** and type where the node goes.",
                 setup: |app, ctx| {
                     let params = node_params(app, RECT_X + RECT_W, RECT_Y + RECT_H);
                     let params = serde_json::json!({ "from": params, "to": params["at"] });
@@ -314,7 +314,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "segment_3d_model",
         steps: &[
             Step {
-                caption: "Choose **File ▸ Import ▸ Segment 3D Model...** and pick the model's \
+                caption: "Choose **File ▸ Import ▸ Segment 3D Model…** and pick the model's \
                           STL file.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
@@ -932,7 +932,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "vector_selector",
         steps: &[
             Step {
-                caption: "Choose **Edit ▸ Selection ▸ Vector Selector...** to select vectors by \
+                caption: "Choose **Edit ▸ Selection ▸ Vector Selector…** to select vectors by \
                           what they are, not by clicking.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);

@@ -24,7 +24,7 @@ fn a_dragged_value_in_the_3d_settings_changes_the_component_as_it_goes() {
     };
     assert!(angle(&h).is_some(), "tilted");
     let undo_from = h.undo_steps();
-    let held = h.text_at("Combine with other components ...").unwrap();
+    let held = h.text_at("Combine with other components…").unwrap();
     h.press(held, true, Modifiers::NONE);
     for step in 1..=3 {
         let to = 10.0 * f64::from(step);
@@ -300,7 +300,7 @@ fn showing_only_favourites_keeps_the_tabs_and_the_toolpath_list() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(
-        h.text_at("No favourites yet: right-click a tool ▸ Add to Favourites")
+        h.text_at("No favourites yet: right-click a tool or a group ▸ Add to Favourites.")
             .is_some(),
         "favourites in place of the strategies"
     );

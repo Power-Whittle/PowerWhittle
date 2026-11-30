@@ -3,8 +3,11 @@
 # A page's title row.
 page-pin = Pin this page open
 page-unpin = Unpin: hide this page to its side tab
-page-switch-layout = Switch Layout (F11 designing, F12 machining)
-page-help = Help (F1)
+page-switch-layout = Switch Layout
+# Its hover hint while both layouts have a shortcut. $design, $machining: those shortcuts (F11, F12).
+page-switch-layout-keys = Switch Layout ({ $design } designing, { $machining } machining)
+# The page's help button; its shortcut goes after it in brackets: Help (F1).
+page-help = Help
 # $hint: what the sub-tab holds, a sentence with no full stop.
 subtab-in-row = { $hint }. Right-click to show it as its own section
 subtab-as-section = { $hint }. Right-click to put it back in the tab row
@@ -177,9 +180,9 @@ sculpt-load-brush = Load Brush…
 sculpt-round-brush = Round Brush
 
 # Texture Toolpath's files.
-texture-load = Load Texture...
+texture-load = Load Texture…
     .tooltip = A texture saved before, from the textures folder or anywhere
-texture-save = Save Texture...
+texture-save = Save Texture…
     .tooltip = Keep these texture settings to use again
 
 # A photo's depth, for turning it into a relief.
@@ -192,13 +195,13 @@ depth-estimate-first = First estimate how far each part of the photo is from the
 depth-estimate = Estimate Depth
     .tooltip = Works out the photo's depth on this computer; nothing is uploaded
     .disabled = Import a photo first
-depth-downloading-high-detail = Downloading the High detail model (about 670 MB)...
+depth-downloading-high-detail = Downloading the High detail model (about 670 MB)…
 depth-high-detail = High detail
 depth-high-detail-note = Slower, and for personal, non-commercial use only.
 depth-want-finer = Want finer detail? The free High detail model (about 670 MB, downloaded once) sees more, but is slower and for personal, non-commercial use only.
 depth-get-high-detail = Get High Detail Model
-depth-addon-finding = Looking for the newest Depth add-on...
-depth-addon-downloading = Downloading the Depth add-on...
+depth-addon-finding = Looking for the newest Depth add-on…
+depth-addon-downloading = Downloading the Depth add-on…
 depth-addon-asking = The Add-ons window is asking whether to install it.
 depth-addon-install = Install Depth Add-on
     .tooltip = Downloads it from GitHub once; Gadgets ▸ Add-ons updates it
@@ -223,10 +226,10 @@ border-needs-depth-addon = Depth from is set to the Depth add-on, which is not i
 border-no-documents = This computer has no Documents folder to save the border in.
 border-addon-install = Install Borders Add-on
     .tooltip = Downloads it from GitHub once; Gadgets ▸ Add-ons updates it
-border-addon-installing = Installing the Borders add-on...
-border-asking-picture = Asking Google to draw the border... (about half a minute)
-border-asking-depth = Working out its depth...
-border-saving = Saving it in your Library...
+border-addon-installing = Installing the Borders add-on…
+border-asking-picture = Asking Google to draw the border… (about half a minute)
+border-asking-depth = Working out its depth…
+border-saving = Saving it in your Library…
 border-saved = Saved "{ $name }" in your Library under Generated ▸ Borders. Double-click it there to place it in your drawing.
 
 # Help ▸ Keyboard Shortcuts.

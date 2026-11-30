@@ -216,7 +216,7 @@ impl CutCraftApp {
         let visuals = ui.visuals().clone();
         let result = outcome(check, found, skipped);
         let (mark, colour) = match result {
-            Outcome::Passed => ("✔", egui::Color32::from_rgb(0x3c, 0xa0, 0x4a)),
+            Outcome::Passed => ("✔", super::settings::ok_colour(&visuals)),
             Outcome::Warning => ("⚠", visuals.warn_fg_color),
             Outcome::Damage => ("⛔", visuals.error_fg_color),
             Outcome::MustFix => ("✖", visuals.error_fg_color),

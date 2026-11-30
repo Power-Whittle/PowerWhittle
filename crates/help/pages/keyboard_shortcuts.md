@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: find_tool, view_2d, settings, getting_started, screen_readers
 ---
 
@@ -33,6 +33,10 @@ deletes the selection.
   own, else the open form. On Import 3D Model's form it is Cancel: the model is not
   imported. Pressed while dragging in the 2D or 3D view, it cancels the drag and changes
   nothing (see [Moving around the 2D view](help:view_2d)).
+- **Esc** in a window of its own (Options, Save Toolpaths, View G-code…) closes it, as its
+  close box does: one with changes not applied asks first. While you type in a box or a
+  list is open, Esc only leaves the box or closes the list.
+- **F1** in a window of its own opens that window's help page.
 - **Esc** in Move, Rotate, Set Size or another Transform Objects tool opened over a form
   you were filling in goes back to that form, as you left it. What you moved stays moved,
   and toolpaths it changes are out of date until recalculated.

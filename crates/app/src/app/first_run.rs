@@ -507,7 +507,7 @@ impl CutCraftApp {
             self.add_set_up_machine(machine);
         }
         if units_first(&mut self.tools, setup.inches) {
-            self.tools_changed("Starter tools in your units shown first");
+            self.tools_changed(&t!("Starter tools in your units shown first"));
         }
         self.options.default_job = Some(job);
         self.options.bug_reports.crash_logs = setup.crash_logs;
@@ -581,7 +581,7 @@ impl CutCraftApp {
             self.machines.machines.push(machine);
             self.machines.machines.len() - 1
         };
-        self.machines_changed("Machine set up");
+        self.machines_changed(&t!("Machine set up"));
     }
 
     /// Skip for now: today's start (no machine, PowerWhittle's usual job), not asked again.

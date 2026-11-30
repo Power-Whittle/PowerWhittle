@@ -20,6 +20,12 @@ enum Button {
     Close,
 }
 
+/// How wide the window buttons are together, with the room between them.
+pub(super) fn buttons_width(ui: &egui::Ui) -> f32 {
+    let height = ui.spacing().interact_size.y;
+    3.0 * (height * BUTTON_ASPECT + ui.spacing().item_spacing.x)
+}
+
 fn maximised(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.viewport().maximized.unwrap_or(false))
 }
@@ -94,12 +100,12 @@ fn window_button(ui: &mut egui::Ui, button: Button, maximised: bool) -> egui::Re
     let (rect, response) =
         ui.allocate_exact_size(vec2(height * BUTTON_ASPECT, height), Sense::click());
     let label = match button {
-        Button::Minimise => "Minimise",
-        Button::Maximise if maximised => "Restore",
-        Button::Maximise => "Maximise",
-        Button::Close => "Close",
+        Button::Minimise => t!("Minimise"),
+        Button::Maximise if maximised => t!("Restore"),
+        Button::Maximise => t!("Maximise"),
+        Button::Close => t!("Close"),
     };
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), &label));
     let visuals = ui.style().interact(&response);
     if response.hovered() {
         let fill = if button == Button::Close {

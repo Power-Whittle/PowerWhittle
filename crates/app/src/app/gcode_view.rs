@@ -106,7 +106,7 @@ fn found_list(ui: &mut egui::Ui, checks: &Checks) {
         }
         Checks::Found(found) if found.is_empty() => {
             ui.colored_label(
-                egui::Color32::from_rgb(0x3c, 0xa0, 0x4a),
+                super::settings::ok_colour(&visuals),
                 tr!("gcode-view-checks-passed"),
             );
         }
@@ -228,14 +228,25 @@ impl CutCraftApp {
         let (mut refresh, mut save) = (false, false);
         let id = egui::Id::unique("view_gcode");
         let size = super::dialog_size(ctx);
-        cut_craft_bug_report::dialog_with_panels(ctx, id, "View G-code", size, &mut open, |ui| {
+        let title = tr!("tools-view-gcode");
+        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+            // which post-processor made it (or failed to), on its own row while there is
+            // no file row to share
+            let post = |ui: &mut egui::Ui| {
+                if !view.post.is_empty() {
+                    ui.label(tr!("gcode-view-post-processor"));
+                    ui.strong(&view.post);
+                }
+            };
             let files = match &view.files {
                 Ok(files) if !files.is_empty() => files,
                 Ok(_) => {
+                    ui.horizontal_wrapped(post);
                     ui.label(tr!("gcode-view-there-is-nothing-to-cut"));
                     return;
                 }
                 Err(why) => {
+                    ui.horizontal_wrapped(post);
                     ui.colored_label(ui.visuals().warn_fg_color, why);
                     refresh = ui.button(tr!("gcode-view-refresh")).clicked();
                     return;
@@ -266,9 +277,8 @@ impl CutCraftApp {
                 ));
                 if !view.post.is_empty() {
                     ui.separator();
-                    ui.label(tr!("gcode-view-post-processor"));
-                    ui.strong(&view.post);
                 }
+                post(ui);
             });
             ui.weak(tr!("gcode-view-what-saving-would-write-through"));
             let (_, text) = &files[view.shown];
@@ -394,7 +404,7 @@ impl CutCraftApp {
             return;
         };
         let mut answer = None;
-        egui::Modal::new(egui::Id::unique("save_anyway")).show(ctx, |ui| {
+        let modal = egui::Modal::new(egui::Id::unique("save_anyway")).show(ctx, |ui| {
             ui.set_width(ui.spacing().interact_size.x * 11.0);
             ui.heading(tr!("gcode-view-check-before-cutting"));
             let error = ui.visuals().error_fg_color;
@@ -450,6 +460,10 @@ impl CutCraftApp {
                 }
             });
         });
+        // Escape or a click outside closes it as Don't Save (or Go Back) would
+        if answer.is_none() && modal.should_close() {
+            answer = Some(false);
+        }
         let Some(go) = answer else {
             return;
         };

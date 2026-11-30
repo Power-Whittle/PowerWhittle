@@ -361,7 +361,7 @@ impl CutCraftApp {
                         self.toolbar_strip(ui, n, super::custom_toolbars::Strip::Rows)
                     } else {
                         if tools.is_empty() {
-                            ui.weak(NO_FAVOURITES);
+                            ui.weak(tr!("bars-favourites-empty"));
                         }
                         self.tool_rows(ui, tools)
                     };
@@ -422,7 +422,7 @@ impl CutCraftApp {
         egui::Panel::top("ribbon").show(ui, |ui| {
             cut_craft_bug_report::mark(ui, "Ribbon");
             let gadgets = self.gadget_tools();
-            if self.header_in_menu_bar().is_none() {
+            if self.header_in_menu_bar(ui.ctx()).is_none() {
                 ui.horizontal(|ui| self.tab_row(ui, false));
                 ui.separator();
             }
@@ -703,7 +703,7 @@ impl CutCraftApp {
             .filter(|(_, _, tools)| !tools.is_empty())
             .collect();
         if lists.is_empty() {
-            ui.weak(NO_FAVOURITES);
+            ui.weak(tr!("bars-favourites-empty"));
             return;
         }
         let spacing = ui.spacing().clone();
@@ -725,9 +725,6 @@ impl CutCraftApp {
             });
     }
 }
-
-/// What a favourites list says while it has none, and how to add one.
-pub(super) const NO_FAVOURITES: &str = "No favourites yet: right-click a tool ▸ Add to Favourites";
 
 /// How many rows of text the Ribbon keeps for the tool tip at the browser's foot.
 const RIBBON_TIP_ROWS: f32 = 6.0;

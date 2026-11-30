@@ -1288,3 +1288,23 @@ fn the_help_pictures_drawn_as_svg_go_with_the_app_and_draw() {
         assert!(tree.is_ok(), "{name} does not draw: {:?}", tree.err());
     }
 }
+
+/// W12: Help on the Open Tool's key (F1) in a dialog window opens that dialog's own page:
+/// the one named as the dialog, or the one it is listed with, never a page that isn't there.
+#[test]
+fn the_help_key_in_a_dialog_window_opens_its_own_page() {
+    let h = Harness::new();
+    let topic = |name: &str| h.dialog_help_topic(name);
+    assert_eq!(topic("save_toolpaths"), Some("save_toolpaths"));
+    assert_eq!(topic("view_gcode"), Some("view_gcode"));
+    assert_eq!(topic("options"), Some("settings"));
+    assert_eq!(topic("a_window_with_no_page"), Some("contents"));
+    assert_eq!(topic("help"), None, "F1 in the help itself does nothing");
+    let pages = h.all_help_topics();
+    for (dialog, page) in super::keyboard::DIALOG_PAGES {
+        assert!(
+            pages.contains(&page),
+            "{dialog}'s page {page} is not a help page"
+        );
+    }
+}

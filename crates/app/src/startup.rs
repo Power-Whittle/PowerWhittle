@@ -96,7 +96,7 @@ pub fn explain_failures() {
         // on Linux rfd asks zenity or kdialog; with neither, the terminal line above is it
         let _ = rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title("PowerWhittle can't start")
+            .set_title(t!("PowerWhittle can't start"))
             .set_description(&text)
             .set_buttons(rfd::MessageButtons::Ok)
             .show();

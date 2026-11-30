@@ -11,6 +11,40 @@ use crate::tool_names::{page_tab_name, subtab_hint, subtab_name};
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_i18n::tr;
 
+/// The least room, in rows, left in the menu bar's row to drag the window by.
+const DRAG_ROWS: f32 = 3.0;
+
+/// Whether the rest of the menu bar's row (after the menus) has room for the layout's tabs
+/// (as wide as they were last drawn, in this row or their own), Canvas's Find box
+/// (`canvas`), the window buttons (`own_bar`) and room to drag the window by (`own_bar` or
+/// `mac_row`). Every width is one the tabs have wherever they are, so the header never
+/// flips between the rows from one frame to the next.
+fn room_for_header(ui: &egui::Ui, canvas: bool, own_bar: bool, mac_row: bool) -> bool {
+    let s = ui.spacing();
+    let row = s.interact_size.y;
+    // the line between the menus and the tabs
+    let mut needed =
+        SEPARATOR_SPACING + s.item_spacing.x + super::custom_toolbars::tab_row_width(ui);
+    if canvas {
+        needed += super::canvas_layout::search_width(ui) + s.item_spacing.x;
+    }
+    if own_bar {
+        needed += super::title_bar::buttons_width(ui);
+    }
+    if own_bar || mac_row {
+        needed += DRAG_ROWS * row;
+    }
+    needed <= ui.available_width()
+}
+
+/// How much room a line between items of a row takes, as egui draws one.
+const SEPARATOR_SPACING: f32 = 6.0;
+
+/// Where the menu bar says, each frame, whether the layout's header fitted in its row.
+fn header_fits_id() -> egui::Id {
+    egui::Id::unique("header_in_menu_bar")
+}
+
 impl CutCraftApp {
     pub(super) fn menu_bar(&mut self, ui: &mut egui::Ui) {
         cut_craft_bug_report::mark(ui, "Menu bar");
@@ -56,9 +90,14 @@ impl CutCraftApp {
                     );
                 });
             }
+            let own_bar =
+                !self.options.appearance.system_title_bar && !super::mac::is_mac(ui.ctx());
             // Ribbon and Canvas: their tabs after the menus, and Canvas's Find box at the
-            // right, so they take no row of their own
-            let header = self.header_in_menu_bar();
+            // right, so they take no row of their own, while the row has room for them
+            let wanted = self.header_wanted();
+            let fits = wanted.is_some_and(|canvas| room_for_header(ui, canvas, own_bar, mac_row));
+            ui.data_mut(|d| d.insert_temp(header_fits_id(), fits));
+            let header = wanted.filter(|_| fits);
             if let Some(canvas) = header {
                 ui.separator();
                 if self.tab_row(ui, canvas) && canvas {
@@ -66,8 +105,6 @@ impl CutCraftApp {
                 }
             }
             let title = self.title.clone();
-            let own_bar =
-                !self.options.appearance.system_title_bar && !super::mac::is_mac(ui.ctx());
             let search = |ui: &mut egui::Ui| {
                 if header == Some(true) {
                     self.canvas_search(ui);
@@ -87,9 +124,16 @@ impl CutCraftApp {
     }
 
     /// Whether the layout's header (its tabs, and Canvas's Find box) sits in the menu bar's
-    /// row (Options ▸ Appearance ▸ Tabs in the menu bar): `Some(true)` for Canvas's,
-    /// `Some(false)` for the Ribbon's, `None` while it has a row of its own or none.
-    pub(super) fn header_in_menu_bar(&self) -> Option<bool> {
+    /// row (Options ▸ Appearance ▸ Tabs in the menu bar), as the menu bar found this frame:
+    /// `Some(true)` for Canvas's, `Some(false)` for the Ribbon's, `None` while it has a row
+    /// of its own (asked for, or the menu bar has no room for it) or none.
+    pub(super) fn header_in_menu_bar(&self, ctx: &egui::Context) -> Option<bool> {
+        let fits = ctx.data(|d| d.get_temp(header_fits_id())).unwrap_or(false);
+        self.header_wanted().filter(|_| fits)
+    }
+
+    /// Whether the layout's header is asked to sit in the menu bar's row, room or not.
+    fn header_wanted(&self) -> Option<bool> {
         if self.screen != Screen::Job || !self.options.appearance.tabs_in_menu_bar {
             return None;
         }
@@ -443,6 +487,21 @@ impl CutCraftApp {
     pub(super) fn page_header(&mut self, ui: &mut egui::Ui, page: Page, title: &str) {
         let row = ui.spacing().interact_size.y;
         let (mut pin, mut switch, mut help) = (false, false, false);
+        // the shortcuts as they are set now, which Options can change
+        let switch_hint = match (
+            self.keys_of(ui.ctx(), "design_layout"),
+            self.keys_of(ui.ctx(), "machining_layout"),
+        ) {
+            (Some(design), Some(machining)) => {
+                tr!(
+                    "page-switch-layout-keys",
+                    design = design,
+                    machining = machining
+                )
+            }
+            _ => tr!("page-switch-layout"),
+        };
+        let help_hint = self.named_with_keys(ui.ctx(), tr!("page-help"), "tool_help");
         ui.horizontal(|ui| {
             ui.strong(page_tab_name(title));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -452,10 +511,15 @@ impl CutCraftApp {
                     .on_hover_hint(tr!(if pinned { "page-unpin" } else { "page-pin" }))
                     .clicked();
                 switch = ui
-                    .add(self.icon_button("view/interface_layout.png", "", "Switch Layout", row))
-                    .on_hover_hint(tr!("page-switch-layout"))
+                    .add(self.icon_button(
+                        "view/interface_layout.png",
+                        "",
+                        &tr!("page-switch-layout"),
+                        row,
+                    ))
+                    .on_hover_hint(switch_hint)
                     .clicked();
-                help = ui.button("?").on_hover_hint(tr!("page-help")).clicked();
+                help = ui.button("?").on_hover_hint(help_hint).clicked();
             });
         });
         ui.separator();

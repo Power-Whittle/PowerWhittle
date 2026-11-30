@@ -72,7 +72,7 @@ fn a_chip_opens_its_list_over_the_view_and_closes_again() {
 #[test]
 fn find_a_tool_is_in_the_header_and_enter_runs_the_first_match() {
     let mut h = canvas();
-    let hint = cut_craft_i18n::tr!("layouts-canvas-find");
+    let hint = format!("{} (Ctrl+K)", cut_craft_i18n::tr!("layouts-canvas-find"));
     assert!(h.text_at(&hint).is_some(), "the box shows in the header");
     h.invoke("find_tool");
     h.frame(vec![]);
@@ -347,7 +347,10 @@ fn the_header_has_no_design_model_or_toolpaths_tab() {
     // Toolpaths menus are there, but no tab after them; the chip along the foot is the one
     // Toolpaths left
     let find = h
-        .text_at(&cut_craft_i18n::tr!("layouts-canvas-find"))
+        .text_at(&format!(
+            "{} (Ctrl+K)",
+            cut_craft_i18n::tr!("layouts-canvas-find")
+        ))
         .expect("the header");
     for (name, menus) in [("Design", 0), ("Model", 1), ("Toolpaths", 1)] {
         let row: Vec<_> = h

@@ -21,7 +21,10 @@ up to the [Preview detail](help:preview_detail) slider on the Toolpaths page's P
 - **Top**, **Front**, **Right** and **Iso**, in the small bar over the top left of the
   view, jump to those views; **Fit**
   fits the job; **Perspective** makes near things larger, as your eye sees them; **Vectors**
-  shows or hides the vectors drawn over the model.
+  shows or hides the vectors drawn over the model. A click on the bar itself, between its
+  buttons, does nothing to the view under it. To have these buttons in a row of their own
+  above the view instead, set **Options ▸ Appearance ▸ 3D view buttons** to **In a row**
+  (see [Settings](help:settings)).
 
 ## The view cube
 
@@ -154,7 +157,8 @@ Design page.
 
 ## Auto-rotate
 
-**Auto-rotate**, at the end of the small bar over the top left of the view, turns the job round and round on
+**Auto-rotate**, at the end of the 3D view's buttons (the small bar over its top left, or
+their own row), turns the job round and round on
 the spot, so you can see every side of it. Use it to check cuts that the lighting or the
 angle hides: a shallow pocket, a groove on the far side, a V-carve in shadow.
 

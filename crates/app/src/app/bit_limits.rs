@@ -136,26 +136,7 @@ pub(super) fn stepover_rows(
             }
             // what the percentage is on this bit, as it changes, in a place as wide as the
             // most it can say, so typing never wraps the row differently
-            let widest = tr!(
-                "bit-stepover-distance",
-                distance = distance(top, &tool, units)
-            );
-            let room = egui::WidgetText::from(widest.as_str())
-                .into_galley(
-                    ui,
-                    Some(egui::TextWrapMode::Extend),
-                    f32::INFINITY,
-                    egui::TextStyle::Body,
-                )
-                .size();
-            ui.add_sized(
-                room,
-                egui::Label::new(tr!(
-                    "bit-stepover-distance",
-                    distance = distance(percent, &tool, units)
-                ))
-                .wrap_mode(egui::TextWrapMode::Extend),
-            );
+            distance_label(ui, percent, top, &tool, units);
             ui.weak(tr!(
                 "bit-stepover-most",
                 most = trimmed(top),
@@ -167,6 +148,49 @@ pub(super) fn stepover_rows(
         params["tool"] = serde_json::to_value(&tool).expect("a tool serialises");
     }
     changed
+}
+
+/// What `percent` of `tool`'s width is (`= 1.27 mm`), in a place of its own as wide as the
+/// longest a percentage up to `top` can say: every digit `top` has before the point, all three
+/// after it, each as wide as the font's widest digit. The words are cut short rather than
+/// widen it, so the row never moves or wraps differently as the percentage is typed.
+pub(super) fn distance_label(
+    ui: &mut egui::Ui,
+    percent: f64,
+    top: f64,
+    tool: &Tool,
+    units: Units,
+) -> egui::Response {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let width = |ui: &egui::Ui, text: String| {
+        ui.painter()
+            .layout_no_wrap(text, font.clone(), egui::Color32::PLACEHOLDER)
+            .size()
+    };
+    let widest_digit = ('0'..='9')
+        .max_by(|a, b| {
+            let (a, b) = (width(ui, a.to_string()).x, width(ui, b.to_string()).x);
+            a.total_cmp(&b)
+        })
+        .unwrap_or('8');
+    let most = format!("{:.3}", top / 100.0 * tool.diameter / units.per());
+    let digits: String = most
+        .chars()
+        .map(|c| if c.is_ascii_digit() { widest_digit } else { c })
+        .collect();
+    let widest = tr!(
+        "bit-stepover-distance",
+        distance = format!("{digits} {}", units.suffix())
+    );
+    let room = width(ui, widest);
+    ui.add_sized(
+        room,
+        egui::Label::new(tr!(
+            "bit-stepover-distance",
+            distance = distance(percent, tool, units)
+        ))
+        .truncate(),
+    )
 }
 
 /// How far `percent` of `tool`'s width steps sideways, in `units` with its unit (`1.27 mm`,

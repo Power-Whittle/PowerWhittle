@@ -117,11 +117,11 @@ impl CutCraftApp {
         for t in made.iter().filter_map(|id| self.doc.toolpaths.get(id)) {
             let zones = self.zones_entered(t);
             if !zones.is_empty() {
-                warnings.push(format!(
-                    "{} cuts into keep-out zone {} and will not be saved: move the part or the \
-                     zone, or turn on clipping ({CLIP_SETTING})",
-                    t.name,
-                    zones.join(" and ")
+                warnings.push(tr!(
+                    "status-cuts-into-keep-out",
+                    toolpath = t.name.as_str(),
+                    zones = zones.join(&format!(" {} ", t!("and"))),
+                    setting = t!(CLIP_SETTING)
                 ));
             }
             warnings.extend(cut_craft_core::checks::problems_over(

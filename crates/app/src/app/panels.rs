@@ -95,7 +95,7 @@ fn toolpath_row(
             // made from whatever passes its Vector Selector, not a fixed set of vectors
             if cut_craft_core::selector::Selector::of(&toolpath.params).is_some() {
                 ui.weak(tr!("panels-by-rule"))
-                    .on_hover_hint(FOLLOWS_RULE_HINT);
+                    .on_hover_hint(t!(FOLLOWS_RULE_HINT));
             }
             row
         })
@@ -166,7 +166,7 @@ fn confirm_delete(doomed: &[std::path::PathBuf]) -> bool {
         format!("these {} files", doomed.len())
     };
     let answer = super::message_dialog()
-        .set_title("Delete from Disk")
+        .set_title(t!("Delete from Disk"))
         .set_description(format!(
             "Delete {what} from your disk?\n\n{}\n\nThis can't be undone: they don't go \
              to the bin.",
@@ -283,6 +283,8 @@ fn combine_radios_3d(ui: &mut egui::Ui, icons: &crate::icons::Icons, s: &mut Set
             let radio = egui::Button::image(image)
                 .selected(s.params.combine == mode)
                 .min_size(egui::Vec2::splat(edge));
+            // the names the Combine Mode menu shows
+            let name = cut_craft_i18n::tr_or(&crate::tool_names::menu_item_key(name), name);
             let response = ui.add(radio).on_hover_hint(name);
             if response.clicked() {
                 s.params.combine = mode;

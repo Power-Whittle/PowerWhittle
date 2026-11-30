@@ -1,5 +1,5 @@
 # src/clipart.rs
-clipart-add-folder = Add Folder...
+clipart-add-folder = Add Folder…
 clipart-add = Add
 clipart-cancel = Cancel
 clipart-clear = Clear
@@ -16,7 +16,7 @@ clipart-nothing-here-matches-clear-the = Nothing here matches. Clear the search 
 clipart-nothing-here-yet-3d-models = Nothing here yet. 3D models (STL, OBJ, .ccclip), pictures and drawings (SVG, DXF) show up here.
 clipart-open-folder = Open Folder
 clipart-properties = Properties
-clipart-reading-your-folders = Reading your folders...
+clipart-reading-your-folders = Reading your folders…
 clipart-remove-folder = Remove Folder
 clipart-remove-tag = Remove Tag
 clipart-search-names-and-tags = Search names and tags
@@ -38,7 +38,7 @@ clipart-some-files-in = { $count ->
     [one] { $shown } of { $count } file in { $place }
    *[other] { $shown } of { $count } files in { $place }
 }
-clipart-connecting = Connecting to { $place }...
+clipart-connecting = Connecting to { $place }…
 clipart-no-preview = No preview: { $trouble }
 clipart-tag-files = { $count ->
     [one] Tag:
@@ -46,6 +46,11 @@ clipart-tag-files = { $count ->
 }
 clipart-tags = Tags: { $tags }
 clipart-too-many-files = There are more than { $most } files in your folders, so only the first { $most } are shown. Add smaller folders to see the rest.
+# Clipart files the Library cannot show; Vectric clipart is a kind of file.
+clipart-locked-files = { $count ->
+    [one] { $count } Vectric clipart file here can't be shown: .3dclip and .v3m files only open in the program that made them. Export them from it as STL to use them here.
+   *[other] { $count } Vectric clipart files here can't be shown: .3dclip and .v3m files only open in the program that made them. Export them from it as STL to use them here.
+}
 clipart-picked = { $count } picked
 
 # The Show list: which kinds of file the Library shows.
@@ -60,7 +65,7 @@ clipart-nothing-to-show = { $name } has nothing in it to show
 clipart-could-not-save-tags = Couldn't save the Library's tags: { $error }
 clipart-all-folders = All folders ({ $count })
 # Beside a Library folder that isn't there right now.
-clipart-folder-connecting = connecting...
+clipart-folder-connecting = connecting…
 clipart-folder-cant-reach = can't reach
 clipart-folder-not-found = not found
 clipart-cant-reach-on-network = Can't reach { $place } on the network right now. Check that the computer or NAS it's on is turned on and that you're on the same network. If your file manager asks for a password for it, open it there once. It shows up here again by itself as soon as it can be reached.
@@ -70,5 +75,5 @@ clipart-tile-hint = { $name }: double-click to add it to the project, or drag it
 clipart-menu-count = { $what } ({ $count })
 clipart-menu-add-to-project = Add to Project
 clipart-menu-add-to-level = Add to Level
-clipart-menu-add-tag = Add Tag...
-clipart-menu-delete-from-disk = Delete from Disk...
+clipart-menu-add-tag = Add Tag…
+clipart-menu-delete-from-disk = Delete from Disk…

@@ -333,14 +333,12 @@ pub(super) fn clearing_settings(
         ui.vertical(|ui| {
             explain(
                 ui,
-                format!(
-                    "{}% of the bit: {} with a {} bit, about {:.0}° of its edge in the wood at \
-                     a time. Adaptive clearing takes this bite; trochoidal loops move on this \
-                     far. 5 to 15% suits most work.",
-                    clearing.loops.step,
-                    units.length(clearing.light_bite(diameter), 2),
-                    units.length(diameter, 2),
-                    engagement(clearing.loops.step)
+                tr!(
+                    "cutting-light-step-explain",
+                    step = clearing.loops.step,
+                    bite = units.length(clearing.light_bite(diameter), 2),
+                    diameter = units.length(diameter, 2),
+                    degrees = format!("{:.0}", engagement(clearing.loops.step))
                 ),
             );
         });
@@ -407,18 +405,17 @@ pub(super) fn clearing_settings(
         explain(
             ui,
             match clearing.way_back {
-                WayBack::KeepClimb => {
+                WayBack::KeepClimb => t!(
                     "Every raster row cuts climb: the tool comes back through the row it just \
                      cut. Loops on a pass back keep turning the same way, so they cut climb \
                      too. Gentler on the bit and the wall."
-                }
-                WayBack::Alternate => {
+                ),
+                WayBack::Alternate => t!(
                     "Raster rows go back and forth, one climb, the next conventional, and loops \
                      on a pass back turn the other way. Quicker, but the wall is a little \
                      rougher."
-                }
-            }
-            .to_owned(),
+                ),
+            },
         );
     });
 }

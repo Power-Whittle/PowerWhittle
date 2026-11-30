@@ -86,19 +86,24 @@ pub(super) fn saving_path(
     if !files::replaces_unasked(dialog, &named) {
         return Some(named);
     }
+    // the button is told by its words, so they are the same words it shows
+    let replace_button = t!("Replace");
     let answer = message_dialog()
         .set_title(APP_NAME)
         .set_level(rfd::MessageLevel::Warning)
-        .set_description(format!(
-            "{} already exists. Replace it?",
-            named.file_name().map_or_default(|n| n.to_string_lossy())
+        .set_description(cut_craft_i18n::tr!(
+            "status-file-already-exists",
+            name = named
+                .file_name()
+                .map_or_default(|n| n.to_string_lossy())
+                .into_owned()
         ))
         .set_buttons(rfd::MessageButtons::OkCancelCustom(
-            "Replace".into(),
-            "Cancel".into(),
+            replace_button.clone(),
+            t!("Cancel"),
         ))
         .show();
-    let replace = matches!(&answer, rfd::MessageDialogResult::Custom(c) if c == "Replace")
+    let replace = matches!(&answer, rfd::MessageDialogResult::Custom(c) if *c == replace_button)
         || answer == rfd::MessageDialogResult::Ok;
     replace.then_some(named)
 }

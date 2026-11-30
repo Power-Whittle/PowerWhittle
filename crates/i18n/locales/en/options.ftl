@@ -14,6 +14,8 @@ language-report-a-word = Report a wrong or missing word
 language-not-official = ⚠ not official
     .tooltip = Not signed with PowerWhittle's release key, so nobody has checked it
 language-none-installed = No language packs are installed. Get one in Gadgets ▸ Add-ons, under Languages.
+language-get-more = Get Language Packs…
+    .tooltip = Opens Gadgets ▸ Add-ons, where language packs are found and installed, under Languages
 language-test = Test language (longer words, to check layouts)
     .tooltip = English, accented and about 40% longer, in brackets: shows where a longer language would be cut off or pushed out of place
 language-fallback = Words a pack has no translation for show in English. The language changes once you press Apply.
@@ -27,11 +29,13 @@ options-unsigned-remembered = { $count ->
 options-unsigned-forget = Forget These Answers
     .tooltip = Unsigned gadgets and add-ons ask again before they next run. This happens at once, without Apply.
 options-unsigned-forgotten = Unsigned gadgets and add-ons will ask again before they next run.
-options-customize-toolbars = Customize Toolbars...
+options-customize-toolbars = Customize Toolbars…
     .tooltip = Every tool beside your toolbars and Favourites: add, take off, move, make, rename and delete
 # The Icons page.
 icons-flat = Flat (built in)
 icons-none-installed = No icon themes are installed. Get one in Gadgets ▸ Add-ons.
+icons-get-more = Get Icon Themes…
+    .tooltip = Opens Gadgets ▸ Add-ons, where icon themes are found and installed
 icons-fallback = Anything a set has no picture for keeps its flat icon. The icons change once you press Apply.
 # Status bar, when the icon set chosen is gone (removed in Gadgets ▸ Add-ons).
 icons-set-missing = The icon set you chose is not installed any more, so the flat icons are shown.

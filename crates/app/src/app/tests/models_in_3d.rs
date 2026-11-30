@@ -427,3 +427,74 @@ fn the_3d_views_handles_scale_the_selected_component_and_open_its_settings() {
     h.frame(vec![]);
     assert!(h.text_at("Fade").is_none(), "closed");
 }
+
+/// The 3D view's buttons, by name, where the screen reader is told they are.
+fn view_buttons(h: &mut Harness) -> (Rect, Rect) {
+    let buttons = h.buttons();
+    let find = |name: &str| {
+        buttons
+            .iter()
+            .filter(|(n, _)| n == name)
+            .map(|(_, r)| *r)
+            .min_by(|a, b| a.left().total_cmp(&b.left()))
+            .unwrap_or_else(|| panic!("the 3D view's {name} button: {buttons:?}"))
+    };
+    (find("Top"), find("Front"))
+}
+
+#[test]
+fn a_click_between_the_floating_3d_buttons_never_reaches_the_view() {
+    let (mut h, dome) = dome_from_above();
+    h.given_options(|o| o.appearance.view_3d_buttons = crate::options::View3dButtons::Floating);
+    h.click(dome, Modifiers::NONE);
+    h.frame(vec![]);
+    assert_eq!(h.doc().selected_components, [EntityId(1)].into());
+    let (top, front) = view_buttons(&mut h);
+    assert!(
+        top.right() < front.left(),
+        "a gap between them: {top:?} {front:?}"
+    );
+    // between Top and Front, and on the bar's edge left of Top: the bar's, not the view's
+    let between = egui::pos2(f32::midpoint(top.right(), front.left()), top.center().y);
+    let edge = egui::pos2(top.left() - 1.0, top.center().y);
+    for at in [between, edge] {
+        h.click(at, Modifiers::NONE);
+        h.frame(vec![]);
+        assert_eq!(
+            h.doc().selected_components,
+            [EntityId(1)].into(),
+            "a click at {at:?} lets nothing go"
+        );
+    }
+    // the buttons themselves still work
+    h.given_orbit(view3d::Orbit::FRONT);
+    h.frame(vec![]);
+    let (top, _) = view_buttons(&mut h);
+    h.click(top.center(), Modifiers::NONE);
+    h.frame(vec![]);
+    assert_eq!(h.orbit(), view3d::Orbit::TOP, "Top looks from above");
+}
+
+#[test]
+fn the_3d_view_buttons_have_a_row_of_their_own_when_set_so() {
+    let (mut h, _) = dome_from_above();
+    h.given_options(|o| o.appearance.view_3d_buttons = crate::options::View3dButtons::Floating);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let (top, _) = view_buttons(&mut h);
+    let view = h.view_3d_area();
+    assert!(
+        view.contains(top.center()),
+        "over the view: {top:?} in {view:?}"
+    );
+    h.given_options(|o| o.appearance.view_3d_buttons = crate::options::View3dButtons::Row);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let (top, _) = view_buttons(&mut h);
+    let view = h.view_3d_area();
+    assert!(
+        top.bottom() <= view.top() + 0.5,
+        "a row above the view: {top:?}, the view from {}",
+        view.top()
+    );
+}

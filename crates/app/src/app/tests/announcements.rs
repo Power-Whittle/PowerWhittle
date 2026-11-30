@@ -41,7 +41,7 @@ fn a_note_from_github_opens_at_the_first_start_of_its_days_in_place_of_the_tip()
     h.given_announcements("2026-12-06", open_day);
     h.start_cut_craft();
     assert_eq!(h.announcements_shown().map(|t| t.len()), Some(2));
-    // and after its days only the bundled one is left, already seen... until it, too, ends
+    // and after its days only the bundled one is left, already seen… until it, too, ends
     h.given_announcements("2026-12-07", open_day);
     h.start_cut_craft();
     assert_eq!(h.announcements_shown(), Some(vec![HEADS_UP.to_owned()]));
@@ -69,7 +69,7 @@ fn dont_show_this_again_stops_one_and_help_still_shows_it() {
     h.start_cut_craft();
     assert_eq!(h.announcements_shown(), Some(vec![HEADS_UP.to_owned()]));
     // Help ▸ Announcements lists every current one
-    h.choose_on_menu_bar("Help", &["Announcements..."]);
+    h.choose_on_menu_bar("Help", &["Announcements…"]);
     h.until_github_answers();
     assert_eq!(
         h.announcements_shown(),
@@ -83,7 +83,7 @@ fn offline_or_turned_off_shows_only_what_came_with_the_version_or_nothing() {
     h.given_announcements("2026-12-05", offline);
     h.start_cut_craft();
     assert_eq!(h.announcements_shown(), Some(vec![HEADS_UP.to_owned()]));
-    h.choose_on_menu_bar("Help", &["Announcements..."]);
+    h.choose_on_menu_bar("Help", &["Announcements…"]);
     h.until_github_answers();
     assert!(
         h.text_at("GitHub could not be reached, so only the announcements that came with this version are shown.")
@@ -96,7 +96,7 @@ fn offline_or_turned_off_shows_only_what_came_with_the_version_or_nothing() {
     assert_eq!(h.announcements_shown(), None);
     assert!(h.tip().is_some(), "the tip as before");
     // Help ▸ Announcements then shows the bundled ones without asking GitHub
-    h.choose_on_menu_bar("Help", &["Announcements..."]);
+    h.choose_on_menu_bar("Help", &["Announcements…"]);
     assert!(!h.asking_github(), "turned off: GitHub is not asked");
     assert_eq!(h.announcements_shown(), Some(vec![HEADS_UP.to_owned()]));
 }

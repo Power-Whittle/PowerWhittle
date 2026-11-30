@@ -278,7 +278,7 @@ pub(super) fn summary_table(
             .map_or(summary.rapid, |v| v * per);
         summary.scale = values["scale_factor"].as_f64().unwrap_or(summary.scale);
     }
-    egui::ComboBox::from_label("Rapid rate units")
+    egui::ComboBox::from_label(t!("Rapid rate units"))
         .selected_text(summary.units.label())
         .show_ui(ui, |ui| {
             for u in cut_craft_core::toolpath::RateUnits::ALL {

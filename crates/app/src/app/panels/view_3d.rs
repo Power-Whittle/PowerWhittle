@@ -404,7 +404,7 @@ impl CutCraftApp {
         }
         let mut speed = self.options.view_3d.spin_speed();
         let slider = egui::Slider::new(&mut speed, 2.0..=90.0)
-            .text("Speed")
+            .text(t!("Speed"))
             .suffix(" °/s")
             .fixed_decimals(0);
         let changed = ui
@@ -513,6 +513,12 @@ impl CutCraftApp {
     pub(in super::super) fn view_3d(&mut self, ui: &mut egui::Ui) {
         self.framing.field_of_view = self.options.view_3d.field_of_view();
         cut_craft_bug_report::mark(ui, "3D view");
+        // Options ▸ Appearance ▸ 3D view buttons: over the view, or a row of their own
+        let floating =
+            self.options.appearance.view_3d_buttons == crate::options::View3dButtons::Floating;
+        if !floating {
+            ui.horizontal(|ui| self.view_3d_buttons(ui));
+        }
         let (area, response) =
             ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag());
         self.views_drawn.drawn_3d(area);
@@ -615,22 +621,41 @@ impl CutCraftApp {
             self.draw_3d(ui, &response, area, fit, id);
         }
         self.view_3d_menu(ui, &response, fit);
-        self.view_3d_bar(ui, area, cube.rect().left());
+        if floating {
+            self.view_3d_bar(ui, area, cube.rect().left());
+        }
     }
 
     /// The standard views and the rest in a small bar over the 3D view's top left, up to
-    /// the cube (`cube_left`), so the view has the window's whole height.
+    /// the cube (`cube_left`), so the view has the window's whole height. The bar is the
+    /// view's lid: a click on its edge or between its buttons goes to neither the view nor
+    /// what is under it.
     fn view_3d_bar(&mut self, ui: &mut egui::Ui, area: egui::Rect, cube_left: f32) {
         let gap = ui.spacing().item_spacing;
         let room =
             egui::Rect::from_min_max(area.min + gap, egui::pos2(cube_left - gap.x, area.max.y));
-        ui.scope_builder(egui::UiBuilder::new().max_rect(room), |ui| {
-            egui::Frame::popup(ui.style())
-                .inner_margin(egui::Margin::same(2))
-                .show(ui, |ui| {
-                    ui.horizontal_wrapped(|ui| self.view_3d_buttons(ui));
-                });
-        });
+        // last frame's bar takes the pointer: after the view, so over it, and before the
+        // buttons, so under them
+        let id = ui.scope_id().with("view_3d_bar");
+        let was = ui.data(|d| d.get_temp::<egui::Rect>(id));
+        if let Some(rect) = was {
+            ui.interact(rect, id.with("lid"), egui::Sense::click_and_drag());
+        }
+        let bar = ui
+            .scope_builder(egui::UiBuilder::new().max_rect(room), |ui| {
+                egui::Frame::popup(ui.style())
+                    .inner_margin(egui::Margin::same(2))
+                    .show(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| self.view_3d_buttons(ui));
+                    })
+                    .response
+                    .rect
+            })
+            .inner;
+        if was != Some(bar) {
+            ui.data_mut(|d| d.insert_temp(id, bar));
+            ui.ctx().request_repaint();
+        }
     }
 
     /// A click in the 3D view (not while drawing): on a component it picks it and shows its

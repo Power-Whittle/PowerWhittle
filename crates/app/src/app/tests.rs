@@ -12,6 +12,7 @@ mod web_api;
 
 mod calculating;
 mod canvas;
+mod chrome;
 mod collisions;
 mod custom_toolbars;
 mod customize_toolbars;
@@ -994,6 +995,14 @@ pub(crate) fn document_menus() -> (Vec<gui::MenuItem>, Vec<String>) {
     for (&id, component) in &doc.components {
         menus.extend(gui::component_menu(doc, id, component));
         names.push(component.name.clone());
+        // an imported model, which can be imported again from its file
+        let mut imported = component.clone();
+        imported.source = Some(cut_craft_core::component::Source::new(
+            std::path::Path::new("model.stl"),
+            b"",
+            serde_json::Value::Null,
+        ));
+        menus.extend(gui::component_menu(doc, id, &imported));
     }
     for (&id, level) in &doc.levels {
         menus.extend(gui::level_menu(doc, id, level));
@@ -1023,11 +1032,14 @@ pub(crate) fn document_menus() -> (Vec<gui::MenuItem>, Vec<String>) {
         menus.extend(gui::keep_out_menu("Clamp", machine, shown));
     }
     names.push("Clamp".to_owned());
+    // a tool's own Help on This Tool, at the foot of its right-click menu
+    menus.push(gui::tool_help_item("draw_circle"));
     menus.extend(node_menus());
     (menus, names)
 }
 
-/// The node menu, on an open line's end node (which offers Edit Polyline too).
+/// The node menu, on an open line's end node (which offers Edit Polyline too), and the
+/// selection's menu with that line selected (which imports along it).
 fn node_menus() -> Vec<gui::MenuItem> {
     let mut h = Harness::new();
     let line = serde_json::json!({
@@ -1040,5 +1052,8 @@ fn node_menus() -> Vec<gui::MenuItem> {
         at: cut_craft_core::params::Xy::new(50.0, 10.0),
         reach: 1.0,
     };
-    gui::node_menu(h.doc(), &at)
+    let mut menus = gui::node_menu(h.doc(), &at);
+    h.app.invoke(&h.ctx, "select_all_vectors");
+    menus.extend(h.app.menus.selection_menu(h.doc()));
+    menus
 }

@@ -11,7 +11,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "customize_toolbars",
         steps: &[
             Step {
-                caption: "Open **View ▸ Customize Toolbars...**. Find a tool on the left (or pick a \
+                caption: "Open **View ▸ Customize Toolbars…**. Find a tool on the left (or pick a \
                           group's name for the whole group), then press **Add →**.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
