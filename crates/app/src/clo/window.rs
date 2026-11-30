@@ -25,6 +25,8 @@ pub enum Ask {
     SendToJob,
     PrintPlan,
     ExportCsv,
+    /// The Photo & Areas window for the stock line at this place.
+    Areas(usize),
 }
 
 /// The window's own state: what is shown, kept while it is open.
@@ -92,7 +94,7 @@ pub fn show(ui: &mut egui::Ui, view: &mut View, s: Shown<'_>) -> Vec<Ask> {
                 .show(ui, |ui| {
                     pieces(ui, list, units, &mut asks);
                     ui.add_space(12.0);
-                    stock(ui, list, units);
+                    stock(ui, list, units, &mut asks);
                 });
         });
     egui::CentralPanel::default().show(ui, |ui| {
@@ -471,7 +473,7 @@ fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
     });
 }
 
-fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
+fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units, asks: &mut Vec<Ask>) {
     ui.horizontal(|ui| {
         ui.heading(tr!("clo-stock"));
         add_stock_menu(ui, list);
@@ -483,7 +485,7 @@ fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
     let mut remove = None;
     egui::Grid::new("clo-stock-grid")
         .striped(true)
-        .num_columns(7)
+        .num_columns(8)
         .show(ui, |ui| {
             for h in [
                 "clo-col-material",
@@ -494,6 +496,7 @@ fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
             ] {
                 ui.strong(tr!(h));
             }
+            ui.label("");
             ui.label("");
             ui.end_row();
             for (i, s) in list.stock.iter_mut().enumerate() {
@@ -539,6 +542,17 @@ fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
                     &[StockGrain::Length, StockGrain::Width, StockGrain::None],
                     stock_grain_name,
                 );
+                let words = match s.areas.len() {
+                    0 if s.photo.is_none() => tr!("clo-photo-areas"),
+                    n => tr!("clo-photo-areas-count", count = n),
+                };
+                if ui
+                    .small_button(words)
+                    .on_hover_text(tr!("clo-photo-areas-hint"))
+                    .clicked()
+                {
+                    asks.push(Ask::Areas(i));
+                }
                 if ui
                     .small_button("×")
                     .on_hover_text(tr!("clo-remove-stock"))
@@ -587,7 +601,8 @@ fn diagrams(ui: &mut egui::Ui, view: &mut View, list: &CutList, plan: Option<&Pl
         cuts = sheet.cuts.len(),
         waste = format!("{:.0}", sheet.waste * 100.0)
     ));
-    diagram::sheet(ui, sheet, &names, units, 420.0);
+    let stock = list.stock.iter().find(|st| st.id == sheet.stock);
+    diagram::sheet(ui, sheet, stock, &names, units, 420.0);
     for b in &sheet.blanks {
         ui.add_space(8.0);
         ui.strong(tr!(
@@ -745,6 +760,12 @@ pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: 
                 "clo-set-min-offcut",
                 "clo-set-min-offcut-hint",
                 &mut s.min_offcut,
+            );
+            row(
+                ui,
+                "clo-set-area-margin",
+                "clo-set-area-margin-hint",
+                &mut s.area_margin,
             );
             ui.label(tr!("clo-set-bit"))
                 .on_hover_text(tr!("clo-set-bit-hint"));

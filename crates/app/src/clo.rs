@@ -3,7 +3,9 @@
 //! running it in the background. The window is [`window`]; the plan it answers with is
 //! [`plan`].
 
+pub mod area_editor;
 pub mod diagram;
+pub mod photo;
 pub mod plan;
 pub mod send;
 pub mod window;
@@ -42,15 +44,29 @@ pub fn request(
 ) -> serde_json::Value {
     let mut s = serde_json::to_value(settings).expect("settings serialise");
     s["bit_diameter"] = serde_json::json!(settings.bit_diameter.unwrap_or(bit));
+    // a sheet's photo stays with the cut list: the add-on gets its areas only
+    let mut stock = serde_json::to_value(&list.stock).expect("stock serialises");
+    if let Some(rows) = stock.as_array_mut() {
+        for row in rows {
+            if let Some(row) = row.as_object_mut() {
+                row.remove("photo");
+            }
+        }
+    }
     let mut out = serde_json::json!({
         "pieces": list.pieces,
-        "stock": list.stock,
+        "stock": stock,
         "settings": s,
     });
     if let Some((length, width)) = bed.filter(|(l, w)| *l > 0.0 && *w > 0.0) {
         out["bed"] = serde_json::json!({ "length": length, "width": width });
     }
     out
+}
+
+/// Whether `plan` came from an add-on too old to have read the areas `list` has.
+pub fn missed_areas(list: &CutList, plan: &plan::Plan) -> bool {
+    plan.format < 2 && list.stock.iter().any(|s| !s.areas.is_empty())
 }
 
 /// Runs `program` on `request`, waiting for its plan; what it said on failure is the error.
@@ -172,6 +188,32 @@ mod tests {
         assert_eq!(r["settings"]["optimize_for"][0], "least_waste");
         assert_eq!(r["settings"]["bit_diameter"], 6.35);
         assert_eq!(r["bed"]["length"], 800.0);
+    }
+
+    #[test]
+    fn a_sheet_s_areas_go_to_the_add_on_but_never_its_photo() {
+        let mut l = list();
+        l.stock[0].areas.push(cut_craft_core::cut_list::Area {
+            x: 100.0,
+            y: 100.0,
+            length: 50.0,
+            width: 30.0,
+            kind: cut_craft_core::cut_list::AreaKind::Keep,
+            ..Default::default()
+        });
+        l.stock[0].photo = Some(cut_craft_core::cut_list::SheetPhoto {
+            jpeg: "AAAA".into(),
+            ..Default::default()
+        });
+        let r = request(&l, &CutSettings::default(), 6.35, None);
+        assert_eq!(r["stock"][0]["areas"][0]["kind"], "keep");
+        assert_eq!(r["stock"][0]["areas"][0]["shape"], "rectangle");
+        assert!(r["stock"][0].get("photo").is_none());
+        assert_eq!(r["settings"]["area_margin"], 6.35);
+        // an add-on that does not say its format is too old for them
+        let old = plan::Plan::default();
+        assert!(missed_areas(&l, &old));
+        assert!(!missed_areas(&l, &plan::Plan { format: 2, ..old }));
     }
 
     #[test]

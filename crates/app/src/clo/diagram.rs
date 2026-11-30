@@ -3,6 +3,7 @@
 //! shop tape does: inches to the nearest 1/16, millimetres to the tenth.
 
 use super::plan::{Blank, Grain, Placement, Rect, Sheet};
+use cut_craft_core::cut_list::CutStock;
 use cut_craft_core::document::Units;
 use cut_craft_i18n::tr;
 use eframe::egui;
@@ -12,7 +13,7 @@ pub use cut_craft_core::cut_list::shop_size;
 
 /// Millimetres as screen points: f32 holds any sheet size to far below a point.
 #[allow(clippy::cast_possible_truncation)]
-fn pt(v: f64) -> f32 {
+pub(super) fn pt(v: f64) -> f32 {
     v as f32
 }
 
@@ -97,9 +98,17 @@ impl Fit {
     }
 }
 
-/// Draws `sheet` filling the width it is given (at most `max_height` tall).
-pub fn sheet(ui: &mut egui::Ui, sheet: &Sheet, names: &Names, units: Units, max_height: f32) {
-    let c = colours(ui);
+/// Draws `sheet` filling the width it is given (at most `max_height` tall), with its stock
+/// line's photo under it and the line's areas over it.
+pub fn sheet(
+    ui: &mut egui::Ui,
+    sheet: &Sheet,
+    stock: Option<&CutStock>,
+    names: &Names,
+    units: Units,
+    max_height: f32,
+) {
+    let mut c = colours(ui);
     let room = egui::vec2(ui.available_width(), max_height);
     let ratio = pt(sheet.size.width / sheet.size.length.max(1.0));
     let size = egui::vec2(room.x, (room.x * ratio).min(room.y));
@@ -114,6 +123,17 @@ pub fn sheet(ui: &mut egui::Ui, sheet: &Sheet, names: &Names, units: Units, max_
     };
     let area = fit.rect(&whole);
     painter.rect_filled(area, 0.0, c.sheet);
+    let size = (sheet.size.length, sheet.size.width);
+    if let Some(s) = stock
+        && let Some(p) = &s.photo
+        && let Some(t) = super::photo::texture(ui.ctx(), &s.id, p)
+    {
+        super::photo::paint_photo(&painter, &t, p, size, |x, y| fit.point(x, y));
+        // the photo shows through what is placed on it
+        for fill in [&mut c.saw, &mut c.blank, &mut c.offcut] {
+            *fill = fill.gamma_multiply(0.75);
+        }
+    }
     for o in &sheet.offcuts {
         painter.rect_filled(fit.rect(o), 0.0, c.offcut);
     }
@@ -137,6 +157,13 @@ pub fn sheet(ui: &mut egui::Ui, sheet: &Sheet, names: &Names, units: Units, max_
         label(&painter, r, &what.0, &what.1, &c);
     }
     grain(&painter, area, sheet.grain, &c);
+    let keep = super::photo::colour(cut_craft_core::cut_list::AreaKind::Keep);
+    for k in &sheet.kept {
+        painter.rect_stroke(fit.rect(k), 0.0, (1.0, keep), egui::StrokeKind::Inside);
+    }
+    if let Some(s) = stock {
+        super::photo::paint_areas(&painter, &s.areas, fit.scale, None, |x, y| fit.point(x, y));
+    }
     for cut in &sheet.cuts {
         let (a, b) = (fit.point(cut.x1, cut.y1), fit.point(cut.x2, cut.y2));
         painter.line_segment([a, b], (1.5, c.cut));

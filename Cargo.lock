@@ -2630,6 +2630,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 name = "cut-craft"
 version = "0.7.10"
 dependencies = [
+ "base64 0.21.7",
  "chrono",
  "cmd-3d-finishing-toolpath",
  "cmd-3d-pencil-toolpath",
@@ -3902,6 +3903,7 @@ dependencies = [
  "fmt-export-svg",
  "schemars",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

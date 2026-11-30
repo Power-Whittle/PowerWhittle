@@ -6,7 +6,10 @@
 //! Field names and values match what the Cut List Optimizer add-on reads, so a request is
 //! these structures as they are.
 
+pub mod areas;
 pub mod plan;
+
+pub use areas::{Area, AreaKind, AreaShape, SheetPhoto};
 
 use serde::{Deserialize, Serialize};
 
@@ -43,6 +46,29 @@ impl CutList {
             .map(|n| format!("{prefix}{n}"))
             .find(|id| !taken(id))
             .expect("one of lines + 1 numbers is free")
+    }
+
+    /// The stock line `i` as one sheet of its own, for a photo or areas of that one sheet: a
+    /// line of several (or as many as needed) gives one of them up to a new line just after
+    /// it, which keeps its photo and areas. Returns the line to change.
+    pub fn own_sheet(&mut self, i: usize) -> usize {
+        if self.stock[i].count == 1 {
+            return i;
+        }
+        let id = self.new_id("s");
+        let line = &mut self.stock[i];
+        if line.count > 1 {
+            line.count -= 1;
+        }
+        let own = CutStock {
+            id,
+            count: 1,
+            ..line.clone()
+        };
+        line.areas.clear();
+        line.photo = None;
+        self.stock.insert(i + 1, own);
+        i + 1
     }
 }
 
@@ -149,6 +175,13 @@ pub struct CutStock {
     /// The preset it was picked from, by its name ("4 × 8 ft"); empty when typed.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub preset: String,
+    /// Places on this one sheet to work around (a knot, a figure to save).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub areas: Vec<Area>,
+    /// A photo of this sheet, to draw the areas on; kept with the cut list only, never sent to
+    /// the add-on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub photo: Option<SheetPhoto>,
 }
 
 impl Default for CutStock {
@@ -162,6 +195,8 @@ impl Default for CutStock {
             count: 0,
             grain: StockGrain::Length,
             preset: String::new(),
+            areas: Vec::new(),
+            photo: None,
         }
     }
 }
@@ -193,6 +228,8 @@ pub struct CutSettings {
     pub clamp_margin: f64,
     pub extra_for_trimming: f64,
     pub min_offcut: f64,
+    /// Kept clear round every area on a sheet, on top of the area.
+    pub area_margin: f64,
     pub add_pieces: AddPieces,
 }
 
@@ -207,6 +244,7 @@ impl Default for CutSettings {
             clamp_margin: 12.7,
             extra_for_trimming: 0.0,
             min_offcut: 304.8,
+            area_margin: 6.35,
             add_pieces: AddPieces::WhenSent,
         }
     }
@@ -362,6 +400,29 @@ pub fn shop_size(length: f64, width: f64, units: crate::document::Units) -> Stri
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_line_of_several_sheets_gives_one_up_for_its_own_areas() {
+        use super::{CutList, CutStock};
+        let mut list = CutList {
+            stock: vec![CutStock {
+                id: "s1".into(),
+                count: 3,
+                length: 2440.0,
+                ..CutStock::default()
+            }],
+            ..CutList::default()
+        };
+        let own = list.own_sheet(0);
+        assert_eq!((own, list.stock[0].count, list.stock[1].count), (1, 2, 1));
+        assert_eq!(list.stock[1].length, 2440.0);
+        assert_ne!(list.stock[1].id, list.stock[0].id);
+        // a line of one is its own already; as many as needed stays so
+        assert_eq!(list.own_sheet(1), 1);
+        list.stock[0].count = 0;
+        assert_eq!(list.own_sheet(0), 1);
+        assert_eq!((list.stock[0].count, list.stock.len()), (0, 3));
+    }
+
     #[test]
     fn inches_read_to_the_nearest_sixteenth() {
         assert_eq!(shop(11.75 * 25.4, crate::document::Units::Inch), "11 3/4");

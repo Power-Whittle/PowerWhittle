@@ -5,7 +5,7 @@
 
 use super::escape;
 use cut_craft_core::cut_list::plan::{Grain, Placement, Plan, Reason, Rect, Route};
-use cut_craft_core::cut_list::{CutList, shop_size};
+use cut_craft_core::cut_list::{Area, AreaKind, CutList, shop_size};
 use cut_craft_core::document::Units;
 use std::fmt::Write as _;
 
@@ -14,6 +14,8 @@ const SAW: &str = "#c9a66b";
 const BLANK: &str = "#5a8db3";
 const OFFCUT: &str = "#c8beaf";
 const CUT: &str = "#e63c3c";
+const SCRAP: &str = "#dc2828";
+const KEEP: &str = "#1ea03c";
 
 /// The section for `list`'s plan, or nothing when it has none.
 pub fn section(list: &CutList, units: Units) -> String {
@@ -63,10 +65,17 @@ pub fn section(list: &CutList, units: Units) -> String {
             );
         }
         svg.grain(&whole, sheet.grain);
+        svg.marks(&sheet.kept, stock.map_or(&[][..], |s| &s.areas[..]));
         for c in &sheet.cuts {
             svg.cut(c.order, (c.x1, c.y1), (c.x2, c.y2));
         }
         h.push_str(&svg.finish());
+        if stock.is_some_and(|s| !s.areas.is_empty()) {
+            h.push_str(
+                "<p>Hatched red: scrap (a knot or split), which cuts may run through. \
+                 Outlined green: keep, which comes off whole.</p>",
+            );
+        }
         for b in &sheet.blanks {
             let _ = write!(
                 h,
@@ -269,6 +278,72 @@ impl Svg {
         }
     }
 
+    /// What comes off whole (dashed green) and the sheet's areas.
+    fn marks(&mut self, kept: &[Rect], areas: &[Area]) {
+        for k in kept {
+            self.outline(k, KEEP);
+        }
+        for a in areas {
+            self.area(a);
+        }
+    }
+
+    /// A rectangle's edge only.
+    fn outline(&mut self, r: &Rect, colour: &str) {
+        let _ = write!(
+            self.out,
+            "<rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" fill=\"none\" \
+             stroke=\"{colour}\" stroke-dasharray=\"{:.1}\" stroke-width=\"{:.2}\"/>",
+            r.x,
+            self.y(r.y + r.width),
+            r.length,
+            r.width,
+            self.text / 2.0,
+            self.text / 10.0,
+        );
+    }
+
+    /// An area of the sheet: scrap hatched red, keep outlined green, with its label.
+    fn area(&mut self, a: &Area) {
+        let colour = match a.kind {
+            AreaKind::Scrap => SCRAP,
+            AreaKind::Keep => KEEP,
+        };
+        let line = self.text / 8.0;
+        if a.kind == AreaKind::Scrap {
+            for [(x1, y1), (x2, y2)] in a.hatch(self.text / 2.0) {
+                let _ = write!(
+                    self.out,
+                    "<line x1=\"{x1:.1}\" y1=\"{:.1}\" x2=\"{x2:.1}\" y2=\"{:.1}\" \
+                     stroke=\"{colour}\" stroke-width=\"{line:.2}\"/>",
+                    self.y(y1),
+                    self.y(y2),
+                );
+            }
+        }
+        let points: Vec<String> = a
+            .outline(48)
+            .into_iter()
+            .map(|(x, y)| format!("{x:.1},{:.1}", self.y(y)))
+            .collect();
+        let _ = write!(
+            self.out,
+            "<polygon points=\"{}\" fill=\"none\" stroke=\"{colour}\" stroke-width=\"{:.2}\"/>",
+            points.join(" "),
+            line * 2.0,
+        );
+        if !a.label.is_empty() {
+            let _ = write!(
+                self.out,
+                "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"{:.1}\" fill=\"{colour}\">{}</text>",
+                a.x,
+                self.y(a.y) + self.text * 0.35,
+                self.text * 0.8,
+                escape(&a.label),
+            );
+        }
+    }
+
     /// A saw cut in red, its number beside where it starts.
     fn cut(&mut self, order: u32, (x1, y1): (f64, f64), (x2, y2): (f64, f64)) {
         let _ = write!(
@@ -288,5 +363,70 @@ impl Svg {
     fn finish(mut self) -> String {
         self.out.push_str("</svg>");
         self.out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cut_craft_core::cut_list::plan::{Sheet, Size};
+    use cut_craft_core::cut_list::{AreaShape, CutStock, SheetPhoto};
+
+    #[test]
+    fn a_sheet_s_areas_are_drawn_but_never_its_photo() {
+        let list = CutList {
+            stock: vec![CutStock {
+                id: "s1".into(),
+                areas: vec![
+                    Area {
+                        x: 500.0,
+                        y: 300.0,
+                        length: 80.0,
+                        width: 40.0,
+                        angle: 20.0,
+                        label: "knot".into(),
+                        ..Area::default()
+                    },
+                    Area {
+                        kind: AreaKind::Keep,
+                        shape: AreaShape::Ellipse,
+                        x: 1500.0,
+                        y: 600.0,
+                        length: 300.0,
+                        width: 200.0,
+                        ..Area::default()
+                    },
+                ],
+                photo: Some(SheetPhoto {
+                    jpeg: "PHOTOBYTES".into(),
+                    ..SheetPhoto::default()
+                }),
+                ..CutStock::default()
+            }],
+            plan: Some(Plan {
+                sheets: vec![Sheet {
+                    stock: "s1".into(),
+                    number: 1,
+                    size: Size {
+                        length: 2440.0,
+                        width: 1220.0,
+                    },
+                    kept: vec![Rect {
+                        x: 1340.0,
+                        y: 490.0,
+                        length: 320.0,
+                        width: 220.0,
+                    }],
+                    ..Sheet::default()
+                }],
+                ..Plan::default()
+            }),
+            ..CutList::default()
+        };
+        let h = section(&list, Units::Mm);
+        assert!(h.contains("<line x1=") && h.contains(SCRAP));
+        assert!(h.contains("<polygon points=") && h.contains(KEEP));
+        assert!(h.contains(">knot</text>") && h.contains("Hatched red: scrap"));
+        assert!(!h.contains("PHOTOBYTES"));
     }
 }

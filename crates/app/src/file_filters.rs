@@ -98,12 +98,13 @@ pub enum Dialog<'a> {
     UploadToMachine,
     /// Help ▸ Back Up Settings' Save Backup….
     SaveBackup,
+    SheetPhoto,
 }
 
 #[cfg(test)]
 impl Dialog<'static> {
     /// Every dialog, for the tests; exporters are covered by [`Dialog::Export`] on each one.
-    pub const ALL: [Dialog<'static>; 26] = [
+    pub const ALL: [Dialog<'static>; 27] = [
         Dialog::OpenJob,
         Dialog::SaveJob,
         Dialog::JobTemplate,
@@ -133,6 +134,7 @@ impl Dialog<'static> {
         Dialog::JobSheetLogo,
         Dialog::UploadToMachine,
         Dialog::SaveBackup,
+        Dialog::SheetPhoto,
     ];
 }
 
@@ -215,6 +217,10 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
         Dialog::SaveBackup => vec![Filter::new(
             "PowerWhittle backup",
             &[cut_craft_backup::EXTENSION],
+        )],
+        Dialog::SheetPhoto => vec![Filter::new(
+            "Photo",
+            &["jpg", "jpeg", "png", "bmp", "tif", "tiff"],
         )],
     }
 }
@@ -354,6 +360,10 @@ mod tests {
             (Dialog::JobSheetLogo, &["png", "jpg", "jpeg", "gif"]),
             (Dialog::UploadToMachine, &GCODE_EXTENSIONS),
             (Dialog::SaveBackup, &["ccbackup"]),
+            (
+                Dialog::SheetPhoto,
+                &["jpg", "jpeg", "png", "bmp", "tif", "tiff"],
+            ),
         ];
         assert_eq!(
             expected.len(),

@@ -21,6 +21,31 @@ add-on; the first time, press **Install Cut List Optimizer Add-on** in its windo
    in red, numbered in the order to make them. Sizes read like a tape: inches to the nearest
    1/16, millimetres to the tenth.
 
+## Knots, splits and figure to save: photo and areas
+
+A sheet with a knot, a split or a figure worth saving can have **areas** marked on it, and the
+plan works around them. Press **Photo & Areas…** on that sheet's stock line. A line of several
+sheets gives one up to a line of its own, since each sheet's marks are its own.
+
+1. Press **Load Photo…** and pick a photo of the sheet (optional, but it shows where to draw).
+   The photo is made at most 2000 pixels long and kept with the cut list only: it is never sent
+   to the add-on and never printed.
+2. In **Pin the Corners**, drag pin 1 onto the sheet's bottom left corner in the photo, 2 onto
+   its bottom right, 3 top right and 4 top left. A photo taken at a slant is straightened to fit
+   the sheet. **Fit the photo** then moves, grows or turns it to line it up exactly; use either
+   way or both. **Opacity** sets how solid it is drawn.
+3. In **Draw Areas**, press **＋ Rectangle** or **＋ Ellipse**. Drag the area into place, drag
+   a corner to size it, and drag the round handle to turn it; hold Shift for a square or
+   circle, or to turn in steps of 15°. Or type its centre, size and turn.
+4. Set each area's **Kind**:
+   - **Scrap** (a knot or split): no piece holds it, but saw cuts may run through it.
+   - **Keep** (a figure to save): no piece holds it and no cut crosses it, so it comes off
+     whole.
+
+Every area is kept clear by **Keep clear by** in Settings. On the diagrams, scrap is hatched red
+and keep is outlined green; the photo shows under the sheet in this window only. Areas need the
+add-on at version 0.2.0 or later: an older one is asked to update.
+
 ## Send to Job
 
 Press **Send to Job** to put the plan into the job. Each stock sheet becomes a sheet of its own,
@@ -73,6 +98,7 @@ Press **⚙ Settings** for:
 - **Clamp margin**: kept clear round the parts on a CNC blank, for clamps or screws.
 - **Extra for trimming**: added to both sizes of every saw piece, to trim to size later.
 - **Smallest offcut kept**: smaller leftovers count as scrap.
+- **Keep clear by**: left round every scrap or keep area of a sheet.
 - **Bit between CNC parts**: the gap between parts on a blank. By default it is the job's
   Profile bit, or 1/4 in when there is none.
 - **Add pieces to the drawing**: **When sent** (press Send to Job) or **Straight away** (each

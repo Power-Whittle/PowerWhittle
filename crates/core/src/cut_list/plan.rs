@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Plan {
+    /// The add-on's answer format: 2 and up know sheet areas; older add-ons give none (0).
+    pub format: u32,
     pub sheets: Vec<Sheet>,
     pub unplaced: Vec<Unplaced>,
     pub notes: Vec<Note>,
@@ -85,6 +87,8 @@ pub struct Sheet {
     pub blanks: Vec<Blank>,
     pub cuts: Vec<Cut>,
     pub offcuts: Vec<Rect>,
+    /// The keep areas, with their margins, as they come off whole.
+    pub kept: Vec<Rect>,
     pub waste: f64,
 }
 
@@ -188,6 +192,7 @@ mod round_trip {
             }],
             notes: vec![Note::NoBed],
             total_cuts: 3,
+            format: 2,
         };
         let text = serde_json::to_string(&plan).unwrap();
         assert_eq!(serde_json::from_str::<Plan>(&text).unwrap(), plan);
