@@ -42,13 +42,16 @@ pub fn take_help_asked(ctx: &egui::Context) -> Option<egui::Id> {
 pub fn keep_keys(ui: &egui::Ui) {
     let ctx = ui.ctx();
     let pass = ctx.cumulative_pass_nr();
-    ctx.data_mut(|d| d.insert_temp(kept_id(ctx.viewport_id()), pass));
+    // the id first: asking the viewport inside data_mut would wait on its own lock
+    let id = kept_id(ctx.viewport_id());
+    ctx.data_mut(|d| d.insert_temp(id, pass));
 }
 
 /// Whether the window being drawn kept its keys in the pass before this one (they are
 /// looked at before its content runs again).
 fn keys_kept(ctx: &egui::Context) -> bool {
-    let kept = ctx.data(|d| d.get_temp::<u64>(kept_id(ctx.viewport_id())));
+    let id = kept_id(ctx.viewport_id());
+    let kept = ctx.data(|d| d.get_temp::<u64>(id));
     kept.is_some_and(|pass| pass + 1 >= ctx.cumulative_pass_nr())
 }
 
@@ -92,7 +95,9 @@ mod tests {
             ..Default::default()
         };
         let mut add = add;
-        let _ = ctx.run_ui(input, |ui| add(ui));
+        let mut output = ctx.run_ui(input, |ui| add(ui));
+        // the font atlas was made: say it was taken, as a painter would
+        output.textures_delta.clear();
     }
 
     fn key(key: egui::Key) -> egui::Event {

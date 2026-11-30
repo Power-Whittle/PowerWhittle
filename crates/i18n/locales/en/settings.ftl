@@ -540,6 +540,15 @@ setting-ribbon-and-canvas-their-tabs-824f0a =
     Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
     row, after the menus, so the drawing has a row more. Off: a row of their own under
     the menus
+setting-3d-view-buttons-4e1306 = 3D view buttons
+setting-where-the-3d-view-s-096eac =
+    Where the 3D view's Top, Front, Right, Iso, Fit, Perspective, Vectors and
+    Auto-rotate buttons are. Over the view: a small bar over its top left, so the view has
+    a row more. In a row: a row of their own above the view
+setting-in-a-row-edd2b9 = In a row
+setting-a-row-of-their-own-87b79c = A row of their own above the view
+setting-over-the-view-1eba45 = Over the view
+setting-a-small-bar-over-the-c9cf2e = A small bar over the view's top left
 setting-screen-transitions-18436d = Screen transitions
 setting-screens-pages-and-tabs-fade-06345d =
     Screens, pages and tabs fade in as they change (the Start page to a job, another

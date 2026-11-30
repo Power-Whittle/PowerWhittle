@@ -8,7 +8,9 @@ see-also: interface_layout, layout_rail, layout_canvas, layout_classic, favourit
 The layout PowerWhittle starts in. Tabs in the menu bar, after **Help**, hold the tools in
 the order you use them: draw on **Design**, shape 3D parts on **Model**, then make and save
 cuts on **Toolpaths**. To give the tabs a row of their own under the menus, turn off
-**Options ▸ Appearance ▸ Tabs in the menu bar**.
+**Options ▸ Appearance ▸ Tabs in the menu bar** (options kept from before that setting have
+it off). In a window too narrow for the menus, the tabs and the window's buttons in one row,
+the tabs take their own row until it is wide enough again.
 
 ![The Ribbon layout, light theme on the left and dark on the right](pictures/layouts/ribbon-light-and-dark.png)
 

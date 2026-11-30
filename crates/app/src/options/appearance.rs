@@ -67,15 +67,36 @@ pub struct Appearance {
     /// Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
     /// row, after the menus, so the drawing has a row more. Off: a row of their own under
     /// the menus
-    #[serde(default = "super::view::yes")]
+    // on for a new install; options saved before the setting keep the tabs in their own row
+    #[serde(default)]
     #[schemars(title = "Tabs in the menu bar")]
     pub tabs_in_menu_bar: bool,
+    /// Where the 3D view's Top, Front, Right, Iso, Fit, Perspective, Vectors and
+    /// Auto-rotate buttons are. Over the view: a small bar over its top left, so the view has
+    /// a row more. In a row: a row of their own above the view
+    // over the view for a new install; options saved before the setting keep the row
+    #[serde(default)]
+    #[schemars(title = "3D view buttons")]
+    pub view_3d_buttons: View3dButtons,
     /// Screens, pages and tabs fade in as they change (the Start page to a job, another
     /// layout, the 2D and 3D views, a form's tabs, an Options page, the next tip), so the
     /// eye sees what changed. Off: they change at once
     #[serde(default = "super::view::yes")]
     #[schemars(title = "Screen transitions")]
     pub screen_transitions: bool,
+}
+
+/// Where the 3D view's buttons are (Options ▸ Appearance ▸ 3D view buttons).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum View3dButtons {
+    /// A row of their own above the view
+    #[default]
+    #[schemars(title = "In a row")]
+    Row,
+    /// A small bar over the view's top left
+    #[schemars(title = "Over the view")]
+    Floating,
 }
 
 /// How a menu's groups of items are set apart (Options ▸ Appearance ▸ Menu groups).
@@ -174,12 +195,23 @@ impl Default for Appearance {
             calculate_button: CalculateButton::default(),
             menu_groups: MenuGroups::default(),
             tabs_in_menu_bar: true,
+            view_3d_buttons: View3dButtons::Floating,
             screen_transitions: true,
         }
     }
 }
 
 impl Appearance {
+    /// The settings a new install starts with that move buttons, with what they were, in
+    /// effect, before they existed: options saved before them read them so, and no button
+    /// moves under an existing user's hand.
+    pub fn before_the_settings() -> [(&'static str, serde_json::Value); 2] {
+        [
+            ("tabs_in_menu_bar", false.into()),
+            ("view_3d_buttons", "row".into()),
+        ]
+    }
+
     /// The 2D view's colours for the dark theme, or for the light one.
     pub fn canvas(&self, dark: bool) -> &CanvasColours {
         if dark { &self.dark_2d } else { &self.light_2d }

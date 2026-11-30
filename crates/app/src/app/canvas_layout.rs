@@ -22,6 +22,12 @@ const FORM_FEWEST_ROWS: f32 = 6.0;
 /// How wide the Find a Tool box is, in rows: room for a few words.
 const SEARCH_ROWS: f32 = 10.0;
 
+/// How wide the Find a Tool box is drawn, its frame and all.
+pub(super) fn search_width(ui: &egui::Ui) -> f32 {
+    let s = ui.spacing();
+    SEARCH_ROWS * s.interact_size.y + 2.0 * s.button_padding.x
+}
+
 /// How much of the view's height an open list (Sheets, Layers, Toolpaths…) may take.
 const LIST_SHARE: f32 = 0.6;
 
@@ -89,7 +95,7 @@ impl CutCraftApp {
     /// the toolpaths bar, and chips along the foot that open Sheets, Layers, Toolpaths and
     /// the rest. Nothing swaps one bar for another (Matthew, 2026-11-27).
     pub(super) fn canvas_layout(&mut self, ui: &mut egui::Ui) {
-        if self.header_in_menu_bar().is_none() {
+        if self.header_in_menu_bar(ui.ctx()).is_none() {
             egui::Panel::top("canvas_header").show(ui, |ui| self.canvas_header(ui));
         }
         let row = ui.spacing().interact_size.y;

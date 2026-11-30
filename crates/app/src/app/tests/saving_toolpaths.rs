@@ -1122,6 +1122,10 @@ fn view_gcode_says_why_when_there_is_nothing_to_show() {
     h.frame(vec![]);
     let said = view_error(&h);
     assert!(h.text_at(&said).is_some(), "the reason is in the window");
+    // and which post-processor it went through, as when it made a file
+    let post = h.gcode_view().unwrap().post.clone();
+    assert!(!post.is_empty(), "the machine's post was found");
+    assert!(h.text_at(&post).is_some(), "says which post: {post}");
 }
 
 fn view_error(h: &Harness) -> String {

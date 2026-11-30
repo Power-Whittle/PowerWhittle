@@ -1320,7 +1320,7 @@ fn the_help_pictures_drawn_as_svg_go_with_the_app_and_draw() {
 #[test]
 fn the_help_key_in_a_dialog_window_opens_its_own_page() {
     let h = Harness::new();
-    let topic = |name: &str| h.app.dialog_help_topic(egui::Id::unique(name));
+    let topic = |name: &str| h.dialog_help_topic(name);
     assert_eq!(topic("save_toolpaths"), Some("save_toolpaths"));
     assert_eq!(topic("view_gcode"), Some("view_gcode"));
     assert_eq!(topic("options"), Some("settings"));

@@ -25,7 +25,6 @@ panels-more-previews = Другие предпросмотры
 panels-more-detail = Больше деталей
 panels-more = Ещё…
 panels-no-components-yet = Компонентов пока нет
-panels-no-favourites-yet-right-click = Избранного пока нет: щёлкните инструмент правой кнопкой ▸ Добавить в избранное
 panels-no-toolpaths-yet-each-one = Траекторий пока нет: каждая созданная будет показана здесь
 panels-out-of-date = Устарела
 panels-perspective = Перспектива
