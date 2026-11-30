@@ -3,7 +3,7 @@
 //! typed; the add-on's settings are kept with the options.
 
 use super::{CutCraftApp, egui};
-use crate::clo::{self, plan::Plan, window};
+use crate::clo::{self, area_editor, plan::Plan, window};
 use cut_craft_core::Change;
 use cut_craft_core::cut_list::{AddPieces, CutList, CutPiece, CutSettings};
 use cut_craft_i18n::tr;
@@ -25,6 +25,8 @@ pub(super) struct CutListWindow {
     error: Option<String>,
     /// The Settings window's changes not applied yet, while it is open.
     settings: Option<CutSettings>,
+    /// The Photo & Areas window, while it is open.
+    areas: Option<area_editor::Editor>,
 }
 
 impl CutCraftApp {
@@ -91,6 +93,14 @@ impl CutCraftApp {
             },
         );
         self.clo.open = open;
+        for ask in &asks {
+            if let window::Ask::Areas(i) = ask
+                && let Some(s) = list.stock.get(*i)
+            {
+                self.clo.areas = Some(area_editor::Editor::new(s.id.clone()));
+            }
+        }
+        self.cut_list_areas_window(ctx, &mut list, settings.area_margin);
         if settings != self.options.cut_list_optimizer {
             self.options.cut_list_optimizer = settings;
             self.save_options();
@@ -128,12 +138,79 @@ impl CutCraftApp {
             window::Ask::SendToJob => self.clo_send(),
             window::Ask::PrintPlan => self.clo_print(),
             window::Ask::ExportCsv => self.clo_export_csv(),
+            // opened where the cut list being edited is at hand
+            window::Ask::Areas(_) => {}
             window::Ask::ShowOnCanvas(id) => {
                 let id = cut_craft_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
                     self.select([id], false);
                 }
             }
+        }
+    }
+
+    /// The Photo & Areas window for one stock sheet of `list`, the cut list being edited.
+    fn cut_list_areas_window(&mut self, ctx: &egui::Context, list: &mut CutList, margin: f64) {
+        let Some(mut ed) = self.clo.areas.take() else {
+            return;
+        };
+        let units = self.doc.job.units;
+        let title = list
+            .stock
+            .iter()
+            .find(|s| s.id == ed.stock)
+            .map_or_else(String::new, |s| s.title(units));
+        let mut open = true;
+        let size = super::settings::compact_dialog_size(ctx, egui::vec2(80.0, 50.0));
+        let asks = cut_craft_bug_report::dialog_with_panels(
+            ctx,
+            egui::Id::unique("clo-photo-and-areas"),
+            &tr!("clo-areas-title", stock = title),
+            size,
+            &mut open,
+            |ui| area_editor::show(ui, &mut ed, list, units, margin),
+        )
+        .flatten();
+        // the line is gone (removed, or Undo) or the window closed
+        let Some(asks) = asks else {
+            if open && list.stock.iter().any(|s| s.id == ed.stock) {
+                self.clo.areas = Some(ed);
+            }
+            return;
+        };
+        for ask in asks {
+            match ask {
+                area_editor::Ask::LoadPhoto => self.clo_load_photo(&mut ed, list),
+            }
+        }
+        if open {
+            self.clo.areas = Some(ed);
+        }
+    }
+
+    /// Load Photo…: a photo of the editor's sheet, which gets a line of its own.
+    fn clo_load_photo(&mut self, ed: &mut area_editor::Editor, list: &mut CutList) {
+        let Some(i) = list.stock.iter().position(|s| s.id == ed.stock) else {
+            return;
+        };
+        let Some(path) =
+            super::filtered_dialog(super::Dialog::SheetPhoto, &self.registry).pick_file()
+        else {
+            return;
+        };
+        match std::fs::read(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| clo::photo::load(&bytes))
+        {
+            Ok(photo) => {
+                let i = list.own_sheet(i);
+                list.stock[i].photo = Some(photo);
+                ed.stock.clone_from(&list.stock[i].id);
+                ed.mode = area_editor::Mode::Pins;
+            }
+            Err(e) => self
+                .status
+                .set_message(&tr!("clo-photo-not-read", reason = e)),
         }
     }
 
@@ -172,6 +249,9 @@ impl CutCraftApp {
         };
         let (_, list, settings) = self.clo.running.take().expect("checked above");
         match answer {
+            Ok(plan) if clo::missed_areas(&list, &plan) => {
+                self.clo.error = Some(tr!("clo-warn-update-for-areas"));
+            }
             Ok(plan) => {
                 let straight_away = settings.add_pieces == AddPieces::StraightAway;
                 self.clo.plan = Some(plan);
