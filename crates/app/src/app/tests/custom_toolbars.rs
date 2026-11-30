@@ -10,10 +10,13 @@ use crate::options::{CanvasFlyouts, NewBars, SnappedBars, WindowLayout};
 /// has a Model too).
 fn click_tab(h: &mut Harness, text: &str) {
     let row = h.text_at("My Tools").expect("the toolbar's tab").y;
+    // the tabs share the menus' row, where a menu may have the same name (Model): the tab
+    // is the last
     let at = h
         .texts_at(text)
         .into_iter()
-        .find(|at| (at.y - row).abs() < 1.0)
+        .filter(|at| (at.y - row).abs() < 1.0)
+        .max_by(|a, b| a.x.total_cmp(&b.x))
         .unwrap_or_else(|| panic!("no {text} tab"));
     h.click(at, Modifiers::NONE);
 }

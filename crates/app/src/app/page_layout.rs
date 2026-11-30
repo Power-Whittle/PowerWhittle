@@ -56,14 +56,47 @@ impl CutCraftApp {
                     );
                 });
             }
+            // Ribbon and Canvas: their tabs after the menus, and Canvas's Find box at the
+            // right, so they take no row of their own
+            let header = self.header_in_menu_bar();
+            if let Some(canvas) = header {
+                ui.separator();
+                if self.tab_row(ui, canvas) && canvas {
+                    self.canvas.group = None;
+                }
+            }
+            let title = self.title.clone();
+            let own_bar =
+                !self.options.appearance.system_title_bar && !super::mac::is_mac(ui.ctx());
+            let search = |ui: &mut egui::Ui| {
+                if header == Some(true) {
+                    self.canvas_search(ui);
+                }
+            };
             if mac_row {
-                super::title_bar::title_and_drag(ui, &self.title);
-            } else if !self.options.appearance.system_title_bar && !super::mac::is_mac(ui.ctx()) {
-                super::title_bar::controls(ui, &self.title);
+                super::title_bar::title_and_drag(ui, &title, search);
+            } else if own_bar {
+                super::title_bar::controls(ui, &title, search);
+            } else {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), search);
             }
         });
         if let Some(id) = clicked {
             self.invoke(ui.ctx(), &id);
+        }
+    }
+
+    /// Whether the layout's header (its tabs, and Canvas's Find box) sits in the menu bar's
+    /// row (Options ▸ Appearance ▸ Tabs in the menu bar): `Some(true)` for Canvas's,
+    /// `Some(false)` for the Ribbon's, `None` while it has a row of its own or none.
+    pub(super) fn header_in_menu_bar(&self) -> Option<bool> {
+        if self.screen != Screen::Job || !self.options.appearance.tabs_in_menu_bar {
+            return None;
+        }
+        match self.options.general.layout {
+            crate::options::WindowLayout::Ribbon => Some(false),
+            crate::options::WindowLayout::Canvas => Some(true),
+            _ => None,
         }
     }
 

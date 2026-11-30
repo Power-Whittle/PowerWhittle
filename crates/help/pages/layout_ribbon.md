@@ -1,13 +1,14 @@
 ---
-reviewed: 2026-11-26
+reviewed: 2026-11-30
 see-also: interface_layout, layout_rail, layout_canvas, layout_classic, favourites, find_tool
 ---
 
 # Ribbon layout
 
-The layout PowerWhittle starts in. Tabs across the top hold the tools in the order you use
-them: draw on **Design**, shape 3D parts on **Model**, then make and save cuts on
-**Toolpaths**.
+The layout PowerWhittle starts in. Tabs in the menu bar, after **Help**, hold the tools in
+the order you use them: draw on **Design**, shape 3D parts on **Model**, then make and save
+cuts on **Toolpaths**. To give the tabs a row of their own under the menus, turn off
+**Options ▸ Appearance ▸ Tabs in the menu bar**.
 
 ![The Ribbon layout, light theme on the left and dark on the right](pictures/layouts/ribbon-light-and-dark.png)
 
@@ -23,7 +24,8 @@ Each group shows the tools that fit under its name as icons. Click the group's n
 
 To see every tool as an icon instead, set **Options ▸ General ▸ Ribbon icons** to **Every
 Tool**. The Ribbon then takes two rows on a wide screen. **Compact**, the starting choice,
-keeps it to one row on a 1920-wide screen.
+keeps the Design tab to one row on a 1600-wide screen; a narrower window, or a tab with
+more groups, takes a second row.
 
 Draw Rectangle and Draw Circle each have one button with either choice: **Draw from**, at
 the top of the form, picks how the shape is drawn. See [Settings](help:settings) to give each

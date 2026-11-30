@@ -1,12 +1,13 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
 # Canvas layout
 
-The whole window is your drawing. A thin header holds a box to find a tool; everything
-else floats over the view, so you see the most of your job. Two bars of tools float over
+The whole window is your drawing. The **Find a tool** box sits at the right of the menu
+bar (or in a thin header of its own, with **Options ▸ Appearance ▸ Tabs in the menu bar**
+off); everything else floats over the view, so you see the most of your job. Two bars of tools float over
 it, both at once: the **Modeling** bar on the left, for drawing and modeling, and the
 **Toolpaths** bar on the right, for making toolpaths and saving them for your machine.
 

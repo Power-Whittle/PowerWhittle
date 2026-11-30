@@ -138,6 +138,7 @@ impl CutCraftApp {
                     .is_some_and(|f| !super::output::refused(f).is_empty());
                 let ready = plan.is_ok() && found.is_some() && !unticked && !refused;
                 egui::Panel::bottom("save_toolpaths_buttons")
+                    .frame(super::chrome::nested())
                     .show_separator_line(false)
                     .show(ui, |ui| {
                         ui.add_space(ui.spacing().item_spacing.y);

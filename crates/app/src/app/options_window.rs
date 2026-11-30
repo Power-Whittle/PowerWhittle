@@ -116,9 +116,11 @@ impl CutCraftApp {
         cut_craft_bug_report::dialog_with_panels(ctx, id, "Options", size, &mut open, |ui| {
             // the window's own close box asks first too, while changes wait
             cut_craft_bug_report::unapplied::hold_close(ui, dirty);
-            egui::Panel::bottom("options_buttons").show(ui, |ui| {
-                button = super::options_apply::footer(ui, dirty);
-            });
+            egui::Panel::bottom("options_buttons")
+                .frame(super::chrome::nested())
+                .show(ui, |ui| {
+                    button = super::options_apply::footer(ui, dirty);
+                });
             if closing {
                 answer = super::options_apply::question(ui.ctx());
             }
@@ -145,15 +147,17 @@ impl CutCraftApp {
                 }
                 let units = self.doc.job.units;
                 let look = crate::form::Look::plain(units, crate::form::material(&self.doc, units));
-                egui::Panel::bottom("options_reset").show(ui, |ui| {
-                    if ui
-                        .button(tr!("views-reset-to-defaults"))
-                        .on_hover_text(tr!("views-put-every-setting-on-this"))
-                        .clicked()
-                    {
-                        reset = Some(category.key.clone());
-                    }
-                });
+                egui::Panel::bottom("options_reset")
+                    .frame(super::chrome::nested())
+                    .show(ui, |ui| {
+                        if ui
+                            .button(tr!("views-reset-to-defaults"))
+                            .on_hover_text(tr!("views-put-every-setting-on-this"))
+                            .clicked()
+                        {
+                            reset = Some(category.key.clone());
+                        }
+                    });
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if category.key == "general" {
                         customize = customize_section(ui);

@@ -307,8 +307,9 @@ fn one_click_on_a_model_in_3d_picks_it_and_shows_its_height_buttons() {
     h.frame(vec![]);
     assert_eq!(h.view_tool(), Some(ViewTool::Transform));
     assert_eq!(h.doc().selected_components, [EntityId(1)].into());
-    // a click off every model lets it go
-    let off = h.fit_3d().left_top() + vec2(4.0, 4.0);
+    // a click off every model lets it go (low on the left: the view's buttons float over
+    // its top left)
+    let off = h.fit_3d().left_bottom() + vec2(4.0, -4.0);
     h.click(off, Modifiers::NONE);
     h.frame(vec![]);
     assert!(h.doc().selected_components.is_empty());

@@ -1,5 +1,5 @@
-views-2d-view-f2 = 2D-вид (F2)
-views-3d-view-f3 = 3D-вид (F3)
+views-2d-view = 2D-вид
+views-3d-view = 3D-вид
 views-a-horizontal-guide-its-position = Горизонтальная направляющая: её положение — точка пересечения с осью Y
 views-a-locked-guide-cannot-be = Закреплённую направляющую нельзя перетаскивать
 views-a-vertical-guide-its-position = Вертикальная направляющая: её положение — точка пересечения с осью X

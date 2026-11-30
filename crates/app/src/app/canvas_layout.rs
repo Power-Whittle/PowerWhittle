@@ -19,6 +19,9 @@ const FORM_SHARE: f32 = 0.8;
 /// The fewest rows a floating form is, however little its tab holds.
 const FORM_FEWEST_ROWS: f32 = 6.0;
 
+/// How wide the Find a Tool box is, in rows: room for a few words.
+const SEARCH_ROWS: f32 = 10.0;
+
 /// How much of the view's height an open list (Sheets, Layers, Toolpaths…) may take.
 const LIST_SHARE: f32 = 0.6;
 
@@ -86,7 +89,9 @@ impl CutCraftApp {
     /// the toolpaths bar, and chips along the foot that open Sheets, Layers, Toolpaths and
     /// the rest. Nothing swaps one bar for another (Matthew, 2026-11-27).
     pub(super) fn canvas_layout(&mut self, ui: &mut egui::Ui) {
-        egui::Panel::top("canvas_header").show(ui, |ui| self.canvas_header(ui));
+        if self.header_in_menu_bar().is_none() {
+            egui::Panel::top("canvas_header").show(ui, |ui| self.canvas_header(ui));
+        }
         let row = ui.spacing().interact_size.y;
         let margin = ui.spacing().item_spacing.y;
         // the bars snapped to a side, the modeling and toolpaths bars first, then the rest;
@@ -229,13 +234,13 @@ impl CutCraftApp {
     /// The header's Find a Tool box (Ctrl+K puts the keyboard in it): the tools whose names
     /// hold what is typed drop down under it; a click runs one, Enter the first, Escape
     /// clears it.
-    fn canvas_search(&mut self, ui: &mut egui::Ui) {
+    pub(super) fn canvas_search(&mut self, ui: &mut egui::Ui) {
         let row = ui.spacing().interact_size.y;
         let mut text = self.search.clone().unwrap_or_default();
         let edit = ui.add(
             egui::TextEdit::singleline(&mut text)
                 .hint_text(tr!("layouts-canvas-find"))
-                .desired_width(14.0 * row),
+                .desired_width(SEARCH_ROWS * row),
         );
         // Ctrl+K opened it empty: the keyboard goes to the box
         if self.search.as_deref() == Some("") && !edit.has_focus() && !edit.lost_focus() {

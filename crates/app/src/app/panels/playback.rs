@@ -174,8 +174,10 @@ impl CutCraftApp {
                 self.rework_preview();
             }
         }
-        if let Some(note) = crate::preview_detail::limit_note(&grid, units) {
-            ui.colored_label(ui.visuals().error_fg_color, note);
+        // one line, with why and what to do on its hover, so the page keeps its room
+        if let Some((note, why)) = crate::preview_detail::limit_note(&grid, units) {
+            ui.colored_label(ui.visuals().error_fg_color, note)
+                .on_hover_text(why);
         }
     }
 

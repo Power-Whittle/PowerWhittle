@@ -485,10 +485,13 @@ impl CutCraftApp {
     /// scrolls away: preview them, then save them for the machine. `steps` numbers those as
     /// the Toolpaths page numbers making one.
     pub(in super::super) fn toolpath_list(&mut self, ui: &mut egui::Ui, steps: bool) {
-        egui::Panel::bottom("toolpath_next_steps").show(ui, |ui| {
-            self.preview_and_save(ui, steps);
-        });
-        self.toolpath_list_body(ui, true);
+        egui::Panel::bottom("toolpath_next_steps")
+            .frame(super::super::chrome::nested())
+            .show(ui, |ui| {
+                self.preview_and_save(ui, steps);
+            });
+        // in the room left over the steps: cut off at their edge, never drawn over them
+        super::super::settings::contained(ui, |ui| self.toolpath_list_body(ui, true));
     }
 
     /// The toolpath list itself (see [`Self::toolpath_list_rows`]). What it changes while

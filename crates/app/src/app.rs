@@ -12,6 +12,7 @@ mod calculate_again;
 mod canvas_2d;
 mod canvas_layout;
 mod check_list;
+mod chrome;
 mod command_form;
 mod commit;
 mod custom_toolbars;
@@ -1014,7 +1015,7 @@ fn menu_items(
 ) {
     // one line per item: the menu widens to its longest name instead
     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-    // each category in a border, all as wide as the widest item
+    // each category set apart (a line or a box), all as wide as the widest item
     let font = egui::TextStyle::Button.resolve(ui.style());
     let text = |t: &str| {
         ui.painter()
@@ -1033,20 +1034,18 @@ fn menu_items(
                 + room
         })
         .fold(0.0, f32::max);
-    for category in gui::categories(items) {
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            ui.set_min_width(widest);
-            ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
-                for item in category {
-                    menu_item(ui, item, menus, clicked);
-                }
-            });
+    ui.set_min_width(widest);
+    for (n, category) in gui::categories(items).into_iter().enumerate() {
+        chrome::menu_group(ui, n, |ui| {
+            for item in category {
+                menu_item(ui, item, menus, clicked);
+            }
         });
     }
 }
 
 /// A menu item's shortcut as the system writes them: `Ctrl+Z`, or ⌘Z on a Mac.
-fn shortcut_label<'a>(ctx: &egui::Context, text: &'a str) -> Cow<'a, str> {
+pub(super) fn shortcut_label<'a>(ctx: &egui::Context, text: &'a str) -> Cow<'a, str> {
     if mac::is_mac(ctx) {
         Cow::Owned(mac::shortcut_text(text))
     } else {

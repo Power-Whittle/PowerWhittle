@@ -527,6 +527,19 @@ setting-under-every-tab-ce29fd = Under every tab
 setting-always-there-whichever-tab-is-f39c8c = Always there, whichever tab is open
 setting-last-tab-only-5007b0 = Last tab only
 setting-on-the-last-tab-the-456044 = On the last tab; the others have Next
+setting-menu-groups-6afaf6 = Menu groups
+setting-how-a-menu-s-groups-4bff1c =
+    How a menu's groups of items are set apart. Lines: a thin line between groups, so a
+    menu is as short as it can be. Boxes: each group in a box of its own
+setting-lines-1a00dc = Lines
+setting-a-thin-line-between-groups-ca8d30 = A thin line between groups: shorter menus
+setting-boxes-48ae92 = Boxes
+setting-each-group-in-a-box-aa049f = Each group in a box of its own
+setting-tabs-in-the-menu-bar-c52c97 = Tabs in the menu bar
+setting-ribbon-and-canvas-their-tabs-824f0a =
+    Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
+    row, after the menus, so the drawing has a row more. Off: a row of their own under
+    the menus
 setting-mouse-and-shortcuts-0e0f82 = Mouse and Shortcuts
 setting-the-mouse-in-the-2d-ecb865 = The mouse in the 2D and 3D views, and the shortcuts set in place of PowerWhittle's own.
 setting-tilting-the-wheel-left-or-0d309e = Tilting the wheel left or right

@@ -120,7 +120,7 @@ pub(super) fn stepover_rows(
         };
         let top = most(step, &listed) * 100.0;
         let mut percent = asked(step, &tool) * 100.0;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(&label).on_hover_hint(&hint);
             let edit = ui.add(
                 Number::new(&mut percent)

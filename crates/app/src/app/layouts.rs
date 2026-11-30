@@ -320,7 +320,9 @@ impl CutCraftApp {
         if let Some((name, tools)) = list {
             self.rail_flyout(ui, toolbar, name, &tools);
         }
-        side_panel(egui::Panel::right("inspector"), ui.ctx()).show(ui, |ui| self.inspector(ui));
+        side_panel(egui::Panel::right("inspector"), ui.ctx()).show(ui, |ui| {
+            super::settings::contained(ui, |ui| self.inspector(ui));
+        });
     }
 
     /// The Rail's list beside its column: a group's tools, the favourites, the gadgets or a
@@ -420,8 +422,10 @@ impl CutCraftApp {
         egui::Panel::top("ribbon").show(ui, |ui| {
             cut_craft_bug_report::mark(ui, "Ribbon");
             let gadgets = self.gadget_tools();
-            ui.horizontal(|ui| self.tab_row(ui, false));
-            ui.separator();
+            if self.header_in_menu_bar().is_none() {
+                ui.horizontal(|ui| self.tab_row(ui, false));
+                ui.separator();
+            }
             if let Some(n) = self.toolbars.ribbon {
                 self.toolbar_strip(ui, n, super::custom_toolbars::Strip::Across);
                 return;
@@ -445,6 +449,7 @@ impl CutCraftApp {
             // browser above never moves as it changes
             let row = ui.spacing().interact_size.y;
             egui::Panel::bottom("ribbon_tip")
+                .frame(super::chrome::nested())
                 .resizable(false)
                 .exact_size(RIBBON_TIP_ROWS * row)
                 .show(ui, |ui| {
@@ -453,10 +458,12 @@ impl CutCraftApp {
                         .auto_shrink(false)
                         .show(ui, |ui| self.tip_contents(ui));
                 });
-            self.browser(ui);
+            super::settings::contained(ui, |ui| self.browser(ui));
         });
         if self.form.is_some() {
-            side_panel(egui::Panel::right("inspector"), ui.ctx()).show(ui, |ui| self.inspector(ui));
+            side_panel(egui::Panel::right("inspector"), ui.ctx()).show(ui, |ui| {
+                super::settings::contained(ui, |ui| self.inspector(ui));
+            });
         }
     }
 
@@ -479,12 +486,12 @@ impl CutCraftApp {
     /// machine is left off.
     fn ribbon_rows(&mut self, ui: &mut egui::Ui, groups: &[gui::ToolGroup], page: Page, edge: f32) {
         let spacing = ui.spacing().clone();
-        let font = egui::TextStyle::Body.resolve(ui.style());
+        let font = group_name_font(ui.style());
         let room = ui.available_width();
         let cell = super::panels::tool_cell_size(&spacing, edge);
         let step = cell.x + spacing.item_spacing.x;
-        // the line after each group, and the room either side of it
-        let gap = 2.0 * spacing.item_spacing.x + 1.0;
+        // the line after each group, and a little room either side of it
+        let gap = spacing.item_spacing.x + 1.0;
         // a group with no tool this machine has (Laser without a laser) is left off
         let groups: Vec<gui::ToolGroup> = groups
             .iter()
@@ -622,7 +629,8 @@ impl CutCraftApp {
         }
         let used = ui.cursor().min.y - top;
         ui.add_space((icons_height - used).max(0.0));
-        let response = ui.menu_button(group_label(group.name), |ui| {
+        let name = egui::RichText::new(group_label(group.name)).font(group_name_font(ui.style()));
+        let response = ui.menu_button(name, |ui| {
             let row = ui.spacing().interact_size.y;
             let mut pin = None;
             egui::Grid::new(("ribbon list", group.name))
@@ -723,6 +731,16 @@ pub(super) const NO_FAVOURITES: &str = "No favourites yet: right-click a tool â–
 
 /// How many rows of text the Ribbon keeps for the tool tip at the browser's foot.
 const RIBBON_TIP_ROWS: f32 = 6.0;
+
+/// How big a Ribbon group's name is, against the text's: a little smaller, so a group is no
+/// wider than its icons need.
+const GROUP_NAME_SCALE: f32 = 0.9;
+
+/// The font of a Ribbon group's name under its icons.
+fn group_name_font(style: &egui::Style) -> egui::FontId {
+    let body = egui::TextStyle::Body.resolve(style);
+    egui::FontId::new(body.size * GROUP_NAME_SCALE, body.family)
+}
 
 /// A Ribbon group's name under its icons, with the arrow that lists its tools.
 pub(super) fn group_label(name: &str) -> String {
