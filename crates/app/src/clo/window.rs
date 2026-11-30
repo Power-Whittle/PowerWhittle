@@ -352,7 +352,11 @@ fn piece_row(ui: &mut egui::Ui, i: usize, p: &mut CutPiece, units: Units, asks: 
             asks.push(Ask::ShowOnCanvas(shape));
         }
     });
-    ui.add(Number::new(&mut p.qty).range(1..=999));
+    ui.add(
+        Number::new(&mut p.qty)
+            .range(1..=999)
+            .name(tr!("clo-col-qty")),
+    );
     let linked = p.shape.is_some();
     ui.add_enabled_ui(!linked, |ui| {
         crate::form::length_edit(ui, &tr!("clo-col-length"), &mut p.length, units, 0.0)
@@ -519,7 +523,11 @@ fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units) {
                 );
                 // 0 is as many as needed, said beside the box
                 ui.horizontal(|ui| {
-                    ui.add(Number::new(&mut s.count).range(0..=999));
+                    ui.add(
+                        Number::new(&mut s.count)
+                            .range(0..=999)
+                            .name(tr!("clo-col-how-many")),
+                    );
                     if s.count == 0 {
                         ui.label(tr!("clo-as-many-as-needed"));
                     }
