@@ -16,6 +16,7 @@ cut-craft-post = { path = "../../post" }
 cmd-scale-model-z-height = { path = "../../commands/scale-model-z-height" }
 
 [dev-dependencies]
+serde_json.workspace = true
 cut-craft-core = { workspace = true, features = ["testing"] }
 
 [lints]

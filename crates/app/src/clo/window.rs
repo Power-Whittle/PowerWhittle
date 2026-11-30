@@ -22,6 +22,8 @@ pub enum Ask {
     Settings,
     ShowOnCanvas(u64),
     SendToJob,
+    PrintPlan,
+    ExportCsv,
 }
 
 /// The window's own state: what is shown, kept while it is open.
@@ -94,14 +96,22 @@ pub fn show(ui: &mut egui::Ui, view: &mut View, s: Shown<'_>) -> Vec<Ask> {
         });
     egui::CentralPanel::default().show(ui, |ui| {
         let ready = plan.is_some_and(|p| !p.sheets.is_empty()) && !out_of_date && !busy;
-        if ui
-            .add_enabled(ready, egui::Button::new(tr!("clo-send-to-job")))
-            .on_hover_text(tr!("clo-send-to-job-hint"))
-            .on_disabled_hover_text(tr!("clo-send-to-job-not-ready"))
-            .clicked()
-        {
-            asks.push(Ask::SendToJob);
-        }
+        ui.horizontal(|ui| {
+            for (ask, words, hint) in [
+                (Ask::SendToJob, "clo-send-to-job", "clo-send-to-job-hint"),
+                (Ask::PrintPlan, "clo-print-plan", "clo-print-plan-hint"),
+                (Ask::ExportCsv, "clo-export-csv", "clo-export-csv-hint"),
+            ] {
+                if ui
+                    .add_enabled(ready, egui::Button::new(tr!(words)))
+                    .on_hover_text(tr!(hint))
+                    .on_disabled_hover_text(tr!("clo-send-to-job-not-ready"))
+                    .clicked()
+                {
+                    asks.push(ask);
+                }
+            }
+        });
         egui::ScrollArea::vertical()
             .id_salt("clo-diagrams-scroll")
             .show(ui, |ui| diagrams(ui, view, list, plan, units));
@@ -585,16 +595,7 @@ fn diagrams(ui: &mut egui::Ui, view: &mut View, list: &CutList, plan: Option<&Pl
 }
 
 pub fn stock_title(s: &CutStock, units: Units) -> String {
-    let size = if s.preset.is_empty() {
-        shop_size(s.length, s.width, units)
-    } else {
-        s.preset.clone()
-    };
-    if s.material.is_empty() {
-        size
-    } else {
-        format!("{} {size}", s.material)
-    }
+    s.title(units)
 }
 
 /// The foot: a red line for each thing that needs the person, then the shop's numbers.

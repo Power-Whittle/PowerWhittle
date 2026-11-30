@@ -798,6 +798,10 @@ setting-title-d471a9 = Title
 setting-header-color-31daf7 = Header color
 setting-footer-color-672bd9 = Footer color
 setting-job-layout-05ecba = Job Layout
+setting-cut-list-2101a5 = Cut List
+setting-the-plan-send-to-job-eb0b21 =
+    The plan Send to Job last put into the job: the pieces, each sheet with its saw cuts
+    numbered, and each CNC blank (Gadgets > Cut List Optimizer)
 setting-job-notes-ad5a49 = Job Notes
 setting-material-setup-cf031d = Material Setup
 setting-toolpaths-summary-6f3ad5 = Toolpaths Summary

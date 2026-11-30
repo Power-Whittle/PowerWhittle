@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-11-30
-see-also: nest_parts, import_cut_list, cut_list, addons
+see-also: nest_parts, import_cut_list, cut_list, addons, create_job_sheet
 ---
 
 The Cut List Optimizer plans how the pieces of a project come out of the sheets and boards you
@@ -36,6 +36,13 @@ whole send is one Undo step.
 
 With **Add pieces to the drawing** set to **Straight away**, every Optimize sends the plan by
 itself.
+
+## Print and export
+
+**Print Plan** opens the plan in your web browser, in the Job Sheet's style, to print and take to
+the saw. **Export CSV…** saves each placed piece as a line of a spreadsheet: its sheet, table saw
+or CNC (and which blank), cut size, place and whether it is turned. Once sent, the plan is also
+the Cut List section of the [job sheet](help:create_job_sheet).
 
 ## Cut preference
 

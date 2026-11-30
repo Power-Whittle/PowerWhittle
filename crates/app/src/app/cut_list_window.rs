@@ -126,6 +126,8 @@ impl CutCraftApp {
                 self.clo.settings = Some(self.options.cut_list_optimizer.clone());
             }
             window::Ask::SendToJob => self.clo_send(),
+            window::Ask::PrintPlan => self.clo_print(),
+            window::Ask::ExportCsv => self.clo_export_csv(),
             window::Ask::ShowOnCanvas(id) => {
                 let id = cut_craft_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
@@ -203,6 +205,56 @@ impl CutCraftApp {
                 self.clo.error = None;
             }
             Err(e) => self.clo.error = Some(e),
+        }
+    }
+
+    /// Print Plan: the plan as a page in the Job Sheet's style, opened in the web browser.
+    fn clo_print(&mut self) {
+        let Some(plan) = &self.clo.plan else {
+            return;
+        };
+        let mut list = self
+            .clo
+            .draft
+            .clone()
+            .unwrap_or_else(|| self.doc.cut_list.clone());
+        list.plan = Some(plan.clone());
+        let html =
+            fmt_create_job_sheet::cut_list_page(&list, self.doc.job.units, &self.options.job_sheet);
+        let path = std::env::temp_dir().join("powerwhittle-cut-list.html");
+        let opened = cut_craft_core::file::write_atomic(&path, html.as_bytes())
+            .map_err(|e| format!("{}: {e}", path.display()))
+            .and_then(|()| {
+                super::on_the_desktop();
+                super::files::show_folder(&path).map_err(|e| e.to_string())
+            });
+        match opened {
+            Ok(()) => self.status.set_message(&tr!("clo-printed")),
+            Err(e) => self.clo.error = Some(e),
+        }
+    }
+
+    /// Export CSV…: every placed piece, a line each.
+    fn clo_export_csv(&mut self) {
+        let Some(plan) = &self.clo.plan else {
+            return;
+        };
+        let list = self
+            .clo
+            .draft
+            .clone()
+            .unwrap_or_else(|| self.doc.cut_list.clone());
+        let csv = clo::plan_csv(&list, plan, self.doc.job.units);
+        let Some(path) =
+            super::filtered_dialog(super::Dialog::Export("cut_list"), &self.registry).save_file()
+        else {
+            return;
+        };
+        match cut_craft_core::file::write_atomic(&path, csv.as_bytes()) {
+            Ok(()) => self
+                .status
+                .set_message(&tr!("clo-exported", file = path.display().to_string())),
+            Err(e) => self.clo.error = Some(format!("{}: {e}", path.display())),
         }
     }
 

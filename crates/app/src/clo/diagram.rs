@@ -8,51 +8,12 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 use std::collections::BTreeMap;
 
-/// A length as a shop tape reads it, without its unit: `11 3/4` in inches (nearest 1/16),
-/// `298.5` in millimetres (to the tenth, no `.0`).
-pub fn shop(mm: f64, units: Units) -> String {
-    match units {
-        Units::Mm => {
-            let tenths = (mm * 10.0).round() / 10.0;
-            if (tenths - tenths.round()).abs() < 1e-9 {
-                format!("{}", tenths.round())
-            } else {
-                format!("{tenths:.1}")
-            }
-        }
-        Units::Inch => {
-            let sixteenths = sixteenths_of(mm);
-            let whole = sixteenths / 16;
-            let mut num = sixteenths % 16;
-            let mut den = 16;
-            while num > 0 && num % 2 == 0 {
-                num /= 2;
-                den /= 2;
-            }
-            match (whole, num) {
-                (_, 0) => whole.to_string(),
-                (0, _) => format!("{num}/{den}"),
-                _ => format!("{whole} {num}/{den}"),
-            }
-        }
-    }
-}
-
-/// A length in whole sixteenths of an inch; a shop length is far inside `i64`.
-#[allow(clippy::cast_possible_truncation)]
-fn sixteenths_of(mm: f64) -> i64 {
-    (mm / 25.4 * 16.0).round() as i64
-}
+pub use cut_craft_core::cut_list::shop_size;
 
 /// Millimetres as screen points: f32 holds any sheet size to far below a point.
 #[allow(clippy::cast_possible_truncation)]
 fn pt(v: f64) -> f32 {
     v as f32
-}
-
-/// `length × width` as [`shop`] reads them.
-pub fn shop_size(length: f64, width: f64, units: Units) -> String {
-    format!("{} × {}", shop(length, units), shop(width, units))
 }
 
 /// The colours the diagrams use, light or dark to suit the theme.
@@ -272,27 +233,5 @@ fn grain(painter: &egui::Painter, area: egui::Rect, grain: Grain, c: &Colours) {
                 x += step;
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn inches_read_to_the_nearest_sixteenth() {
-        assert_eq!(shop(11.75 * 25.4, Units::Inch), "11 3/4");
-        assert_eq!(shop(0.5 * 25.4, Units::Inch), "1/2");
-        assert_eq!(shop(24.0 * 25.4, Units::Inch), "24");
-        assert_eq!(shop(5.5625 * 25.4, Units::Inch), "5 9/16");
-        // 1/32 over rounds to the nearest sixteenth
-        assert_eq!(shop((3.0 + 1.0 / 32.0 - 0.001) * 25.4, Units::Inch), "3");
-    }
-
-    #[test]
-    fn millimetres_read_to_the_tenth() {
-        assert_eq!(shop(762.0, Units::Mm), "762");
-        assert_eq!(shop(298.45, Units::Mm), "298.5");
-        assert_eq!(shop_size(600.0, 300.0, Units::Mm), "600 × 300");
     }
 }

@@ -124,6 +124,7 @@ pub fn send(doc: &Document, list: &CutList, plan: &Plan) -> Result<Change, Strin
     c.set_sheets(sheets, active_at);
     let mut kept = list.clone();
     kept.sent = names;
+    kept.plan = Some(plan.clone());
     c.set_cut_list(kept);
     Ok(c.finish())
 }

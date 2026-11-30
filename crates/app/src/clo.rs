@@ -8,6 +8,9 @@ pub mod plan;
 pub mod send;
 pub mod window;
 
+pub use csv::plan_csv;
+mod csv;
+
 use cut_craft_core::cut_list::{CutList, CutSettings};
 use std::io::Write;
 use std::path::{Path, PathBuf};

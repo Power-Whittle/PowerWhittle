@@ -6,6 +6,8 @@
 //! Field names and values match what the Cut List Optimizer add-on reads, so a request is
 //! these structures as they are.
 
+pub mod plan;
+
 use serde::{Deserialize, Serialize};
 
 /// The job's cut list (Gadgets ▸ Cut List Optimizer).
@@ -17,11 +19,17 @@ pub struct CutList {
     /// The names of the sheets Send to Job made, so sending again updates them in place.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sent: Vec<String>,
+    /// The plan Send to Job last put into the job, for the Job Sheet's Cut List section.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan: Option<plan::Plan>,
 }
 
 impl CutList {
     pub fn is_empty(&self) -> bool {
-        self.pieces.is_empty() && self.stock.is_empty() && self.sent.is_empty()
+        self.pieces.is_empty()
+            && self.stock.is_empty()
+            && self.sent.is_empty()
+            && self.plan.is_none()
     }
 
     /// An id no piece or stock line has yet: `prefix` and a number.
@@ -295,8 +303,91 @@ fn make_presets() -> Vec<Preset> {
     out
 }
 
+/// A length as a shop tape reads it, without its unit: `11 3/4` in inches (nearest 1/16),
+/// `298.5` in millimetres (to the tenth, no `.0`).
+pub fn shop(mm: f64, units: crate::document::Units) -> String {
+    match units {
+        crate::document::Units::Mm => {
+            let tenths = (mm * 10.0).round() / 10.0;
+            if (tenths - tenths.round()).abs() < 1e-9 {
+                format!("{}", tenths.round())
+            } else {
+                format!("{tenths:.1}")
+            }
+        }
+        crate::document::Units::Inch => {
+            let sixteenths = sixteenths_of(mm);
+            let whole = sixteenths / 16;
+            let mut num = sixteenths % 16;
+            let mut den = 16;
+            while num > 0 && num % 2 == 0 {
+                num /= 2;
+                den /= 2;
+            }
+            match (whole, num) {
+                (_, 0) => whole.to_string(),
+                (0, _) => format!("{num}/{den}"),
+                _ => format!("{whole} {num}/{den}"),
+            }
+        }
+    }
+}
+
+/// A length in whole sixteenths of an inch; a shop length is far inside `i64`.
+#[allow(clippy::cast_possible_truncation)]
+fn sixteenths_of(mm: f64) -> i64 {
+    (mm / 25.4 * 16.0).round() as i64
+}
+
+impl CutStock {
+    /// What the stock is called: its material, then its store size or its own size.
+    pub fn title(&self, units: crate::document::Units) -> String {
+        let size = if self.preset.is_empty() {
+            shop_size(self.length, self.width, units)
+        } else {
+            self.preset.clone()
+        };
+        if self.material.is_empty() {
+            size
+        } else {
+            format!("{} {size}", self.material)
+        }
+    }
+}
+
+/// `length × width` as [`shop`] reads them.
+pub fn shop_size(length: f64, width: f64, units: crate::document::Units) -> String {
+    format!("{} × {}", shop(length, units), shop(width, units))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn inches_read_to_the_nearest_sixteenth() {
+        assert_eq!(shop(11.75 * 25.4, crate::document::Units::Inch), "11 3/4");
+        assert_eq!(shop(0.5 * 25.4, crate::document::Units::Inch), "1/2");
+        assert_eq!(shop(24.0 * 25.4, crate::document::Units::Inch), "24");
+        assert_eq!(shop(5.5625 * 25.4, crate::document::Units::Inch), "5 9/16");
+        // 1/32 over rounds to the nearest sixteenth
+        assert_eq!(
+            shop(
+                (3.0 + 1.0 / 32.0 - 0.001) * 25.4,
+                crate::document::Units::Inch
+            ),
+            "3"
+        );
+    }
+
+    #[test]
+    fn millimetres_read_to_the_tenth() {
+        assert_eq!(shop(762.0, crate::document::Units::Mm), "762");
+        assert_eq!(shop(298.45, crate::document::Units::Mm), "298.5");
+        assert_eq!(
+            shop_size(600.0, 300.0, crate::document::Units::Mm),
+            "600 × 300"
+        );
+    }
+
     use super::*;
 
     #[test]
