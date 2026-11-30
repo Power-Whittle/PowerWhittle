@@ -126,8 +126,14 @@ mod tests {
     fn a_change_fades_in_and_settles_and_the_first_showing_never_fades() {
         let ctx = egui::Context::default();
         super::set_transitions(&ctx, true);
-        assert!((opacity_at(&ctx, 0.0, 1) - 1.0).abs() < f32::EPSILON, "first");
-        assert!((opacity_at(&ctx, 1.0, 1) - 1.0).abs() < f32::EPSILON, "unchanged");
+        assert!(
+            (opacity_at(&ctx, 0.0, 1) - 1.0).abs() < f32::EPSILON,
+            "first"
+        );
+        assert!(
+            (opacity_at(&ctx, 1.0, 1) - 1.0).abs() < f32::EPSILON,
+            "unchanged"
+        );
         let start = opacity_at(&ctx, 2.0, 2);
         assert!(start < 0.01, "a change starts faded: {start}");
         let midway = opacity_at(&ctx, 2.0 + super::FADE_SECONDS / 2.0, 2);
