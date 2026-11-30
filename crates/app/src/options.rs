@@ -84,6 +84,10 @@ pub struct Options {
     #[serde(default)]
     #[schemars(skip)]
     pub job_sheet: fmt_create_job_sheet::Style,
+    /// Gadgets ▸ Cut List Optimizer ▸ Settings: kerf, bit, margins, cut preference and goals.
+    #[serde(default)]
+    #[schemars(skip)]
+    pub cut_list_optimizer: cut_craft_core::cut_list::CutSettings,
     /// Toolpaths ▸ Print Part Labels: the labels' size and what they show.
     #[serde(default)]
     #[schemars(skip)]
@@ -295,6 +299,7 @@ impl Default for Options {
             confirmations: Confirmations::default(),
             snapping: cut_craft_core::snap::SnapOptions::default(),
             job_sheet: fmt_create_job_sheet::Style::default(),
+            cut_list_optimizer: cut_craft_core::cut_list::CutSettings::default(),
             part_labels: fmt_part_labels::Style::default(),
             stl: fmt_export_as_stl::Settings::default(),
             import: Import::default(),

@@ -184,6 +184,7 @@ impl CutCraftApp {
             stroke: Vec::new(),
             snap: super::unapplied::Unapplied::default(),
             job_sheet_window: false,
+            clo: super::cut_list_window::CutListWindow::default(),
             part_labels_window: false,
             clearing_window: false,
             clearing_before: None,

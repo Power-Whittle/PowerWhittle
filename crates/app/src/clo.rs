@@ -1,0 +1,198 @@
+//! The Cut List Optimizer add-on, seen from the app: whether it is installed, the request
+//! PowerWhittle sends it (the job's cut list, the add-on's settings and the machine's bed), and
+//! running it in the background. The window is [`window`]; the plan it answers with is
+//! [`plan`].
+
+pub mod diagram;
+pub mod plan;
+pub mod send;
+pub mod window;
+
+pub use csv::plan_csv;
+mod csv;
+
+use cut_craft_core::cut_list::{CutList, CutSettings};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc;
+
+/// The add-on's id: its folder under the add-ons folder.
+pub const ADDON_ID: &str = "clo";
+/// The gap left between CNC parts when no Profile bit says otherwise: 1/4 in.
+pub const DEFAULT_BIT: f64 = 6.35;
+
+/// The add-on's program file name on this system.
+pub fn program_name() -> String {
+    format!("powerwhittle-clo{}", std::env::consts::EXE_SUFFIX)
+}
+
+/// The installed add-on's program in `addons` (the add-ons folder), if it is there.
+pub fn find(addons: &Path) -> Option<PathBuf> {
+    let program = addons.join(ADDON_ID).join(program_name());
+    program.is_file().then_some(program)
+}
+
+/// What the add-on is asked: the cut list as it is, the settings with the bit decided, and the
+/// usable bed (the machine's bed, X by Y, mm; `None` when the machine gives none).
+pub fn request(
+    list: &CutList,
+    settings: &CutSettings,
+    bit: f64,
+    bed: Option<(f64, f64)>,
+) -> serde_json::Value {
+    let mut s = serde_json::to_value(settings).expect("settings serialise");
+    s["bit_diameter"] = serde_json::json!(settings.bit_diameter.unwrap_or(bit));
+    let mut out = serde_json::json!({
+        "pieces": list.pieces,
+        "stock": list.stock,
+        "settings": s,
+    });
+    if let Some((length, width)) = bed.filter(|(l, w)| *l > 0.0 && *w > 0.0) {
+        out["bed"] = serde_json::json!({ "length": length, "width": width });
+    }
+    out
+}
+
+/// Runs `program` on `request`, waiting for its plan; what it said on failure is the error.
+pub fn run(program: &Path, request: &serde_json::Value) -> Result<plan::Plan, String> {
+    let mut command = std::process::Command::new(program);
+    command
+        .arg("optimize")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    let mut child = command.spawn().map_err(|e| {
+        format!(
+            "cannot run the Cut List Optimizer ({}): {e}",
+            program.display()
+        )
+    })?;
+    let body = serde_json::to_vec(request).expect("a request serialises");
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin
+            .write_all(&body)
+            .map_err(|e| format!("could not send the cut list: {e}"))?;
+    }
+    let finished = child
+        .wait_with_output()
+        .map_err(|e| format!("the Cut List Optimizer stopped: {e}"))?;
+    if !finished.status.success() {
+        let said = String::from_utf8_lossy(&finished.stderr).trim().to_owned();
+        return Err(if said.is_empty() {
+            format!(
+                "the Cut List Optimizer stopped without saying why ({})",
+                finished.status
+            )
+        } else {
+            said
+        });
+    }
+    serde_json::from_slice(&finished.stdout).map_err(|e| {
+        format!("the Cut List Optimizer's answer could not be read ({e}): update the add-on")
+    })
+}
+
+/// An optimize running in the background.
+pub struct Running {
+    answer: mpsc::Receiver<Result<plan::Plan, String>>,
+}
+
+impl Running {
+    /// Starts the add-on on `request`; `ctx` is woken when it answers.
+    pub fn start(
+        program: PathBuf,
+        request: serde_json::Value,
+        ctx: &eframe::egui::Context,
+    ) -> Result<Self, String> {
+        let (send, answer) = mpsc::channel();
+        let ctx = ctx.clone();
+        cut_craft_core::work::background("cut list optimizer", move || {
+            let plan = cut_craft_core::work::waiting(|| run(&program, &request));
+            let _ = send.send(plan);
+            ctx.request_repaint();
+        })
+        .map_err(|e| e.to_string())?;
+        Ok(Self { answer })
+    }
+
+    /// The plan once there is one.
+    pub fn answer(&self) -> Option<Result<plan::Plan, String>> {
+        match self.answer.try_recv() {
+            Ok(answer) => Some(answer),
+            Err(mpsc::TryRecvError::Empty) => None,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                Some(Err("the Cut List Optimizer stopped unexpectedly".into()))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cut_craft_core::cut_list::{CutPiece, CutStock};
+
+    fn list() -> CutList {
+        CutList {
+            pieces: vec![CutPiece {
+                id: "p1".into(),
+                name: "Side".into(),
+                qty: 2,
+                length: 762.0,
+                width: 609.6,
+                shape: Some(7),
+                ..CutPiece::default()
+            }],
+            stock: vec![CutStock {
+                id: "s1".into(),
+                length: 2438.4,
+                width: 1219.2,
+                preset: "4 × 8 ft".into(),
+                ..CutStock::default()
+            }],
+            ..CutList::default()
+        }
+    }
+
+    #[test]
+    fn the_request_carries_the_list_settings_and_bed() {
+        let r = request(&list(), &CutSettings::default(), 6.35, Some((800.0, 400.0)));
+        assert_eq!(r["pieces"][0]["id"], "p1");
+        assert_eq!(r["pieces"][0]["qty"], 2);
+        assert_eq!(r["pieces"][0]["grain"], "either");
+        assert_eq!(r["pieces"][0]["cut_on"], "preference");
+        assert_eq!(r["stock"][0]["grain"], "length");
+        assert_eq!(r["settings"]["preference"], "either");
+        assert_eq!(r["settings"]["optimize_for"][0], "least_waste");
+        assert_eq!(r["settings"]["bit_diameter"], 6.35);
+        assert_eq!(r["bed"]["length"], 800.0);
+    }
+
+    #[test]
+    fn a_bit_set_in_the_settings_wins_and_no_bed_is_left_out() {
+        let settings = CutSettings {
+            bit_diameter: Some(3.175),
+            ..CutSettings::default()
+        };
+        let r = request(&list(), &settings, 6.35, Some((0.0, 0.0)));
+        assert_eq!(r["settings"]["bit_diameter"], 3.175);
+        assert!(r.get("bed").is_none());
+    }
+
+    #[test]
+    fn the_add_on_is_found_once_its_program_is_there() {
+        let addons = std::env::temp_dir().join(format!("pw-clo-find-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&addons);
+        assert_eq!(find(&addons), None);
+        std::fs::create_dir_all(addons.join(ADDON_ID)).unwrap();
+        std::fs::write(addons.join(ADDON_ID).join(program_name()), b"").unwrap();
+        assert!(find(&addons).is_some());
+        let _ = std::fs::remove_dir_all(&addons);
+    }
+}

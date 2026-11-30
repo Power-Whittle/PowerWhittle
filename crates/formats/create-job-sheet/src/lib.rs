@@ -4,6 +4,8 @@
 //! which sections it has. A job of several sheets gets a page for each sheet with toolpaths,
 //! and a double-sided job's page names its side.
 
+mod cut_list;
+
 use base64::Engine as _;
 use cut_craft_core::document::{Datum, Document, Flip, Units, ZZero};
 use cut_craft_core::toolpath::Toolpath;
@@ -39,6 +41,11 @@ pub struct Style {
     pub logo: String,
     #[schemars(title = "Job Layout")]
     pub layout: bool,
+    /// The plan Send to Job last put into the job: the pieces, each sheet with its saw cuts
+    /// numbered, and each CNC blank (Gadgets > Cut List Optimizer)
+    #[serde(default = "yes")]
+    #[schemars(title = "Cut List")]
+    pub cut_list: bool,
     #[schemars(title = "Job Notes")]
     pub notes: bool,
     #[schemars(title = "Material Setup")]
@@ -49,6 +56,11 @@ pub struct Style {
     pub toolpaths: bool,
 }
 
+/// Sections added later are on for styles saved before them.
+fn yes() -> bool {
+    true
+}
+
 impl Default for Style {
     fn default() -> Self {
         Self {
@@ -57,6 +69,7 @@ impl Default for Style {
             footer: [52, 88, 120],
             logo: String::new(),
             layout: true,
+            cut_list: true,
             notes: true,
             material: true,
             summary: true,
@@ -185,7 +198,7 @@ pub fn sheets(
     if doc.sheets.len() <= 1 {
         return Ok(vec![(side(doc).to_owned(), sheet_for(doc, style, setup)?)]);
     }
-    let mut out = vec![];
+    let mut out: Vec<(String, String)> = vec![];
     for (i, s) in doc.sheets.iter().enumerate() {
         let mut on = doc.clone();
         let mut c = Change::builder(&on);
@@ -227,12 +240,30 @@ pub fn sheets(
             variables: vars,
             ..sheet_setup
         };
+        // the cut list is the whole job's: on the first page only
+        let page_style = Style {
+            cut_list: style.cut_list && out.is_empty(),
+            ..style.clone()
+        };
         out.push((
             format!("_{name}{}", side(&on)),
-            sheet_for(&on, style, &own)?,
+            sheet_for(&on, &page_style, &own)?,
         ));
     }
     Ok(out)
+}
+
+/// A page of `list`'s plan alone, in `style`'s title and colours: for the Cut List
+/// Optimizer's Print Plan, before the plan is sent to the job.
+pub fn cut_list_page(
+    list: &cut_craft_core::cut_list::CutList,
+    units: Units,
+    style: &Style,
+) -> String {
+    let mut h = head(style);
+    h.push_str(&cut_list::section(list, units));
+    let _ = writeln!(h, "<footer>{}</footer></body></html>", escape(&style.title));
+    h
 }
 
 /// The page for `doc`'s active sheet and side, as `style` has it.
@@ -251,24 +282,8 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
         Units::Mm => format!("{mm:.2} mm"),
         Units::Inch => format!("{:.3} in", mm / 25.4),
     };
-    let hex = |[r, g, b]: [u8; 3]| format!("#{r:02x}{g:02x}{b:02x}");
     let title = escape(&style.title);
-    let mut h = format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\"><title>{title}</title>\
-         <style>body{{font-family:sans-serif;max-width:60em;margin:auto}}svg{{max-width:100%;height:auto;border:1px solid #888}}\
-         .notes li.check{{list-style:none;margin-left:-1.2em}}table{{border-collapse:collapse}}td,th{{border:1px solid #888;padding:.2em .6em;text-align:left}}\
-         header,footer{{color:#fff;padding:.6em 1em;display:flex;align-items:center;gap:1em}}\
-         header{{background:{}}}footer{{background:{};margin-top:2em}}header img{{max-width:165px;max-height:52px}}\
-         header h1{{margin:0}}@media print{{body{{max-width:none}}header,footer{{print-color-adjust:exact;\
-         -webkit-print-color-adjust:exact}}h3,table{{break-inside:avoid}}.missing{{print-color-adjust:exact;-webkit-print-color-adjust:exact}}}}\
-         .missing{{color:#c00;font-weight:bold}}</style></head><body><header>",
-        hex(style.header),
-        hex(style.footer),
-    );
-    if !style.logo.is_empty() {
-        let _ = write!(h, "<img src=\"{}\" alt=\"Logo\">", escape(&style.logo));
-    }
-    let _ = write!(h, "<h1>{title}</h1></header>");
+    let mut h = head(style);
     let visible: Vec<_> = doc.toolpaths.values().filter(|t| t.visible).collect();
     // as the Toolpath Summary and the notes' run times have them
     let (times, total) = cut_craft_core::notes::run_minutes(doc, &visible, &notes_context(setup));
@@ -367,6 +382,9 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
             .map_or_default(|(_, svg)| format!("<svg{svg}"));
         let _ = write!(h, "<h2>Job Layout</h2>{layout}");
     }
+    if style.cut_list {
+        h.push_str(&cut_list::section(&doc.cut_list, job.units));
+    }
     if style.notes && !doc.notes.is_empty() {
         // rich text with its variables filled in; everything typed is escaped
         let vars = if setup.variables.is_empty() {
@@ -424,6 +442,29 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
     }
     let _ = writeln!(h, "<footer>{title}</footer></body></html>");
     Ok(h)
+}
+
+/// The page's head, styles and header, as `style` has them.
+fn head(style: &Style) -> String {
+    let hex = |[r, g, b]: [u8; 3]| format!("#{r:02x}{g:02x}{b:02x}");
+    let title = escape(&style.title);
+    let mut h = format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"><title>{title}</title>\
+         <style>body{{font-family:sans-serif;max-width:60em;margin:auto}}svg{{max-width:100%;height:auto;border:1px solid #888}}\
+         .notes li.check{{list-style:none;margin-left:-1.2em}}table{{border-collapse:collapse}}td,th{{border:1px solid #888;padding:.2em .6em;text-align:left}}\
+         header,footer{{color:#fff;padding:.6em 1em;display:flex;align-items:center;gap:1em}}\
+         header{{background:{}}}footer{{background:{};margin-top:2em}}header img{{max-width:165px;max-height:52px}}\
+         header h1{{margin:0}}@media print{{body{{max-width:none}}header,footer{{print-color-adjust:exact;\
+         -webkit-print-color-adjust:exact}}h3,table{{break-inside:avoid}}.missing{{print-color-adjust:exact;-webkit-print-color-adjust:exact}}}}\
+         .missing{{color:#c00;font-weight:bold}}</style></head><body><header>",
+        hex(style.header),
+        hex(style.footer),
+    );
+    if !style.logo.is_empty() {
+        let _ = write!(h, "<img src=\"{}\" alt=\"Logo\">", escape(&style.logo));
+    }
+    let _ = write!(h, "<h1>{title}</h1></header>");
+    h
 }
 
 /// The Material Setup section: the block, Z zero, datum, safe Z, home, and in a
@@ -575,6 +616,116 @@ mod tests {
             "feed rates in inches a minute"
         );
         assert!(!html.contains("mm/min"), "{html}");
+    }
+
+    #[test]
+    fn the_cut_list_section_draws_the_plan_sent_to_the_job() {
+        use cut_craft_core::cut_list::plan::{
+            Blank, Cut, Placement, Plan, Rect, Route, Sheet, Size,
+        };
+        use cut_craft_core::cut_list::{CutList, CutPiece, CutStock};
+        let mut doc = cut_craft_core::testing::with_toolpath();
+        doc.job.units = Units::Inch;
+        let mm = |inches: f64| inches * 25.4;
+        let at = |x: f64, y: f64, l: f64, w: f64| Rect {
+            x: mm(x),
+            y: mm(y),
+            length: mm(l),
+            width: mm(w),
+        };
+        let place = |piece: &str, copy, r: Rect, route| Placement {
+            piece: piece.into(),
+            copy,
+            at: r,
+            cut: Size {
+                length: r.length,
+                width: r.width,
+            },
+            route,
+            ..Placement::default()
+        };
+        doc.cut_list = CutList {
+            pieces: vec![
+                CutPiece {
+                    id: "side".into(),
+                    name: "Side".into(),
+                    qty: 2,
+                    ..CutPiece::default()
+                },
+                CutPiece {
+                    id: "foot".into(),
+                    name: "Foot & toe".into(),
+                    qty: 1,
+                    ..CutPiece::default()
+                },
+            ],
+            stock: vec![CutStock {
+                id: "s1".into(),
+                material: "Birch".into(),
+                preset: "4 × 8 ft".into(),
+                ..CutStock::default()
+            }],
+            plan: Some(Plan {
+                sheets: vec![Sheet {
+                    stock: "s1".into(),
+                    number: 1,
+                    size: Size {
+                        length: mm(96.0),
+                        width: mm(48.0),
+                    },
+                    pieces: vec![
+                        place("side", 1, at(0.0, 0.0, 23.75, 11.75), Route::Saw),
+                        place("side", 2, at(0.0, 12.0, 23.75, 11.75), Route::Saw),
+                    ],
+                    blanks: vec![Blank {
+                        label: "A".into(),
+                        at: at(30.0, 0.0, 30.0, 15.0),
+                        parts: vec![place("foot", 1, at(0.5, 0.5, 8.0, 4.0), Route::Cnc)],
+                    }],
+                    cuts: vec![Cut {
+                        order: 1,
+                        x1: 0.0,
+                        y1: mm(11.75),
+                        x2: mm(96.0),
+                        y2: mm(11.75),
+                    }],
+                    ..Sheet::default()
+                }],
+                ..Plan::default()
+            }),
+            ..CutList::default()
+        };
+        let html = sheet(&doc, &Style::default()).unwrap();
+        assert!(html.contains("<h2>Cut List</h2>"));
+        assert!(html.contains("<h3>Sheet 1: Birch 4 × 8 ft</h3>"), "{html}");
+        // sizes as a tape reads them, names escaped, copies numbered, the cut numbered
+        assert!(
+            html.contains("<td>Side</td><td>2</td><td>23 3/4 × 11 3/4</td><td>2</td><td>0</td>")
+        );
+        assert!(html.contains("Foot &amp; toe"));
+        assert!(html.contains(">Side 2</text>"));
+        assert!(html.contains("<h3>Blank A on the CNC: 30 × 15 in</h3>"));
+        assert!(html.contains("font-weight=\"bold\">1</text>"));
+        // switched off in the editor, and left out when no plan was sent
+        let off = Style {
+            cut_list: false,
+            ..Style::default()
+        };
+        assert!(!sheet(&doc, &off).unwrap().contains("Cut List"));
+        doc.cut_list.plan = None;
+        assert!(
+            !sheet(&doc, &Style::default())
+                .unwrap()
+                .contains("<h2>Cut List")
+        );
+    }
+
+    #[test]
+    fn a_style_saved_before_the_cut_list_section_has_it_on() {
+        let mut saved = serde_json::to_value(Style::default()).unwrap();
+        saved.as_object_mut().unwrap().remove("cut_list");
+        let style: Style = serde_json::from_value(saved).unwrap();
+        assert!(style.cut_list);
     }
 
     #[test]

@@ -16,6 +16,7 @@ pub mod component;
 pub mod compute;
 pub mod constraint;
 pub mod csv;
+pub mod cut_list;
 pub mod cut_time;
 pub mod document;
 pub mod drag_knife;

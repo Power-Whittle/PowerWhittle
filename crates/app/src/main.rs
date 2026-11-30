@@ -24,6 +24,7 @@ mod bars;
 mod borders;
 mod busy;
 mod clipart;
+mod clo;
 mod commands;
 mod compute;
 mod credits;

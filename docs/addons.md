@@ -19,7 +19,7 @@ engine in `crates/scripting`.
 
 | `kind`    | What it is | How it appears in Cut Craft | Installs today? |
 |-----------|------------|-----------------------------|-----------------|
-| `tool`    | A helper program (and its data) that a Cut Craft tool runs behind the scenes | Through a Cut Craft tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons Cut Craft has a tool for (`addons::TOOLS`; today only `depth`) |
+| `tool`    | A helper program (and its data) that a Cut Craft tool runs behind the scenes | Through a Cut Craft tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons Cut Craft has a tool for (`addons::TOOLS`: `depth`, `borders` and `clo`) |
 | `gadget`  | One or more Lua gadgets | Items in the Gadgets menu, each with a Cut Craft settings form | Yes |
 | `content` | A content pack: clipart, models, textures and so on | Files in the Library | Not yet. See [content-packs.md](content-packs.md) (PR #200); `addons::usable` gains a `content` arm when the Library side lands |
 

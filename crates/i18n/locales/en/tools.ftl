@@ -87,6 +87,7 @@ tools-mirror = Mirror
 tools-distort-object = Distort Object
 tools-offset-vectors = Offset Vectors
 tools-nest-parts = Nest Parts
+tools-cut-list-optimizer = Cut List Optimizer
 tools-name-part = Name Part
 tools-engrave-part-names = Engrave Part Names
 tools-plate-production = Plate Production

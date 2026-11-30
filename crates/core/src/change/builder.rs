@@ -692,6 +692,17 @@ impl ChangeBuilder<'_> {
         }
     }
 
+    /// The Cut List Optimizer's whole cut list.
+    pub fn set_cut_list(&mut self, after: crate::cut_list::CutList) {
+        if self.doc.cut_list != after {
+            let before = Box::new(self.doc.cut_list.clone());
+            self.edits.push(Edit::SetCutList {
+                before,
+                after: Box::new(after),
+            });
+        }
+    }
+
     /// The points kept on their snaps, all of them.
     pub fn set_constraints(&mut self, after: Vec<crate::constraint::Constraint>) {
         if self.doc.constraints != after {

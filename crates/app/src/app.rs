@@ -17,6 +17,7 @@ mod command_form;
 mod commit;
 mod custom_toolbars;
 mod customize_toolbars;
+mod cut_list_window;
 mod cutting;
 mod depth;
 mod dialog_windows;
@@ -868,6 +869,8 @@ pub(crate) struct CutCraftApp {
     snap: unapplied::Unapplied<cut_craft_core::snap::SnapOptions>,
     /// Gadgets ▸ Job Setup Sheet Editor is open.
     job_sheet_window: bool,
+    /// Gadgets ▸ Cut List Optimizer: its window and settings window.
+    clo: cut_list_window::CutListWindow,
     /// Toolpaths ▸ Print Part Labels is open.
     part_labels_window: bool,
     /// Toolpaths ▸ Clearing Settings is open (or Clearing Settings… in a form's Cutting
