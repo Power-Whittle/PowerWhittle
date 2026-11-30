@@ -1,8 +1,7 @@
 //! A toolpath form's Tool, Clearing, Selector and Rest sections.
 
 use super::{
-    Align, HoverHint, Layout, Tool, ToolDatabase, Units, Value, egui, form, passes, reach,
-    surfacing, tabs, tr,
+    HoverHint, Tool, ToolDatabase, Units, Value, egui, form, passes, reach, surfacing, tabs, tr,
 };
 
 /// What a toolpath form's Tool section asks for.
@@ -957,10 +956,8 @@ pub(super) fn rest_section(
     ask
 }
 
-/// A category of a drop-down in a border filling its width, as menus draw theirs.
-pub(super) fn bordered(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.set_min_width(ui.available_width());
-        ui.with_layout(Layout::top_down_justified(Align::LEFT), add);
-    });
+/// The `n`th category of a drop-down, filling its width, set apart as menus set theirs
+/// ([`super::chrome::menu_group`]).
+pub(super) fn bordered(ui: &mut egui::Ui, n: usize, add: impl FnOnce(&mut egui::Ui)) {
+    super::chrome::menu_group(ui, n, add);
 }

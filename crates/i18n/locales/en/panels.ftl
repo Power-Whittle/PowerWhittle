@@ -113,3 +113,6 @@ panels-toolpaths-changed = ⚠ { $count ->
     [one] { $count } toolpath changed since it was made: recalculate before cutting
    *[other] { $count } toolpaths changed since they were made: recalculate before cutting
 }
+preview-coarse = ⚠ Coarse preview: { $spacing } apart
+preview-coarse-big-area = The toolpaths cover a big area, so the preview is drawn about { $spacing } apart to stay quick. Slide toward More detail for finer, if this computer can take it
+preview-coarse-card = This computer's graphics card takes no more points, so the preview is drawn about { $spacing } apart. The toolpaths and their G-code are not affected

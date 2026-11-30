@@ -1,6 +1,8 @@
 # src/app/views.rs
-views-2d-view-f2 = 2D View (F2)
-views-3d-view-f3 = 3D View (F3)
+views-2d-view = 2D View
+views-3d-view = 3D View
+views-2d = 2D
+views-3d = 3D
 views-a-horizontal-guide-its-position = A horizontal guide: its position is where it crosses the Y axis
 views-a-locked-guide-cannot-be = A locked guide cannot be dragged
 views-a-vertical-guide-its-position = A vertical guide: its position is where it crosses the X axis

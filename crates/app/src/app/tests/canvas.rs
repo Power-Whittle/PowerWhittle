@@ -25,7 +25,7 @@ fn click_text(h: &mut Harness, text: &str) {
 #[test]
 fn the_view_has_the_whole_width() {
     let h = canvas();
-    let view = h.text_at("2D View (F2)").expect("the view's own bar");
+    let view = h.text_at("2D View").expect("the view's own bar");
     assert!(
         view.x < 0.1 * h.window.x,
         "no side panel pushes the view over: {view:?}"
@@ -343,18 +343,19 @@ fn the_toolpaths_have_a_bar_of_their_own_beside_the_modeling_bar() {
 #[test]
 fn the_header_has_no_design_model_or_toolpaths_tab() {
     let mut h = canvas();
-    // the header's row is the Find a Tool box's; the chip along the foot is the one
-    // Toolpaths left, and the menus over the header keep theirs
+    // the header's row is the Find a Tool box's, the menus' own row: the Model and
+    // Toolpaths menus are there, but no tab after them; the chip along the foot is the one
+    // Toolpaths left
     let find = h
         .text_at(&cut_craft_i18n::tr!("layouts-canvas-find"))
         .expect("the header");
-    for name in ["Design", "Model", "Toolpaths"] {
+    for (name, menus) in [("Design", 0), ("Model", 1), ("Toolpaths", 1)] {
         let row: Vec<_> = h
             .texts_at(name)
             .into_iter()
             .filter(|p| (p.y - find.y).abs() < 4.0)
             .collect();
-        assert!(row.is_empty(), "{name}: {row:?}");
+        assert_eq!(row.len(), menus, "{name}: {row:?}");
     }
     // nor does an old Toolpaths tab, kept from before, hide either bar
     h.show_ribbon_tab("Toolpaths");

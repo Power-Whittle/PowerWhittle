@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -145,6 +145,15 @@ setting in one long list, as before.
 **Under every tab**, the setting it starts with, keeps it at the foot of every tab, so a
 change on any tab can be calculated at once. **Last tab only** puts **Next** there instead
 until the last tab, to go through every tab before calculating.
+
+**Options ▸ Appearance ▸ Menu groups** sets how a menu's groups of items are set apart.
+**Lines**, the setting it starts with, draws a thin line between groups, so every menu and
+right-click menu is as short as it can be. **Boxes** puts each group in a box of its own.
+
+**Options ▸ Appearance ▸ Tabs in the menu bar** puts the [Ribbon](help:layout_ribbon)'s
+Design, Model and Toolpaths tabs, and the [Canvas](help:layout_canvas) layout's **Find a
+tool** box, in the menu bar's row, after the menus, so your drawing gets a row more. It starts
+on. Turn it off to give them a row of their own under the menus.
 
 **[Ribbon](help:layout_ribbon)**: Design, Model and Toolpaths tabs across the top, each a row
 of tool groups, the sheets, layers and toolpath list on the left, and the open form on the

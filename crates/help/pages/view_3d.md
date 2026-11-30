@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: job_setup, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail
 ---
 
@@ -18,7 +18,8 @@ up to the [Preview detail](help:preview_detail) slider on the Toolpaths page's P
 - **Double-click** off the job, or press **F**, to fit the whole job in the view.
 - The **view cube** in the top corner turns the view too: see **The view cube**
   below.
-- **Top**, **Front**, **Right** and **Iso** along the top jump to those views; **Fit**
+- **Top**, **Front**, **Right** and **Iso**, in the small bar over the top left of the
+  view, jump to those views; **Fit**
   fits the job; **Perspective** makes near things larger, as your eye sees them; **Vectors**
   shows or hides the vectors drawn over the model.
 
@@ -153,7 +154,7 @@ Design page.
 
 ## Auto-rotate
 
-**Auto-rotate**, at the end of the row along the top, turns the job round and round on
+**Auto-rotate**, at the end of the small bar over the top left of the view, turns the job round and round on
 the spot, so you can see every side of it. Use it to check cuts that the lighting or the
 angle hides: a shallow pocket, a groove on the far side, a V-carve in shadow.
 

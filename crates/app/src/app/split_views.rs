@@ -244,9 +244,9 @@ impl CutCraftApp {
             }
         }
         let name = if big_2d {
-            tr!("views-3d-view-f3")
+            tr!("views-3d-view")
         } else {
-            tr!("views-2d-view-f2")
+            tr!("views-2d-view")
         };
         ui.painter().text(
             bar.left_center() + egui::vec2(margin, 0.0),

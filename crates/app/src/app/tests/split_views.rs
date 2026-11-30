@@ -16,7 +16,7 @@ fn the_top_bar_puts_one_view_in_a_corner_and_swap_makes_it_the_big_one() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert_eq!(h.view(), &View::TwoD);
-    let name = last_text(&h, "3D View (F3)");
+    let name = last_text(&h, "3D View");
     let room = h.ctx.content_rect();
     assert!(
         name.x > room.center().x && name.y > room.center().y,
@@ -29,10 +29,7 @@ fn the_top_bar_puts_one_view_in_a_corner_and_swap_makes_it_the_big_one() {
         "⇄ makes the small view the big one"
     );
     h.frame(vec![]);
-    assert!(
-        !h.texts_at("2D View (F2)").is_empty(),
-        "2D is now the small one"
-    );
+    assert!(!h.texts_at("2D View").is_empty(), "2D is now the small one");
     h.invoke("split_picture");
     assert_eq!(h.split(), None, "a second click shows one view again");
 }
@@ -43,7 +40,7 @@ fn the_small_views_bar_drags_it_to_another_corner() {
     h.given_split(Some(Split::Picture));
     h.frame(vec![]);
     h.frame(vec![]);
-    let name = last_text(&h, "3D View (F3)");
+    let name = last_text(&h, "3D View");
     let room = h.ctx.content_rect();
     h.drag(name, room.left_top() + egui::vec2(200.0, 200.0));
     assert_eq!(h.small_view_corner(), egui::Align2::LEFT_TOP);
@@ -104,7 +101,7 @@ fn the_small_view_snaps_only_when_let_go() {
     h.given_split(Some(Split::Picture));
     h.frame(vec![]);
     h.frame(vec![]);
-    let from = last_text(&h, "3D View (F3)");
+    let from = last_text(&h, "3D View");
     let to = h.ctx.content_rect().left_top() + egui::vec2(200.0, 200.0);
     h.frame(vec![Event::PointerMoved(from)]);
     h.press(from, true, Modifiers::NONE);

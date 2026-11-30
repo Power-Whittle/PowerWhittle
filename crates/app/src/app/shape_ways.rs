@@ -80,7 +80,7 @@ impl CutCraftApp {
         }
         let current = form.way;
         let mut picked = None;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(tr!("form-way-caption"));
             for way in ways {
                 let response = ui

@@ -59,6 +59,28 @@ pub struct Appearance {
     #[serde(default)]
     #[schemars(title = "Calculate button")]
     pub calculate_button: CalculateButton,
+    /// How a menu's groups of items are set apart. Lines: a thin line between groups, so a
+    /// menu is as short as it can be. Boxes: each group in a box of its own
+    #[serde(default)]
+    #[schemars(title = "Menu groups")]
+    pub menu_groups: MenuGroups,
+    /// Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
+    /// row, after the menus, so the drawing has a row more. Off: a row of their own under
+    /// the menus
+    #[serde(default = "super::view::yes")]
+    #[schemars(title = "Tabs in the menu bar")]
+    pub tabs_in_menu_bar: bool,
+}
+
+/// How a menu's groups of items are set apart (Options ▸ Appearance ▸ Menu groups).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum MenuGroups {
+    /// A thin line between groups: shorter menus
+    #[default]
+    Lines,
+    /// Each group in a box of its own
+    Boxes,
 }
 
 /// How a tool form's settings are laid out (Options ▸ Appearance ▸ Tool forms).
@@ -144,6 +166,8 @@ impl Default for Appearance {
             form_pictures: FormPictures::default(),
             tool_forms: ToolForms::default(),
             calculate_button: CalculateButton::default(),
+            menu_groups: MenuGroups::default(),
+            tabs_in_menu_bar: true,
         }
     }
 }

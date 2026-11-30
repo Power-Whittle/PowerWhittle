@@ -279,11 +279,13 @@ impl CutCraftApp {
     /// ([`fitted_height`]), for a floating form to grow and shrink to fit the tab shown.
     pub(super) fn form_panel(&mut self, ui: &mut egui::Ui) {
         let given = ui.max_rect().height();
-        egui::Panel::bottom("form_foot").show(ui, |ui| {
-            ui.add_space(ui.spacing().item_spacing.y);
-            self.form_error(ui);
-            self.form_buttons(ui);
-        });
+        egui::Panel::bottom("form_foot")
+            .frame(super::chrome::nested())
+            .show(ui, |ui| {
+                ui.add_space(ui.spacing().item_spacing.y);
+                self.form_error(ui);
+                self.form_buttons(ui);
+            });
         // Notes fill the panel with their own editor and Variable Explorer
         if self.form.as_ref().is_some_and(|f| f.id == "notes") {
             forget_fitted_height(ui.ctx());
@@ -293,11 +295,13 @@ impl CutCraftApp {
             return;
         }
         if self.form_is_tabbed() {
-            egui::Panel::top("form_top").show(ui, |ui| {
-                self.form_heading(ui);
-                self.way_picker(ui);
-                self.form_tab_strip(ui);
-            });
+            egui::Panel::top("form_top")
+                .frame(super::chrome::nested())
+                .show(ui, |ui| {
+                    self.form_heading(ui);
+                    self.way_picker(ui);
+                    self.form_tab_strip(ui);
+                });
         }
         // filling the room left, so what it lacks or has spare is the room less its content
         let settings = egui::ScrollArea::vertical()

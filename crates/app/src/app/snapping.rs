@@ -313,9 +313,11 @@ impl CutCraftApp {
             &mut open,
             |ui| {
                 unapplied::hold_close(ui, dirty);
-                egui::Panel::bottom("snapping_buttons").show(ui, |ui| {
-                    button = unapplied::footer(ui, dirty);
-                });
+                egui::Panel::bottom("snapping_buttons")
+                    .frame(super::chrome::nested())
+                    .show(ui, |ui| {
+                        button = unapplied::footer(ui, dirty);
+                    });
                 if closing {
                     answer = unapplied::question(ui.ctx(), "snapping_apply_question");
                 }

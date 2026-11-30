@@ -26,7 +26,9 @@ fn maximised(ctx: &egui::Context) -> bool {
 
 /// After the menus, in the menu bar: the window buttons at the right, the window's title
 /// centred, and the space between to drag the window by (twice clicked, it maximises).
-pub(super) fn controls(ui: &mut egui::Ui, title: &str) {
+/// `before` draws, right to left, what goes just before the window buttons (Canvas's Find
+/// a Tool box).
+pub(super) fn controls(ui: &mut egui::Ui, title: &str, before: impl FnOnce(&mut egui::Ui)) {
     let ctx = ui.ctx().clone();
     let maximised = maximised(&ctx);
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -40,17 +42,19 @@ pub(super) fn controls(ui: &mut egui::Ui, title: &str) {
             }
         }
         let row = ui.min_rect().y_range();
+        before(ui);
         title_and_drag_space(ui, title, maximised, row);
     });
 }
 
 /// After the menus, in a Mac's menu row (which shares the title bar with the system's own
 /// buttons): the window's title centred, and the space to drag the window by.
-pub(super) fn title_and_drag(ui: &mut egui::Ui, title: &str) {
+pub(super) fn title_and_drag(ui: &mut egui::Ui, title: &str, before: impl FnOnce(&mut egui::Ui)) {
     let maximised = maximised(ui.ctx());
     // the menus' row, as tall as the title bar beside the traffic lights
     let row = ui.min_rect().y_range();
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        before(ui);
         title_and_drag_space(ui, title, maximised, row);
     });
 }

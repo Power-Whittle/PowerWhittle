@@ -354,14 +354,36 @@ pub(super) fn side_tabs_width(style: &egui::Style) -> f32 {
     style.spacing.interact_size.y + 2.0 * style.spacing.item_spacing.y
 }
 
-/// How far the views start below the top of the room the pages share: the central panel's
-/// margin, the top bar and the line under it, as `views` lays them out.
+/// The views' panel: a hairline of room round the drawing and none wasted, so the drawing
+/// runs up to the pages, the top bar and the status bar.
+pub(super) fn views_frame(style: &egui::Style) -> egui::Frame {
+    let gap = views_gap(style);
+    egui::Frame::central_panel(style).inner_margin(egui::Margin {
+        left: gap,
+        right: gap,
+        top: gap,
+        bottom: 0,
+    })
+}
+
+/// The room round the views: the window's smallest gap, whole points.
+fn views_gap(style: &egui::Style) -> i8 {
+    // a small spacing of a few points: no truncation
+    #[allow(clippy::cast_possible_truncation)]
+    let gap = style.spacing.item_spacing.y.round() as i8;
+    gap
+}
+
+/// The room taken by the line under the top bar, its line and the gaps either side of it.
+pub(super) const VIEWS_LINE: f32 = 3.0;
+
+/// How far the views start below the top of the room the pages share: the views' margin,
+/// the top bar and the line under it, as `views` lays them out.
 pub(super) fn views_top(style: &egui::Style) -> f32 {
     let s = &style.spacing;
     let bar = s.interact_size.y + 2.0 * s.button_padding.y;
-    // `ui.separator()`'s own room, and the gap after the bar and after the line
-    let line = 6.0;
-    egui::Frame::central_panel(style).total_margin().top + bar + line + 2.0 * s.item_spacing.y
+    // the separator's own room, and the gap after the bar and after the line
+    views_frame(style).total_margin().top + bar + VIEWS_LINE + 2.0 * s.item_spacing.y
 }
 
 /// How wide the Design and Toolpaths pages are in `ui`'s room, docked or flown out (see
@@ -404,6 +426,19 @@ pub(super) fn show_page<R>(
         })
         .response
         .rect
+}
+
+/// A side panel's contents kept inside the panel: drawn in a child clipped to its room, so
+/// a row too wide for it (a long name, a row that cannot wrap) is cut off at its edge
+/// rather than pushing the panel's inner edge over the views, as egui would.
+pub(super) fn contained<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    // what is left of the panel: a panel at its foot (the Ribbon's tip box) has taken its own
+    let room = ui.available_rect_before_wrap();
+    let mut inside = ui.new_child(egui::UiBuilder::new().max_rect(room).layout(*ui.layout()));
+    inside.shrink_clip_rect(room);
+    let r = add(&mut inside);
+    ui.allocate_rect(room, egui::Sense::hover());
+    r
 }
 
 /// A resizable page beside the views: it starts [`DESIGN_PANEL_WIDTHS`] wide and never takes

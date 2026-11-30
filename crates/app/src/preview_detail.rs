@@ -208,21 +208,18 @@ pub fn about(grid: &Grid, units: cut_craft_core::document::Units) -> String {
     )
 }
 
-/// The red note under the slider when the preview is coarser than it asks, saying why and
-/// what to do; `None` when it is as fine as asked.
-pub fn limit_note(grid: &Grid, units: cut_craft_core::document::Units) -> Option<String> {
+/// The red note under the slider when the preview is coarser than it asks: one short line,
+/// and why and what to do for its hover; `None` when it is as fine as asked.
+pub fn limit_note(grid: &Grid, units: cut_craft_core::document::Units) -> Option<(String, String)> {
     let spacing = units.length(grid.cell, 3);
-    Some(match grid.limit? {
-        Limit::Slider => format!(
-            "⚠ The toolpaths cover a big area, so the preview is drawn about {spacing} \
-             apart to stay quick. Slide toward More detail for finer, if this computer can \
-             take it"
-        ),
-        Limit::Card => format!(
-            "⚠ This computer's graphics card takes no more points, so the preview is drawn \
-             about {spacing} apart. The toolpaths and their G-code are not affected"
-        ),
-    })
+    let why = match grid.limit? {
+        Limit::Slider => cut_craft_i18n::tr!("preview-coarse-big-area", spacing = spacing.clone()),
+        Limit::Card => cut_craft_i18n::tr!("preview-coarse-card", spacing = spacing.clone()),
+    };
+    Some((
+        cut_craft_i18n::tr!("preview-coarse", spacing = spacing),
+        why,
+    ))
 }
 
 #[cfg(test)]
@@ -375,6 +372,7 @@ mod tests {
         assert!(
             limit_note(&small, cut_craft_core::document::Units::Mm)
                 .unwrap()
+                .1
                 .contains("graphics card")
         );
         let fine = grid(&job, Some(job.area()), 0, Some(10_000_000));

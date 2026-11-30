@@ -538,7 +538,6 @@ pub fn strip(
             }
         }
     });
-    ui.separator();
     *picked != before
 }
 
