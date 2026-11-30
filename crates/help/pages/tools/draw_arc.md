@@ -9,7 +9,7 @@ see-also: draw_circle, draw_curve, span_to_arc
 
    ![Step 1](pictures/draw_arc/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Arc**.
+2. On the Design page, press **Draw Arc** (under Create Vectors).
 
    ![Step 2](pictures/draw_arc/step-2.png)
 

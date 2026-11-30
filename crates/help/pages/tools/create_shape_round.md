@@ -9,7 +9,7 @@ see-also: create_shape, create_shape_angled, create_shape_smooth
 
    ![Step 1](pictures/create_shape_round/step-1.png)
 
-2. On the Design page, open **Model** and press **Create Shape: Round** (under Shape Creation).
+2. Open **Model** and press **Create Shape: Round** (under Shape Creation).
 
    ![Step 2](pictures/create_shape_round/step-2.png)
 

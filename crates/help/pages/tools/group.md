@@ -11,7 +11,7 @@ Double-click a group to step inside it and change one thing in it. See [Groups](
 
    ![Step 1](pictures/group/step-1.png)
 
-2. On the Design page, under **Edit**, press **Group**.
+2. On the Design page, press **Group** (under Select and Edit).
 
    ![Step 2](pictures/group/step-2.png)
 

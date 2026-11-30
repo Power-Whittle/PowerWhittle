@@ -28,7 +28,7 @@ Start the screen reader before or after PowerWhittle; either way it picks PowerW
 - **Ctrl+Plus** and **Ctrl+Minus** make everything bigger or smaller.
   [Edit ▸ Options ▸ Appearance ▸ Text size](help:settings) sets the size it starts at.
 
-![Text size, at the foot of Edit ▸ Options ▸ Appearance](pictures/options-appearance.png)
+![Text size, under Edit ▸ Options ▸ Appearance](pictures/options-appearance.png)
 
 ## What you hear in a form
 

@@ -5,7 +5,7 @@ see-also: save_toolpaths, material_setup
 
 ## Steps
 
-1. Tiling cuts a job bigger than your machine in pieces: the board is moved along between tiles. On the Toolpaths page (the **Toolpaths** tab in the Ribbon), press **Toolpath Tiling** under **Big Jobs** (on the **Output** tab in the Classic layout).
+1. Tiling cuts a job bigger than your machine in pieces: the board is moved along between tiles. On the Toolpaths page, press **Toolpath Tiling** (under Big Jobs).
 
    ![Step 1](pictures/toolpath_tiling/step-1.png)
 

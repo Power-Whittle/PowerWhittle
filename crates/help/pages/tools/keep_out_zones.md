@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-24
+reviewed: 2026-11-30
 see-also: material_setup, profile_toolpath, collisions
 ---
 
@@ -17,12 +17,15 @@ see-also: material_setup, profile_toolpath, collisions
 
    ![Step 3](pictures/keep_out_zones/step-3.png)
 
-4. Set the **Clamp Height**: how tall the clamps stand above the top of the material (measure to the highest point; a screw head counts). The bit already keeps out of the zones, but the wider collet nut and spindle can come down over a clamp beside a deep cut; with the height set, the checks warn of it. See [Collet and Holder Collisions](help:collisions).
+4. Give the zones a **Name** (they are labelled Clamp 1, Clamp 2…), then press **OK**. A toolpath that would cut into a zone is not made.
 
-5. Give the zones a **Name** (they are labelled Clamp 1, Clamp 2…), then press **OK**. A toolpath that would cut into a zone is not made.
-
-   ![Naming the zones](pictures/keep_out_zones/step-4.png)
+   ![Step 4](pictures/keep_out_zones/step-4.png)
 
 ## Good to know
 
 A keep-out zone is an area the bit must not pass over, whichever toolpath it is cutting.
+
+Set the **Clamp Height** too, before **OK**: how tall the clamps stand above the top of the
+material (measure to the highest point; a screw head counts). The bit already keeps out of
+the zones, but the wider collet nut and spindle can come down over a clamp beside a deep cut;
+with the height set, the checks warn of it. See [Collet and Holder Collisions](help:collisions).

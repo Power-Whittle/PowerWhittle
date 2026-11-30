@@ -8,7 +8,7 @@ the bottom up, so a level on top can add to or cut into everything under it.
 
 ## Steps
 
-1. Open **Components** at the top of the Design page and right-click a level's name.
+1. Open **Components** and right-click a level's name.
 
    ![Step 1](pictures/insert_level/step-1.png)
 

@@ -9,7 +9,7 @@ see-also: create_shape, sculpt, offset_model
 
    ![Step 1](pictures/add_draft/step-1.png)
 
-2. On the Design page, under **Model**, press **Add Draft to Model**.
+2. Open **Model** and press **Add Draft to Model** (under Shape Editing).
 
    ![Step 2](pictures/add_draft/step-2.png)
 

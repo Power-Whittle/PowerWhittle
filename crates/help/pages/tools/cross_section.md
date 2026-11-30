@@ -9,7 +9,7 @@ see-also: two_rail_sweep, extrude_and_weave, create_shape
 
    ![Step 1](pictures/cross_section/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Cross Section Vector**.
+2. Open **Model** and press **Create Cross Section Vector** (under Shape Editing).
 
    ![Step 2](pictures/cross_section/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: add_sheet, cut_list, profile_toolpath
 
    ![Step 1](pictures/nest_parts/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Nest Parts**.
+2. On the Design page, press **Nest Parts** (under Offset and Layout).
 
    ![Step 2](pictures/nest_parts/step-2.png)
 

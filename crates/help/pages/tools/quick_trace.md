@@ -9,7 +9,7 @@ see-also: trace_bitmap, import_vectors_bitmap, fit_curves_to_vectors
 
    ![Step 1](pictures/quick_trace/step-1.png)
 
-2. On the Design page, under **Create**, press **Quick Trace**.
+2. On the Design page, press **Quick Trace** (under Create Vectors).
 
    ![Step 2](pictures/quick_trace/step-2.png)
 

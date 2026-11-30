@@ -9,7 +9,7 @@ see-also: texture_toolpath, vector_texture, decorative_relief
 
    ![Step 1](pictures/texture_area/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Texture Area**.
+2. Open **Model** and press **Create Texture Area** (under Shape Creation).
 
    ![Step 2](pictures/texture_area/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: trace_bitmap, draw_freehand, node_edit
 
    ![Step 1](pictures/fit_curves_to_vectors/step-1.png)
 
-2. On the Design page, under **Edit**, press **Fit Curves to Vectors**.
+2. On the Design page, press **Fit Curves to Vectors** (under Select and Edit).
 
    ![Step 2](pictures/fit_curves_to_vectors/step-2.png)
 

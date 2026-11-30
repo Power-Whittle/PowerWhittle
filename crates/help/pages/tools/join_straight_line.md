@@ -9,7 +9,7 @@ see-also: join_vectors, join_smooth_curve, join_move_end_points
 
    ![Step 1](pictures/join_straight_line/step-1.png)
 
-2. On the Design page, under **Edit**, press **Join With Straight Line**.
+2. On the Design page, press **Join With Straight Line** (under Join, Combine and Trim).
 
    ![Step 2](pictures/join_straight_line/step-2.png)
 

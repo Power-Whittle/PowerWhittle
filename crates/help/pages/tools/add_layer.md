@@ -9,7 +9,7 @@ the cut-out on another, and show, hide or select each on its own.
 
 ## Steps
 
-1. Open **Layers** at the top of the Design page and press **Add Layer** under the list.
+1. Open **Layers** and press **Add Layer** under the list.
 
    ![Step 1](pictures/add_layer/step-1.png)
 

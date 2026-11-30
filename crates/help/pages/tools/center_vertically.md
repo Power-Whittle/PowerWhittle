@@ -9,7 +9,7 @@ see-also: center_horizontally, align_top, space_vertically
 
    ![Step 1](pictures/center_vertically/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Centre Vertically**.
+2. On the Design page, press **Centre Vertically** (under Align Objects).
 
    ![Step 2](pictures/center_vertically/step-2.png)
 

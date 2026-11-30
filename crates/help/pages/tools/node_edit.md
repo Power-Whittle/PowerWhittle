@@ -9,7 +9,7 @@ see-also: move_node, move_handle, span_to_bezier, insert_point, smooth_point
 
    ![Step 1](pictures/node_edit/step-1.png)
 
-2. On the Design page, under **Edit**, press **Node Edit**.
+2. On the Design page, press **Node Edit** (under Select and Edit).
 
    ![Step 2](pictures/node_edit/step-2.png)
 

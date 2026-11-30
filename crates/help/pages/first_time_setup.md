@@ -27,7 +27,7 @@ or if you set it up wrong the first time.
    each time** or **No**. A crash report says what PowerWhittle was doing when it closed;
    your user name, folders and file names are left out of it. See
    [Reporting a bug](help:bug_reports).
-5. **How should the window be laid out?** Click **Ribbon**, **Rail** or **Classic**. Each
+5. **How should the window be laid out?** Click **Ribbon**, **Rail**, **Canvas** or **Classic**. Each
    shows a picture of it. Ribbon is picked to start with and suits most people. Change it
    any time with [Window Layout](help:interface_layout).
 

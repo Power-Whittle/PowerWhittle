@@ -9,7 +9,7 @@ see-also: create_shape, component_properties, level_properties
 
    ![Step 1](pictures/add_zero_plane/step-1.png)
 
-2. On the Design page, under **Model**, press **Add Zero Plane**.
+2. Open **Model** and press **Add Zero Plane** (under Shape Creation).
 
    ![Step 2](pictures/add_zero_plane/step-2.png)
 

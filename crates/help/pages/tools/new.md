@@ -9,7 +9,7 @@ see-also: setup_material, job_setup, open, load_template
 
    ![Step 1](pictures/new/step-1.png)
 
-2. Press **New** (under File Operations, at the top of the Design page). A blank sheet opens: change its size with [Set Up Material](help:setup_material).
+2. Press **New** (under File Operations on the Design page). A blank sheet opens: change its size with [Set Up Material](help:setup_material).
 
    ![Step 2](pictures/new/step-2.png)
 

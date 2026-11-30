@@ -9,7 +9,7 @@ see-also: weld_vectors, subtract_vectors, trim_objects
 
    ![Step 1](pictures/overlap_intersect/step-1.png)
 
-2. On the Design page, under **Edit**, press **Overlap**.
+2. On the Design page, press **Overlap** (under Join, Combine and Trim).
 
    ![Step 2](pictures/overlap_intersect/step-2.png)
 

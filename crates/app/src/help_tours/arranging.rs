@@ -19,7 +19,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Edit Picture**.",
+                caption: "On the Design page, press **Edit Picture** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:edit_picture"),
             },
@@ -44,7 +44,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Crop Bitmap**.",
+                caption: "On the Design page, press **Crop Bitmap** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:crop_bitmap"),
             },
@@ -69,7 +69,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Join Vectors**.",
+                caption: "On the Design page, press **Join Vectors** (under Join, Combine and \
+                          Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:join_vectors"),
             },
@@ -94,7 +95,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Join Open Ends**.",
+                caption: "On the Design page, press **Join Open Ends** (under Join, Combine and \
+                          Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:join_open_ends"),
             },
@@ -119,7 +121,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Join With Straight Line**.",
+                caption: "On the Design page, press **Join With Straight Line** (under Join, \
+                          Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:join_straight_line"),
             },
@@ -144,7 +147,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Join With Smooth Curve**.",
+                caption: "On the Design page, press **Join With Smooth Curve** (under Join, \
+                          Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:join_smooth_curve"),
             },
@@ -169,7 +173,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Join By Moving End Points**.",
+                caption: "On the Design page, press **Join By Moving End Points** (under Join, \
+                          Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:join_move_end_points"),
             },
@@ -194,7 +199,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Close / Extend Vector**.",
+                caption: "On the Design page, press **Close / Extend Vector** (under Join, \
+                          Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:close_extend_vector"),
             },
@@ -219,7 +225,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Weld Vectors**.",
+                caption: "On the Design page, press **Weld Vectors** (under Join, Combine and \
+                          Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:weld_vectors"),
             },
@@ -244,7 +251,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Subtract Vectors**.",
+                caption: "On the Design page, press **Subtract Vectors** (under Join, Combine \
+                          and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:subtract_vectors"),
             },
@@ -269,7 +277,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Overlap**.",
+                caption: "On the Design page, press **Overlap** (under Join, Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:overlap_intersect"),
             },
@@ -294,7 +302,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Interactive Vector Trim**.",
+                caption: "On the Design page, press **Interactive Vector Trim** (under Join, \
+                          Combine and Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:interactive_vector_trim"),
             },
@@ -319,7 +328,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Trim Objects**.",
+                caption: "On the Design page, press **Trim Objects** (under Join, Combine and \
+                          Trim).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:trim_objects"),
             },
@@ -344,7 +354,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre in Material** (under Align Objects).",
+                caption: "On the Design page, press **Centre in Material** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_in_material"),
             },
@@ -369,7 +379,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre Horizontally in Material**.",
+                caption: "On the Design page, press **Centre Horizontally in Material** (under \
+                          Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_horizontally_in_material"),
             },
@@ -394,7 +405,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre Vertically in Material**.",
+                caption: "On the Design page, press **Centre Vertically in Material** (under \
+                          Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_vertically_in_material"),
             },
@@ -419,7 +431,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre**.",
+                caption: "On the Design page, press **Centre** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center"),
             },
@@ -444,7 +456,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Align Left**.",
+                caption: "On the Design page, press **Align Left** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:align_left"),
             },
@@ -469,7 +481,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Align Right**.",
+                caption: "On the Design page, press **Align Right** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:align_right"),
             },
@@ -494,7 +506,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Align Top**.",
+                caption: "On the Design page, press **Align Top** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:align_top"),
             },
@@ -519,7 +531,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Align Bottom**.",
+                caption: "On the Design page, press **Align Bottom** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:align_bottom"),
             },
@@ -544,7 +556,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre Horizontally**.",
+                caption: "On the Design page, press **Centre Horizontally** (under Align \
+                          Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_horizontally"),
             },
@@ -569,7 +582,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Centre Vertically**.",
+                caption: "On the Design page, press **Centre Vertically** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_vertically"),
             },
@@ -594,7 +607,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Space Left to Right**.",
+                caption: "On the Design page, press **Space Left to Right** (under Align \
+                          Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:left_to_right"),
             },
@@ -619,7 +633,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Space Right to Left**.",
+                caption: "On the Design page, press **Space Right to Left** (under Align \
+                          Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:right_to_left"),
             },
@@ -644,7 +659,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Space Top to Bottom**.",
+                caption: "On the Design page, press **Space Top to Bottom** (under Align \
+                          Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:top_to_bottom"),
             },
@@ -669,7 +685,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Space Bottom to Top**.",
+                caption: "On the Design page, press **Space Bottom to Top** (under Align \
+                          Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:bottom_to_top"),
             },
@@ -719,7 +736,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Rotate**.",
+                caption: "On the Design page, press **Rotate** (under Transform Objects).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:rotate"),
             },
@@ -744,7 +761,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Set Size**.",
+                caption: "On the Design page, press **Set Size** (under Transform Objects).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:set_size"),
             },
@@ -769,7 +786,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Mirror**.",
+                caption: "On the Design page, press **Mirror** (under Transform Objects).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:mirror"),
             },
@@ -794,7 +811,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Distort Object**.",
+                caption: "On the Design page, press **Distort Object** (under Transform Objects).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:distort_object"),
             },
@@ -819,7 +836,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Offset Vectors**.",
+                caption: "On the Design page, press **Offset Vectors** (under Offset and Layout).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:offset_vectors"),
             },
@@ -844,7 +861,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Nest Parts**.",
+                caption: "On the Design page, press **Nest Parts** (under Offset and Layout).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:nest_parts"),
             },
@@ -869,7 +886,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Name Part**.",
+                caption: "On the Design page, press **Name Part** (under Offset and Layout).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:name_part"),
             },
@@ -894,7 +911,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Engrave Part Names**.",
+                caption: "On the Design page, press **Engrave Part Names** (under Offset and \
+                          Layout).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:engrave_part_names"),
             },
@@ -919,7 +937,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Plate Production**.",
+                caption: "On the Design page, press **Plate Production** (under Offset and \
+                          Layout).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:plate_production"),
             },
@@ -969,7 +988,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Circular Copy**.",
+                caption: "On the Design page, press **Circular Copy** (under Array Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:circular_copy"),
             },
@@ -994,7 +1013,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Arrange**, press **Copy Along Vectors**.",
+                caption: "On the Design page, press **Copy Along Vectors** (under Array Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:copy_along_vectors"),
             },

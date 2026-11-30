@@ -8,7 +8,7 @@ in **Components**.
 
 ## Steps
 
-1. Open **Components** at the top of the Design page and right-click the level to remove.
+1. Open **Components** and right-click the level to remove.
 
    ![Step 1](pictures/delete_level/step-1.png)
 

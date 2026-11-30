@@ -38,7 +38,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "PowerWhittle opens with a blank job, made with your Job Defaults. To \
                           change this job's material, press **Set Up Material** (under File \
-                          Operations, at the top of the Design page).",
+                          Operations on the Design page).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     on_design_tab(app, 0);
@@ -409,7 +409,7 @@ pub(super) const TOURS: &[Tour] = &[
                         .get("profile_toolpath")
                         .map(cut_craft_core::DynCommand::default_params);
                     if let Some(params) = params {
-                        let _ = app.apply("profile_toolpath", &params);
+                        super::apply_checked(app, "profile_toolpath", &params);
                     }
                     app.doc.selection.clear();
                     app.pages.set_pinned(Page::Toolpaths, true);

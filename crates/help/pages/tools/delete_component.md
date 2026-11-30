@@ -8,7 +8,7 @@ see-also: component_properties, delete_items, show_hide
 
 ## Steps
 
-1. Open **Components** at the top of the Design page and right-click the component to remove.
+1. Open **Components** and right-click the component to remove.
 
    ![Step 1](pictures/delete_component/step-1.png)
 

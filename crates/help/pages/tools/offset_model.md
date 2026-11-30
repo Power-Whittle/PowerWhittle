@@ -9,7 +9,7 @@ see-also: scale_model_z_height, create_shape, sculpt
 
    ![Step 1](pictures/offset_model/step-1.png)
 
-2. On the Design page, under **Model**, press **Offset Model**.
+2. Open **Model** and press **Offset Model** (under Shape Editing).
 
    ![Step 2](pictures/offset_model/step-2.png)
 

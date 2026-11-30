@@ -167,7 +167,9 @@ impl CutCraftApp {
             ui.separator();
             ui.horizontal(|ui| {
                 let use_it = super::chrome::primary(ui, tr!("layout-choice-use-this-layout"));
-                if ui.add(use_it).clicked() {
+                let used = ui.add(use_it);
+                crate::marks::note(ui, "button:use_this_layout", used.rect);
+                if used.clicked() {
                     answered = Some(Some(question.chosen));
                 }
                 let keep = if question.after_update {

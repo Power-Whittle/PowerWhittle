@@ -9,7 +9,7 @@ see-also: level_properties, insert_level, move_to_level
 
    ![Step 1](pictures/component_levels/step-1.png)
 
-2. On the Design page, under **Model**, press **Component Levels**.
+2. Open **Model** and press **Component Levels** (under Shape Editing).
 
    ![Step 2](pictures/component_levels/step-2.png)
 

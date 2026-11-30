@@ -2247,8 +2247,6 @@ setting-gap-a1b96f = Gap
 setting-x-and-y-are-the-156819 = X and Y are the gaps between the copies' extents
 setting-the-distance-between-copies-across-ff7e75 = The distance between copies across the job
 setting-the-distance-between-copies-up-25e799 = The distance between copies up the job
-setting-only-cc6917 = Only
-setting-set-on-each-array-toolpath-278a82 = Set on each array toolpath made: the one source it copies
 
 ## Merged Toolpath (merged_toolpath)
 setting-what-the-toolpath-is-called-8a726a =

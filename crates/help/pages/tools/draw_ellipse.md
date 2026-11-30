@@ -9,7 +9,7 @@ see-also: draw_circle, draw_rectangle, draw_polygon
 
    ![Step 1](pictures/draw_ellipse/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Ellipse**.
+2. On the Design page, press **Draw Ellipse** (under Create Vectors).
 
    ![Step 2](pictures/draw_ellipse/step-2.png)
 

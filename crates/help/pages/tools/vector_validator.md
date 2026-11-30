@@ -9,7 +9,7 @@ see-also: select_all_open_vectors, select_all_duplicate_vectors, join_vectors
 
    ![Step 1](pictures/vector_validator/step-1.png)
 
-2. On the Design page, under **Edit**, press **Vector Validator**.
+2. On the Design page, press **Vector Validator** (under Select and Edit).
 
    ![Step 2](pictures/vector_validator/step-2.png)
 

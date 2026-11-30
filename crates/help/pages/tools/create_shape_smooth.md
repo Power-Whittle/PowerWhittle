@@ -9,7 +9,7 @@ see-also: create_shape, create_shape_round, smooth_selected_components
 
    ![Step 1](pictures/create_shape_smooth/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Shape: Smooth**.
+2. Open **Model** and press **Create Shape: Smooth** (under Shape Creation).
 
    ![Step 2](pictures/create_shape_smooth/step-2.png)
 

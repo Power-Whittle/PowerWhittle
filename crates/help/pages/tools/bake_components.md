@@ -9,7 +9,7 @@ see-also: component_properties, group_components, export_as_stl
 
    ![Step 1](pictures/bake_components/step-1.png)
 
-2. On the Design page, under **Model**, press **Bake Components**.
+2. Open **Model** and press **Bake Components** (under Shape Editing).
 
    ![Step 2](pictures/bake_components/step-2.png)
 

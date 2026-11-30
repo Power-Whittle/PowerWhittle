@@ -9,7 +9,7 @@ see-also: array_copy, circular_copy, text_on_a_curve
 
    ![Step 1](pictures/copy_along_vectors/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Copy Along Vectors**.
+2. On the Design page, press **Copy Along Vectors** (under Array Objects).
 
    ![Step 2](pictures/copy_along_vectors/step-2.png)
 

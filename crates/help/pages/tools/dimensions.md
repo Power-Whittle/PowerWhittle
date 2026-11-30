@@ -9,7 +9,7 @@ see-also: measure_inspect, set_size, document_variables
 
    ![Step 1](pictures/dimensions/step-1.png)
 
-2. On the Design page, under **Create**, press **Dimensions**.
+2. On the Design page, press **Dimensions** (under Create Vectors).
 
    ![Step 2](pictures/dimensions/step-2.png)
 

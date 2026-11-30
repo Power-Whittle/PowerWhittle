@@ -9,7 +9,7 @@ see-also: join_vectors, join_straight_line, join_smooth_curve
 
    ![Step 1](pictures/join_move_end_points/step-1.png)
 
-2. On the Design page, under **Edit**, press **Join By Moving End Points**.
+2. On the Design page, press **Join By Moving End Points** (under Join, Combine and Trim).
 
    ![Step 2](pictures/join_move_end_points/step-2.png)
 

@@ -1342,3 +1342,40 @@ fn a_profiles_entry_window_opens_from_movement_beside_its_tabs() {
     assert!(h.text_at("Entry…").is_some(), "with how the bit moves");
     assert!(h.text_at("Edit Tabs…").is_some());
 }
+
+/// Thread Milling's settings fit the Ribbon's settings panel: a long name beside a tick
+/// (Create Circles for Internal Threads) wraps rather than pushing the choices and boxes
+/// beside the other names past the panel's edge, where they were cut off.
+#[test]
+fn thread_milling_s_settings_fit_the_ribbon_s_settings_panel() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("thread_milling_toolpath");
+    h.form_tab(crate::form::form_tabs::FormTab::Own);
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    for words in [
+        "Internal",
+        "External",
+        "Custom",
+        "Create Circles for Internal Threads",
+    ] {
+        let (text, clip) = h
+            .shapes
+            .iter()
+            .find_map(|c| match &c.shape {
+                egui::Shape::Text(t) if t.galley.text() == words => Some((
+                    egui::Rect::from_min_size(t.pos, t.galley.size()),
+                    c.clip_rect,
+                )),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{words} not shown"));
+        assert!(
+            clip.contains_rect(text.shrink(0.5)),
+            "{words} cut off: {text:?} in {clip:?}"
+        );
+    }
+}

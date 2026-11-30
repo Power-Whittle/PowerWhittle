@@ -8,7 +8,7 @@ see-also: web_api, contents, settings, backups
 PowerWhittle keeps itself up to date in one click. Every time it starts, it asks
 GitHub whether there is a new version. If there is, it asks you:
 
-**A new version (0.6.14) is available. Download, install and relaunch?**
+**A new version (0.8.0, say) is available. Download, install and relaunch?**
 
 ![The Updates window offering a new version, with Install Now, Later and Skip This Version](pictures/update-offer.png)
 

@@ -278,6 +278,9 @@ pub(super) fn plain(
     changed
 }
 
+/// The most of a grid's width its names take; a longer name wraps onto more lines.
+const NAMES_SHARE: f32 = 0.6;
+
 pub(super) fn grid(
     ui: &mut egui::Ui,
     fields: &[&Field],
@@ -286,6 +289,8 @@ pub(super) fn grid(
     top: &Value,
 ) -> bool {
     let mut changed = false;
+    // a long name wraps rather than pushing the settings beside it past the form's edge
+    let names_width = ui.available_width() * NAMES_SHARE;
     egui::Grid::new(ui.next_auto_id())
         .num_columns(2)
         .show(ui, |ui| {
@@ -321,11 +326,20 @@ pub(super) fn grid(
                                 dim_letter(ui, dim, colour);
                             }
                             let name = f.label_for(params, top);
-                            let label = match f.axis {
-                                Some(axis) => ui.label(crate::axes::label(name, axis)),
-                                None => ui.label(name),
+                            let text: egui::WidgetText = match f.axis {
+                                Some(axis) => crate::axes::label(name, axis).into(),
+                                None => name.into(),
                             };
-                            hover(label, f.help.as_ref());
+                            // what is left of the names' share after the picture and letter
+                            let used = ui.cursor().min.x - ui.max_rect().min.x;
+                            let wrap = (names_width - used).max(ui.spacing().interact_size.x);
+                            let text = text.into_galley(
+                                ui,
+                                Some(egui::TextWrapMode::Wrap),
+                                wrap,
+                                egui::TextStyle::Body,
+                            );
+                            hover(ui.label(text), f.help.as_ref());
                         });
                     })
                     .response

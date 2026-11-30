@@ -26,6 +26,23 @@ impl Harness {
         RIBBON_TABS[self.app.ribbon_tab]
     }
 
+    /// Brings the place called `mark` into sight, as the help's step pictures do.
+    pub(in super::super) fn reveal(&mut self, mark: &str) {
+        self.app.reveal(mark);
+    }
+
+    /// The tools of the tool group called `name`, in order.
+    pub(in super::super) fn group_tools(&self, name: &str) -> Vec<String> {
+        (self.app.toolbar.groups.iter())
+            .find(|g| g.name == name)
+            .map_or_default(|g| g.tools.iter().map(ToString::to_string).collect())
+    }
+
+    /// The name of the job's first layer.
+    pub(in super::super) fn first_layer_name(&self) -> String {
+        self.app.doc.layers[0].name.clone()
+    }
+
     // ---- custom toolbars ----
 
     /// The custom toolbar the Ribbon shows as a tab, if one is.

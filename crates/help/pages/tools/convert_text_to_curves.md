@@ -9,7 +9,7 @@ see-also: draw_text, node_edit, weld_vectors
 
    ![Step 1](pictures/convert_text_to_curves/step-1.png)
 
-2. On the Design page, under **Create**, press **Convert Text to Curves**.
+2. On the Design page, press **Convert Text to Curves** (under Create Vectors).
 
    ![Step 2](pictures/convert_text_to_curves/step-2.png)
 

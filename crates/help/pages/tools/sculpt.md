@@ -9,7 +9,7 @@ see-also: create_shape, smooth_selected_components, offset_model
 
    ![Step 1](pictures/sculpt/step-1.png)
 
-2. On the Design page, under **Model**, press **Sculpt** (under Shape Editing).
+2. Open **Model** and press **Sculpt** (under Shape Editing).
 
    ![Step 2](pictures/sculpt/step-2.png)
 

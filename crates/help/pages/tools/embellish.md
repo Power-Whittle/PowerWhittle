@@ -9,7 +9,7 @@ see-also: decorative_relief, vector_texture, celtic_weave, generate_border
 
    ![Step 1](pictures/embellish/step-1.png)
 
-2. On the Design page, under **Create**, press **Embellish**.
+2. On the Design page, press **Embellish** (under Create Vectors).
 
    ![Step 2](pictures/embellish/step-2.png)
 

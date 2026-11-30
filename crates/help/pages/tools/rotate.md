@@ -9,7 +9,7 @@ see-also: mirror, move, turn_and_spin
 
    ![Step 1](pictures/rotate/step-1.png)
 
-2. On the Design page, under **Edit**, press **Rotate**.
+2. On the Design page, press **Rotate** (under Transform Objects).
 
    ![Step 2](pictures/rotate/step-2.png)
 

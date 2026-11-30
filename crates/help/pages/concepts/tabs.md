@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 see-also: profile_toolpath, nest_parts, tool_database
 ---
 
@@ -15,7 +15,7 @@ another way (screws, tape or a vacuum table).
 
 ## Adding tabs
 
-![Add tabs to toolpath, on the Profile form](pictures/profile_toolpath/step-5.png)
+![Tabs, on the Profile form's Movement tab](pictures/profile_toolpath/step-6.png)
 
 1. Open the [Profile Toolpath](help:profile_toolpath) form and tick **Add tabs to
    toolpath**.

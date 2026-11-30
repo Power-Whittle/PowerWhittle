@@ -18,6 +18,9 @@ use std::path::PathBuf;
 const ZOOM_3D: f32 = 1.4;
 /// How long a scene is left before it is captured, seconds: past the 3D view's settling.
 const HOLD_SECONDS: f64 = 1.0;
+/// How long a scene in the 3D view is left: its material and previews made, on a slow
+/// graphics card too.
+const HOLD_3D_SECONDS: f64 = 4.0;
 /// The window's size for the pictures, points.
 pub const WINDOW: [f32; 2] = [1600.0, 1000.0];
 /// Each half's width in a light-and-dark picture, pixels.
@@ -84,7 +87,7 @@ const SCENES: &[Scene] = &[
         );
     }),
     ("update-by-hand", |app, _| {
-        let version = cut_craft_updater::Version::new(0, 6, 14);
+        let version = next_version();
         let steps = cut_craft_updater::Install::flatpak_steps(&version);
         update_window(app, update_offer(Err(steps)));
     }),
@@ -318,7 +321,10 @@ const SCENES: &[Scene] = &[
         app.orbit = crate::view3d::Orbit::FRONT;
     }),
     ("view-cube-front-dark", |_, _| {}),
-    // Help: Long jobs and the time left
+    // README: the four layouts (Classic after the others, so their numbers stay put)
+    ("classic-layout", classic),
+    ("classic-layout-dark", |_, _| {}),
+    // Help: Long jobs and the time left (last: its calculation never finishes)
     ("progress-window", progress_window),
 ];
 
@@ -415,8 +421,9 @@ fn progress_window(app: &mut CutCraftApp, _: &egui::Context) {
 /// The sample sign's toolpaths on a machine that says what it can do, Save Toolpaths open.
 fn checks_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.form = None;
-    // the help scenes' window closed, the Toolpaths page not pinned over the windows
-    app.info = None;
+    // the help scenes' window and the G-code closed, the Toolpaths page not pinned over the
+    // windows
+    (app.info, app.gcode_view) = (None, None);
     app.help.search.clear();
     app.pages.set_pinned(super::Page::Toolpaths, false);
     app.doc = cut_craft_core::document::Document::default();
@@ -482,9 +489,10 @@ fn everyday(app: &mut CutCraftApp) {
 
 /// Two guide lines pulled out of the rulers through the shapes, and Guide Properties open on
 /// the upright one.
-fn guide_lines(app: &mut CutCraftApp, _: &egui::Context) {
+fn guide_lines(app: &mut CutCraftApp, ctx: &egui::Context) {
     use cut_craft_core::document::Guide;
     everyday(app);
+    app.invoke(ctx, "select");
     draw_shapes(app);
     app.doc.selection = cut_craft_core::selection::Selection::new();
     let o = app.doc.job.area().min;
@@ -671,8 +679,14 @@ fn update_window(app: &mut CutCraftApp, phase: crate::update::Phase) {
 }
 
 /// Version 0.6.14 offered, as GitHub would describe it; `ready` says whether it installs.
+/// The release after the one running: what an update offers.
+fn next_version() -> cut_craft_updater::Version {
+    let now = cut_craft_updater::current_version();
+    cut_craft_updater::Version::new(now.major, now.minor + 1, 0)
+}
+
 fn update_offer(ready: Result<(), String>) -> crate::update::Phase {
-    let version = cut_craft_updater::Version::new(0, 6, 14);
+    let version = next_version();
     crate::update::Phase::Found(cut_craft_updater::Found::Release {
         release: cut_craft_updater::Release {
             tag: format!("v{version}"),
@@ -731,7 +745,12 @@ impl Shots {
             return;
         };
         if !self.asked {
-            if now - since >= HOLD_SECONDS {
+            let hold = if app.view == View::ThreeD {
+                HOLD_3D_SECONDS
+            } else {
+                HOLD_SECONDS
+            };
+            if now - since >= hold {
                 cut_craft_bug_report::take_screenshot(ctx, &self.shot);
                 self.asked = true;
             }
@@ -907,6 +926,8 @@ fn toolpaths(app: &mut CutCraftApp, ctx: &egui::Context) {
 
 /// The Bit Library, a tool picked.
 fn tool_database(app: &mut CutCraftApp, ctx: &egui::Context) {
+    // the Bit Library and Machine Configuration drawn inside the window, so the picture has them
+    ctx.set_embed_viewports(true);
     app.invoke(ctx, "reset_preview");
     app.view = View::TwoD;
     app.invoke(ctx, "tool_database");
@@ -988,14 +1009,25 @@ fn canvas(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.canvas.group = Some("Create Vectors");
 }
 
+/// The Classic layout: the shapes drawn, the Design page's tool groups down the left and
+/// the Toolpaths page open on the right.
+fn classic(app: &mut CutCraftApp, ctx: &egui::Context) {
+    everyday(app);
+    app.invoke(ctx, "select");
+    app.options.general.layout = WindowLayout::Classic;
+    draw_shapes(app);
+    app.pages.set_pinned(super::Page::Toolpaths, true);
+}
+
 /// A full 3D model imported into a rotary job: shown turned round the axis in the stock.
 /// A rotary job's 2D view: two slanted lines running off the top seam and coming back in at
 /// the bottom, a circle across the bottom seam and one in the middle; the first line picked,
 /// so its ghost is picked too.
-fn rotary_wrap_bands(app: &mut CutCraftApp, _: &egui::Context) {
+fn rotary_wrap_bands(app: &mut CutCraftApp, ctx: &egui::Context) {
     use cut_craft_core::document::{Along, Job};
     use cut_craft_core::geometry::Path;
     everyday(app);
+    app.invoke(ctx, "select");
     app.doc.job = Job::rotary(300.0, 60.0, Along::X);
     let turn = std::f64::consts::PI * 60.0;
     let mut c = cut_craft_core::Change::builder(&app.doc);
@@ -1015,7 +1047,7 @@ fn rotary_wrap_bands(app: &mut CutCraftApp, _: &egui::Context) {
 }
 
 fn rotary_import(app: &mut CutCraftApp, ctx: &egui::Context) {
-    app.options.general.layout = crate::options::WindowLayout::Classic;
+    app.options.general.layout = WindowLayout::Ribbon;
     app.form = None;
     app.doc.components.clear();
     app.doc.job =
@@ -1112,7 +1144,7 @@ fn view_gcode(app: &mut CutCraftApp, ctx: &egui::Context) {
 fn import(app: &mut CutCraftApp, _: &egui::Context) {
     use std::fmt::Write as _;
     app.machine_window = None;
-    let path = std::env::temp_dir().join(format!("cut-craft-shots-{}.stl", std::process::id()));
+    let path = std::env::temp_dir().join(format!("pyramid-{}.stl", std::process::id()));
     let (w, d, h) = (120.0, 80.0, 30.0);
     let corners = [[0.0, 0.0, 0.0], [w, 0.0, 0.0], [w, d, 0.0], [0.0, d, 0.0]];
     let top = [w / 2.0, d / 2.0, h];

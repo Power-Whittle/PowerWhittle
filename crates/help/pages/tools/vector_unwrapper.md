@@ -9,7 +9,7 @@ see-also: wrapped_fluting_layout, wrapped_spiral_layout, job_setup
 
    ![Step 1](pictures/vector_unwrapper/step-1.png)
 
-2. On the Design page, under **Model**, press **Vector Unwrapper**.
+2. Open **Model** and press **Vector Unwrapper** (under Shape Creation).
 
    ![Step 2](pictures/vector_unwrapper/step-2.png)
 

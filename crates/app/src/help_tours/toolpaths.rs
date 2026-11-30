@@ -720,8 +720,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "Before the first toolpath, tell PowerWhittle about the board on the \
                           machine. On the Toolpaths page, press **Material Setup** (under Job \
-                          and Tools). It also opens by itself the first time you make a \
-                          toolpath.",
+                          and Bits). It also opens by itself the first time you make a toolpath.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     app.pages.set_pinned(Page::Toolpaths, true);
@@ -760,8 +759,7 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "Materials shows the job in the wood (or plastic or metal) you will \
-                          cut. On the Toolpaths page, press **Materials** (under Job and \
-                          Tools).",
+                          cut. On the Toolpaths page, press **Materials** (under Job and Bits).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     app.pages.set_pinned(Page::Toolpaths, true);
@@ -790,7 +788,7 @@ pub(super) const TOURS: &[Tour] = &[
                 setup: |app, ctx| {
                     if let Some(open) = &app.form {
                         let (id, params) = (open.id, open.params.clone());
-                        let _ = app.apply(id, &params);
+                        super::apply_checked(app, id, &params);
                     }
                     app.form = None;
                     app.view = View::ThreeD;
@@ -805,9 +803,9 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "tool_database",
         steps: &[
             Step {
-                caption: "The Bit Library keeps your bits, each with its size, shape, feeds \
-                          and speeds. On the Toolpaths page, press **Bit Library** (under Job \
-                          and Tools).",
+                caption: "The Bit Library keeps your bits, each with its size, shape, feeds and \
+                          speeds. On the Toolpaths page, press **Bit Library** (under Job and \
+                          Bits).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     app.pages.set_pinned(Page::Toolpaths, true);

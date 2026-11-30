@@ -9,7 +9,7 @@ see-also: join_vectors, select_all_open_vectors, close_with_line
 
    ![Step 1](pictures/close_extend_vector/step-1.png)
 
-2. On the Design page, under **Edit**, press **Close / Extend Vector**.
+2. On the Design page, press **Close / Extend Vector** (under Join, Combine and Trim).
 
    ![Step 2](pictures/close_extend_vector/step-2.png)
 

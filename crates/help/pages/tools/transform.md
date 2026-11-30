@@ -11,7 +11,7 @@ To make one model taller or lower, click it in the 3D view and drag one of its h
 
    ![Step 1](pictures/transform/step-1.png)
 
-2. On the Design page, under **Edit**, press **Transform**.
+2. On the Design page, press **Transform** (under Select and Edit).
 
    ![Step 2](pictures/transform/step-2.png)
 

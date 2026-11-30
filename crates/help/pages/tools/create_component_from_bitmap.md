@@ -9,7 +9,7 @@ see-also: relief_from_photo, import_vectors_bitmap, component_properties
 
    ![Step 1](pictures/create_component_from_bitmap/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Component from Bitmap**.
+2. Open **Model** and press **Create Component from Bitmap** (under Shape Creation).
 
    ![Step 2](pictures/create_component_from_bitmap/step-2.png)
 

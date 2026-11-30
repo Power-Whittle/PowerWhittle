@@ -17,14 +17,14 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "activate_sheet",
         steps: &[
             Step {
-                caption: "A job can hold several sheets of material. Open **Sheets** at the \
-                          top of the Design page to see them listed.",
+                caption: "A job can hold several sheets of material. Open **Sheets** to see them \
+                          listed.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     run(app, "add_sheet", serde_json::json!({ "name": "Sheet 2" }));
                     on_list(app, SHEETS);
                 },
-                mark: Mark::At("sheet:Sheet 2"),
+                mark: Mark::At("list:Sheets"),
             },
             Step {
                 caption: "Click a sheet's name, or right-click it and choose **Activate**. The \
@@ -38,8 +38,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "add_layer",
         steps: &[
             Step {
-                caption: "Open **Layers** at the top of the Design page and press **Add \
-                          Layer** under the list.",
+                caption: "Open **Layers** and press **Add Layer** under the list.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     rect(app);
@@ -69,8 +68,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "add_sheet",
         steps: &[
             Step {
-                caption: "Open **Sheets** at the top of the Design page and press **Add New \
-                          Sheet…** under the list.",
+                caption: "Open **Sheets** and press **Add New Sheet…** under the list.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     on_list(app, SHEETS);
@@ -217,7 +215,7 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "Select an open vector, then press **Node Edit** on the Design page \
-                          (under **Edit**).",
+                          (under Select and Edit).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     open_arc(app);
@@ -237,8 +235,8 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "component_properties",
         steps: &[
             Step {
-                caption: "Open **Components** at the top of the Design page, right-click the \
-                          component and choose **Properties**.",
+                caption: "Open **Components**, right-click the component and choose \
+                          **Properties**.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
@@ -389,7 +387,7 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Press **Delete** on the keyboard (or **Edit ▸ Delete**). Changed your \
                           mind? **Undo** (Ctrl+Z) brings it back.",
                 setup: |app, ctx| app.invoke(ctx, "delete"),
-                mark: Mark::Everything,
+                mark: Mark::None,
             },
         ],
     },
@@ -397,8 +395,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "delete_component",
         steps: &[
             Step {
-                caption: "Open **Components** at the top of the Design page and right-click \
-                          the component to remove.",
+                caption: "Open **Components** and right-click the component to remove.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome2(app, ctx);
@@ -427,8 +424,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "delete_items",
         steps: &[
             Step {
-                caption: "Open **Layers** at the top of the Design page and right-click a \
-                          layer, then choose **Delete**.",
+                caption: "Open **Layers** and right-click a layer, then choose **Delete**.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     two_layers(app);
@@ -454,8 +450,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "delete_layer",
         steps: &[
             Step {
-                caption: "Open **Layers** at the top of the Design page and right-click the \
-                          layer to remove.",
+                caption: "Open **Layers** and right-click the layer to remove.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     two_layers(app);
@@ -469,8 +464,9 @@ pub(super) const TOURS: &[Tour] = &[
                 setup: |app, _| {
                     run(app, "delete_layer", serde_json::json!({ "layer": 2 }));
                     on_list(app, LAYERS);
+                    app.show_inspector_tab("Layers");
                 },
-                mark: Mark::At("layer:Layer 1"),
+                mark: Mark::None,
             },
         ],
     },
@@ -478,8 +474,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "delete_level",
         steps: &[
             Step {
-                caption: "Open **Components** at the top of the Design page and right-click the \
-                          level to remove.",
+                caption: "Open **Components** and right-click the level to remove.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     run(
@@ -528,8 +523,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "delete_sheet",
         steps: &[
             Step {
-                caption: "Open **Sheets** at the top of the Design page and right-click the \
-                          sheet to remove.",
+                caption: "Open **Sheets** and right-click the sheet to remove.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     run(app, "add_sheet", serde_json::json!({ "name": "Sheet 2" }));
@@ -576,8 +570,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "duplicate_component",
         steps: &[
             Step {
-                caption: "Open **Components** at the top of the Design page and right-click the \
-                          component to copy.",
+                caption: "Open **Components** and right-click the component to copy.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
@@ -599,7 +592,7 @@ pub(super) const TOURS: &[Tour] = &[
                     }
                     on_list(app, COMPONENTS);
                 },
-                mark: Mark::At("component:Shape"),
+                mark: Mark::At("component:Shape copy"),
             },
         ],
     },
@@ -781,8 +774,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "insert_level",
         steps: &[
             Step {
-                caption: "Open **Components** at the top of the Design page and right-click a \
-                          level's name.",
+                caption: "Open **Components** and right-click a level's name.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     on_list(app, COMPONENTS);
@@ -855,8 +847,8 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "layer_properties",
         steps: &[
             Step {
-                caption: "Open **Layers** at the top of the Design page and double-click a \
-                          layer's name (or click its coloured square).",
+                caption: "Open **Layers** and double-click a layer's name (or click its coloured \
+                          square).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     two_layers(app);

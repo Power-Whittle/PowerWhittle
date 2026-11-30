@@ -9,6 +9,6 @@ see-also: export_as_3d_clipart, export_as_grayscale_bitmap, bake_components
 
    ![Step 1](pictures/export_as_stl/step-1.png)
 
-2. On the Design page, under **Model**, press **Export Model as STL** (under Export Model) and name the file.
+2. Open **Model** and press **Export Model as STL** (under Export Model) and name the file.
 
    ![Step 2](pictures/export_as_stl/step-2.png)

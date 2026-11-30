@@ -19,7 +19,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Line / Polyline**.",
+                caption: "On the Design page, press **Draw Line / Polyline** (under Create \
+                          Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_polyline"),
             },
@@ -110,7 +111,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Ellipse**.",
+                caption: "On the Design page, press **Draw Ellipse** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_ellipse"),
             },
@@ -135,7 +136,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Polygon**.",
+                caption: "On the Design page, press **Draw Polygon** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_polygon"),
             },
@@ -160,7 +161,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Star**.",
+                caption: "On the Design page, press **Draw Star** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_star"),
             },
@@ -185,7 +186,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Arc**.",
+                caption: "On the Design page, press **Draw Arc** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_arc"),
             },
@@ -210,7 +211,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Curve**.",
+                caption: "On the Design page, press **Draw Curve** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_curve"),
             },
@@ -235,7 +236,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Draw Freehand**.",
+                caption: "On the Design page, press **Draw Freehand** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:draw_freehand"),
             },
@@ -260,7 +261,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Edit Text**.",
+                caption: "On the Design page, press **Edit Text** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:edit_text"),
             },
@@ -285,7 +286,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Convert Text to Curves**.",
+                caption: "On the Design page, press **Convert Text to Curves** (under Create \
+                          Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:convert_text_to_curves"),
             },
@@ -310,7 +312,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Text on a Curve**.",
+                caption: "On the Design page, press **Text on a Curve** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:text_on_a_curve"),
             },
@@ -335,7 +337,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Auto Layout Text**.",
+                caption: "On the Design page, press **Auto Layout Text** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:auto_layout_text"),
             },
@@ -360,7 +362,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Dimensions**.",
+                caption: "On the Design page, press **Dimensions** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:dimensions"),
             },
@@ -385,7 +387,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Create Fillets**.",
+                caption: "On the Design page, press **Create Fillets** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:create_fillets"),
             },
@@ -410,7 +412,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Vector Boundary**.",
+                caption: "On the Design page, press **Vector Boundary** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:vector_boundary"),
             },
@@ -435,7 +437,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Create Vector Texture**.",
+                caption: "On the Design page, press **Create Vector Texture** (under Create \
+                          Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:vector_texture"),
             },
@@ -460,7 +463,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Embellish**.",
+                caption: "On the Design page, press **Embellish** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:embellish"),
             },
@@ -485,7 +488,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Trace Bitmap**.",
+                caption: "On the Design page, press **Trace Bitmap** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:trace_bitmap"),
             },
@@ -510,7 +513,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Quick Trace**.",
+                caption: "On the Design page, press **Quick Trace** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:quick_trace"),
             },
@@ -535,7 +538,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Create**, press **Document Variables**.",
+                caption: "On the Design page, press **Document Variables** (under Create \
+                          Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:document_variables"),
             },
@@ -560,7 +564,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Node Edit**.",
+                caption: "On the Design page, press **Node Edit** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:node_edit"),
             },
@@ -586,8 +590,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Shape(RECT_X, RECT_Y + RECT_H / 2.0),
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Node Edit** (or press \
-                          N). Small squares appear on the shape's corners: its nodes.",
+                caption: "On the Design page, press **Node Edit** (under Select and Edit, or \
+                          press N). Small squares appear on the shape's corners: its nodes.",
                 setup: |app, ctx| {
                     on_design_tab(app, 1);
                     app.invoke(ctx, "node_edit");
@@ -604,7 +608,7 @@ pub(super) const TOURS: &[Tour] = &[
                         "at": { "x": RECT_X + RECT_W / 2.0, "y": RECT_Y },
                         "reach": 2.0,
                     });
-                    let _ = app.apply("span_to_bezier", &at);
+                    super::apply_checked(app, "span_to_bezier", &at);
                 },
                 mark: Mark::None,
             },
@@ -620,7 +624,7 @@ pub(super) const TOURS: &[Tour] = &[
                         },
                         "to": { "x": RECT_X + RECT_W / 3.0, "y": RECT_Y - 45.0 },
                     });
-                    let _ = app.apply("move_handle", &params);
+                    super::apply_checked(app, "move_handle", &params);
                 },
                 mark: Mark::None,
             },
@@ -638,7 +642,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Transform**.",
+                caption: "On the Design page, press **Transform** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:transform"),
             },
@@ -663,7 +667,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Group**.",
+                caption: "On the Design page, press **Group** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:group"),
             },
@@ -688,7 +692,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Measure / Inspect**.",
+                caption: "On the Design page, press **Measure / Inspect** (under Select and \
+                          Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:measure_inspect"),
             },
@@ -713,7 +718,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Fit Curves to Vectors**.",
+                caption: "On the Design page, press **Fit Curves to Vectors** (under Select and \
+                          Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:fit_curves_to_vectors"),
             },
@@ -738,7 +744,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Edit**, press **Vector Validator**.",
+                caption: "On the Design page, press **Vector Validator** (under Select and Edit).",
                 setup: |app, _| on_design_tab(app, 1),
                 mark: Mark::At("tool:vector_validator"),
             },

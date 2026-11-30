@@ -49,8 +49,9 @@ pub struct Params {
     /// The distance between copies up the job
     #[schemars(extend("x-unit" = "mm"))]
     pub y: f64,
-    /// Set on each array toolpath made: the one source it copies
+    /// Set on each array toolpath made: the one source it copies (not on the form)
     #[serde(default)]
+    #[schemars(skip)]
     pub only: Option<EntityId>,
 }
 

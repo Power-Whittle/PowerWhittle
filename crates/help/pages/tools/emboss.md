@@ -9,7 +9,7 @@ see-also: create_shape, relief_from_photo, sculpt
 
    ![Step 1](pictures/emboss/step-1.png)
 
-2. On the Design page, under **Model**, press **Emboss Component**.
+2. Open **Model** and press **Emboss Component** (under Shape Editing).
 
    ![Step 2](pictures/emboss/step-2.png)
 

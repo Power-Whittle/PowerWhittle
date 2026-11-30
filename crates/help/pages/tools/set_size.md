@@ -9,7 +9,7 @@ see-also: transform, measure_inspect, dimensions
 
    ![Step 1](pictures/set_size/step-1.png)
 
-2. On the Design page, under **Edit**, press **Set Size**.
+2. On the Design page, press **Set Size** (under Transform Objects).
 
    ![Step 2](pictures/set_size/step-2.png)
 

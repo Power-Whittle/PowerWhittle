@@ -140,14 +140,22 @@ fn fitted(app: &mut CutCraftApp, needs: cut_craft_core::Needs) {
 
 fn fresh_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.form = None;
-    // the pictures are taken in the Classic window, where every group shows its tools; to
-    // be taken again in Ribbon, the layout a new install starts in
-    app.options.general.layout = crate::options::WindowLayout::Classic;
+    // a new install's settings, whatever the last tour changed (a toolbar of its own, a
+    // pinned tool, a shape's way of drawing), in the Ribbon, the layout it starts in; the
+    // look stays as the run set it
+    app.options = crate::options::Options {
+        appearance: app.options.appearance.clone(),
+        ..crate::options::Options::default()
+    };
+    app.options.general.layout = crate::options::WindowLayout::Ribbon;
     // the last tour's windows closed, so none is left in the next tour's pictures
     (app.tool_manager, app.info, app.part_labels_window) = (None, None, false);
+    (app.layout_question, app.first_run, app.search) = (None, None, None);
     app.close_customize();
-    // the Design tab down the left (not Sheets, Layers or the Library)
+    // the Design tab down the left (not Sheets, Layers or the Library); the Ribbon on its
+    // first tab and the browser on its first list, as a fresh start shows them
     app.design_tab = 0;
+    (app.ribbon_tab, app.toolbars.ribbon, app.inspector_tab) = (0, None, 0);
     (app.save_form, app.gcode_view) = (None, None);
     // the last tour's job goes without asking whether to save it
     app.reset_job();
@@ -159,9 +167,24 @@ fn fresh_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.camera = None;
 }
 
+/// The start of what a tool says when it can't read its settings.
+const SETTINGS_UNREAD: &str = "Check the tool's settings";
+
+/// Runs tool `id` with `params`, as its form's Apply does. Settings the tool can't read are a
+/// mistake in the tour, so they stop it (and the test that plays it); anything else the tool
+/// says no to is left for the picture to show.
+fn apply_checked(app: &mut CutCraftApp, id: &str, params: &serde_json::Value) {
+    if let Err(why) = app.apply(id, params) {
+        assert!(
+            !why.starts_with(SETTINGS_UNREAD),
+            "the {id} tour's settings: {why}"
+        );
+    }
+}
+
 /// Runs drawing tool `id` with `params`, as its form would.
 fn draw(app: &mut CutCraftApp, id: &str, params: serde_json::Value) {
-    let _ = app.apply(id, &params);
+    apply_checked(app, id, &params);
     if let Some(open) = app.form.as_mut().filter(|f| f.id == id) {
         open.params = params;
     }
@@ -236,7 +259,7 @@ fn dome(app: &mut CutCraftApp, ctx: &egui::Context) {
     set(app, "total_height", 12.0.into());
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
-        let _ = app.apply(id, &params);
+        apply_checked(app, id, &params);
     }
     app.form = None;
     app.doc.selection.clear();
@@ -387,6 +410,13 @@ fn sample_border(app: &mut CutCraftApp) {
 fn on_design_tab(app: &mut CutCraftApp, tab: usize) {
     app.pages.set_pinned(Page::Design, true);
     app.design_subtab = tab;
+}
+
+/// The Ribbon on its tab called `name` (`RIBBON_TABS`), as a click on the tab leaves it.
+fn on_ribbon_tab(app: &mut CutCraftApp, name: &str) {
+    if let Some(tab) = super::RIBBON_TABS.iter().position(|t| *t == name) {
+        (app.ribbon_tab, app.toolbars.ribbon) = (tab, None);
+    }
 }
 
 /// Nothing drawn: the tool needs nothing selected.
@@ -598,7 +628,7 @@ fn model_dome2(app: &mut CutCraftApp, ctx: &egui::Context) {
     set(app, "total_height", 8.0.into());
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
-        let _ = app.apply(id, &params);
+        apply_checked(app, id, &params);
     }
     app.form = None;
     app.doc.selection.clear();
@@ -614,7 +644,7 @@ fn model_result(app: &mut CutCraftApp, settings: &[(&str, f64)]) {
     }
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
-        let _ = app.apply(id, &params);
+        apply_checked(app, id, &params);
     }
     app.form = None;
     app.doc.selection.clear();
@@ -662,7 +692,7 @@ fn model_texture(app: &mut CutCraftApp, ctx: &egui::Context) {
     set(app, "total_height", 5.0.into());
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
-        let _ = app.apply(id, &params);
+        apply_checked(app, id, &params);
     }
     app.form = None;
     app.doc.selected_components = app.doc.components.keys().copied().collect();
@@ -691,7 +721,7 @@ fn on_list(app: &mut CutCraftApp, tab: usize) {
 )]
 fn run(app: &mut CutCraftApp, id: &str, params: serde_json::Value) {
     let params = with(app, id, &params);
-    let _ = app.apply(id, &params);
+    apply_checked(app, id, &params);
     app.form = None;
 }
 
@@ -699,7 +729,7 @@ fn run(app: &mut CutCraftApp, id: &str, params: serde_json::Value) {
 fn apply_form(app: &mut CutCraftApp) {
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
-        let _ = app.apply(id, &params);
+        apply_checked(app, id, &params);
     }
     app.form = None;
 }
@@ -721,7 +751,7 @@ fn node_params(app: &CutCraftApp, x: f64, y: f64) -> serde_json::Value {
 /// Runs node editing's command `id` on the node or span at `(x, y)` of the job.
 fn on_node(app: &mut CutCraftApp, id: &str, x: f64, y: f64) {
     let params = node_params(app, x, y);
-    let _ = app.apply(id, &params);
+    apply_checked(app, id, &params);
 }
 
 /// The rectangle on Layer 1, then Layer 2 (made current) with a circle on it; nothing

@@ -9,7 +9,7 @@ see-also: create_component_from_bitmap, emboss, photo_vcarve_toolpath, addons, p
 
    ![Step 1](pictures/relief_from_photo/step-1.png)
 
-2. On the Design page, under **Model**, press **Relief from Photo**.
+2. Open **Model** and press **Relief from Photo** (under Shape Creation).
 
    ![Step 2](pictures/relief_from_photo/step-2.png)
 

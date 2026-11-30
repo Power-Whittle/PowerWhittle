@@ -8,7 +8,7 @@ keeps one sheet. Deleting the active sheet makes the next one active.
 
 ## Steps
 
-1. Open **Sheets** at the top of the Design page and right-click the sheet to remove.
+1. Open **Sheets** and right-click the sheet to remove.
 
    ![Step 1](pictures/delete_sheet/step-1.png)
 

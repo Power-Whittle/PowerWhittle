@@ -9,7 +9,7 @@ see-also: extrude_and_weave, cross_section, create_shape
 
    ![Step 1](pictures/two_rail_sweep/step-1.png)
 
-2. On the Design page, under **Model**, press **Two Rail Sweep**.
+2. Open **Model** and press **Two Rail Sweep** (under Shape Creation).
 
    ![Step 2](pictures/two_rail_sweep/step-2.png)
 

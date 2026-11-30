@@ -9,7 +9,7 @@ see-also: align_right, center_horizontally, space_horizontally
 
    ![Step 1](pictures/align_left/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Align Left**.
+2. On the Design page, press **Align Left** (under Align Objects).
 
    ![Step 2](pictures/align_left/step-2.png)
 

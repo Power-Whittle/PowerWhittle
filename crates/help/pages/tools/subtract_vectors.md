@@ -9,7 +9,7 @@ see-also: weld_vectors, overlap_intersect, trim_objects
 
    ![Step 1](pictures/subtract_vectors/step-1.png)
 
-2. On the Design page, under **Edit**, press **Subtract Vectors**.
+2. On the Design page, press **Subtract Vectors** (under Join, Combine and Trim).
 
    ![Step 2](pictures/subtract_vectors/step-2.png)
 

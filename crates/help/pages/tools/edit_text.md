@@ -11,7 +11,7 @@ Double-click a group to step inside it and change one thing in it. See [Groups](
 
    ![Step 1](pictures/edit_text/step-1.png)
 
-2. On the Design page, under **Create**, press **Edit Text**.
+2. On the Design page, press **Edit Text** (under Create Vectors).
 
    ![Step 2](pictures/edit_text/step-2.png)
 

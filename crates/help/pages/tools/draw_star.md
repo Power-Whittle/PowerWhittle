@@ -9,7 +9,7 @@ see-also: draw_polygon, draw_circle, vcarve_engrave_toolpath
 
    ![Step 1](pictures/draw_star/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Star**.
+2. On the Design page, press **Draw Star** (under Create Vectors).
 
    ![Step 2](pictures/draw_star/step-2.png)
 

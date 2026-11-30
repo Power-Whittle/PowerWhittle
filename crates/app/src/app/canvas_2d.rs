@@ -221,7 +221,9 @@ impl CutCraftApp {
         }
         let recent = self.recent_shown();
         let mut clicked = None;
+        // on the sheet, under any window or dialog over it
         egui::Area::new(egui::Id::unique("empty_sheet_links"))
+            .order(egui::Order::Background)
             .fixed_pos(below)
             .pivot(egui::Align2::CENTER_TOP)
             .show(ui.ctx(), |ui| {
