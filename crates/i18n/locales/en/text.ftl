@@ -308,6 +308,21 @@ text-moves-868dc5 = Moves
 text-show-all-3c130f = Show All
 text-clear-the-filters-7e5ea6 = Clear the filters
 
+## machines/src/manager/drill_bank.rs
+text-this-machine-has-a-drill-eaba68 = This machine has a drill bank
+text-a-head-with-several-drills-345d45 = A head with several drills side by side that drop down together, so a row of shelf-pin or dowel holes is drilled in one plunge. Most hobby machines have none
+text-drills-along-x-949962 = Drills along X
+text-how-many-drills-are-on-3704c7 = How many drills are on the arm running left to right
+text-drills-along-y-949af5 = Drills along Y
+text-how-many-drills-are-on-cf4e13 = How many drills are on the arm running front to back; 0 for a single row
+text-pitch-5a8151 = Pitch
+text-the-distance-between-neighbouring-drills-595479 = The distance between neighbouring drills, centre to centre
+text-arms-cross-at-298b87 = Arms cross at
+text-the-drill-both-arms-share-4465fa = The drill both arms share: its place along X, then along Y, counted from 1
+text-the-number-the-controller-picks-cde4b0 = The number the controller picks this drill by; controllers that take a bitmask expect 1, 2, 4, 8...
+text-its-number-on-the-y-cdaf51 = Its number on the Y arm, for controllers that number the arms apart
+text-the-drill-the-machine-positions-b7eef8 = The drill the machine positions by: the G-code's X and Y are where this drill is
+
 ## machines/src/manager/posts.rs
 text-associated-post-processors-ab768f = Associated Post-Processors
 text-none-toolpaths-are-saved-through-cfb30e = None: toolpaths are saved through PowerWhittle's own FluidNC post
@@ -438,19 +453,6 @@ text-some-older-controllers-only-read-c22153 = Some older controllers only read 
 text-machine-files-fb0ad3 = Machine Files…
 text-see-upload-rename-and-delete-d16e50 = See, upload, rename and delete the files on the machine
 text-set-the-machine-s-files-9f8b52 = Set the machine's files folder first
-text-this-machine-has-a-drill-eaba68 = This machine has a drill bank
-text-a-head-with-several-drills-345d45 = A head with several drills side by side that drop down together, so a row of shelf-pin or dowel holes is drilled in one plunge. Most hobby machines have none
-text-drills-along-x-949962 = Drills along X
-text-how-many-drills-are-on-3704c7 = How many drills are on the arm running left to right
-text-drills-along-y-949af5 = Drills along Y
-text-how-many-drills-are-on-cf4e13 = How many drills are on the arm running front to back; 0 for a single row
-text-pitch-5a8151 = Pitch
-text-the-distance-between-neighbouring-drills-595479 = The distance between neighbouring drills, centre to centre
-text-arms-cross-at-298b87 = Arms cross at
-text-the-drill-both-arms-share-4465fa = The drill both arms share: its place along X, then along Y, counted from 1
-text-the-number-the-controller-picks-cde4b0 = The number the controller picks this drill by; controllers that take a bitmask expect 1, 2, 4, 8...
-text-its-number-on-the-y-cdaf51 = Its number on the Y arm, for controllers that number the arms apart
-text-the-drill-the-machine-positions-b7eef8 = The drill the machine positions by: the G-code's X and Y are where this drill is
 
 ## tool-database/src/manager/form.rs
 text-not-loaded-947374 = (not loaded)
