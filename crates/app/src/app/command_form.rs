@@ -282,7 +282,7 @@ impl CutCraftApp {
         let (doc, rapid) = (self.doc.clone(), self.summary.rapid);
         let finishing = params.tool.name.clone();
         self.in_background(
-            "Suggesting clearing bits",
+            &t!("Suggesting clearing bits"),
             "suggest-clearing",
             move || {
                 cmd_pocket_toolpath::suggest(
@@ -306,7 +306,7 @@ impl CutCraftApp {
                         form.suggested = Some(note.clone());
                         app.status.set_message(&note);
                     }
-                    Err(e) => form.suggested = Some(format!("Suggest: {e}")),
+                    Err(e) => form.suggested = Some(tr!("clearing-suggest-failed", error = e)),
                 }
             },
         );
@@ -338,8 +338,13 @@ impl CutCraftApp {
     /// Writes the open Texture Toolpath form's texture to `path`.
     pub(super) fn save_texture(&mut self, path: &std::path::Path) -> Result<(), String> {
         let texture = self.texture_params()?.to_vtexture();
-        std::fs::write(path, texture)
-            .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+        std::fs::write(path, texture).map_err(|e| {
+            tr!(
+                "texture-cannot-write",
+                path = path.display().to_string(),
+                error = e.to_string()
+            )
+        })?;
         self.status.set_message(&cut_craft_i18n::tr!(
             "status-saved-texture",
             path = path.display().to_string()
@@ -350,11 +355,16 @@ impl CutCraftApp {
     /// Reads the texture in `path` into the open Texture Toolpath form; its name, tool,
     /// seed and boundary offset stay.
     pub(super) fn load_texture(&mut self, path: &std::path::Path) -> Result<(), String> {
-        let text = std::fs::read_to_string(path)
-            .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+        let text = std::fs::read_to_string(path).map_err(|e| {
+            tr!(
+                "texture-cannot-read",
+                path = path.display().to_string(),
+                error = e.to_string()
+            )
+        })?;
         let params = self.texture_params()?.with_vtexture(&text)?;
         let Some(form) = &mut self.form else {
-            return Err("no Texture Toolpath form is open".into());
+            return Err(t!("no Texture Toolpath form is open"));
         };
         let mut loaded = serde_json::to_value(params).expect("texture settings serialise");
         // what the form holds besides the texture's settings (its Vector Selector) stays
@@ -375,9 +385,9 @@ impl CutCraftApp {
     /// The open Texture Toolpath form's settings.
     fn texture_params(&self) -> Result<cmd_texture_toolpath::Params, String> {
         let form = self.form.as_ref().filter(|f| f.id == "texture_toolpath");
-        let form = form.ok_or("no Texture Toolpath form is open")?;
+        let form = form.ok_or_else(|| t!("no Texture Toolpath form is open"))?;
         serde_json::from_value(form.params.clone())
-            .map_err(|e| format!("the form's settings do not read: {e}"))
+            .map_err(|e| tr!("texture-settings-unreadable", error = e.to_string()))
     }
 
     /// Set Size with Link XY: the box typed in sets the other, keeping the selection's
@@ -828,54 +838,10 @@ pub(super) fn align_in_material(
     job: &cut_craft_core::document::Job,
     icon: &dyn Fn(&str) -> Option<egui::Image<'static>>,
 ) -> bool {
-    /// Each button: its icon, hint, and how far across and up the room it puts the model.
-    type Align = (&'static str, &'static str, Option<f64>, Option<f64>);
-    const ACROSS: [Align; 7] = [
-        ("left", "Left side on the material's left", Some(0.0), None),
-        (
-            "center_horizontally_in_material",
-            "Centred left to right",
-            Some(0.5),
-            None,
-        ),
-        (
-            "right",
-            "Right side on the material's right",
-            Some(1.0),
-            None,
-        ),
-        ("top", "Top side on the material's top", None, Some(1.0)),
-        (
-            "center_vertically_in_material",
-            "Centred top to bottom",
-            None,
-            Some(0.5),
-        ),
-        (
-            "bottom",
-            "Bottom side on the material's bottom",
-            None,
-            Some(0.0),
-        ),
-        (
-            "center_in_material",
-            "Centred on the material",
-            Some(0.5),
-            Some(0.5),
-        ),
-    ];
-    const HEIGHT: [(&str, &str, f64); 3] = [
-        ("Bottom", "The model's bottom on the zero plane", 0.0),
-        (
-            "Middle",
-            "The model in the middle of the material's thickness",
-            0.5,
-        ),
-        ("Top", "The model's top at the material's top", 1.0),
-    ];
     if open.id != "orientate_3d_model" {
         return false;
     }
+    let (across, height) = (align_across(), align_height());
     let size = |key: &str| open.params["size"][key].as_f64().unwrap_or(0.0);
     let (sx, sy, tall) = (size("x"), size("y"), size("z"));
     let area = job.area();
@@ -886,13 +852,14 @@ pub(super) fn align_in_material(
         ui.strong(tr!("align-in-material"));
         let edge = ui.spacing().interact_size.y;
         ui.horizontal_wrapped(|ui| {
-            for (name, hint, ax, ay) in ACROSS {
+            for (name, hint, ax, ay) in across {
                 let path = format!("drawing/align/{name}.png");
                 let button = match icon(&path) {
                     Some(image) => {
                         egui::Button::image(image.fit_to_exact_size(egui::vec2(edge, edge)))
                     }
-                    None => egui::Button::new(name),
+                    // no picture: its hint says what it does
+                    None => egui::Button::new(hint.as_str()),
                 };
                 if !ui.add(button).on_hover_hint(hint).clicked() {
                     continue;
@@ -918,7 +885,7 @@ pub(super) fn align_in_material(
         });
         ui.horizontal(|ui| {
             ui.label(tr!("align-height"));
-            for (label, hint, up) in HEIGHT {
+            for (label, hint, up) in height {
                 if ui.button(label).on_hover_hint(hint).clicked() {
                     // Depth Below Top is the model's top above the zero plane
                     let depth = round(tall + (job.thickness - tall) * up);
@@ -931,6 +898,68 @@ pub(super) fn align_in_material(
         });
     });
     clicked
+}
+
+/// Import 3D Model's buttons across the material: each one's icon, hint, and how far across
+/// and up the room it puts the model.
+fn align_across() -> [(&'static str, String, Option<f64>, Option<f64>); 7] {
+    [
+        (
+            "left",
+            t!("Left side on the material's left"),
+            Some(0.0),
+            None,
+        ),
+        (
+            "center_horizontally_in_material",
+            t!("Centred left to right"),
+            Some(0.5),
+            None,
+        ),
+        (
+            "right",
+            t!("Right side on the material's right"),
+            Some(1.0),
+            None,
+        ),
+        ("top", t!("Top side on the material's top"), None, Some(1.0)),
+        (
+            "center_vertically_in_material",
+            t!("Centred top to bottom"),
+            None,
+            Some(0.5),
+        ),
+        (
+            "bottom",
+            t!("Bottom side on the material's bottom"),
+            None,
+            Some(0.0),
+        ),
+        (
+            "center_in_material",
+            t!("Centred on the material"),
+            Some(0.5),
+            Some(0.5),
+        ),
+    ]
+}
+
+/// Import 3D Model's height buttons: each one's name, hint, and how far up the material's
+/// thickness it puts the model.
+fn align_height() -> [(String, String, f64); 3] {
+    [
+        (
+            t!("Bottom"),
+            t!("The model's bottom on the zero plane"),
+            0.0,
+        ),
+        (
+            t!("Middle"),
+            t!("The model in the middle of the material's thickness"),
+            0.5,
+        ),
+        (t!("Top"), t!("The model's top at the material's top"), 1.0),
+    ]
 }
 
 /// Import 3D Model's Update Undercuts: the model is judged again (it already follows every
@@ -972,18 +1001,19 @@ pub(super) fn form_stock(
 pub(super) fn suggestion_note(s: &cmd_pocket_toolpath::Suggestion, finishing: &str) -> String {
     let minutes = |m: f64| format!("{:.0}", m.max(1.0).round());
     if s.clearing.is_empty() {
-        return format!(
-            "Suggest: {finishing} alone is quickest here, about {} min; no bigger bit of yours \
-             saves time",
-            minutes(s.alone)
+        return tr!(
+            "clearing-suggest-alone",
+            finishing = finishing,
+            minutes = minutes(s.alone)
         );
     }
     let names: Vec<&str> = s.clearing.iter().map(|t| t.name.as_str()).collect();
-    format!(
-        "Suggest: {} then {finishing}, about {} min against {} min with {finishing} alone",
-        names.join(", "),
-        minutes(s.minutes),
-        minutes(s.alone)
+    tr!(
+        "clearing-suggest-plan",
+        bits = names.join(", "),
+        finishing = finishing,
+        minutes = minutes(s.minutes),
+        alone = minutes(s.alone)
     )
 }
 

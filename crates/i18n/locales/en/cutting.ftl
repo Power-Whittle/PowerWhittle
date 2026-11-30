@@ -14,6 +14,9 @@ cutting-for-the-whole-job-the = For the whole job: the light step, the loops, an
 cutting-how-wide-each-loop-is = How wide each loop is, of the bit's diameter
 cutting-keep-climb = Keep climb
 cutting-light-step = Light Step
+# Under the Light Step slider: $step is a percent of the bit, $bite and $diameter lengths
+# with their unit, $degrees a whole number of degrees.
+cutting-light-step-explain = { $step }% of the bit: { $bite } with a { $diameter } bit, about { $degrees }° of its edge in the wood at a time. Adaptive clearing takes this bite; trochoidal loops move on this far. 5 to 15% suits most work.
 cutting-loop-width = Loop Width
 cutting-loops-turn = Loops Turn
 cutting-on-the-way-back = On the Way Back
