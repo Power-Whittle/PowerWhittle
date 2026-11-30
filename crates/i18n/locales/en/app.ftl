@@ -3,8 +3,11 @@
 # A page's title row.
 page-pin = Pin this page open
 page-unpin = Unpin: hide this page to its side tab
-page-switch-layout = Switch Layout (F11 designing, F12 machining)
-page-help = Help (F1)
+page-switch-layout = Switch Layout
+# Its hover hint while both layouts have a shortcut. $design, $machining: those shortcuts (F11, F12).
+page-switch-layout-keys = Switch Layout ({ $design } designing, { $machining } machining)
+# The page's help button; its shortcut goes after it in brackets: Help (F1).
+page-help = Help
 # $hint: what the sub-tab holds, a sentence with no full stop.
 subtab-in-row = { $hint }. Right-click to show it as its own section
 subtab-as-section = { $hint }. Right-click to put it back in the tab row

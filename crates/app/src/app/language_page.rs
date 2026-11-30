@@ -10,12 +10,14 @@ use cut_craft_i18n::tr;
 use eframe::egui;
 
 /// The page: `chosen` is the pack picked (its id; empty for English). The pack picked now,
-/// when another was clicked. The test language is offered with the advanced settings shown.
+/// when another was clicked; `get_more` turns true when Get Language Packs… is pressed. The
+/// test language is offered with the advanced settings shown.
 pub(super) fn show(
     ui: &mut egui::Ui,
     packs: &[(Pack, u32)],
     chosen: &str,
     advanced: bool,
+    get_more: &mut bool,
 ) -> Option<String> {
     let mut picked = chosen.to_owned();
     ui.radio_value(&mut picked, String::new(), tr!("language-english"));
@@ -36,6 +38,11 @@ pub(super) fn show(
         ui.radio_value(&mut picked, TEST_LANGUAGE.to_owned(), tr!("language-test"))
             .on_hover_hint(tr!("language-test.tooltip"));
     }
+    // always there: more packs can be installed beside those already in
+    *get_more |= ui
+        .button(tr!("language-get-more"))
+        .on_hover_hint(tr!("language-get-more.tooltip"))
+        .clicked();
     ui.separator();
     ui.weak(tr!("language-fallback"));
     // the pack picked is written and kept up by volunteers: wording goes to them

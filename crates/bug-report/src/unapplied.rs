@@ -33,7 +33,7 @@ pub enum Answer {
 /// [`NOT_APPLIED`] while `dirty`, else [`ALL_APPLIED`], in the same place.
 pub fn note(ui: &mut egui::Ui, dirty: bool) {
     if dirty {
-        ui.colored_label(ui.visuals().warn_fg_color, NOT_APPLIED)
+        ui.colored_label(ui.visuals().warn_fg_color, cut_craft_i18n::t!(NOT_APPLIED))
             .on_hover_text(cut_craft_i18n::t!(
                 "Your changes take effect when you press Apply. Cancel throws them away."
             ));

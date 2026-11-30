@@ -443,7 +443,8 @@ impl CutCraftApp {
             super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
         );
         let rows = &self.measure_rows;
-        cut_craft_bug_report::dialog(ctx, id, "Measure / Inspect", size, &mut open, |ui| {
+        let title = t!("Measure / Inspect");
+        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             if rows.is_empty() {
                 ui.label(tr!("views-drag-between-two-points-to"));
             }

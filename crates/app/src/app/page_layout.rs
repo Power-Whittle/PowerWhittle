@@ -443,6 +443,21 @@ impl CutCraftApp {
     pub(super) fn page_header(&mut self, ui: &mut egui::Ui, page: Page, title: &str) {
         let row = ui.spacing().interact_size.y;
         let (mut pin, mut switch, mut help) = (false, false, false);
+        // the shortcuts as they are set now, which Options can change
+        let switch_hint = match (
+            self.keys_of(ui.ctx(), "design_layout"),
+            self.keys_of(ui.ctx(), "machining_layout"),
+        ) {
+            (Some(design), Some(machining)) => {
+                tr!(
+                    "page-switch-layout-keys",
+                    design = design,
+                    machining = machining
+                )
+            }
+            _ => tr!("page-switch-layout"),
+        };
+        let help_hint = self.named_with_keys(ui.ctx(), tr!("page-help"), "tool_help");
         ui.horizontal(|ui| {
             ui.strong(page_tab_name(title));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -452,10 +467,15 @@ impl CutCraftApp {
                     .on_hover_hint(tr!(if pinned { "page-unpin" } else { "page-pin" }))
                     .clicked();
                 switch = ui
-                    .add(self.icon_button("view/interface_layout.png", "", "Switch Layout", row))
-                    .on_hover_hint(tr!("page-switch-layout"))
+                    .add(self.icon_button(
+                        "view/interface_layout.png",
+                        "",
+                        &tr!("page-switch-layout"),
+                        row,
+                    ))
+                    .on_hover_hint(switch_hint)
                     .clicked();
-                help = ui.button("?").on_hover_hint(tr!("page-help")).clicked();
+                help = ui.button("?").on_hover_hint(help_hint).clicked();
             });
         });
         ui.separator();

@@ -2,7 +2,7 @@
 //! wheel click and thumb buttons, and which buttons pan the views when held and dragged.
 
 use super::{CutCraftApp, ShortcutCapture};
-use crate::shortcut::{self, Captured, Trigger};
+use crate::shortcut::{self, ARROWS_REFUSED, CLIPBOARD_REFUSED, Captured, RIGHT_REFUSED, Trigger};
 use cut_craft_i18n::tr;
 use eframe::egui;
 
@@ -381,9 +381,20 @@ fn waiting_note(
         return;
     }
     if let Some(why) = c.refused {
-        ui.colored_label(ui.visuals().warn_fg_color, why);
+        ui.colored_label(ui.visuals().warn_fg_color, refused_words(why));
     } else {
-        ui.colored_label(ui.visuals().hyperlink_color, WAITING);
+        ui.colored_label(ui.visuals().warn_fg_color, t!(WAITING));
+    }
+}
+
+/// Why a key or button can't be a shortcut, in the language in use.
+fn refused_words(why: &str) -> String {
+    match why {
+        ARROWS_REFUSED => t!(ARROWS_REFUSED),
+        CLIPBOARD_REFUSED => t!(CLIPBOARD_REFUSED),
+        RIGHT_REFUSED => t!(RIGHT_REFUSED),
+        PAN_NEEDS_A_BUTTON => t!(PAN_NEEDS_A_BUTTON),
+        _ => why.to_owned(),
     }
 }
 

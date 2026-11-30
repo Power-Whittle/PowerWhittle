@@ -1,6 +1,7 @@
 //! The Options window: its categories, asking about unapplied changes, and applying them.
 
 use super::{CutCraftApp, Value, dialog_size, egui};
+use crate::options::{WARNING, WARNING_MORE};
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_i18n::tr;
 
@@ -106,6 +107,8 @@ impl CutCraftApp {
         let unsigned_remembered = self.trust.remembered();
         let mut forget_unsigned = false;
         let mut customize = false;
+        // Get Language Packs… or Get Icon Themes…: Gadgets ▸ Add-ons opens
+        let mut get_addons = false;
         let mut job_edited = false;
         let (icons, materials) = (&self.icons, &self.materials);
         let show_advanced = &mut self.options_editor.show_advanced;
@@ -113,9 +116,14 @@ impl CutCraftApp {
         *page = (*page).min(fields.len().saturating_sub(1));
         let (id, size) = (egui::Id::unique("options"), dialog_size(ctx));
         // the categories down the left, the chosen one's settings beside them
-        cut_craft_bug_report::dialog_with_panels(ctx, id, "Options", size, &mut open, |ui| {
+        let title = tr!("tools-options");
+        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // the window's own close box asks first too, while changes wait
             cut_craft_bug_report::unapplied::hold_close(ui, dirty);
+            // while a shortcut is being set, Esc and F1 are keys for it, not for the window
+            if capture.is_some() {
+                cut_craft_bug_report::keep_keys(ui);
+            }
             egui::Panel::bottom("options_buttons")
                 .frame(super::chrome::nested())
                 .show(ui, |ui| {
@@ -145,8 +153,8 @@ impl CutCraftApp {
                 // another page fades in
                 super::chrome::fade_in(ui, egui::Id::unique("options_page_fade"), *page);
                 if category.key == "advanced" {
-                    ui.colored_label(ui.visuals().warn_fg_color, crate::options::WARNING);
-                    ui.label(crate::options::WARNING_MORE);
+                    ui.colored_label(ui.visuals().warn_fg_color, t!(WARNING));
+                    ui.label(t!(WARNING_MORE));
                     ui.separator();
                 }
                 let units = self.doc.job.units;
@@ -186,10 +194,12 @@ impl CutCraftApp {
                             &language_packs,
                             &chosen_language,
                             *show_advanced,
+                            &mut get_addons,
                         );
                     }
                     if category.key == crate::options::ICONS {
-                        icons_picked = super::icons_page::show(ui, &icon_sets, &chosen_icons);
+                        icons_picked =
+                            super::icons_page::show(ui, &icon_sets, &chosen_icons, &mut get_addons);
                     }
                     if category.key == "confirmations" {
                         forget_unsigned = unsigned_code_section(ui, unsigned_remembered);
@@ -261,6 +271,9 @@ impl CutCraftApp {
         if customize {
             self.open_customize();
         }
+        if get_addons {
+            self.invoke(ctx, "addons");
+        }
         if let Some(pressed) = web_api_pressed {
             self.web_api_pressed(pressed);
         }
@@ -303,7 +316,7 @@ impl CutCraftApp {
             return;
         };
         let mut answer: Option<Option<EarlierGcode>> = None;
-        egui::Modal::new(egui::Id::unique("earlier_gcode")).show(ctx, |ui| {
+        let modal = egui::Modal::new(egui::Id::unique("earlier_gcode")).show(ctx, |ui| {
             ui.set_width(ui.spacing().interact_size.x * 11.0);
             ui.heading(tr!("views-replace-the-earlier-g-code"));
             ui.label(if ask.sending {
@@ -345,6 +358,10 @@ impl CutCraftApp {
                 }
             });
         });
+        // Esc or a click beside it is Cancel
+        if answer.is_none() && modal.should_close() {
+            answer = Some(None);
+        }
         if let Some(choice) = answer {
             let remember = ask.remember;
             self.answer_earlier(choice, remember);

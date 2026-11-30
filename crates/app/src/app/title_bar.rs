@@ -94,12 +94,12 @@ fn window_button(ui: &mut egui::Ui, button: Button, maximised: bool) -> egui::Re
     let (rect, response) =
         ui.allocate_exact_size(vec2(height * BUTTON_ASPECT, height), Sense::click());
     let label = match button {
-        Button::Minimise => "Minimise",
-        Button::Maximise if maximised => "Restore",
-        Button::Maximise => "Maximise",
-        Button::Close => "Close",
+        Button::Minimise => t!("Minimise"),
+        Button::Maximise if maximised => t!("Restore"),
+        Button::Maximise => t!("Maximise"),
+        Button::Close => t!("Close"),
     };
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), &label));
     let visuals = ui.style().interact(&response);
     if response.hovered() {
         let fill = if button == Button::Close {

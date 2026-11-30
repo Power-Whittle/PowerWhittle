@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: settings, addons, language
 ---
 
@@ -11,7 +11,8 @@ one.
 
 ## Install an icon theme
 
-1. Open **Gadgets ▸ Add-ons...**.
+1. Open **Gadgets ▸ Add-ons...**, or press **Get Icon Themes…** on **Edit ▸ Options ▸
+   Icons**.
 2. Press **Install** beside the icon theme you want, such as **3D Icons**.
 3. When it's done, the window says to pick it in **Edit ▸ Options ▸ Icons**.
 
