@@ -108,6 +108,8 @@ impl Harness {
         h.app.display.animate_preview = false;
         // and the 3D view jumps to a new view at once unless a test turns it smoothly
         h.app.options.view_3d.smooth_turns = false;
+        // screens, pages and tabs change at once unless a test watches one fade in
+        h.app.options.appearance.screen_transitions = false;
         // slow jobs finish in place, as quick ones do, unless a test waits on one
         h.app.wait_before_showing = std::time::Duration::from_mins(10);
         // no browser opens from a test

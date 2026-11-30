@@ -155,6 +155,11 @@ Design, Model and Toolpaths tabs, and the [Canvas](help:layout_canvas) layout's 
 tool** box, in the menu bar's row, after the menus, so your drawing gets a row more. It starts
 on. Turn it off to give them a row of their own under the menus.
 
+**Options ▸ Appearance ▸ Screen transitions** fades things in as they change: the Start page
+to a job, another layout, the 2D and 3D views, a form's tabs, an Options page and the next tip.
+The fade is short, so you see what changed without waiting for it. It starts on. Turn it off
+and everything changes at once.
+
 **[Ribbon](help:layout_ribbon)**: Design, Model and Toolpaths tabs across the top, each a row
 of tool groups, the sheets, layers and toolpath list on the left, and the open form on the
 right. A **Favourites** tab holds the tools you keep at hand.

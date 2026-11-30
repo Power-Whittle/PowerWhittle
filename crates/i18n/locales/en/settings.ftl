@@ -540,6 +540,11 @@ setting-ribbon-and-canvas-their-tabs-824f0a =
     Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
     row, after the menus, so the drawing has a row more. Off: a row of their own under
     the menus
+setting-screen-transitions-18436d = Screen transitions
+setting-screens-pages-and-tabs-fade-06345d =
+    Screens, pages and tabs fade in as they change (the Start page to a job, another
+    layout, the 2D and 3D views, a form's tabs, an Options page, the next tip), so the
+    eye sees what changed. Off: they change at once
 setting-mouse-and-shortcuts-0e0f82 = Mouse and Shortcuts
 setting-the-mouse-in-the-2d-ecb865 = The mouse in the 2D and 3D views, and the shortcuts set in place of PowerWhittle's own.
 setting-tilting-the-wheel-left-or-0d309e = Tilting the wheel left or right

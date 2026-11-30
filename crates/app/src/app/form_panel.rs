@@ -305,10 +305,18 @@ impl CutCraftApp {
                     self.form_tab_strip(ui);
                 });
         }
+        // another form, or another tab, fades in
+        let showing = (
+            self.form.as_ref().map(|f| f.id),
+            self.form_tab().map(|t| format!("{t:?}")),
+        );
         // filling the room left, so what it lacks or has spare is the room less its content
         let settings = egui::ScrollArea::vertical()
             .auto_shrink([true, false])
-            .show(ui, |ui| self.command_form(ui));
+            .show(ui, |ui| {
+                super::chrome::fade_in(ui, egui::Id::unique("form_fade"), showing);
+                self.command_form(ui);
+            });
         let wanted = given - settings.inner_rect.height() + settings.content_size.y;
         ui.ctx()
             .data_mut(|d| d.insert_temp(fitted_height_id(), wanted));
