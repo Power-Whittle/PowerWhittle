@@ -29,7 +29,8 @@ impl LibraryFile {
     }
 
     /// Saves it with `write`, if it has a file. An error when `write` fails, or when its
-    /// file could not be read at start and so is not written over (`what` names it).
+    /// file could not be read at start and so is not written over (`what` names it, in the
+    /// language in use).
     pub(super) fn save(
         &self,
         what: &str,
@@ -45,11 +46,10 @@ impl LibraryFile {
 /// What a save says when `what`'s file, at `path`, could not be read when PowerWhittle started:
 /// the changes are kept until it closes, but not written over that file.
 fn not_saved(what: &str, path: &Path) -> String {
-    format!(
-        "{what} not saved: {} could not be read when PowerWhittle started, so it is not written \
-         over. Fix or rename that file, then restart PowerWhittle; your changes are kept only \
-         until it closes",
-        path.display()
+    cut_craft_i18n::tr!(
+        "status-library-not-saved",
+        library = what.to_owned(),
+        path = path.display().to_string()
     )
 }
 

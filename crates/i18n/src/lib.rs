@@ -441,6 +441,33 @@ start-whats-new = Neu in v{ $version }
     }
 
     #[test]
+    fn no_english_words_trail_off_in_three_dots() {
+        // a label that opens a window, and a line that says work is going on, end in the
+        // one character "…", so neighbouring windows and menus write it the same way; a run
+        // of numbers ("1, 2, 4, 8...") may go on in dots
+        let mut dotted = Vec::new();
+        for (file, text) in ENGLISH {
+            for (n, line) in text.lines().enumerate() {
+                let line = line.trim_end();
+                if line.starts_with('#') {
+                    continue;
+                }
+                let Some(before) = line.strip_suffix("...") else {
+                    continue;
+                };
+                if !before.ends_with(|c: char| c.is_ascii_digit() || c == '.') {
+                    dotted.push(format!("{file}:{}: {line}", n + 1));
+                }
+            }
+        }
+        assert!(
+            dotted.is_empty(),
+            "end these with \"…\", not three dots:\n{}",
+            dotted.join("\n")
+        );
+    }
+
+    #[test]
     fn english_reads_with_no_problems() {
         let (_, problems) = Catalogue::parse(ENGLISH_ID, ENGLISH);
         assert!(problems.is_empty(), "{}", problems.join("\n"));

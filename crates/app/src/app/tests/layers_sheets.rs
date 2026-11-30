@@ -202,7 +202,7 @@ fn the_sheets_tab_lists_each_sheets_size_and_activates_one() {
         h.text_at(&sheet_length(12.0, Units::Mm)).is_some(),
         "Sheet 2's Z"
     );
-    assert!(h.text_at("Add New Sheet...").is_some());
+    assert!(h.text_at("Add New Sheet…").is_some());
     let at = h.text_at("Sheet 2").unwrap();
     h.click(at, Modifiers::NONE);
     assert_eq!(h.doc().active_sheet, 1, "clicking a sheet activates it");

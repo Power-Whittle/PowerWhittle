@@ -529,10 +529,7 @@ pub fn component_menu(doc: &Document, id: EntityId, component: &Component) -> Ve
             "Delete",
             &cmd_delete_component::Params { component: id },
         ),
-        MenuItem::with_action(
-            "Save as Sculpting Brush...",
-            &format!("{SAVE_BRUSH}{}", id.0),
-        ),
+        MenuItem::with_action("Save as Sculpting Brush…", &format!("{SAVE_BRUSH}{}", id.0)),
         move_to_level(doc, component),
         MenuItem::form::<cmd_group_components::GroupComponents>(
             "Group",
@@ -558,7 +555,7 @@ pub fn component_menu(doc: &Document, id: EntityId, component: &Component) -> Ve
         menu.splice(
             0..0,
             [
-                MenuItem::with_action("Re-import Model...", &again),
+                MenuItem::with_action("Re-import Model…", &again),
                 MenuItem::separator(),
             ],
         );
@@ -611,7 +608,7 @@ pub fn sheet_menu(doc: &Document, sheet: usize) -> Vec<MenuItem> {
             },
         ),
         // ponytail: a sheet is edited while active, in Job Setup; the Sheet Editor is that form
-        MenuItem::with_action("Edit Sheet...", "job_setup").enabled(sheet == doc.active_sheet),
+        MenuItem::with_action("Edit Sheet…", "job_setup").enabled(sheet == doc.active_sheet),
         MenuItem::form::<SheetProperties>("Rename", &props),
         MenuItem::run::<cmd_delete_sheet::DeleteSheet>(
             "Delete",
@@ -682,7 +679,7 @@ pub fn layer_menu(doc: &Document, layer: &Layer) -> Vec<MenuItem> {
 /// About, where the version is.
 pub fn version_menu() -> Vec<MenuItem> {
     vec![
-        MenuItem::with_action("Check for Updates...", "check_for_updates"),
+        MenuItem::with_action("Check for Updates…", "check_for_updates"),
         MenuItem::with_action("About PowerWhittle", "about_cut_craft"),
     ]
 }

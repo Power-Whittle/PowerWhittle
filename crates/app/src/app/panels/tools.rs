@@ -54,10 +54,11 @@ impl CutCraftApp {
         }
         // the bits' feeds live in tools.json: saved whatever became of materials.json
         let library = self.save_materials();
-        self.tools_changed("Materials Library saved");
+        let saved = t!("Materials Library saved");
+        self.tools_changed(&saved);
         if let Err(e) = library {
-            let tools = if self.status.message == "Materials Library saved" {
-                "the bits' feeds were saved to the bit library".to_owned()
+            let tools = if self.status.message == saved {
+                t!("the bits' feeds were saved to the bit library")
             } else {
                 self.status.message.clone()
             };
@@ -87,7 +88,7 @@ impl CutCraftApp {
                 }
                 self.tool_manager = None;
                 self.picking = None;
-                self.tools_kept("Bit library saved", &renamed);
+                self.tools_kept(&t!("Bit library saved"), &renamed);
                 self.refresh_form_tool();
                 if let Some(window) = &mut self.materials_window {
                     window.rebase(&self.tools);
@@ -99,7 +100,7 @@ impl CutCraftApp {
             (Outcome::MaterialsLibrary, _) => {
                 // the edits so far kept, as Apply, then the library on them
                 self.tools = manager.draft.clone();
-                self.tools_changed("Bit library saved");
+                self.tools_changed(&t!("Bit library saved"));
                 self.materials_window =
                     Some(cut_craft_tool_database::materials::MaterialsWindow::new(
                         &self.materials,
@@ -193,9 +194,9 @@ impl CutCraftApp {
                     machine.slots = changer.slots;
                     // the checks made so far used the slots just changed
                     self.forget_save_checks();
-                    self.machines_changed(&format!(
-                        "Bit library saved; {} loaded",
-                        changer.machine
+                    self.machines_changed(&cut_craft_i18n::tr!(
+                        "status-bit-library-saved-loaded",
+                        machine = changer.machine
                     ));
                 }
             }
@@ -214,10 +215,10 @@ impl CutCraftApp {
                 if let Some(path) =
                     filtered_dialog(Dialog::SaveToolDatabase, &self.registry).save_file()
                 {
-                    let done = format!(
-                        "Exported {} bits to {}",
-                        tools.tools.len(),
-                        file_name(&path)
+                    let done = cut_craft_i18n::tr!(
+                        "status-exported-bits",
+                        count = tools.tools.len(),
+                        file = file_name(&path)
                     );
                     let result = files::save_tools(&tools, &path);
                     self.status
@@ -237,20 +238,27 @@ impl CutCraftApp {
         match files::read_tool_file(path) {
             Ok(tools) => {
                 let n = tools.tools.len();
-                let done = format!("Imported {n} bits from {}", file_name(path));
+                let done =
+                    cut_craft_i18n::tr!("status-imported-bits", count = n, file = file_name(path));
                 // a bit listed once per material becomes one bit: what was not kept is said
-                let said = |report: Vec<String>| match report.first() {
-                    Some(first) => format!("; {first}"),
-                    None => String::new(),
+                let said = |done: String, report: Vec<String>| match report.first() {
+                    Some(first) => {
+                        cut_craft_i18n::tr!(
+                            "status-done-and-note",
+                            done = done,
+                            note = first.clone()
+                        )
+                    }
+                    None => done,
                 };
                 if let Some(manager) = &mut self.tool_manager {
                     let report = manager.import(tools, &name);
-                    self.status
-                        .set_message(&format!("{done}; OK keeps them{}", said(report)));
+                    let kept = cut_craft_i18n::tr!("status-ok-keeps-them", done = done);
+                    self.status.set_message(&said(kept, report));
                 } else {
                     cut_craft_tool_database::tree::import(&mut self.tools, tools, &name);
                     let report = self.tools.join_material_copies();
-                    self.tools_changed(&format!("{done}{}", said(report)));
+                    self.tools_changed(&said(done, report));
                 }
             }
             Err(e) => self.status.set_message(&e),

@@ -70,7 +70,7 @@ fn options_general_opens_it_too() {
     h.open_options_at("general");
     h.frame(vec![]);
     h.frame(vec![]);
-    click_text(&mut h, "Customize Toolbars...");
+    click_text(&mut h, "Customize Toolbars…");
     h.frame(vec![]);
     assert!(h.customizing());
 }

@@ -233,7 +233,7 @@ pub fn menu(place: &Place, prefix: &str, home: Option<Home>) -> Vec<MenuItem> {
         });
     }
     menu.push(MenuItem::separator());
-    menu.push(MenuItem::with_action("Customize Toolbars...", CUSTOMIZE));
+    menu.push(MenuItem::with_action("Customize Toolbars…", CUSTOMIZE));
     menu
 }
 

@@ -26,7 +26,7 @@ fn right_clicking_the_version_offers_check_for_updates() {
             .any(|i| i.action == "about_cut_craft")
     );
     let item = h
-        .text_at("Check for Updates...")
+        .text_at("Check for Updates…")
         .expect("in the version's menu");
     h.click(item, Modifiers::NONE);
     assert!(h.updates_window_open(), "the Updates window opens and asks");

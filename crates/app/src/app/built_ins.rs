@@ -1,6 +1,6 @@
 //! Every built-in action, the ones with no command crate (New, Save, Undo, Zoom to Job, Load
-//! Toolpath Template...), each described once: its id, its name, what it does, its default
-//! shortcut, whether it opens a window (its menu item ends in "..."), its icon where the file
+//! Toolpath Template…), each described once: its id, its name, what it does, its default
+//! shortcut, whether it opens a window (its menu item ends in "…"), its icon where the file
 //! is not named for its id, when it can run (and why not, when it is greyed out) and what it
 //! runs. The menus, the tool pages, the tooltips, the status line, Find Tool, the shortcuts,
 //! the help and [`CutCraftApp::invoke`] all read it, so an action is named, greyed and run the
@@ -25,7 +25,7 @@ pub(crate) struct BuiltIn {
     pub about: &'static str,
     /// Its default shortcut, as `cut_craft_core::shortcut` reads it; empty for none.
     pub keys: &'static str,
-    /// It opens a window, so its menu item ends in "...".
+    /// It opens a window, so its menu item ends in "…".
     pub window: bool,
     /// Its icon, where the file is not named for its id.
     pub icon: Option<&'static str>,
@@ -101,16 +101,16 @@ impl BuiltIn {
         }
     }
 
-    /// Whether its menu item ends in "...": it opens a window, and its name does not end in
-    /// a question mark already ("Did You Know?", not "Did You Know?...").
+    /// Whether its menu item ends in "…": it opens a window, and its name does not end in
+    /// a question mark already ("Did You Know?", not "Did You Know?…").
     pub fn dots(&self) -> bool {
         self.window && !self.name.ends_with('?')
     }
 
-    /// Its name as a menu item writes it: with "..." when it opens a window.
+    /// Its name as a menu item writes it: with "…" when it opens a window.
     pub fn menu_name(&self) -> String {
         if self.dots() {
-            format!("{}...", self.name)
+            format!("{}…", self.name)
         } else {
             self.name.to_owned()
         }

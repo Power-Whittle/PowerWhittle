@@ -269,9 +269,9 @@ fn toolpaths_preview_colors_opens_the_material_colours() {
     let mut h = Harness::new();
     let item = (h.menu_bar().items())
         .into_iter()
-        .find(|i| i.name == "Preview Colors...")
+        .find(|i| i.name == "Preview Colors…")
         .map(|i| i.action.clone())
-        .expect("Toolpaths ▸ Preview Colors...");
+        .expect("Toolpaths ▸ Preview Colors…");
     h.invoke(&item);
     assert_eq!(h.form_id(), Some("materials"));
     assert_eq!(h.form_page(), Page::Toolpaths, "beside Material Setup");

@@ -571,7 +571,7 @@ mod tests {
             done: 7_340_000,
             total: 14_680_000,
         });
-        assert_eq!(words, "Downloading... 7.3 of 14.7 MB");
+        assert_eq!(words, "Downloading… 7.3 of 14.7 MB");
         assert_eq!(fraction, Some(0.5));
         assert_eq!(progress(Step::Downloading { done: 5, total: 0 }).1, None);
         assert!(progress(Step::Checking).0.contains("signed"));

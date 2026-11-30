@@ -18,7 +18,7 @@ fn settings_folder(name: &str) -> std::path::PathBuf {
 #[test]
 fn back_up_settings_lists_every_part_ticked_and_cancel_closes_it() {
     let mut h = Harness::at_start();
-    h.choose_on_menu_bar("Help", &["Back Up Settings..."]);
+    h.choose_on_menu_bar("Help", &["Back Up Settings…"]);
     h.frame(vec![]);
     h.frame(vec![]);
     for part in cut_craft_backup::Part::ALL {
@@ -26,12 +26,12 @@ fn back_up_settings_lists_every_part_ticked_and_cancel_closes_it() {
         assert!(h.text_at(&name).is_some(), "{name}: {:?}", h.texts());
     }
     assert!(h.text_at("Include the Web API access token").is_some());
-    assert!(h.text_at("Save Backup...").is_some());
+    assert!(h.text_at("Save Backup…").is_some());
     let cancel = h.text_at("Cancel").unwrap();
     h.click(cancel, Modifiers::NONE);
     h.frame(vec![]);
     h.frame(vec![]);
-    assert!(h.text_at("Save Backup...").is_none(), "closed");
+    assert!(h.text_at("Save Backup…").is_none(), "closed");
 }
 
 #[test]

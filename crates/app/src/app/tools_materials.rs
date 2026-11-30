@@ -30,7 +30,7 @@ impl CutCraftApp {
     /// Writes the Materials Library, if it has a file; an error when it could not be
     /// written, or when its file could not be read at start and so is not saved over.
     pub(super) fn save_materials(&self) -> Result<(), String> {
-        (self.materials_file).save("Materials Library", |p| {
+        (self.materials_file).save(&t!("Materials Library"), |p| {
             files::write_creating(p, &self.materials.to_json())
         })
     }
@@ -242,10 +242,12 @@ impl CutCraftApp {
         }
     }
 
-    /// Writes the bit library, if it has a file, and reports `done` or the failure.
+    /// Writes the bit library, if it has a file, and reports `done` (words in the language
+    /// in use, as `t!` or `tr!` gives them) or the failure.
     pub(super) fn tools_changed(&mut self, done: &str) {
-        let result =
-            (self.tools_file).save("Bit library", |path| files::save_tools(&self.tools, path));
+        let result = (self.tools_file).save(&t!("Bit library"), |path| {
+            files::save_tools(&self.tools, path)
+        });
         self.status
             .set_message(&result.map_or_else(|e| e, |()| done.to_owned()));
     }
