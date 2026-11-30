@@ -426,7 +426,7 @@ impl CutCraftApp {
             State::Off => return false,
             State::Running(at) => (
                 RUNNING,
-                RUNNING_GREEN,
+                super::settings::ok_colour(ui.visuals()),
                 format!(
                     "Programs can drive PowerWhittle at http://{at}{}. Click here for its settings \
                      and access token.",
@@ -502,7 +502,7 @@ pub(super) fn options_section(
         }
         State::Running(at) => {
             ui.colored_label(
-                RUNNING_GREEN,
+                super::settings::ok_colour(ui.visuals()),
                 cut_craft_i18n::tr!(
                     "web-api-running-at",
                     running = t!(RUNNING),
@@ -598,9 +598,6 @@ pub(super) fn example_call(port: u16, token: bool) -> String {
         cut_craft_web_api::PREFIX
     )
 }
-
-/// The status bar's green: readable on the light and the dark theme alike.
-const RUNNING_GREEN: egui::Color32 = egui::Color32::from_rgb(0x2e, 0x9e, 0x44);
 
 /// An open Notes form's `draft` after `POST notes` sent `body` (made into `sent`): the text,
 /// the open mark and the G-code tick each change only when sent.

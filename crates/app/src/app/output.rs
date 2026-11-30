@@ -9,6 +9,7 @@
 use super::{EntityId, SaveForm, files};
 use cut_craft_core::document::Document;
 use cut_craft_core::preflight::{Check, Finding, Severity};
+use cut_craft_i18n::tr;
 use cut_craft_machines::{Library, Machine};
 use cut_craft_post::Post;
 use std::path::{Path, PathBuf};
@@ -497,19 +498,17 @@ pub(super) fn marked(
 /// What the status bar says once `written` are saved, beside `path`; `tiled` while Toolpath
 /// Tiling is on, which names the files by tile.
 pub(super) fn saved_message(written: &[PathBuf], path: &Path, tiled: bool) -> String {
-    let saved = match written {
-        [one] => format!("Saved toolpaths to {}", one.display()),
-        _ => format!(
-            "Saved {} toolpath files beside {}",
-            written.len(),
-            path.display()
-        ),
+    let saved = if let [one] = written {
+        tr!("gcode-view-saved-one", path = one.display().to_string())
+    } else {
+        tr!(
+            "gcode-view-saved-many",
+            count = written.len(),
+            path = path.display().to_string()
+        )
     };
     if tiled {
-        format!(
-            "{saved}, one for each tile with something to cut: Toolpath Tiling is on \
-             (Toolpaths ▸ Toolpath Tiling to turn it off)"
-        )
+        tr!("gcode-view-saved-tiled", said = saved)
     } else {
         saved
     }
@@ -521,9 +520,11 @@ pub(super) fn with_left_out(said: String, left_out: &[String]) -> String {
     if left_out.is_empty() {
         return said;
     }
-    format!(
-        "{said}. Left out, as it has no moves to cut: {}",
-        left_out.join(", ")
+    tr!(
+        "gcode-view-left-out",
+        said = said,
+        count = left_out.len(),
+        toolpaths = left_out.join(", ")
     )
 }
 

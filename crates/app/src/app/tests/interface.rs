@@ -59,7 +59,7 @@ fn the_ribbons_favourites_tab_shows_each_pages_favourites() {
     h.show_ribbon_tab("Favourites");
     h.frame(vec![]);
     assert!(
-        h.text_at("No favourites yet: right-click a tool ▸ Add to Favourites")
+        h.text_at("No favourites yet: right-click a tool or a group ▸ Add to Favourites.")
             .is_some()
     );
     h.given_options(|o| o.favourites.design = vec!["draw_circle".into()]);

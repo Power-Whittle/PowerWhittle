@@ -28,7 +28,6 @@ panels-more-previews = More Previews
 panels-more-detail = More detail
 panels-more = More…
 panels-no-components-yet = No components yet
-panels-no-favourites-yet-right-click = No favourites yet: right-click a tool ▸ Add to Favourites
 panels-no-toolpaths-yet-each-one = No toolpaths yet: each one you make is listed here
 panels-out-of-date = Out of date
 panels-perspective = Perspective
@@ -87,6 +86,25 @@ panels-current-tool = Tool: { $tool }
 panels-layer-vectors = { $count ->
     [one] { $count } vector
    *[other] { $count } vectors
+}
+# crates/core/src/document.rs: the selection count in the status bar and on toolpath forms.
+panels-vectors-selected-closed = { $count ->
+    [one] { $count } vector selected: closed
+   *[other] { $count } vectors selected: all closed
+}
+panels-vectors-selected-open = { $count ->
+    [one] { $count } vector selected: open
+   *[other] { $count } vectors selected: all open
+}
+# Some closed and some open: $count is $closed and $open together.
+panels-vectors-selected-mixed = { $count ->
+    [one] { $count } vector selected: { $closed } closed, { $open } open
+   *[other] { $count } vectors selected: { $closed } closed, { $open } open
+}
+# $tool: the toolpath's name, as Pocket.
+panels-open-vectors-left-out = { $count ->
+    [one] { $count } open vector will be left out: { $tool } only cuts closed shapes, and it is not closed
+   *[other] { $count } open vectors will be left out: { $tool } only cuts closed shapes, and they are not closed
 }
 # A toolpath in the list, out of date. $tool is its bit's name.
 panels-toolpath-out-of-date = { $tool }

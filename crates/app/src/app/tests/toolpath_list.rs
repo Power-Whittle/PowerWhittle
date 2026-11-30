@@ -300,7 +300,7 @@ fn showing_only_favourites_keeps_the_tabs_and_the_toolpath_list() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(
-        h.text_at("No favourites yet: right-click a tool ▸ Add to Favourites")
+        h.text_at("No favourites yet: right-click a tool or a group ▸ Add to Favourites.")
             .is_some(),
         "favourites in place of the strategies"
     );

@@ -216,6 +216,16 @@ pub(super) const HEIGHT_DRAG_EVERY: f64 = 0.1;
 pub(super) const DIALOG_WIDTH_SHARE: f32 = 0.4;
 
 /// How big those windows open.
+/// The green of a check that passed or a service that is running: lighter on a dark theme
+/// and darker on a light one, so it reads as well as the warning and error colours beside it.
+pub(super) fn ok_colour(visuals: &egui::Visuals) -> egui::Color32 {
+    if visuals.dark_mode {
+        egui::Color32::from_rgb(0x5c, 0xc0, 0x6a)
+    } else {
+        egui::Color32::from_rgb(0x2a, 0x80, 0x38)
+    }
+}
+
 /// The size of a small settings window (a handful of fields), `rows` of the theme's
 /// interactive height wide and tall, and never bigger than [`dialog_size`]: so a window of
 /// five settings is not a big empty box over the job.

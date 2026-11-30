@@ -1076,35 +1076,35 @@ impl VectorCount {
         self.closed + self.open
     }
 
-    /// "42 vectors selected: 40 closed, 2 open", or `None` with none selected.
+    /// "42 vectors selected: 40 closed, 2 open", or `None` with none selected, in the
+    /// language in use.
     pub fn text(self) -> Option<String> {
-        let n = self.total();
-        let what = match (self.closed, self.open) {
+        use cut_craft_i18n::tr;
+        let count = self.total();
+        Some(match (self.closed, self.open) {
             (0, 0) => return None,
-            (_, 0) if n == 1 => "closed".to_owned(),
-            (0, _) if n == 1 => "open".to_owned(),
-            (_, 0) => "all closed".to_owned(),
-            (0, _) => "all open".to_owned(),
-            (closed, open) => format!("{closed} closed, {open} open"),
-        };
-        Some(format!("{n} vector{} selected: {what}", plural(n)))
+            (_, 0) => tr!("panels-vectors-selected-closed", count = count),
+            (0, _) => tr!("panels-vectors-selected-open", count = count),
+            (closed, open) => tr!(
+                "panels-vectors-selected-mixed",
+                count = count,
+                closed = closed,
+                open = open
+            ),
+        })
     }
 
-    /// For a tool that only works on closed vectors: what it will leave out, if anything.
+    /// For a tool that only works on closed vectors: what it will leave out, if anything,
+    /// in the language in use.
     pub fn left_out(self, tool: &str) -> Option<String> {
         (self.open > 0).then(|| {
-            let (n, s) = (self.open, plural(self.open));
-            let they = if n == 1 { "it is" } else { "they are" };
-            format!(
-                "{n} open vector{s} will be left out: {tool} only cuts closed shapes, and \
-                 {they} not closed"
+            cut_craft_i18n::tr!(
+                "panels-open-vectors-left-out",
+                count = self.open,
+                tool = tool
             )
         })
     }
-}
-
-fn plural(n: usize) -> &'static str {
-    if n == 1 { "" } else { "s" }
 }
 
 #[cfg(test)]

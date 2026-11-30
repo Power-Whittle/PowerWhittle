@@ -95,7 +95,7 @@ fn toolpath_row(
             // made from whatever passes its Vector Selector, not a fixed set of vectors
             if cut_craft_core::selector::Selector::of(&toolpath.params).is_some() {
                 ui.weak(tr!("panels-by-rule"))
-                    .on_hover_hint(FOLLOWS_RULE_HINT);
+                    .on_hover_hint(t!(FOLLOWS_RULE_HINT));
             }
             row
         })
