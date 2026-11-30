@@ -701,8 +701,9 @@ fn pick_material(
         }
         return changed;
     };
+    let none = cut_craft_i18n::t!(NO_MATERIAL);
     let shown = if name.is_empty() {
-        NO_MATERIAL
+        none.as_str()
     } else {
         name.as_str()
     };
@@ -710,7 +711,7 @@ fn pick_material(
     egui::ComboBox::from_id_salt(ui.next_auto_id())
         .selected_text(shown)
         .show_ui(ui, |ui| {
-            ui.selectable_value(&mut name, String::new(), NO_MATERIAL);
+            ui.selectable_value(&mut name, String::new(), none.as_str());
             for class in MaterialClass::ALL {
                 let materials = library.in_class(class);
                 if materials.is_empty() {

@@ -1,5 +1,6 @@
 //! A toolpath form's Tool, Clearing, Selector and Rest sections.
 
+use super::surfacing::NOT_A_SURFACING_BIT;
 use super::{
     HoverHint, Tool, ToolDatabase, Units, Value, egui, form, passes, reach, surfacing, tabs, tr,
 };
@@ -87,7 +88,7 @@ pub(super) fn tool_picker(
                 ui.vertical(|ui| {
                     bit_name(ui, &held_name(current, slots));
                     if knife {
-                        ui.label(KNIFE_LINE);
+                        ui.label(t!(KNIFE_LINE));
                     } else if laser && tool.is_laser() {
                         // a laser from before lasers were a tool type reads as the laser it is
                         let laser = Tool {
@@ -101,7 +102,7 @@ pub(super) fn tool_picker(
                 });
             });
             if surfacing::wants_surfacing_bit(top, tool) {
-                ui.weak(surfacing::NOT_A_SURFACING_BIT);
+                ui.weak(t!(NOT_A_SURFACING_BIT));
             }
             match tools.get(current) {
                 None => {

@@ -55,6 +55,23 @@ tool-use-library = Use the Bit Library's
 tool-picture-flutes = Flutes { $length } long
 tool-picture-shank = Shank { $diameter } across
 tool-picture-key = Orange is the part that cuts; the shank is grey. Dashed lines are sizes not set yet: Edit… sets them in the Bit Library
+# A toolpath form's bit of the wrong kind, said in red as it is picked; $bit is its name.
+form-not-a-laser = { $bit } is not a laser: this toolpath takes its diameter as the kerf and its feed as the laser's speed. Select… a Laser from the Bit Library
+form-laser-cannot-cut = { $bit } is a laser, which cannot cut this toolpath: Select… a bit
+
+# Toolpath Tiling's tiles too big for the machine: $x by $y in $unit (such as mm), $machine
+# the machine's name and $bed_x by $bed_y its bed, in the same unit.
+form-tiles-past-bed = A tile with its overlap is { $x } × { $y } { $unit }, bigger than { $machine }'s bed ({ $bed_x } × { $bed_y }): make the tiles or the overlap smaller
+# Texture Toolpath with no closed vector selected.
+form-texture-open-only = Nothing closed is selected, so the whole material will be textured: close the open vectors, or clear the selection
+form-texture-nothing-selected = Nothing selected: the whole material will be textured
+# The tooltip on a toolpath refused for cutting into a keep-out zone.
+form-keep-out-clip-how =
+    Keep-out zones (red outlines, such as clamps) are kept safe: a toolpath that would cut into one is not made.
+
+    To make it anyway with the part under the zone left uncut, open Edit ▸ Options, and under Toolpath Settings tick "Clip toolpaths at keep-out zones". The tool then lifts over each zone and comes back down past it, as if the zone were cut out of whatever is under it.
+
+    To change a zone instead: Toolpaths ▸ Keep-Out Zones… for the job's, Machine Configuration for the machine's.
 
 # Pocket's clearing bits.
 clearing-suggest = Suggest clearing bits
@@ -62,6 +79,17 @@ clearing-suggest = Suggest clearing bits
 clearing-add-smaller = Add a smaller clearing bit…
     .tooltip = Another bit, between the ones above and the finishing bit, for corners too tight for them
 clearing-remove-bit = Remove this bit
+# What Suggest found: $finishing is the finishing bit's name, $bits the clearing bits' names
+# (joined by commas), $minutes and $alone whole minutes.
+clearing-suggest-alone = Suggest: { $finishing } alone is quickest here, about { $minutes } min; no bigger bit of yours saves time
+clearing-suggest-plan = Suggest: { $bits } then { $finishing }, about { $minutes } min against { $alone } min with { $finishing } alone
+# Suggest could not work it out; $error says why.
+clearing-suggest-failed = Suggest: { $error }
+
+# Texture Toolpath's Load… and Save…: $path is the file, $error what went wrong.
+texture-cannot-write = cannot write { $path }: { $error }
+texture-cannot-read = cannot read { $path }: { $error }
+texture-settings-unreadable = the form's settings do not read: { $error }
 
 # Rest Machining: cutting only what earlier bits left.
 rest-title = Rest Machining

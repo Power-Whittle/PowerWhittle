@@ -347,16 +347,9 @@ impl CutCraftApp {
             serde_json::from_value(form.params.get("tool")?.clone()).ok()?;
         let laser_form = form.kind.needs() == cut_craft_core::Needs::Laser;
         if laser_form && !tool.is_laser() {
-            Some(format!(
-                "{} is not a laser: this toolpath takes its diameter as the kerf and its feed \
-                 as the laser's speed. Select… a Laser from the Bit Library",
-                tool.name
-            ))
+            Some(tr!("form-not-a-laser", bit = tool.name))
         } else if !laser_form && tool.shape == cut_craft_core::toolpath::ToolShape::Laser {
-            Some(format!(
-                "{} is a laser, which cannot cut this toolpath: Select… a bit",
-                tool.name
-            ))
+            Some(tr!("form-laser-cannot-cut", bit = tool.name))
         } else {
             None
         }
@@ -382,15 +375,14 @@ impl CutCraftApp {
         }
         let units = self.doc.job.units;
         let length = |mm: f64| super::trimmed(mm / units.per());
-        Some(format!(
-            "A tile with its overlap is {} × {} {}, bigger than {}'s bed ({} × {}): make the \
-             tiles or the overlap smaller",
-            length(file.x),
-            length(file.y),
-            units.suffix(),
-            machine.name,
-            length(machine.width),
-            length(machine.height),
+        Some(tr!(
+            "form-tiles-past-bed",
+            x = length(file.x),
+            y = length(file.y),
+            unit = units.suffix(),
+            machine = machine.name.clone(),
+            bed_x = length(machine.width),
+            bed_y = length(machine.height),
         ))
     }
 
@@ -553,8 +545,9 @@ impl CutCraftApp {
         };
         let shown = ui.colored_label(ui.visuals().error_fg_color, error);
         // a toolpath kept out of a zone: how to let it be clipped instead
-        if error.starts_with(KEEP_OUT_REFUSED) {
-            shown.on_hover_text(CLIP_HOW);
+        // the refusal is said in English or, once translated, in the language in use
+        if error.starts_with(KEEP_OUT_REFUSED) || error.starts_with(&t!(KEEP_OUT_REFUSED)) {
+            shown.on_hover_text(clip_how());
         }
     }
 }
@@ -585,11 +578,9 @@ pub(super) fn texture_area_note(
         return None;
     }
     Some(if count.open > 0 {
-        "Nothing closed is selected, so the whole material will be textured: close the open \
-         vectors, or clear the selection"
-            .to_owned()
+        tr!("form-texture-open-only")
     } else {
-        "Nothing selected: the whole material will be textured".to_owned()
+        tr!("form-texture-nothing-selected")
     })
 }
 
@@ -607,13 +598,9 @@ pub(super) const CLOSED_ONLY_TOOLPATHS: [&str; 9] = [
 ];
 
 /// What turning clipping on does, and how: the tooltip on a toolpath refused for a zone.
-pub(super) const CLIP_HOW: &str = "Keep-out zones (red outlines, such as clamps) are kept \
-    safe: a toolpath that would cut into one is not made.\n\nTo make it anyway with the part \
-    under the zone left uncut, open Edit ▸ Options, and under Toolpath Settings tick \
-    \"Clip toolpaths at keep-out zones\". The tool then lifts over each zone and comes back \
-    down past it, as if the zone were cut out of whatever is under it.\n\nTo change a zone \
-    instead: Toolpaths ▸ Keep-Out Zones… for the job's, Machine Configuration for the \
-    machine's.";
+pub(super) fn clip_how() -> String {
+    tr!("form-keep-out-clip-how")
+}
 
 /// A form with no commit button: why there is none, and on a drawing tool whose shape follows
 /// the form, New Shape to let it go and type another; whether New Shape was pressed.

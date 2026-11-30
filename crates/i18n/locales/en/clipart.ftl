@@ -46,6 +46,11 @@ clipart-tag-files = { $count ->
 }
 clipart-tags = Tags: { $tags }
 clipart-too-many-files = There are more than { $most } files in your folders, so only the first { $most } are shown. Add smaller folders to see the rest.
+# Clipart files the Library cannot show; Vectric clipart is a kind of file.
+clipart-locked-files = { $count ->
+    [one] { $count } Vectric clipart file here can't be shown: .3dclip and .v3m files only open in the program that made them. Export them from it as STL to use them here.
+   *[other] { $count } Vectric clipart files here can't be shown: .3dclip and .v3m files only open in the program that made them. Export them from it as STL to use them here.
+}
 clipart-picked = { $count } picked
 
 # The Show list: which kinds of file the Library shows.
