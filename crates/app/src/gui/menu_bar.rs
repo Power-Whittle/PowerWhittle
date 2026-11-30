@@ -351,6 +351,7 @@ impl MenuSystem {
                         MenuItem::with_action("Wrapped Fluting Layout", "wrapped_fluting_layout"),
                         MenuItem::with_action("Wrapped Spiral Layout", "wrapped_spiral_layout"),
                         MenuItem::with_action("Celtic Weave Creator", "celtic_weave"),
+                        b("cut_list_optimizer"),
                         b("job_sheet_editor"),
                         sep(),
                         b("addons"),

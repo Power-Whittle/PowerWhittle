@@ -139,6 +139,7 @@ impl Document {
             Edit::SetVariables { after, .. } => self.variables.clone_from(after),
             Edit::SetKeepOut { after, .. } => self.keep_out.clone_from(after),
             Edit::SetGuides { after, .. } => self.guides.clone_from(after),
+            Edit::SetCutList { after, .. } => self.cut_list.clone_from(&**after),
             Edit::SetConstraints { after, .. } => self.constraints.clone_from(after),
             Edit::SetToolpathGroups { after, .. } => self.toolpath_groups.clone_from(after),
             Edit::SetToolpathGroupParents { after, .. } => {
@@ -343,6 +344,7 @@ impl Document {
             | Edit::SetVariables { .. }
             | Edit::SetKeepOut { .. }
             | Edit::SetGuides { .. }
+            | Edit::SetCutList { .. }
             | Edit::SetConstraints { .. }
             | Edit::SetToolpathGroups { .. }
             | Edit::SetToolpathGroupParents { .. }

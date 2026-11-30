@@ -185,6 +185,11 @@ pub enum Edit {
         before: Vec<Guide>,
         after: Vec<Guide>,
     },
+    /// Replaces the Cut List Optimizer's cut list.
+    SetCutList {
+        before: Box<crate::cut_list::CutList>,
+        after: Box<crate::cut_list::CutList>,
+    },
     /// Replaces the toolpath group list.
     SetToolpathGroups {
         before: Vec<String>,
@@ -306,6 +311,10 @@ impl Edit {
                 kept_after: kept_before,
             },
             Self::SetGuides { before, after } => Self::SetGuides {
+                before: after,
+                after: before,
+            },
+            Self::SetCutList { before, after } => Self::SetCutList {
                 before: after,
                 after: before,
             },

@@ -392,6 +392,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("edit_object", "Edit Object", "Edit Object: opens the selected object in the tool that made it, with its settings, to change them").keys("E")
         .when(|a| a.object_to_edit().is_some() || a.shape_to_edit(), "actions-why-select-shape")
         .run(CutCraftApp::edit_object),
+    act("cut_list_optimizer", "Cut List Optimizer", "Cut List Optimizer: plans how your pieces come out of sheets and boards, on the table saw and on the CNC").window()
+        .run(|a, _| a.clo.open = true),
     act("job_sheet_editor", "Job Sheet Editor", "Job Sheet Editor: chooses what the printed job sheet shows: the job, its bits and its toolpaths").window()
         .run(|a, _| a.job_sheet_window = true),
     act("reset_preview", "Reset Preview", "Reset Preview: clears the preview back to uncut material; Undo Last Preview brings it back")

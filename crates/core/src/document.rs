@@ -313,6 +313,10 @@ pub struct Document {
     /// toolpath that takes its cut depth from it. Vectors drawn here have none.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub vector_z: BTreeMap<EntityId, f64>,
+    /// Gadgets ▸ Cut List Optimizer: the pieces and stock of this job's cut list (added with
+    /// the Cut List Optimizer add-on; older jobs have none).
+    #[serde(default, skip_serializing_if = "crate::cut_list::CutList::is_empty")]
+    pub cut_list: crate::cut_list::CutList,
 }
 
 impl Default for Document {
@@ -353,6 +357,7 @@ impl Default for Document {
             construction: std::collections::BTreeSet::new(),
             hide_construction: false,
             vector_z: BTreeMap::new(),
+            cut_list: crate::cut_list::CutList::default(),
             tiling: None,
             tiling_kept: None,
             bottom_side: false,

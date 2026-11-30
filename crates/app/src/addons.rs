@@ -624,7 +624,11 @@ fn remove_question(name: &str) -> String {
 /// The tool add-ons this PowerWhittle has tools for: a tool add-on only works through a PowerWhittle
 /// tool made for it (Relief from Photo for Depth, Generate Border for Borders), never
 /// with its own interface.
-pub const TOOLS: &[&str] = &[crate::depth::ADDON_ID, crate::borders::ADDON_ID];
+pub const TOOLS: &[&str] = &[
+    crate::depth::ADDON_ID,
+    crate::borders::ADDON_ID,
+    crate::clo::ADDON_ID,
+];
 
 /// Whether this PowerWhittle can use the add-on `m` describes, or why not, said before it is
 /// installed.
@@ -673,6 +677,7 @@ pub fn tool_of(id: &str) -> Option<&'static str> {
     match id {
         crate::depth::ADDON_ID => Some("relief_from_photo"),
         crate::borders::ADDON_ID => Some("generate_border"),
+        crate::clo::ADDON_ID => Some("cut_list_optimizer"),
         _ => None,
     }
 }

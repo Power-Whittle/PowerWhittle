@@ -61,6 +61,13 @@ pub const OFFICIAL: &[Official] = &[
                 Options ▸ Icons; anything it lacks keeps its flat icon.",
         repo: "Power-Whittle/CutCraft-Icons-3D",
     },
+    Official {
+        id: "clo",
+        name: "Cut List Optimizer",
+        about: "Plans how your pieces come out of sheets and boards, on the table saw and on \
+                the CNC, with a printed breakdown. About 1 MB.",
+        repo: "Power-Whittle/CLO",
+    },
 ];
 
 /// The repository every language pack is published on: each release carries one
