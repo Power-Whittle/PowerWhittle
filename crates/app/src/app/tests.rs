@@ -33,6 +33,7 @@ mod models_in_3d;
 mod moving;
 mod nodes_and_text;
 mod previews;
+mod ribbon;
 mod rotary;
 mod rotary_wrap;
 mod saving_toolpaths;

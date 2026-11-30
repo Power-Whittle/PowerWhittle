@@ -64,6 +64,8 @@ pub use settings::*;
 mod bit_changes;
 mod bit_limits;
 #[cfg(test)]
+mod file_lengths;
+#[cfg(test)]
 pub(crate) mod hard_coded_text;
 mod help;
 mod help_browser;
