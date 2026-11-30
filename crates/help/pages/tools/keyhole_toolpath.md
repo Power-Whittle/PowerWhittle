@@ -5,8 +5,6 @@ see-also: drilling_toolpath, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/keyhole_toolpath/tour.gif)
-
 1. Keyhole slots let a sign hang flat on screws. On the back of the sign, draw a small circle where each slot starts and select them.
 
    ![Step 1](pictures/keyhole_toolpath/step-1.png)
@@ -30,5 +28,7 @@ see-also: drilling_toolpath, profile_toolpath
 6. The new lines show each slot running from its entry hole.
 
    ![Step 6](pictures/keyhole_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).

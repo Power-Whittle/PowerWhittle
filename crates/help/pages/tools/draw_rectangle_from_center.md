@@ -5,8 +5,6 @@ see-also: draw_rectangle, draw_circle, create_fillets
 
 ## Steps
 
-![The steps, one after another](pictures/draw_rectangle_from_center/tour.gif)
-
 1. Draw a rectangle out from its middle, the same distance each way.
 
    ![Step 1](pictures/draw_rectangle_from_center/step-1.png)
@@ -22,6 +20,8 @@ see-also: draw_rectangle, draw_circle, create_fillets
 4. Click the middle, then drag out to a corner, or type the size in the form.
 
    ![Step 4](pictures/draw_rectangle_from_center/step-4.png)
+
+## Good to know
 
 Pick **Corner** under **Draw from** to go back to drawing from one corner to the other.
 Holding **Alt** while you drag draws from the middle out too, just for that drag.

@@ -55,6 +55,8 @@ A 3D model is usually thinner than the board you carve it from. **Model Position
 Material** says where in the board's thickness the model goes. It is in **Material Setup**
 (opened from the Toolpaths page) and on **Import 3D Model**'s form; both change the same
 setting for the whole job.
+To change the model itself rather than where it sits, use the height buttons on a picked
+model: see [3D View](help:view_3d).
 
 The **gap above** and the **gap below** the model always add up to the material's
 thickness less the model's. A 10 mm model in 20 mm material leaves 10 mm to share: type
@@ -169,10 +171,3 @@ further out than the model, the toolpath cuts the material down to the model.
 PowerWhittle also keeps a model's heights round the axis, for the tools that work on
 heights. Keeping the model makes the job file bigger, by about the size of the model's
 file.
-
-## See also
-
-- [Material Setup](help:material_setup), and **Import 3D Model...** in the
-  Import tools, whose form has the same setting
-- [3D View ▸ Changing a model's height](help:view_3d): the height buttons on a picked
-  model, to change the model itself rather than where it sits

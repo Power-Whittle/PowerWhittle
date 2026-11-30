@@ -8,8 +8,6 @@ the top of the menu (it is under **Component ▸** too).
 
 ## Steps
 
-![The steps, one after another](pictures/component_boundary/tour.gif)
-
 1. Draw an outline round the 3D parts, to cut them out or to limit a toolpath. Select the parts, or none for all.
 
    ![Step 1](pictures/component_boundary/step-1.png)

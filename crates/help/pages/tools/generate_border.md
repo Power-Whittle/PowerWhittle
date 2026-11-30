@@ -5,8 +5,6 @@ see-also: clipart_library, orientate_3d_model, decorative_relief, relief_from_ph
 
 ## Steps
 
-![The steps, one after another](pictures/generate_border/tour.gif)
-
 1. Generate Border makes one repeating length of picture-frame moulding in a style you pick, ready to carve. It needs the free Borders add-on and a Google key of your own.
 
    ![Step 1](pictures/generate_border/step-1.png)

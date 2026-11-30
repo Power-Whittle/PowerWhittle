@@ -5,8 +5,6 @@ see-also: create_shape, component_properties, level_properties
 
 ## Steps
 
-![The steps, one after another](pictures/add_zero_plane/tour.gif)
-
 1. Add Zero Plane makes a flat base at height 0 over the whole board, for other 3D parts to sit on.
 
    ![Step 1](pictures/add_zero_plane/step-1.png)

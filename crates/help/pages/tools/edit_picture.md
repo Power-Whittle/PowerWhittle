@@ -5,8 +5,6 @@ see-also: crop_bitmap, bitmap_properties, laser_picture_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/edit_picture/tour.gif)
-
 1. Make a picture lighter, darker or more contrasty before you trace or carve it. Select the picture.
 
    ![Step 1](pictures/edit_picture/step-1.png)

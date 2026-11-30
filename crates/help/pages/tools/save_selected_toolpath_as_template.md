@@ -5,8 +5,6 @@ see-also: save_all_visible_toolpaths_as_template, load_template
 
 ## Steps
 
-![The steps, one after another](pictures/save_selected_toolpath_as_template/tour.gif)
-
 1. Save a toolpath you like as a template, to make the same cut on other jobs. Click it in the toolpath list to select it.
 
    ![Step 1](pictures/save_selected_toolpath_as_template/step-1.png)

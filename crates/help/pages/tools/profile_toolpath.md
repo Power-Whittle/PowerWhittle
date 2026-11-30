@@ -5,8 +5,6 @@ see-also: tabs, pocket_toolpath, save_toolpaths
 
 ## Steps
 
-![The steps, one after another](pictures/profile_toolpath/tour.gif)
-
 1. Draw the part you want to cut out, and click it to select it.
 
    ![Step 1](pictures/profile_toolpath/step-1.png)
@@ -42,6 +40,8 @@ see-also: tabs, pocket_toolpath, save_toolpaths
 9. Press **Preview All Toolpaths** to watch it cut in 3D before you send it to the machine.
 
    ![Step 9](pictures/profile_toolpath/step-9.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

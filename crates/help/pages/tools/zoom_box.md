@@ -5,8 +5,6 @@ see-also: zoom_to_job, zoom_selected, pan
 
 ## Steps
 
-![The steps, one after another](pictures/zoom_box/tour.gif)
-
 1. Zoom Box zooms in on the part you draw a box round.
 
    ![Step 1](pictures/zoom_box/step-1.png)

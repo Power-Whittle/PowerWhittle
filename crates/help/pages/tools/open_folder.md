@@ -5,8 +5,6 @@ see-also: open, save, import_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/open_folder/tour.gif)
-
 1. Open the folder the job is saved in, to find its files.
 
    ![Step 1](pictures/open_folder/step-1.png)

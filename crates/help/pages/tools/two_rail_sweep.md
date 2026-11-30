@@ -5,8 +5,6 @@ see-also: extrude_and_weave, cross_section, create_shape
 
 ## Steps
 
-![The steps, one after another](pictures/two_rail_sweep/tour.gif)
-
 1. Two Rail Sweep stretches a cross-section between two rails all the way along, as for a curved handle or a boat hull. Select the two rails, then the cross-section.
 
    ![Step 1](pictures/two_rail_sweep/step-1.png)

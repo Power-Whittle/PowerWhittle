@@ -5,8 +5,6 @@ see-also: cut_list, nest_parts, name_part
 
 ## Steps
 
-![The steps, one after another](pictures/import_cut_list/tour.gif)
-
 1. Draw a rectangle for each part in a spreadsheet's cut list (saved as CSV): name, length, width and how many.
 
    ![Step 1](pictures/import_cut_list/step-1.png)

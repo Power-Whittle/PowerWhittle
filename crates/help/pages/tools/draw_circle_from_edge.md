@@ -5,8 +5,6 @@ see-also: draw_circle, draw_ellipse, draw_arc
 
 ## Steps
 
-![The steps, one after another](pictures/draw_circle_from_edge/tour.gif)
-
 1. Draw a circle from one edge to the other, rather than from its middle.
 
    ![Step 1](pictures/draw_circle_from_edge/step-1.png)
@@ -22,6 +20,8 @@ see-also: draw_circle, draw_ellipse, draw_arc
 4. Drag across the circle from edge to edge, or type it in the form.
 
    ![Step 4](pictures/draw_circle_from_edge/step-4.png)
+
+## Good to know
 
 Pick **Center** under **Draw from** to go back to drawing from the middle out.
 

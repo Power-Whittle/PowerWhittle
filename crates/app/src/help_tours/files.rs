@@ -83,8 +83,9 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "toolpath_summary",
         steps: &[
             Step {
-                caption: "Once the toolpaths are made, open the **Analyse** tab on the \
-                          Toolpaths page and press **Toolpath Summary**.",
+                caption: "Once the toolpaths are made, press **Toolpath Summary** under \
+                          **Reports** on the Toolpaths page (the **Toolpaths** tab in the Ribbon, \
+                          the **Analyse** tab in the Classic layout).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);
@@ -111,10 +112,10 @@ pub(super) const TOURS: &[Tour] = &[
     Tour {
         tool: "create_job_sheet",
         steps: &[Step {
-            caption: "A job sheet is a page to take to the machine: the job, the material, \
-                          and each toolpath's bit and time. Open the **Output** tab on the \
-                          Toolpaths page and press **Save Job Sheet** (under Paperwork for the \
-                          Job), then name the file.",
+            caption: "A job sheet is a page to take to the machine: the job, the material, and \
+                      each toolpath's bit and time. On the Toolpaths page (the **Toolpaths** tab \
+                      in the Ribbon), press **Save Job Sheet** under **Paperwork for the Job** (on \
+                      the **Output** tab in the Classic layout), then name the file.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -127,9 +128,10 @@ pub(super) const TOURS: &[Tour] = &[
     Tour {
         tool: "print_job_sheet",
         steps: &[Step {
-            caption: "To print the job sheet, open the **Output** tab on the Toolpaths page \
-                          and press **Print Job Sheet** (under Paperwork for the Job). It opens \
-                          in your web browser; print it from there.",
+            caption: "To print the job sheet, press **Print Job Sheet** under **Paperwork for the \
+                      Job** on the Toolpaths page (the **Toolpaths** tab in the Ribbon, the \
+                      **Output** tab in the Classic layout). It opens in your web browser; print \
+                      it from there.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -143,9 +145,10 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "part_labels",
         steps: &[
             Step {
-                caption: "Part labels are stickers for the parts you cut out, one for each \
-                          named part. Open the **Output** tab on the Toolpaths page and press \
-                          **Print Part Labels** (under Paperwork for the Job).",
+                caption: "Part labels are stickers for the parts you cut out, one for each named \
+                          part. On the Toolpaths page (the **Toolpaths** tab in the Ribbon), press \
+                          **Print Part Labels** under **Paperwork for the Job** (on the **Output** \
+                          tab in the Classic layout).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);
@@ -167,10 +170,10 @@ pub(super) const TOURS: &[Tour] = &[
     Tour {
         tool: "cut_list",
         steps: &[Step {
-            caption: "A cut list is a spreadsheet of the job's parts and their sizes. Open \
-                          the **Output** tab on the Toolpaths page and press **Save Cut List** \
-                          (under Paperwork for the Job), then name the file. It opens in any \
-                          spreadsheet program.",
+            caption: "A cut list is a spreadsheet of the job's parts and their sizes. On the \
+                      Toolpaths page (the **Toolpaths** tab in the Ribbon), press **Save Cut \
+                      List** under **Paperwork for the Job** (on the **Output** tab in the Classic \
+                      layout), then name the file. It opens in any spreadsheet program.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -184,9 +187,10 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "toolpath_tiling",
         steps: &[
             Step {
-                caption: "Tiling cuts a job bigger than your machine in pieces: the board is \
-                          moved along between tiles. Open the **Output** tab on the Toolpaths \
-                          page and press **Toolpath Tiling** (under Big Jobs).",
+                caption: "Tiling cuts a job bigger than your machine in pieces: the board is moved \
+                          along between tiles. On the Toolpaths page (the **Toolpaths** tab in the \
+                          Ribbon), press **Toolpath Tiling** under **Big Jobs** (on the **Output** \
+                          tab in the Classic layout).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);

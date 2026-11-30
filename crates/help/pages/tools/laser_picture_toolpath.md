@@ -5,8 +5,6 @@ see-also: laser_cut_fill_toolpath, photo_vcarve_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/laser_picture_toolpath/tour.gif)
-
 1. A laser can burn a photo or picture: darker parts get more power. Import the picture (drop it on the sheet) and click it to select it.
 
    ![Step 1](pictures/laser_picture_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: laser_cut_fill_toolpath, photo_vcarve_toolpath
 6. The toolpath follows the picture: more power where it is darker. It joins the toolpath list, ready to save for the laser.
 
    ![Step 6](pictures/laser_picture_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right, [save it for your laser](help:save_toolpaths).
 

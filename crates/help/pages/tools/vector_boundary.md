@@ -5,8 +5,6 @@ see-also: component_boundary, offset_vectors, weld_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/vector_boundary/tour.gif)
-
 1. Draw one outline round several shapes, for a border or a backing board. Select the shapes.
 
    ![Step 1](pictures/vector_boundary/step-1.png)

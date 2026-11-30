@@ -5,8 +5,6 @@ see-also: wrapped_fluting_layout, wrapped_spiral_layout, job_setup
 
 ## Steps
 
-![The steps, one after another](pictures/vector_unwrapper/tour.gif)
-
 1. On a rotary job, Vector Unwrapper turns a cross-section of the finished shape into the profile Two Rail Sweep needs. Select the cross-section.
 
    ![Step 1](pictures/vector_unwrapper/step-1.png)

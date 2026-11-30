@@ -5,8 +5,6 @@ see-also: draw_text, node_edit, weld_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/convert_text_to_curves/tour.gif)
-
 1. Turn text into plain shapes, so you can change the letters' outlines with node editing. Select the text.
 
    ![Step 1](pictures/convert_text_to_curves/step-1.png)

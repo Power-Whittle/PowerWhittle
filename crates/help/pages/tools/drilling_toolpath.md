@@ -5,8 +5,6 @@ see-also: drill_bank_toolpath, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/drilling_toolpath/tour.gif)
-
 1. Draw a small circle where each hole goes, then select them all. Each circle's middle is where the bit goes down.
 
    ![Step 1](pictures/drilling_toolpath/step-1.png)
@@ -26,6 +24,8 @@ see-also: drill_bank_toolpath, profile_toolpath
 5. Press **Calculate** to make the toolpath. Each circle becomes one straight plunge.
 
    ![Step 5](pictures/drilling_toolpath/step-5.png)
+
+## Good to know
 
 For holes bigger than the bit, cut them with a [Profile](help:profile_toolpath) set to Inside instead.
 

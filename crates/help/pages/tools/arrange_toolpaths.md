@@ -9,8 +9,6 @@ group moves with everything inside it, its own groups too, and always cuts as on
 
 ## Steps
 
-![The steps, one after another](pictures/arrange_toolpaths/tour.gif)
-
 1. The Toolpath List cuts from the top down. Click the toolpath you want to cut at another time.
 
    ![Step 1](pictures/arrange_toolpaths/step-1.png)

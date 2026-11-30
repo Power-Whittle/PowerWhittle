@@ -9,8 +9,6 @@ out that is cut half from each side, or holes that meet in the middle.
 
 ## Steps
 
-![The steps, one after another](pictures/copy_to_other_side/tour.gif)
-
 1. In a double-sided job, select the vectors to cut from the other side as well.
 
    ![Step 1](pictures/copy_to_other_side/step-1.png)

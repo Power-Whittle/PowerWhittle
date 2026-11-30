@@ -8,8 +8,6 @@ places. A toolpath following it cuts the other way. It is on node editing's righ
 
 ## Steps
 
-![The steps, one after another](pictures/reverse_direction/tour.gif)
-
 1. Select an open vector and press **Node Edit**: the cut runs from its start to its end.
 
    ![Step 1](pictures/reverse_direction/step-1.png)

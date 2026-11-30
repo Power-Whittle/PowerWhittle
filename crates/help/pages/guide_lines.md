@@ -20,13 +20,13 @@ never cut and never saved as G-code: it is only there to draw and place shapes b
 3. Let go where you want it.
 
 Or right-click on the sheet and pick **Guidelines ▸ Insert Horizontal Guide**, **Insert
-Vertical Guide** or **Insert Angled Guide...**: the guide goes through the spot you clicked.
+Vertical Guide** or **Insert Angled Guide…**: the guide goes through the spot you clicked.
 
 ## Moving, setting and deleting a guide
 
 - **Move it**: point at the guide where no shape lies on it (the pointer shows a two-way
   arrow) and drag it.
-- **Put it exactly**: right-click the guide and pick **Guide Properties...**. Type its
+- **Put it exactly**: right-click the guide and pick **Guide Properties…**. Type its
   **Position** (where it crosses the X or Y axis) and its **Angle**, then press **Apply**.
 - **Make more**: in Guide Properties, under **New guide**, type a **Position**
   (**Absolute**) or an **Offset** from this guide (**Relative**) and a **Count**, then press

@@ -8,8 +8,6 @@ made from, so you don't set it up again. Right-click the toolpath in the Toolpat
 
 ## Steps
 
-![The steps, one after another](pictures/copy_toolpath_to_sheet/tour.gif)
-
 1. Right-click a toolpath in the Toolpath List and choose **Copy to Sheet**, then the sheet it goes on.
 
    ![Step 1](pictures/copy_toolpath_to_sheet/step-1.png)

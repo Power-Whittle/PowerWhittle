@@ -5,9 +5,7 @@ see-also: cut_list, print_job_sheet
 
 ## Steps
 
-![The steps, one after another](pictures/part_labels/tour.gif)
-
-1. Part labels are stickers for the parts you cut out, one for each named part. Open the **Output** tab on the Toolpaths page and press **Print Part Labels** (under Paperwork for the Job).
+1. Part labels are stickers for the parts you cut out, one for each named part. On the Toolpaths page (the **Toolpaths** tab in the Ribbon), press **Print Part Labels** under **Paperwork for the Job** (on the **Output** tab in the Classic layout).
 
    ![Step 1](pictures/part_labels/step-1.png)
 

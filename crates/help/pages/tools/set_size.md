@@ -5,8 +5,6 @@ see-also: transform, measure_inspect, dimensions
 
 ## Steps
 
-![The steps, one after another](pictures/set_size/tour.gif)
-
 1. Make the selection an exact size. Select it.
 
    ![Step 1](pictures/set_size/step-1.png)

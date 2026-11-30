@@ -5,8 +5,6 @@ see-also: drilling_toolpath, pocket_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/thread_milling_toolpath/tour.gif)
-
 1. Thread milling cuts a screw thread inside a hole (a nut) or round a post (a bolt). Draw a circle at each thread and select them.
 
    ![Step 1](pictures/thread_milling_toolpath/step-1.png)
@@ -26,6 +24,8 @@ see-also: drilling_toolpath, pocket_toolpath
 5. Clear the hole first with a Pocket toolpath. Then press **Calculate**: the thread mill spirals round each centre.
 
    ![Step 5](pictures/thread_milling_toolpath/step-5.png)
+
+## Good to know
 
 For an internal thread, clear the hole first with a [Pocket](help:pocket_toolpath), then thread it. When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

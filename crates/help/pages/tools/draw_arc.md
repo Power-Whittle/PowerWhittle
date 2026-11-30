@@ -5,8 +5,6 @@ see-also: draw_circle, draw_curve, span_to_arc
 
 ## Steps
 
-![The steps, one after another](pictures/draw_arc/tour.gif)
-
 1. Draw part of a circle: an arc.
 
    ![Step 1](pictures/draw_arc/step-1.png)

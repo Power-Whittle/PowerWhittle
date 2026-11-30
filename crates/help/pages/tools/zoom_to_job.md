@@ -5,8 +5,6 @@ see-also: zoom_box, zoom_selected, pan
 
 ## Steps
 
-![The steps, one after another](pictures/zoom_to_job/tour.gif)
-
 1. Zoom to Job fits the whole board in the view again.
 
    ![Step 1](pictures/zoom_to_job/step-1.png)

@@ -2,8 +2,8 @@
 //! its own window, so they always show the buttons and forms as they are.
 //!
 //! Each tool with a [`Tour`] gets a folder `DIR/<tool id>/` holding `step-N.png` (one picture a
-//! step, the thing to press or fill ringed in orange and numbered) and `tour.gif` (the steps
-//! one after another, looping), and the Markdown for its page is printed. The steps' words go
+//! step, the thing to press or fill ringed in orange and numbered), and the Markdown for its
+//! page is printed. The steps' words go
 //! in the tool's help page over each picture (`crates/help/pages/tools/<tool id>.md`), never
 //! into the pictures, so search finds them.
 //! What to ring is found by name ([`crate::marks`]), so the rings land right in any layout.
@@ -19,18 +19,13 @@ use std::path::PathBuf;
 const HOLD_SECONDS: f64 = 0.8;
 /// How long a step in the 3D view is left: the preview cuts and the view settles.
 const HOLD_3D_SECONDS: f64 = 4.0;
-/// The part of the window a step picture shows, points: centred on what is ringed.
-const CROP: [f32; 2] = [1120.0, 700.0];
+/// The part of the window a step picture shows, points: centred on what is ringed, and small
+/// enough that its words, saved [`STEP_WIDTH`] wide, stay near their size on screen (0.9×).
+const CROP: [f32; 2] = [880.0, 550.0];
 /// A step picture's width as saved, pixels: the crop made smaller.
 const STEP_WIDTH: u32 = 800;
 /// Colours in a saved step picture: enough for the app's flat colours and its wood.
 const STEP_COLOURS: usize = 64;
-/// The GIF's width, pixels; its frames are the step pictures made smaller.
-const GIF_WIDTH: u32 = 480;
-/// Colours in the GIF, one palette shared by every frame: keeps the pictures folder small.
-const GIF_COLOURS: usize = 64;
-/// How long the GIF shows each step, hundredths of a second.
-const GIF_STEP_CS: u16 = 260;
 /// The ring's colour: the icons' orange accent.
 const RING: egui::Color32 = egui::Color32::from_rgb(242, 120, 32);
 
@@ -76,8 +71,6 @@ pub struct HelpShots {
     since: Option<f64>,
     asked: bool,
     shot: cut_craft_bug_report::Shot,
-    /// The tour's step pictures so far, for its GIF.
-    frames: Vec<image::RgbaImage>,
 }
 
 impl HelpShots {
@@ -94,12 +87,11 @@ impl HelpShots {
             since: None,
             asked: false,
             shot: cut_craft_bug_report::Shot::default(),
-            frames: vec![],
         }
     }
 
     /// Once a frame, after drawing: sets up each step, rings it, waits, captures and saves it;
-    /// after a tour's last step, its GIF; after the last tour, quits.
+    /// after a tour's last step, its Markdown; after the last tour, quits.
     pub fn step(&mut self, app: &mut CutCraftApp, ctx: &egui::Context) {
         ctx.request_repaint();
         let now = ctx.input(|i| i.time);
@@ -107,7 +99,6 @@ impl HelpShots {
             std::process::exit(0);
         };
         let Some(step) = tour.steps.get(self.step) else {
-            self.write_gif(tour.tool);
             print_steps(tour);
             (self.tour, self.step) = (self.tour + 1, 0);
             return;
@@ -151,84 +142,8 @@ impl HelpShots {
         if place.is_none() && !matches!(step.mark, Mark::None) {
             log::warn!("{} step {}: nothing to ring", tour.tool, self.step + 1);
         }
-        self.frames.push(picture);
         (self.step, self.since, self.asked) = (self.step + 1, None, false);
     }
-
-    /// The tour's steps as one looping GIF ([`lean_gif`]).
-    fn write_gif(&mut self, tool: &str) {
-        let path = self.dir.join(tool).join("tour.gif");
-        let frames = std::mem::take(&mut self.frames);
-        let written = lean_gif(&frames)
-            .and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()));
-        match written {
-            Ok(()) => println!("{}", path.display()),
-            Err(e) => eprintln!("{}: {e}", path.display()),
-        }
-    }
-}
-
-/// `steps` as one looping GIF, [`GIF_WIDTH`] wide, each shown [`GIF_STEP_CS`]: every frame
-/// drawn with one shared palette of [`GIF_COLOURS`] colours and no dithering, so a tour costs
-/// about half what a palette a frame would. Shorter steps are padded with white at the foot.
-fn lean_gif(steps: &[image::RgbaImage]) -> Result<Vec<u8>, String> {
-    let small: Vec<image::RgbaImage> = steps
-        .iter()
-        .map(|picture| {
-            let height = (GIF_WIDTH * picture.height() / picture.width().max(1)).max(1);
-            image::imageops::resize(
-                picture,
-                GIF_WIDTH,
-                height,
-                image::imageops::FilterType::Lanczos3,
-            )
-        })
-        .collect();
-    let height = small
-        .iter()
-        .map(image::RgbaImage::height)
-        .max()
-        .unwrap_or(1);
-    let frames: Vec<image::RgbaImage> = small
-        .iter()
-        .map(|frame| {
-            let mut padded = image::RgbaImage::from_pixel(GIF_WIDTH, height, image::Rgba([255; 4]));
-            image::imageops::overlay(&mut padded, frame, 0, 0);
-            padded
-        })
-        .collect();
-    // one palette learnt from every frame together
-    let all: Vec<u8> = frames
-        .iter()
-        .flat_map(|f| f.as_raw().iter().copied())
-        .collect();
-    let quant = color_quant::NeuQuant::new(10, GIF_COLOURS, &all);
-    let palette: Vec<u8> = quant.color_map_rgb().into_iter().collect();
-    let (w, h) = (
-        u16::try_from(GIF_WIDTH).map_err(|e| e.to_string())?,
-        u16::try_from(height).map_err(|e| e.to_string())?,
-    );
-    let mut out = vec![];
-    {
-        let mut gif = gif::Encoder::new(&mut out, w, h, &palette).map_err(|e| e.to_string())?;
-        gif.set_repeat(gif::Repeat::Infinite)
-            .map_err(|e| e.to_string())?;
-        for frame in &frames {
-            let indices: Vec<u8> = frame
-                .pixels()
-                .map(|p| u8::try_from(quant.index_of(&p.0)).unwrap_or(0))
-                .collect();
-            let gif_frame = gif::Frame {
-                width: w,
-                height: h,
-                delay: GIF_STEP_CS,
-                buffer: std::borrow::Cow::Owned(indices),
-                ..gif::Frame::default()
-            };
-            gif.write_frame(&gif_frame).map_err(|e| e.to_string())?;
-        }
-    }
-    Ok(out)
 }
 
 /// The tour as Markdown for its help page, printed to paste into the page.
@@ -240,11 +155,10 @@ fn print_steps(tour: &Tour) {
     );
 }
 
-/// A tour's steps as Markdown: the looping GIF, then each step numbered, its picture under
-/// its words.
+/// A tour's steps as Markdown: each step numbered, its picture under its words.
 pub fn steps_markdown(tour: &Tour) -> String {
     let tool = tour.tool;
-    let mut md = format!("![The steps, one after another](pictures/{tool}/tour.gif)\n\n");
+    let mut md = String::new();
     for (n, step) in tour.steps.iter().enumerate() {
         let n = n + 1;
         let _ = write!(
@@ -410,32 +324,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_tours_gif_is_small_one_palette_for_every_frame_and_loops() {
-        // two steps of different heights, each with a colour gradient
-        let step = |w: u32, h: u32, shift: u8| {
-            image::RgbaImage::from_fn(w, h, |x, y| {
-                let x = u8::try_from(x % 256).unwrap_or(0);
-                let y = u8::try_from(y % 256).unwrap_or(0);
-                image::Rgba([x, y.wrapping_add(shift), shift, 255])
-            })
-        };
-        let bytes = lean_gif(&[step(800, 500, 0), step(800, 520, 90)]).unwrap();
-        let mut options = gif::DecodeOptions::new();
-        options.set_color_output(gif::ColorOutput::Indexed);
-        let mut gif = options.read_info(bytes.as_slice()).unwrap();
-        assert_eq!(gif.width(), u16::try_from(GIF_WIDTH).unwrap());
-        assert!(gif.global_palette().unwrap().len() / 3 <= GIF_COLOURS);
-        assert_eq!(gif.repeat(), gif::Repeat::Infinite);
-        let mut frames = 0;
-        while let Some(frame) = gif.read_next_frame().unwrap() {
-            assert!(frame.palette.is_none(), "a frame with its own palette");
-            assert_eq!(frame.delay, GIF_STEP_CS);
-            frames += 1;
-        }
-        assert_eq!(frames, 2);
-    }
-
-    #[test]
     fn a_crop_centres_on_the_ring_and_stays_in_the_window() {
         assert_eq!(
             crop_origin((800.0, 500.0), (1000, 625), (1600, 1000)),
@@ -481,9 +369,9 @@ mod tests {
         let first = every_tour().next().expect("a tour");
         let md = steps_markdown(first);
         let tool = first.tool;
-        assert!(md.starts_with(&format!(
-            "![The steps, one after another](pictures/{tool}/tour.gif)"
-        )));
+        // the steps alone: no looping picture of them all over the first
+        assert!(md.starts_with("1. "), "{md}");
+        assert!(!md.contains(".gif"), "{md}");
         assert!(
             md.contains(&format!("1. {}", first.steps[0].caption)),
             "{md}"

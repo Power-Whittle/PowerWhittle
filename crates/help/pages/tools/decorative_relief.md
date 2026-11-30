@@ -5,8 +5,6 @@ see-also: embellish, texture_area, vector_texture, performance
 
 ## Steps
 
-![The steps, one after another](pictures/decorative_relief/tour.gif)
-
 1. Decorative Relief fills a shape with raised scrolls and leaves, ready to carve. Select the closed shape.
 
    ![Step 1](pictures/decorative_relief/step-1.png)
@@ -22,6 +20,8 @@ see-also: embellish, texture_area, vector_texture, performance
 4. Raised scrolls and leaves fill the rectangle, ready to carve.
 
    ![Step 4](pictures/decorative_relief/step-4.png)
+
+## Good to know
 
 Once the relief is made, **Create** goes away and the relief follows the form: change a
 setting and it is made again in place, with nothing to press. To make a second one, close the

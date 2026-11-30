@@ -8,8 +8,6 @@ Esc, or clicking an empty part of the view, does the same.
 
 ## Steps
 
-![The steps, one after another](pictures/unselect_all/tour.gif)
-
 1. Selected vectors are drawn dashed, and a tool acts on them.
 
    ![Step 1](pictures/unselect_all/step-1.png)

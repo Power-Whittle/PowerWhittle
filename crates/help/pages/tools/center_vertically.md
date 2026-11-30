@@ -5,8 +5,6 @@ see-also: center_horizontally, align_top, space_vertically
 
 ## Steps
 
-![The steps, one after another](pictures/center_vertically/tour.gif)
-
 1. Line up the middles of the selected shapes, front to back.
 
    ![Step 1](pictures/center_vertically/step-1.png)

@@ -5,8 +5,6 @@ see-also: import_component_3d_model, export_as_3d_clipart, component_properties
 
 ## Steps
 
-![The steps, one after another](pictures/clipart_library/tour.gif)
-
 1. The clipart library holds ready-made drawings, pictures and 3D models in your folders.
 
    ![Step 1](pictures/clipart_library/step-1.png)

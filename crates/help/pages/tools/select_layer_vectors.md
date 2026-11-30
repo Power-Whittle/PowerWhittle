@@ -8,8 +8,6 @@ nothing else, to move, edit or cut them together.
 
 ## Steps
 
-![The steps, one after another](pictures/select_layer_vectors/tour.gif)
-
 1. Open **Layers** and right-click the layer whose vectors you want.
 
    ![Step 1](pictures/select_layer_vectors/step-1.png)

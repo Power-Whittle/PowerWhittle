@@ -66,7 +66,7 @@ Right-click its tab, Rail button or Classic heading for the same menu.
 
 ## Changing a toolbar
 
-**View ▸ Customize Toolbars...** (also at the foot of every toolbar's menu) shows every tool
+**View ▸ Customize Toolbars…** (also at the foot of every toolbar's menu) shows every tool
 beside every toolbar, with buttons to add, take off, move, make, rename and delete. See
 [Customize Toolbars](help:customize_toolbars). Or, on the toolbar itself:
 

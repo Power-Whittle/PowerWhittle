@@ -5,8 +5,6 @@ see-also: inlay_toolpath, vcarve_engrave_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/vcarve_inlay_toolpath/tour.gif)
-
 1. A V-carve inlay is two carvings that fit together: a pocket in one board and a plug from another, turned over and glued in. Select the shapes.
 
    ![Step 1](pictures/vcarve_inlay_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: inlay_toolpath, vcarve_engrave_toolpath
 6. Press **Preview All Toolpaths** to check both halves.
 
    ![Step 6](pictures/vcarve_inlay_toolpath/step-6.png)
+
+## Good to know
 
 Cut the plug from a separate board of the contrasting wood. When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

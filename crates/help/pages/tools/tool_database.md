@@ -5,8 +5,6 @@ see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisi
 
 ## Steps
 
-![The steps, one after another](pictures/tool_database/tour.gif)
-
 1. The Bit Library keeps your bits, each with its size, shape, feeds and speeds. On the Toolpaths page, press **Bit Library** (under Job and Bits).
 
    ![Step 1](pictures/tool_database/step-1.png)
@@ -14,6 +12,8 @@ see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisi
 2. **My Bits** are the bits you own; the makers' catalogues below are for copying from. Click a bit to see its drawing and settings, or add your own. Every toolpath's **Select…** picks from My Bits, and brings that bit's feeds, speeds and depth per pass with it. A laser toolpath's **Select…** lists only lasers, and every other toolpath's lists only bits.
 
    ![Step 2](pictures/tool_database/step-2.png)
+
+## Good to know
 
 Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover). They are the most the bit can take: a toolpath's form can step over less and cut shallower passes in **Edit Passes…**, never more.
 

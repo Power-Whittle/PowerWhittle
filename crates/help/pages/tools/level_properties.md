@@ -9,8 +9,6 @@ Right-click the level in **Components** ▸ **Properties**.
 
 ## Steps
 
-![The steps, one after another](pictures/level_properties/tour.gif)
-
 1. Open **Components**, right-click a level's name and choose **Properties**.
 
    ![Step 1](pictures/level_properties/step-1.png)

@@ -8,8 +8,6 @@ where they are, each on its own again.
 
 ## Steps
 
-![The steps, one after another](pictures/ungroup_components/tour.gif)
-
 1. Open **Components** and right-click a group's name, or a component in it.
 
    ![Step 1](pictures/ungroup_components/step-1.png)

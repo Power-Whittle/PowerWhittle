@@ -5,8 +5,6 @@ see-also: two_rail_sweep, celtic_weave, cross_section
 
 ## Steps
 
-![The steps, one after another](pictures/extrude_and_weave/tour.gif)
-
 1. Extrude sweeps a cross-section along a path, like a moulding round a frame. Select the path (rail) first, then the open cross-section.
 
    ![Step 1](pictures/extrude_and_weave/step-1.png)

@@ -9,8 +9,6 @@ Group and Its Toolpaths** deletes the toolpaths too, and any groups inside it.
 
 ## Steps
 
-![The steps, one after another](pictures/ungroup_toolpaths/tour.gif)
-
 1. Click a group's name in the Toolpath List.
 
    ![Step 1](pictures/ungroup_toolpaths/step-1.png)

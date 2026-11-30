@@ -8,8 +8,6 @@ the toolpaths it was made from are shown again.
 
 ## Steps
 
-![The steps, one after another](pictures/ungroup_merged_toolpath/tour.gif)
-
 1. Right-click a merged toolpath (made with **Toolpaths ▸ Merge Visible Toolpaths**) in the list.
 
    ![Step 1](pictures/ungroup_merged_toolpath/step-1.png)

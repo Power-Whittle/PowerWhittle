@@ -5,8 +5,6 @@ see-also: select_all_open_vectors, select_all_duplicate_vectors, join_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/vector_validator/tour.gif)
-
 1. Vector Validator finds shapes that would stop a toolpath: lines crossing themselves, doubled shapes, zero-length spans.
 
    ![Step 1](pictures/vector_validator/step-1.png)

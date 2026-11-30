@@ -11,7 +11,7 @@ A pack never comes with PowerWhittle itself.
 
 ## Install a language
 
-1. Open **Gadgets ▸ Add-ons...**, or press **Get Language Packs…** on **Edit ▸ Options ▸
+1. Open **Gadgets ▸ Add-ons…**, or press **Get Language Packs…** on **Edit ▸ Options ▸
    Language**.
 2. Under **Languages**, press **Install** beside the language you want. Each language is
    its own install, so you only get the ones you pick.

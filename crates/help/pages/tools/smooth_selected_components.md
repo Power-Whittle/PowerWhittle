@@ -5,8 +5,6 @@ see-also: sculpt, create_shape_smooth, offset_model
 
 ## Steps
 
-![The steps, one after another](pictures/smooth_selected_components/tour.gif)
-
 1. Smooth softens a 3D part's shape. Select the part in the Components list.
 
    ![Step 1](pictures/smooth_selected_components/step-1.png)

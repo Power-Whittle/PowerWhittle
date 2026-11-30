@@ -10,8 +10,6 @@ more ways.
 
 ## Steps
 
-![The steps, one after another](pictures/group_toolpaths/tour.gif)
-
 1. In the Toolpath List, click one toolpath and Ctrl-click the others to put together.
 
    ![Step 1](pictures/group_toolpaths/step-1.png)

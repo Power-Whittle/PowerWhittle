@@ -8,8 +8,6 @@ buttons sit changes. PowerWhittle starts in **Ribbon**.
 
 ## Steps
 
-![The steps, one after another](pictures/interface_layout/tour.gif)
-
 1. Pick how the window is arranged: Ribbon, Rail, Canvas or Classic.
 
    ![Step 1](pictures/interface_layout/step-1.png)
@@ -21,6 +19,8 @@ buttons sit changes. PowerWhittle starts in **Ribbon**.
 3. Click the layout you want, then press **Use This Layout**.
 
    ![Step 3](pictures/interface_layout/step-3.png)
+
+## Good to know
 
 The window changes at once and PowerWhittle remembers your choice. **Cancel** leaves it as it
 was. **View ▸ Window Layout** and **Edit ▸ Options ▸ General ▸ Window layout** pick a layout

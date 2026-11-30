@@ -8,8 +8,6 @@ see-also: groups
 
 ## Steps
 
-![The steps, one after another](pictures/ungroup_onto_current_layer/tour.gif)
-
 1. Click the layer the pieces should go on in **Layers**, then select the group.
 
    ![Step 1](pictures/ungroup_onto_current_layer/step-1.png)

@@ -717,6 +717,32 @@ fn a_tools_help_page_shows_its_steps_settings_and_related_pages() {
 }
 
 #[test]
+fn a_page_with_its_own_settings_section_shows_one() {
+    let h = Harness::new();
+    // Celtic Weave writes its own Settings section: the one made from its form is left out
+    let weave = h.help_markdown("celtic_weave");
+    assert_eq!(weave.matches("## Settings").count(), 1, "{weave}");
+    // a page that writes none still gets the form's
+    let pocket = h.help_markdown("pocket_toolpath");
+    assert_eq!(pocket.matches("## Settings").count(), 1, "{pocket}");
+}
+
+#[test]
+fn only_a_tools_page_leads_with_a_link_to_contents() {
+    // the top bar's Contents button is always there: a page repeats it only in a tool's
+    // breadcrumb, where it says the tool's page too
+    let h = Harness::new();
+    for topic in ["design", "toolpaths", "settings", "stepover"] {
+        let md = h.help_markdown(topic);
+        assert!(!md.starts_with("[Contents]"), "{topic}: {md}");
+    }
+    assert!(
+        h.help_markdown("pocket_toolpath")
+            .starts_with("[Contents](help:contents) ▸ [Toolpaths](help:toolpaths)")
+    );
+}
+
+#[test]
 fn every_help_page_has_related_pages_beside_it() {
     // help-coverage: a page with nothing related is a dead end; name pages in its header's
     // see-also (crates/help/pages/...) or link them in its words

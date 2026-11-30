@@ -9,9 +9,7 @@ all fit on one.
 
 ## Steps
 
-![The steps, one after another](pictures/add_sheet/tour.gif)
-
-1. Open **Sheets** at the top of the Design page and press **Add New Sheet...** under the list.
+1. Open **Sheets** at the top of the Design page and press **Add New Sheet…** under the list.
 
    ![Step 1](pictures/add_sheet/step-1.png)
 

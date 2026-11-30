@@ -5,8 +5,6 @@ see-also: subtract_vectors, overlap_intersect, trim_objects
 
 ## Steps
 
-![The steps, one after another](pictures/weld_vectors/tour.gif)
-
 1. Weld joins overlapping shapes into one outline. Select them.
 
    ![Step 1](pictures/weld_vectors/step-1.png)

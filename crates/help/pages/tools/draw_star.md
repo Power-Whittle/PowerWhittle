@@ -5,8 +5,6 @@ see-also: draw_polygon, draw_circle, vcarve_engrave_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/draw_star/tour.gif)
-
 1. Draw a star with as many points as you like.
 
    ![Step 1](pictures/draw_star/step-1.png)

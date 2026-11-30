@@ -5,9 +5,7 @@ see-also: cutting_time, create_job_sheet, save_toolpaths
 
 ## Steps
 
-![The steps, one after another](pictures/toolpath_summary/tour.gif)
-
-1. Once the toolpaths are made, open the **Analyse** tab on the Toolpaths page and press **Toolpath Summary**.
+1. Once the toolpaths are made, press **Toolpath Summary** under **Reports** on the Toolpaths page (the **Toolpaths** tab in the Ribbon, the **Analyse** tab in the Classic layout).
 
    ![Step 1](pictures/toolpath_summary/step-1.png)
 

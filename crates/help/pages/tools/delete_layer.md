@@ -7,8 +7,6 @@ see-also: add_layer, merge_visible_layers, layer_properties
 
 ## Steps
 
-![The steps, one after another](pictures/delete_layer/tour.gif)
-
 1. Open **Layers** at the top of the Design page and right-click the layer to remove.
 
    ![Step 1](pictures/delete_layer/step-1.png)

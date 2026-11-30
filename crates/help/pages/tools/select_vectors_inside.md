@@ -8,8 +8,6 @@ part, or the letters on a plaque. Right-click ▸ **Select Vectors Inside**, or 
 
 ## Steps
 
-![The steps, one after another](pictures/select_vectors_inside/tour.gif)
-
 1. Select a closed shape with other vectors inside it.
 
    ![Step 1](pictures/select_vectors_inside/step-1.png)

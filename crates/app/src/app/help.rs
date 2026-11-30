@@ -26,17 +26,22 @@ const ICON_URI: &str = "bytes://help-icons/";
 /// A side bar list's pages: (topic, title, its tool's icon).
 type SidebarRows = Vec<(&'static str, String, Option<egui::Image<'static>>)>;
 
-/// The side bar's lists, each under its heading.
-type SidebarLists = Vec<(&'static str, SidebarRows)>;
+/// The side bar's lists, each under its heading (in the language in use).
+type SidebarLists = Vec<(String, SidebarRows)>;
 
 /// The side bar's width to start with, points: room for a tool's name and its icon.
 const SIDEBAR_WIDTH: f32 = 220.0;
 
+/// The widest the side bar grows in a wide Help window, points: the width the page leaves.
+const SIDEBAR_MAX_WIDTH: f32 = 320.0;
+
 /// The side bar's icons' size, points.
 const SIDEBAR_ICON: f32 = 20.0;
 
-/// The widest a help picture is shown, points: the step pictures' own width.
-const HELP_PICTURE_WIDTH: usize = 720;
+/// The widest the page's column is, points: lines short enough to read, and pictures (a step
+/// picture is 800 pixels) no bigger than they were taken. A wider window gives the side bar
+/// more room, then leaves the rest empty.
+const PAGE_MAX_WIDTH: f32 = 820.0;
 
 /// The words of help page `id` from the help crate, without its header: empty when it has none.
 fn written(id: &str) -> &'static str {
@@ -80,7 +85,8 @@ impl CutCraftApp {
         let mut step = None;
         let (mut open, cache, search) = (true, &mut self.help.cache, &mut self.help.search);
         let (id, size) = (egui::Id::unique("help"), dialog_size(ctx));
-        cut_craft_bug_report::dialog(ctx, id, "PowerWhittle Help", size, &mut open, |ui| {
+        let title = t!("PowerWhittle Help");
+        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             let (stepped, top) = top_bar(ui, search, can_back, can_forward);
             step = stepped.or(step);
             picked = top.or(picked);
@@ -151,9 +157,9 @@ impl CutCraftApp {
     ) -> SidebarLists {
         let bar = self.help_sidebar(topic, markdown);
         [
-            ("Other tools like this", &bar.like_this),
-            ("Related", &bar.related),
-            ("What links here", &bar.links_here),
+            (t!("Other tools like this"), &bar.like_this),
+            (t!("Related"), &bar.related),
+            (t!("What links here"), &bar.links_here),
         ]
         .into_iter()
         .filter(|(_, ids)| !ids.is_empty())
@@ -231,9 +237,9 @@ impl CutCraftApp {
     /// A help page's name, as its search result shows it.
     pub(super) fn help_title(&self, topic: &str) -> String {
         match topic {
-            "contents" => "Help Contents".into(),
-            "design" => "Design page".into(),
-            "toolpaths" => "Toolpaths page".into(),
+            "contents" => t!("Help Contents"),
+            "design" => t!("Design page"),
+            "toolpaths" => t!("Toolpaths page"),
             "tips" => tr!("help-did-you-know"),
             id if self.is_concept(id) => concept_title(id),
             id => self.tool_label(id),
@@ -279,7 +285,7 @@ impl CutCraftApp {
     /// group as links, or a tool's help from its params' doc comments.
     pub(super) fn help_markdown(&self, topic: &str) -> String {
         let tools_page = |page: Page, intro: &str| {
-            let mut md = format!("[Contents](help:contents)\n\n{intro}");
+            let mut md = intro.to_owned();
             for g in self.help_groups(page) {
                 let _ = write!(md, "\n## {}\n\n", crate::tool_names::group_name(g.name));
                 for id in g.tools {
@@ -306,32 +312,35 @@ impl CutCraftApp {
                     }
                     _ => words.to_owned(),
                 };
-                format!("[Contents](help:contents)\n\n{words}\n")
+                format!("{words}\n")
             }
             id => {
                 let (page, name) = match self.tool_model().kind_of(id) {
-                    Page::Design => ("design", "Design"),
-                    Page::Toolpaths => ("toolpaths", "Toolpaths"),
+                    Page::Design => ("design", t!("Design")),
+                    Page::Toolpaths => ("toolpaths", t!("Toolpaths")),
                 };
                 let (about, fields) = self.tool_help(id);
-                let about = about.unwrap_or_else(|| "No help written for this tool yet.".into());
+                let about = about.unwrap_or_else(|| t!("No help written for this tool yet."));
                 let label = self.tool_label(id);
                 let icon = self
                     .help_icon_uri(id, PAGE_ICON)
                     .map_or_else(String::new, |uri| format!("![{label} icon]({uri}) "));
+                let contents = tr!("help-contents");
                 let mut md = format!(
-                    "[Contents](help:contents) ▸ [{name}](help:{page})\n\n# {icon}{label}\n\n\
+                    "[{contents}](help:contents) ▸ [{name}](help:{page})\n\n# {icon}{label}\n\n\
                      {about}\n\n"
                 );
                 let steps = written(id);
                 if !steps.trim().is_empty() {
                     let _ = write!(md, "{}\n\n", steps.trim_end());
                 }
-                if !fields.is_empty() {
-                    md.push_str("## Settings\n\n");
-                }
-                for (label, help) in fields {
-                    let _ = writeln!(md, "- **{label}**: {help}");
+                // a page that writes its own Settings section says them better: one is enough
+                let own_settings = steps.lines().any(|l| l.trim() == "## Settings");
+                if !fields.is_empty() && !own_settings {
+                    let _ = write!(md, "## {}\n\n", t!("Settings"));
+                    for (label, help) in fields {
+                        let _ = writeln!(md, "- **{label}**: {help}");
+                    }
                 }
                 md
             }
@@ -427,12 +436,15 @@ fn page_and_side_bar(
     bar: &SidebarLists,
 ) -> Option<&'static str> {
     let gap = ui.spacing().item_spacing.x * 2.0;
-    let side = if bar.is_empty() {
-        0.0
+    let room = ui.available_width();
+    let (main, side) = if bar.is_empty() {
+        (room.min(PAGE_MAX_WIDTH), 0.0)
     } else {
-        SIDEBAR_WIDTH.min(ui.available_width() * 0.35)
+        // the page first, up to its widest; what is left widens the side bar, up to its widest
+        let least = SIDEBAR_WIDTH.min(room * 0.35);
+        let main = (room - gap - least).min(PAGE_MAX_WIDTH);
+        (main, (room - gap - main).clamp(least, SIDEBAR_MAX_WIDTH))
     };
-    let main = ui.available_width() - side - if side > 0.0 { gap } else { 0.0 };
     let height = ui.available_height();
     let column = egui::Layout::top_down(egui::Align::Min);
     let mut picked = None;
@@ -440,18 +452,10 @@ fn page_and_side_bar(
         ui.allocate_ui_with_layout(egui::vec2(main, height), column, |ui| {
             ui.set_width(main);
             egui::ScrollArea::vertical().id_salt(topic).show(ui, |ui| {
-                // pictures no wider than a step picture is taken, so they stay sharp, nor
-                // than the column, so the side bar stays clear
-                let fits = (main - ui.spacing().scroll.bar_width * 2.0).max(1.0);
-                #[expect(
-                    clippy::cast_possible_truncation,
-                    clippy::cast_sign_loss,
-                    reason = "pixels"
-                )]
-                let width = HELP_PICTURE_WIDTH.min(fits.round() as usize);
-                CommonMarkViewer::new()
-                    .max_image_width(Some(width))
-                    .show(ui, cache, markdown);
+                // a picture is shown at its own size, made smaller to fit the column (whose
+                // width caps it: the viewer's max_image_width is only ever a least width)
+                ui.set_max_width(main);
+                CommonMarkViewer::new().show(ui, cache, markdown);
             });
         });
         if side > 0.0 {
@@ -524,7 +528,7 @@ fn sidebar_ui(ui: &mut egui::Ui, lists: &SidebarLists) -> Option<&'static str> {
     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
     let mut picked = None;
     for (heading, rows) in lists {
-        ui.label(egui::RichText::new(*heading).strong());
+        ui.label(egui::RichText::new(heading).strong());
         for (t, title, icon) in rows {
             let edge = egui::vec2(SIDEBAR_ICON, SIDEBAR_ICON);
             let link = match icon {

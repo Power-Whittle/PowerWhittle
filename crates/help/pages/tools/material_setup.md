@@ -5,8 +5,6 @@ see-also: job_setup, save_toolpaths, view_3d, orientate_3d_model
 
 ## Steps
 
-![The steps, one after another](pictures/material_setup/tour.gif)
-
 1. Before the first toolpath, tell PowerWhittle about the board on the machine. On the Toolpaths page, press **Material Setup** (under Job and Bits). It also opens by itself the first time you make a toolpath.
 
    ![Step 1](pictures/material_setup/step-1.png)
@@ -27,6 +25,8 @@ see-also: job_setup, save_toolpaths, view_3d, orientate_3d_model
 
    ![Step 5](pictures/material_setup/step-5.png)
 
+## Good to know
+
 Job Setup sets the same thickness and zero when you start a job: see [Job Setup](help:job_setup).
 
 ## Where the model sits in the material
@@ -35,6 +35,8 @@ A 3D model is usually thinner than the board you carve it from. **Model Position
 Material** says where in the board's thickness the model goes. It is in **Material Setup**
 (opened from the Toolpaths page) and on **Import 3D Model**'s form; both change the same
 setting for the whole job.
+To change the model itself rather than where it sits, use the height buttons on a picked
+model: see [3D View](help:view_3d).
 
 The **gap above** and the **gap below** the model always add up to the material's
 thickness less the model's. A 10 mm model in 20 mm material leaves 10 mm to share: type
@@ -77,12 +79,5 @@ largest gap that fits.
   (Material Setup's **Model Thickness**, or
   [Scale Model Z Height](help:scale_model_z_height)), or cut it into boards with
   [Slice Model](help:slice) and glue them up.
-
-## See also
-
-- [Material Setup](help:material_setup), and **Import 3D Model...** in the
-  Import tools, whose form has the same setting
-- [3D View ▸ Changing a model's height](help:view_3d): the height buttons on a picked
-  model, to change the model itself rather than where it sits
 
 Throughout the forms, the **bit** is what is in the spindle; the tools are the buttons you press.

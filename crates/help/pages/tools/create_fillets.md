@@ -5,8 +5,6 @@ see-also: node_edit, offset_vectors, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/create_fillets/tour.gif)
-
 1. Round the sharp corners of a shape, or cut dog-bones into inside corners so a round bit can reach them. Select the shape.
 
    ![Step 1](pictures/create_fillets/step-1.png)

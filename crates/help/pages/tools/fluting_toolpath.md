@@ -5,8 +5,6 @@ see-also: vcarve_engrave_toolpath, texture_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/fluting_toolpath/tour.gif)
-
 1. Flutes are grooves that taper in and out, as on a column. Draw a line for each flute and select them. Each flute starts at its line's first point.
 
    ![Step 1](pictures/fluting_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: vcarve_engrave_toolpath, texture_toolpath
 6. Press **Preview All Toolpaths**: each flute is shallow at its ends and deepest in the middle.
 
    ![Step 6](pictures/fluting_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

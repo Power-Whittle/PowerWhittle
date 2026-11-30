@@ -5,8 +5,6 @@ see-also: save_selected_toolpath_as_template, save_all_visible_toolpaths_as_temp
 
 ## Steps
 
-![The steps, one after another](pictures/load_template/tour.gif)
-
 1. A toolpath template brings saved toolpath settings and bits into this job. On the Toolpaths page, press **Load Toolpath Template** (under Templates) and pick the template file.
 
    ![Step 1](pictures/load_template/step-1.png)

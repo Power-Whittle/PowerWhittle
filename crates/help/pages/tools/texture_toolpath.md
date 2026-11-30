@@ -5,8 +5,6 @@ see-also: pocket_toolpath, fluting_toolpath, stepover
 
 ## Steps
 
-![The steps, one after another](pictures/texture_toolpath/tour.gif)
-
 1. Texture covers an area with shallow scallops of random depth and length, like a hand-tooled finish. Select the area's outline.
 
    ![Step 1](pictures/texture_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: pocket_toolpath, fluting_toolpath, stepover
 6. Press **Preview All Toolpaths** to see the tooled surface.
 
    ![Step 6](pictures/texture_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

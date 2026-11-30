@@ -5,8 +5,6 @@ see-also: create_shape, create_shape_angled, create_shape_smooth
 
 ## Steps
 
-![The steps, one after another](pictures/create_shape_round/tour.gif)
-
 1. Create Shape raises a closed shape into a 3D form. Draw the shape and select it: here a circle.
 
    ![Step 1](pictures/create_shape_round/step-1.png)

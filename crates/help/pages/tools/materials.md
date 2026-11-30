@@ -5,8 +5,6 @@ see-also: material_setup, job_setup
 
 ## Steps
 
-![The steps, one after another](pictures/materials/tour.gif)
-
 1. Materials shows the job in the wood (or plastic or metal) you will cut. On the Toolpaths page, press **Materials** (under Job and Bits).
 
    ![Step 1](pictures/materials/step-1.png)

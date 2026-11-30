@@ -5,8 +5,6 @@ see-also: texture_toolpath, vector_texture, decorative_relief
 
 ## Steps
 
-![The steps, one after another](pictures/texture_area/tour.gif)
-
 1. Texture Area tiles a small 3D piece over an area, like scales or studs. Select the piece in the Components list and the area's outline.
 
    ![Step 1](pictures/texture_area/step-1.png)

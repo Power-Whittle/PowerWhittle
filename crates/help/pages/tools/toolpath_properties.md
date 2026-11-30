@@ -8,8 +8,6 @@ Toolpath List: right-click ▸ **Rename**, the tick before it, and its coloured 
 
 ## Steps
 
-![The steps, one after another](pictures/toolpath_properties/tour.gif)
-
 1. Right-click a toolpath in the Toolpath List and choose **Rename**.
 
    ![Step 1](pictures/toolpath_properties/step-1.png)

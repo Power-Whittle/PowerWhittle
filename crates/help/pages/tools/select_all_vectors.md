@@ -7,8 +7,6 @@ see-also: unselect_all, select_layer_vectors, select_vectors_inside
 
 ## Steps
 
-![The steps, one after another](pictures/select_all_vectors/tour.gif)
-
 1. Press **Ctrl+A** (or **Edit ▸ Selection ▸ Select All Vectors**) to select every vector you can change.
 
    ![Step 1](pictures/select_all_vectors/step-1.png)

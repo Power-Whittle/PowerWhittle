@@ -5,8 +5,6 @@ see-also: center_horizontally_in_material, center_vertically_in_material, job_se
 
 ## Steps
 
-![The steps, one after another](pictures/center_in_material/tour.gif)
-
 1. Put the selection in the middle of the board. Select it.
 
    ![Step 1](pictures/center_in_material/step-1.png)

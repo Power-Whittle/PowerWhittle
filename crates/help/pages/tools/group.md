@@ -7,8 +7,6 @@ Double-click a group to step inside it and change one thing in it. See [Groups](
 
 ## Steps
 
-![The steps, one after another](pictures/group/tour.gif)
-
 1. Grouping joins shapes so they select and move as one. Select them.
 
    ![Step 1](pictures/group/step-1.png)

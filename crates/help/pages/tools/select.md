@@ -5,8 +5,6 @@ see-also: transform, node_edit, bitmap_properties
 
 ## Steps
 
-![The steps, one after another](pictures/select/tour.gif)
-
 1. Press **Select** (or Esc) to pick shapes. Most tools work on the shapes you have selected.
 
    ![Step 1](pictures/select/step-1.png)
@@ -18,6 +16,8 @@ see-also: transform, node_edit, bitmap_properties
 3. Hold **Shift** and click another shape to add it. Dragging a box round shapes selects them all; click empty space to select nothing.
 
    ![Step 3](pictures/select/step-3.png)
+
+## Good to know
 
 A picture you brought in (a photo or scan) is picked and moved the same way: click it to
 select it, or drag it to move it. Press **Undo** to put it back. To place a picture exactly,

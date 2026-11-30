@@ -5,8 +5,6 @@ see-also: trim_objects, cut_vector, join_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/interactive_vector_trim/tour.gif)
-
 1. Trim away pieces of lines between where they cross other lines, by clicking them.
 
    ![Step 1](pictures/interactive_vector_trim/step-1.png)

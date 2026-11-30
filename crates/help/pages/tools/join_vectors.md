@@ -5,8 +5,6 @@ see-also: join_open_ends, select_all_open_vectors, vector_validator
 
 ## Steps
 
-![The steps, one after another](pictures/join_vectors/tour.gif)
-
 1. Join open lines whose ends nearly meet into one line, or one closed shape. Select them.
 
    ![Step 1](pictures/join_vectors/step-1.png)

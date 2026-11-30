@@ -5,8 +5,6 @@ see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, 
 
 ## Steps
 
-![The steps, one after another](pictures/save_toolpaths/tour.gif)
-
 1. When the toolpaths look right in the preview, press **Save Toolpaths** (Save for the Machine).
 
    ![Step 1](pictures/save_toolpaths/step-1.png)
@@ -17,13 +15,15 @@ see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, 
 
 3. Under **Checks before cutting**, every check is listed with how it came out. Fix anything
    marked ✖ Must fix if you can, then read each ✖ and ⚠ and tick it (**Tick all ⚠** ticks
-   every ⚠ at once). **Save Toolpaths...** and **Send to Machine** wait until every one is
+   every ⚠ at once). **Save Toolpaths…** and **Send to Machine** wait until every one is
    ticked, unless **Save without ticking warnings** is on in Edit ▸ Options ▸ Toolpaths.
    The list fills the window, with the buttons always at the bottom.
 
    ![The checks done: what each found](pictures/checks/checks-found.png)
 
    See [Checks before cutting](help:checks_before_cutting) for what each check looks for.
+
+## Good to know
 
 Always check the toolpaths in the preview first: what you save is exactly what the machine cuts.
 
