@@ -2,9 +2,25 @@
 //! cut and paste.
 
 use super::{
-    Change, CutCraftApp, EntityId, Key, KeyboardShortcut, Modifiers, Page, Point, Screen, Shown,
-    egui, files, on_the_desktop, shortcut,
+    Change, CutCraftApp, EntityId, Info, Key, KeyboardShortcut, Modifiers, Page, Point, Screen,
+    Shown, egui, files, on_the_desktop, shortcut,
 };
+
+/// Dialog windows (each by the name its id is made from) whose help page is named otherwise.
+pub(super) const DIALOG_PAGES: [(&str, &str); 12] = [
+    ("options", "settings"),
+    ("addons_window", "addons"),
+    ("updates_window", "updates"),
+    ("back_up_settings", "backups"),
+    ("snapping_options", "snapping"),
+    ("did_you_know", "tips"),
+    ("clearing_settings", "toolpaths"),
+    ("tool_database_window", "tool_database"),
+    ("materials_library_window", "materials"),
+    ("post_processor_content", "post_processor_management"),
+    ("post_processor_edit", "post_processor_management"),
+    ("post_processor_capabilities", "post_processor_management"),
+];
 
 impl CutCraftApp {
     /// Lets go of picked nodes that no longer stand for a node to move: all of them once
@@ -232,6 +248,7 @@ impl CutCraftApp {
         if self.busy.is_some() || self.capture.is_some() {
             return;
         }
+        self.dialog_help(ctx);
         self.clipboard_keys(ctx);
         // node editing with nodes picked: H and V toggle the mirror lines, not Mirror
         if !ctx.egui_wants_keyboard_input()
@@ -347,13 +364,48 @@ impl CutCraftApp {
         self.pages.done_with(Page::Toolpaths);
     }
 
+    /// Help on the Open Tool's key pressed in a dialog window: that dialog's help page.
+    fn dialog_help(&mut self, ctx: &egui::Context) {
+        if let Some(dialog) = cut_craft_bug_report::take_help_asked(ctx)
+            && let Some(topic) = self.dialog_help_topic(dialog)
+        {
+            self.info = Some(Info::Help(topic));
+        }
+    }
+
+    /// The help page of the dialog window whose id is `dialog`: the page named as the dialog
+    /// (`save_toolpaths`) or the one [`DIALOG_PAGES`] gives it, else the contents. `None` for
+    /// the help window itself.
+    pub(super) fn dialog_help_topic(&self, dialog: egui::Id) -> Option<&'static str> {
+        if dialog == egui::Id::unique("help") {
+            return None;
+        }
+        let page = DIALOG_PAGES
+            .iter()
+            .find(|(name, _)| egui::Id::unique(*name) == dialog)
+            .map(|(_, page)| *page);
+        let topics = self.all_help_topics();
+        let topic = match page {
+            Some(page) => topics.into_iter().find(|t| *t == page),
+            None => topics.into_iter().find(|t| egui::Id::unique(*t) == dialog),
+        };
+        Some(topic.unwrap_or("contents"))
+    }
+
     /// Runs the actions whose shortcut was pressed: a key's, or a mouse button's.
     fn run_shortcuts(&mut self, ctx: &egui::Context) {
         // single-letter shortcuts must not fire while typing in a form field; a mouse
         // button's can, as it types nothing
         let typing = ctx.egui_wants_keyboard_input();
         let job = self.screen == Screen::Job;
-        let fired: Vec<String> = shortcut::most_specific_first(self.bindings(ctx))
+        let bindings = self.bindings(ctx);
+        // a dialog in a window of its own sees its keys itself: it is told this one's
+        let help_key = bindings.iter().find_map(|(id, t)| match t {
+            shortcut::Trigger::Key(keys) if id == "tool_help" => Some(*keys),
+            _ => None,
+        });
+        cut_craft_bug_report::set_help_key(ctx, help_key);
+        let fired: Vec<String> = shortcut::most_specific_first(bindings)
             .into_iter()
             .filter(|(id, _)| id != shortcut::PAN_DRAG)
             .filter(|(id, _)| job || ["new", "open", "tool_help"].contains(&id.as_str()))

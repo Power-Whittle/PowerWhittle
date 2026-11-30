@@ -140,10 +140,12 @@ impl CutCraftApp {
         ui.label(summary(&self.doc.job));
         let (more, defaults) = ui
             .horizontal_wrapped(|ui| {
-                let more = ui.link(MORE).on_hover_hint(tr!("setup-material-more-tip"));
+                let more = ui
+                    .link(t!(MORE))
+                    .on_hover_hint(tr!("setup-material-more-tip"));
                 crate::marks::note(ui, &format!("button:{MORE}"), more.rect);
                 let defaults = ui
-                    .link(DEFAULTS)
+                    .link(t!(DEFAULTS))
                     .on_hover_hint(tr!("setup-material-defaults-tip"));
                 crate::marks::note(ui, &format!("button:{DEFAULTS}"), defaults.rect);
                 (more.clicked(), defaults.clicked())

@@ -12,6 +12,7 @@
 //! one, or through the person's own GitHub CLI (`gh`, already signed in) when they chose that
 //! ([`send`]). A report that cannot be sent is kept on disk and opened in the browser.
 
+mod dialog_keys;
 mod github;
 pub mod hint;
 pub mod logs;
@@ -28,6 +29,7 @@ use std::panic::Location;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
 
+pub use dialog_keys::{keep_keys, set_help_key, take_help_asked};
 pub use github::{Report, compose, issue_url, open_with_platform, png, submit};
 pub use spot::widget_at;
 
@@ -69,9 +71,11 @@ fn frame_id() -> egui::Id {
 pub const DIALOG_HEIGHT_SHARE: f32 = 0.8;
 
 /// A dialog in a window of its own beside the main one (the Bit Library, Machine
-/// Configuration, Report a Bug...), closed with the desktop's own button: `open` goes false
-/// then. It stays above the main window until it closes ([`cut_craft_window_owner`]). Its content scrolls when it is taller than the window. Where no second window can
-/// open (the web, tests), an egui window inside the main one instead.
+/// Configuration, Report a Bug...), closed with the desktop's own button or Esc: `open` goes
+/// false then. Help on the Open Tool's key (F1) there asks for its help
+/// ([`take_help_asked`]). It stays above the main window until it closes
+/// ([`cut_craft_window_owner`]). Its content scrolls when it is taller than the window. Where
+/// no second window can open (the web, tests), an egui window inside the main one instead.
 pub fn dialog<R>(
     ctx: &egui::Context,
     id: egui::Id,
@@ -131,6 +135,10 @@ fn dialog_in<R>(
             // before the controls run: a file dialog one opens belongs to this window
             let focused = ui.ctx().input(|i| i.viewport().focused) == Some(true);
             step = cut_craft_window_owner::dialog_seen(key, frame, focused);
+            // its own keys, before the content takes Esc to close a list or leave a field
+            if dialog_keys::before_content(ui.ctx(), id) {
+                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+            }
             let out = egui::CentralPanel::default()
                 .show(ui, |ui| {
                     let add = add.take()?;

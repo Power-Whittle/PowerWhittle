@@ -803,11 +803,22 @@ impl CutCraftApp {
     /// A tool's name with its shortcut, as its hover hint shows it: `3D View (F3)`, or the
     /// name alone while it has none; the shortcut as set in Options, as menus show it.
     pub(super) fn with_keys(&self, ctx: &egui::Context, id: &str) -> String {
-        let name = self.tool_label(id);
-        match self.shortcut_text(id).filter(|k| !k.is_empty()) {
-            Some(keys) => format!("{name} ({})", super::shortcut_label(ctx, &keys)),
+        self.named_with_keys(ctx, self.tool_label(id), id)
+    }
+
+    /// `name` with the shortcut of action `id` beside it, as [`Self::with_keys`]: `Help (F1)`
+    /// for the page's own help button, which F1 also opens.
+    pub(super) fn named_with_keys(&self, ctx: &egui::Context, name: String, id: &str) -> String {
+        match self.keys_of(ctx, id) {
+            Some(keys) => format!("{name} ({keys})"),
             None => name,
         }
+    }
+
+    /// The shortcut of action `id` as menus show it (`F3`, `⌘K` on a Mac), while it has one.
+    pub(super) fn keys_of(&self, ctx: &egui::Context, id: &str) -> Option<String> {
+        let keys = self.shortcut_text(id).filter(|k| !k.is_empty())?;
+        Some(super::shortcut_label(ctx, &keys).into_owned())
     }
 
     /// The job the views show: while Job Setup is open, the one being set up.

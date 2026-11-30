@@ -435,7 +435,11 @@ impl CutCraftApp {
             .map(|(_, tool)| tool.name.clone());
         let (mut stop, mut run, mut goal) = (false, false, None);
         ui.horizontal(|ui| {
-            let label = if self.player.playing { "Pause" } else { "Run" };
+            let label = if self.player.playing {
+                t!("Pause")
+            } else {
+                t!("Run")
+            };
             run = ui.button(label).clicked();
             if ui.button(tr!("panels-single-step")).clicked() {
                 goal = Some(playback.next_step());
@@ -457,7 +461,7 @@ impl CutCraftApp {
                     .logarithmic(true)
                     .prefix("×")
                     .custom_formatter(|x, _| times(x))
-                    .text("Speed"),
+                    .text(t!("Speed")),
             )
             .on_hover_hint(tr!("panels-1-plays-at-the-machine"));
         });

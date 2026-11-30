@@ -283,6 +283,8 @@ fn combine_radios_3d(ui: &mut egui::Ui, icons: &crate::icons::Icons, s: &mut Set
             let radio = egui::Button::image(image)
                 .selected(s.params.combine == mode)
                 .min_size(egui::Vec2::splat(edge));
+            // the names the Combine Mode menu shows
+            let name = cut_craft_i18n::tr_or(&crate::tool_names::menu_item_key(name), name);
             let response = ui.add(radio).on_hover_hint(name);
             if response.clicked() {
                 s.params.combine = mode;
