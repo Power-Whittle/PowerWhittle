@@ -10,8 +10,6 @@ choose **Node Position...**, then type where it goes.
 
 ## Steps
 
-![The steps, one after another](pictures/move_node/tour.gif)
-
 1. Select the shape and press **Node Edit**, then right-click the node to place exactly.
 
    ![Step 1](pictures/move_node/step-1.png)

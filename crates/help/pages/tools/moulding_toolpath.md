@@ -5,8 +5,6 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover
 
 ## Steps
 
-![The steps, one after another](pictures/moulding_toolpath/tour.gif)
-
 1. A moulding sweeps a shape (the profile) along a path (the rail), like a picture frame's edge. Draw the rail, then the profile as an open line: across is its width, up is its height.
 
    ![Step 1](pictures/moulding_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover
 6. Press **Preview All Toolpaths** to see the moulding.
 
    ![Step 6](pictures/moulding_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

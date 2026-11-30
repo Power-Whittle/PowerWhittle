@@ -5,8 +5,6 @@ see-also: circular_copy, copy_along_vectors, array_copy_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/array_copy/tour.gif)
-
 1. Make a grid of copies of the selection. Select it.
 
    ![Step 1](pictures/array_copy/step-1.png)

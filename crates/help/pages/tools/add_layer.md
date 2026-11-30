@@ -9,8 +9,6 @@ the cut-out on another, and show, hide or select each on its own.
 
 ## Steps
 
-![The steps, one after another](pictures/add_layer/tour.gif)
-
 1. Open **Layers** at the top of the Design page and press **Add Layer** under the list.
 
    ![Step 1](pictures/add_layer/step-1.png)

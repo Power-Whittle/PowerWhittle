@@ -8,8 +8,6 @@ how they combine with the rest. Right-click a component ▸ **Move to Level**.
 
 ## Steps
 
-![The steps, one after another](pictures/move_to_level/tour.gif)
-
 1. Open **Components** and pick the component to move to another level.
 
    ![Step 1](pictures/move_to_level/step-1.png)

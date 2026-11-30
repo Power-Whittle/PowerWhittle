@@ -5,8 +5,6 @@ see-also: transform, set_size, two_rail_sweep
 
 ## Steps
 
-![The steps, one after another](pictures/distort_object/tour.gif)
-
 1. Bend the selection into a new shape by moving the corners of its box, or along a curve. Select it.
 
    ![Step 1](pictures/distort_object/step-1.png)

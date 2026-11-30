@@ -8,8 +8,6 @@ two nodes. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/span_to_line/tour.gif)
-
 1. Select a curved shape and press **Node Edit**, then right-click the curved span to straighten.
 
    ![Step 1](pictures/span_to_line/step-1.png)

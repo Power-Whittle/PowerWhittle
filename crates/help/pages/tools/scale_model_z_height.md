@@ -7,8 +7,6 @@ To make one model taller or lower, click it in the 3D view and drag one of its h
 
 ## Steps
 
-![The steps, one after another](pictures/scale_model_z_height/tour.gif)
-
 1. Scale Model Z Height squashes or stretches the whole model to a new height.
 
    ![Step 1](pictures/scale_model_z_height/step-1.png)

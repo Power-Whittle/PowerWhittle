@@ -5,8 +5,6 @@ see-also: zoom_box, zoom_to_job, zoom_selected
 
 ## Steps
 
-![The steps, one after another](pictures/pan/tour.gif)
-
 1. Pan slides the view around without changing anything.
 
    ![Step 1](pictures/pan/step-1.png)

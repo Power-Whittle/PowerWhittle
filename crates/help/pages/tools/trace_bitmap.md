@@ -5,8 +5,6 @@ see-also: quick_trace, import_vectors_bitmap, fit_curves_to_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/trace_bitmap/tour.gif)
-
 1. Trace turns a picture into shapes you can cut. Import the picture and select it.
 
    ![Step 1](pictures/trace_bitmap/step-1.png)

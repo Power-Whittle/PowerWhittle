@@ -8,8 +8,6 @@ is the order the toolpaths are cut and saved in, top first.
 
 ## Steps
 
-![The steps, one after another](pictures/reorder_toolpath/tour.gif)
-
 1. Click the toolpath to move in the Toolpath List: they cut from the top down.
 
    ![Step 1](pictures/reorder_toolpath/step-1.png)

@@ -5,8 +5,6 @@ see-also: setup_material, material_setup, settings, air_removal, draw_rectangle,
 
 ## Steps
 
-![The steps, one after another](pictures/job_setup/tour.gif)
-
 1. Job Setup holds every setting of this job's material. Press **Set Up Material** (under File Operations).
 
    ![Step 1](pictures/job_setup/step-1.png)
@@ -26,6 +24,8 @@ see-also: setup_material, material_setup, settings, air_removal, draw_rectangle,
 5. Press **Apply**. Only this job changes: new jobs start with Edit ▸ Options ▸ Job Defaults.
 
    ![Step 5](pictures/job_setup/step-5.png)
+
+## Good to know
 
 Pick what the board is under **Material** (Pine, Hard Maple, MDF…), from the Materials Library. Toolpaths over the 3D model take their bits' feeds for it. Layers name their own material in [Layer Properties](help:layer_properties): a layer left without one cuts as the hardest class, so name it on each layer you cut (see [Toolpaths](help:toolpaths)).
 

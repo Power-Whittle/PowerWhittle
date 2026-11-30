@@ -3,16 +3,44 @@ reviewed: 2026-11-30
 see-also:
 ---
 
-# PowerWhittle Help
+# Help Contents
 
 PowerWhittle draws 2D vectors and 3D models on a sheet of material, then makes the toolpaths
 a CNC machine cuts them with.
 
-![The Help window: search along the top, the pages listed, related pages down the side](pictures/help-contents.png)
+## Everyday basics
 
-- [Design](help:design): the page down the left. Draw and edit vectors, then model in 3D.
-- [Toolpaths](help:toolpaths): the page down the right. Turn vectors into toolpaths,
-  preview them and save them for the machine.
+- [Your first job](help:getting_started): the sample project, Design then Toolpaths, a
+  first sign step by step, millimetres or inches, and undo.
+- [Design](help:design): where you draw and edit vectors, then model in 3D (the Design and
+  Model tabs in the Ribbon).
+- [Toolpaths](help:toolpaths): where you turn vectors into toolpaths, preview them and save
+  them for the machine (the Toolpaths tab in the Ribbon).
+- [Finding help](help:finding_help): notes under the pointer, F1, Search help, and finding
+  a tool by its icon.
+- [Find Tool](help:find_tool): Ctrl+K opens any tool by typing part of its name.
+- [Keyboard shortcuts](help:keyboard_shortcuts): the keys worth learning first, and
+  changing them.
+- [Moving around the 2D view](help:view_2d): zooming and moving with the mouse, F2 and F3.
+- [Number fields](help:number_fields): the arrows, dragging, and typing sums such as W/2.
+- [Snapping](help:snapping) and [Guide lines](help:guide_lines): lining things up exactly.
+- [Window layouts](help:interface_layout): [Ribbon](help:layout_ribbon),
+  [Rail](help:layout_rail), [Canvas](help:layout_canvas) or [Classic](help:layout_classic),
+  and how to switch.
+- [Favourites](help:favourites): the tools you use most, kept at hand.
+- [Toolbars of your own](help:toolbars): your own named toolbars of tools and groups,
+  in every layout or floating over the drawing.
+- [Saving and opening jobs](help:saving_jobs): Increment and Save, the recovery copy, and
+  a job that won't open.
+- [Colors on screen](help:colors_on_screen): color-blind friendly colors, or your own.
+- [First-Time Setup](help:first_time_setup): your machine and usual material, asked again.
+- [Confirmation Choices](help:confirmation_choices): what happens when something looks
+  wrong.
+- [Screen readers](help:screen_readers): using PowerWhittle by keyboard or with a screen
+  reader (Narrator, NVDA, Orca, VoiceOver).
+
+## More about PowerWhittle
+
 - [3D View](help:view_3d): turning, zooming and fitting the 3D view, changing a model's
   height with its height buttons, and Auto-rotate to see the job from every side.
 - [Groups](help:groups): step inside a group to change one thing in it; text in a
@@ -49,33 +77,6 @@ a CNC machine cuts them with.
   switch to it in Options.
 - [Choosing the icons](help:icons): flat icons, or a 3D icon theme from Add-ons, picked in
   Options.
-
-## Everyday basics
-
-- [Your first job](help:getting_started): the sample project, Design then Toolpaths, a
-  first sign step by step, millimetres or inches, and undo.
-- [Finding help](help:finding_help): notes under the pointer, F1, Search help, and finding
-  a tool by its icon.
-- [Find Tool](help:find_tool): Ctrl+K opens any tool by typing part of its name.
-- [Keyboard shortcuts](help:keyboard_shortcuts): the keys worth learning first, and
-  changing them.
-- [Moving around the 2D view](help:view_2d): zooming and moving with the mouse, F2 and F3.
-- [Number fields](help:number_fields): the arrows, dragging, and typing sums such as W/2.
-- [Snapping](help:snapping) and [Guide lines](help:guide_lines): lining things up exactly.
-- [Window layouts](help:interface_layout): [Ribbon](help:layout_ribbon),
-  [Rail](help:layout_rail), [Canvas](help:layout_canvas) or [Classic](help:layout_classic),
-  and how to switch.
-- [Favourites](help:favourites): the tools you use most, kept at hand.
-- [Toolbars of your own](help:toolbars): your own named toolbars of tools and groups,
-  in every layout or floating over the drawing.
-- [Saving and opening jobs](help:saving_jobs): Increment and Save, the recovery copy, and
-  a job that won't open.
-- [Colors on screen](help:colors_on_screen): color-blind friendly colors, or your own.
-- [First-Time Setup](help:first_time_setup): your machine and usual material, asked again.
-- [Confirmation Choices](help:confirmation_choices): what happens when something looks
-  wrong.
-- [Screen readers](help:screen_readers): using PowerWhittle by keyboard or with a screen
-  reader (Narrator, NVDA, Orca, VoiceOver).
 
 ## Windows that open beside PowerWhittle
 

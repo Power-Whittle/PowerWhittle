@@ -8,8 +8,6 @@ it. Right-click the group's name in **Components** ▸ **Properties** (or **Rena
 
 ## Steps
 
-![The steps, one after another](pictures/group_properties/tour.gif)
-
 1. Open **Components**, right-click a group's name and choose **Properties**.
 
    ![Step 1](pictures/group_properties/step-1.png)

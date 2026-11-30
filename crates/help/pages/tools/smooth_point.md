@@ -10,8 +10,6 @@ smooth ([Move Handle](help:move_handle)).
 
 ## Steps
 
-![The steps, one after another](pictures/smooth_point/tour.gif)
-
 1. Select the shape and press **Node Edit**, then right-click a sharp node.
 
    ![Step 1](pictures/smooth_point/step-1.png)

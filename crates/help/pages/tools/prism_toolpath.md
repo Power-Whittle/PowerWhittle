@@ -5,8 +5,6 @@ see-also: vcarve_engrave_toolpath, chamfer_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/prism_toolpath/tour.gif)
-
 1. Prism carving leaves each shape standing as a raised, ridged bevel, like a cut gem. Select the shapes.
 
    ![Step 1](pictures/prism_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: vcarve_engrave_toolpath, chamfer_toolpath
 6. Press **Preview All Toolpaths**: a sloping bevel runs round the star. A wider V-bit, or a smaller shape, brings the slopes together in a ridge.
 
    ![Step 6](pictures/prism_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

@@ -9,8 +9,6 @@ this sheet; copying leaves them here too.
 
 ## Steps
 
-![The steps, one after another](pictures/send_to_sheet/tour.gif)
-
 1. Select the vectors, then open **Sheets** and right-click the sheet they should go on.
 
    ![Step 1](pictures/send_to_sheet/step-1.png)

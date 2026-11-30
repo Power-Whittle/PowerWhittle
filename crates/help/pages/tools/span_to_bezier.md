@@ -9,8 +9,6 @@ where they are.
 
 ## Steps
 
-![The steps, one after another](pictures/span_to_bezier/tour.gif)
-
 1. Convert Span to Bezier turns one side of a shape (a span) into a curve you can bend. Select the shape.
 
    ![Step 1](pictures/span_to_bezier/step-1.png)

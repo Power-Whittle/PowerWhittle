@@ -5,8 +5,6 @@ see-also: create_shape, create_shape_round, smooth_selected_components
 
 ## Steps
 
-![The steps, one after another](pictures/create_shape_smooth/tour.gif)
-
 1. A smooth shape rises with soft, pillowy sides. Select the closed shape.
 
    ![Step 1](pictures/create_shape_smooth/step-1.png)

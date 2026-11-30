@@ -9,8 +9,6 @@ for a Profile or Fluting toolpath; it makes no toolpaths itself.
 
 ## Steps
 
-![The steps, one after another](pictures/wrapped_fluting_layout/tour.gif)
-
 1. In a rotary job, choose **Gadgets ▸ Wrapped Fluting Layout** and set the **Number of flutes** along the piece.
 
    ![Step 1](pictures/wrapped_fluting_layout/step-1.png)

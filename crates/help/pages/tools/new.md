@@ -5,8 +5,6 @@ see-also: setup_material, job_setup, open, load_template
 
 ## Steps
 
-![The steps, one after another](pictures/new/tour.gif)
-
 1. Start a new, blank job, made with your Job Defaults (Edit ▸ Options ▸ Job Defaults).
 
    ![Step 1](pictures/new/step-1.png)

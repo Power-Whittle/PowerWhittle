@@ -5,8 +5,6 @@ see-also: vcarve_inlay_toolpath, pocket_toolpath, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/inlay_toolpath/tour.gif)
-
 1. An inlay is a part and the hole it fits, both cut with one bit. Select the shape.
 
    ![Step 1](pictures/inlay_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: vcarve_inlay_toolpath, pocket_toolpath, profile_toolpath
 6. The toolpath runs round the shape with the corners rounded.
 
    ![Step 6](pictures/inlay_toolpath/step-6.png)
+
+## Good to know
 
 For sharp corners, use a [V-Carve Inlay](help:vcarve_inlay_toolpath) instead. When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

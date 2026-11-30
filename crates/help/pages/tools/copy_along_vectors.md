@@ -5,8 +5,6 @@ see-also: array_copy, circular_copy, text_on_a_curve
 
 ## Steps
 
-![The steps, one after another](pictures/copy_along_vectors/tour.gif)
-
 1. Copy a shape along a line. Select the shape first, then Shift-click the line.
 
    ![Step 1](pictures/copy_along_vectors/step-1.png)

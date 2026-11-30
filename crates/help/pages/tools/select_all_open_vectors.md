@@ -9,8 +9,6 @@ toolpaths.
 
 ## Steps
 
-![The steps, one after another](pictures/select_all_open_vectors/tour.gif)
-
 1. Open vectors, whose ends do not meet, can't be pocketed or cut out inside or outside.
 
    ![Step 1](pictures/select_all_open_vectors/step-1.png)

@@ -5,8 +5,6 @@ see-also: cut_vector, trim_objects, join_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/split/tour.gif)
-
 1. Split cuts a 3D part in two with a shape, like a cookie cutter. Select the part and the closed shape.
 
    ![Step 1](pictures/split/step-1.png)

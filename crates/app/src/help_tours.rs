@@ -464,7 +464,7 @@ fn shapes_lines(app: &mut CutCraftApp) {
 /// Words made with Draw Text, selected.
 fn shapes_text(app: &mut CutCraftApp) {
     let words = serde_json::json!({
-        "text": "CUT CRAFT", "height": 40.0, "anchor": { "x": 60.0, "y": 140.0 }
+        "text": "MY SIGN", "height": 40.0, "anchor": { "x": 60.0, "y": 140.0 }
     });
     let words = with(app, "draw_text", &words);
     draw(app, "draw_text", words);
@@ -474,7 +474,7 @@ fn shapes_text(app: &mut CutCraftApp) {
 /// Words, then an arch to lay them on, both selected (the arch last).
 fn shapes_text_curve(app: &mut CutCraftApp) {
     let words = serde_json::json!({
-        "text": "CUT CRAFT", "height": 24.0, "anchor": { "x": 120.0, "y": 60.0 }
+        "text": "MY SIGN", "height": 24.0, "anchor": { "x": 120.0, "y": 60.0 }
     });
     let words = with(app, "draw_text", &words);
     draw(app, "draw_text", words);

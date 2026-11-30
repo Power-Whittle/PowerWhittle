@@ -8,8 +8,6 @@ removes the shown layers left empty. Hidden layers stay as they are, and so do l
 
 ## Steps
 
-![The steps, one after another](pictures/merge_visible_layers/tour.gif)
-
 1. Open **Layers**, hide any layer to keep apart, then right-click the layer to merge into.
 
    ![Step 1](pictures/merge_visible_layers/step-1.png)

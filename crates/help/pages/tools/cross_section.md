@@ -5,8 +5,6 @@ see-also: two_rail_sweep, extrude_and_weave, create_shape
 
 ## Steps
 
-![The steps, one after another](pictures/cross_section/tour.gif)
-
 1. A cross-section draws the model's profile along a line, to check it or reuse it as a sweep's profile.
 
    ![Step 1](pictures/cross_section/step-1.png)

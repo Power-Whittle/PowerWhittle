@@ -8,8 +8,6 @@ or choose **Edit ▸ Delete**. **Undo** (Ctrl+Z) brings them back.
 
 ## Steps
 
-![The steps, one after another](pictures/delete/tour.gif)
-
 1. Select what you want to remove: vectors, text or pictures.
 
    ![Step 1](pictures/delete/step-1.png)

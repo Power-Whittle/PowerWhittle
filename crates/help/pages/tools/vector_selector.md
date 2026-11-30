@@ -9,8 +9,6 @@ hole of one size to drill.
 
 ## Steps
 
-![The steps, one after another](pictures/vector_selector/tour.gif)
-
 1. Choose **Edit ▸ Selection ▸ Vector Selector...** to select vectors by what they are, not by clicking.
 
    ![Step 1](pictures/vector_selector/step-1.png)

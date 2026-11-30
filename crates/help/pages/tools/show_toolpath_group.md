@@ -9,8 +9,6 @@ preview and out of saving the visible toolpaths.
 
 ## Steps
 
-![The steps, one after another](pictures/show_toolpath_group/tour.gif)
-
 1. The tick beside a group's name shows or hides every toolpath in it, its groups' toolpaths too.
 
    ![Step 1](pictures/show_toolpath_group/step-1.png)

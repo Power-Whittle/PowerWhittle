@@ -9,8 +9,6 @@ out of Preview Visible and of saving the shown ones, and hidden components are l
 
 ## Steps
 
-![The steps, one after another](pictures/show_hide/tour.gif)
-
 1. Right-click a layer in **Layers** (or a toolpath or component in its list) and choose **Show** or **Hide**.
 
    ![Step 1](pictures/show_hide/step-1.png)

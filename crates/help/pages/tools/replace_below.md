@@ -5,8 +5,6 @@ see-also: component_levels, level_properties, create_shape
 
 ## Steps
 
-![The steps, one after another](pictures/replace_below/tour.gif)
-
 1. Replace Below removes or flattens the parts of a 3D part lower than a height. Select the part.
 
    ![Step 1](pictures/replace_below/step-1.png)

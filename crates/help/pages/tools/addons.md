@@ -10,8 +10,6 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
 ## Steps
 
-![The steps, one after another](pictures/addons/tour.gif)
-
 1. Open **Gadgets ▸ Add-ons...** and press **Install** beside the add-on you want. One that is not official asks before it installs.
 
    ![Step 1](pictures/addons/step-1.png)

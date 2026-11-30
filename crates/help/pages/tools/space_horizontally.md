@@ -8,8 +8,6 @@ even. It is in **Edit ▸ Align Selected Objects**.
 
 ## Steps
 
-![The steps, one after another](pictures/space_horizontally/tour.gif)
-
 1. Select three or more shapes, clicking them in the order you want them from left to right.
 
    ![Step 1](pictures/space_horizontally/step-1.png)

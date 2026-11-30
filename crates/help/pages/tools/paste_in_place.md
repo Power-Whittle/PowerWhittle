@@ -5,8 +5,6 @@ see-also: move, duplicate_component, array_copy
 
 ## Steps
 
-![The steps, one after another](pictures/paste_in_place/tour.gif)
-
 1. Paste in Place puts what you copied exactly where it was, rather than where the pointer is: handy for copying between sheets or jobs. Copy something first (Ctrl+C).
 
    ![Step 1](pictures/paste_in_place/step-1.png)

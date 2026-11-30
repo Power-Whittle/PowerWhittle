@@ -5,8 +5,6 @@ see-also: draw_text, notes, dimensions
 
 ## Steps
 
-![The steps, one after another](pictures/document_variables/tour.gif)
-
 1. Variables are named numbers kept with the job, such as {thickness}, to use in any number box.
 
    ![Step 1](pictures/document_variables/step-1.png)

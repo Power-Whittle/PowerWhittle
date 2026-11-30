@@ -9,8 +9,6 @@ drawn twice, one exactly on top of the other, leaving one of each unselected. Dr
 
 ## Steps
 
-![The steps, one after another](pictures/select_all_duplicate_vectors/tour.gif)
-
 1. A drawing brought in can have shapes drawn twice, one on top of the other: they would be cut twice.
 
    ![Step 1](pictures/select_all_duplicate_vectors/step-1.png)

@@ -5,8 +5,8 @@ see-also: preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpa
 
 # Toolpaths
 
-The Toolpaths page, down the right, turns the selected vectors and the 3D model into
-toolpaths, lists them, previews them cutting the material and saves them for the machine.
+The Toolpaths page (the **Toolpaths** tab in the Ribbon, down the right in Classic) turns the
+selected vectors and the 3D model into toolpaths, lists them, previews them cutting the material and saves them for the machine.
 Pick a toolpath's tool to open its form; choose the cutter from the bit library there. Until you
 choose one, a new form starts with a common 6 mm two-flute end mill (6 mm shank, 22 mm of
 flute), so it can already say how deep the bit reaches; pick your own bit with Select… so
@@ -378,9 +378,10 @@ move the slider towards Detail and preview again; towards Performance it plays f
 on standard GRBL has no A axis, say), the preview plays unrolled as before, and Save
 Toolpaths says why.
 
-## Checks before cutting (the Analyse tab)
+## Checks before cutting (the Checks tab)
 
-The Analyse tab, and Save Toolpaths before it writes a file, checks the shown toolpaths
+The **Checks** tab (the **Analyse** tab in the Classic layout), and Save Toolpaths before it
+writes a file, checks the shown toolpaths
 before you cut. Every check is listed by name, with how it came out: passed, ⚠ to read
 and tick, ✖ must fix, or not checked (and why). Press a check's **?** for its own page.
 See [Checks before cutting](help:checks_before_cutting) for every check, what it protects
@@ -411,7 +412,7 @@ write, in a window of its own, without saving a file.
 ![The View G-code window over the Output tab: the post-processor, what the checks before cutting found, the file, its lines numbered, and Copy All, Save Toolpaths… and Refresh](pictures/view-gcode.png)
 
 1. Make your toolpaths and tick the ones you want in the toolpath list.
-2. Open the **Output** tab and press **View G-code…**.
+2. Press **View G-code…** under **Save for the Machine** (on the **Output** tab in Classic).
 3. The window says which post-processor made it (the machine's default, or the one picked
    in Save Toolpaths), the file's name and how many lines it has. Each line is numbered.
 4. Above the G-code, the [checks before cutting](help:checks_before_cutting) list what they

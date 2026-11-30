@@ -9,8 +9,6 @@ vectors on the unrolled surface for Profile toolpaths.
 
 ## Steps
 
-![The steps, one after another](pictures/wrapped_spiral_layout/tour.gif)
-
 1. In a rotary job, choose **Gadgets ▸ Wrapped Spiral Layout** and set the **Number of strands** twisting round the piece.
 
    ![Step 1](pictures/wrapped_spiral_layout/step-1.png)

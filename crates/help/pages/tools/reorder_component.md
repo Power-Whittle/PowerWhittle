@@ -8,8 +8,6 @@ its level's components. The list combines from the bottom up, so the order chang
 
 ## Steps
 
-![The steps, one after another](pictures/reorder_component/tour.gif)
-
 1. Open **Components** and pick a component: the list combines from the bottom up.
 
    ![Step 1](pictures/reorder_component/step-1.png)

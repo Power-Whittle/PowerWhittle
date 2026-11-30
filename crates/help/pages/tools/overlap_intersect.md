@@ -5,8 +5,6 @@ see-also: weld_vectors, subtract_vectors, trim_objects
 
 ## Steps
 
-![The steps, one after another](pictures/overlap_intersect/tour.gif)
-
 1. Overlap keeps only the part where the selected shapes overlap. Select them.
 
    ![Step 1](pictures/overlap_intersect/step-1.png)

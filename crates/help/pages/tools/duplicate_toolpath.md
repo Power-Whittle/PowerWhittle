@@ -9,8 +9,6 @@ new without losing the toolpath you had.
 
 ## Steps
 
-![The steps, one after another](pictures/duplicate_toolpath/tour.gif)
-
 1. Right-click a toolpath in the Toolpath List and choose **Duplicate**.
 
    ![Step 1](pictures/duplicate_toolpath/step-1.png)

@@ -5,8 +5,6 @@ see-also: draw_curve, draw_freehand, node_edit
 
 ## Steps
 
-![The steps, one after another](pictures/draw_polyline/tour.gif)
-
 1. Draw lines through points you click: a zigzag, an outline, a path.
 
    ![Step 1](pictures/draw_polyline/step-1.png)

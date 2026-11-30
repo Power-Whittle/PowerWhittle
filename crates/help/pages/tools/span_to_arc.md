@@ -8,8 +8,6 @@ make it bulge more or less. It is on node editing's right-click menu.
 
 ## Steps
 
-![The steps, one after another](pictures/span_to_arc/tour.gif)
-
 1. Select the shape and press **Node Edit**, then right-click the span to bend.
 
    ![Step 1](pictures/span_to_arc/step-1.png)

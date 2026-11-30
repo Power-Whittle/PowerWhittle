@@ -8,8 +8,6 @@ layer's other vectors. Right-click the selection ▸ **Move to Layer**, then the
 
 ## Steps
 
-![The steps, one after another](pictures/move_to_layer/tour.gif)
-
 1. Select the vectors to move to another layer.
 
    ![Step 1](pictures/move_to_layer/step-1.png)

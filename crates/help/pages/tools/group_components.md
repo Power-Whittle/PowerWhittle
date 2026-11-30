@@ -9,8 +9,6 @@ as one.
 
 ## Steps
 
-![The steps, one after another](pictures/group_components/tour.gif)
-
 1. Open **Components** and pick two or more components on one level (Shift-click to add one).
 
    ![Step 1](pictures/group_components/step-1.png)

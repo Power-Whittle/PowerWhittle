@@ -174,7 +174,7 @@ pub(super) const TOURS: &[Tour] = &[
                         app,
                         "draw_text",
                         &serde_json::json!({
-                            "text": "CUT CRAFT",
+                            "text": "MY SIGN",
                             "height": 40.0,
                             "anchor": { "x": 40.0, "y": 140.0 }
                         }),

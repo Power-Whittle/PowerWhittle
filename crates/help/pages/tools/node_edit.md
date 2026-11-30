@@ -5,8 +5,6 @@ see-also: move_node, move_handle, span_to_bezier, insert_point, smooth_point
 
 ## Steps
 
-![The steps, one after another](pictures/node_edit/tour.gif)
-
 1. Node editing moves the points (nodes) a shape is made of, to reshape it. Select the shape.
 
    ![Step 1](pictures/node_edit/step-1.png)

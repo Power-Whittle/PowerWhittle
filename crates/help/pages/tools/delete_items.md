@@ -9,8 +9,6 @@ hidden one), **Empty** (layers with nothing on them) or **All**.
 
 ## Steps
 
-![The steps, one after another](pictures/delete_items/tour.gif)
-
 1. Open **Layers** at the top of the Design page and right-click a layer, then choose **Delete**.
 
    ![Step 1](pictures/delete_items/step-1.png)

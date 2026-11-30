@@ -5,8 +5,6 @@ see-also: dimensions, set_size, material_setup
 
 ## Steps
 
-![The steps, one after another](pictures/measure_inspect/tour.gif)
-
 1. Measure distances and angles, and read a shape's size.
 
    ![Step 1](pictures/measure_inspect/step-1.png)

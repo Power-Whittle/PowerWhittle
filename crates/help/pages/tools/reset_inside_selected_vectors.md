@@ -5,8 +5,6 @@ see-also: reset_outside_selected_vectors, create_shape, sculpt
 
 ## Steps
 
-![The steps, one after another](pictures/reset_inside_selected_vectors/tour.gif)
-
 1. Reset Inside clears the model inside the selected shapes back to flat. Select the closed shapes.
 
    ![Step 1](pictures/reset_inside_selected_vectors/step-1.png)

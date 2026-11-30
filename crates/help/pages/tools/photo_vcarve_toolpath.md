@@ -5,8 +5,6 @@ see-also: vcarve_engrave_toolpath, laser_picture_toolpath, sketch_carving_toolpa
 
 ## Steps
 
-![The steps, one after another](pictures/photo_vcarve_toolpath/tour.gif)
-
 1. Photo V-carving carves a picture as grooves with a V-bit: deeper, so wider, where it is darker. Import the picture and select it.
 
    ![Step 1](pictures/photo_vcarve_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: vcarve_engrave_toolpath, laser_picture_toolpath, sketch_carving_toolpa
 6. Press **Preview All Toolpaths** to see the picture in grooves.
 
    ![Step 6](pictures/photo_vcarve_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

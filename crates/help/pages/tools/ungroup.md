@@ -9,8 +9,6 @@ as it was, and text stays editable. Ungrouping text itself turns it into curves.
 
 ## Steps
 
-![The steps, one after another](pictures/ungroup/tour.gif)
-
 1. Select a group: a click picks all of it, as one.
 
    ![Step 1](pictures/ungroup/step-1.png)

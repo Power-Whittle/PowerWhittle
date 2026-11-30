@@ -51,6 +51,8 @@ own name for a thing.
 
 ## Getting about in Help
 
+![The Help window: search along the top, the pages listed, related pages down the side](pictures/help-contents.png)
+
 - **The side bar** beside every page lists **Other tools like this** (the tools in the same
   group, each with its icon), **Related** pages, and **What links here**: the pages that
   point to this one. Click one to go there.

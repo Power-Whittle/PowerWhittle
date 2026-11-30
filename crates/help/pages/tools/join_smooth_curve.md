@@ -5,8 +5,6 @@ see-also: join_vectors, join_straight_line, join_move_end_points
 
 ## Steps
 
-![The steps, one after another](pictures/join_smooth_curve/tour.gif)
-
 1. Join the ends of the selected open lines with smooth curves.
 
    ![Step 1](pictures/join_smooth_curve/step-1.png)

@@ -5,8 +5,6 @@ see-also: pocket_toolpath, drag_knife_toolpath, stepover
 
 ## Steps
 
-![The steps, one after another](pictures/surfacing_toolpath/tour.gif)
-
 1. Surfacing flattens the top of the board, or your spoilboard, with a wide bit. Nothing needs to be selected to flatten the whole board. On the Toolpaths page, press **Surfacing** (under Cut Out and Clear).
 
    ![Step 1](pictures/surfacing_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: pocket_toolpath, drag_knife_toolpath, stepover
 6. Press **Preview All Toolpaths** to see the whole top skimmed flat.
 
    ![Step 6](pictures/surfacing_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 

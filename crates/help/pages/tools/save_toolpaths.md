@@ -5,8 +5,6 @@ see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, 
 
 ## Steps
 
-![The steps, one after another](pictures/save_toolpaths/tour.gif)
-
 1. When the toolpaths look right in the preview, press **Save Toolpaths** (Save for the Machine).
 
    ![Step 1](pictures/save_toolpaths/step-1.png)
@@ -24,6 +22,8 @@ see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, 
    ![The checks done: what each found](pictures/checks/checks-found.png)
 
    See [Checks before cutting](help:checks_before_cutting) for what each check looks for.
+
+## Good to know
 
 Always check the toolpaths in the preview first: what you save is exactly what the machine cuts.
 

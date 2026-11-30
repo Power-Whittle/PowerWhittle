@@ -8,8 +8,6 @@ same amount, keeping their places to each other.
 
 ## Steps
 
-![The steps, one after another](pictures/move_nodes/tour.gif)
-
 1. In **Node Edit**, drag a box round the nodes to move: they are picked together.
 
    ![Step 1](pictures/move_nodes/step-1.png)

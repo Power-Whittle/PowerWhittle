@@ -5,8 +5,6 @@ see-also: laser_picture_toolpath, profile_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/laser_cut_fill_toolpath/tour.gif)
-
 1. A laser can cut shapes out or mark them with a hatched fill. Select the shapes.
 
    ![Step 1](pictures/laser_cut_fill_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: laser_picture_toolpath, profile_toolpath
 6. The hatch lines fill the star, with an outline round it for a crisp edge.
 
    ![Step 6](pictures/laser_cut_fill_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right, [save it for your laser](help:save_toolpaths).
 

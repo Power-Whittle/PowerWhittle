@@ -8,8 +8,6 @@ The order is only how layers are listed and drawn: it never changes how they are
 
 ## Steps
 
-![The steps, one after another](pictures/reorder_layer/tour.gif)
-
 1. Open **Layers** and click the layer to move, so it is the active one.
 
    ![Step 1](pictures/reorder_layer/step-1.png)

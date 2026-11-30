@@ -5,8 +5,6 @@ see-also: draw_text, auto_layout_text, copy_along_vectors
 
 ## Steps
 
-![The steps, one after another](pictures/text_on_a_curve/tour.gif)
-
 1. Lay words along a curve, as on a badge or a sign's arch. Select the text, then Shift-click the curve.
 
    ![Step 1](pictures/text_on_a_curve/step-1.png)

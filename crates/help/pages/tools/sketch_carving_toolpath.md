@@ -5,8 +5,6 @@ see-also: photo_vcarve_toolpath, quick_engrave_toolpath
 
 ## Steps
 
-![The steps, one after another](pictures/sketch_carving_toolpath/tour.gif)
-
 1. Sketch carving carves the lines of a picture, like a pencil sketch: wherever it is darker than around it. Import the picture and select it.
 
    ![Step 1](pictures/sketch_carving_toolpath/step-1.png)
@@ -30,6 +28,8 @@ see-also: photo_vcarve_toolpath, quick_engrave_toolpath
 6. The sketch's lines carved into the board.
 
    ![Step 6](pictures/sketch_carving_toolpath/step-6.png)
+
+## Good to know
 
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 
