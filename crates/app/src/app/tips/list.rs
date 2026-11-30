@@ -648,7 +648,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
     icon(
         Area::Modelling,
         "toolpaths/recalculate_toolpath.png",
-        "**Auto-rotate**, at the end of the row along the top of the 3D view, turns the job round \
+        "**Auto-rotate**, the last of the 3D view's buttons at its top left, turns the job round \
          and round, so you can check every side of it.",
         "view_3d",
     ),
@@ -1282,7 +1282,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "tips/canvas_layout.svg",
         "Want more room to draw? The **Canvas** layout gives the drawing the whole window: the \
          tools float in a small palette at the left and open as you point at them, and the \
-         open form floats on the right. Press **Try Canvas** to switch, and **Interface \
+         open form floats on the right. Press **Try Canvas** to switch, and **Window \
          Layout** to switch back.",
         "layout_canvas",
     )

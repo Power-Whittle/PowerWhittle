@@ -89,6 +89,7 @@ menu-item-fold-tool-groups-into-one-button = Свернуть группы ин�
 menu-item-move-earlier = Переместить выше
 menu-item-move-later = Переместить ниже
 menu-item-remove-from-favourites = Убрать из избранного
+menu-item-help-on-this-tool = Справка по этому инструменту
 menu-item-show-as-its-own-section = Показать отдельным разделом
 menu-item-all-tabs-in-one-row = Все вкладки в один ряд
 menu-item-every-tab-as-its-own-section = Каждая вкладка отдельным разделом

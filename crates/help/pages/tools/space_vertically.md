@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-30
 see-also: space_horizontally, align_top, center_vertically
 ---
 
@@ -14,7 +14,7 @@ It is in **Edit ▸ Align Selected Objects**.
 
    ![Step 1](pictures/space_vertically/step-1.png)
 
-2. Choose **Edit ▸ Align Selected Objects ▸ Bottom To Top**. The gaps between them are now even up the job.
+2. Choose **Edit ▸ Align Selected Objects ▸ Space Bottom to Top**. The gaps between them are now even up the job.
 
    ![Step 2](pictures/space_vertically/step-2.png)
 
@@ -22,8 +22,8 @@ It is in **Edit ▸ Align Selected Objects**.
 
 - **Space Vertically** on the right-click menu keeps them in the order they sit: the top and
   bottom ones stay where they are.
-- **Bottom To Top**: the first one you picked goes at the bottom, so the ends can move too.
-- **Top To Bottom**: the first one you picked goes at the top, so the ends can move too.
+- **Space Bottom to Top**: the first one you picked goes at the bottom, so the ends can move too.
+- **Space Top to Bottom**: the first one you picked goes at the top, so the ends can move too.
 - **Vertically Inside Last Vector**: spreads them inside the last vector picked, which stays put.
 
 See [Space Horizontally](help:space_horizontally) for spacing across.

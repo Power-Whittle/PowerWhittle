@@ -209,7 +209,8 @@ on the right.
 **[Canvas](help:layout_canvas)**: the whole window is the drawing. The Modeling bar of tool groups
 floats down the left and the Toolpaths bar down the right, the open tool's form floats
 beside it, and the sheets, layers and
-toolpaths open from chips along the foot. A box in the header finds a tool by name.
+toolpaths open from chips along the foot. A box at the right of the menu bar (or in the
+header) finds a tool by name.
 
 ![The Canvas layout, light theme on the left and dark on the right](pictures/layouts/canvas-light-and-dark.png)
 

@@ -23,7 +23,7 @@ even. It is in **Edit ▸ Align Selected Objects**.
 - **Space Horizontally** on the right-click menu keeps them in the order they sit: the leftmost
   and rightmost stay where they are.
 - **Space Left to Right**: the first one you picked goes on the left, so the ends can move too.
-- **Right To Left**: the first one you picked goes on the right, so the ends can move too.
+- **Space Right to Left**: the first one you picked goes on the right, so the ends can move too.
 - **Horizontally Inside Last Vector**: spreads them inside the last vector picked, which stays
   put.
 
