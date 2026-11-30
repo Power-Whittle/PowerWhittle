@@ -157,6 +157,12 @@ impl Harness {
         self.ctx.memory(|m| m.area_rect(id))
     }
 
+    /// Where the form floating over the Canvas view was drawn last.
+    pub(in super::super) fn canvas_form_rect(&self) -> Option<egui::Rect> {
+        let id = crate::app::canvas_layout::form_id();
+        self.ctx.memory(|m| m.area_rect(id))
+    }
+
     /// Whether a toolbar's name is being typed.
     pub(in super::super) fn renaming_toolbar(&self) -> bool {
         self.app.toolbars.rename.is_some()

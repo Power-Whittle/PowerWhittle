@@ -46,6 +46,11 @@ pub(super) fn palette_id() -> egui::Id {
     CanvasBar::Modeling.id()
 }
 
+/// The id of the form floating over the Canvas view.
+pub(super) fn form_id() -> egui::Id {
+    egui::Id::unique("canvas_form")
+}
+
 /// The Canvas layout's two bars of tool groups, both shown at once: the drawing and
 /// modeling tools, and the toolpaths (Matthew, 2026-11-27: "the modeling tool bar, and then
 /// the tooling toolbar").
@@ -146,17 +151,18 @@ impl CutCraftApp {
         }
         if self.form.is_some() {
             let width = super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x;
+            // beside the toolpaths bar on the right, not over it, its top level with the
+            // bar's (Matthew, 2026-11-30), following it as it moves and as the window changes
+            // size
+            let beside = toolpaths.filter(|r| r.center().x > room.center().x);
+            let right = beside.map_or(room.right(), |r| r.left());
+            let top = beside.map_or(top, |r| form_top(r.top(), top, room.bottom(), row));
             // as tall as the tab shown needs, up to the room there is, scrolling only past
             // that; a new form opens at the share kept for one until it is measured
             let most = room.bottom() - top;
             let fits = |h: f32| h.clamp(FORM_FEWEST_ROWS * row, most.max(FORM_FEWEST_ROWS * row));
             let height = super::form_panel::fitted_height(ui.ctx()).map_or(FORM_SHARE * most, fits);
-            // beside the toolpaths bar on the right, not over it, following it as it moves
-            // and as the window changes size
-            let right = toolpaths
-                .filter(|r| r.center().x > room.center().x)
-                .map_or(room.right(), |r| r.left());
-            egui::Area::new(egui::Id::unique("canvas_form"))
+            egui::Area::new(form_id())
                 .pivot(egui::Align2::RIGHT_TOP)
                 .fixed_pos(egui::pos2(right - margin, top))
                 .show(ui.ctx(), |ui| {
@@ -630,6 +636,13 @@ impl CutCraftApp {
 
 /// How many palette groups go down a column `room` high, each `step` tall: all that fit,
 /// at least one.
+/// Where the Canvas form's top goes beside a bar whose top is at `bar`: level with it, but
+/// never above `highest` (under the view's own bar) and never so low that the form has
+/// fewer than its fewest rows above `foot`.
+fn form_top(bar: f32, highest: f32, foot: f32, row: f32) -> f32 {
+    bar.min(foot - FORM_FEWEST_ROWS * row).max(highest)
+}
+
 fn palette_rows(room: f32, step: f32) -> usize {
     // whole groups only; the float is small and positive
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
