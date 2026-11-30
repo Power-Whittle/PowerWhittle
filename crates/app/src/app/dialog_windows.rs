@@ -278,7 +278,10 @@ impl CutCraftApp {
     ) {
         let (mut save, mut send, mut manage, mut view) = (false, false, None, false);
         ui.horizontal(|ui| {
-            let response = ui.add_enabled(ready, egui::Button::new(tr!("views-save-toolpaths")));
+            let response = ui.add_enabled(
+                ready,
+                super::chrome::primary(ui, tr!("views-save-toolpaths")),
+            );
             save = if unticked {
                 response.on_disabled_hover_text(t!(TICK_TO_SAVE)).clicked()
             } else {
@@ -324,7 +327,10 @@ impl CutCraftApp {
         let fields = crate::form::fields(&schema);
         let mut values = serde_json::to_value(&self.options.job_sheet).expect("a style serialises");
         let units = self.doc.job.units;
-        let (id, size) = (egui::Id::unique("job_sheet_editor"), dialog_size(ctx));
+        let (id, size) = (
+            egui::Id::unique("job_sheet_editor"),
+            super::settings::compact_dialog_size(ctx, egui::vec2(30.0, 28.0)),
+        );
         let mut changed = None;
         let mut pick_logo = false;
         cut_craft_bug_report::dialog(ctx, id, "Job Setup Sheet Editor", size, &mut open, |ui| {
@@ -401,7 +407,10 @@ impl CutCraftApp {
             serde_json::to_value(&self.options.part_labels).expect("a style serialises");
         let units = self.doc.job.units;
         let count = fmt_cut_list::parts(&self.doc).len();
-        let (id, size) = (egui::Id::unique("part_labels"), dialog_size(ctx));
+        let (id, size) = (
+            egui::Id::unique("part_labels"),
+            super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
+        );
         let (mut changed, mut print) = (None, false);
         cut_craft_bug_report::dialog(ctx, id, "Print Part Labels", size, &mut open, |ui| {
             ui.label(tr!("views-a-label-for-each-part"));
@@ -430,7 +439,7 @@ impl CutCraftApp {
             print = ui
                 .add_enabled(
                     count > 0,
-                    egui::Button::new(tr!("views-open-labels-to-print")),
+                    super::chrome::primary(ui, tr!("views-open-labels-to-print")),
                 )
                 .on_hover_text(tr!("views-opens-the-labels-in-your"))
                 .clicked();
@@ -558,7 +567,10 @@ impl CutCraftApp {
         let fields = crate::form::fields(&schema);
         let mut values = serde_json::to_value(self.options.stl).expect("settings serialise");
         let units = self.doc.job.units;
-        let (id, size) = (egui::Id::unique("export_as_stl"), dialog_size(ctx));
+        let (id, size) = (
+            egui::Id::unique("export_as_stl"),
+            super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
+        );
         let (mut changed, mut triangulate, mut save) = (None, false, false);
         cut_craft_bug_report::dialog(ctx, id, "Export Model as STL", size, &mut open, |ui| {
             let picture = |_: &str| None;
@@ -579,7 +591,9 @@ impl CutCraftApp {
             }
             ui.horizontal(|ui| {
                 triangulate = ui.button(tr!("views-triangulate")).clicked();
-                save = ui.button(tr!("views-save-stl")).clicked();
+                save = ui
+                    .add(super::chrome::primary(ui, tr!("views-save-stl")))
+                    .clicked();
             });
             if let Some((count, error)) = result {
                 ui.label(tr!("views-triangles-made", count = count));

@@ -218,10 +218,23 @@ impl CutCraftApp {
             .default_width(36.0 * row)
             .show(ctx, |ui| {
                 cut_craft_bug_report::mark(ui, "Customize toolbars");
-                ui.columns(3, |cols| {
-                    self.customize_tools(&mut cols[0], 18.0 * row);
-                    pressed = self.customize_buttons(&mut cols[1]);
-                    self.customize_bars(&mut cols[2], 18.0 * row);
+                // the two lists share the width; the buttons between take only their own
+                let middle = buttons_width(ui);
+                let gaps = 2.0 * ui.spacing().item_spacing.x;
+                let side = ((ui.available_width() - middle - gaps) / 2.0).max(8.0 * row);
+                ui.horizontal_top(|ui| {
+                    ui.vertical(|ui| {
+                        ui.set_width(side);
+                        self.customize_tools(ui, 18.0 * row);
+                    });
+                    ui.vertical(|ui| {
+                        ui.set_width(middle);
+                        pressed = self.customize_buttons(ui, middle);
+                    });
+                    ui.vertical(|ui| {
+                        ui.set_width(side);
+                        self.customize_bars(ui, 18.0 * row);
+                    });
                 });
             });
         if let Some(button) = pressed {
@@ -278,20 +291,16 @@ impl CutCraftApp {
     }
 
     /// The buttons between: which was pressed. Each is greyed while it can do nothing.
-    fn customize_buttons(&self, ui: &mut egui::Ui) -> Option<&'static str> {
+    /// `width` wide each, so they line up.
+    fn customize_buttons(&self, ui: &mut egui::Ui, width: f32) -> Option<&'static str> {
         ui.add_space(3.0 * ui.spacing().interact_size.y);
         let mut pressed = None;
-        for (button, key) in [
-            ("add", "customize-add"),
-            ("remove", "customize-remove"),
-            ("up", "customize-up"),
-            ("down", "customize-down"),
-            ("new", "customize-new"),
-            ("rename", "customize-rename"),
-            ("delete", "customize-delete"),
-        ] {
+        for (button, key) in BUTTONS {
             let can = self.customize_action(button).is_some();
-            let response = ui.add_enabled(can, egui::Button::new(tr!(key)));
+            let response = ui.add_enabled(
+                can,
+                egui::Button::new(tr!(key)).min_size(egui::vec2(width, 0.0)),
+            );
             crate::marks::note(ui, &format!("button:customize-{button}"), response.rect);
             if response.clicked() {
                 pressed = Some(button);
@@ -340,4 +349,35 @@ impl CutCraftApp {
                 }
             });
     }
+}
+
+/// The buttons between the two lists, in order: what each does and its words.
+const BUTTONS: [(&str, &str); 7] = [
+    ("add", "customize-add"),
+    ("remove", "customize-remove"),
+    ("up", "customize-up"),
+    ("down", "customize-down"),
+    ("new", "customize-new"),
+    ("rename", "customize-rename"),
+    ("delete", "customize-delete"),
+];
+
+/// How wide the widest of [`BUTTONS`] is, so they can all be drawn that wide.
+fn buttons_width(ui: &egui::Ui) -> f32 {
+    let padding = 2.0 * ui.spacing().button_padding.x;
+    BUTTONS
+        .iter()
+        .map(|(_, key)| {
+            egui::WidgetText::from(tr!(key))
+                .into_galley(
+                    ui,
+                    Some(egui::TextWrapMode::Extend),
+                    f32::INFINITY,
+                    egui::TextStyle::Button,
+                )
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max)
+        + padding
 }

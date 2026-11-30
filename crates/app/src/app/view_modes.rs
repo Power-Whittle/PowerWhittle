@@ -3,8 +3,7 @@
 
 use super::{
     Align, Canvas, CutCraftApp, Drag, Gesture, Layout, Overlay, Path, Point, Rect, TOOL_ICON_ROWS,
-    VIEW_BUTTONS, ViewTool, dialog_size, egui, gui, inspected, inspected_rows, measured,
-    measured_rows,
+    VIEW_BUTTONS, ViewTool, egui, gui, inspected, inspected_rows, measured, measured_rows,
 };
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_i18n::tr;
@@ -439,7 +438,10 @@ impl CutCraftApp {
             return;
         }
         let mut open = true;
-        let (id, size) = (egui::Id::unique("measure_inspect"), dialog_size(ctx));
+        let (id, size) = (
+            egui::Id::unique("measure_inspect"),
+            super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
+        );
         let rows = &self.measure_rows;
         cut_craft_bug_report::dialog(ctx, id, "Measure / Inspect", size, &mut open, |ui| {
             if rows.is_empty() {

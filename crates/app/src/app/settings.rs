@@ -216,6 +216,16 @@ pub(super) const HEIGHT_DRAG_EVERY: f64 = 0.1;
 pub(super) const DIALOG_WIDTH_SHARE: f32 = 0.4;
 
 /// How big those windows open.
+/// The size of a small settings window (a handful of fields), `rows` of the theme's
+/// interactive height wide and tall, and never bigger than [`dialog_size`]: so a window of
+/// five settings is not a big empty box over the job.
+pub(super) fn compact_dialog_size(ctx: &egui::Context, rows: egui::Vec2) -> egui::Vec2 {
+    (rows * ctx.global_style().spacing.interact_size.y).min(dialog_size(ctx))
+}
+
+/// A small settings window's size in rows (see [`compact_dialog_size`]).
+pub(super) const COMPACT_DIALOG_ROWS: egui::Vec2 = egui::vec2(26.0, 18.0);
+
 pub(super) fn dialog_size(ctx: &egui::Context) -> egui::Vec2 {
     ctx.content_rect().size()
         * egui::vec2(

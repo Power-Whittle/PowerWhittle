@@ -4,6 +4,12 @@
 use super::egui;
 use crate::options::MenuGroups;
 
+/// A window's main action (Save Toolpaths, Trace, Replace): filled and bold, so the next
+/// step stands out from the buttons beside it.
+pub(super) fn primary(ui: &egui::Ui, text: impl Into<String>) -> egui::Button<'static> {
+    egui::Button::new(egui::RichText::new(text).strong()).fill(ui.visuals().selection.bg_fill)
+}
+
 /// Keeps Options ▸ Appearance ▸ Menu groups where every menu can read it.
 pub(super) fn set_menu_groups(ctx: &egui::Context, groups: MenuGroups) {
     ctx.data_mut(|d| d.insert_temp(menu_groups_id(), groups));

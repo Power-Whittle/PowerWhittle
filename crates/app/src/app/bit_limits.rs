@@ -134,11 +134,28 @@ pub(super) fn stepover_rows(
                 set(step, &mut tool, &listed, percent / 100.0);
                 changed = true;
             }
-            // what the percentage is on this bit, as it changes
-            ui.label(tr!(
+            // what the percentage is on this bit, as it changes, in a place as wide as the
+            // most it can say, so typing never wraps the row differently
+            let widest = tr!(
                 "bit-stepover-distance",
-                distance = distance(percent, &tool, units)
-            ));
+                distance = distance(top, &tool, units)
+            );
+            let room = egui::WidgetText::from(widest.as_str())
+                .into_galley(
+                    ui,
+                    Some(egui::TextWrapMode::Extend),
+                    f32::INFINITY,
+                    egui::TextStyle::Body,
+                )
+                .size();
+            ui.add_sized(
+                room,
+                egui::Label::new(tr!(
+                    "bit-stepover-distance",
+                    distance = distance(percent, &tool, units)
+                ))
+                .wrap_mode(egui::TextWrapMode::Extend),
+            );
             ui.weak(tr!(
                 "bit-stepover-most",
                 most = trimmed(top),

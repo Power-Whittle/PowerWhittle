@@ -49,9 +49,10 @@ impl CutCraftApp {
             ui.weak(tr!("form-sets-no-folder"));
             return;
         };
+        let bit = form.params.get("tool").is_some_and(|t| !t.is_null());
         let sets = form_sets::list(&templates, id);
         let ask = sets_block(ui, id, &sets)
-            .or_else(|| default_block(ui, &tool, form_sets::has_default(&templates, id)));
+            .or_else(|| default_block(ui, &tool, form_sets::has_default(&templates, id), bit));
         if let Some(ask) = ask {
             self.defaults_ask(&templates, ask);
         }
@@ -63,18 +64,26 @@ impl CutCraftApp {
             // PowerWhittle's own settings; the bit picked stays
             let bit = self.form.as_ref().map(|f| f.params["tool"].clone());
             self.reset_form();
-            if let (Some(bit), Some(form)) = (bit, self.form.as_mut())
+            let kept = if let (Some(bit), Some(form)) = (bit, self.form.as_mut())
                 && !bit.is_null()
             {
                 form.params["tool"] = bit;
-            }
-            self.status.set_message(&tr!("form-sets-reset"));
+                true
+            } else {
+                false
+            };
+            self.status.set_message(&tr!(if kept {
+                "form-sets-reset"
+            } else {
+                "form-sets-reset-no-bit"
+            }));
             return;
         }
         let Some(form) = self.form.as_mut() else {
             return;
         };
         let (id, label) = (form.id, form.label);
+        let tool = crate::tool_names::form_name(&self.registry, id, label);
         let done = match ask {
             Ask::Use(set) => form_sets::load(&set, id, label, &mut form.params).map(|()| {
                 form.dirty = true;
@@ -89,7 +98,7 @@ impl CutCraftApp {
                 form_sets::delete(&set).map(|()| tr!("form-sets-deleted", name = set.name))
             }
             Ask::SetDefault => form_sets::set_default(templates, id, label, &form.params)
-                .map(|()| tr!("form-sets-default-set")),
+                .map(|()| tr!("form-sets-default-set", tool = tool)),
             Ask::Reset => return,
         };
         match done {
@@ -208,33 +217,44 @@ fn name_row(ui: &mut egui::Ui, name: &mut String) -> (bool, bool) {
     .inner
 }
 
-/// Set as Default and Reset, for a form of `tool`; `has` whether the user has a default of
-/// their own; what was asked.
-fn default_block(ui: &mut egui::Ui, tool: &str, has: bool) -> Option<Ask> {
+/// Set as Default and Reset side by side, for a form of `tool`; `has` whether the user has a
+/// default of their own, `bit` whether the form has a bit (which Reset keeps); what was asked.
+fn default_block(ui: &mut egui::Ui, tool: &str, has: bool, bit: bool) -> Option<Ask> {
     let mut ask = None;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
         ui.strong(tr!("form-sets-default-heading"));
-        if ui
-            .button(tr!("form-sets-set-default"))
-            .on_hover_hint(tr!("form-sets-set-default.tooltip", tool = tool))
-            .clicked()
-        {
-            ask = Some(Ask::SetDefault);
-        }
-        ui.weak(if has {
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(tr!("form-sets-set-default"))
+                .on_hover_hint(tr!("form-sets-set-default.tooltip", tool = tool))
+                .clicked()
+            {
+                ask = Some(Ask::SetDefault);
+            }
+            if ui
+                .button(tr!("form-reset"))
+                .on_hover_hint(if bit {
+                    tr!("form-tab-reset-hint")
+                } else {
+                    tr!("form-tab-reset-hint-no-bit")
+                })
+                .clicked()
+            {
+                ask = Some(Ask::Reset);
+            }
+        });
+        let default = if has {
             tr!("form-sets-default-yours", tool = tool)
         } else {
             tr!("form-sets-default-built-in", tool = tool)
+        };
+        // one line under both buttons: what a new form opens with, and what Reset keeps
+        ui.weak(if bit {
+            format!("{default} {}", tr!("form-tab-reset-note"))
+        } else {
+            default
         });
-        if ui
-            .button(tr!("form-reset"))
-            .on_hover_hint(tr!("form-tab-reset-hint"))
-            .clicked()
-        {
-            ask = Some(Ask::Reset);
-        }
-        ui.weak(tr!("form-tab-reset-note"));
     });
     ask
 }

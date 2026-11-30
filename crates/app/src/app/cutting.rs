@@ -320,7 +320,7 @@ pub(super) fn clearing_settings(
             egui::Label::new(egui::RichText::new(text).weak()).wrap(),
         );
     };
-    ui.heading(tr!("cutting-light-step"));
+    ui.strong(tr!("cutting-light-step"));
     slider(
         ui,
         &tr!("cutting-light-step"),
@@ -346,7 +346,7 @@ pub(super) fn clearing_settings(
         });
     });
     ui.separator();
-    ui.heading(tr!("cutting-trochoidal-loops"));
+    ui.strong(tr!("cutting-trochoidal-loops"));
     egui::Grid::new("clearing_loops")
         .num_columns(2)
         .show(ui, |ui| {
@@ -387,7 +387,7 @@ pub(super) fn clearing_settings(
         clearing.loops.turn == Turn::Anticlockwise,
     );
     ui.separator();
-    ui.heading(tr!("cutting-on-the-way-back"));
+    ui.strong(tr!("cutting-on-the-way-back"));
     ui.horizontal(|ui| {
         ui.radio_value(
             &mut clearing.way_back,

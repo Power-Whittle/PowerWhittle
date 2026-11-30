@@ -128,9 +128,11 @@ impl CutCraftApp {
                 .resizable(false)
                 .show(ui, |ui| {
                     for (i, f) in fields.iter().enumerate() {
-                        if ui.selectable_label(i == *page, &f.label).clicked() {
+                        let name = ui.selectable_label(i == *page, &f.label);
+                        if name.clicked() {
                             *page = i;
                         }
+                        crate::form::hover(name, f.help.as_ref());
                     }
                     ui.separator();
                     ui.checkbox(show_advanced, tr!("views-show-advanced-settings"))
@@ -162,8 +164,8 @@ impl CutCraftApp {
                     if category.key == "general" {
                         customize = customize_section(ui);
                     }
-                    let one = std::slice::from_ref(category);
-                    if crate::form::show(ui, one, &mut values, &look) {
+                    // the page's name is the one picked on the left: no frame round it
+                    if crate::form::section_contents(ui, category, &mut values, &look) {
                         changed = serde_json::from_value::<crate::options::Options>(values).ok();
                     }
                     if category.key == crate::options::JOB_DEFAULTS {
@@ -319,7 +321,7 @@ impl CutCraftApp {
             ui.separator();
             ui.horizontal(|ui| {
                 if ui
-                    .button(tr!("views-replace"))
+                    .add(super::chrome::primary(ui, tr!("views-replace")))
                     .on_hover_hint(tr!("views-delete-the-earlier-files-older"))
                     .clicked()
                 {

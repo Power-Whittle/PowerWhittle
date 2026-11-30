@@ -226,43 +226,48 @@ impl CutCraftApp {
         let cache = &mut self.announcements.cache;
         let id = egui::Id::unique("announcements");
         let title = tr!("announcements-title");
-        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
-            egui::ScrollArea::vertical()
-                .max_height(18.0 * ui.spacing().interact_size.y)
-                .auto_shrink([false, true])
+        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+            // the tick box and Close stay in sight below; the notes fill the rest
+            egui::Panel::bottom("announcements_footer")
+                .frame(super::chrome::nested())
                 .show(ui, |ui| {
-                    if shown.is_empty() {
-                        ui.label(tr!("announcements-none"));
+                    if from_menu && looking {
+                        ui.weak(tr!("announcements-looking"));
+                    } else if from_menu && failed {
+                        ui.weak(tr!("announcements-offline"));
                     }
-                    for (n, note) in shown.iter().enumerate() {
-                        if n > 0 {
-                            ui.separator();
+                    ui.horizontal(|ui| {
+                        ui.checkbox(&mut show, tr!("announcements-show-at-start"));
+                        if ui.button(tr!("announcements-close")).clicked() {
+                            close = true;
                         }
-                        ui.heading(&note.title);
-                        egui_commonmark::CommonMarkViewer::new().show(ui, cache, &note.body);
-                        if note.support {
-                            support_row(ui);
-                        }
-                        let mut off = seen.dismissed.contains(&note.id);
-                        if ui
-                            .checkbox(&mut off, tr!("announcements-dont-show-again"))
-                            .changed()
-                        {
-                            seen.set_dismissed(&note.id, off);
-                        }
-                    }
+                    });
                 });
-            if from_menu && looking {
-                ui.weak(tr!("announcements-looking"));
-            } else if from_menu && failed {
-                ui.weak(tr!("announcements-offline"));
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut show, tr!("announcements-show-at-start"));
-                if ui.button(tr!("announcements-close")).clicked() {
-                    close = true;
-                }
+            egui::CentralPanel::default().show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| {
+                        if shown.is_empty() {
+                            ui.label(tr!("announcements-none"));
+                        }
+                        for (n, note) in shown.iter().enumerate() {
+                            if n > 0 {
+                                ui.separator();
+                            }
+                            ui.heading(&note.title);
+                            egui_commonmark::CommonMarkViewer::new().show(ui, cache, &note.body);
+                            if note.support {
+                                support_row(ui);
+                            }
+                            let mut off = seen.dismissed.contains(&note.id);
+                            if ui
+                                .checkbox(&mut off, tr!("announcements-dont-show-again"))
+                                .changed()
+                            {
+                                seen.set_dismissed(&note.id, off);
+                            }
+                        }
+                    });
             });
         });
         let mut changed = false;
