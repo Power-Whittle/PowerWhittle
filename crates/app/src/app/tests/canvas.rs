@@ -347,7 +347,10 @@ fn the_header_has_no_design_model_or_toolpaths_tab() {
     // Toolpaths menus are there, but no tab after them; the chip along the foot is the one
     // Toolpaths left
     let find = h
-        .text_at(&format!("{} (Ctrl+K)", cut_craft_i18n::tr!("layouts-canvas-find")))
+        .text_at(&format!(
+            "{} (Ctrl+K)",
+            cut_craft_i18n::tr!("layouts-canvas-find")
+        ))
         .expect("the header");
     for (name, menus) in [("Design", 0), ("Model", 1), ("Toolpaths", 1)] {
         let row: Vec<_> = h

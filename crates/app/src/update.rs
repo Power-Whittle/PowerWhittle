@@ -223,12 +223,18 @@ impl Updates {
         let mut open = true;
         let id = egui::Id::unique("updates_window");
         let size = egui::vec2(460.0, 320.0);
-        let pressed =
-            cut_craft_bug_report::dialog(ctx, id, &t!("PowerWhittle Updates"), size, &mut open, |ui| {
+        let pressed = cut_craft_bug_report::dialog(
+            ctx,
+            id,
+            &t!("PowerWhittle Updates"),
+            size,
+            &mut open,
+            |ui| {
                 ui.set_max_width(440.0);
                 self.body(ui)
-            })
-            .unwrap_or(Press::Nothing);
+            },
+        )
+        .unwrap_or(Press::Nothing);
         let mut asked = polled;
         let close = match pressed {
             Press::Nothing => false,

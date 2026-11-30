@@ -236,8 +236,7 @@ impl CutCraftApp {
             ));
             // the count beside the name, not on a row of its own
             if counts && let Some(text) = count.text() {
-                ui.weak(text)
-                    .on_hover_hint(t!(SELECTION_COUNT_HINT));
+                ui.weak(text).on_hover_hint(t!(SELECTION_COUNT_HINT));
             }
         });
         let step = self.form_guidance();
