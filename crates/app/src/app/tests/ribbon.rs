@@ -168,3 +168,67 @@ fn a_ribbon_group_with_no_tool_for_this_machine_is_left_off() {
     );
     assert!(h.text_at("Holes ▾").is_some(), "the other groups stay");
 }
+
+/// Whether the place called `mark` is drawn now, a step after it was brought into sight
+/// and a frame for a list opened then to draw.
+fn revealed(h: &mut Harness, mark: &str) -> bool {
+    crate::marks::forget(&h.ctx, mark);
+    h.app.reveal(mark);
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    crate::marks::get(&h.ctx, mark).is_some()
+}
+
+#[test]
+fn a_tool_is_shown_on_the_ribbon_tab_that_holds_it_its_group_list_opened_if_need_be() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
+    crate::marks::switch_on(&h.ctx);
+    h.frame(vec![]);
+    // on another tab: the Ribbon turns to it
+    assert!(revealed(&mut h, "tool:pocket_toolpath"));
+    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Toolpaths");
+    assert!(revealed(&mut h, "tool:sculpt"));
+    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Model");
+    // among its group's icons: no list opens over the window
+    assert!(revealed(&mut h, "tool:draw_rectangle"));
+    assert_eq!(RIBBON_TABS[h.app.ribbon_tab], "Design");
+    assert!(!egui::Popup::is_any_open(&h.ctx));
+    // a tool past the icons its group has room for: the group's list opens, the tool in it
+    let group = h
+        .app
+        .toolbar
+        .groups
+        .iter()
+        .find(|g| g.name == "Create Vectors")
+        .copied()
+        .expect("Create Vectors");
+    let late = *group.tools.iter().rev().find(|id| h.offered(id)).unwrap();
+    crate::marks::forget(&h.ctx, &format!("tool:{late}"));
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(
+        crate::marks::get(&h.ctx, &format!("tool:{late}")).is_none(),
+        "{late} is not on the ribbon until its list opens"
+    );
+    assert!(revealed(&mut h, &format!("tool:{late}")));
+    assert!(egui::Popup::is_any_open(&h.ctx), "its group's list is open");
+    assert!(h.text_at(&h.tool_label(late)).is_some());
+}
+
+#[test]
+fn a_row_is_shown_with_the_browser_open_on_its_list() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
+    crate::marks::switch_on(&h.ctx);
+    h.frame(vec![]);
+    let layer = format!("layer:{}", h.app.doc.layers[0].name);
+    assert!(revealed(&mut h, &layer));
+    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Layers");
+    assert!(revealed(&mut h, "tool:add_sheet"));
+    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Sheets");
+    // the toolpath list's buttons are in its list too
+    assert!(revealed(&mut h, "button:toolpaths_new_group"));
+    assert_eq!(INSPECTOR_TABS[h.app.inspector_tab], "Toolpaths");
+}

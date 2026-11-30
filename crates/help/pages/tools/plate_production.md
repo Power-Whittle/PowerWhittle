@@ -9,7 +9,7 @@ see-also: nest_parts, cut_list, add_sheet
 
    ![Step 1](pictures/plate_production/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Plate Production**.
+2. On the Design page, press **Plate Production** (under Offset and Layout).
 
    ![Step 2](pictures/plate_production/step-2.png)
 

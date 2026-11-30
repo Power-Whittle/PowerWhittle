@@ -4,7 +4,7 @@
 //! stale. Split in shards so the tours play side by side.
 
 use super::*;
-use crate::app::help_pictures::{Mark, where_is};
+use crate::app::help_pictures::{Mark, set_up, where_is};
 use crate::app::help_tours::every_tour;
 
 /// How many shards the tours are split into: one test each.
@@ -23,6 +23,8 @@ fn play(shard: usize) {
 /// Plays the tours, and fails naming every step that found nothing to ring.
 fn play_tours<'a>(tours: impl Iterator<Item = &'a crate::app::help_pictures::Tour>) {
     let mut h = Harness::at_start();
+    // in the Ribbon, as the pictures are taken (`take_pictures`)
+    h.app.options.general.layout = crate::options::WindowLayout::Ribbon;
     crate::marks::switch_on(&h.ctx);
     // dialogs drawn inside the main window, as the tours take them
     h.ctx.set_embed_viewports(true);
@@ -33,10 +35,7 @@ fn play_tours<'a>(tours: impl Iterator<Item = &'a crate::app::help_pictures::Tou
                 // found only if this step draws it, not from an earlier step
                 crate::marks::forget(&h.ctx, name);
             }
-            (step.setup)(&mut h.app, &h.ctx);
-            if let Mark::At(name) = step.mark {
-                crate::marks::want(&h.ctx, name);
-            }
+            set_up(step, &mut h.app, &h.ctx);
             // forms open and settle; calculations finish in place (the harness waits for them)
             for _ in 0..4 {
                 h.frame(vec![]);

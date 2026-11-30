@@ -9,7 +9,7 @@ see-also: two_rail_sweep, celtic_weave, cross_section
 
    ![Step 1](pictures/extrude_and_weave/step-1.png)
 
-2. On the Design page, under **Model**, press **Extrude and Weave**.
+2. Open **Model** and press **Extrude and Weave** (under Shape Creation).
 
    ![Step 2](pictures/extrude_and_weave/step-2.png)
 

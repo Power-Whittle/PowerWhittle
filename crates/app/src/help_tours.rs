@@ -140,14 +140,15 @@ fn fitted(app: &mut CutCraftApp, needs: cut_craft_core::Needs) {
 
 fn fresh_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.form = None;
-    // the pictures are taken in the Classic window, where every group shows its tools; to
-    // be taken again in Ribbon, the layout a new install starts in
-    app.options.general.layout = crate::options::WindowLayout::Classic;
+    // the pictures are taken in the Ribbon, the layout a new install starts in
+    app.options.general.layout = crate::options::WindowLayout::Ribbon;
     // the last tour's windows closed, so none is left in the next tour's pictures
     (app.tool_manager, app.info, app.part_labels_window) = (None, None, false);
     app.close_customize();
-    // the Design tab down the left (not Sheets, Layers or the Library)
+    // the Design tab down the left (not Sheets, Layers or the Library); the Ribbon on its
+    // first tab and the browser on its first list, as a fresh start shows them
     app.design_tab = 0;
+    (app.ribbon_tab, app.toolbars.ribbon, app.inspector_tab) = (0, None, 0);
     (app.save_form, app.gcode_view) = (None, None);
     // the last tour's job goes without asking whether to save it
     app.reset_job();
@@ -387,6 +388,13 @@ fn sample_border(app: &mut CutCraftApp) {
 fn on_design_tab(app: &mut CutCraftApp, tab: usize) {
     app.pages.set_pinned(Page::Design, true);
     app.design_subtab = tab;
+}
+
+/// The Ribbon on its tab called `name` (`RIBBON_TABS`), as a click on the tab leaves it.
+fn on_ribbon_tab(app: &mut CutCraftApp, name: &str) {
+    if let Some(tab) = super::RIBBON_TABS.iter().position(|t| *t == name) {
+        (app.ribbon_tab, app.toolbars.ribbon) = (tab, None);
+    }
 }
 
 /// Nothing drawn: the tool needs nothing selected.

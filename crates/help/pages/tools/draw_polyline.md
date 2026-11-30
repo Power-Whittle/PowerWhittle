@@ -9,7 +9,7 @@ see-also: draw_curve, draw_freehand, node_edit
 
    ![Step 1](pictures/draw_polyline/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Line / Polyline**.
+2. On the Design page, press **Draw Line / Polyline** (under Create Vectors).
 
    ![Step 2](pictures/draw_polyline/step-2.png)
 

@@ -9,7 +9,7 @@ changes its size.
 
 ## Steps
 
-1. A job can hold several sheets of material. Open **Sheets** at the top of the Design page to see them listed.
+1. A job can hold several sheets of material. Open **Sheets** to see them listed.
 
    ![Step 1](pictures/activate_sheet/step-1.png)
 

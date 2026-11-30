@@ -213,6 +213,7 @@ impl CutCraftApp {
             }
             .selected(self.tool_in_hand(id));
             let response = ui.add_enabled(self.available(id), button);
+            crate::marks::note(ui, &format!("tool:{id}"), response.rect);
             let response = self
                 .with_guidance(response, id)
                 .on_disabled_hover_text(self.unavailable_why(id));
@@ -406,8 +407,14 @@ impl CutCraftApp {
 
     /// The ribbon tab's groups, and the page their tools count as picked from.
     pub(super) fn ribbon_groups(&self) -> (Vec<gui::ToolGroup>, Page) {
+        self.ribbon_groups_of(self.ribbon_tab)
+    }
+
+    /// Ribbon tab `tab`'s groups (`RIBBON_TABS`), and the page their tools count as picked
+    /// from.
+    pub(super) fn ribbon_groups_of(&self, tab: usize) -> (Vec<gui::ToolGroup>, Page) {
         let t = &self.toolbar;
-        match RIBBON_TABS[self.ribbon_tab] {
+        match RIBBON_TABS[tab] {
             "Model" => (t.modeling_groups.clone(), Page::Design),
             "Toolpaths" => (t.toolpath_groups.clone(), Page::Toolpaths),
             _ => (t.groups.clone(), Page::Design),
@@ -443,6 +450,8 @@ impl CutCraftApp {
             }
             let (groups, page) = self.ribbon_groups();
             self.ribbon_rows(ui, &groups, page, edge);
+            // its group's list is open now, if it had to be
+            self.ribbon_unfold = None;
         });
         side_panel(egui::Panel::left("browser"), ui.ctx()).show(ui, |ui| {
             // the hovered tool's guidance at the browser's foot, a fixed height so the
@@ -667,6 +676,16 @@ impl CutCraftApp {
                 self.invoke(ui.ctx(), &[gui::RIBBON_PIN, &pin].concat());
             }
         });
+        // a tool to be shown that is not among the icons: its group's list opens
+        if self
+            .ribbon_unfold
+            .is_some_and(|id| group.tools.contains(&id) && !shown.contains(&id))
+        {
+            egui::Popup::open_id(
+                ui.ctx(),
+                egui::Popup::default_response_id(&response.response),
+            );
+        }
         let label = response.response.on_hover_hint(tr!(
             "layouts-ribbon-group-list",
             group = group_name(group.name)

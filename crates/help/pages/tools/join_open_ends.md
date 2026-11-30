@@ -9,7 +9,7 @@ see-also: join_vectors, join_close_vectors, select_all_open_vectors
 
    ![Step 1](pictures/join_open_ends/step-1.png)
 
-2. On the Design page, under **Edit**, press **Join Open Ends**.
+2. On the Design page, press **Join Open Ends** (under Join, Combine and Trim).
 
    ![Step 2](pictures/join_open_ends/step-2.png)
 

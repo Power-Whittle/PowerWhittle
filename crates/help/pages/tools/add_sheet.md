@@ -9,7 +9,7 @@ all fit on one.
 
 ## Steps
 
-1. Open **Sheets** at the top of the Design page and press **Add New Sheet…** under the list.
+1. Open **Sheets** and press **Add New Sheet…** under the list.
 
    ![Step 1](pictures/add_sheet/step-1.png)
 

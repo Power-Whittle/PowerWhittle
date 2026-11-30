@@ -9,7 +9,7 @@ see-also: draw_star, draw_circle, draw_rectangle
 
    ![Step 1](pictures/draw_polygon/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Polygon**.
+2. On the Design page, press **Draw Polygon** (under Create Vectors).
 
    ![Step 2](pictures/draw_polygon/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: texture_area, texture_toolpath, embellish
 
    ![Step 1](pictures/vector_texture/step-1.png)
 
-2. On the Design page, under **Create**, press **Create Vector Texture**.
+2. On the Design page, press **Create Vector Texture** (under Create Vectors).
 
    ![Step 2](pictures/vector_texture/step-2.png)
 

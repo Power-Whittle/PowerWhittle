@@ -9,7 +9,7 @@ see-also: bitmap_properties, edit_picture, trace_bitmap
 
    ![Step 1](pictures/crop_bitmap/step-1.png)
 
-2. On the Design page, under **Edit**, press **Crop Bitmap**.
+2. On the Design page, press **Crop Bitmap** (under Select and Edit).
 
    ![Step 2](pictures/crop_bitmap/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: draw_text, break_text_into_lines, text_on_a_curve
 
    ![Step 1](pictures/auto_layout_text/step-1.png)
 
-2. On the Design page, under **Create**, press **Auto Layout Text**.
+2. On the Design page, press **Auto Layout Text** (under Create Vectors).
 
    ![Step 2](pictures/auto_layout_text/step-2.png)
 

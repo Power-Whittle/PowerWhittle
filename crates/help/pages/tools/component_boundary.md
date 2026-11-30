@@ -12,7 +12,7 @@ the top of the menu (it is under **Component ▸** too).
 
    ![Step 1](pictures/component_boundary/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Vector Boundary Around Selected Components**.
+2. Open **Model** and press **Create Vector Boundary Around Selected Components** (under Shape Editing).
 
    ![Step 2](pictures/component_boundary/step-2.png)
 

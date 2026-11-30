@@ -9,7 +9,7 @@ see-also: left_to_right, top_to_bottom, bottom_to_top
 
    ![Step 1](pictures/right_to_left/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Space Right to Left**.
+2. On the Design page, press **Space Right to Left** (under Align Objects).
 
    ![Step 2](pictures/right_to_left/step-2.png)
 

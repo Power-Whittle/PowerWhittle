@@ -131,7 +131,7 @@ pub(super) const TOURS: &[Tour] = &[
     Tour {
         tool: "open_gadgets_folder",
         steps: &[Step {
-            caption: "Gadgets you install show on the Design page under **Gadgets**. **Gadgets \
+            caption: "Gadgets you install show under **Gadgets** with the other tools. **Gadgets \
                       ▸ My Gadgets ▸ Open My Gadgets Folder** opens the folder they go in.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
@@ -493,8 +493,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "set_current_layer",
         steps: &[
             Step {
-                caption: "Open **Layers** at the top of the Design page: the current layer is \
-                          highlighted.",
+                caption: "Open **Layers**: the current layer is highlighted.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     two_layers(app);

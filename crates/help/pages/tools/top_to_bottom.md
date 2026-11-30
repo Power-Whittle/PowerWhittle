@@ -9,7 +9,7 @@ see-also: bottom_to_top, left_to_right, right_to_left
 
    ![Step 1](pictures/top_to_bottom/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Space Top to Bottom**.
+2. On the Design page, press **Space Top to Bottom** (under Align Objects).
 
    ![Step 2](pictures/top_to_bottom/step-2.png)
 

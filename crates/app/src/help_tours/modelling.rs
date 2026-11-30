@@ -3,7 +3,8 @@
 use super::{
     Mark, Step, Tour, borders_installed, depth_installed, fresh_job, model_circle, model_dome,
     model_dome_circle, model_dome2, model_none, model_picture, model_profile, model_rails,
-    model_rect, model_result, model_texture, model_two_rails, on_design_tab, sample_border,
+    model_rect, model_result, model_texture, model_two_rails, on_design_tab, on_ribbon_tab,
+    sample_border,
 };
 
 pub(super) const TOURS: &[Tour] = &[
@@ -19,7 +20,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, open **Model** and press **Create Shape: Round** (under Shape Creation).",
+                caption: "Open **Model** and press **Create Shape: Round** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_shape_round"),
             },
@@ -47,7 +49,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Shape: Angled**.",
+                caption: "Open **Model** and press **Create Shape: Angled** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_shape_angled"),
             },
@@ -75,7 +78,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Shape: Smooth**.",
+                caption: "Open **Model** and press **Create Shape: Smooth** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_shape_smooth"),
             },
@@ -103,7 +107,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Shape: Flat**.",
+                caption: "Open **Model** and press **Create Shape: Flat** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_shape_flat"),
             },
@@ -131,7 +135,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Extrude and Weave**.",
+                caption: "Open **Model** and press **Extrude and Weave** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:extrude_and_weave"),
             },
@@ -159,7 +163,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Two Rail Sweep**.",
+                caption: "Open **Model** and press **Two Rail Sweep** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:two_rail_sweep"),
             },
@@ -187,7 +191,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Vector Unwrapper**.",
+                caption: "Open **Model** and press **Vector Unwrapper** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:vector_unwrapper"),
             },
@@ -210,7 +214,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Turn and Spin**.",
+                caption: "Open **Model** and press **Turn and Spin** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:turn_and_spin"),
             },
@@ -238,7 +242,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Texture Area**.",
+                caption: "Open **Model** and press **Create Texture Area** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:texture_area"),
             },
@@ -266,7 +271,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Decorative Relief**.",
+                caption: "Open **Model** and press **Create Decorative Relief** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:decorative_relief"),
             },
@@ -294,7 +300,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Add Zero Plane**.",
+                caption: "Open **Model** and press **Add Zero Plane** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:add_zero_plane"),
             },
@@ -317,7 +323,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Component from Bitmap**.",
+                caption: "Open **Model** and press **Create Component from Bitmap** (under Shape \
+                          Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_component_from_bitmap"),
             },
@@ -346,10 +353,13 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "Once it is installed it is listed in **Gadgets ▸ My Gadgets**, and a **Gadgets** section after the other tools holds it. Click it there to use it.",
+                caption: "Once it is installed it is listed in **Gadgets ▸ My Gadgets**, and its \
+                          button shows under **Gadgets** with the other tools. Click it there to \
+                          use it.",
                 setup: |app, _| {
                     app.addons.open = false;
                     on_design_tab(app, 4);
+                    on_ribbon_tab(app, "Gadgets");
                 },
                 mark: Mark::At("tool:relief_from_photo"),
             },
@@ -367,7 +377,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Relief from Photo**.",
+                caption: "Open **Model** and press **Relief from Photo** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:relief_from_photo"),
             },
@@ -390,7 +400,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Generate Border**.",
+                caption: "Open **Model** and press **Generate Border** (under Shape Creation).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:generate_border"),
             },
@@ -427,7 +437,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Sculpt** (under Shape Editing).",
+                caption: "Open **Model** and press **Sculpt** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:sculpt"),
             },
@@ -450,7 +460,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Smooth Selected Components**.",
+                caption: "Open **Model** and press **Smooth Selected Components** (under Shape \
+                          Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:smooth_selected_components"),
             },
@@ -478,7 +489,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Emboss Component**.",
+                caption: "Open **Model** and press **Emboss Component** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:emboss"),
             },
@@ -501,7 +512,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Offset Model**.",
+                caption: "Open **Model** and press **Offset Model** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:offset_model"),
             },
@@ -529,7 +540,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Slice Model**.",
+                caption: "Open **Model** and press **Slice Model** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:slice"),
             },
@@ -557,7 +568,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Add Draft to Model**.",
+                caption: "Open **Model** and press **Add Draft to Model** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:add_draft"),
             },
@@ -585,7 +596,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Scale Model Z Height**.",
+                caption: "Open **Model** and press **Scale Model Z Height** (under Shape \
+                          Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:scale_model_z_height"),
             },
@@ -613,7 +625,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Replace Below**.",
+                caption: "Open **Model** and press **Replace Below** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:replace_below"),
             },
@@ -641,7 +653,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Split Component**.",
+                caption: "Open **Model** and press **Split Component** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:split"),
             },
@@ -664,7 +676,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Bake Components**.",
+                caption: "Open **Model** and press **Bake Components** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:bake_components"),
             },
@@ -687,7 +699,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Component Levels**.",
+                caption: "Open **Model** and press **Component Levels** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:component_levels"),
             },
@@ -710,7 +722,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Reset Inside Selected Vectors**.",
+                caption: "Open **Model** and press **Reset Inside Selected Vectors** (under \
+                          Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:reset_inside_selected_vectors"),
             },
@@ -733,7 +746,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Reset Outside Selected Vectors**.",
+                caption: "Open **Model** and press **Reset Outside Selected Vectors** (under \
+                          Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:reset_outside_selected_vectors"),
             },
@@ -756,7 +770,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Vector Boundary Around Selected Components**.",
+                caption: "Open **Model** and press **Create Vector Boundary Around Selected \
+                          Components** (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:component_boundary"),
             },
@@ -779,7 +794,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Cross Section Vector**.",
+                caption: "Open **Model** and press **Create Cross Section Vector** (under Shape \
+                          Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:cross_section"),
             },
@@ -802,7 +818,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Create Component from Visible Model**.",
+                caption: "Open **Model** and press **Create Component from Visible Model** \
+                          (under Shape Editing).",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:create_component_from_visible_model"),
             },
@@ -825,7 +842,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Export Model as STL** (under Export Model) and name the file.",
+                caption: "Open **Model** and press **Export Model as STL** (under Export Model) \
+                          and name the file.",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:export_as_stl"),
             },
@@ -843,7 +861,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Export Model as Grayscale Picture** and name the file.",
+                caption: "Open **Model** and press **Export Model as Grayscale Picture** (under \
+                          Export Model) and name the file.",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:export_as_grayscale_bitmap"),
             },
@@ -861,7 +880,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Model**, press **Export Model as 3D Clipart** and name the file.",
+                caption: "Open **Model** and press **Export Model as 3D Clipart** (under Export \
+                          Model) and name the file.",
                 setup: |app, _| on_design_tab(app, 3),
                 mark: Mark::At("tool:export_as_3d_clipart"),
             },

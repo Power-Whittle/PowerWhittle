@@ -9,7 +9,7 @@ see-also: name_part, part_labels, quick_engrave_toolpath
 
    ![Step 1](pictures/engrave_part_names/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Engrave Part Names**.
+2. On the Design page, press **Engrave Part Names** (under Offset and Layout).
 
    ![Step 2](pictures/engrave_part_names/step-2.png)
 

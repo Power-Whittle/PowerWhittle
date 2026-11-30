@@ -9,7 +9,7 @@ see-also: draw_text, notes, dimensions
 
    ![Step 1](pictures/document_variables/step-1.png)
 
-2. On the Design page, under **Create**, press **Document Variables**.
+2. On the Design page, press **Document Variables** (under Create Vectors).
 
    ![Step 2](pictures/document_variables/step-2.png)
 

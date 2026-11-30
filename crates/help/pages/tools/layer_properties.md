@@ -30,7 +30,7 @@ A drawing brought in from a DXF keeps the colours its layers had: see
 
 ## Steps
 
-1. Open **Layers** at the top of the Design page and double-click a layer's name (or click its coloured square).
+1. Open **Layers** and double-click a layer's name (or click its coloured square).
 
    ![Step 1](pictures/layer_properties/step-1.png)
 

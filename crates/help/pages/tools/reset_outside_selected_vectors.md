@@ -9,7 +9,7 @@ see-also: reset_inside_selected_vectors, create_shape, sculpt
 
    ![Step 1](pictures/reset_outside_selected_vectors/step-1.png)
 
-2. On the Design page, under **Model**, press **Reset Outside Selected Vectors**.
+2. Open **Model** and press **Reset Outside Selected Vectors** (under Shape Editing).
 
    ![Step 2](pictures/reset_outside_selected_vectors/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: node_edit, offset_vectors, profile_toolpath
 
    ![Step 1](pictures/create_fillets/step-1.png)
 
-2. On the Design page, under **Create**, press **Create Fillets**.
+2. On the Design page, press **Create Fillets** (under Create Vectors).
 
    ![Step 2](pictures/create_fillets/step-2.png)
 

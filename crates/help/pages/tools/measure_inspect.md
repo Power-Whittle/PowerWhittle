@@ -9,7 +9,7 @@ see-also: dimensions, set_size, material_setup
 
    ![Step 1](pictures/measure_inspect/step-1.png)
 
-2. On the Design page, under **Edit**, press **Measure / Inspect**.
+2. On the Design page, press **Measure / Inspect** (under Select and Edit).
 
    ![Step 2](pictures/measure_inspect/step-2.png)
 

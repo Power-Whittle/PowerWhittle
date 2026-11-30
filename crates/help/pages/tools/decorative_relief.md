@@ -9,7 +9,7 @@ see-also: embellish, texture_area, vector_texture, performance
 
    ![Step 1](pictures/decorative_relief/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Decorative Relief**.
+2. Open **Model** and press **Create Decorative Relief** (under Shape Creation).
 
    ![Step 2](pictures/decorative_relief/step-2.png)
 

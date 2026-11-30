@@ -104,6 +104,7 @@ mod player;
 mod preview;
 mod rail_list;
 mod reach;
+mod reveal;
 mod sample;
 mod saving_checks;
 #[path = "screenshots.rs"]
@@ -674,6 +675,9 @@ pub(crate) struct CutCraftApp {
     rail: rail_list::RailList,
     /// The Ribbon layout's tab (`RIBBON_TABS`), which the Canvas layout's header shares.
     ribbon_tab: usize,
+    /// The tool whose Ribbon group lists it, to open next frame when it is not among the
+    /// group's icons ([`Self::reveal`]).
+    ribbon_unfold: Option<&'static str>,
     /// What the Canvas layout has open.
     canvas: canvas_layout::CanvasState,
     /// What the toolbars of your own have open.

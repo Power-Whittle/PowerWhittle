@@ -9,7 +9,7 @@ see-also: cut_vector, trim_objects, join_vectors
 
    ![Step 1](pictures/split/step-1.png)
 
-2. On the Design page, under **Model**, press **Split Component**.
+2. Open **Model** and press **Split Component** (under Shape Editing).
 
    ![Step 2](pictures/split/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: trim_objects, cut_vector, join_vectors
 
    ![Step 1](pictures/interactive_vector_trim/step-1.png)
 
-2. On the Design page, under **Edit**, press **Interactive Vector Trim**.
+2. On the Design page, press **Interactive Vector Trim** (under Join, Combine and Trim).
 
    ![Step 2](pictures/interactive_vector_trim/step-2.png)
 

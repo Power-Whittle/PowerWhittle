@@ -9,7 +9,7 @@ see-also: interactive_vector_trim, cut_vector, weld_vectors
 
    ![Step 1](pictures/trim_objects/step-1.png)
 
-2. On the Design page, under **Edit**, press **Trim Objects**.
+2. On the Design page, press **Trim Objects** (under Join, Combine and Trim).
 
    ![Step 2](pictures/trim_objects/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: rotate, two_rail_sweep, extrude_and_weave
 
    ![Step 1](pictures/turn_and_spin/step-1.png)
 
-2. On the Design page, under **Model**, press **Turn and Spin**.
+2. Open **Model** and press **Turn and Spin** (under Shape Creation).
 
    ![Step 2](pictures/turn_and_spin/step-2.png)
 

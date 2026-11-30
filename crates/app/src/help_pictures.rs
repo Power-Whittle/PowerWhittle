@@ -104,10 +104,7 @@ impl HelpShots {
             return;
         };
         let Some(since) = self.since else {
-            (step.setup)(app, ctx);
-            if let Mark::At(name) = step.mark {
-                crate::marks::want(ctx, name);
-            }
+            set_up(step, app, ctx);
             self.since = Some(now);
             return;
         };
@@ -143,6 +140,20 @@ impl HelpShots {
             log::warn!("{} step {}: nothing to ring", tour.tool, self.step + 1);
         }
         (self.step, self.since, self.asked) = (self.step + 1, None, false);
+    }
+}
+
+/// Sets the app up for `step` as a person following the steps would have it: the list the
+/// step before opened closed (as the click that took that step closes it), the step's own
+/// setup, then what it rings brought into sight ([`CutCraftApp::reveal`]: the Ribbon tab
+/// holding a tool, the browser's list holding a row) and scrolled to. The help pictures and
+/// the How-to suite both set steps up here.
+pub(super) fn set_up(step: &Step, app: &mut CutCraftApp, ctx: &egui::Context) {
+    egui::Popup::close_all(ctx);
+    (step.setup)(app, ctx);
+    if let Mark::At(name) = step.mark {
+        app.reveal(name);
+        crate::marks::want(ctx, name);
     }
 }
 

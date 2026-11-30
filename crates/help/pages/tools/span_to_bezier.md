@@ -13,7 +13,7 @@ where they are.
 
    ![Step 1](pictures/span_to_bezier/step-1.png)
 
-2. On the Design page, under **Edit**, press **Node Edit** (or press N). Small squares appear on the shape's corners: its nodes.
+2. On the Design page, press **Node Edit** (under Select and Edit, or press N). Small squares appear on the shape's corners: its nodes.
 
    ![Step 2](pictures/span_to_bezier/step-2.png)
 

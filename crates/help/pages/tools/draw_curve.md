@@ -9,7 +9,7 @@ see-also: draw_polyline, draw_arc, node_edit
 
    ![Step 1](pictures/draw_curve/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Curve**.
+2. On the Design page, press **Draw Curve** (under Create Vectors).
 
    ![Step 2](pictures/draw_curve/step-2.png)
 

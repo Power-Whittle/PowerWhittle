@@ -11,7 +11,7 @@ To make one model taller or lower, click it in the 3D view and drag one of its h
 
    ![Step 1](pictures/scale_model_z_height/step-1.png)
 
-2. On the Design page, under **Model**, press **Scale Model Z Height**.
+2. Open **Model** and press **Scale Model Z Height** (under Shape Editing).
 
    ![Step 2](pictures/scale_model_z_height/step-2.png)
 

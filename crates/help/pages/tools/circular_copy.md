@@ -9,7 +9,7 @@ see-also: array_copy, copy_along_vectors, rotate
 
    ![Step 1](pictures/circular_copy/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Circular Copy**.
+2. On the Design page, press **Circular Copy** (under Array Objects).
 
    ![Step 2](pictures/circular_copy/step-2.png)
 

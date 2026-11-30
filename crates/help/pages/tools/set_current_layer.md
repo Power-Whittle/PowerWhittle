@@ -8,7 +8,7 @@ The current layer is the one new vectors, text and imports go on. Click a layer'
 
 ## Steps
 
-1. Open **Layers** at the top of the Design page: the current layer is highlighted.
+1. Open **Layers**: the current layer is highlighted.
 
    ![Step 1](pictures/set_current_layer/step-1.png)
 

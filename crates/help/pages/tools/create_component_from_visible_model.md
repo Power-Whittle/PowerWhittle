@@ -9,7 +9,7 @@ see-also: bake_components, component_properties, export_as_stl
 
    ![Step 1](pictures/create_component_from_visible_model/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Component from Visible Model**.
+2. Open **Model** and press **Create Component from Visible Model** (under Shape Editing).
 
    ![Step 2](pictures/create_component_from_visible_model/step-2.png)
 

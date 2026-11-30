@@ -9,7 +9,7 @@ see-also: center_in_material, align_left, align_top
 
    ![Step 1](pictures/center/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Centre**.
+2. On the Design page, press **Centre** (under Align Objects).
 
    ![Step 2](pictures/center/step-2.png)
 

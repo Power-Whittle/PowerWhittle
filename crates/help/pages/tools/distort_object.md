@@ -9,7 +9,7 @@ see-also: transform, set_size, two_rail_sweep
 
    ![Step 1](pictures/distort_object/step-1.png)
 
-2. On the Design page, under **Edit**, press **Distort Object**.
+2. On the Design page, press **Distort Object** (under Transform Objects).
 
    ![Step 2](pictures/distort_object/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: sculpt, create_shape_smooth, offset_model
 
    ![Step 1](pictures/smooth_selected_components/step-1.png)
 
-2. On the Design page, under **Model**, press **Smooth Selected Components**.
+2. Open **Model** and press **Smooth Selected Components** (under Shape Editing).
 
    ![Step 2](pictures/smooth_selected_components/step-2.png)
 

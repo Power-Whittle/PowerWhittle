@@ -9,6 +9,6 @@ see-also: trace_bitmap, bitmap_properties, import_vectors
 
    ![Step 1](pictures/import_vectors_bitmap/step-1.png)
 
-2. On the Design page, open **Import** and press **Import Vectors or Picture**, then pick the file.
+2. On the Design page, press **Import Vectors or Picture** (under Import), then pick the file.
 
    ![Step 2](pictures/import_vectors_bitmap/step-2.png)

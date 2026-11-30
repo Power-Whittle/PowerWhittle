@@ -32,6 +32,6 @@ it installs them for you.
 
 ## Steps
 
-1. Gadgets you install show on the Design page under **Gadgets**. **Gadgets ▸ My Gadgets ▸ Open My Gadgets Folder** opens the folder they go in.
+1. Gadgets you install show under **Gadgets** with the other tools. **Gadgets ▸ My Gadgets ▸ Open My Gadgets Folder** opens the folder they go in.
 
    ![Step 1](pictures/open_gadgets_folder/step-1.png)

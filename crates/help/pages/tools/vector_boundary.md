@@ -9,7 +9,7 @@ see-also: component_boundary, offset_vectors, weld_vectors
 
    ![Step 1](pictures/vector_boundary/step-1.png)
 
-2. On the Design page, under **Create**, press **Vector Boundary**.
+2. On the Design page, press **Vector Boundary** (under Create Vectors).
 
    ![Step 2](pictures/vector_boundary/step-2.png)
 

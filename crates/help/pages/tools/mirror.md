@@ -9,7 +9,7 @@ see-also: rotate, copy_to_other_side, transform
 
    ![Step 1](pictures/mirror/step-1.png)
 
-2. On the Design page, under **Edit**, press **Mirror**.
+2. On the Design page, press **Mirror** (under Transform Objects).
 
    ![Step 2](pictures/mirror/step-2.png)
 

@@ -9,7 +9,7 @@ see-also: create_fillets, profile_toolpath, inlay_toolpath
 
    ![Step 1](pictures/offset_vectors/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Offset Vectors**.
+2. On the Design page, press **Offset Vectors** (under Offset and Layout).
 
    ![Step 2](pictures/offset_vectors/step-2.png)
 

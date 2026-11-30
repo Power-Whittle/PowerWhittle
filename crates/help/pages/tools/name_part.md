@@ -9,7 +9,7 @@ see-also: part_labels, engrave_part_names, cut_list
 
    ![Step 1](pictures/name_part/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Name Part**.
+2. On the Design page, press **Name Part** (under Offset and Layout).
 
    ![Step 2](pictures/name_part/step-2.png)
 

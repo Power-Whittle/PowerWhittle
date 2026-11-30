@@ -9,7 +9,7 @@ see-also: clipart_library, orientate_3d_model, decorative_relief, relief_from_ph
 
    ![Step 1](pictures/generate_border/step-1.png)
 
-2. On the Design page, under **Model**, press **Generate Border**.
+2. Open **Model** and press **Generate Border** (under Shape Creation).
 
    ![Step 2](pictures/generate_border/step-2.png)
 

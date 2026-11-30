@@ -9,7 +9,7 @@ see-also: crop_bitmap, bitmap_properties, laser_picture_toolpath
 
    ![Step 1](pictures/edit_picture/step-1.png)
 
-2. On the Design page, under **Edit**, press **Edit Picture**.
+2. On the Design page, press **Edit Picture** (under Select and Edit).
 
    ![Step 2](pictures/edit_picture/step-2.png)
 

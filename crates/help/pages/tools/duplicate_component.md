@@ -8,7 +8,7 @@ level in the Components list. Click the copy there before you move it. Move or c
 
 ## Steps
 
-1. Open **Components** at the top of the Design page and right-click the component to copy.
+1. Open **Components** and right-click the component to copy.
 
    ![Step 1](pictures/duplicate_component/step-1.png)
 

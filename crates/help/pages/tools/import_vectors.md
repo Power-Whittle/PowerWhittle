@@ -13,7 +13,7 @@ see-also: import_vectors_bitmap, vector_validator, join_vectors, layer_propertie
 
    ![Step 2](pictures/import_vectors/step-2.png)
 
-3. Each layer of a DXF comes in as a layer of your job, with its name and colour. Open the **Layers** tab to see them, show or hide them, or change their colour.
+3. Each layer of a DXF comes in as a layer of your job, with its name and colour. Open **Layers** to see them, show or hide them, or change their colour.
 
    ![Step 3](pictures/import_vectors/step-3.png)
 

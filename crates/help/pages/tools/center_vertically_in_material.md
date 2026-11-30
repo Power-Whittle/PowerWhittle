@@ -9,7 +9,7 @@ see-also: center_horizontally_in_material, center_in_material, job_setup
 
    ![Step 1](pictures/center_vertically_in_material/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Centre Vertically in Material**.
+2. On the Design page, press **Centre Vertically in Material** (under Align Objects).
 
    ![Step 2](pictures/center_vertically_in_material/step-2.png)
 

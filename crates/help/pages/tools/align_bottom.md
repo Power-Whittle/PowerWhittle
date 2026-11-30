@@ -9,7 +9,7 @@ see-also: align_top, center_vertically, space_vertically
 
    ![Step 1](pictures/align_bottom/step-1.png)
 
-2. On the Design page, under **Arrange**, press **Align Bottom**.
+2. On the Design page, press **Align Bottom** (under Align Objects).
 
    ![Step 2](pictures/align_bottom/step-2.png)
 

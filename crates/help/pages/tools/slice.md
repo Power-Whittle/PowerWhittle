@@ -9,7 +9,7 @@ see-also: scale_model_z_height, orientate_3d_model, segment_3d_model
 
    ![Step 1](pictures/slice/step-1.png)
 
-2. On the Design page, under **Model**, press **Slice Model**.
+2. Open **Model** and press **Slice Model** (under Shape Editing).
 
    ![Step 2](pictures/slice/step-2.png)
 

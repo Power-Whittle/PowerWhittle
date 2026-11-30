@@ -14,7 +14,7 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
    ![Step 1](pictures/addons/step-1.png)
 
-2. Once it is installed it is listed in **Gadgets ▸ My Gadgets**, and a **Gadgets** section after the other tools holds it. Click it there to use it.
+2. Once it is installed it is listed in **Gadgets ▸ My Gadgets**, and its button shows under **Gadgets** with the other tools. Click it there to use it.
 
    ![Step 2](pictures/addons/step-2.png)
 

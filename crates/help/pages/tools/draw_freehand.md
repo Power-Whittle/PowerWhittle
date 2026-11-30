@@ -9,7 +9,7 @@ see-also: draw_curve, fit_curves_to_vectors, node_edit
 
    ![Step 1](pictures/draw_freehand/step-1.png)
 
-2. On the Design page, under **Create**, press **Draw Freehand**.
+2. On the Design page, press **Draw Freehand** (under Create Vectors).
 
    ![Step 2](pictures/draw_freehand/step-2.png)
 

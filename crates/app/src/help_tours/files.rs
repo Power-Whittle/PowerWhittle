@@ -83,9 +83,8 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "toolpath_summary",
         steps: &[
             Step {
-                caption: "Once the toolpaths are made, press **Toolpath Summary** under \
-                          **Reports** on the Toolpaths page (the **Toolpaths** tab in the Ribbon, \
-                          the **Analyse** tab in the Classic layout).",
+                caption: "Once the toolpaths are made, press **Toolpath Summary** on the \
+                          Toolpaths page (under Reports).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);
@@ -113,9 +112,8 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "create_job_sheet",
         steps: &[Step {
             caption: "A job sheet is a page to take to the machine: the job, the material, and \
-                      each toolpath's bit and time. On the Toolpaths page (the **Toolpaths** tab \
-                      in the Ribbon), press **Save Job Sheet** under **Paperwork for the Job** (on \
-                      the **Output** tab in the Classic layout), then name the file.",
+                      each toolpath's bit and time. On the Toolpaths page, press **Save Job \
+                      Sheet** (under Paperwork for the Job), then name the file.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -128,10 +126,9 @@ pub(super) const TOURS: &[Tour] = &[
     Tour {
         tool: "print_job_sheet",
         steps: &[Step {
-            caption: "To print the job sheet, press **Print Job Sheet** under **Paperwork for the \
-                      Job** on the Toolpaths page (the **Toolpaths** tab in the Ribbon, the \
-                      **Output** tab in the Classic layout). It opens in your web browser; print \
-                      it from there.",
+            caption: "To print the job sheet, press **Print Job Sheet** on the Toolpaths page \
+                      (under Paperwork for the Job). It opens in your web browser; print it from \
+                      there.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -146,9 +143,8 @@ pub(super) const TOURS: &[Tour] = &[
         steps: &[
             Step {
                 caption: "Part labels are stickers for the parts you cut out, one for each named \
-                          part. On the Toolpaths page (the **Toolpaths** tab in the Ribbon), press \
-                          **Print Part Labels** under **Paperwork for the Job** (on the **Output** \
-                          tab in the Classic layout).",
+                          part. On the Toolpaths page, press **Print Part Labels** (under \
+                          Paperwork for the Job).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);
@@ -171,9 +167,8 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "cut_list",
         steps: &[Step {
             caption: "A cut list is a spreadsheet of the job's parts and their sizes. On the \
-                      Toolpaths page (the **Toolpaths** tab in the Ribbon), press **Save Cut \
-                      List** under **Paperwork for the Job** (on the **Output** tab in the Classic \
-                      layout), then name the file. It opens in any spreadsheet program.",
+                      Toolpaths page, press **Save Cut List** (under Paperwork for the Job), \
+                      then name the file. It opens in any spreadsheet program.",
             setup: |app, ctx| {
                 fresh_job(app, ctx);
                 small_profile(app, ctx);
@@ -187,10 +182,9 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "toolpath_tiling",
         steps: &[
             Step {
-                caption: "Tiling cuts a job bigger than your machine in pieces: the board is moved \
-                          along between tiles. On the Toolpaths page (the **Toolpaths** tab in the \
-                          Ribbon), press **Toolpath Tiling** under **Big Jobs** (on the **Output** \
-                          tab in the Classic layout).",
+                caption: "Tiling cuts a job bigger than your machine in pieces: the board is \
+                          moved along between tiles. On the Toolpaths page, press **Toolpath \
+                          Tiling** (under Big Jobs).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     small_profile(app, ctx);
@@ -229,7 +223,9 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "Press **New** (under File Operations, at the top of the Design page). A blank sheet opens: change its size with [Set Up Material](help:setup_material).",
+                caption: "Press **New** (under File Operations on the Design page). A blank \
+                          sheet opens: change its size with [Set Up \
+                          Material](help:setup_material).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:new"),
             },
@@ -345,7 +341,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, open **Import** and press **Import Vectors or Picture**, then pick the file.",
+                caption: "On the Design page, press **Import Vectors or Picture** (under \
+                          Import), then pick the file.",
                 setup: |app, _| on_design_tab(app, 4),
                 mark: Mark::At("tool:import_vectors_bitmap"),
             },
@@ -368,7 +365,9 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:import_vectors"),
             },
             Step {
-                caption: "Each layer of a DXF comes in as a layer of your job, with its name and colour. Open the **Layers** tab to see them, show or hide them, or change their colour.",
+                caption: "Each layer of a DXF comes in as a layer of your job, with its name and \
+                          colour. Open **Layers** to see them, show or hide them, or change \
+                          their colour.",
                 setup: |app, ctx| {
                     use cut_craft_core::Importer as _;
                     const SHEET: &[u8] = include_bytes!(
@@ -436,7 +435,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, under **Import**, press **Clipart Library**.",
+                caption: "On the Design page, press **Clipart Library** (under Import).",
                 setup: |app, _| on_design_tab(app, 4),
                 mark: Mark::At("tool:clipart_library"),
             },

@@ -9,7 +9,7 @@ see-also: component_levels, level_properties, create_shape
 
    ![Step 1](pictures/replace_below/step-1.png)
 
-2. On the Design page, under **Model**, press **Replace Below**.
+2. Open **Model** and press **Replace Below** (under Shape Editing).
 
    ![Step 2](pictures/replace_below/step-2.png)
 

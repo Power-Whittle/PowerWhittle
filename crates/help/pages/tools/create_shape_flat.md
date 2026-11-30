@@ -9,7 +9,7 @@ see-also: create_shape, create_shape_round, create_shape_angled
 
    ![Step 1](pictures/create_shape_flat/step-1.png)
 
-2. On the Design page, under **Model**, press **Create Shape: Flat**.
+2. Open **Model** and press **Create Shape: Flat** (under Shape Creation).
 
    ![Step 2](pictures/create_shape_flat/step-2.png)
 

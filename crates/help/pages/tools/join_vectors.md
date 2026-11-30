@@ -9,7 +9,7 @@ see-also: join_open_ends, select_all_open_vectors, vector_validator
 
    ![Step 1](pictures/join_vectors/step-1.png)
 
-2. On the Design page, under **Edit**, press **Join Vectors**.
+2. On the Design page, press **Join Vectors** (under Join, Combine and Trim).
 
    ![Step 2](pictures/join_vectors/step-2.png)
 

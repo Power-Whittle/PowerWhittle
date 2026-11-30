@@ -9,7 +9,7 @@ see-also: draw_text, auto_layout_text, copy_along_vectors
 
    ![Step 1](pictures/text_on_a_curve/step-1.png)
 
-2. On the Design page, under **Create**, press **Text on a Curve**.
+2. On the Design page, press **Text on a Curve** (under Create Vectors).
 
    ![Step 2](pictures/text_on_a_curve/step-2.png)
 
