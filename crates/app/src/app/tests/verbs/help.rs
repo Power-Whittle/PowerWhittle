@@ -32,6 +32,11 @@ impl Harness {
         self.app.help_markdown(topic)
     }
 
+    /// The help page F1 opens in the dialog window named `name`, if any.
+    pub(in super::super) fn dialog_help_topic(&self, name: &str) -> Option<&'static str> {
+        self.app.dialog_help_topic(egui::Id::unique(name))
+    }
+
     /// Every help page there is.
     pub(in super::super) fn all_help_topics(&self) -> Vec<&'static str> {
         self.app.all_help_topics()
