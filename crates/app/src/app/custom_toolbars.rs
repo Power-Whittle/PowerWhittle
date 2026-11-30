@@ -577,16 +577,18 @@ impl CutCraftApp {
             .copied()
             .filter(|id| self.offered(id))
             .collect();
+        // beside its button on the side facing the window's middle, as everything opened
+        // from a bar is
         let gap = ui.spacing().item_spacing.x;
-        let at_pos = if strip == Strip::Across {
-            button.rect.left_bottom() + egui::vec2(0.0, gap)
-        } else {
-            button.rect.right_top() + egui::vec2(gap, 0.0)
-        };
+        let window = ui.ctx().content_rect();
+        let (at_pos, pivot) =
+            crate::bars::toward_centre(button.rect, strip == Strip::Across, window, gap);
         let mut picked = false;
         let shown = egui::Area::new(ui.scope_id().with(("toolbar_group", n)))
             .order(egui::Order::Foreground)
+            .pivot(pivot)
             .fixed_pos(at_pos)
+            .constrain(true)
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     cut_craft_bug_report::mark(ui, "Toolbar group");

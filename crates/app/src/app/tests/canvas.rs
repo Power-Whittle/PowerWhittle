@@ -418,31 +418,78 @@ fn the_save_group_has_view_gcode_and_machine_files() {
     assert_eq!(h.tool_label("view_gcode"), "View G-code");
 }
 
-/// A form opens beside the toolpaths bar with its top level with the bar's, wherever the bar
-/// was left: no gap above the bar beside a form at the top (Matthew, 2026-11-30).
-#[test]
-fn a_form_opens_level_with_the_top_of_the_toolpaths_bar_beside_it() {
+/// Canvas with the toolpaths bar floating `offset` from the window's top-left corner,
+/// turned to run down or not, and the Pocket form open: the bar's box and the form's.
+fn form_beside_bar(offset: [f32; 2], down: bool) -> (egui::Rect, egui::Rect, Harness) {
     let mut h = Harness::new();
     h.given_options(|o| {
         o.general.layout = WindowLayout::Canvas;
         o.canvas_toolpaths = crate::bars::Place::Floating(crate::bars::Floating {
-            corner: crate::bars::Corner::TopRight,
-            offset: Some([20.0, 267.0]),
+            corner: crate::bars::Corner::TopLeft,
+            offset: Some(offset),
             locked: false,
-            down: true,
+            down,
         });
     });
     h.frame(vec![]);
     h.frame(vec![]);
-    h.invoke("profile_toolpath");
+    h.invoke("pocket_toolpath");
     for _ in 0..3 {
         h.frame(vec![]);
     }
     let bar = h.toolpaths_bar_rect().expect("the toolpaths bar is drawn");
     let form = h.canvas_form_rect().expect("the form is open");
-    assert!(form.right() <= bar.left(), "beside it: {form:?} {bar:?}");
+    (bar, form, h)
+}
+
+/// The form stays stuck to the toolpaths bar on the side facing the window's middle, tops
+/// level, and flips as the bar is dragged across the middle (Matthew, 2026-11-30).
+#[test]
+fn a_form_opens_beside_the_toolpaths_bar_facing_the_middle() {
+    let (bar, form, h) = form_beside_bar([1100.0, 267.0], true);
+    assert!(bar.center().x > 0.5 * h.window.x, "{bar:?}");
+    assert!(form.right() <= bar.left(), "on its left: {form:?} {bar:?}");
+    assert!(
+        bar.left() - form.right() < 12.0,
+        "stuck to it: {form:?} {bar:?}"
+    );
     assert!(
         (form.top() - bar.top()).abs() < 1.0,
-        "level with it: {form:?} {bar:?}"
+        "tops level: {form:?} {bar:?}"
+    );
+    let (bar, form, h) = form_beside_bar([150.0, 267.0], true);
+    assert!(bar.center().x < 0.5 * h.window.x, "{bar:?}");
+    assert!(
+        form.left() >= bar.right(),
+        "flipped to its right: {form:?} {bar:?}"
+    );
+    assert!(
+        form.left() - bar.right() < 12.0,
+        "stuck to it: {form:?} {bar:?}"
+    );
+    assert!(
+        (form.top() - bar.top()).abs() < 1.0,
+        "tops level: {form:?} {bar:?}"
+    );
+}
+
+/// A toolpaths bar turned across has the form under it in the window's top half and over
+/// it in the bottom half, the left ends level.
+#[test]
+fn a_form_opens_under_or_over_a_toolpaths_bar_turned_across() {
+    let (bar, form, h) = form_beside_bar([300.0, 120.0], false);
+    assert!(bar.center().y < 0.5 * h.window.y, "{bar:?}");
+    assert!(form.top() >= bar.bottom(), "under it: {form:?} {bar:?}");
+    assert!(
+        (form.left() - bar.left()).abs() < 1.0,
+        "left ends level: {form:?} {bar:?}"
+    );
+    let low = h.window.y - 120.0;
+    let (bar, form, h) = form_beside_bar([300.0, low], false);
+    assert!(bar.center().y > 0.5 * h.window.y, "{bar:?}");
+    assert!(form.bottom() <= bar.top(), "over it: {form:?} {bar:?}");
+    assert!(
+        (form.left() - bar.left()).abs() < 1.0,
+        "left ends level: {form:?} {bar:?}"
     );
 }

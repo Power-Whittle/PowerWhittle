@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-30
 see-also: favourites, customize_toolbars, interface_layout, settings
 ---
 
@@ -26,7 +26,9 @@ To put a **whole group** on a toolbar, right-click the group instead: its icon i
 or on a Canvas bar, its name under its icons in the Ribbon, or its heading in Classic.
 On the toolbar the group is one button that opens its list of tools. It opens when you
 point at it, or when you click it if **Options ▸ General ▸ Canvas tool lists open** is set
-to On Click.
+to On Click. The list opens on the side of the button that faces the middle of the window,
+so it never runs off the edge: beside a toolbar running down, under or over one running
+across.
 
 ## Where they show
 

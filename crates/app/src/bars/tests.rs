@@ -201,3 +201,33 @@ fn a_bar_floated_off_the_left_or_right_keeps_running_down() {
     }
     assert!(Place::column().is_column() && !Place::column().runs_across());
 }
+
+/// Whatever opens from a bar opens on the side facing the window's middle, and flips as
+/// the bar crosses it: beside a bar running down (tops level), under or over one running
+/// across (left ends level).
+#[test]
+fn what_opens_from_a_bar_faces_the_middle_of_the_window() {
+    use egui::Align2;
+    let down = |x: f32| Rect::from_min_size(pos2(x, 200.0), vec2(30.0, 300.0));
+    let across = |y: f32| Rect::from_min_size(pos2(300.0, y), vec2(300.0, 30.0));
+    assert_eq!(
+        toward_centre(down(900.0), false, WINDOW, 4.0),
+        (pos2(896.0, 200.0), Align2::RIGHT_TOP),
+        "right half: on its left"
+    );
+    assert_eq!(
+        toward_centre(down(100.0), false, WINDOW, 4.0),
+        (pos2(134.0, 200.0), Align2::LEFT_TOP),
+        "left half: on its right"
+    );
+    assert_eq!(
+        toward_centre(across(50.0), true, WINDOW, 4.0),
+        (pos2(300.0, 84.0), Align2::LEFT_TOP),
+        "top half: under it"
+    );
+    assert_eq!(
+        toward_centre(across(700.0), true, WINDOW, 4.0),
+        (pos2(300.0, 696.0), Align2::LEFT_BOTTOM),
+        "bottom half: over it"
+    );
+}

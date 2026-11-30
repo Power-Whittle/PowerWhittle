@@ -22,8 +22,10 @@ it, both at once: the **Modeling** bar on the left, for drawing and modeling, an
    column, so every group shows.
 2. Point at an icon. The group's tools are listed beside the bar, on the drawing's side,
    by icon and name, with what the tool you point at does under them.
-3. Click a tool. Its settings float on the right, beside the Toolpaths bar with their top
-   level with the bar's, wherever you moved the bar, and the list closes. Moving the pointer away from the bar and the list closes it too.
+3. Click a tool. Its settings open stuck to the Toolpaths bar, on the side facing the
+   middle of the window, and the list closes. Beside a bar running down their top is level
+   with the bar's; drag the bar past the middle and they flip to its other side. Under (or,
+   in the lower half, over) a bar turned across, their left end lines up with the bar's. Moving the pointer away from the bar and the list closes it too.
 
 The floating settings are as tall as what they show: a short tab makes a short form, and
 it grows or shrinks at once when you pick another tab. Only a form taller than the window

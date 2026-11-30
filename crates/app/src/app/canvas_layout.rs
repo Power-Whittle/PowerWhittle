@@ -151,20 +151,20 @@ impl CutCraftApp {
         }
         if self.form.is_some() {
             let width = super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x;
-            // beside the toolpaths bar on the right, not over it, its top level with the
-            // bar's (Matthew, 2026-11-30), following it as it moves and as the window changes
-            // size
-            let beside = toolpaths.filter(|r| r.center().x > room.center().x);
-            let right = beside.map_or(room.right(), |r| r.left());
-            let top = beside.map_or(top, |r| form_top(r.top(), top, room.bottom(), row));
+            // stuck to the toolpaths bar on the side facing the window's middle, flipping as
+            // the bar crosses it: beside a bar running down with the tops level, under or
+            // over one turned across with the left ends level (Matthew, 2026-11-30)
+            let across = self.canvas_place(CanvasBar::Toolpaths).runs_across();
+            let window = ui.ctx().content_rect();
+            let (at, pivot, most) = form_place(toolpaths, across, window, room, top, row, margin);
             // as tall as the tab shown needs, up to the room there is, scrolling only past
             // that; a new form opens at the share kept for one until it is measured
-            let most = room.bottom() - top;
             let fits = |h: f32| h.clamp(FORM_FEWEST_ROWS * row, most.max(FORM_FEWEST_ROWS * row));
             let height = super::form_panel::fitted_height(ui.ctx()).map_or(FORM_SHARE * most, fits);
             egui::Area::new(form_id())
-                .pivot(egui::Align2::RIGHT_TOP)
-                .fixed_pos(egui::pos2(right - margin, top))
+                .pivot(pivot)
+                .fixed_pos(at)
+                .constrain(true)
                 .show(ui.ctx(), |ui| {
                     floating(ui).show(ui, |ui| {
                         cut_craft_bug_report::mark(ui, "Canvas form");
@@ -407,32 +407,11 @@ impl CutCraftApp {
             .copied()
             .filter(|id| self.has_button(id))
             .collect();
-        // beside the palette, on the side with the more room
+        // beside the bar on the side facing the window's middle, as everything opened from
+        // a bar is
         let gap = ui.spacing().item_spacing.x;
         let window = ui.ctx().content_rect();
-        let (at, pivot) = if place.runs_across() {
-            if bar.center().y < window.center().y {
-                (
-                    bar.left_bottom() + egui::vec2(0.0, gap),
-                    egui::Align2::LEFT_TOP,
-                )
-            } else {
-                (
-                    bar.left_top() - egui::vec2(0.0, gap),
-                    egui::Align2::LEFT_BOTTOM,
-                )
-            }
-        } else if bar.center().x < window.center().x {
-            (
-                bar.right_top() + egui::vec2(gap, 0.0),
-                egui::Align2::LEFT_TOP,
-            )
-        } else {
-            (
-                bar.left_top() - egui::vec2(gap, 0.0),
-                egui::Align2::RIGHT_TOP,
-            )
-        };
+        let (at, pivot) = crate::bars::toward_centre(bar, place.runs_across(), window, gap);
         let list = self.canvas_flyout(ui, at, pivot, group.name, &tools);
         // on hover, the list closes once the pointer moves away from both it and the palette
         let near = |rect: egui::Rect, at: egui::Pos2| rect.expand(2.0 * gap).contains(at);
@@ -636,11 +615,37 @@ impl CutCraftApp {
 
 /// How many palette groups go down a column `room` high, each `step` tall: all that fit,
 /// at least one.
-/// Where the Canvas form's top goes beside a bar whose top is at `bar`: level with it, but
-/// never above `highest` (under the view's own bar) and never so low that the form has
-/// fewer than its fewest rows above `foot`.
-fn form_top(bar: f32, highest: f32, foot: f32, row: f32) -> f32 {
-    bar.min(foot - FORM_FEWEST_ROWS * row).max(highest)
+/// Where the Canvas form goes: stuck to the toolpaths bar (`bar`, turned `across` or not)
+/// on the side facing `window`'s middle ([`crate::bars::toward_centre`]), or at the top
+/// right of `room` without one; never above `top` (under the view's own bar) and never with
+/// fewer than its fewest rows of room. The point pinned, the form's corner pinned there,
+/// and how tall it may grow.
+fn form_place(
+    bar: Option<egui::Rect>,
+    across: bool,
+    window: egui::Rect,
+    room: egui::Rect,
+    top: f32,
+    row: f32,
+    gap: f32,
+) -> (egui::Pos2, egui::Align2, f32) {
+    let fewest = FORM_FEWEST_ROWS * row;
+    let Some(bar) = bar else {
+        return (
+            egui::pos2(room.right() - gap, top),
+            egui::Align2::RIGHT_TOP,
+            room.bottom() - top,
+        );
+    };
+    let (at, pivot) = crate::bars::toward_centre(bar, across, window, gap);
+    if pivot.y() == egui::Align::Max {
+        // over a bar turned across in the lower half, growing up to the view's own bar
+        let foot = at.y.max(top + fewest);
+        (egui::pos2(at.x, foot), pivot, foot - top)
+    } else {
+        let head = at.y.clamp(top, (room.bottom() - fewest).max(top));
+        (egui::pos2(at.x, head), pivot, room.bottom() - head)
+    }
 }
 
 fn palette_rows(room: f32, step: f32) -> usize {
