@@ -417,3 +417,32 @@ fn the_save_group_has_view_gcode_and_machine_files() {
     );
     assert_eq!(h.tool_label("view_gcode"), "View G-code");
 }
+
+/// A form opens beside the toolpaths bar with its top level with the bar's, wherever the bar
+/// was left: no gap above the bar beside a form at the top (Matthew, 2026-11-30).
+#[test]
+fn a_form_opens_level_with_the_top_of_the_toolpaths_bar_beside_it() {
+    let mut h = Harness::new();
+    h.given_options(|o| {
+        o.general.layout = WindowLayout::Canvas;
+        o.canvas_toolpaths = crate::bars::Place::Floating(crate::bars::Floating {
+            corner: crate::bars::Corner::TopRight,
+            offset: Some([20.0, 267.0]),
+            locked: false,
+            down: true,
+        });
+    });
+    h.frame(vec![]);
+    h.frame(vec![]);
+    h.invoke("profile_toolpath");
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let bar = h.toolpaths_bar_rect().expect("the toolpaths bar is drawn");
+    let form = h.canvas_form_rect().expect("the form is open");
+    assert!(form.right() <= bar.left(), "beside it: {form:?} {bar:?}");
+    assert!(
+        (form.top() - bar.top()).abs() < 1.0,
+        "level with it: {form:?} {bar:?}"
+    );
+}
