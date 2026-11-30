@@ -81,3 +81,49 @@ fn a_stepover_shows_what_it_is_on_the_bit_in_the_jobs_units() {
     assert_eq!(distance(40.0, &eighth, Units::Inch), "0.05 in");
     assert_eq!(distance(26.0, &eighth, Units::Mm), "0.826 mm");
 }
+
+/// Typing a stepover never moves what follows it: the distance has one width for every
+/// percentage up to the most, and each one's words fit it whole (a 6.35 mm bit's 33 %,
+/// `= 2.096 mm`, is longer than its 40 %, `= 2.54 mm`).
+#[test]
+fn the_stepover_distance_keeps_one_place_whatever_is_typed() {
+    let quarter = Tool {
+        diameter: 6.35,
+        ..Tool::default()
+    };
+    let ctx = egui::Context::default();
+    for units in [Units::Mm, Units::Inch] {
+        let mut widths = vec![];
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            for tenth in 0..=400 {
+                let percent = f64::from(tenth) / 10.0;
+                ui.horizontal(|ui| {
+                    let shown = distance_label(ui, percent, 40.0, &quarter, units);
+                    let words = tr!(
+                        "bit-stepover-distance",
+                        distance = distance(percent, &quarter, units)
+                    );
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    let needed = ui
+                        .painter()
+                        .layout_no_wrap(words.clone(), font, egui::Color32::PLACEHOLDER)
+                        .size()
+                        .x;
+                    assert!(
+                        needed <= shown.rect.width() + 0.01,
+                        "{units:?} {percent} %: {words} fits its place"
+                    );
+                    widths.push(shown.rect.width());
+                });
+            }
+        });
+        out.textures_delta.clear();
+        let (least, most) = widths
+            .iter()
+            .fold((f32::MAX, 0.0_f32), |(l, m), w| (l.min(*w), m.max(*w)));
+        assert!(
+            most - least < 0.01,
+            "{units:?}: one width for every percentage: {least}..{most}"
+        );
+    }
+}

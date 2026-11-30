@@ -422,7 +422,7 @@ impl CutCraftApp {
         egui::Panel::top("ribbon").show(ui, |ui| {
             cut_craft_bug_report::mark(ui, "Ribbon");
             let gadgets = self.gadget_tools();
-            if self.header_in_menu_bar().is_none() {
+            if self.header_in_menu_bar(ui.ctx()).is_none() {
                 ui.horizontal(|ui| self.tab_row(ui, false));
                 ui.separator();
             }

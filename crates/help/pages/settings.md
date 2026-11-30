@@ -153,7 +153,16 @@ right-click menu is as short as it can be. **Boxes** puts each group in a box of
 **Options ▸ Appearance ▸ Tabs in the menu bar** puts the [Ribbon](help:layout_ribbon)'s
 Design, Model and Toolpaths tabs, and the [Canvas](help:layout_canvas) layout's **Find a
 tool** box, in the menu bar's row, after the menus, so your drawing gets a row more. It starts
-on. Turn it off to give them a row of their own under the menus.
+on in a new install; options kept from before the setting keep the tabs in their own row. Turn
+it off to give them a row of their own under the menus. While the window is too narrow for
+the menus, the tabs and the window's buttons in one row, the tabs take their own row anyway,
+and come back up when the window is wide enough again.
+
+**Options ▸ Appearance ▸ 3D view buttons** sets where the [3D view](help:view_3d)'s **Top**,
+**Front**, **Right**, **Iso**, **Fit**, **Perspective**, **Vectors** and **Auto-rotate**
+buttons are. **Over the view** puts them in a small bar over the view's top left, so the view
+gets a row more; a new install starts with it. **In a row** gives them a row of their own
+above the view, as before the setting; options kept from before the setting keep it.
 
 **Options ▸ Appearance ▸ Screen transitions** fades things in as they change: the Start page
 to a job, another layout, the 2D and 3D views, a form's tabs, an Options page and the next tip.

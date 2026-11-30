@@ -135,6 +135,20 @@ impl CutCraftApp {
     /// Toolpaths, which have bars of their own there, and a click on its open tab closes
     /// that tab's list.
     pub(super) fn tab_row(&mut self, ui: &mut egui::Ui, canvas: bool) -> bool {
+        // how wide the tabs are, measured wherever they are drawn, so the menu bar knows
+        // whether they fit in its row
+        let start = ui.cursor().min.x;
+        let clicked = self.tabs(ui, canvas);
+        let width = ui.cursor().min.x - start;
+        if (width - tab_row_width(ui)).abs() > 0.5 {
+            ui.data_mut(|d| d.insert_temp(tab_row_width_id(), width));
+            ui.ctx().request_repaint();
+        }
+        clicked
+    }
+
+    /// The tabs of [`Self::tab_row`]; whether one was clicked.
+    fn tabs(&mut self, ui: &mut egui::Ui, canvas: bool) -> bool {
         let gadgets = !self.gadget_tools().is_empty();
         if !gadgets && RIBBON_TABS[self.ribbon_tab] == GADGETS {
             self.ribbon_tab = 0;
@@ -723,4 +737,15 @@ impl CutCraftApp {
             None => self.toolbars.rename = Some((n, name)),
         }
     }
+}
+
+fn tab_row_width_id() -> egui::Id {
+    egui::Id::unique("tab_row_width")
+}
+
+/// How wide the Ribbon's or Canvas's tabs were last drawn, in the menu bar's row or their
+/// own; none before they are first drawn.
+pub(super) fn tab_row_width(ui: &egui::Ui) -> f32 {
+    ui.data(|d| d.get_temp(tab_row_width_id()))
+        .unwrap_or_default()
 }
