@@ -5,6 +5,7 @@ use super::{
     Change, CutCraftApp, Dialog, EntityId, SaveChecks, SaveForm, Value, file_name, files,
     filtered_dialog, output,
 };
+use cut_craft_i18n::tr;
 
 impl CutCraftApp {
     /// The active machine's keep-out zones put on the job, as job millimetres (the G-code's,
@@ -36,7 +37,7 @@ impl CutCraftApp {
         if !self.doc.toolpaths.is_empty() {
             let ids: Vec<EntityId> = self.doc.toolpaths.keys().copied().collect();
             let warned = ids.clone();
-            self.recalculate_in_background(ids, "All toolpaths recalculated", move |app| {
+            self.recalculate_in_background(ids, &t!("All toolpaths recalculated"), move |app| {
                 app.warn(&warned, &[]);
             });
         }
@@ -85,25 +86,36 @@ impl CutCraftApp {
             .filter_map(|t| {
                 let zones = self.zones_entered(t);
                 clippable |= !zones.is_empty() && can_clip(t);
-                (!zones.is_empty())
-                    .then(|| format!("{} would cut into {}", t.name, zones.join(" and ")))
+                (!zones.is_empty()).then(|| {
+                    let and = format!(" {} ", t!("and"));
+                    tr!(
+                        "gcode-view-would-cut-into",
+                        toolpath = t.name.as_str(),
+                        zones = zones.join(&and)
+                    )
+                })
             })
             .collect();
         // clipping can't help a laser or drill bank toolpath: they are never clipped
         let way = if self.doc.clip_keep_out || !clippable {
-            "Move the part or the zone (laser and drill bank toolpaths are not clipped)"
+            t!("Move the part or the zone (laser and drill bank toolpaths are not clipped)")
         } else {
-            &format!(
-                "Move the part or the zone, or let toolpaths be clipped there ({CLIP_SETTING})"
-            )
+            tr!("gcode-view-move-or-clip", setting = t!(CLIP_SETTING))
         };
-        (!refused.is_empty()).then(|| format!("{KEEP_OUT_REFUSED}: {}. {way}", refused.join("; ")))
+        (!refused.is_empty()).then(|| {
+            tr!(
+                "gcode-view-keep-out-refused",
+                refused = t!(KEEP_OUT_REFUSED),
+                toolpaths = refused.join("; "),
+                way = way
+            )
+        })
     }
 
     /// Recalculate Toolpath: the selected one, worked out again.
     pub(super) fn recalculate_selected(&mut self) {
         if let Some(id) = self.toolpath_pick.picked() {
-            self.recalculate_in_background(vec![id], "Toolpath recalculated", |_| {});
+            self.recalculate_in_background(vec![id], &t!("Toolpath recalculated"), |_| {});
         }
     }
 
@@ -111,12 +123,12 @@ impl CutCraftApp {
     pub(super) fn recalculate_shown(&mut self) {
         let shown = self.doc.toolpaths.iter().filter(|(_, t)| t.visible);
         let ids: Vec<EntityId> = shown.map(|(&id, _)| id).collect();
-        self.recalculate_in_background(ids, "Visible toolpaths recalculated", |_| {});
+        self.recalculate_in_background(ids, &t!("Visible toolpaths recalculated"), |_| {});
     }
 
     pub(super) fn recalculate_all(&mut self) {
         let ids: Vec<EntityId> = self.doc.toolpaths.keys().copied().collect();
-        self.recalculate_in_background(ids, "All toolpaths recalculated", |_| {});
+        self.recalculate_in_background(ids, &t!("All toolpaths recalculated"), |_| {});
     }
 
     /// The toolpath list's button: the Delete Toolpath command on the selected one.
@@ -255,10 +267,8 @@ impl CutCraftApp {
         };
         match output::write_over(texts, path, earlier, archiving, made) {
             Ok(over) => {
-                let after = over.archived.map_or_else(String::new, |folder| {
-                    format!("; the earlier files are in {}", folder.display())
-                });
-                self.saved(form, path, &over.written, &after);
+                let archived = over.archived.map(|f| f.display().to_string());
+                self.saved(form, path, &over.written, archived.as_deref());
             }
             Err(e) => self.status.set_message(&e),
         }
@@ -272,7 +282,7 @@ impl CutCraftApp {
         path: &std::path::Path,
     ) {
         match self.write_toolpath_files(form, post, path) {
-            Ok(written) => self.saved(form, path, &written, ""),
+            Ok(written) => self.saved(form, path, &written, None),
             Err(e) => self.status.set_message(&e),
         }
     }
@@ -284,13 +294,14 @@ impl CutCraftApp {
     }
 
     /// Once the G-code files `written` are saved at `path`: the job sheet beside them when
-    /// the form says so, and the status bar saying what was saved, then `after`.
+    /// the form says so, and the status bar saying what was saved, then where the earlier files
+    /// were `archived`, if they were.
     fn saved(
         &mut self,
         form: &SaveForm,
         path: &std::path::Path,
         written: &[std::path::PathBuf],
-        after: &str,
+        archived: Option<&str>,
     ) {
         let (_, name) = self.project();
         let done = self.output().saved_message(written, path);
@@ -300,13 +311,24 @@ impl CutCraftApp {
             let outputs = (written.iter())
                 .map(|p| (file_name(p), p.is_file()))
                 .collect();
-            self.job_sheet_with(outputs, folder, &name)
-                .map(|sheet| format!("{done}, with the job sheet {sheet}"))
+            self.job_sheet_with(outputs, folder, &name).map(|sheet| {
+                tr!(
+                    "gcode-view-saved-with-job-sheet",
+                    said = done,
+                    sheet = sheet
+                )
+            })
         } else {
             Ok(done)
         };
-        self.status
-            .set_message(&result.map_or_else(|e| e, |done| format!("{done}{after}")));
+        let said = result.map_or_else(
+            |e| e,
+            |done| match archived {
+                Some(folder) => tr!("gcode-view-earlier-archived", said = done, folder = folder),
+                None => done,
+            },
+        );
+        self.status.set_message(&said);
     }
 
     /// Save Toolpaths' post and the checks before cutting, asked about when they find
@@ -389,14 +411,15 @@ impl CutCraftApp {
         let mut setup = self.job_setup();
         setup.outputs = outputs;
         let html = fmt_create_job_sheet::sheet_for(&self.doc, &self.options.job_sheet, &setup)
-            .map_err(|e| format!("Toolpaths saved, but not the job sheet: {e}"))?;
+            .map_err(|e| tr!("gcode-view-job-sheet-not-saved", why = e.to_string()))?;
         let sheet =
             cut_craft_machines::send::safe_file_name(&format!("{name} job sheet.html"), false);
         let path = folder.join(&sheet);
         cut_craft_core::file::write_atomic(&path, html.as_bytes()).map_err(|e| {
-            format!(
-                "Toolpaths saved, but not the job sheet: could not write {}: {e}",
-                path.display()
+            tr!(
+                "gcode-view-job-sheet-not-written",
+                path = path.display().to_string(),
+                why = e.to_string()
             )
         })?;
         Ok(sheet)

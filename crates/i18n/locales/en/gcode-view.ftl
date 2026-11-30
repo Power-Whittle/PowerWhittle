@@ -36,3 +36,24 @@ gcode-view-lines-made-at = { $count ->
     [one] { $count } line, made at { $time }
    *[other] { $count } lines, made at { $time }
 }
+# src/app/output.rs, src/app/toolpath_output.rs: what saving says
+gcode-view-saved-one = Saved toolpaths to { $path }
+gcode-view-saved-many = { $count ->
+    [one] Saved { $count } toolpath file beside { $path }
+   *[other] Saved { $count } toolpath files beside { $path }
+}
+# $said is what saving said (gcode-view-saved-one or gcode-view-saved-many).
+gcode-view-saved-tiled = { $said }, one for each tile with something to cut: Toolpath Tiling is on (Toolpaths ▸ Toolpath Tiling to turn it off)
+# $toolpaths: the names of the toolpaths with no moves, comma-separated; $count: how many.
+gcode-view-left-out = { $said }. Left out, as it has no moves to cut: { $toolpaths }
+gcode-view-saved-with-job-sheet = { $said }, with the job sheet { $sheet }
+# $folder: where an earlier save's files were archived.
+gcode-view-earlier-archived = { $said }; the earlier files are in { $folder }
+gcode-view-job-sheet-not-saved = Toolpaths saved, but not the job sheet: { $why }
+gcode-view-job-sheet-not-written = Toolpaths saved, but not the job sheet: could not write { $path }: { $why }
+# $zones: the keep-out zones' names, joined by "and".
+gcode-view-would-cut-into = { $toolpath } would cut into { $zones }
+# $setting: where clipping at keep-out zones is turned on.
+gcode-view-move-or-clip = Move the part or the zone, or let toolpaths be clipped there ({ $setting })
+# $refused: "Not made, to keep out of a keep-out zone"; $toolpaths: what each would cut into, joined by "; "; $way: how to put it right.
+gcode-view-keep-out-refused = { $refused }: { $toolpaths }. { $way }

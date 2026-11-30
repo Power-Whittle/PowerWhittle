@@ -72,7 +72,7 @@ impl CutCraftApp {
     /// toolpaths in the order they cut, each with how to put it right; then any toolpath
     /// out of date, with the button that brings them all up to date.
     pub(in super::super) fn analyse(&mut self, ui: &mut egui::Ui) {
-        step_heading(ui, 3, "Analyse: check before cutting");
+        step_heading(ui, 3, &t!("Analyse: check before cutting"));
         let shown: Vec<EntityId> = self
             .doc
             .toolpaths
@@ -151,7 +151,7 @@ impl CutCraftApp {
             .partition(|g| g.tools.contains(&"save_toolpaths"));
         match tab.name {
             "Create" => {
-                step_heading(ui, 1, "Create a toolpath: pick how to cut");
+                step_heading(ui, 1, &t!("Create a toolpath: pick how to cut"));
                 // favourites stand in for the strategies only: the list, previews and
                 // saving stay where they are
                 let all = self.toolbar.toolpath_groups.clone();
@@ -191,10 +191,10 @@ impl CutCraftApp {
                     view = ui
                         .add_enabled(
                             self.available("save_toolpaths"),
-                            egui::Button::new(VIEW_GCODE),
+                            egui::Button::new(t!(VIEW_GCODE)),
                         )
-                        .on_hover_hint(VIEW_GCODE_ABOUT)
-                        .on_disabled_hover_text(SAVE_NEEDS)
+                        .on_hover_hint(t!(VIEW_GCODE_ABOUT))
+                        .on_disabled_hover_text(t!(SAVE_NEEDS))
                         .clicked();
                 });
                 if files {
@@ -809,13 +809,13 @@ impl CutCraftApp {
     /// when there is nothing to save. `steps` numbers its heading 3.
     pub(super) fn save_button(&mut self, ui: &mut egui::Ui, steps: bool) {
         if steps {
-            step_heading(ui, 4, "Output: the file your machine runs");
+            step_heading(ui, 4, &t!("Output: the file your machine runs"));
         } else {
             ui.strong(tr!("panels-save-the-file-your-machine"));
         }
         let ready = self.available("save_toolpaths");
         let row = ui.spacing().interact_size.y;
-        let label = egui::RichText::new(SAVE_FOR_MACHINE).strong();
+        let label = egui::RichText::new(t!(SAVE_FOR_MACHINE)).strong();
         let save = ui
             .add_enabled(
                 ready,
@@ -826,7 +826,7 @@ impl CutCraftApp {
             .on_hover_hint(tr!("panels-check-the-toolpaths-and-write"));
         crate::marks::note(ui, "tool:save_toolpaths", save.rect);
         if !ready {
-            ui.weak(SAVE_NEEDS);
+            ui.weak(t!(SAVE_NEEDS));
         }
         if save.clicked() {
             self.invoke(ui.ctx(), "save_toolpaths");
@@ -894,7 +894,7 @@ impl CutCraftApp {
                 if self.screen == Screen::Job
                     && let Some(count) = self.doc.selected_vector_count().text()
                 {
-                    ui.label(count).on_hover_hint(SELECTION_COUNT_HINT);
+                    ui.label(count).on_hover_hint(t!(SELECTION_COUNT_HINT));
                     ui.separator();
                 }
                 if self.screen == Screen::Job && self.options.performance.show_frame_rate {

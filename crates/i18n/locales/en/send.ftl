@@ -16,3 +16,29 @@ send-upload-files = Upload Files…
 send-folder = folder
 send-up = ⬆ Up
 send-machine-files-at = The machine's files at { $place }
+send-machine-files-title = Machine Files: { $machine }
+# $busy says why the machine cannot take files now.
+send-not-sent-busy = Not sent: { $busy }
+send-sent-one = Sent { $file } to { $machine }, in its folder { $folder }
+send-sent-many = { $count ->
+    [one] Sent { $count } file to { $machine }, in its folder { $folder }
+   *[other] Sent { $count } files to { $machine }, in its folder { $folder }
+}
+# $names: the files' names, one a line, each after "• ".
+send-ask-replace =
+    These files are on the machine already:
+
+    • { $names }
+
+    Replace them?
+
+    If the machine is cutting one of them now, choose No and send again once it has finished.
+send-uploaded = { $count ->
+    [one] Uploaded { $count } file
+   *[other] Uploaded { $count } files
+}
+send-renamed = Renamed { $from } to { $to }
+send-renamed-as = Renamed { $from } to { $to } (as { $to }: the machine's card can't hold the name as typed)
+send-deleted = Deleted { $name }
+send-made-folder = Made the folder { $name }
+send-made-folder-as = Made the folder { $name } (as { $name }: the machine's card can't hold the name as typed)

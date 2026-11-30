@@ -41,7 +41,7 @@ impl CutCraftApp {
         choice: EarlierGcode,
     ) {
         let Some(store) = self.machines.active().and_then(|m| store_of(&m.send_to)) else {
-            return self.status.set_message(NO_MACHINE_FOLDER);
+            return self.status.set_message(&t!(NO_MACHINE_FOLDER));
         };
         let asked = std::cell::RefCell::new(vec![]);
         let decide = |names: &[String]| {
@@ -85,7 +85,7 @@ impl CutCraftApp {
     ) -> Result<String, String> {
         let (key, name) = self.project();
         let Some(send_to) = self.machines.active_mut().map(|m| &mut m.send_to) else {
-            return Err(NO_MACHINE_FOLDER.to_owned());
+            return Err(t!(NO_MACHINE_FOLDER));
         };
         let folder = send_to.project_folder(&key, &name);
         let short = send_to.short_names;
@@ -126,7 +126,7 @@ impl CutCraftApp {
             number_clashes(&mut files, short);
         }
         if let Some(busy) = store.busy() {
-            return Err(format!("Not sent: {busy}"));
+            return Err(tr!("send-not-sent-busy", busy = busy));
         }
         let at = [folder.to_owned()];
         // what an earlier send left: the names about to be sent, and its other G-code (old
@@ -144,15 +144,15 @@ impl CutCraftApp {
             }
         }
         there.sort();
-        let mut archived = String::new();
+        let mut archived = None;
         if !there.is_empty() {
             match earlier(&there) {
                 None | Some(EarlierGcode::Ask) => {
-                    return Err("Not sent: the files on the machine were kept".to_owned());
+                    return Err(t!("Not sent: the files on the machine were kept"));
                 }
                 Some(EarlierGcode::Archive) => {
                     let into = archive_on_machine(store, &at, &base, &there)?;
-                    archived = format!("; the earlier files are in {}", into.join("/"));
+                    archived = Some(into.join("/"));
                     there.clear();
                 }
                 Some(EarlierGcode::Replace) => {}
@@ -167,12 +167,24 @@ impl CutCraftApp {
             store.delete(&at, name)?;
         }
         let machine = self.machines.active().map_or("", |m| m.name.as_str());
-        Ok(match files.as_slice() {
-            [(_, one)] => format!("Sent {one} to {machine}, in its folder {folder}{archived}"),
-            _ => format!(
-                "Sent {} files to {machine}, in its folder {folder}{archived}",
-                files.len()
-            ),
+        let sent = if let [(_, one)] = files.as_slice() {
+            tr!(
+                "send-sent-one",
+                file = one.as_str(),
+                machine = machine,
+                folder = folder
+            )
+        } else {
+            tr!(
+                "send-sent-many",
+                count = files.len(),
+                machine = machine,
+                folder = folder
+            )
+        };
+        Ok(match archived {
+            Some(into) => tr!("gcode-view-earlier-archived", said = sent, folder = into),
+            None => sent,
         })
     }
 
@@ -180,7 +192,7 @@ impl CutCraftApp {
     /// project's folder when it has one there.
     pub(super) fn open_machine_files(&mut self, name: &str, send_to: &SendTo) {
         let Some(store) = store_of(send_to) else {
-            return self.status.set_message(NO_MACHINE_FOLDER);
+            return self.status.set_message(&t!(NO_MACHINE_FOLDER));
         };
         let (key, _) = self.project();
         let mut files = MachineFiles::new(name, store, send_to.short_names);
@@ -202,7 +214,7 @@ impl CutCraftApp {
         let mut open = true;
         let mut upload = false;
         let (id, size) = (egui::Id::unique("machine_files"), dialog_size(ctx));
-        let title = format!("Machine Files: {}", files.machine);
+        let title = tr!("send-machine-files-title", machine = files.machine.as_str());
         cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             upload = files.show(ui);
         });
@@ -244,12 +256,7 @@ fn ask_replace(names: &[String]) -> bool {
     message_dialog()
         .set_title(super::APP_NAME)
         .set_level(rfd::MessageLevel::Warning)
-        .set_description(format!(
-            "These files are on the machine already:\n\n• {}\n\nReplace them?\n\nIf the \
-             machine is cutting one of them now, choose No and send again once it has \
-             finished.",
-            names.join("\n• ")
-        ))
+        .set_description(tr!("send-ask-replace", names = names.join("\n• ")))
         .set_buttons(rfd::MessageButtons::YesNo)
         .show()
         == rfd::MessageDialogResult::Yes
@@ -339,19 +346,15 @@ impl MachineFiles {
         self.refresh();
     }
 
-    /// `typed` as the card can hold it, saying so when it had to change.
-    fn safe(&self, typed: &str, folder: bool) -> (String, String) {
+    /// `typed` as the card can hold it, and whether it had to change.
+    fn safe(&self, typed: &str, folder: bool) -> (String, bool) {
         let safe = if folder {
             safe_name(typed, self.short)
         } else {
             safe_file_name(typed, self.short)
         };
-        let note = if safe == typed.trim() {
-            String::new()
-        } else {
-            format!(" (as {safe}: the machine's card can't hold the name as typed)")
-        };
-        (safe, note)
+        let changed = safe != typed.trim();
+        (safe, changed)
     }
 
     /// Whether the machine can be changed now; else says why not.
@@ -389,9 +392,7 @@ impl MachineFiles {
             }
         }
         if !there.is_empty() && !replace(&there) {
-            return self.done(Err(
-                "Not uploaded: the files on the machine were kept".to_owned()
-            ));
+            return self.done(Err(t!("Not uploaded: the files on the machine were kept")));
         }
         let mut sent = 0;
         for (path, name) in named {
@@ -403,10 +404,7 @@ impl MachineFiles {
             }
             sent += 1;
         }
-        self.done(Ok(format!(
-            "Uploaded {sent} file{}",
-            if sent == 1 { "" } else { "s" }
-        )));
+        self.done(Ok(tr!("send-uploaded", count = sent)));
     }
 
     pub(super) fn rename(&mut self, from: &str, to: &str) {
@@ -417,9 +415,15 @@ impl MachineFiles {
             .items
             .as_ref()
             .is_ok_and(|items| items.iter().any(|i| i.name == from && i.folder));
-        let (to, note) = self.safe(to, folder);
+        let (to, changed) = self.safe(to, folder);
         let result = self.store.rename(&self.at, from, &to);
-        self.done(result.map(|()| format!("Renamed {from} to {to}{note}")));
+        self.done(result.map(|()| {
+            if changed {
+                tr!("send-renamed-as", from = from, to = to.as_str())
+            } else {
+                tr!("send-renamed", from = from, to = to.as_str())
+            }
+        }));
     }
 
     pub(super) fn delete(&mut self, name: &str) {
@@ -427,16 +431,22 @@ impl MachineFiles {
             return;
         }
         let result = self.store.delete(&self.at, name);
-        self.done(result.map(|()| format!("Deleted {name}")));
+        self.done(result.map(|()| tr!("send-deleted", name = name)));
     }
 
     pub(super) fn make_folder(&mut self, name: &str) {
         if !self.free() {
             return;
         }
-        let (name, note) = self.safe(name, true);
+        let (name, changed) = self.safe(name, true);
         let result = self.store.make_folder(&self.at, &name);
-        self.done(result.map(|()| format!("Made the folder {name}{note}")));
+        self.done(result.map(|()| {
+            if changed {
+                tr!("send-made-folder-as", name = name.as_str())
+            } else {
+                tr!("send-made-folder", name = name.as_str())
+            }
+        }));
     }
 
     /// The window's contents; whether Upload Files was pressed.
@@ -583,9 +593,9 @@ impl MachineFiles {
                         }
                         if self.deleting.as_deref() == Some(item.name.as_str()) {
                             let what = if item.folder {
-                                "Delete it and all in it"
+                                t!("Delete it and all in it")
                             } else {
-                                "Delete it"
+                                t!("Delete it")
                             };
                             let sure = egui::Button::new(
                                 egui::RichText::new(what).color(ui.visuals().error_fg_color),

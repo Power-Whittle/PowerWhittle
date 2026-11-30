@@ -271,7 +271,7 @@ impl CutCraftApp {
         // in the order picked; a tool no longer on the page is left out
         let tools = self.tool_model().favourites(page, &self.options.favourites);
         if tools.is_empty() {
-            ui.weak(tr!("panels-no-favourites-yet-right-click"));
+            ui.weak(tr!("bars-favourites-empty"));
             if ui.button(tr!("panels-show-all-tools")).clicked() {
                 let action = format!("{}{}:false", gui::FAVOURITES_ONLY, gui::page_key(page));
                 self.invoke(ui.ctx(), &action);
@@ -702,11 +702,11 @@ impl CutCraftApp {
     /// rather than the 📌 emoji, which many system fonts lack and egui drew as an empty box.
     pub(in super::super) fn pin_button(&self, pinned: bool, edge: f32) -> egui::Button<'static> {
         let (icon, label) = if pinned {
-            (PINNED_ICON, "Pinned")
+            (PINNED_ICON, t!("Pinned"))
         } else {
-            (PIN_ICON, "Pin")
+            (PIN_ICON, t!("Pin"))
         };
-        self.icon_button(icon, "", label, edge).selected(pinned)
+        self.icon_button(icon, "", &label, edge).selected(pinned)
     }
 }
 

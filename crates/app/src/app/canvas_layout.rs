@@ -525,7 +525,7 @@ impl CutCraftApp {
                     ui.strong(group_name(name));
                     ui.separator();
                     if tools.is_empty() {
-                        ui.weak(super::layouts::NO_FAVOURITES);
+                        ui.weak(tr!("bars-favourites-empty"));
                     }
                     // every tool shows: down to the chips, then on to another column, with
                     // the pointed-at tool's guidance beside them
