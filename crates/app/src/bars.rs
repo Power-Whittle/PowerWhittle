@@ -176,6 +176,26 @@ impl Place {
     }
 }
 
+/// Where something that opens from `from` (a bar, or a button on one) goes in `window`:
+/// on the side facing the window's middle, `gap` away, flipping as `from` crosses the
+/// middle. From a bar running down, beside it with the tops level; from one running
+/// `across`, under or over it with the left ends level. The point to pin and the corner of
+/// the opened box pinned there.
+pub fn toward_centre(from: Rect, across: bool, window: Rect, gap: f32) -> (Pos2, egui::Align2) {
+    use egui::Align2;
+    if across {
+        if from.center().y < window.center().y {
+            (from.left_bottom() + vec2(0.0, gap), Align2::LEFT_TOP)
+        } else {
+            (from.left_top() - vec2(0.0, gap), Align2::LEFT_BOTTOM)
+        }
+    } else if from.center().x < window.center().x {
+        (from.right_top() + vec2(gap, 0.0), Align2::LEFT_TOP)
+    } else {
+        (from.left_top() - vec2(gap, 0.0), Align2::RIGHT_TOP)
+    }
+}
+
 /// The action that opens the Customize Toolbars window, last on every bar's menu.
 pub const CUSTOMIZE: &str = "customize_toolbars";
 
