@@ -13,7 +13,7 @@ fn did_you_know_steps_through_the_tips() {
             .map(super::tips::Tip::key)
             .collect();
     });
-    h.choose_on_menu_bar("Help", &["Did You Know?..."]);
+    h.choose_on_menu_bar("Help", &["Did You Know?"]);
     assert_eq!(h.tip(), Some(0));
     h.frame(vec![]);
     h.frame(vec![]);

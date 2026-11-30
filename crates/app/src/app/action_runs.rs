@@ -258,6 +258,18 @@ impl CutCraftApp {
         self.info = Some(Info::Help(topic));
     }
 
+    /// The help topic of tool `id` (Help on This Tool, in a tool's right-click menu): its
+    /// own page, or the contents for an id no tool has.
+    pub(super) fn help_topic_of(&self, id: &str) -> &'static str {
+        self.tool_model()
+            .all_groups()
+            .into_iter()
+            .flat_map(|g| g.tools.iter().copied())
+            .chain(super::built_ins::BUILT_INS.iter().map(|b| b.id))
+            .find(|&tool| tool == id)
+            .unwrap_or("contents")
+    }
+
     /// Pan, Measure and Zoom Box: a tool of the 2D view's own in hand, named `id` in the
     /// status bar.
     pub(super) fn pick_view_tool(&mut self, tool: ViewTool, id: &str) {

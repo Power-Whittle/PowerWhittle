@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: save, open, save_toolpaths, setup_material, settings, updates
 icon: common/save.png
 ---
@@ -72,7 +72,7 @@ icon) and PowerWhittle starts with it:
 - A job template (`.pwjobt`, or `.ccjobt` from Cut Craft) opens as a new, unsaved job, so
   saving it asks where and never changes the template.
 - A drawing or picture (DXF, SVG, PNG, JPG and the rest) is brought into a new, blank job.
-  Change the material's size to fit it with [Setup Material](help:setup_material).
+  Change the material's size to fit it with [Set Up Material](help:setup_material).
 - With **Classic Startup Flow** ticked (**Edit ▸ Options ▸ Job Defaults**), Job Setup asks
   first, and **OK** makes the job and imports the file into it. **Cancel** goes back to
   the start page without it.

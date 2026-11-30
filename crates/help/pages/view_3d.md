@@ -147,7 +147,7 @@ Measure is in use, a click picks the model (blue outline) without changing the t
 
 The 2D view never shows these buttons. To set the heights by typing numbers instead,
 right-click the model in the 3D view and choose **Component ▸ Properties** (or pick it and
-use **Model ▸ Selected Component Properties**, or right-click it in the **Components** tab
+use **Model ▸ Component Properties**, or right-click it in the **Components** tab
 and choose **Properties**): **Shape Height** and **Base Height** there are the same
 settings. To change the height of every model at once, use **Scale Model Z Height** on the
 Design page.
@@ -197,5 +197,6 @@ Picture in Picture has no key of its own. To turn it on and off from the keyboar
 one in **Options ▸ Mouse and Shortcuts** (search for "picture"); see
 [Keyboard shortcuts](help:keyboard_shortcuts).
 
-**Window ▸ Tile Windows Horizontal** and **Tile Windows Vertical** do the same as the first
-two, and **Cascade Windows** goes back to one view.
+The **View** menu has them too: **Show 2D over 3D** (Page Down) and **Show 2D beside 3D**
+(Page Up) do the same as the first two, **Show One View at a Time** goes back to one view, and
+**Picture in Picture**, **2D View** (F2) and **3D View** (F3) sit beside them.

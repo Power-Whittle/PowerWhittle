@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-26
+reviewed: 2026-11-30
 see-also: interface_layout, layout_ribbon, layout_rail, layout_canvas, favourites, design, toolpaths
 ---
 
@@ -34,4 +34,4 @@ a bar of their own (right-click its dots to snap it to a side). Right-click the 
 **Toolpaths** side tab and pick **Show Favourites** to see only those. See
 [Favourites](help:favourites).
 
-To pick another layout, press [Interface Layout](help:interface_layout).
+To pick another layout, press [Window Layout](help:interface_layout).

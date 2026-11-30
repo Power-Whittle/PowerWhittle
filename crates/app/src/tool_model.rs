@@ -103,7 +103,8 @@ impl<'a> ToolModel<'a> {
     }
 
     /// A tool's right-click menu shown at `place`: Add to Favourites or Remove from
-    /// Favourites first in every layout, then what that place can do with it. `folded` says
+    /// Favourites first in every layout, then what that place can do with it, and last Help
+    /// on This Tool. `folded` says
     /// whether tool groups are folded into one button (Options ▸ General).
     pub fn menu(
         self,
@@ -123,6 +124,7 @@ impl<'a> ToolModel<'a> {
         if let (Some(name), Some(first)) = (&favourites.name, menu.first_mut()) {
             *first = gui::favourite_named(first.clone(), favourite, name);
         }
+        menu.extend([gui::MenuItem::separator(), gui::tool_help_item(id)]);
         menu
     }
 }

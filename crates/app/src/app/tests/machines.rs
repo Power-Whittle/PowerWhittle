@@ -673,7 +673,7 @@ fn print_is_one_honest_item_and_no_post_database_update() {
     assert!(!all.iter().any(|(_, a)| a == "print_preview"));
     let prints: Vec<_> = all.iter().filter(|(_, a)| a == "print").collect();
     assert_eq!(prints.len(), 1, "{prints:?}");
-    assert_eq!(prints[0].0, "Print (opens a PDF)...");
+    assert_eq!(prints[0].0, "Print to PDF...");
     assert!(h.available("print"));
 }
 

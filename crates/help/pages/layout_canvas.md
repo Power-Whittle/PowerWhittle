@@ -84,4 +84,4 @@ gadget or add-on, a **Gadgets** tab comes last, and opens and closes its list th
 The view's own bar (2D or 3D, the split, the sheet, layer and level, and snapping) stays at
 the top of the view, as in every layout.
 
-To pick another layout, press [Interface Layout](help:interface_layout).
+To pick another layout, press [Window Layout](help:interface_layout).

@@ -58,7 +58,7 @@ kept for every new job. Set them once for your machine.
 ![Options at Job Defaults: Classic Startup Flow, then the settings every new job starts with](pictures/options-job-defaults.png)
 
 Changing them, and pressing **Apply**, changes the **next** job you start, never the one open.
-To change the open job, use [Setup Material](help:setup_material) and its **More settings
+To change the open job, use [Set Up Material](help:setup_material) and its **More settings
 for this job…**.
 
 At the top, **Classic Startup Flow** brings back the old start: PowerWhittle opens on its start
@@ -109,7 +109,7 @@ moving the views: see [Moving the views](help:view_controls).
 ## How the window looks: four layouts, light or dark
 
 PowerWhittle can arrange its tools four ways: **Ribbon** (the one it starts with), **Rail**,
-**Canvas** and **Classic**. Press [Interface Layout](help:interface_layout) under 2D View Control to see
+**Canvas** and **Classic**. Press [Window Layout](help:interface_layout) under 2D View Control to see
 each and pick one, or use **View ▸ Window Layout** or **Options ▸ General ▸ Window layout**.
 Every tool is in every layout; only where the buttons sit changes. **Ctrl+K** finds a tool by
 name whichever you use.
@@ -226,7 +226,7 @@ Right-click any tool button and pick **Add to Favourites**, then show just your 
 in Ribbon on the **Favourites** tab, in Rail with **★**, and in Classic from the Design or
 Toolpaths side tab's right-click menu. See [Favourites](help:favourites) for every step.
 
-To pick another layout, use [Interface Layout](help:interface_layout).
+To pick another layout, use [Window Layout](help:interface_layout).
 
 ## Backups
 
@@ -235,4 +235,4 @@ how many. **Help ▸ Back Up Settings** saves everything set up here, and more, 
 [Backing up your settings](help:backups).
 
 See also: [Web API](help:web_api), [3D View](help:view_3d), [Did You Know?](help:tips),
-[Interface Layout](help:interface_layout).
+[Window Layout](help:interface_layout).

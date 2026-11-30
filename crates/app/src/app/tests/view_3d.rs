@@ -29,7 +29,7 @@ fn the_3d_views_menu_offers_convert_to_vectors_once_under_text() {
     let menu = h.view_3d_menu();
     assert_eq!(count(&menu), 1);
     assert_eq!(
-        leaf(&menu, &["Text", "Convert to Vectors"]).action,
+        leaf(&menu, &["Text", "Convert Text to Curves"]).action,
         "convert_text_to_curves"
     );
 }

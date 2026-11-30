@@ -147,7 +147,7 @@ impl Command for CenterHorizontallyInMaterial {
 
     fn meta() -> Meta {
         meta(
-            "Center Horizontally In Material",
+            "Center Horizontally in Material",
             "drawing/align/center_horizontally_in_material.png",
             "",
         )
@@ -169,7 +169,7 @@ impl Command for CenterVerticallyInMaterial {
 
     fn meta() -> Meta {
         meta(
-            "Center Vertically In Material",
+            "Center Vertically in Material",
             "drawing/align/center_vertically_in_material.png",
             "",
         )
@@ -191,7 +191,7 @@ impl Command for CenterInMaterial {
 
     fn meta() -> Meta {
         meta(
-            "Center In Material",
+            "Center in Material",
             "drawing/align/center_in_material.png",
             "F9",
         )

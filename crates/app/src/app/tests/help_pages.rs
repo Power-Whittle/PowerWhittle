@@ -656,7 +656,7 @@ fn help_contents_links_to_the_pages_and_their_tools() {
     }
     // beside its icon: the words themselves, not the space the icon leaves on their line
     let at = *h
-        .words_at("Setup Material")
+        .words_at("Set Up Material")
         .last()
         .expect("its tools are listed");
     h.click(at, Modifiers::NONE);

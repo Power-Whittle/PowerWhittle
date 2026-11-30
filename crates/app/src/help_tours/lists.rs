@@ -226,7 +226,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Shape(ARC_X, ARC_Y + ARC_R),
             },
             Step {
-                caption: "Right-click on the vector and choose **Close With a Line**. A \
+                caption: "Right-click on the vector and choose **Close with a Line**. A \
                           straight line now joins its end back to its start.",
                 setup: |app, _| on_node(app, "close_with_line", ARC_X, ARC_Y + ARC_R),
                 mark: Mark::Shape(ARC_X, ARC_Y + ARC_R),
@@ -274,7 +274,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "Right-click them and choose **Copy To ▸ Other Side**. **Swap Sides** \
+                caption: "Right-click them and choose **Copy to Other Side**. **Swap Sides** \
                           shows the copy there, mirrored so it lines up through the board.",
                 setup: |app, ctx| {
                     run(app, "copy_to_other_side", serde_json::json!({}));

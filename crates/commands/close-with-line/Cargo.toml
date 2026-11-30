@@ -1,7 +1,7 @@
 [package]
 publish.workspace = true
 name = "cmd-close-with-line"
-description = "Close With a Line"
+description = "Close with a Line"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

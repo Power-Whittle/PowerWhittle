@@ -152,9 +152,8 @@ fn menu_item_names(items: &[gui::MenuItem], out: &mut Vec<String>) {
     let named_as_tool = |item: &gui::MenuItem| {
         let built_in =
             crate::app::built_ins::get(&item.action).is_some_and(|b| item.name == b.menu_name());
-        built_in
-            || (tools.contains(&item.action.as_str())
-                && english_name(&registry, &item.action) == item.name)
+        let tool = super::item_tool(item);
+        built_in || (tools.contains(&tool) && english_name(&registry, tool) == item.name)
     };
     for item in items {
         if !item.name.is_empty() && !item.named && !named_as_tool(item) && !out.contains(&item.name)

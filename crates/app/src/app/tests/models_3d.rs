@@ -370,7 +370,7 @@ fn the_level_menu_mirrors_and_components_move_between_levels() {
     h.open_document(cut_craft_core::testing::domed());
     let params = h.opening_settings("insert_level");
     h.run("insert_level", &params).unwrap();
-    h.choose_on_level(&["Mirror Mode", "Left To Right"]);
+    h.choose_on_level(&["Mirror Mode", "Left to Right"]);
     assert_eq!(h.doc().levels[&0].mirror, Mirror::LeftToRight);
     assert!(!leaf(&h.level_menu(), &["Wrapping"]).is_enabled, "flat job");
     h.select_components([EntityId(1)]);
@@ -564,14 +564,11 @@ fn the_model_menu_runs_the_component_tools_it_names() {
     let h = Harness::new();
     let items = h.job_menus().items();
     for (label, id) in [
-        ("Create Textured Area Component", "texture_area"),
-        (
-            "Create Component with Draft from Visible Model",
-            "add_draft",
-        ),
-        ("Create an Offset Model", "offset_model"),
+        ("Create Texture Area", "texture_area"),
+        ("Add Draft to Model", "add_draft"),
+        ("Offset Model", "offset_model"),
         ("Slice Model", "slice"),
-        ("Split Selected Component", "split"),
+        ("Split Component", "split"),
         ("Emboss Component", "emboss"),
     ] {
         let item = items

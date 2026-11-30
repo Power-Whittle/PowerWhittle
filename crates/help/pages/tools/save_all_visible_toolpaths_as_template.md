@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-24
+reviewed: 2026-11-30
 see-also: save_selected_toolpath_as_template, load_template
 ---
 
@@ -11,7 +11,7 @@ see-also: save_selected_toolpath_as_template, load_template
 
    ![Step 1](pictures/save_all_visible_toolpaths_as_template/step-1.png)
 
-2. Press **Save All Shown Toolpaths as Template** (under Templates) and name the file. Use **Load Toolpath Template** to bring them into another job.
+2. Press **Save All Visible Toolpaths as Template** (under Templates) and name the file. Use **Load Toolpath Template** to bring them into another job.
 
    ![Step 2](pictures/save_all_visible_toolpaths_as_template/step-2.png)
 

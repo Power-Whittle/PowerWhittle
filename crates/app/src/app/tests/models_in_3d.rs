@@ -134,7 +134,7 @@ fn right_clicking_a_component_in_the_3d_view_picks_it_and_opens_its_menu() {
         "listed as selected"
     );
     assert!(
-        !leaf(&h.view_3d_menu_here(), &["Node Edit Mode"]).is_enabled,
+        !leaf(&h.view_3d_menu_here(), &["Node Edit"]).is_enabled,
         "a vector item, greyed for a component"
     );
     assert!(

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-30
 see-also: space_vertically, align_left, center_horizontally
 ---
 
@@ -14,7 +14,7 @@ even. It is in **Edit ▸ Align Selected Objects**.
 
    ![Step 1](pictures/space_horizontally/step-1.png)
 
-2. Choose **Edit ▸ Align Selected Objects ▸ Left To Right**. The gaps between them are now even across.
+2. Choose **Edit ▸ Align Selected Objects ▸ Space Left to Right**. The gaps between them are now even across.
 
    ![Step 2](pictures/space_horizontally/step-2.png)
 
@@ -22,7 +22,7 @@ even. It is in **Edit ▸ Align Selected Objects**.
 
 - **Space Horizontally** on the right-click menu keeps them in the order they sit: the leftmost
   and rightmost stay where they are.
-- **Left To Right**: the first one you picked goes on the left, so the ends can move too.
+- **Space Left to Right**: the first one you picked goes on the left, so the ends can move too.
 - **Right To Left**: the first one you picked goes on the right, so the ends can move too.
 - **Horizontally Inside Last Vector**: spreads them inside the last vector picked, which stays
   put.

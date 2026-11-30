@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-11-30
 see-also: select_all_vectors, move_to_layer, set_current_layer
 ---
 
@@ -20,5 +20,5 @@ nothing else, to move, edit or cut them together.
 
 ## Good to know
 
-- **Edit ▸ Selection ▸ Select All Vectors On Current Layer** does the same for the current
+- **Edit ▸ Selection ▸ Select All Vectors on Current Layer** does the same for the current
   layer.

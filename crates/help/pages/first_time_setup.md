@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-11-30
 see-also: getting_started, interface_layout, settings, setup_material, bug_reports, post_processor_management
 icon: file/setup_material.png
 ---
@@ -22,14 +22,14 @@ or if you set it up wrong the first time.
    and bits use.
 3. **What size material do you usually cut?** Its **Width (X)**, **Length (Y)** and
    **Thickness**. New jobs start this size; each job can still be changed with
-   [Setup Material](help:setup_material).
+   [Set Up Material](help:setup_material).
 4. **If PowerWhittle crashes, may it send a crash report to help fix it?** **Yes**, **Ask me
    each time** or **No**. A crash report says what PowerWhittle was doing when it closed;
    your user name, folders and file names are left out of it. See
    [Reporting a bug](help:bug_reports).
 5. **How should the window be laid out?** Click **Ribbon**, **Rail** or **Classic**. Each
    shows a picture of it. Ribbon is picked to start with and suits most people. Change it
-   any time with [Interface Layout](help:interface_layout).
+   any time with [Window Layout](help:interface_layout).
 
 Press **Start using PowerWhittle**. It adds the machine and makes it the one you use, sets
 the job every new file starts with, and puts the starter bits in your units at the top of

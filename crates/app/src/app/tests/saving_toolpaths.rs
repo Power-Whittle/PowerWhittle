@@ -299,7 +299,7 @@ fn job_sheets_take_the_editor_s_style_and_name_their_side() {
     h.frame(vec![]);
     assert!(h.job_sheet_editor_open());
     assert!(
-        h.text_at("Job Setup Sheet Editor").is_some(),
+        h.text_at("Job Sheet Editor").is_some(),
         "the editor is open"
     );
     h.given_options(|o| o.job_sheet.title = "Shop Sheet".into());

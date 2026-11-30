@@ -279,7 +279,12 @@ impl CutCraftApp {
             {
                 true
             }
-            id if id.starts_with(gui::COMMUNITY) || id.starts_with(gui::GUIDE) => true,
+            id if id.starts_with(gui::COMMUNITY)
+                || id.starts_with(gui::GUIDE)
+                || id.starts_with(gui::TOOL_HELP) =>
+            {
+                true
+            }
             id if id.starts_with(gui::SAVE_BRUSH) => self.brush_component(id).is_some(),
             id if id.starts_with(EXPORT_LEVEL) => {
                 self.registry.exporter("export_as_3d_clipart").is_some()
@@ -449,6 +454,10 @@ impl CutCraftApp {
             id if id.starts_with(gui::FOLD_TOOL_GROUPS) => {
                 self.options.general.fold_tool_groups = id.ends_with("true");
                 self.save_options();
+            }
+            id if id.starts_with(gui::TOOL_HELP) => {
+                let tool = &id[gui::TOOL_HELP.len()..];
+                self.info = Some(Info::Help(self.help_topic_of(tool)));
             }
             id if id.starts_with(gui::RIBBON_PIN) => {
                 self.set_ribbon_pin(&id[gui::RIBBON_PIN.len()..]);

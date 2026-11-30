@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 see-also: toolbars, interface_layout, settings, find_tool
 ---
 
@@ -53,6 +53,6 @@ Right-click the tab or the **★** and pick **Detach** to make it a bar again.
 Favourites are kept between runs and are the same in every layout. In the Ribbon, a
 group's list also lets you pin a tool to show it as an icon (see
 [Ribbon layout](help:layout_ribbon)). To pick another layout,
-use [Interface Layout](help:interface_layout).
+use [Window Layout](help:interface_layout).
 
 Want more than one set? Make [toolbars of your own](help:toolbars).

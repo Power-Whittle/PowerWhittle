@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-11-30
 see-also: layout_ribbon, layout_rail, layout_canvas, layout_classic, favourites, find_tool, settings
 ---
 
@@ -14,7 +14,7 @@ buttons sit changes. PowerWhittle starts in **Ribbon**.
 
    ![Step 1](pictures/interface_layout/step-1.png)
 
-2. Press **Interface Layout** (under 2D View Control).
+2. Press **Window Layout** (under 2D View Control).
 
    ![Step 2](pictures/interface_layout/step-2.png)
 
