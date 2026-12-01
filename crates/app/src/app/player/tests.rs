@@ -48,7 +48,7 @@ fn playing() -> Player {
         budget: Duration::from_secs(5),
         ..Player::default()
     };
-    player.start(preview(), 3);
+    player.start(preview(), vec![], 3);
     player
 }
 
@@ -179,4 +179,32 @@ fn a_kept_preview_can_be_taken_up_again_until_it_is_closed() {
         (player.speed - 3.0).abs() < 1e-9,
         "how it plays stays for the next"
     );
+}
+
+#[test]
+fn it_says_where_the_bit_is_in_the_whole_job() {
+    let id = cut_craft_core::document::EntityId;
+    // three toolpaths of 10, 30 and 60 minutes; previewing the second and third
+    let order = [(id(1), 10.0), (id(2), 30.0), (id(3), 60.0)];
+    let previewed = [id(2), id(3)];
+    let at = |k, into| in_job(&order, &previewed, (k, into)).expect("in the job");
+    assert_eq!(
+        at(0, 0.5),
+        InJob {
+            number: 2,
+            count: 3,
+            percent: 25.0
+        },
+        "10 done, half of 30"
+    );
+    assert_eq!(at(1, 1.0).number, 3);
+    assert!((at(1, 1.0).percent - 100.0).abs() < 1e-9);
+}
+
+#[test]
+fn a_job_of_one_toolpath_has_no_whole_job_place() {
+    let id = cut_craft_core::document::EntityId;
+    assert_eq!(in_job(&[(id(1), 10.0)], &[id(1)], (0, 0.5)), None);
+    let order = [(id(1), 10.0), (id(2), 30.0)];
+    assert_eq!(in_job(&order, &[id(9)], (0, 0.5)), None, "not in the job");
 }

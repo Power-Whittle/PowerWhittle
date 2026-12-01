@@ -5,6 +5,7 @@
 //! surfaces made again).
 
 use super::{Material, view3d};
+use cut_craft_core::document::EntityId;
 use cut_craft_core::playback::Playback;
 use std::time::{Duration, Instant};
 
@@ -54,6 +55,8 @@ pub(crate) struct Player {
     pub(super) budget: Duration,
     /// How many times faster than the machine the preview plays (1: the machine's speed).
     pub(super) speed: f64,
+    /// The toolpaths the preview plays, in order: where the bit is in the whole job.
+    pub(super) toolpaths: Vec<EntityId>,
 }
 
 /// What a frame of the player asks of the window.
@@ -82,14 +85,17 @@ impl Default for Player {
             redraw: PLAYBACK_REDRAW,
             budget: PLAYBACK_BUDGET,
             speed: super::PLAYBACK_SPEED,
+            toolpaths: vec![],
         }
     }
 }
 
 impl Player {
-    /// `playback` starts playing, laid out at the job's `revision`; the one kept goes.
-    pub(super) fn start(&mut self, playback: Playback, revision: u64) {
+    /// `playback` of `toolpaths` starts playing, laid out at the job's `revision`; the one
+    /// kept goes.
+    pub(super) fn start(&mut self, playback: Playback, toolpaths: Vec<EntityId>, revision: u64) {
         (self.playback, self.kept, self.revision) = (Some(playback), None, revision);
+        self.toolpaths = toolpaths;
         (self.playing, self.goal) = (true, None);
     }
 
@@ -167,6 +173,38 @@ impl Player {
         frame.finished = playback.finished();
         frame
     }
+}
+
+/// Where the bit is in the whole job: which toolpath of how many, and how far through the
+/// job's machine time.
+#[derive(Debug, PartialEq)]
+pub(super) struct InJob {
+    pub(super) number: usize,
+    pub(super) count: usize,
+    pub(super) percent: f64,
+}
+
+/// Where the bit is in the whole job, `order` being the job's toolpaths in cutting order with
+/// each one's machine time, while it is `into` (0 to 1) through the `k`th of the `previewed`
+/// toolpaths. None for a job of one toolpath (Progress says it all), or a toolpath not in
+/// `order`.
+pub(super) fn in_job(
+    order: &[(EntityId, f64)],
+    previewed: &[EntityId],
+    (k, into): (usize, f64),
+) -> Option<InJob> {
+    let total: f64 = order.iter().map(|(_, t)| t).sum();
+    if order.len() < 2 || total <= 0.0 {
+        return None;
+    }
+    let id = previewed.get(k)?;
+    let i = order.iter().position(|(o, _)| o == id)?;
+    let before: f64 = order[..i].iter().map(|(_, t)| t).sum();
+    Some(InJob {
+        number: i + 1,
+        count: order.len(),
+        percent: (before + into * order[i].1) / total * 100.0,
+    })
 }
 
 #[cfg(test)]

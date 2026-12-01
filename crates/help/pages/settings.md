@@ -89,6 +89,10 @@ ticked under it is remembered for next time.
   **Reset** on its form. Toolpaths always show theirs, so they are not listed. Clicking a
   form's **Close** with the wheel keeps its settings for next time and ticks its tool for
   you. A tool that had saved settings before this version starts ticked.
+- **Close up slider in toolpath previews** adds a second slider under **Progress** while a
+  preview plays. It moves the bit through just the 2 minutes of machine time either side of
+  where it is, so you can go back and forth over one spot. Progress already moves it through
+  the whole preview, so most people never need it.
 
 Like every page, the ticks wait for **Apply**.
 

@@ -286,7 +286,10 @@ fn the_preview_controls_stay_after_stop_to_scrub_back_until_reset() {
     h.click(h.text_at("Stop").unwrap(), Modifiers::NONE);
     assert!(h.playback().is_none() && h.previewed().is_some(), "stopped");
     assert!(h.text_at("Progress").is_some(), "the slider is still there");
-    assert!(h.text_at("Close up").is_some(), "and the fine one");
+    assert!(
+        h.text_at("Close up").is_none(),
+        "the fine one is a YAGNI feature"
+    );
     // the slider dragged back: playing it again from there, paused
     let progress = h.text_at("Progress").unwrap();
     let from = progress + egui::vec2(200.0, 0.0);
@@ -917,4 +920,43 @@ fn the_preview_tab_has_the_detail_slider_always_to_hand() {
             h.texts()
         );
     }
+}
+
+#[test]
+fn the_close_up_slider_shows_only_with_its_yagni_switch() {
+    let mut h = playing_preview();
+    assert!(h.text_at("Progress").is_some());
+    assert!(h.text_at("Close up").is_none(), "off for a new user");
+    h.given_options(|o| {
+        o.yagni.on = true;
+        o.yagni.close_up = true;
+    });
+    h.frame(vec![]);
+    assert!(h.text_at("Close up").is_some(), "switched on in Advanced");
+}
+
+#[test]
+fn a_preview_says_where_the_bit_is_in_the_whole_job() {
+    let mut h = playing_preview();
+    let in_job = |h: &Harness| {
+        h.texts()
+            .into_iter()
+            .find(|t| t.starts_with("Toolpath ") && t.contains("whole job"))
+    };
+    assert_eq!(
+        in_job(&h),
+        None,
+        "a job of one toolpath: Progress says it all"
+    );
+    // a second toolpath, previewed on its own: the second of two in the job
+    h.app.player.close();
+    h.app.invoke(&h.ctx, "profile_toolpath");
+    let params = h.app.form.as_ref().unwrap().params.clone();
+    h.app.apply("profile_toolpath", &params).unwrap();
+    h.app.form = None;
+    let second = *h.doc().toolpaths.keys().last().unwrap();
+    h.app.preview_toolpath(second);
+    h.frame(vec![]);
+    let text = in_job(&h).expect("where it is in the job");
+    assert!(text.starts_with("Toolpath 2 of 2 in the job"), "{text}");
 }

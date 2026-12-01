@@ -134,3 +134,18 @@ panels-toolpaths-changed = ⚠ { $count ->
 preview-coarse = ⚠ Coarse preview: { $spacing } apart
 preview-coarse-big-area = The toolpaths cover a big area, so the preview is drawn about { $spacing } apart to stay quick. Slide toward More detail for finer, if this computer can take it
 preview-coarse-card = This computer's graphics card takes no more points, so the preview is drawn about { $spacing } apart. The toolpaths and their G-code are not affected
+# A toolpath preview's sliders and the line under them.
+panels-progress = Progress
+    .tooltip = Where the bit is in this preview: drag to move it on or back
+panels-close-up = Close up
+    .tooltip = The 2 minutes of machine time either side of the bit: drag to go back and forth over one spot
+panels-note-cutting-up-to = Cutting up to { $goal }%: { $done }% so far. Stop (Esc) stops it here
+panels-note-time-left = Machine time left: about { $left }. Speed it up, drag Progress on, or Stop (Esc) to keep what is cut
+panels-note-time-left-watch = Machine time left: about { $left }, { $watch } at ×{ $speed }. Speed it up, drag Progress on, or Stop (Esc) to keep what is cut
+panels-note-played-through = Played through. Drag Progress to look back over it; Run plays it again
+panels-note-played-through-close-up = Played through. Drag Progress or Close up to look back over it; Run plays it again
+panels-note-stopped = Stopped at { $done }%. Drag Progress to look again; Run goes on
+panels-note-stopped-close-up = Stopped at { $done }%. Drag Progress or Close up to look again; Run goes on
+panels-note-paused = Paused. Run goes on; Stop (Esc) keeps what is cut
+# Where the bit is among all the job's toolpaths, under a preview's controls.
+panels-in-job = Toolpath { $number } of { $count } in the job, { $percent }% through the whole job
