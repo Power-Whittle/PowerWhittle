@@ -6,6 +6,7 @@ use powerwhittle_core::component::Component;
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Path, Point, Rect};
 use powerwhittle_core::params::Xy;
+use powerwhittle_core::selection::End;
 use powerwhittle_core::trace::{self, Fit};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
@@ -295,14 +296,13 @@ fn envelope(
     p: &Params,
     area: Rect,
 ) -> Result<(Envelope, Vec<EntityId>), CommandError> {
-    let picked: Vec<EntityId> = doc.selection.iter().copied().collect();
     let curves = p.mode.guides();
-    if picked.len() < curves {
+    let used = doc.selection.references(curves, End::Last);
+    if used.len() < curves {
         return Err(CommandError::Failed(format!(
-            "pick {curves} open vector(s) to distort along last"
+            "pick {curves} open vector(s) to distort along last, or Ctrl+click to mark them"
         )));
     }
-    let used = picked[picked.len() - curves..].to_vec();
     let c = p.corners;
     let made = match p.mode {
         Mode::BoundingBox => Envelope {
@@ -373,9 +373,10 @@ impl Command for DistortObject {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let picked: Vec<EntityId> = doc.selection.iter().copied().collect();
         let curves = p.mode.guides();
-        let vectors = picked[..picked.len().saturating_sub(curves)].to_vec();
+        let vectors = doc
+            .selection
+            .others(&doc.selection.references(curves, End::Last));
         let components: Vec<EntityId> = doc
             .selected_components
             .iter()
@@ -669,6 +670,29 @@ mod tests {
     #[test]
     fn nothing_selected_is_an_error() {
         assert!(rejection::<DistortObject>(&Params::default()).contains("Select what to work on"));
+    }
+    #[test]
+    fn a_marked_curve_is_followed_whatever_the_pick_order() {
+        let (mut doc, id) = square();
+        let arch: Vec<Point> = (0..=40)
+            .map(|i| {
+                let x = f64::from(i);
+                Point::new(x, 10.0 * (x / 40.0 * std::f64::consts::PI).sin())
+            })
+            .collect();
+        let curve = line(&mut doc, &arch);
+        doc.selection = [curve, id].into();
+        doc.selection.toggle_mark(curve);
+        run_on::<DistortObject>(
+            &mut doc,
+            &Params {
+                mode: Mode::AlongCurve,
+                ..Params::default()
+            },
+        );
+        let on_curve = |q: Point| arch.iter().any(|&a| a.distance(q) < 0.3);
+        let points = doc.vectors[&id].flatten(0.01);
+        assert!(points.iter().filter(|&&q| on_curve(q)).count() > 5);
     }
 }
 

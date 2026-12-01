@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: space_vertically, align_left, center_horizontally
+see-also: space_vertically, align_left, center_horizontally, reference_shapes
 ---
 
 **Space Horizontally** spreads the selected objects so the gaps between them across the job are
@@ -26,3 +26,7 @@ even. It is in **Edit ▸ Align Selected Objects**.
   put.
 
 See [Space Vertically](help:space_vertically) for spacing up the job.
+
+## Good to know
+
+- **Inside Last Vector** spreads them inside the vector marked **1** with **Ctrl+click**, else the last picked. See [Reference shapes](help:reference_shapes).

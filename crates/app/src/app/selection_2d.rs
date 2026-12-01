@@ -219,6 +219,8 @@ impl CutCraftApp {
                     == Some(Handle::Move);
                 if on_middle {
                     self.rotating ^= true;
+                } else if ui.input(|i| i.modifiers.command) {
+                    self.mark_click(at, reach);
                 } else {
                     self.click_select(at, shift, reach);
                 }

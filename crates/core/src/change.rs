@@ -616,7 +616,16 @@ impl Change {
                 (item, lo, hi)
             })
             .collect();
-        let frame = if inside_last { items.pop() } else { None };
+        // the frame: the vector marked 1, else the one picked last
+        let frame = if inside_last {
+            let reference = doc.selection.references(1, crate::selection::End::Last);
+            items
+                .iter()
+                .position(|(item, ..)| reference.iter().any(|id| item.contains(id)))
+                .map(|at| items.remove(at))
+        } else {
+            None
+        };
         if frame.is_some() && items.is_empty() {
             return Err(CommandError::Failed(
                 "select the objects to space, then the vector to space them inside".into(),

@@ -99,15 +99,9 @@ impl Command for EditPicture {
         }
     }
 
-    /// The picture picked first, or else the newest, as the other picture tools pick.
+    /// The picture picked last, or else the newest, as the other picture tools pick.
     fn initial_params(doc: &Document) -> Params {
-        let bitmap = doc
-            .selected_bitmaps
-            .iter()
-            .copied()
-            .find(|id| doc.bitmaps.contains_key(id))
-            .or_else(|| doc.bitmaps.keys().next_back().copied())
-            .unwrap_or(EntityId(1));
+        let bitmap = doc.toolpath_bitmap(None).map_or(EntityId(1), |(id, _)| id);
         Params {
             bitmap,
             ..Params::default()
@@ -317,6 +311,16 @@ mod tests {
         doc.apply(&c.finish()).unwrap();
         doc.selected_bitmaps.clear();
         assert_eq!(EditPicture::initial_params(&doc).bitmap, newer);
+    }
+
+    #[test]
+    fn with_two_picked_it_edits_the_one_picked_last_like_the_other_picture_tools() {
+        let mut doc = picture();
+        let mut c = Change::builder(&doc);
+        let newer = c.add_bitmap(doc.bitmaps[&EntityId(1)].clone());
+        doc.apply(&c.finish()).unwrap();
+        doc.selected_bitmaps = [newer, EntityId(1)].into();
+        assert_eq!(EditPicture::initial_params(&doc).bitmap, EntityId(1));
     }
 
     #[test]

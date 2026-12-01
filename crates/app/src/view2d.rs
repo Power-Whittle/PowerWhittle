@@ -1032,6 +1032,7 @@ fn paint_vectors(
             painter.add(Shape::line(screen(path), stroke));
         }
     }
+    paint_references(painter, ui, doc, screen, width);
     let red = Stroke::new(2.0 * width, visuals.error_fg_color);
     painter.extend(
         common_lines(ui.ctx(), doc, stamp)
@@ -1039,6 +1040,38 @@ fn paint_vectors(
             .filter(|span| keep(span))
             .map(|span| Shape::line(screen(span), red)),
     );
+}
+
+/// The marked reference shapes: solid magenta, twice as thick, each with its number in a
+/// magenta dot at its start.
+fn paint_references(
+    painter: &egui::Painter,
+    ui: &egui::Ui,
+    doc: &Document,
+    screen: &dyn Fn(&Path) -> Vec<Pos2>,
+    width: f32,
+) {
+    let magenta = crate::form::reference_colour(ui.visuals().dark_mode);
+    let font = egui::TextStyle::Small.resolve(ui.style());
+    let radius = font.size * 0.75;
+    for (i, id) in doc.selection.marks().iter().enumerate() {
+        let Some(path) = doc.vectors.get(id).filter(|_| doc.shown(*id)) else {
+            continue;
+        };
+        let points = screen(path);
+        let Some(&start) = points.first() else {
+            continue;
+        };
+        painter.add(Shape::line(points, Stroke::new(2.0 * width, magenta)));
+        painter.circle_filled(start, radius, magenta);
+        painter.text(
+            start,
+            egui::Align2::CENTER_CENTER,
+            (i + 1).to_string(),
+            font.clone(),
+            egui::Color32::WHITE,
+        );
+    }
 }
 
 /// The job's common lines (see [`powerwhittle_core::common_lines`]) as paths, found again only

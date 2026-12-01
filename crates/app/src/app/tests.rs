@@ -35,6 +35,7 @@ mod moving;
 mod node_edit_on_click;
 mod nodes_and_text;
 mod previews;
+mod reference_marks;
 mod ribbon;
 mod rotary;
 mod rotary_wrap;

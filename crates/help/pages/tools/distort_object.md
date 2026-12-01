@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: transform, set_size, two_rail_sweep
+see-also: transform, set_size, two_rail_sweep, reference_shapes
 ---
 
 ## Steps
@@ -16,3 +16,7 @@ see-also: transform, set_size, two_rail_sweep
 3. Drag the corner handles to bend it.
 
    ![Step 3](pictures/distort_object/step-3.png)
+
+## Good to know
+
+- The curve (or the two curves, or the envelope) is the shape marked **1** (and **2**) with **Ctrl+click**, else the last picked. See [Reference shapes](help:reference_shapes).

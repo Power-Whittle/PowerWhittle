@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: extrude_and_weave, cross_section, create_shape
+see-also: extrude_and_weave, cross_section, create_shape, reference_shapes
 ---
 
 ## Steps
@@ -20,3 +20,7 @@ see-also: extrude_and_weave, cross_section, create_shape
 4. The cross-section is swept along the rails into a 3D part.
 
    ![Step 4](pictures/two_rail_sweep/step-4.png)
+
+## Good to know
+
+- The rails are the two shapes marked **1** and **2** with **Ctrl+click**, else the first two picked. See [Reference shapes](help:reference_shapes).

@@ -75,6 +75,9 @@ status-toolpaths-not-saved = Toolpaths not saved
 ## Selecting and snapping
 # $kind: what it snapped to, such as midpoint.
 status-snap-picked = Snap picked: this point is kept on the { $kind }. Press Delete to let it go.
+# $number: the reference's number, 1 for the first marked.
+status-reference-marked = Marked as reference { $number }: tools that work against a shape (a boundary, a mirror line, a rail) use it. Ctrl+click it again to take the mark off.
+status-reference-unmarked = Reference mark taken off
 status-stepped-out-to-group = Stepped out to the group around it
 status-stepped-out-of-group = Stepped out of the group: a click picks whole groups again
 

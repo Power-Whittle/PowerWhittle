@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover
+see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover, reference_shapes
 ---
 
 ## Steps
@@ -34,3 +34,4 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover
 When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 
 The **Bit** box on the form says which bit cuts it: **Select…** picks another from the [Bit Library](help:tool_database), and **Edit…** changes its sizes, feeds and speeds there.
+- The profile is the open line marked **1** with **Ctrl+click**, else the open line picked last. See [Reference shapes](help:reference_shapes).

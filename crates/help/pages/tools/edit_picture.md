@@ -16,3 +16,7 @@ see-also: crop_bitmap, bitmap_properties, laser_picture_toolpath
 3. Move the sliders for contrast, brightness and gamma; tick Invert to swap light and dark.
 
    ![Step 3](pictures/edit_picture/step-3.png)
+
+## Good to know
+
+- With several pictures picked, it edits the one picked last, as the other picture tools do.

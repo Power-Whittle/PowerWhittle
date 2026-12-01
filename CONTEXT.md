@@ -78,6 +78,12 @@ _Avoid_: path optimisation (too broad), start depth from another toolpath, rest 
 **Across air**:
 How air removal gets the bit across air: **Lift and rapid** (the usual, only where quicker) or **Stay down at a fast feed** (the same path at the machine's top feed, slowing to the cutting feed before it meets material). A user setting in Options.
 
+## Selecting
+
+**Reference shape**:
+A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a moulding's profile, the frame shapes are spaced inside. The user marks them with Ctrl+click (magenta, numbered 1, 2, 3); with none marked, the tool falls back to pick order (picked last, or for rails picked first). Every tool asks `Selection::references` for them. See ADR 0003.
+_Avoid_: last selected, key object, cutter (a cutter is a bit)
+
 ## Relationships
 
 - **Air removal** counts only toolpaths in the same save: a toolpath saved on its own starts on uncut material and keeps every pass. A move that touches material is kept.
