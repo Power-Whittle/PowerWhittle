@@ -245,7 +245,7 @@ impl CutCraftApp {
     pub(super) fn shortcuts(&mut self, ctx: &egui::Context) {
         // while a slow job runs, the window only shows its progress; while a shortcut is
         // being set, the keys and buttons pressed are for it
-        if self.busy.is_some() || self.capture.is_some() {
+        if self.busy.is_some() || self.capture.is_some() || self.shortcut_find.lookup {
             return;
         }
         self.dialog_help(ctx);

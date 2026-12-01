@@ -123,6 +123,45 @@ impl Harness {
         self.app.shortcut_rows(search)
     }
 
+    /// The Shortcuts page's rows with `search` typed and `show` picked.
+    pub(in super::super) fn shortcut_rows_showing(
+        &self,
+        search: &str,
+        show: crate::app::shortcuts_page::Show,
+    ) -> Vec<crate::app::shortcuts_page::Row> {
+        self.app.shortcut_rows_showing(search, show)
+    }
+
+    /// The shortcut `search` names, when nothing runs it.
+    pub(in super::super) fn shortcut_free(&self, search: &str) -> Option<String> {
+        self.app.shortcut_free(search)
+    }
+
+    /// Types `search` in the Shortcuts page's Find box.
+    pub(in super::super) fn search_shortcuts(&mut self, search: &str) {
+        search.clone_into(&mut self.app.shortcut_find.search);
+    }
+
+    /// What the Shortcuts page's Find box holds.
+    pub(in super::super) fn shortcut_search(&self) -> &str {
+        &self.app.shortcut_find.search
+    }
+
+    /// Presses Open All (`true`) or Close All on the Shortcuts page.
+    pub(in super::super) fn fold_shortcut_groups(&mut self, open: bool) {
+        self.app.shortcut_find.fold = Some(open);
+    }
+
+    /// Presses Press a Key… on the Shortcuts page.
+    pub(in super::super) fn look_up_a_key(&mut self) {
+        self.app.shortcut_find.lookup = true;
+    }
+
+    /// Whether the Shortcuts page waits for a key to look up.
+    pub(in super::super) fn looking_up_a_key(&self) -> bool {
+        self.app.shortcut_find.lookup
+    }
+
     // ---- crashes ----
 
     /// Starts after a crash that left `crash` as its log.

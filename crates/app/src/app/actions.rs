@@ -239,7 +239,7 @@ impl CutCraftApp {
             options_editor: super::options_editor::OptionsEditor::default(),
             web_api: super::web_api::WebApi::default(),
             capture: None,
-            shortcut_search: String::new(),
+            shortcut_find: super::shortcuts_page::Find::default(),
             split: None,
             split_layout: super::split_views::SplitLayout::default(),
             clipart: crate::clipart::Clipart::default(),

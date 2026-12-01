@@ -113,6 +113,7 @@ mod screenshots;
 mod selection_2d;
 mod send;
 mod setup_material;
+mod shortcut_groups;
 mod shortcuts_page;
 mod snapping;
 mod spelling;
@@ -976,8 +977,9 @@ pub(crate) struct CutCraftApp {
     /// A shortcut being set in Options ▸ Mouse and Shortcuts: the next key or mouse button
     /// pressed is taken for it, and runs nothing.
     capture: Option<ShortcutCapture>,
-    /// What the shortcut list is narrowed to, typed in its search box.
-    shortcut_search: String,
+    /// What the shortcut list is narrowed to: the words typed in its Find box, its Show
+    /// buttons, and a key being looked up.
+    shortcut_find: shortcuts_page::Find,
     /// Both views shown at once.
     split: Option<Split>,
     /// How the two views share the room while both show.

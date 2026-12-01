@@ -582,6 +582,16 @@ setting-invert-pinch-zoom-56b634 = Invert pinch zoom
 setting-pinching-zooms-in-instead-of-b05807 = Pinching zooms in instead of out on a trackpad or touch screen
 setting-invert-two-finger-pan-62aa58 = Invert two-finger pan
 setting-in-trackpad-mode-the-view-527a0e = In Trackpad mode, the view moves against your fingers instead of with them
+setting-shortcut-list-53f495 = Shortcut list
+setting-how-the-shortcut-list-below-6cc925 =
+    How the shortcut list below is laid out: folded into groups (moving the view, files,
+    editing, each tab's tools, ...), or every action in one list by name
+setting-in-groups-931efa = In groups
+setting-folded-into-groups-mouse-and-9c9b66 =
+    Folded into groups: Mouse and view, File, Edit and select, each tab's tools, Machine,
+    and Windows, settings and help
+setting-one-list-a-to-z-b4518f = One list, A to Z
+setting-every-action-in-one-list-fde909 = Every action in one list, by name
 setting-spacemouse-4e8804 = SpaceMouse
 setting-a-3dconnexion-spacemouse-turning-the-c69924 = A 3Dconnexion SpaceMouse turning the 3D view (Linux, through spacenavd).
 setting-mode-4e7732 = Mode
