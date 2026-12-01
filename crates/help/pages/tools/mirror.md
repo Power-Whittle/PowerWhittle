@@ -19,4 +19,4 @@ see-also: rotate, copy_to_other_side, transform, reference_shapes
 
 ## Good to know
 
-- **Mirror about a line** uses the line marked **1** with **Ctrl+click**, else the line picked last. See [Reference shapes](help:reference_shapes).
+- **Mirror about a line** uses the line picked last, drawn magenta while the form is open; press **Choose** to pick another. See [Reference shapes](help:reference_shapes).

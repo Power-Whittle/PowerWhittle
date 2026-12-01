@@ -3,7 +3,7 @@
 //! into the profile. Passes can be spaced along the profile's slope (vary stepover), and a
 //! larger clearance bit can rough it first in levels, leaving an allowance, its own toolpath.
 
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::entry::Ways;
 use powerwhittle_core::geometry::{Path, Point, winding};
 use powerwhittle_core::glam::DVec3;
@@ -205,6 +205,23 @@ impl Command for MouldingToolpath {
         }
     }
 
+    /// The profile: the vector chosen with Choose, else the open vector picked last.
+    fn references(doc: &Document, _p: &Params) -> Vec<EntityId> {
+        doc.selection
+            .marks()
+            .first()
+            .copied()
+            .or_else(|| {
+                doc.selection
+                    .iter()
+                    .rev()
+                    .copied()
+                    .find(|id| !doc.vectors[id].closed)
+            })
+            .into_iter()
+            .collect()
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         ensure_positive("bit diameter", p.tool.diameter)?;
         let stepover = p.tool.finishing_stepover();
@@ -213,25 +230,19 @@ impl Command for MouldingToolpath {
                 "the bit's finishing stepover must be more than 0% and at most 100%: set it in the Bit Library".into(),
             ));
         }
-        // the profile is the vector marked 1, else the open vector picked last
-        let mut ids: Vec<_> = doc.selection.iter().copied().collect();
-        let marked = doc.selection.marks().first().copied();
-        if marked.is_some_and(|id| doc.vectors[&id].closed) {
-            return Err(CommandError::Failed(
-                "the profile (the vector marked 1) must be open. Ctrl+click an open vector to \
-                 mark it instead"
-                    .into(),
-            ));
-        }
-        let Some(at) = marked
-            .and_then(|m| ids.iter().position(|&id| id == m))
-            .or_else(|| ids.iter().rposition(|id| !doc.vectors[id].closed))
-        else {
+        let Some(profile_id) = Self::references(doc, p).first().copied() else {
             return Err(CommandError::Failed(
                 "select the drive rails and an open cross-section profile".into(),
             ));
         };
-        let profile_id = ids.remove(at);
+        if doc.vectors[&profile_id].closed {
+            return Err(CommandError::Failed(
+                "the profile (the vector chosen with Choose) must be open. Press Choose and \
+                 click an open vector"
+                    .into(),
+            ));
+        }
+        let ids = doc.selection.others(&[profile_id]);
         if ids.is_empty() {
             return Err(CommandError::Failed(
                 "select a drive rail as well as the profile".into(),
@@ -848,5 +859,17 @@ mod tests {
         doc.apply(&change).unwrap();
         let t = doc.toolpaths.values().next().unwrap();
         assert_eq!(t.vectors[0], EntityId(1), "the profile comes first");
+    }
+
+    #[test]
+    fn its_reference_is_the_profile() {
+        use powerwhittle_core::document::EntityId;
+        let rail = Path::polyline(&[Point::new(0.0, 50.0), Point::new(100.0, 50.0)], false);
+        let mut doc = powerwhittle_core::testing::document_with(vec![chamfered_profile(), rail]);
+        doc.selection = [EntityId(2), EntityId(1)].into();
+        assert_eq!(
+            MouldingToolpath::references(&doc, &end_mill()),
+            [EntityId(1)]
+        );
     }
 }

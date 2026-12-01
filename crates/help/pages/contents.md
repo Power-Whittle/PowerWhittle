@@ -45,8 +45,8 @@ a CNC machine cuts them with.
   height with its height buttons, and Auto-rotate to see the job from every side.
 - [Groups](help:groups): step inside a group to change one thing in it; text in a
   group stays editable.
-- [Reference shapes](help:reference_shapes): Ctrl+click the boundary, mirror line or rails
-  a tool works against; it turns magenta and numbered.
+- [Reference shapes](help:reference_shapes): the boundary, mirror line or rails a tool works
+  against, shown magenta, and Choose to pick another.
 - [Checks before cutting](help:checks_before_cutting): what PowerWhittle checks before
   it saves your toolpaths, what each check protects you from, and how to fix what it finds.
 - [Changing settings](help:settings): Edit ▸ Options, and how Apply, Cancel and Close

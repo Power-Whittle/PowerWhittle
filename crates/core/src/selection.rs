@@ -107,6 +107,11 @@ impl Selection {
         true
     }
 
+    /// Takes every mark off; the selection stays.
+    pub fn clear_marks(&mut self) {
+        self.marks.clear();
+    }
+
     /// Keeps `old`'s marks on the shapes still selected here, in their order.
     pub fn keep_marks_from(&mut self, old: &Self) {
         self.marks = old

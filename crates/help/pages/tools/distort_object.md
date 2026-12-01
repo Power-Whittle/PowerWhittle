@@ -19,4 +19,4 @@ see-also: transform, set_size, two_rail_sweep, reference_shapes
 
 ## Good to know
 
-- The curve (or the two curves, or the envelope) is the shape marked **1** (and **2**) with **Ctrl+click**, else the last picked. See [Reference shapes](help:reference_shapes).
+- The curve (or the two curves, or the envelope) is the shape picked last (two curves: the last two), drawn magenta while the form is open; press **Choose** to pick others. See [Reference shapes](help:reference_shapes).

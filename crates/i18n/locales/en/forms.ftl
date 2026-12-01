@@ -170,3 +170,11 @@ bit-stepover-finishing = Finishing Stepover
 bit-stepover-most = up to { $most } % ({ $distance }) for this bit
 # What the stepover typed is on this bit, such as 1.27 mm.
 bit-stepover-distance = = { $distance }
+
+## Choosing the shape a tool works against (its boundary, line or rails)
+form-choose-reference = Choose
+form-choose-reference-hover = Click a shape in the 2D view to be the one this tool works against, in magenta. It is added to the selection if it isn't in it; the one it replaces is worked on like the rest.
+form-reference-picked-last = Works against: the magenta shape (picked last)
+form-reference-picked-first = Works against: the magenta shapes (picked first)
+form-reference-chosen = Works against: the magenta shape you chose
+form-reference-choosing = Click the shape to work against…

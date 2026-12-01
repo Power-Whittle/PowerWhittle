@@ -27,10 +27,10 @@ see-also: interactive_vector_trim, cut_vector, weld_vectors, reference_shapes
 ## Good to know
 
 - Every selected shape is trimmed at once, all against the one boundary. With a rectangle and
-  four circles sitting on its edges, mark the rectangle and set **Clear** to **Inside
+  four circles sitting on its edges, make the rectangle the magenta boundary and set **Clear** to **Inside
   boundary**: each circle keeps only its arc outside the rectangle.
-- The boundary is the closed shape marked **1** with **Ctrl+click** (it turns magenta), else
-  the shape picked last. After **Ctrl+A** "picked last" is just the shape drawn last, so mark
-  the boundary. See [Reference shapes](help:reference_shapes).
+- While the form is open the boundary is drawn in magenta: the shape picked last. After
+  **Ctrl+A** that is just the shape drawn last; press **Choose** and click the right one. The
+  old one is trimmed with the rest. See [Reference shapes](help:reference_shapes).
 - A closed shape that crosses the boundary comes back as open pieces. The boundary itself is
   never changed.

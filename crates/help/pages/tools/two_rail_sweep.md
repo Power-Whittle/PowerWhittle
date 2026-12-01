@@ -23,4 +23,4 @@ see-also: extrude_and_weave, cross_section, create_shape, reference_shapes
 
 ## Good to know
 
-- The rails are the two shapes marked **1** and **2** with **Ctrl+click**, else the first two picked. See [Reference shapes](help:reference_shapes).
+- The rails are the two shapes picked first, drawn magenta while the form is open; press **Choose** to pick others. See [Reference shapes](help:reference_shapes).

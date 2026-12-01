@@ -288,12 +288,12 @@ error-there-is-no-other-visible-5259f7 = there is no other visible layer to merg
 error-show-the-toolpaths-to-merge-ed1e3d = show the toolpaths to merge in the toolpath list
 
 ## commands/mirror/src/lib.rs
-error-the-mirror-line-the-vector-b896c8 = the mirror line (the vector marked 1, else the one picked last) has its two ends together. Pick a straight line to mirror about
+error-the-mirror-line-the-vector-c8e64c = the mirror line (the vector picked last, or the one chosen with Choose) has its two ends together. Pick a straight line to mirror about
 error-pick-the-objects-then-last-d63646 = pick the objects, then last the line to mirror them about
 
 ## commands/moulding-toolpath/src/lib.rs
-error-the-profile-the-vector-marked-e08f14 = the profile (the vector marked 1) must be open. Ctrl+click an open vector to mark it instead
 error-select-the-drive-rails-and-702bd8 = select the drive rails and an open cross-section profile
+error-the-profile-the-vector-chosen-3c64f2 = the profile (the vector chosen with Choose) must be open. Press Choose and click an open vector
 error-select-a-drive-rail-as-68d510 = select a drive rail as well as the profile
 
 ## commands/move-node/src/lib.rs
@@ -483,7 +483,7 @@ error-nothing-to-trace-set-another-f93ed0 = nothing to trace. Set another thresh
 error-this-picture-has-no-colours-fd9e95 = this picture has no colours. Set the trace to black and white
 
 ## commands/trim-objects/src/lib.rs
-error-the-boundary-the-shape-marked-050349 = the boundary (the shape marked 1, else the one picked last) must be closed. Ctrl+click a closed vector to mark it
+error-the-boundary-the-shape-picked-c73145 = the boundary (the shape picked last, or the one chosen with Choose) must be closed. Press Choose and click a closed vector
 error-pick-the-objects-to-trim-06a68c = pick the objects to trim, then last the boundary
 
 ## commands/turn-and-spin/src/lib.rs

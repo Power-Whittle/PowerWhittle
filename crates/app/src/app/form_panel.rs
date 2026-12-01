@@ -357,6 +357,7 @@ impl CutCraftApp {
             .show(ui, |ui| {
                 ui.add_space(ui.spacing().item_spacing.y);
                 self.form_error(ui);
+                self.reference_choice(ui);
                 self.form_buttons(ui);
             });
         // Notes fill the panel with their own editor and Variable Explorer

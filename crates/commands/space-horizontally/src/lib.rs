@@ -1,7 +1,8 @@
 //! Space Horizontally: evenly spaces the selected objects along x, the outermost staying put.
 
 use powerwhittle_core::Sequence;
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -41,6 +42,15 @@ impl Command for SpaceHorizontally {
             icon: "",
             shortcut: "",
             form: Form::Apply,
+        }
+    }
+
+    /// Inside last vector: the frame, picked last or chosen with Choose.
+    fn references(doc: &Document, p: &Params) -> Vec<EntityId> {
+        if p.inside_last_vector {
+            doc.selection.references(1, End::Last)
+        } else {
+            Vec::new()
         }
     }
 
@@ -188,4 +198,21 @@ fn a_marked_frame_is_spaced_inside_whatever_the_pick_order() {
         "{starts:?}"
     );
     assert!(starts[2].abs() < 1e-9, "the frame stays");
+}
+
+#[cfg(test)]
+#[test]
+fn only_inside_last_vector_has_a_reference_the_frame() {
+    use powerwhittle_core::testing::{document_with, square};
+    let doc = document_with(vec![square(0.0, 0.0, 10.0), square(30.0, 0.0, 10.0)]);
+    let ids: Vec<_> = doc.selection.iter().copied().collect();
+    let inside = Params {
+        inside_last_vector: true,
+        ..Params::default()
+    };
+    assert_eq!(SpaceHorizontally::references(&doc, &inside), [ids[1]]);
+    assert_eq!(
+        SpaceHorizontally::references(&doc, &Params::default()),
+        Vec::<EntityId>::new()
+    );
 }

@@ -332,6 +332,40 @@ impl Canvas {
         self.response.drag_stopped_by(PointerButton::Primary)
     }
 
+    /// The shapes the open tool works against (`references`, in order): solid magenta,
+    /// twice as thick as a line, each numbered in a magenta dot at its start.
+    pub fn paint_references(&self, ui: &egui::Ui, doc: &Document, references: &[EntityId]) {
+        let painter = ui.painter_at(self.area);
+        let t = self.transform;
+        let tolerance = f64::from(0.5 / (ui.ctx().pixels_per_point() * t.scale));
+        let width = ui.visuals().widgets.noninteractive.fg_stroke.width;
+        let magenta = crate::form::reference_colour(ui.visuals().dark_mode);
+        let font = egui::TextStyle::Small.resolve(ui.style());
+        let radius = font.size * 0.75;
+        for (i, id) in references.iter().enumerate() {
+            let Some(path) = doc.vectors.get(id).filter(|_| doc.shown(*id)) else {
+                continue;
+            };
+            let points: Vec<Pos2> = path
+                .flatten(tolerance)
+                .into_iter()
+                .map(|p| t.to_screen(p))
+                .collect();
+            let Some(&start) = points.first() else {
+                continue;
+            };
+            painter.add(Shape::line(points, Stroke::new(2.0 * width, magenta)));
+            painter.circle_filled(start, radius, magenta);
+            painter.text(
+                start,
+                egui::Align2::CENTER_CENTER,
+                (i + 1).to_string(),
+                font.clone(),
+                egui::Color32::WHITE,
+            );
+        }
+    }
+
     /// Rulers along the top and left, in the job's units.
     #[expect(
         clippy::cast_possible_truncation,
@@ -1032,7 +1066,6 @@ fn paint_vectors(
             painter.add(Shape::line(screen(path), stroke));
         }
     }
-    paint_references(painter, ui, doc, screen, width);
     let red = Stroke::new(2.0 * width, visuals.error_fg_color);
     painter.extend(
         common_lines(ui.ctx(), doc, stamp)
@@ -1040,38 +1073,6 @@ fn paint_vectors(
             .filter(|span| keep(span))
             .map(|span| Shape::line(screen(span), red)),
     );
-}
-
-/// The marked reference shapes: solid magenta, twice as thick, each with its number in a
-/// magenta dot at its start.
-fn paint_references(
-    painter: &egui::Painter,
-    ui: &egui::Ui,
-    doc: &Document,
-    screen: &dyn Fn(&Path) -> Vec<Pos2>,
-    width: f32,
-) {
-    let magenta = crate::form::reference_colour(ui.visuals().dark_mode);
-    let font = egui::TextStyle::Small.resolve(ui.style());
-    let radius = font.size * 0.75;
-    for (i, id) in doc.selection.marks().iter().enumerate() {
-        let Some(path) = doc.vectors.get(id).filter(|_| doc.shown(*id)) else {
-            continue;
-        };
-        let points = screen(path);
-        let Some(&start) = points.first() else {
-            continue;
-        };
-        painter.add(Shape::line(points, Stroke::new(2.0 * width, magenta)));
-        painter.circle_filled(start, radius, magenta);
-        painter.text(
-            start,
-            egui::Align2::CENTER_CENTER,
-            (i + 1).to_string(),
-            font.clone(),
-            egui::Color32::WHITE,
-        );
-    }
 }
 
 /// The job's common lines (see [`powerwhittle_core::common_lines`]) as paths, found again only

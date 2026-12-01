@@ -227,6 +227,13 @@ pub trait Command: 'static {
         false
     }
 
+    /// The selected shapes this command works against rather than on (a boundary, a mirror
+    /// line, rails), from [`crate::selection::Selection::references`]: drawn magenta while
+    /// its form is open. None for most commands.
+    fn references(_doc: &Document, _params: &Self::Params) -> Vec<crate::document::EntityId> {
+        Vec::new()
+    }
+
     fn run(doc: &Document, params: &Self::Params) -> Result<Change, CommandError>;
 }
 
@@ -304,6 +311,10 @@ pub trait DynCommand: Send + Sync {
     fn reopens(&self, _doc: &Document) -> bool {
         false
     }
+    /// [`Command::references`]; none when `params` don't read.
+    fn references(&self, _doc: &Document, _params: &Value) -> Vec<crate::document::EntityId> {
+        Vec::new()
+    }
     /// Whether the command can be drawn with the mouse.
     fn interactive(&self) -> bool;
     /// The params a drag describes; an error for commands that are not interactive.
@@ -363,6 +374,10 @@ impl<C: Command> DynCommand for Erased<C> {
 
     fn reopens(&self, doc: &Document) -> bool {
         C::reopens(doc)
+    }
+
+    fn references(&self, doc: &Document, params: &Value) -> Vec<crate::document::EntityId> {
+        C::Params::deserialize(params).map_or_else(|_| Vec::new(), |p| C::references(doc, &p))
     }
 
     fn interactive(&self) -> bool {

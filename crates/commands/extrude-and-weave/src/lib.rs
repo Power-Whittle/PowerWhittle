@@ -8,7 +8,7 @@
 
 use cmd_two_rail_sweep::{Section, height as section_height};
 use powerwhittle_core::component::{Combine, Component};
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Path, Point, Rect};
 use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
@@ -176,10 +176,16 @@ impl Command for ExtrudeAndWeave {
         }
     }
 
+    /// The drive rails: picked first, or chosen with Choose.
+    fn references(doc: &Document, p: &Params) -> Vec<EntityId> {
+        let count = usize::try_from(p.rails.max(1)).unwrap_or(usize::MAX);
+        doc.selection.references(count, End::First)
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         let count = usize::try_from(p.rails.max(1)).unwrap_or(usize::MAX);
         // the rails: the vectors marked 1, 2, ..., else the first picked
-        let rail_ids = doc.selection.references(count, End::First);
+        let rail_ids = Self::references(doc, p);
         if rail_ids.len() < count {
             return Err(CommandError::Failed(format!(
                 "select the {count} drive rail(s), then the cross-sections"
@@ -828,6 +834,16 @@ mod tests {
         assert_eq!(
             format!("{:?}", got.height_at(at)),
             format!("{:?}", expected.height_at(at))
+        );
+    }
+
+    #[test]
+    fn its_references_are_the_rails() {
+        let doc = rail_and_section();
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        assert_eq!(
+            ExtrudeAndWeave::references(&doc, &Params::default()),
+            ids[..1]
         );
     }
 }

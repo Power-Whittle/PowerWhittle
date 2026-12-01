@@ -1,7 +1,8 @@
 //! Space Vertically: evenly spaces the selected objects along y, the outermost staying put.
 
 use powerwhittle_core::Sequence;
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -41,6 +42,15 @@ impl Command for SpaceVertically {
             icon: "",
             shortcut: "",
             form: Form::Apply,
+        }
+    }
+
+    /// Inside last vector: the frame, picked last or chosen with Choose.
+    fn references(doc: &Document, p: &Params) -> Vec<EntityId> {
+        if p.inside_last_vector {
+            doc.selection.references(1, End::Last)
+        } else {
+            Vec::new()
         }
     }
 
@@ -127,4 +137,21 @@ mod tests {
             [100.0, 50.0, 0.0]
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn only_inside_last_vector_has_a_reference_the_frame() {
+    use powerwhittle_core::testing::{document_with, square};
+    let doc = document_with(vec![square(0.0, 0.0, 10.0), square(30.0, 0.0, 10.0)]);
+    let ids: Vec<_> = doc.selection.iter().copied().collect();
+    let inside = Params {
+        inside_last_vector: true,
+        ..Params::default()
+    };
+    assert_eq!(SpaceVertically::references(&doc, &inside), [ids[1]]);
+    assert_eq!(
+        SpaceVertically::references(&doc, &Params::default()),
+        Vec::<EntityId>::new()
+    );
 }

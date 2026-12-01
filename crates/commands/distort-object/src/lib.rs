@@ -297,10 +297,10 @@ fn envelope(
     area: Rect,
 ) -> Result<(Envelope, Vec<EntityId>), CommandError> {
     let curves = p.mode.guides();
-    let used = doc.selection.references(curves, End::Last);
+    let used = DistortObject::references(doc, p);
     if used.len() < curves {
         return Err(CommandError::Failed(format!(
-            "pick {curves} open vector(s) to distort along last, or Ctrl+click to mark them"
+            "pick {curves} open vector(s) to distort along last, or press Choose and click them"
         )));
     }
     let c = p.corners;
@@ -372,11 +372,13 @@ impl Command for DistortObject {
         }
     }
 
+    /// The curve, two curves or envelope: picked last, or chosen with Choose.
+    fn references(doc: &Document, p: &Params) -> Vec<EntityId> {
+        doc.selection.references(p.mode.guides(), End::Last)
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let curves = p.mode.guides();
-        let vectors = doc
-            .selection
-            .others(&doc.selection.references(curves, End::Last));
+        let vectors = doc.selection.others(&Self::references(doc, p));
         let components: Vec<EntityId> = doc
             .selected_components
             .iter()
@@ -693,6 +695,18 @@ mod tests {
         let on_curve = |q: Point| arch.iter().any(|&a| a.distance(q) < 0.3);
         let points = doc.vectors[&id].flatten(0.01);
         assert!(points.iter().filter(|&&q| on_curve(q)).count() > 5);
+    }
+
+    #[test]
+    fn its_references_are_the_curves_it_follows() {
+        let (mut doc, id) = square();
+        let curve = line(&mut doc, &[Point::new(0.0, 0.0), Point::new(40.0, 0.0)]);
+        doc.selection = [id, curve].into();
+        let along = Params {
+            mode: Mode::AlongCurve,
+            ..Params::default()
+        };
+        assert_eq!(DistortObject::references(&doc, &along), [curve]);
     }
 }
 

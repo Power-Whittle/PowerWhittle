@@ -114,15 +114,23 @@ impl Command for TrimObjects {
         }
     }
 
+    /// The boundary: the shape picked last, or the one chosen with Choose, with its group.
+    fn references(doc: &Document, _p: &Params) -> Vec<EntityId> {
+        doc.selection
+            .references(1, End::Last)
+            .first()
+            .map_or_else(Vec::new, |&id| doc.group_members(id))
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let [reference] = doc.selection.references(1, End::Last)[..] else {
+        let boundary = Self::references(doc, p);
+        if boundary.is_empty() {
             return Err(CommandError::NothingSelected);
-        };
-        let boundary: Vec<EntityId> = doc.group_members(reference);
+        }
         if boundary.iter().any(|id| !doc.vectors[id].closed) {
             return Err(CommandError::Failed(
-                "the boundary (the shape marked 1, else the one picked last) must be closed. \
-                 Ctrl+click a closed vector to mark it"
+                "the boundary (the shape picked last, or the one chosen with Choose) must be \
+                 closed. Press Choose and click a closed vector"
                     .into(),
             ));
         }
@@ -384,5 +392,15 @@ mod tests {
         doc.apply(&TrimObjects::run(&doc, &p).unwrap()).unwrap();
         assert!(doc.vectors.contains_key(&rectangle), "the boundary stays");
         assert_eq!(doc.vectors.values().filter(|v| !v.closed).count(), 4);
+    }
+
+    #[test]
+    fn its_reference_is_the_boundary_picked_last_or_marked() {
+        let mut doc = rectangle_with_edge_circles();
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        let p = Params::default();
+        assert_eq!(TrimObjects::references(&doc, &p), [ids[4]]);
+        doc.selection.toggle_mark(ids[0]);
+        assert_eq!(TrimObjects::references(&doc, &p), [ids[0]]);
     }
 }

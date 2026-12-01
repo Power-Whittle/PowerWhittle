@@ -106,6 +106,7 @@ mod player;
 mod preview;
 mod rail_list;
 mod reach;
+mod reference_choice;
 mod reveal;
 mod sample;
 mod saving_checks;
@@ -939,6 +940,9 @@ pub(crate) struct CutCraftApp {
     )>,
     /// The snap mark picked in the 2D view: Delete lets that point go.
     picked_constraint: Option<PickedSnap>,
+    /// Choose pressed in a tool's form: how many shapes the next clicks pick as the ones it
+    /// works against (see `reference_choice`).
+    choosing_reference: Option<usize>,
     /// The window's GPU, when it draws with wgpu, for the 3D view to draw on (the headless
     /// tests have none and draw the meshes above).
     gpu_3d: Option<view3d::gpu::Gpu>,
