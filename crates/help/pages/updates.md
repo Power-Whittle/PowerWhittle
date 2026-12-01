@@ -1,14 +1,14 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-01
 see-also: web_api, contents, settings, backups
 ---
 
 # Updates
 
 PowerWhittle keeps itself up to date in one click. Every time it starts, it asks
-GitHub whether there is a new version. If there is, it asks you:
+GitHub whether there is a new release. If there is, it asks you:
 
-**A new version (0.8.0, say) is available. Download, install and relaunch?**
+**Release 2 is available. Download, install and relaunch?**
 
 ![The Updates window offering a new version, with Install Now, Later and Skip This Version](pictures/update-offer.png)
 
@@ -18,10 +18,25 @@ GitHub whether there is a new version. If there is, it asks you:
   is still offered, and **Help ▸ Check for Updates** still finds it.
 
 **Help ▸ Check for Updates** asks GitHub straight away, whenever you like. So does the
-version number in the bottom-right corner of the window: right-click it (for example
-**v0.7.6**) and choose **Check for Updates…**.
+release name in the bottom-right corner of the window: right-click it (for example
+**Release 1**) and choose **Check for Updates…**.
 
 ![Right-clicking the version number in the bottom-right corner, with Check for Updates in its menu](pictures/update-version-menu.png)
+
+### Release numbers
+
+Releases are numbered 1, 2, 3 and so on: **Release 1**, then **Release 2**. There are no
+dotted version numbers. Help ▸ About, the title bar and the bottom-right corner all show
+the release you have.
+
+A copy that is not a release says which release it is heading toward, and which code it was
+built from (the first four characters of its commit):
+
+- **Release 2 - Nightly a1b2** is the nightly test build, made each day from the newest code
+  on the way to Release 2. It is never offered as an update.
+- **Release 2 - Test build a1b2** is a copy built from the source code by hand.
+
+Help ▸ About also shows the full commit, which a bug report includes too.
 
 ### Why a friend was offered a version before you
 

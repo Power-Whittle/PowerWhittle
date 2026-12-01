@@ -69,6 +69,13 @@ set draft-item T {date: "2026-11-27"}
 set draft-item St {singleSelectOptionId: "done"}' \
   release v0.7.10 2026-11-27T19:00:00Z https://example.invalid/v0.7.10
 
+run "Release N (vN.0.0) is named by its number" \
+'add draft Released Release 1
+set draft-item S {date: "2026-12-01"}
+set draft-item T {date: "2026-12-01"}
+set draft-item St {singleSelectOptionId: "done"}' \
+  release v1.0.0 2026-12-01T19:00:00Z https://example.invalid/v1.0.0
+
 TITLES=$'Something else\nReleased v0.7.10' run "a release already on the board isn't added twice" '' \
   release v0.7.10 2026-11-27T19:00:00Z https://example.invalid/v0.7.10
 [[ $status == 0 ]] || { echo "FAIL: a release already on the board should exit 0, got $status"; failed=1; }

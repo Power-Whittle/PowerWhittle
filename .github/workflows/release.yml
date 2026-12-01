@@ -20,6 +20,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # what the program calls itself (crates/build-name): "Release N - Nightly a1b2"
+  POWERWHITTLE_BUILD_KIND: nightly
 
 jobs:
   plan:

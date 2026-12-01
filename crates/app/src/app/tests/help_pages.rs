@@ -300,7 +300,7 @@ fn the_help_window_shows_tool_icons_on_pages_and_in_search_results() {
 #[test]
 fn the_start_page_says_whats_new_and_links_out() {
     let h = Harness::at_start();
-    let heading = format!("What's new in v{}", env!("CARGO_PKG_VERSION"));
+    let heading = format!("What's new in {}", powerwhittle_build_name::this_name());
     assert!(h.text_at(&heading).is_some(), "{heading}");
     let first = WHATS_NEW.lines().find(|l| !l.trim().is_empty()).unwrap();
     assert!(

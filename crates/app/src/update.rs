@@ -282,13 +282,11 @@ impl Updates {
             }
             Phase::Found(Found::UpToDate) => {
                 ui.heading(tr!("update-cut-craft-is-up-to"));
-                ui.label(tr!("update-newest", version = self.current.to_string()));
+                ui.label(tr!("update-newest", version = release_name(&self.current)));
                 ui.add_space(8.0);
                 pressed(ui.button(tr!("update-close")).clicked(), Press::Close)
             }
-            Phase::Found(Found::Release { release, ready }) => {
-                offer(ui, release, ready, &self.current)
-            }
+            Phase::Found(Found::Release { release, ready }) => offer(ui, release, ready),
             Phase::Working(step) => {
                 let (words, fraction) = progress(*step);
                 ui.label(words);
@@ -305,7 +303,7 @@ impl Updates {
             Phase::Installed(program) => {
                 ui.heading(self.offered.as_ref().map_or_else(
                     || tr!("update-installed"),
-                    |v| tr!("update-version-installed", version = v.to_string()),
+                    |v| tr!("update-version-installed", version = release_name(v)),
                 ));
                 ui.label(tr!("update-relaunch-cut-craft-to-start"));
                 ui.add_space(8.0);
@@ -369,10 +367,12 @@ fn offer(
     ui: &mut egui::Ui,
     release: &powerwhittle_updater::Release,
     ready: &Result<(), String>,
-    current: &Version,
 ) -> Press {
     ui.heading(offer_heading(&release.version));
-    ui.label(tr!("update-you-have", version = current.to_string()));
+    ui.label(tr!(
+        "update-you-have",
+        version = powerwhittle_build_name::this_name()
+    ));
     ui.add_space(4.0);
     if !release.notes.is_empty() {
         egui::CollapsingHeader::new(tr!("update-what-s-new"))
@@ -455,7 +455,12 @@ fn offer(
 
 /// The offer's heading.
 fn offer_heading(version: &Version) -> String {
-    tr!("update-new-version", version = version.to_string())
+    tr!("update-new-version", version = release_name(version))
+}
+
+/// A release's name: "Release 2", or "Version 0.7.10" from before release numbers.
+fn release_name(version: &Version) -> String {
+    powerwhittle_build_name::BuildName::of_version(&version.to_string()).text()
 }
 
 /// The commands in a how-to-update message: each part written in `backticks`, to copy.
@@ -633,8 +638,13 @@ mod tests {
     #[test]
     fn the_offer_asks_to_download_install_and_relaunch() {
         assert_eq!(
+            offer_heading(&Version::new(2, 0, 0)),
+            "Release 2 is available"
+        );
+        // copies from before release numbers still name the old versions
+        assert_eq!(
             offer_heading(&Version::new(0, 6, 14)),
-            "A new version (0.6.14) is available"
+            "Version 0.6.14 is available"
         );
     }
 

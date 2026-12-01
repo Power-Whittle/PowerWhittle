@@ -17,6 +17,7 @@
 
 use crate::package;
 use crate::release::{Asset, Release};
+use powerwhittle_build_name::BuildName;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -379,12 +380,30 @@ impl Manifest {
         if req.matches(current) {
             Ok(())
         } else {
+            let this = BuildName::of_version(&current.to_string()).text();
             Err(format!(
-                "{} needs PowerWhittle {needs}; this is {current}. Update PowerWhittle first \
+                "{} needs PowerWhittle {}; this is {this}. Update PowerWhittle first \
                  (Help ▸ Check for Updates).",
-                self.name
+                self.name,
+                needs_words(&req, needs)
             ))
         }
+    }
+}
+
+/// What an add-on's `needs_cutcraft` asks for, in words: ">=2.0.0" or ">=2" is "Release 2 or
+/// newer"; anything else is shown as written.
+fn needs_words(req: &semver::VersionReq, written: &str) -> String {
+    match req.comparators.as_slice() {
+        [c] if c.op == semver::Op::GreaterEq
+            && c.major >= 1
+            && c.minor.unwrap_or(0) == 0
+            && c.patch.unwrap_or(0) == 0
+            && c.pre.is_empty() =>
+        {
+            format!("{} or newer", BuildName::Release(c.major).text())
+        }
+        _ => written.to_owned(),
     }
 }
 

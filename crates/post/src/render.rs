@@ -649,7 +649,10 @@ impl Post {
             ),
             (
                 "PRODUCT",
-                Some(concat!("PowerWhittle ", env!("CARGO_PKG_VERSION")).into()),
+                Some(format!(
+                    "PowerWhittle {}",
+                    powerwhittle_build_name::this_name()
+                )),
             ),
             ("POST_NAME", Some(self.name.clone())),
             // one line, so a note can never break out of the comment it is printed in

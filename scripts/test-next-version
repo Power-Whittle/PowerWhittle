@@ -42,6 +42,10 @@ expect none highest
 expect "(fails)" highest patch major
 
 expect 0.6.0 bump 0.5.1 minor
+# releases are numbered: Release N is N.0.0, and the first after 0.7.10 is Release 1
+expect 1.0.0 bump 0.7.10 release
+expect 2.0.0 bump 1.0.0 release
+expect 13.0.0 bump 12.0.0 release
 expect 0.5.2 bump 0.5.1 patch
 expect 0.5.1 bump 0.5.1 none
 expect 0.10.0 bump 0.9.7 minor

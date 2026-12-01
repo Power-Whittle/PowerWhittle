@@ -777,7 +777,8 @@ fn a_flown_out_page_is_as_wide_as_a_pinned_one() {
 fn the_status_bar_shows_the_version() {
     let mut h = Harness::new();
     h.frame(vec![]);
-    let version = concat!("v", env!("CARGO_PKG_VERSION"));
+    let version = powerwhittle_build_name::this_name();
+    let version = version.as_str();
     let at = h
         .text_at(version)
         .expect("the version is in the status bar");

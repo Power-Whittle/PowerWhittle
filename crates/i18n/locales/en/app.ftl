@@ -245,7 +245,7 @@ credits-more = { $names } and { $count } more
 
 # Help ▸ About.
 about-name = PowerWhittle
-about-version = Version { $version }
+about-commit = Built from commit { $commit }
 about-what = 2D and 3D design and CNC toolpaths.
 about-license = License
 about-read-license = Read the full license

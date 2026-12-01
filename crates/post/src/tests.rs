@@ -776,7 +776,7 @@ fn header_variables_describe_the_job_the_file_and_the_time() {
             "(Material Surface / Bottom Left Corner / MM / 6.000)",
             &format!(
                 "(PowerWhittle {} / Test G-code (mm) (*.nc) / )",
-                env!("CARGO_PKG_VERSION")
+                powerwhittle_build_name::this_name()
             ),
         ]
     );

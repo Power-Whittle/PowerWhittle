@@ -6102,6 +6102,7 @@ dependencies = [
  "powerwhittle-backup",
  "powerwhittle-border-tile",
  "powerwhittle-bug-report",
+ "powerwhittle-build-name",
  "powerwhittle-core",
  "powerwhittle-env",
  "powerwhittle-help",
@@ -6162,6 +6163,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "ureq",
+]
+
+[[package]]
+name = "powerwhittle-build-name"
+version = "0.7.10"
+dependencies = [
+ "powerwhittle-i18n",
 ]
 
 [[package]]
@@ -6245,6 +6253,7 @@ name = "powerwhittle-post"
 version = "0.7.10"
 dependencies = [
  "chrono",
+ "powerwhittle-build-name",
  "powerwhittle-core",
  "serde_json",
 ]
@@ -6310,6 +6319,7 @@ dependencies = [
  "log",
  "minisign",
  "minisign-verify",
+ "powerwhittle-build-name",
  "powerwhittle-env",
  "semver",
  "serde",

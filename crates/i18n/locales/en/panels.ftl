@@ -53,7 +53,6 @@ panels-toolpath-list = Toolpath List
 panels-vectors = Vectors
 panels-by-rule = by rule
 panels-every-toolpath-matches-what-it = ✔ Every toolpath matches what it was made from
-panels-version = v{ $version }
 
 # The buttons under the Toolpath List.
 toolpaths-move-up = Move Up

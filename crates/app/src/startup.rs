@@ -46,7 +46,11 @@ pub fn parse(mut args: impl Iterator<Item = String>) -> Start {
 
 /// What `--version` prints.
 pub fn version() -> String {
-    format!("PowerWhittle {}", env!("CARGO_PKG_VERSION"))
+    format!(
+        "PowerWhittle {} (version {})",
+        powerwhittle_build_name::this_name(),
+        env!("CARGO_PKG_VERSION")
+    )
 }
 
 /// What `--help` prints.
@@ -310,7 +314,11 @@ mod tests {
     fn version_prints_the_name_and_number() {
         assert_eq!(
             version(),
-            format!("PowerWhittle {}", env!("CARGO_PKG_VERSION"))
+            format!(
+                "PowerWhittle {} (version {})",
+                powerwhittle_build_name::this_name(),
+                env!("CARGO_PKG_VERSION")
+            )
         );
         assert!(help().contains("--version"));
     }

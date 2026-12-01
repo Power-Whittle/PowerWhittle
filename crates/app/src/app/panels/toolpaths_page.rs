@@ -861,7 +861,7 @@ impl CutCraftApp {
                 // the version, at the far right, as Help ▸ About gives it; right-click it to
                 // check for a newer one
                 let version = ui
-                    .weak(tr!("panels-version", version = env!("CARGO_PKG_VERSION")))
+                    .weak(powerwhittle_build_name::this_name())
                     .interact(egui::Sense::click())
                     .on_hover_hint(tr!("panels-cut-craft-s-version-help"));
                 if let Some(action) = self.popup(&version, gui::version_menu) {

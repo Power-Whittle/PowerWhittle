@@ -8,7 +8,7 @@ use crate::app::job_files::HandOff;
 fn right_clicking_the_version_offers_check_for_updates() {
     let mut h = Harness::new();
     h.frame(vec![]);
-    let version = format!("v{}", env!("CARGO_PKG_VERSION"));
+    let version = powerwhittle_build_name::this_name();
     assert!(h.text_at(&version).is_some(), "at the foot of the window");
     // the version is the status bar's last word, at the far right
     let at = h.ctx.content_rect().right_bottom() + egui::vec2(-25.0, -12.0);
