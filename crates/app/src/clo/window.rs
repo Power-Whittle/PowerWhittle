@@ -100,7 +100,11 @@ pub fn show(ui: &mut egui::Ui, view: &mut View, s: Shown<'_>) -> Vec<Ask> {
     egui::CentralPanel::default().show(ui, |ui| {
         if !installed {
             install_box(ui, &mut asks);
-            return;
+            // a plan made before (kept with the job) still shows below
+            if plan.is_none() {
+                return;
+            }
+            ui.add_space(8.0);
         }
         let ready = plan.is_some_and(|p| !p.sheets.is_empty()) && !out_of_date && !busy;
         ui.horizontal(|ui| {
