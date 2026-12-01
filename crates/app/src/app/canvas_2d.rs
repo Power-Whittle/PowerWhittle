@@ -73,6 +73,8 @@ impl CutCraftApp {
         if self.drawing_tool().is_some() && canvas.hover().is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
         }
+        // what holding Ctrl, Alt or Shift does here, for the status bar
+        self.offer_held_keys(ui.ctx(), canvas.cursor(), reach);
         self.track_stroke(gesture);
         let modes = self.modes();
         let Modes {

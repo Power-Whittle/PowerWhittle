@@ -102,6 +102,10 @@ impl CutCraftApp {
         let mut language_picked = None;
         let capture = self.capture.clone();
         let edited_web_api = self.edited_options().web_api.clone();
+        // Advanced ▸ YAGNI features
+        let yagni = self.edited_options().yagni.clone();
+        let yagni_tools = self.yagni_tools();
+        let mut yagni_edited = None;
         let web_api_state = self.web_api_state().clone();
         let find = &mut self.shortcut_find;
         let mut shortcut_edit = None;
@@ -113,6 +117,8 @@ impl CutCraftApp {
         let mut get_addons = false;
         let mut job_edited = false;
         let (icons, materials) = (&self.icons, &self.materials);
+        let registry = &self.registry;
+        let tool_name = |id: &str| crate::tool_names::name_of(registry, id);
         let show_advanced = &mut self.options_editor.show_advanced;
         let page = &mut self.options_editor.page;
         *page = (*page).min(fields.len().saturating_sub(1));
@@ -209,6 +215,10 @@ impl CutCraftApp {
                         icons_picked =
                             super::icons_page::show(ui, &icon_sets, &chosen_icons, &mut get_addons);
                     }
+                    if category.key == "advanced" {
+                        yagni_edited =
+                            super::yagni_page::section(ui, &yagni, yagni_tools, &tool_name);
+                    }
                     if category.key == "confirmations" {
                         forget_unsigned = unsigned_code_section(ui, unsigned_remembered);
                     }
@@ -255,6 +265,7 @@ impl CutCraftApp {
             options.language.pack = pack;
             changed = Some(options);
         }
+        let mut changed = self.with_yagni(changed, yagni_edited);
         if let Some(set) = icons_picked {
             let mut options = changed
                 .take()
@@ -299,6 +310,21 @@ impl CutCraftApp {
         if let Some(edit) = shortcut_edit {
             self.apply_shortcut_edit(edit);
         }
+    }
+
+    /// `changed` (the options as edited this frame, if they were) with the YAGNI switches
+    /// `yagni`, when those were changed.
+    fn with_yagni(
+        &self,
+        changed: Option<crate::options::Options>,
+        yagni: Option<crate::options::Yagni>,
+    ) -> Option<crate::options::Options> {
+        let Some(yagni) = yagni else {
+            return changed;
+        };
+        let mut options = changed.unwrap_or_else(|| self.edited_options().clone());
+        options.yagni = yagni;
+        Some(options)
     }
 
     /// The Options window's categories, each with its settings: Advanced only once asked

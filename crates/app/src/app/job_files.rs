@@ -216,7 +216,14 @@ impl CutCraftApp {
         // the untouched default bit given the sizes a real one has, so a new form warns of
         // nothing the beginner did not set
         starter_tool(&mut params);
-        let params = users_default(&fields, id, meta.label, &cmd.default_params(), params);
+        let shown = super::form_defaults_tab::saves_shown(&self.options.yagni, id, &fields);
+        let params = users_default(
+            &fields,
+            (id, shown),
+            meta.label,
+            &cmd.default_params(),
+            params,
+        );
         // a toolpath's form in the standard order
         let fields = if form::picks_bits(&fields) {
             form::arrange(fields)
@@ -909,10 +916,11 @@ pub(super) enum HandOff {
 /// A new form's settings `params`, with the user's own default for it laid over them when
 /// they set one (Set as Default, on the form's Defaults tab). A design tool's settings the
 /// job filled in (`built_in` is what they are without it: sizes from the selection, a
-/// position) keep the job's.
+/// position) keep the job's. `shown`: whether the form shows its saved settings; a drawing
+/// tool's switched off opens without its default ([`super::form_defaults_tab::saves_shown`]).
 fn users_default(
     fields: &[form::Field],
-    id: &str,
+    (id, shown): (&str, bool),
     label: &str,
     built_in: &Value,
     params: Value,
@@ -923,7 +931,8 @@ fn users_default(
     if form::picks_bits(fields) {
         return crate::form_sets::opened_with(&templates, id, label, &params);
     }
-    if !form::form_tabs::has_defaults(id, fields) {
+    // a drawing tool whose saved settings are switched off opens with PowerWhittle's own
+    if !shown {
         return params;
     }
     let users = crate::form_sets::opened_with(&templates, id, label, built_in);

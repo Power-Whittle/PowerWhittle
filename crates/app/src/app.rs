@@ -39,6 +39,7 @@ mod generate_border;
 mod gestures_2d;
 mod guide;
 mod handle_drag;
+mod held_keys;
 mod run;
 pub use run::*;
 mod tool_sections;
@@ -141,6 +142,7 @@ mod views;
 mod views_drawn;
 mod web_api;
 mod web_api_work;
+mod yagni_page;
 
 use crate::files::{self, Session};
 use crate::form::{self, Field};

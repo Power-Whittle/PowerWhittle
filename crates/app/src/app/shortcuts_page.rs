@@ -3,7 +3,9 @@
 
 use super::shortcut_groups::{Grouping, ShortcutGroup};
 use super::{CutCraftApp, ShortcutCapture};
-use crate::shortcut::{self, ARROWS_REFUSED, CLIPBOARD_REFUSED, Captured, RIGHT_REFUSED, Trigger};
+use crate::shortcut::{
+    self, ARROWS_REFUSED, CLICK_REFUSED, CLIPBOARD_REFUSED, Captured, RIGHT_REFUSED, Trigger,
+};
 use cut_craft_i18n::tr;
 use eframe::egui;
 use std::sync::OnceLock;
@@ -95,6 +97,12 @@ impl CutCraftApp {
             None => {}
             Some(Captured::Cancel) => self.capture = None,
             Some(Captured::Refused(why)) => self.capture_refused(why),
+            // a left click with a key held is a click on Close: Close and keep's alone
+            Some(Captured::Trigger(Trigger::Mouse(_, egui::PointerButton::Primary)))
+                if id != shortcut::CLOSE_KEEP =>
+            {
+                self.capture_refused(CLICK_REFUSED);
+            }
             Some(Captured::Trigger(t)) if id == shortcut::PAN_DRAG => match t {
                 // a button held while dragging: the keys held with it don't matter
                 Trigger::Mouse(_, b) => {
@@ -709,6 +717,7 @@ fn refused_words(why: &str) -> String {
         ARROWS_REFUSED => t!(ARROWS_REFUSED),
         CLIPBOARD_REFUSED => t!(CLIPBOARD_REFUSED),
         RIGHT_REFUSED => t!(RIGHT_REFUSED),
+        CLICK_REFUSED => tr!("shortcuts-page-click-refused"),
         PAN_NEEDS_A_BUTTON => t!(PAN_NEEDS_A_BUTTON),
         _ => why.to_owned(),
     }

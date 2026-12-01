@@ -93,5 +93,16 @@ Three ways to narrow the list, which work together:
 
 Press **×** on a shortcut to take it away, and **Reset** to go back to PowerWhittle's own.
 **Pan (hold and drag)**, at the top of Mouse and view, is the mouse button that moves the view
-when held and dragged: the wheel to start with. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
+when held and dragged: the wheel to start with. **Close and keep these settings** is the click
+on a tool form's **Close** that also keeps its settings for next time: the wheel click to
+start with. It is the one shortcut that can be a left click with Ctrl, Alt or Shift held
+(Alt+Click, say), since it is only ever a click on **Close**.
+
+## What a held key does
+
+Hold Ctrl, Alt or Shift (or two of them) and the status bar at the foot of the window says
+what they do where the pointer is: over the drawing with Draw Rectangle open, Alt says
+"Alt+drag: draw it out from its centre"; over a selection's corner handle, it says how the
+handle sizes it; over a form's **Close**, it names the click that keeps the form's settings.
+Let go and the status bar goes back to what it said. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
 cut and paste. See [Changing settings](help:settings) for Apply, Cancel and Close.

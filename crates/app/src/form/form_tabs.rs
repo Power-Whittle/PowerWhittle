@@ -346,6 +346,21 @@ pub fn tabbed(id: &str, fields: &[Field]) -> bool {
 
 /// The tabs `fields` fill, in order, Defaults always last.
 pub fn tabs_of(fields: &[Field]) -> Vec<FormTab> {
+    tabs_with(fields, true)
+}
+
+/// [`tabs_of`], with Defaults left out when the form's saved settings are not `shown` and
+/// nothing else stands on it (a drawing tool's, switched off in Advanced).
+pub fn tabs_with(fields: &[Field], shown: bool) -> Vec<FormTab> {
+    let mut tabs = all_tabs(fields);
+    if !shown && on_tab(fields, FormTab::Defaults).is_empty() {
+        tabs.retain(|&t| t != FormTab::Defaults);
+    }
+    tabs
+}
+
+/// Every tab `fields` fill, Defaults always last.
+fn all_tabs(fields: &[Field]) -> Vec<FormTab> {
     let all: &[FormTab] = if super::picks_bits(fields) {
         &ALL
     } else {

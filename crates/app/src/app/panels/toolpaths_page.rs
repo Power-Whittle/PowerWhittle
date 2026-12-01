@@ -842,7 +842,9 @@ impl CutCraftApp {
         // what the pointer is over or the next step, else the last message; while the
         // pointer is on the bar, to read it, what it said last stays
         let kept = egui::Id::unique("status_bar_shown");
-        let fresh = cut_craft_bug_report::hint::current(ui.ctx())
+        // with keys held, what they do here comes first
+        let fresh = cut_craft_bug_report::hint::held(ui.ctx())
+            .or_else(|| cut_craft_bug_report::hint::current(ui.ctx()))
             .unwrap_or_else(|| self.status.message.clone());
         let on_bar = ui.rect_contains_pointer(ui.max_rect());
         let full = match ui.data(|d| d.get_temp::<String>(kept)) {

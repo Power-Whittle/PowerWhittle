@@ -41,3 +41,6 @@ shortcuts-page-group-modeling = Modeling tools
 shortcuts-page-group-toolpaths = Toolpath tools
 shortcuts-page-group-machine = Machine
 shortcuts-page-group-windows = Windows, settings and help
+
+# A left click with a key held, set for anything but Close and keep these settings.
+shortcuts-page-click-refused = A click with a key held can only be set for Close and keep these settings, as it is a click on Close. Press another key or button.

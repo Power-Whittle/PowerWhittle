@@ -19,6 +19,13 @@ commit-none = Changes show as you make them
 
 form-close = Close
     .tooltip = Close, keeping what is there
+# Close and keep these settings: a click on Close (Wheel Click unless set otherwise in
+# Options ▸ Mouse and Shortcuts) keeps the form's settings for next time, then closes it.
+form-close-keep = Close and keep these settings
+# On Close's tooltip and in the status bar: { $keys } is the click it is set to, as the
+# shortcut writes it (Wheel Click, Alt+Click…).
+form-close-keep-hint = { $keys }: close, and open this tool with these settings next time.
+form-close-keep-done = { $tool } opens with these settings next time. Its Reset puts back its own.
 form-cancel = Cancel
     .tooltip = Cancel: undo what this tool did since it opened, and close it. A change made in the toolpath list meanwhile is kept
     .disabled = Cancel: nothing done yet to take back

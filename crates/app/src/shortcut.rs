@@ -20,6 +20,18 @@ pub const PAN_DRAG: &str = "pan_drag";
 /// What [`PAN_DRAG`] starts as: dragging with the wheel pressed, as in most CAD programs.
 pub const PAN_DRAG_DEFAULT: &str = "Wheel Click";
 
+/// The id of Close and keep these settings: clicking a tool form's Close with it closes the
+/// form and keeps its settings for next time. Not a command run from anywhere: it is listed
+/// with the shortcuts so its button is set the same way, and only a click on Close (or its key,
+/// while a form is open) does it.
+pub const CLOSE_KEEP: &str = "form_close_keep";
+/// What [`CLOSE_KEEP`] starts as: clicking Close with the wheel.
+pub const CLOSE_KEEP_DEFAULT: &str = "Wheel Click";
+
+/// The left button as a shortcut writes it, with a key held: only [`CLOSE_KEEP`] may have it,
+/// as it is a click on Close; anywhere else the left button picks things.
+const CLICK: &str = "Click";
+
 /// What sets a shortcut off: a key with the modifiers held, or a mouse button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Trigger {
@@ -34,17 +46,12 @@ impl Trigger {
             Self::Key(k) => (k.modifiers, key_text(k.logical_key).to_owned()),
             Self::Mouse(m, b) => (m, button_text(b).unwrap_or("Mouse").to_owned()),
         };
-        let mut out = String::new();
-        if modifiers.command || modifiers.ctrl || modifiers.mac_cmd {
-            out.push_str("Ctrl+");
+        let held = keys_text(modifiers);
+        if held.is_empty() {
+            last
+        } else {
+            format!("{held}+{last}")
         }
-        if modifiers.alt {
-            out.push_str("Alt+");
-        }
-        if modifiers.shift {
-            out.push_str("Shift+");
-        }
-        out + &last
     }
 
     /// The mouse button, for a mouse shortcut.
@@ -54,6 +61,21 @@ impl Trigger {
             Self::Key(_) => None,
         }
     }
+}
+
+/// Keys held, as a shortcut writes them (`Ctrl+Alt`, `Shift`); empty for none.
+pub fn keys_text(modifiers: Modifiers) -> String {
+    let mut held = vec![];
+    if modifiers.command || modifiers.ctrl || modifiers.mac_cmd {
+        held.push("Ctrl");
+    }
+    if modifiers.alt {
+        held.push("Alt");
+    }
+    if modifiers.shift {
+        held.push("Shift");
+    }
+    held.join("+")
 }
 
 /// `key` as a shortcut writes it: the menus' short names and punctuation as itself.
@@ -80,6 +102,9 @@ fn key_text(key: Key) -> &'static str {
 }
 
 fn button_text(button: PointerButton) -> Option<&'static str> {
+    if button == PointerButton::Primary {
+        return Some(CLICK);
+    }
     MOUSE_BUTTONS
         .iter()
         .find(|(b, _)| *b == button)
@@ -107,6 +132,11 @@ pub fn parse_trigger(text: &str) -> Option<Trigger> {
     if let Some((button, _)) = MOUSE_BUTTONS.iter().find(|(_, name)| name == last) {
         return Some(Trigger::Mouse(modifiers_of(held)?, *button));
     }
+    // a plain left click is no shortcut: it is everything's own
+    if *last == CLICK {
+        let held = modifiers_of(held)?;
+        return (!held.is_none()).then_some(Trigger::Mouse(held, PointerButton::Primary));
+    }
     parse(text).map(Trigger::Key)
 }
 
@@ -128,6 +158,10 @@ pub const RIGHT_REFUSED: &str =
 /// Why the arrow keys can't be a shortcut.
 pub const ARROWS_REFUSED: &str = "The arrow keys nudge the selection (with Shift or Ctrl for \
     smaller steps), so they can't be shortcuts. Press another key or button.";
+
+/// Why a left click with a key held can't be a shortcut for anything but Close and keep.
+pub const CLICK_REFUSED: &str = "A click with a key held can only be set for Close and keep \
+    these settings, as it is a click on Close. Press another key or button.";
 
 /// Why Ctrl+C, Ctrl+X and Ctrl+V can't be given to another action.
 pub const CLIPBOARD_REFUSED: &str = "Ctrl+C, Ctrl+X and Ctrl+V always copy, cut and paste, \
@@ -168,15 +202,24 @@ pub fn capture(events: &[egui::Event]) -> Option<Captured> {
             pressed: true,
             ..
         } => Some(Captured::Refused(RIGHT_REFUSED)),
+        // a left click with a key held: Close and keep's alone (refused for the rest)
+        egui::Event::PointerButton {
+            button: PointerButton::Primary,
+            pressed: true,
+            modifiers,
+            ..
+        } if !logical(*modifiers).is_none() => Some(Captured::Trigger(Trigger::Mouse(
+            logical(*modifiers),
+            PointerButton::Primary,
+        ))),
         egui::Event::PointerButton {
             button,
             pressed: true,
             modifiers,
             ..
-        } if button_text(*button).is_some() => Some(Captured::Trigger(Trigger::Mouse(
-            logical(*modifiers),
-            *button,
-        ))),
+        } if *button != PointerButton::Primary && button_text(*button).is_some() => Some(
+            Captured::Trigger(Trigger::Mouse(logical(*modifiers), *button)),
+        ),
         _ => None,
     })
 }
@@ -325,6 +368,11 @@ mod tests {
         );
         assert_eq!(parse_trigger("Ctrl+F9"), parse("Ctrl+F9").map(Trigger::Key));
         assert_eq!(parse_trigger("Mouse Left"), None);
+        // the left button only with a key held (Close and keep's)
+        let alt_click = Trigger::Mouse(Modifiers::ALT, PointerButton::Primary);
+        assert_eq!(alt_click.text(), "Alt+Click");
+        assert_eq!(parse_trigger("Alt+Click"), Some(alt_click));
+        assert_eq!(parse_trigger("Click"), None);
     }
 
     fn key_event(key: Key, modifiers: Modifiers) -> egui::Event {
@@ -412,6 +460,17 @@ mod tests {
         assert_eq!(
             capture(&[button(PointerButton::Primary, Modifiers::NONE)]),
             None
+        );
+        // with a key held it is taken (only Close and keep may have it)
+        assert_eq!(
+            capture(&[button(
+                PointerButton::Primary,
+                Modifiers::CTRL | Modifiers::SHIFT
+            )]),
+            Some(Captured::Trigger(Trigger::Mouse(
+                Modifiers::COMMAND | Modifiers::SHIFT,
+                PointerButton::Primary
+            )))
         );
         assert_eq!(capture(&[]), None);
     }

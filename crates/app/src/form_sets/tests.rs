@@ -94,3 +94,28 @@ fn settings_saved_with_the_old_button_show_in_their_forms_drop_down() {
         .collect();
     assert_eq!(names, ["My pocket"]);
 }
+
+#[test]
+fn the_forms_with_saved_settings_are_found_in_one_look() {
+    let t = folder("saved-forms");
+    assert!(saved_forms(&t).is_empty(), "none yet");
+    save(
+        &t,
+        "draw_star",
+        "Draw Star",
+        "Five",
+        &json!({ "points": 5 }),
+    )
+    .unwrap();
+    set_default(&t, "rotate", "Rotate", &json!({ "angle": 90.0 })).unwrap();
+    // one saved with the old Save Settings… straight into templates
+    std::fs::write(
+        t.join(format!("old.{FORM_SETTINGS_EXTENSION}")),
+        form_settings("mirror", "Mirror", &json!({})),
+    )
+    .unwrap();
+    // an emptied folder is no saved settings
+    std::fs::create_dir_all(t.join("form-settings").join("draw_circle")).unwrap();
+    let found: Vec<String> = saved_forms(&t).into_iter().collect();
+    assert_eq!(found, ["draw_star", "mirror", "rotate"]);
+}

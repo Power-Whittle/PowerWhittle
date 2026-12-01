@@ -18,6 +18,8 @@ mod view;
 pub use view::*;
 mod performance;
 pub use performance::*;
+mod yagni;
+pub use yagni::*;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Options {
@@ -75,6 +77,12 @@ pub struct Options {
     #[serde(default)]
     #[schemars(extend("x-section" = true))]
     pub advanced: Advanced,
+    /// Advanced ▸ Features most people don't need: hidden until switched on, drawn on the
+    /// Advanced page by its own list. Not sealed with the Advanced settings: they only show or
+    /// hide things.
+    #[serde(default)]
+    #[schemars(skip)]
+    pub yagni: Yagni,
     /// Snapping Options (F4): what the pointer snaps to, nudge distances and rotate snap
     /// angles, kept from one run to the next.
     #[serde(default)]
@@ -305,6 +313,7 @@ impl Default for Options {
             import: Import::default(),
             appearance: Appearance::default(),
             advanced: Advanced::default(),
+            yagni: Yagni::default(),
             controls: Controls::default(),
             space_mouse: SpaceMouse::default(),
             updates: Updates::default(),

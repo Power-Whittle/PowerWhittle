@@ -183,6 +183,10 @@ impl Grouping {
         if id == crate::shortcut::PAN_DRAG {
             return Some(ShortcutGroup::View);
         }
+        // a tool form's Close: with the windows
+        if id == crate::shortcut::CLOSE_KEEP {
+            return Some(ShortcutGroup::Windows);
+        }
         if EDITING.contains(&id) {
             return Some(ShortcutGroup::Edit);
         }

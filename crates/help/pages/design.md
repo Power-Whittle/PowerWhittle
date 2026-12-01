@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-01
 see-also:
 ---
 
@@ -25,12 +25,28 @@ A tool with a long form splits it into tabs across its top, the same on every to
 **Shape** (what it makes: its style, text, pattern and counts), **Size & Place** (how big it
 is and where), **Options** (layers, groups, combining, its switches and its name) and
 **Defaults**. A tab with nothing on it is left out, and a tab that would hold only one
-setting is folded into its neighbour (**Options** onto **Size & Place**). On **Defaults**, **Save as…** keeps the
-form's settings under a name to pick again later, **Set as Default** makes them what the
-tool opens with next time (sizes and places it takes from what you selected stay the
-job's), and **Reset** puts back PowerWhittle's own. A short form, such as Draw Rectangle,
-stands on one page with these at its foot. See [Toolpaths](help:toolpaths) for how saved
-settings are kept.
+setting is folded into its neighbour (**Options** onto **Size & Place**). A short form, such
+as Draw Rectangle, stands on one page.
+
+### Keeping a drawing tool's settings for next time
+
+Click **Close** with the mouse wheel: the form closes, and the tool opens with these
+settings next time. Point at **Close** to see the click it is set to; change it in **Edit ▸
+Options ▸ Mouse and Shortcuts ▸ Close and keep these settings**, to a thumb button or a
+click with Ctrl, Alt or Shift held, say, on a touchpad with no wheel.
+
+Drawing tools hide their **Saved settings**, **Set as Default** and **Reset** to save
+space: few people need named settings for Trim or Rotate. To show them for a tool, tick
+**Show advanced settings** in **Edit ▸ Options**, open **Advanced**, tick **Turn on YAGNI
+features**, then tick the tool under **Redundant editing tool save and recall**. Keeping a
+tool's settings with the wheel click switches that tool on for you, so its **Reset** shows to
+take them back. With them showing, **Save as…** keeps the form's settings under a name to
+pick again later, **Set as Default** makes them what the tool opens with next time (sizes
+and places it takes from what you selected stay the job's), and **Reset** puts back
+PowerWhittle's own: on the **Defaults** tab, or at the foot of a one-page form. A tool
+switched off opens with PowerWhittle's own settings; what it kept is not deleted, and comes
+back when you switch it on. See [Toolpaths](help:toolpaths) for how saved settings are kept,
+and [Changing settings](help:settings) for the switches.
 
 On the **Layers** tab, the eye shows or hides a layer and the padlock locks it against
 changes. Neither touches anything else about the layer: its name and its material (set

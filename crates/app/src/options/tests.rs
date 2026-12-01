@@ -1084,3 +1084,38 @@ fn the_performance_page_once_saved_is_not_carried_over_again() {
     let (back, _) = Options::from_bytes(&serde_json::to_vec(&file).unwrap());
     assert_eq!(back.performance, o.performance);
 }
+
+#[test]
+fn the_first_look_switches_on_only_the_tools_with_saved_settings_once() {
+    let mut y = Yagni::default();
+    assert!(!y.form_saves("rotate"), "off at first");
+    assert!(y.first_look(["rotate".to_owned()]));
+    assert!(y.on, "the master with it");
+    assert!(y.form_saves("rotate"));
+    assert!(!y.form_saves("mirror"));
+    // never again, whatever is saved later
+    y.on = false;
+    assert!(!y.first_look(["mirror".to_owned()]));
+    assert!(!y.on && !y.form_saves.contains("mirror"));
+    // nothing saved: looked, all off
+    let mut fresh = Yagni::default();
+    assert!(fresh.first_look(Vec::new()));
+    assert!(!fresh.on && fresh.form_saves_looked);
+}
+
+#[test]
+fn switching_a_tool_on_turns_the_master_on_and_keeps_the_others() {
+    let mut y = Yagni {
+        form_saves: ["mirror".to_owned()].into(),
+        ..Yagni::default()
+    };
+    y.switch_on("rotate");
+    assert!(y.on);
+    assert!(y.form_saves("rotate") && y.form_saves("mirror"));
+}
+
+#[test]
+fn yagni_switches_left_alone_are_not_written() {
+    let text = serde_json::to_value(Options::default()).unwrap();
+    assert_eq!(text["yagni"], serde_json::json!({}));
+}

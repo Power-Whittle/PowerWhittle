@@ -284,6 +284,8 @@ impl CutCraftApp {
         self.options_path = crate::options::Options::path();
         self.backups.config = super::files::config_dir();
         self.options.apply_to(&mut self.display);
+        // drawing tools' saved settings, hidden from this version on: on for those with some
+        self.first_yagni_look();
         let first_run = wanted(&self.options, &self.machines);
         if first_run {
             self.open_first_run();
