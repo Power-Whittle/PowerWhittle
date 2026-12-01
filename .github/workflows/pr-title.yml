@@ -25,6 +25,8 @@ jobs:
         run: scripts/test-release-commit
       - name: Release version's own tests
         run: scripts/test-release-version
+      - name: Release day's what's-new tests
+        run: scripts/test-release-whats-new
       - name: The timeline's own tests
         run: scripts/test-timeline
       - name: The title names a kind of change

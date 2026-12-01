@@ -1,0 +1,20 @@
+#!/bin/bash
+# Tests for scripts/release-whats-new: scripts/test-release-whats-new (CI runs it on each pull request).
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+failed=0
+fail() {
+  echo "FAIL: $*"
+  failed=1
+}
+notes=$'Cargo.toml: 1.0.0 -> 2.0.0 (Release 2)\n\nMerged since v1.0.0, a draft:\n\nNew\n- click a vector to edit it\n- sheet photos\n\nFixed\n- tabs keep their size\n- pockets cut to depth\n- a third fix\n\nThe README pictures still match.\n'
+got=$("$here/release-whats-new" <<<"$notes")
+want=$'- Click a vector to edit it\n- Sheet photos\n- Tabs keep their size\n- Pockets cut to depth'
+[[ $got == "$want" ]] || fail "four lines, new first, capitalised: got
+$got"
+got=$("$here/release-whats-new" 2 <<<"$notes")
+[[ $got == $'- Click a vector to edit it\n- Sheet photos' ]] || fail "a smaller limit: $got"
+got=$("$here/release-whats-new" <<<$'New\n- only one\n')
+[[ $got == "- Only one" ]] || fail "one line: $got"
+[[ $failed == 0 ]] && echo "release-whats-new: all tests pass"
+exit $failed
