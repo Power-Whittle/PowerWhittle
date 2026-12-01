@@ -59,7 +59,8 @@ jobs:
           # a failed listing stops the run (set -e), never reads as "no add-ons"
           found=$(gh repo list "$ADDON_OWNER" --topic "$ADDON_TOPIC" --source --no-archived \
             --limit 1000 --json nameWithOwner --jq '.[].nameWithOwner' | sort)
-          addons=$(echo $found)
+          # one line, names split by spaces
+          addons=${found//$'\n'/ }
           echo "Add-ons ($ADDON_TOPIC): ${addons:-none}"
           repos=$addons
           if [[ -n "$ONLY_REPO" ]]; then
