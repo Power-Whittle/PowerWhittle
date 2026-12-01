@@ -86,16 +86,21 @@ impl CutCraftApp {
         let (id, label) = (form.id, form.label);
         let drawing = !form::picks_bits(&form.fields);
         let tool = crate::tool_names::form_name(&self.registry, id, label);
-        match form_sets::set_default(&templates, id, label, &form.params) {
+        let kept = form_sets::set_default(&templates, id, label, &form.params).and_then(|()| {
+            if drawing && !self.options.yagni.form_saves(id) {
+                self.options.yagni.switch_on(id);
+                // its switch must last too, or its Reset would be hidden after a restart
+                self.try_save_options()?;
+            }
+            Ok(())
+        });
+        match kept {
             Ok(()) => {
-                if drawing && !self.options.yagni.form_saves(id) {
-                    self.options.yagni.switch_on(id);
-                    self.save_options();
-                }
                 self.status
                     .set_message(&tr!("form-close-keep-done", tool = tool));
                 true
             }
+            // the form stays open, saying why
             Err(e) => {
                 self.status.set_message(&tr!("form-sets-failed", why = e));
                 false

@@ -46,10 +46,16 @@ impl CutCraftApp {
 
     /// Writes the options where they are kept, if anywhere.
     pub(super) fn save_options(&mut self) {
-        if let Some(path) = &self.options_path
-            && let Err(e) = self.options.save_to(path)
-        {
+        if let Err(e) = self.try_save_options() {
             self.status.set_message(&e);
+        }
+    }
+
+    /// [`Self::save_options`], with what went wrong for the caller to say.
+    pub(super) fn try_save_options(&self) -> Result<(), String> {
+        match &self.options_path {
+            Some(path) => self.options.save_to(path),
+            None => Ok(()),
         }
     }
 

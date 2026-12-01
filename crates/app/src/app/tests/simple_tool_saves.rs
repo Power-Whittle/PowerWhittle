@@ -178,3 +178,20 @@ fn holding_alt_while_drawing_a_rectangle_says_it_draws_from_the_centre() {
         "nothing held"
     );
 }
+
+#[test]
+fn a_keep_whose_switch_cannot_be_saved_says_so_and_leaves_the_form_open() {
+    let t = templates("unsaved-switch");
+    let mut h = Harness::new();
+    // the options "file" is a folder: writing it fails
+    h.app.options_path = Some(t.clone());
+    open(&mut h, "draw_star");
+    click_close(&mut h, PointerButton::Middle, Modifiers::NONE);
+    assert_eq!(h.form_id(), Some("draw_star"), "left open");
+    assert!(
+        !h.status_message().contains("next time"),
+        "{}",
+        h.status_message()
+    );
+    std::fs::remove_dir_all(&t).ok();
+}
