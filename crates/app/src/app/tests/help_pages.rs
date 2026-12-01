@@ -97,12 +97,14 @@ fn licence_file_is_polyform_strict_with_the_credit_line_and_the_extra_permission
     let licence = include_str!("../../../../../LICENSE").replace('\r', "");
     let ours = &licence[..licence.find("# PolyForm").unwrap()];
     assert!(ours.starts_with(
-        "Required Notice: Copyright 2026 Matthew (NoobyNull) (https://github.com/NoobyNull/Cut-Craft)\n"
+        "Required Notice: Copyright 2026 Matthew (NoobyNull) (https://github.com/Power-Whittle/PowerWhittle)\n"
     ));
     // the permission only adds to Strict's permitted purposes: any purpose for people and
     // one-person businesses, never sharing, selling or changing PowerWhittle itself
     for words in [
-        "# Cut Craft Additional Permission",
+        "# PowerWhittle Additional Permission",
+        // copies taken before the rename name it the old way: the same permission
+        "called the Cut Craft Additional Permission before the software was renamed; it is the same permission",
         "in addition to the PolyForm Strict License 1.0.0 terms below",
         "run by that individual alone with no employees, any purpose is a permitted purpose",
         "designing, making and selling products",

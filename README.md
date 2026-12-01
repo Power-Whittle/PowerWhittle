@@ -400,7 +400,7 @@ the same for every tool. What every tool is built from, and what is still to bui
 
 PowerWhittle is **source-available**, not open source or FOSS. It is licensed under the
 [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with one
-extra permission, the *Cut Craft Additional Permission*; the full terms are in
+extra permission, the *PowerWhittle Additional Permission* (called the Cut Craft Additional Permission before the rename); the full terms are in
 [LICENSE](LICENSE).
 
 - **People and one-person businesses** (one owner, no employees) may use PowerWhittle free of
