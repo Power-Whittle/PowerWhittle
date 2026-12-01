@@ -165,13 +165,12 @@ impl CutCraftApp {
         if tab.is_none_or(|t| t == extras_tab) || form_id == "profile_toolpath" {
             self.form_extras(ui, form_id);
         }
-        // the saved settings: on the Defaults tab, or at the foot of a one-page form
-        let one_page = tab.is_none()
-            && self
-                .form
-                .as_ref()
-                .is_some_and(|f| form::form_tabs::has_defaults(f.id, &f.fields));
-        if tab == Some(FormTab::Defaults) || one_page {
+        // the saved settings: on the Defaults tab, or at the foot of a one-page form; a
+        // drawing tool's only once switched on in Advanced
+        let shown = self.form.as_ref().is_some_and(|f| {
+            super::form_defaults_tab::saves_shown(&self.options.yagni, f.id, &f.fields)
+        });
+        if shown && (tab.is_none() || tab == Some(FormTab::Defaults)) {
             self.defaults_tab(ui);
         }
         if let Some(ask) = asked.get() {

@@ -51,6 +51,7 @@ impl CutCraftApp {
         // what the form has done that Cancel would take back
         let done = self.history.undo_depth() > open.undo_from + open.list_steps.len();
         let (mut apply, mut close, mut default, mut cancel) = (false, false, false, false);
+        let mut keep = false;
         let mut new_shape = false;
         let as_new_offered = self.offers_calculate_as_new();
         let waits = self.calculate_waits_for_last_tab();
@@ -70,7 +71,9 @@ impl CutCraftApp {
             reset = reset_button(ui, open.id);
             // Close and Cancel are icons, so the row fits the narrowest form (Canvas's)
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                close = self.form_icon_button(ui, CLOSE_ICON, close_key, true);
+                let response = self.form_icon_response(ui, CLOSE_ICON, close_key, true);
+                keep = self.close_keep_asked(ui.ctx(), &response);
+                close = response.clicked();
                 if !new_job {
                     cancel = self.form_icon_button(ui, CANCEL_ICON, "form-cancel", done);
                 }
@@ -109,6 +112,17 @@ impl CutCraftApp {
             self.cancel_form();
             return;
         }
+        // Close and keep these settings: kept, then closed as Close closes (left open when
+        // they could not be kept, so nothing is lost)
+        if keep {
+            if self.close_keeping()
+                && let Some(page) = self.form.as_ref().map(|f| f.page)
+            {
+                self.form = None;
+                self.pages.done_with(page);
+            }
+            return;
+        }
         match (new_job, apply, close) {
             (true, true, _) => self.job_setup_ok(),
             (true, _, true) => self.job_setup_cancel(),
@@ -129,16 +143,73 @@ impl CutCraftApp {
     /// theme has none), its tooltip `key.tooltip` (`key.disabled` while not `enabled`), and
     /// named `key` for screen readers. Whether it was pressed.
     fn form_icon_button(&self, ui: &mut egui::Ui, icon: &str, key: &str, enabled: bool) -> bool {
+        self.form_icon_response(ui, icon, key, enabled).clicked()
+    }
+
+    /// [`Self::form_icon_button`]'s button itself, for Close, which is clicked more than one
+    /// way. Close's tooltip says what Close and keep these settings is set to, when the
+    /// form keeps settings.
+    fn form_icon_response(
+        &self,
+        ui: &mut egui::Ui,
+        icon: &str,
+        key: &str,
+        enabled: bool,
+    ) -> egui::Response {
         let name = tr!(key);
+        let mut tooltip = tr!(&format!("{key}.tooltip"));
+        if key == "form-close" && self.form_keeps_settings() {
+            for trigger in self.close_keep_triggers() {
+                tooltip.push(' ');
+                tooltip.push_str(&tr!("form-close-keep-hint", keys = trigger.text()));
+            }
+        }
         let edge = ui.spacing().interact_size.y - 2.0 * ui.spacing().button_padding.y;
         let mut response = ui
             .add_enabled(enabled, self.icon_button(icon, "", &name, edge))
-            .on_hover_hint(tr!(&format!("{key}.tooltip")));
+            .on_hover_hint(tooltip);
         if !enabled {
             response = response.on_disabled_hover_text(tr!(&format!("{key}.disabled")));
         }
         response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name));
-        response.clicked()
+        response
+    }
+
+    /// Whether the open form keeps settings for next time: a tool's, not a new job's
+    /// setup (which has its own Set as Default).
+    fn form_keeps_settings(&self) -> bool {
+        self.form
+            .as_ref()
+            .is_some_and(|f| !f.new_job && form::form_tabs::has_defaults(f.id, &f.fields))
+    }
+
+    /// Whether Close and keep these settings was asked for on Close (`close`): its button
+    /// clicked with its keys held, or its key pressed while the form is open. While Close is
+    /// under the pointer, holding the keys it is set to says so in the status bar.
+    fn close_keep_asked(&self, ctx: &egui::Context, close: &egui::Response) -> bool {
+        use crate::shortcut::Trigger;
+        if !self.form_keeps_settings() {
+            return false;
+        }
+        let typing = ctx.egui_wants_keyboard_input();
+        self.close_keep_triggers()
+            .into_iter()
+            .any(|trigger| match trigger {
+                Trigger::Mouse(held, button) => {
+                    if close.hovered() && !held.is_none() {
+                        cut_craft_bug_report::hint::offer_held(
+                            ctx,
+                            held,
+                            &tr!("form-close-keep-hint", keys = trigger.text()),
+                        );
+                    }
+                    close.clicked_by(button) && ctx.input(|i| i.modifiers.matches_exact(held))
+                }
+                Trigger::Key(keys) => {
+                    (!typing || !keys.modifiers.is_none())
+                        && ctx.input_mut(|i| i.consume_shortcut(&keys))
+                }
+            })
     }
 
     /// Import 3D Model's buttons: Import keeps the model as placed and closes; Cancel takes

@@ -3,9 +3,18 @@
 //! ([`crate::form_sets`]): nothing is saved to or loaded from a file the user picks.
 
 use super::{CutCraftApp, egui};
+use crate::form::{self, Field};
 use crate::form_sets::{self, Saved};
+use crate::options::Yagni;
 use cut_craft_bug_report::hint::HoverHint;
 use cut_craft_i18n::tr;
+
+/// Whether form `id` (of `fields`) shows its saved settings: a toolpath's always, a drawing
+/// tool's once it is switched on in Advanced ▸ Features most people don't need. A form that
+/// keeps no saved settings ([`form::form_tabs::has_defaults`]) never does.
+pub(crate) fn saves_shown(yagni: &Yagni, id: &str, fields: &[Field]) -> bool {
+    form::form_tabs::has_defaults(id, fields) && (form::picks_bits(fields) || yagni.form_saves(id))
+}
 
 /// What the Defaults tab is asked to do.
 #[derive(Debug, PartialEq)]
@@ -55,6 +64,47 @@ impl CutCraftApp {
             .or_else(|| default_block(ui, &tool, form_sets::has_default(&templates, id), bit));
         if let Some(ask) = ask {
             self.defaults_ask(&templates, ask);
+        }
+    }
+
+    /// Close and keep these settings (Wheel Click on Close, unless set otherwise in Options ▸
+    /// Mouse and Shortcuts): the open form's settings become what it opens with next time,
+    /// and it closes. A drawing tool's saved settings are switched on with it, so its Reset
+    /// shows to take them back. Whether the form kept them (one that keeps none closes
+    /// as Close does).
+    pub(super) fn close_keeping(&mut self) -> bool {
+        let Some(form) = self.form.as_ref() else {
+            return false;
+        };
+        if form.new_job || !form::form_tabs::has_defaults(form.id, &form.fields) {
+            return false;
+        }
+        let Some(templates) = form_sets::templates() else {
+            self.status.set_message(&tr!("form-sets-no-folder"));
+            return false;
+        };
+        let (id, label) = (form.id, form.label);
+        let drawing = !form::picks_bits(&form.fields);
+        let tool = crate::tool_names::form_name(&self.registry, id, label);
+        let kept = form_sets::set_default(&templates, id, label, &form.params).and_then(|()| {
+            if drawing && !self.options.yagni.form_saves(id) {
+                self.options.yagni.switch_on(id);
+                // its switch must last too, or its Reset would be hidden after a restart
+                self.try_save_options()?;
+            }
+            Ok(())
+        });
+        match kept {
+            Ok(()) => {
+                self.status
+                    .set_message(&tr!("form-close-keep-done", tool = tool));
+                true
+            }
+            // the form stays open, saying why
+            Err(e) => {
+                self.status.set_message(&tr!("form-sets-failed", why = e));
+                false
+            }
         }
     }
 

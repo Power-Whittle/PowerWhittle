@@ -180,6 +180,34 @@ pub fn has_default(templates: &Path, id: &str) -> bool {
     default_file(templates, id).is_file()
 }
 
+/// Every form (by id) with saved settings or a default of the user's, in one look through
+/// `templates`: for switching on the drawing tools that had some before their saved settings
+/// were hidden ([`crate::options::Yagni::first_look`]).
+pub fn saved_forms(templates: &Path) -> std::collections::BTreeSet<String> {
+    let mut found = std::collections::BTreeSet::new();
+    if let Ok(dirs) = std::fs::read_dir(templates.join("form-settings")) {
+        for dir in dirs.flatten().map(|e| e.path()) {
+            if !in_dir(&dir, |_| true).is_empty()
+                && let Some(id) = dir.file_name()
+            {
+                found.insert(id.to_string_lossy().into_owned());
+            }
+        }
+    }
+    for saved in in_dir(&templates.join("form-defaults"), |_| true) {
+        found.insert(saved.name);
+    }
+    // saved with the old Save Settings… straight into templates: the form is inside
+    for saved in in_dir(templates, |_| true) {
+        let form = std::fs::read(&saved.path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .and_then(|v| v["form"].as_str().map(str::to_owned));
+        found.extend(form);
+    }
+    found
+}
+
 /// What a new form `id` opens with: `built_in` (PowerWhittle's own) with the user's default
 /// laid over it, when there is one that still reads.
 pub fn opened_with(templates: &Path, id: &str, label: &str, built_in: &Value) -> Value {

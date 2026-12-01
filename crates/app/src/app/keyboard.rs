@@ -407,7 +407,9 @@ impl CutCraftApp {
         cut_craft_bug_report::set_help_key(ctx, help_key);
         let fired: Vec<String> = shortcut::most_specific_first(bindings)
             .into_iter()
-            .filter(|(id, _)| id != shortcut::PAN_DRAG)
+            .filter(|(id, _)| id != shortcut::PAN_DRAG && id != shortcut::CLOSE_KEEP)
+            // a left click with a key held is only ever a click on Close
+            .filter(|(_, t)| t.button() != Some(egui::PointerButton::Primary))
             .filter(|(id, _)| job || ["new", "open", "tool_help"].contains(&id.as_str()))
             .filter(|(id, trigger)| match trigger {
                 // help and the views work from a field being typed in too, as they always did,
@@ -447,7 +449,26 @@ impl CutCraftApp {
             shortcut::parse_trigger(shortcut::PAN_DRAG_DEFAULT)
                 .map(|t| (shortcut::PAN_DRAG.to_owned(), t)),
         );
+        bindings.extend(
+            shortcut::parse_trigger(shortcut::CLOSE_KEEP_DEFAULT)
+                .map(|t| (shortcut::CLOSE_KEEP.to_owned(), t)),
+        );
         bindings
+    }
+
+    /// What does Close and keep these settings on a tool form's Close: Wheel Click unless
+    /// set otherwise in Options ▸ Mouse and Shortcuts (none when taken away).
+    pub(super) fn close_keep_triggers(&self) -> Vec<shortcut::Trigger> {
+        let defaults = (shortcut::parse_trigger(shortcut::CLOSE_KEEP_DEFAULT))
+            .map(|t| (shortcut::CLOSE_KEEP.to_owned(), t));
+        shortcut::effective(
+            defaults.into_iter().collect(),
+            &self.options.controls.shortcuts,
+        )
+        .into_iter()
+        .filter(|(id, _)| id == shortcut::CLOSE_KEEP)
+        .map(|(_, t)| t)
+        .collect()
     }
 
     /// Every shortcut in use: [`Self::default_bindings`] with those set in Options in their
@@ -527,6 +548,13 @@ impl CutCraftApp {
             "Pan (hold and drag)".to_owned(),
         );
         actions.insert(0, pan);
+        actions.insert(
+            1,
+            (
+                shortcut::CLOSE_KEEP.to_owned(),
+                cut_craft_i18n::tr!("form-close-keep"),
+            ),
+        );
         actions
     }
 
@@ -655,6 +683,8 @@ impl CutCraftApp {
             .map(|(id, trigger)| {
                 let label = if id == shortcut::PAN_DRAG {
                     "Pan (hold and drag)".to_owned()
+                } else if id == shortcut::CLOSE_KEEP {
+                    cut_craft_i18n::tr!("form-close-keep")
                 } else {
                     self.tool_label(&id)
                 };

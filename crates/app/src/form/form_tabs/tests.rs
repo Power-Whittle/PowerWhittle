@@ -278,3 +278,15 @@ fn a_tour_finds_a_setting_on_the_tab_it_folded_into() {
         Some(FormTab::Own)
     );
 }
+
+#[test]
+fn a_drawing_tool_with_its_saved_settings_hidden_has_no_defaults_tab() {
+    let f = form("array_copy");
+    assert_eq!(tabs_of(&f).last(), Some(&FormTab::Defaults));
+    let hidden = tabs_with(&f, false);
+    assert!(!hidden.contains(&FormTab::Defaults), "{hidden:?}");
+    assert_eq!(hidden.len(), tabs_of(&f).len() - 1);
+    // a toolpath's name stands on Defaults, so the tab stays even then
+    let f = form("pocket_toolpath");
+    assert_eq!(tabs_with(&f, false).last(), Some(&FormTab::Defaults));
+}

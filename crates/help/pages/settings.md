@@ -75,6 +75,23 @@ processor's cores to start with, at a priority that gives way to your other prog
 holds the speed-or-detail choices for previews and the 3D view. See
 [Keeping the computer responsive](help:performance).
 
+## YAGNI features: kept out of sight
+
+YAGNI stands for "you aren't gonna need it". Some parts of PowerWhittle are kept but hidden,
+because most people never use them and they take room on every form. To show them, tick
+**Show advanced settings** at the foot of the list of pages, open **Advanced**, and tick
+**Turn on YAGNI features** under its settings. Untick it to hide them all again: what you
+ticked under it is remembered for next time.
+
+- **Redundant editing tool save and recall** has a tick for each drawing tool (Trim, Rotate,
+  Draw Star…), in the same groups as the shortcuts, with **Find a tool…** to narrow the list
+  and **All on** and **All off**. A ticked tool shows **Saved settings**, **Set as Default** and
+  **Reset** on its form. Toolpaths always show theirs, so they are not listed. Clicking a
+  form's **Close** with the wheel keeps its settings for next time and ticks its tool for
+  you. A tool that had saved settings before this version starts ticked.
+
+Like every page, the ticks wait for **Apply**.
+
 ## Snapping Options, Machine Configuration and the Bit Library
 
 The other windows that hold settings work the same way:

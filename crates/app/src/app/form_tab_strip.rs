@@ -32,6 +32,15 @@ impl CutCraftApp {
             .flatten()
     }
 
+    /// The open form's tabs: Defaults left out of a drawing tool's whose saved settings are
+    /// switched off ([`super::form_defaults_tab::saves_shown`]).
+    pub(super) fn form_tabs_shown(&self) -> Vec<FormTab> {
+        self.form.as_ref().map_or_else(Vec::new, |f| {
+            let shown = super::form_defaults_tab::saves_shown(&self.options.yagni, f.id, &f.fields);
+            form_tabs::tabs_with(&f.fields, shown)
+        })
+    }
+
     /// What a new form of the open tool opens with: the settings a changed one is told
     /// apart from.
     pub(super) fn form_defaults(&self) -> Option<serde_json::Value> {
@@ -76,6 +85,7 @@ impl CutCraftApp {
         );
         let loose = form.id == "profile_toolpath" && super::tabs::cuts_loose(&form.params, stock);
         let wanted = crate::marks::wanted_name(ui.ctx());
+        let tabs = self.form_tabs_shown();
         let Some(form) = self.form.as_mut() else {
             return;
         };
@@ -106,7 +116,6 @@ impl CutCraftApp {
         if let Some(tab) = wanted.and_then(|w| form_tabs::tab_of_mark(&form.fields, &w)) {
             form.tabs.tab = tab;
         }
-        let tabs = form_tabs::tabs_of(&form.fields);
         if !tabs.contains(&form.tabs.tab) {
             form.tabs.tab = tabs.first().copied().unwrap_or(FormTab::Defaults);
         }
@@ -132,20 +141,20 @@ impl CutCraftApp {
         let Some(tab) = self.form_tab() else {
             return false;
         };
-        let Some(form) = self.form.as_ref() else {
+        if self.form.is_none() {
             return false;
-        };
+        }
         self.options.appearance.calculate_button == CalculateButton::LastTab
-            && form_tabs::tabs_of(&form.fields).last() != Some(&tab)
+            && self.form_tabs_shown().last() != Some(&tab)
     }
 
     /// Next, on a tab whose Calculate waits for the last tab: the tab after it.
     pub(super) fn next_form_tab(&mut self) {
-        if let Some(form) = self.form.as_mut() {
-            let tabs = form_tabs::tabs_of(&form.fields);
-            if let Some(at) = tabs.iter().position(|&t| t == form.tabs.tab) {
-                form.tabs.tab = tabs.get(at + 1).copied().unwrap_or(form.tabs.tab);
-            }
+        let tabs = self.form_tabs_shown();
+        if let Some(form) = self.form.as_mut()
+            && let Some(at) = tabs.iter().position(|&t| t == form.tabs.tab)
+        {
+            form.tabs.tab = tabs.get(at + 1).copied().unwrap_or(form.tabs.tab);
         }
     }
 }
