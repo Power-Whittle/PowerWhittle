@@ -63,6 +63,11 @@ fn dim_colour(dark: bool) -> egui::Color32 {
         egui::Color32::from_rgb(0xb0, 0x18, 0x7e)
     }
 }
+/// Reference shapes in the 2D view (a boundary, a mirror line, a rail) are drawn in the same
+/// magenta as the pictures' measurements.
+pub(crate) fn reference_colour(dark: bool) -> egui::Color32 {
+    dim_colour(dark)
+}
 /// A field's own picture beside its label (small width / radius pictures), in rows
 /// of the theme's interactive height.
 // ponytail: fixed ratio until a preferences dialog exists

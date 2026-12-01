@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: rotate, copy_to_other_side, transform
+see-also: rotate, copy_to_other_side, transform, reference_shapes
 ---
 
 ## Steps
@@ -16,3 +16,7 @@ see-also: rotate, copy_to_other_side, transform
 3. Choose which way to flip, and whether to keep the original, then press **Apply**.
 
    ![Step 3](pictures/mirror/step-3.png)
+
+## Good to know
+
+- **Mirror about a line** uses the line marked **1** with **Ctrl+click**, else the line picked last. See [Reference shapes](help:reference_shapes).

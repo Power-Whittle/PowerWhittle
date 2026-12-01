@@ -1,9 +1,11 @@
 //! Trim Objects (Trim selected objects to last selected objects): every selected vector is
-//! cut where it crosses the closed vector picked last (and the rest of its group), and the
+//! cut where it crosses the boundary: the closed vector marked 1, else the one picked last
+//! (and the rest of its group), and the
 //! pieces inside it, or outside it, are cleared away. The boundary itself stays.
 
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Path, Point, inside};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::trace::{Fit, fit};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
@@ -113,11 +115,14 @@ impl Command for TrimObjects {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let last = doc.selection.last().ok_or(CommandError::NothingSelected)?;
-        let boundary: Vec<EntityId> = doc.group_members(last);
+        let [reference] = doc.selection.references(1, End::Last)[..] else {
+            return Err(CommandError::NothingSelected);
+        };
+        let boundary: Vec<EntityId> = doc.group_members(reference);
         if boundary.iter().any(|id| !doc.vectors[id].closed) {
             return Err(CommandError::Failed(
-                "the object picked last, the boundary, must be closed. Pick a closed vector last"
+                "the boundary (the shape marked 1, else the one picked last) must be closed. \
+                 Ctrl+click a closed vector to mark it"
                     .into(),
             ));
         }
@@ -360,5 +365,24 @@ mod tests {
         doc.selection.insert(ids[1]);
         doc.selection.insert(ids[0]);
         assert!(TrimObjects::run(&doc, &Params::default()).is_err());
+    }
+
+    #[test]
+    fn a_marked_shape_is_the_boundary_whatever_the_pick_order() {
+        let mut doc = rectangle_with_edge_circles();
+        // the rectangle picked first, as Select All may leave it, then marked
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        let rectangle = *ids.last().unwrap();
+        doc.selection = std::iter::once(rectangle)
+            .chain(ids[..4].iter().copied())
+            .collect();
+        doc.selection.toggle_mark(rectangle);
+        let p = Params {
+            clear: Clear::InsideBoundary,
+            refit_curves_after_clipping: false,
+        };
+        doc.apply(&TrimObjects::run(&doc, &p).unwrap()).unwrap();
+        assert!(doc.vectors.contains_key(&rectangle), "the boundary stays");
+        assert_eq!(doc.vectors.values().filter(|v| !v.closed).count(), 4);
     }
 }

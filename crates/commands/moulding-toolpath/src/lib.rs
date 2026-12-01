@@ -213,9 +213,20 @@ impl Command for MouldingToolpath {
                 "the bit's finishing stepover must be more than 0% and at most 100%: set it in the Bit Library".into(),
             ));
         }
-        // the profile is the open vector picked last
+        // the profile is the vector marked 1, else the open vector picked last
         let mut ids: Vec<_> = doc.selection.iter().copied().collect();
-        let Some(at) = ids.iter().rposition(|id| !doc.vectors[id].closed) else {
+        let marked = doc.selection.marks().first().copied();
+        if marked.is_some_and(|id| doc.vectors[&id].closed) {
+            return Err(CommandError::Failed(
+                "the profile (the vector marked 1) must be open. Ctrl+click an open vector to \
+                 mark it instead"
+                    .into(),
+            ));
+        }
+        let Some(at) = marked
+            .and_then(|m| ids.iter().position(|&id| id == m))
+            .or_else(|| ids.iter().rposition(|id| !doc.vectors[id].closed))
+        else {
             return Err(CommandError::Failed(
                 "select the drive rails and an open cross-section profile".into(),
             ));
@@ -823,5 +834,19 @@ mod tests {
         let why =
             made_toolpath::<MouldingToolpath>(vec![chamfered_profile()], &end_mill()).unwrap_err();
         assert!(why.contains("drive rail"), "{why}");
+    }
+
+    #[test]
+    fn a_marked_open_vector_is_the_profile_whatever_the_pick_order() {
+        use powerwhittle_core::document::EntityId;
+        // the profile picked first, the rail last; marked, the profile still comes first
+        let rail = Path::polyline(&[Point::new(0.0, 50.0), Point::new(100.0, 50.0)], false);
+        let mut doc = powerwhittle_core::testing::document_with(vec![chamfered_profile(), rail]);
+        doc.selection = [EntityId(1), EntityId(2)].into();
+        doc.selection.toggle_mark(EntityId(1));
+        let change = MouldingToolpath::run(&doc, &end_mill()).unwrap();
+        doc.apply(&change).unwrap();
+        let t = doc.toolpaths.values().next().unwrap();
+        assert_eq!(t.vectors[0], EntityId(1), "the profile comes first");
     }
 }

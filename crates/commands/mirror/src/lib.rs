@@ -5,6 +5,7 @@
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::Point;
 use powerwhittle_core::glam::{DAffine2, DMat2};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -80,14 +81,16 @@ impl Command for Mirror {
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // about a line: the vector picked last is the mirror, the rest are mirrored
         let (mirrored, t): (Vec<EntityId>, DAffine2) = if p.about == About::Line {
-            let line = doc.selection.last().ok_or(CommandError::NothingSelected)?;
+            let [line] = doc.selection.references(1, End::Last)[..] else {
+                return Err(CommandError::NothingSelected);
+            };
             let path = &doc.vectors[&line];
             let end = path
                 .segments
                 .last()
                 .map_or(path.start, powerwhittle_core::geometry::Segment::end);
             let t = reflection(path.start, end).ok_or_else(|| {
-                CommandError::Failed("the vector picked last has its two ends together. Pick a straight line to mirror about".into())
+                CommandError::Failed("the mirror line (the vector marked 1, else the one picked last) has its two ends together. Pick a straight line to mirror about".into())
             })?;
             let rest: Vec<EntityId> = doc
                 .selection
@@ -224,5 +227,28 @@ mod tests {
                 && (flipped.min.y - square.min.x).abs() < 1e-9
         );
         assert_eq!(doc.vectors[&line], diagonal);
+    }
+
+    #[test]
+    fn a_marked_line_is_the_mirror_whatever_the_pick_order() {
+        let mut doc = sample_document();
+        let diagonal = Path::polyline(&[Point::new(0.0, 0.0), Point::new(100.0, 100.0)], false);
+        let mut c = Change::builder(&doc);
+        let line = c.add(diagonal);
+        doc.apply(&c.finish()).unwrap();
+        let square = bounds_of(&doc, 1);
+        // the line picked first, the square last, the line marked
+        doc.selection = [line, EntityId(1)].into();
+        doc.selection.toggle_mark(line);
+        let p = Params {
+            about: About::Line,
+            ..Params::default()
+        };
+        doc.apply(&Mirror::run(&doc, &p).unwrap()).unwrap();
+        let flipped = bounds_of(&doc, 1);
+        assert!(
+            (flipped.min.x - square.min.y).abs() < 1e-9
+                && (flipped.min.y - square.min.x).abs() < 1e-9
+        );
     }
 }

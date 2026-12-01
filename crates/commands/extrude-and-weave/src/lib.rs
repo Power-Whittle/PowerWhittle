@@ -10,6 +10,7 @@ use cmd_two_rail_sweep::{Section, height as section_height};
 use powerwhittle_core::component::{Combine, Component};
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -176,13 +177,19 @@ impl Command for ExtrudeAndWeave {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let picked: Vec<&Path> = doc.selection.iter().map(|id| &doc.vectors[id]).collect();
         let count = usize::try_from(p.rails.max(1)).unwrap_or(usize::MAX);
-        if picked.len() < count {
+        // the rails: the vectors marked 1, 2, ..., else the first picked
+        let rail_ids = doc.selection.references(count, End::First);
+        if rail_ids.len() < count {
             return Err(CommandError::Failed(format!(
                 "select the {count} drive rail(s), then the cross-sections"
             )));
         }
+        let picked: Vec<&Path> = rail_ids
+            .iter()
+            .chain(&doc.selection.others(&rail_ids))
+            .map(|id| &doc.vectors[id])
+            .collect();
         let (rails, sections) = picked.split_at(count);
         let rails: Vec<Rail> = rails.iter().map(|path| Rail::new(path)).collect();
         if rails.iter().any(|r| r.total <= 0.0) {
@@ -805,5 +812,22 @@ mod tests {
     fn needs_rails_and_an_open_section() {
         let doc = document_with(vec![powerwhittle_core::testing::square(0.0, 0.0, 5.0)]);
         assert!(ExtrudeAndWeave::run(&doc, &Params::default()).is_err());
+    }
+
+    #[test]
+    fn a_marked_rail_is_the_rail_whatever_the_pick_order() {
+        let doc = rail_and_section();
+        let expected = made(&doc, &Params::default());
+        let mut marked = doc.clone();
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        marked.selection = [ids[1], ids[0]].into();
+        marked.selection.toggle_mark(ids[0]);
+        let got = made(&marked, &Params::default());
+        let at = Point::new(50.0, 50.0);
+        assert!(got.height_at(at).is_some());
+        assert_eq!(
+            format!("{:?}", got.height_at(at)),
+            format!("{:?}", expected.height_at(at))
+        );
     }
 }

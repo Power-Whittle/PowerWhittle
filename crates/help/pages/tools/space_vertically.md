@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: space_horizontally, align_top, center_vertically
+see-also: space_horizontally, align_top, center_vertically, reference_shapes
 ---
 
 **Space Vertically** spreads the selected objects so the gaps between them up the job are even.
@@ -25,3 +25,7 @@ It is in **Edit ▸ Align Selected Objects**.
 - **Vertically Inside Last Vector**: spreads them inside the last vector picked, which stays put.
 
 See [Space Horizontally](help:space_horizontally) for spacing across.
+
+## Good to know
+
+- **Inside Last Vector** spreads them inside the vector marked **1** with **Ctrl+click**, else the last picked. See [Reference shapes](help:reference_shapes).

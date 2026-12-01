@@ -157,3 +157,35 @@ fn inside_the_last_vector_the_gaps_at_its_edges_match_those_between() {
     );
     assert!(starts[2].abs() < 1e-9, "the frame stays");
 }
+
+#[cfg(test)]
+#[test]
+fn a_marked_frame_is_spaced_inside_whatever_the_pick_order() {
+    use powerwhittle_core::testing::{document_with, square};
+    let frame = powerwhittle_core::geometry::Path::polyline(
+        &[
+            powerwhittle_core::geometry::Point::new(0.0, -20.0),
+            powerwhittle_core::geometry::Point::new(100.0, -20.0),
+            powerwhittle_core::geometry::Point::new(100.0, 40.0),
+        ],
+        true,
+    );
+    let mut doc = document_with(vec![square(5.0, 0.0, 10.0), square(30.0, 0.0, 10.0), frame]);
+    let ids: Vec<_> = doc.selection.iter().copied().collect();
+    // the frame picked first, then marked
+    doc.selection = [ids[2], ids[0], ids[1]].into();
+    doc.selection.toggle_mark(ids[2]);
+    let p = Params {
+        inside_last_vector: true,
+        ..Params::default()
+    };
+    let change = SpaceHorizontally::run(&doc, &p).unwrap();
+    doc.apply(&change).unwrap();
+    let starts: Vec<f64> = doc.vectors.values().map(|v| v.bounds().min.x).collect();
+    let gap = 80.0 / 3.0;
+    assert!(
+        (starts[0] - gap).abs() < 1e-9 && (starts[1] - (2.0 * gap + 10.0)).abs() < 1e-9,
+        "{starts:?}"
+    );
+    assert!(starts[2].abs() < 1e-9, "the frame stays");
+}

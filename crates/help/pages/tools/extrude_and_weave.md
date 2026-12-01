@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: two_rail_sweep, celtic_weave, cross_section
+see-also: two_rail_sweep, celtic_weave, cross_section, reference_shapes
 ---
 
 ## Steps
@@ -20,3 +20,7 @@ see-also: two_rail_sweep, celtic_weave, cross_section
 4. The quarter-round runs all the way round the rectangle: a picture frame moulding.
 
    ![Step 4](pictures/extrude_and_weave/step-4.png)
+
+## Good to know
+
+- The drive rails are the shapes marked **1**, **2**... with **Ctrl+click**, else the first ones picked. See [Reference shapes](help:reference_shapes).

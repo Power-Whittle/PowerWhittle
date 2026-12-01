@@ -166,9 +166,21 @@ impl ChangeBuilder<'_> {
         self.edits.push(Edit::Replace { id, before, after });
     }
 
-    /// Makes exactly `ids` selected.
+    /// Makes exactly `ids` selected; those still selected keep their reference marks.
     pub fn select(&mut self, ids: impl IntoIterator<Item = EntityId>) {
-        let after: Selection = ids.into_iter().collect();
+        let mut after: Selection = ids.into_iter().collect();
+        after.keep_marks_from(&self.selection);
+        self.set_selection(after);
+    }
+
+    /// Marks selected `id` as the next reference shape, or takes its mark off.
+    pub fn toggle_mark(&mut self, id: EntityId) {
+        let mut after = self.selection.clone();
+        after.toggle_mark(id);
+        self.set_selection(after);
+    }
+
+    fn set_selection(&mut self, after: Selection) {
         if after != self.selection {
             let before = std::mem::replace(&mut self.selection, after.clone());
             self.edits.push(Edit::Select { before, after });

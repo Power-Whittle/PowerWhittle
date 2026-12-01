@@ -342,6 +342,10 @@ impl CutCraftApp {
             (Some(Gesture::Click { at, .. }), None, None) if joining_ends => {
                 self.join_ends_click(at, reach);
             }
+            // Ctrl+click (Cmd+click on a Mac): marks a reference shape, or takes its mark off
+            (Some(Gesture::Click { at, .. }), None, None) if ui.input(|i| i.modifiers.command) => {
+                self.mark_click(at, canvas.pick_tolerance(ui));
+            }
             // the one vector selected, clicked again: its nodes, to edit
             (Some(Gesture::Click { at, shift: false }), None, None)
                 if self.clicked_again(at, canvas.pick_tolerance(ui)) =>

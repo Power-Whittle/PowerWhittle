@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: interactive_vector_trim, cut_vector, weld_vectors
+see-also: interactive_vector_trim, cut_vector, weld_vectors, reference_shapes
 ---
 
 ## Steps
@@ -26,10 +26,11 @@ see-also: interactive_vector_trim, cut_vector, weld_vectors
 
 ## Good to know
 
-- Every selected shape is trimmed at once, all against the shape picked last. With a rectangle
-  and four circles sitting on its edges, pick the rectangle last and set **Clear** to
-  **Inside boundary**: each circle keeps only its arc outside the rectangle.
-- A closed shape that crosses the last shape comes back as open pieces. The last shape itself
-  is never changed.
-- After **Ctrl+A**, the boundary is whichever shape was picked last. To choose it, take it
-  out of the selection and pick it again.
+- Every selected shape is trimmed at once, all against the one boundary. With a rectangle and
+  four circles sitting on its edges, mark the rectangle and set **Clear** to **Inside
+  boundary**: each circle keeps only its arc outside the rectangle.
+- The boundary is the closed shape marked **1** with **Ctrl+click** (it turns magenta), else
+  the shape picked last. After **Ctrl+A** "picked last" is just the shape drawn last, so mark
+  the boundary. See [Reference shapes](help:reference_shapes).
+- A closed shape that crosses the boundary comes back as open pieces. The boundary itself is
+  never changed.

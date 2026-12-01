@@ -7,6 +7,7 @@
 use powerwhittle_core::component::{Combine, Component};
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -87,7 +88,13 @@ impl Command for TwoRailSweep {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let picked: Vec<&Path> = doc.selection.iter().map(|id| &doc.vectors[id]).collect();
+        // the rails: the vectors marked 1 and 2, else the first two picked
+        let rails = doc.selection.references(2, End::First);
+        let picked: Vec<&Path> = rails
+            .iter()
+            .chain(&doc.selection.others(&rails))
+            .map(|id| &doc.vectors[id])
+            .collect();
         let [one, two, sections @ ..] = picked.as_slice() else {
             return Err(select_them());
         };
@@ -637,5 +644,23 @@ mod tests {
             (narrow - 10.0).abs() < 0.5 && (wide - 20.0).abs() < 0.5,
             "{narrow} {wide}"
         );
+    }
+
+    #[test]
+    fn marked_rails_are_the_rails_whatever_the_pick_order() {
+        let doc = rails();
+        let expected = swept(&doc, &Params::default());
+        let mut marked = doc.clone();
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        // the section picked first, then the rails, the rails marked
+        marked.selection = [ids[2], ids[0], ids[1]].into();
+        marked.selection.toggle_mark(ids[0]);
+        marked.selection.toggle_mark(ids[1]);
+        let got = swept(&marked, &Params::default());
+        assert_eq!(
+            format!("{:?}", got.height_at(Point::new(50.0, 50.0))),
+            format!("{:?}", expected.height_at(Point::new(50.0, 50.0)))
+        );
+        assert!(got.height_at(Point::new(50.0, 50.0)).is_some());
     }
 }
