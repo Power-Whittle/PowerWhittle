@@ -1,20 +1,20 @@
 //! The app's own text that has no name of its own, known by its English words: a heading, a
 //! hint, a choice in a window. The code writes it as `t!("English words")`, and
 //! `locales/en/text.ftl` holds every one (a test checks), keyed by
-//! [`cut_craft_i18n::text_key`]: `text-`, the first words and a check of the whole text, so a
+//! [`powerwhittle_i18n::text_key`]: `text-`, the first words and a check of the whole text, so a
 //! reworded text gets a new key and an old translation never shows for it.
 
-/// The key of a text known by its English words (shown by [`cut_craft_i18n::text`]).
+/// The key of a text known by its English words (shown by [`powerwhittle_i18n::text`]).
 #[cfg(test)]
 pub fn text_key(english: &str) -> String {
-    cut_craft_i18n::text_key("text", english)
+    powerwhittle_i18n::text_key("text", english)
 }
 
 #[cfg(test)]
 mod tests {
     use super::text_key;
     use crate::app::hard_coded_text::{literal_at, program, short, sources};
-    use cut_craft_i18n::english;
+    use powerwhittle_i18n::english;
     use std::fmt::Write as _;
 
     /// Every `&str` constant's name and words in the app's code (`const NAME: &str = "…"`).
@@ -205,13 +205,13 @@ mod tests {
 
     /// Every message a tool writes as it is, in `Failed(…)`, `InvalidParams(…)` or the `Err(…)`
     /// of the code that hands a tool its message (a file format's reader, the core), and
-    /// [`cut_craft_core::SELECT_FIRST`]: its file and its words, each once.
+    /// [`powerwhittle_core::SELECT_FIRST`]: its file and its words, each once.
     fn every_error() -> Vec<(String, String)> {
         let codes = error_sources();
         let constants = constants(&codes);
         let mut out: Vec<(String, String)> = vec![(
             "core/src/command.rs".to_owned(),
-            cut_craft_core::SELECT_FIRST.to_owned(),
+            powerwhittle_core::SELECT_FIRST.to_owned(),
         )];
         for (file, code) in &codes {
             let bytes = code.as_bytes();
@@ -241,7 +241,7 @@ mod tests {
     }
 
     fn error_key(words: &str) -> String {
-        cut_craft_i18n::text_key("error", words)
+        powerwhittle_i18n::text_key("error", words)
     }
 
     #[test]
@@ -262,7 +262,7 @@ mod tests {
         assert!(
             problems.is_empty(),
             "crates/i18n/locales/en/errors.ftl does not match the commands; run `cargo test -p \
-             cut-craft --bin cut-craft write_error_words -- --ignored` to write it again:\n{}",
+             cut-craft --bin powerwhittle write_error_words -- --ignored` to write it again:\n{}",
             problems.join("\n")
         );
         let keys: Vec<String> = every_error().iter().map(|(_, w)| error_key(w)).collect();
@@ -279,15 +279,15 @@ mod tests {
 
     #[test]
     fn a_command_message_shows_in_the_chosen_language() {
-        let message = cut_craft_core::CommandError::Failed("select vectors to copy".into());
+        let message = powerwhittle_core::CommandError::Failed("select vectors to copy".into());
         assert_eq!(message.to_string(), "Select vectors to copy.");
         assert_eq!(
-            cut_craft_core::error_words("a message nobody keyed"),
+            powerwhittle_core::error_words("a message nobody keyed"),
             "a message nobody keyed"
         );
     }
 
-    /// Writes `locales/en/errors.ftl` from the commands (`cargo test -p cut-craft --bin
+    /// Writes `locales/en/errors.ftl` from the commands (`cargo test -p powerwhittle --bin
     /// cut-craft write_error_words -- --ignored`), after a command's message is added or
     /// changed.
     #[test]
@@ -309,7 +309,7 @@ mod tests {
                 out,
                 "{} ={}",
                 error_key(&words),
-                cut_craft_i18n::ftl_value(&words)
+                powerwhittle_i18n::ftl_value(&words)
             );
         }
         let path =
@@ -335,7 +335,7 @@ mod tests {
         assert!(
             problems.is_empty(),
             "crates/i18n/locales/en/text.ftl does not match the code; run `cargo test -p \
-             cut-craft --bin cut-craft write_text_words -- --ignored` to write it again:\n{}",
+             cut-craft --bin powerwhittle write_text_words -- --ignored` to write it again:\n{}",
             problems.join("\n")
         );
     }
@@ -354,12 +354,12 @@ mod tests {
     #[test]
     fn a_text_with_no_key_shows_as_written() {
         assert_eq!(
-            cut_craft_i18n::text("Words nobody wrote a key for"),
+            powerwhittle_i18n::text("Words nobody wrote a key for"),
             "Words nobody wrote a key for"
         );
     }
 
-    /// Writes `locales/en/text.ftl` from the code (`cargo test -p cut-craft --bin cut-craft
+    /// Writes `locales/en/text.ftl` from the code (`cargo test -p powerwhittle --bin powerwhittle
     /// write_text_words -- --ignored`), after a `t!` text is added or changed.
     #[test]
     #[ignore = "writes a file; run by hand"]
@@ -380,7 +380,7 @@ mod tests {
                 out,
                 "{} ={}",
                 text_key(&words),
-                cut_craft_i18n::ftl_value(&words)
+                powerwhittle_i18n::ftl_value(&words)
             );
         }
         let path =

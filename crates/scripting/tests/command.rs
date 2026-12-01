@@ -1,9 +1,9 @@
 //! A gadget file becomes a command like any other: in the registry, with a settings form.
 
 use cmd_draw_circle::DrawCircle;
-use cut_craft_core::testing::sample_document;
-use cut_craft_core::{DynCommand, Registry};
-use cut_craft_scripting::{load_gadget, waiting_gadget};
+use powerwhittle_core::testing::sample_document;
+use powerwhittle_core::{DynCommand, Registry};
+use powerwhittle_scripting::{load_gadget, waiting_gadget};
 use serde_json::json;
 use std::sync::Arc;
 
@@ -153,7 +153,7 @@ fn a_setting_without_a_default_starts_within_its_range() {
 /// says `form = "create"` or `"toolpath"`, a toolpath with what the machine `needs`.
 #[test]
 fn a_gadget_says_how_its_form_behaves() {
-    use cut_craft_core::{Form, Needs};
+    use powerwhittle_core::{Form, Needs};
     let form = |about: &str| {
         let source = format!("gadget = {{ {about} }}\nfunction run() end");
         load_gadget("g.lua", &source, commands()).map(|g| g.meta().form)

@@ -12,8 +12,8 @@
 //! Edit Toolpath's form follows the toolpath it opened on in the same way.
 
 use super::CutCraftApp;
-use cut_craft_core::document::EntityId;
-use cut_craft_core::selection::Selection;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::selection::Selection;
 use serde_json::Value;
 
 /// What a toolpath form made last: its toolpaths and what they were made from.
@@ -96,7 +96,7 @@ impl CutCraftApp {
         };
         form.note = Some((params.clone(), note.to_owned()));
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-already-up-to-date"));
+            .set_message(&powerwhittle_i18n::tr!("status-already-up-to-date"));
     }
 
     /// The open form's note, while its settings are the ones it was said for.

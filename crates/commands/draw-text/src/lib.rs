@@ -1,12 +1,12 @@
 //! Draw Text: the words as vectors in a TrueType or single-line font, grouped so they pick
 //! and move as one. Ungroup is Convert Text to Curves.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::font::{self, Align};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::font::{self, Align};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -243,7 +243,7 @@ impl Command for DrawText {
 fn boxed(
     font: &font::Font,
     p: &Params,
-) -> Result<Vec<cut_craft_core::geometry::Path>, CommandError> {
+) -> Result<Vec<powerwhittle_core::geometry::Path>, CommandError> {
     let (w, h) = (p.box_size.x, p.box_size.y);
     ensure_positive("box width", w)?;
     ensure_positive("box height", h)?;
@@ -399,7 +399,7 @@ fn arched(font: &font::Font, p: &Params) -> Vec<Path> {
                 * DAffine2::from_angle(-sign * angle)
                 * DAffine2::from_translation(-here)
                 * DAffine2::from_translation(Point::new(at.left, at.baseline))
-                * DAffine2::from_scale(cut_craft_core::glam::DVec2::splat(scale));
+                * DAffine2::from_scale(powerwhittle_core::glam::DVec2::splat(scale));
             glyph
                 .paths
                 .iter()
@@ -682,11 +682,11 @@ impl Interactive for DrawText {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{after, rejection};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{after, rejection};
 
-    cut_craft_core::contract_tests!(DrawText);
+    powerwhittle_core::contract_tests!(DrawText);
 
     fn boxes(text: &str) -> Params {
         Params {
@@ -721,7 +721,7 @@ mod tests {
             text: "HIH".into(),
             ..p
         };
-        cut_craft_core::testing::run_on::<DrawText>(&mut doc, &edited);
+        powerwhittle_core::testing::run_on::<DrawText>(&mut doc, &edited);
         let members: Vec<_> = doc
             .vector_groups
             .values()
@@ -734,7 +734,7 @@ mod tests {
         );
         assert_eq!(
             doc.vectors.len(),
-            cut_craft_core::testing::sample_document().vectors.len() + 3
+            powerwhittle_core::testing::sample_document().vectors.len() + 3
         );
         assert_eq!(doc.texts[&group]["text"], "HIH");
         // deleting the letters takes the text's settings with them, undoably
@@ -770,7 +770,7 @@ mod tests {
             .unwrap();
         // "HI" is 18 wide by 10 tall: the width fills 80 % of 100, centred in the box
         assert!((b.size().x - 80.0).abs() < 1e-6, "{b:?}");
-        assert!((b.center() - cut_craft_core::geometry::Point::new(50.0, 25.0)).length() < 1e-6);
+        assert!((b.center() - powerwhittle_core::geometry::Point::new(50.0, 25.0)).length() < 1e-6);
     }
 
     #[test]
@@ -808,7 +808,7 @@ mod tests {
 
     mod break_block {
         use super::*;
-        cut_craft_core::contract_tests!(BreakTextIntoLines, two_lines);
+        powerwhittle_core::contract_tests!(BreakTextIntoLines, two_lines);
     }
 
     #[test]
@@ -849,7 +849,7 @@ mod tests {
             .collect();
         let p = BreakTextIntoLines::initial_params(&doc);
         assert_eq!(p.group, group);
-        cut_craft_core::testing::run_on::<BreakTextIntoLines>(&mut doc, &p);
+        powerwhittle_core::testing::run_on::<BreakTextIntoLines>(&mut doc, &p);
         assert!(!doc.texts.contains_key(&group), "the block is gone");
         assert_eq!(doc.texts.len(), 2, "a text per line");
         let mut now: Vec<Rect> = doc

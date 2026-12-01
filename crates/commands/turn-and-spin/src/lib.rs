@@ -1,10 +1,10 @@
 //! Turn and Spin: a component from an open profile vector, turned round the line from its
 //! start to its end (a lathe shape) or spun round its left end point (a dish or dome).
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -70,7 +70,7 @@ impl Command for TurnAndSpin {
                 "select one open vector as the profile".into(),
             ));
         };
-        let pts = profile.flatten(cut_craft_core::polygon::TOLERANCE);
+        let pts = profile.flatten(powerwhittle_core::polygon::TOLERANCE);
         let cell = doc.job.model_cell();
         let mut made = match p.shape {
             Shape::Turn => turned(&pts, cell, &p.name, p.combine)?,
@@ -180,8 +180,8 @@ fn spun(pts: &[Point], cell: f64, name: &str, combine: Combine) -> Result<Compon
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{document_with, run_on};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{document_with, run_on};
 
     /// A flat-topped profile 10 above the line from (10, 50) to (90, 50).
     fn profile() -> Document {
@@ -199,7 +199,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(TurnAndSpin, profile);
+    powerwhittle_core::contract_tests!(TurnAndSpin, profile);
 
     fn made(p: &Params) -> Component {
         let mut doc = profile();

@@ -261,12 +261,12 @@ fn they_load_back_as_saved_and_fill_gaps_with_defaults() {
     );
     assert_eq!(
         older.snapping,
-        cut_craft_core::snap::SnapOptions::default(),
+        powerwhittle_core::snap::SnapOptions::default(),
         "the standard snapping, as before it was kept"
     );
     // snapping is kept from one run to the next, rotate snap angles and all
     let mut snapped = Options::default();
-    snapped.snapping.rotate_step = cut_craft_core::snap::RotateSnap::Ten;
+    snapped.snapping.rotate_step = powerwhittle_core::snap::RotateSnap::Ten;
     snapped.snapping.snap_to_grid = true;
     let back: Options = serde_json::from_str(&serde_json::to_string(&snapped).unwrap()).unwrap();
     assert_eq!(back.snapping, snapped.snapping);
@@ -320,7 +320,7 @@ fn job_defaults_start_blank_and_reset_puts_back_cut_crafts_own_job() {
     );
     let mut o = Options::default();
     o.job_defaults.classic_startup = true;
-    o.default_job = Some(cut_craft_core::document::Job {
+    o.default_job = Some(powerwhittle_core::document::Job {
         width: 1220.0,
         ..Default::default()
     });
@@ -335,13 +335,13 @@ fn job_defaults_start_blank_and_reset_puts_back_cut_crafts_own_job() {
 
 #[test]
 fn saving_thins_each_toolpath_to_its_family_tolerance() {
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::toolpath::{Move, MoveKind, Toolpath};
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::toolpath::{Move, MoveKind, Toolpath};
     let line = |strategy: &str| Toolpath {
         name: strategy.into(),
         strategy: strategy.into(),
         params: serde_json::Value::Null,
-        tool: cut_craft_core::toolpath::Tool::default(),
+        tool: powerwhittle_core::toolpath::Tool::default(),
         vectors: vec![],
         moves: (0..=10)
             .map(|i| Move {
@@ -358,20 +358,20 @@ fn saving_thins_each_toolpath_to_its_family_tolerance() {
         feeds: vec![],
         across: vec![],
     };
-    let mut doc = cut_craft_core::document::Document::default();
+    let mut doc = powerwhittle_core::document::Document::default();
     doc.toolpaths.insert(
-        cut_craft_core::document::EntityId(1),
+        powerwhittle_core::document::EntityId(1),
         line("profile_toolpath"),
     );
     doc.toolpaths.insert(
-        cut_craft_core::document::EntityId(2),
+        powerwhittle_core::document::EntityId(2),
         line("3d_finishing_toolpath"),
     );
     let mut t = Options::default().toolpaths;
     t.tolerance_3d = 0.0;
     let thinned = t.thinned(&doc);
     let count = |id| {
-        thinned.toolpaths[&cut_craft_core::document::EntityId(id)]
+        thinned.toolpaths[&powerwhittle_core::document::EntityId(id)]
             .moves
             .len()
     };
@@ -384,9 +384,9 @@ fn saving_thins_each_toolpath_to_its_family_tolerance() {
 
 #[test]
 fn a_saved_rotary_toolpath_held_off_the_axis_is_thinned_with_each_move_kept_where_it_is_held() {
-    use cut_craft_core::Command;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::document::{Along, Document, Job};
+    use powerwhittle_core::Command;
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::document::{Along, Document, Job};
     // a bump on a round blank, cut from four sides with A held still: the bit is held
     // off the axis, so each move has its own place across it
     let mut doc = Document {
@@ -396,7 +396,7 @@ fn a_saved_rotary_toolpath_held_off_the_axis_is_thinned_with_each_move_kept_wher
     let model = Component::from_fn("Bump", Combine::Add, doc.job.area(), 0.5, |p| {
         ((p.x - 30.0).abs() < 15.0).then_some(17.0)
     });
-    let mut c = cut_craft_core::Change::builder(&doc);
+    let mut c = powerwhittle_core::Change::builder(&doc);
     c.add_new_component(model);
     doc.apply(&c.finish()).unwrap();
     let p = cmd_rotary_machining_toolpath::Params {
@@ -430,7 +430,7 @@ fn a_saved_rotary_toolpath_held_off_the_axis_is_thinned_with_each_move_kept_wher
 
 #[test]
 fn a_tolerance_is_never_more_than_a_tenth_of_a_millimetre() {
-    use cut_craft_core::simplify::Family;
+    use powerwhittle_core::simplify::Family;
     let mut t = Options::default().toolpaths;
     t.tolerance_2d = 5.0;
     t.tolerance_3d = 1.0;
@@ -463,7 +463,7 @@ fn a_setting_that_cannot_be_read_loses_only_itself_and_is_named() {
     o.controls
         .shortcuts
         .insert("pan".to_owned(), vec!["Mouse Back".to_owned()]);
-    o.default_job = Some(cut_craft_core::document::Job {
+    o.default_job = Some(powerwhittle_core::document::Job {
         width: 300.0,
         ..Default::default()
     });
@@ -554,7 +554,7 @@ fn a_seal_made_before_dxf_curve_detail_still_passes_and_the_detail_is_sealed() {
 fn importing_settings_default_to_what_the_importers_used() {
     // what apply hands the importers; checked without calling it, since import tests
     // running beside this one read what it sets
-    use cut_craft_core::import_settings::{self, PIXELS_PER_INCH, SPLINE_SAMPLES};
+    use powerwhittle_core::import_settings::{self, PIXELS_PER_INCH, SPLINE_SAMPLES};
     let o = Options::default();
     assert_eq!(o.import.picture_pixels_per_inch, PIXELS_PER_INCH);
     assert_eq!(o.advanced.dxf_spline_detail, SPLINE_SAMPLES);
@@ -597,7 +597,7 @@ fn library_limits_reach_the_library_and_are_sealed() {
 
 #[test]
 fn gadget_limits_reach_gadgets_and_are_sealed() {
-    use cut_craft_scripting::Limits;
+    use powerwhittle_scripting::Limits;
     assert_eq!(
         Advanced::default().gadget_limits(),
         Limits::default(),
@@ -635,7 +635,7 @@ fn gadget_limits_reach_gadgets_and_are_sealed() {
 
 #[test]
 fn cutting_accuracy_reaches_the_toolpaths_in_mm_and_is_sealed() {
-    use cut_craft_core::accuracy::{self, Accuracy};
+    use powerwhittle_core::accuracy::{self, Accuracy};
     assert_eq!(
         (
             Advanced::default().curve_accuracy,
@@ -764,7 +764,7 @@ fn the_toolpath_settings_start_as_the_values_they_replace() {
         (o.toolpaths.preview_speed() - 10.0).abs() < 1e-9,
         "previews start ten times faster than the machine"
     );
-    assert!((o.confirmations.left() - cut_craft_core::checks::LEFT).abs() < 1e-9);
+    assert!((o.confirmations.left() - powerwhittle_core::checks::LEFT).abs() < 1e-9);
     for older in [
         r#"{ "cutting_checks": "ask" }"#,
         r#"{ "cutting_checks": "save_and_tell" }"#,
@@ -1020,7 +1020,7 @@ fn calculations_are_limited_to_80_percent_unless_options_say_otherwise() {
     assert_eq!(o.performance.share, 80);
     assert_eq!(
         o.performance.limit(),
-        cut_craft_core::work::Limit::default()
+        powerwhittle_core::work::Limit::default()
     );
     let mut off = o.performance.clone();
     off.limit_calculations = false;
@@ -1038,10 +1038,10 @@ fn options_saved_before_the_performance_page_keep_their_detail_and_cores() {
         wayland_native: bool,
         cores: u32,
     }
-    let all = cut_craft_core::work::all_cores();
+    let all = powerwhittle_core::work::all_cores();
     for (cores, wanted) in [
-        (0, cut_craft_core::work::Limit::default()),
-        (1, cut_craft_core::work::Limit::from_old_cores(1, all)),
+        (0, powerwhittle_core::work::Limit::default()),
+        (1, powerwhittle_core::work::Limit::from_old_cores(1, all)),
     ] {
         let before = Before {
             wayland_native: false,

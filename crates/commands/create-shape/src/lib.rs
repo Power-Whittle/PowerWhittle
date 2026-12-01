@@ -3,10 +3,10 @@
 //! open vector selected with them. A ring between two vectors rises from both edges. Scale
 //! sizes the profile to a height, Total Height the whole shape with its base.
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect, inside, polyline_distance};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect, inside, polyline_distance};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -401,10 +401,10 @@ impl Command for CreateShape {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(CreateShape);
+    powerwhittle_core::contract_tests!(CreateShape);
 
     #[test]
     fn a_custom_profile_scale_and_total_height() {
@@ -490,7 +490,7 @@ mod tests {
 
     #[test]
     fn a_new_shape_goes_on_the_top_shown_level() {
-        use cut_craft_core::component::Level;
+        use powerwhittle_core::component::Level;
         let mut doc = document_with(vec![square(0.0, 0.0, 40.0)]);
         let mut c = Change::builder(&doc);
         c.set_level(
@@ -642,15 +642,17 @@ mod tests {
 
     #[test]
     fn shapes_are_as_fine_as_the_job_modeling_resolution() {
-        use cut_craft_core::document::Resolution;
+        use powerwhittle_core::document::Resolution;
         let cell = |resolution| {
             let mut doc = document_with(vec![square(0.0, 0.0, 100.0)]);
             doc.job.resolution = resolution;
-            cut_craft_core::testing::run_on::<CreateShape>(&mut doc, &Params::default());
+            powerwhittle_core::testing::run_on::<CreateShape>(&mut doc, &Params::default());
             doc.components.into_values().next().unwrap().cell
         };
         let standard = cell(Resolution::Standard);
-        assert!((standard - cut_craft_core::document::Job::default().model_cell()).abs() < 1e-12);
+        assert!(
+            (standard - powerwhittle_core::document::Job::default().model_cell()).abs() < 1e-12
+        );
         assert!((cell(Resolution::High) - standard / 3f64.sqrt()).abs() < 1e-12);
     }
 
@@ -729,16 +731,16 @@ mod tests {
             profile: Profile::Angular,
             ..Params::default()
         };
-        cut_craft_core::testing::run_on::<CreateShape>(&mut doc, &angular);
+        powerwhittle_core::testing::run_on::<CreateShape>(&mut doc, &angular);
         let id = *doc.components.keys().next().unwrap();
         // nothing selected: the form opens on new settings
         assert_eq!(CreateShape::initial_params(&doc).replaces, None);
         doc.selected_components = [id].into();
-        doc.selection = cut_craft_core::selection::Selection::default();
+        doc.selection = powerwhittle_core::selection::Selection::default();
         let p = CreateShape::initial_params(&doc);
         assert_eq!((p.replaces, p.profile), (Some(id), Profile::Angular));
         // a lower angle, the vectors no longer selected: made again from its own outline
-        cut_craft_core::testing::run_on::<CreateShape>(&mut doc, &Params { angle: 20.0, ..p });
+        powerwhittle_core::testing::run_on::<CreateShape>(&mut doc, &Params { angle: 20.0, ..p });
         assert_eq!(doc.components.len(), 1);
         let c = &doc.components[&id];
         let want = 50.0 * 20f64.to_radians().tan();

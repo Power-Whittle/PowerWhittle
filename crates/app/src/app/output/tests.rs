@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::files::{SaveMode, ToolChanges};
-use cut_craft_core::Change;
-use cut_craft_core::preflight::{Check, Finding, Severity};
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, Toolpath};
+use powerwhittle_core::Change;
+use powerwhittle_core::preflight::{Check, Finding, Severity};
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 use std::collections::BTreeSet;
 
 /// A job with three shown toolpaths (End Mill, End Mill, V-Bit), each with a cut.
@@ -37,7 +37,7 @@ fn job() -> (Document, Vec<EntityId>) {
             ]
             .map(|(kind, x, z)| Move {
                 kind,
-                to: cut_craft_core::glam::DVec3::new(x, 10.0, z),
+                to: powerwhittle_core::glam::DVec3::new(x, 10.0, z),
             })
             .to_vec(),
             visible: true,
@@ -120,7 +120,7 @@ fn without_a_machine_the_job_saves_through_cut_crafts_own_post() {
     ));
     assert_eq!(
         post.unwrap().name,
-        cut_craft_post::Post::default_for(&f.doc.job).name
+        powerwhittle_post::Post::default_for(&f.doc.job).name
     );
 }
 
@@ -139,7 +139,7 @@ fn each_tool_gets_its_own_file_unless_the_tool_changer_changes_them() {
     f.machine = Some(Machine {
         posts: vec!["PowerWhittle FluidNC ATC (mm) (*.nc)".into()],
         slots: vec![Some("End Mill".into()), Some("V-Bit".into())],
-        firmware: Some(cut_craft_machines::Firmware::FluidNc),
+        firmware: Some(powerwhittle_machines::Firmware::FluidNc),
         ..Machine::default()
     });
     let changer = form(SaveMode::VisibleToOneFile, ToolChanges::ToolChanger);
@@ -332,7 +332,7 @@ fn a_toolpath_with_no_moves_is_left_out_and_said() {
 #[test]
 fn a_tiled_job_with_nothing_in_any_tile_saves_nothing() {
     let (mut f, ids) = Fixture::new();
-    f.doc.tiling = Some(cut_craft_core::tiling::Tiling::default());
+    f.doc.tiling = Some(powerwhittle_core::tiling::Tiling::default());
     // one move each: something in the plan, but no cut for any tile to hold
     for id in &ids {
         f.doc.toolpaths.get_mut(id).unwrap().moves.truncate(1);

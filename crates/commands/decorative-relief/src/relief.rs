@@ -4,7 +4,7 @@
 //! with the finishing bit's ball so nothing is finer than the bit can carve.
 
 use cmd_vector_texture::{Part, Piece};
-use cut_craft_core::geometry::{Point, Rect};
+use powerwhittle_core::geometry::{Point, Rect};
 
 /// A height grid: row by row from the bottom, `NaN` where nothing is raised.
 #[derive(Clone, Debug)]
@@ -87,7 +87,7 @@ pub fn raise(pieces: &[Piece], area: Rect, cell: f64, shaping: Shaping) -> Grid 
     order.sort_by_key(|p| layer(p.part));
     // each piece's own shape on its own, spread over the processor's cores
     let shaped: Vec<Option<Shaped>> =
-        cut_craft_core::work::parallel(order.len(), |i| shape(&grid, order[i], shaping));
+        powerwhittle_core::work::parallel(order.len(), |i| shape(&grid, order[i], shaping));
     // then laid in order, each resting on what is under it
     let mut under = vec![0.0; grid.heights.len()];
     let mut current = None;

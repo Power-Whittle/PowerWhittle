@@ -2,7 +2,7 @@
 //! thread, answered between frames as clicks would be.
 
 use super::Harness;
-use cut_craft_web_api::State;
+use powerwhittle_web_api::State;
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 use std::io::{Read as _, Write as _};
@@ -44,7 +44,7 @@ fn call_with(
 ) -> (u16, Value) {
     let auth = token.map_or_else(String::new, |t| format!("Authorization: Bearer {t}\r\n"));
     let body = body.map(|b| b.to_string());
-    let path = format!("{}{path}", cut_craft_web_api::PREFIX);
+    let path = format!("{}{path}", powerwhittle_web_api::PREFIX);
     let method = method.to_owned();
     let client = std::thread::spawn(move || {
         let mut s = TcpStream::connect(at).unwrap();
@@ -292,7 +292,10 @@ fn the_web_api_has_a_help_page_with_its_pictures_linked_from_contents() {
         assert!(page.contains(call), "{call} is explained");
     }
     // every picture any help page shows is one the help carries
-    let carried: Vec<&str> = cut_craft_help::PICTURES.iter().map(|(n, _)| *n).collect();
+    let carried: Vec<&str> = powerwhittle_help::PICTURES
+        .iter()
+        .map(|(n, _)| *n)
+        .collect();
     let mut shown = std::collections::BTreeSet::new();
     for topic in h.app.all_help_topics() {
         let md = h.app.help_markdown(topic);
@@ -393,7 +396,7 @@ fn options_points_to_the_docs_page_on_the_chosen_port() {
 /// asked for, as a real window would: red inside the view being drawn, blue elsewhere. Its
 /// status, content type and body.
 fn get_picture(h: &mut Harness, at: SocketAddr, path: &str) -> (u16, String, Vec<u8>) {
-    let path = format!("{}{path}", cut_craft_web_api::PREFIX);
+    let path = format!("{}{path}", powerwhittle_web_api::PREFIX);
     let client = std::thread::spawn(move || {
         let mut s = TcpStream::connect(at).unwrap();
         let request =
@@ -443,7 +446,7 @@ fn get_picture(h: &mut Harness, at: SocketAddr, path: &str) -> (u16, String, Vec
 #[test]
 fn a_picture_of_the_3d_view_from_one_side_comes_back_and_the_window_goes_back_as_it_was() {
     let (mut h, at) = switched_on();
-    h.app.doc = cut_craft_core::testing::domed();
+    h.app.doc = powerwhittle_core::testing::domed();
     h.app.view = super::super::View::TwoD;
     let orbit = h.app.orbit;
     let (status, kind, png) = get_picture(&mut h, at, "view.png?view=top");
@@ -483,13 +486,13 @@ fn a_picture_of_the_3d_view_from_one_side_comes_back_and_the_window_goes_back_as
 #[test]
 fn a_picture_before_the_preview_shows_the_model_and_the_preview_comes_back_after() {
     let (mut h, at) = switched_on();
-    h.app.doc = cut_craft_core::testing::domed();
-    let material = cut_craft_core::simulation::Material::new(&h.app.doc.job, 1000);
+    h.app.doc = powerwhittle_core::testing::domed();
+    let material = powerwhittle_core::simulation::Material::new(&h.app.doc.job, 1000);
     h.app.preview.material = Some(material.clone());
     let mut seen = None;
     let path = format!(
         "{}view.png?view=iso&preview=before",
-        cut_craft_web_api::PREFIX
+        powerwhittle_web_api::PREFIX
     );
     let client = std::thread::spawn(move || {
         let mut s = TcpStream::connect(at).unwrap();
@@ -592,7 +595,7 @@ fn a_script_calculates_previews_and_resets_the_preview_as_the_buttons_do() {
     h.app.doc.toolpaths.values_mut().next().unwrap().stale = true;
     let (status, done) = call(&mut h, at, "POST", "calculate", Some(json!({})));
     assert_eq!(status, 200, "{done}");
-    assert!(!h.app.doc.toolpaths[&cut_craft_core::document::EntityId(id)].stale);
+    assert!(!h.app.doc.toolpaths[&powerwhittle_core::document::EntityId(id)].stale);
     assert_eq!(done["toolpaths"][0]["out_of_date"], false, "{done}");
     let (status, e) = call(
         &mut h,
@@ -780,7 +783,7 @@ fn the_state_says_the_material_the_model_and_what_is_picked() {
     let (mut h, at, id) = with_a_toolpath();
     h.app
         .toolpath_pick
-        .set(Some(cut_craft_core::document::EntityId(id)));
+        .set(Some(powerwhittle_core::document::EntityId(id)));
     let (status, state) = call(&mut h, at, "GET", "state", None);
     assert_eq!(status, 200, "{state}");
     assert!(
@@ -956,8 +959,8 @@ fn status_tells_a_slow_jobs_progress_and_time_left_as_the_window_does() {
         "Calculating Slow Toolpath",
         "test:web-api-status",
         move || {
-            cut_craft_core::progress::stage("Halfway there");
-            cut_craft_core::progress::report(0.5);
+            powerwhittle_core::progress::stage("Halfway there");
+            powerwhittle_core::progress::report(0.5);
             reported.send(()).ok();
             wait.recv().ok();
         },
@@ -1099,7 +1102,7 @@ impl Drop for Scratch {
 #[test]
 fn a_new_job_from_a_script_starts_from_the_saved_default_job() {
     let mut h = Harness::at_start();
-    h.app.options.default_job = Some(cut_craft_core::document::Job {
+    h.app.options.default_job = Some(powerwhittle_core::document::Job {
         width: 444.0,
         ..Default::default()
     });
@@ -1130,7 +1133,7 @@ fn windows_over_the_view_are_left_out_of_its_picture() {
         panic!("{:?}", h.app.web_api_state());
     };
     assert!(shows(&h, "WEB API Running at"), "Options is open");
-    let path = format!("{}view.png?view=2d", cut_craft_web_api::PREFIX);
+    let path = format!("{}view.png?view=2d", powerwhittle_web_api::PREFIX);
     let client = std::thread::spawn(move || {
         let mut s = TcpStream::connect(at).unwrap();
         let request =
@@ -1180,17 +1183,17 @@ fn shows(h: &Harness, part: &str) -> bool {
 fn two_components() -> (
     Harness,
     SocketAddr,
-    cut_craft_core::document::EntityId,
-    cut_craft_core::document::EntityId,
+    powerwhittle_core::document::EntityId,
+    powerwhittle_core::document::EntityId,
 ) {
-    use cut_craft_core::component::Combine;
+    use powerwhittle_core::component::Combine;
     let (mut h, at) = switched_on();
-    let mut doc = cut_craft_core::testing::domed();
+    let mut doc = powerwhittle_core::testing::domed();
     let dome = *doc.components.keys().next().unwrap();
     let mut prop = doc.components[&dome].clone();
     prop.name = "Prop".into();
     prop.combine = Combine::Subtract;
-    let mut c = cut_craft_core::Change::builder(&doc);
+    let mut c = powerwhittle_core::Change::builder(&doc);
     let prop = c.add_component(prop);
     let change = c.finish();
     doc.apply(&change).unwrap();
@@ -1238,7 +1241,7 @@ fn a_script_picks_one_component_by_id_or_name_as_a_click_in_the_components_panel
 /// component picked in the window, and so rewrote its combine mode.
 #[test]
 fn component_properties_leaves_the_settings_a_script_leaves_out_as_they_are() {
-    use cut_craft_core::component::Combine;
+    use powerwhittle_core::component::Combine;
     let (mut h, at, dome, prop) = two_components();
     h.app.doc.selected_components = [prop].into();
     let (status, ran) = call(
@@ -1309,8 +1312,10 @@ fn a_script_makes_g_code_past_errors_only_when_it_says_so() {
 fn a_script_never_makes_g_code_that_could_damage_the_machine() {
     let (mut h, at, _) = with_a_toolpath();
     // a keep-out zone across the whole job: every cut goes into it
-    let zone = cut_craft_core::testing::square(-1000.0, -1000.0, 3000.0);
-    h.app.doc.keep_out = vec![cut_craft_core::keep_out::KeepOutZone::new("Clamp 1", zone)];
+    let zone = powerwhittle_core::testing::square(-1000.0, -1000.0, 3000.0);
+    h.app.doc.keep_out = vec![powerwhittle_core::keep_out::KeepOutZone::new(
+        "Clamp 1", zone,
+    )];
     let (status, e) = call(
         &mut h,
         at,

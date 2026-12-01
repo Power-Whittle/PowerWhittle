@@ -50,28 +50,28 @@ pub struct Machine {
     pub laser: bool,
     /// Where the 4th axis lies, which way it turns, how fast, and its chuck and tailstock:
     /// used once [`Self::has_rotary`]. A machine saved before these settings loads with
-    /// [`RotaryAxis::saved_before`](cut_craft_core::rotary_axis::RotaryAxis::saved_before), so
+    /// [`RotaryAxis::saved_before`](powerwhittle_core::rotary_axis::RotaryAxis::saved_before), so
     /// its files keep unwinding A as they did.
-    #[serde(default = "cut_craft_core::rotary_axis::RotaryAxis::saved_before")]
-    pub rotary_axis: cut_craft_core::rotary_axis::RotaryAxis,
+    #[serde(default = "powerwhittle_core::rotary_axis::RotaryAxis::saved_before")]
+    pub rotary_axis: powerwhittle_core::rotary_axis::RotaryAxis,
     /// Areas of the bed a tool must never pass over in any job (clamps fixed to the bed),
     /// in the machine's millimetres from the job's XY origin, as its G-code is.
     pub keep_out: Vec<Zone>,
     /// A drill bank: several drills on the head, dropped together to drill rows of holes in
     /// one plunge (Drill Bank Toolpath); `None` when the machine has none.
-    pub drill_bank: Option<cut_craft_core::drill_bank::DrillBank>,
+    pub drill_bank: Option<powerwhittle_core::drill_bank::DrillBank>,
     /// Where its G-code programs are saved, and the folder its files are sent to.
     pub send_to: crate::send::SendTo,
     /// What holds the bits: the collet nut and the spindle above it, checked for hitting
     /// the material on deep cuts (added with collision checks).
-    pub holder: cut_craft_core::collision::Holder,
+    pub holder: powerwhittle_core::collision::Holder,
     /// Holder per bit: each bit can have a holder of its own in the Bit Library, used
     /// instead of [`Self::holder`] (a tool changer's bits each sit in their own holder).
     pub holder_per_bit: bool,
     /// Protect the Machine: which checks refuse a job as a risk of damage to it (keep-out
     /// zones, bed size, Z travel, spoilboard depth), all on unless switched off here, and how
     /// deep a cut may go into the spoilboard.
-    pub protect: cut_craft_core::preflight::Protect,
+    pub protect: powerwhittle_core::preflight::Protect,
     /// How a job with several bits is saved when the machine has no tool changer: a file
     /// for each bit (the default), or one file pausing at each change.
     pub hand_changes: HandChanges,
@@ -197,8 +197,8 @@ impl Machine {
 
     /// How its pauses for a bit change are written: where the head goes, and how long the
     /// spindle is given to come up to speed.
-    pub fn pause(&self) -> cut_craft_post::Pause {
-        cut_craft_post::Pause {
+    pub fn pause(&self) -> powerwhittle_post::Pause {
+        powerwhittle_post::Pause {
             spin_up: (self.spin_up > 0.0).then_some(self.spin_up),
             park: self.change_position.map(|p| [p.x, p.y, p.z]),
         }
@@ -216,10 +216,10 @@ impl Machine {
         self.rotary && self.firmware().has_a_axis()
     }
 
-    /// Whether it has what a toolpath `needs` ([`Needs`](cut_craft_core::Needs)): a laser
+    /// Whether it has what a toolpath `needs` ([`Needs`](powerwhittle_core::Needs)): a laser
     /// fitted, or a 4th axis it can drive.
-    pub fn has(&self, needs: cut_craft_core::Needs) -> bool {
-        use cut_craft_core::Needs;
+    pub fn has(&self, needs: powerwhittle_core::Needs) -> bool {
+        use powerwhittle_core::Needs;
         match needs {
             Needs::Nothing => true,
             Needs::Laser => self.laser,
@@ -228,8 +228,8 @@ impl Machine {
     }
 
     /// How it holds its bits, for the collet and holder checks.
-    pub fn holding(&self) -> cut_craft_core::collision::Holding {
-        cut_craft_core::collision::Holding {
+    pub fn holding(&self) -> powerwhittle_core::collision::Holding {
+        powerwhittle_core::collision::Holding {
             holder: self.holder,
             per_bit: self.holder_per_bit,
         }
@@ -263,8 +263,8 @@ impl Zone {
     }
 
     /// The zone as a closed path.
-    pub fn path(&self) -> cut_craft_core::geometry::Path {
-        use cut_craft_core::geometry::{Path, Point};
+    pub fn path(&self) -> powerwhittle_core::geometry::Path {
+        use powerwhittle_core::geometry::{Path, Point};
         let (a, b) = (
             Point::new(self.x, self.y),
             Point::new(self.x + self.width, self.y + self.height),
@@ -328,7 +328,7 @@ impl Machine {
     /// ("… Wrap Y to A …"), given their names now.
     pub fn rename_old_posts(&mut self) {
         for name in self.posts.iter_mut().chain(&mut self.default_post) {
-            if let Some(new) = cut_craft_post::renamed(name) {
+            if let Some(new) = powerwhittle_post::renamed(name) {
                 *name = new;
             }
         }
@@ -371,7 +371,7 @@ impl Machines {
 
     pub fn save(&self, path: &Path) -> Result<(), String> {
         let json = serde_json::to_vec_pretty(self).expect("machines serialise");
-        cut_craft_core::file::write_atomic(path, &json)
+        powerwhittle_core::file::write_atomic(path, &json)
             .map_err(|e| format!("{}: {e}", path.display()))
     }
 
@@ -500,7 +500,7 @@ mod tests {
     /// a 4th axis its firmware drives; a machine saved before Laser fitted has none.
     #[test]
     fn a_machine_has_what_a_toolpath_needs_only_when_fitted() {
-        use cut_craft_core::Needs;
+        use powerwhittle_core::Needs;
         let mut machine = Machine {
             controller: "grblHAL".into(),
             ..Machine::default()
@@ -549,8 +549,9 @@ mod tests {
         m.machines[0].max_rate = [5000.0, 5000.0, 1500.0];
         m.machines[0].acceleration = [500.0, 500.0, 200.0];
         m.machines[0].spindle = [8000.0, 24000.0];
-        m.machines[0].drill_bank =
-            Some(cut_craft_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0));
+        m.machines[0].drill_bank = Some(powerwhittle_core::drill_bank::DrillBank::new(
+            5, 3, 32.0, 5.0,
+        ));
         m.save(&path).unwrap();
         assert_eq!(Machines::load(&path), Ok(m));
         let _ = std::fs::remove_file(&path);
@@ -592,9 +593,9 @@ mod packages {
 
     #[test]
     fn a_4th_axis_adds_the_rotary_twins_of_cut_crafts_posts() {
-        let library: Vec<String> = cut_craft_post::BUILT_IN
+        let library: Vec<String> = powerwhittle_post::BUILT_IN
             .iter()
-            .map(|(_, text)| cut_craft_post::Post::parse(text).unwrap().name)
+            .map(|(_, text)| powerwhittle_post::Post::parse(text).unwrap().name)
             .collect();
         let mut genmitsu = package(PACKAGES[2].1).machines.remove(0);
         genmitsu.posts.push("My Own (*.nc)".into());
@@ -720,9 +721,9 @@ mod packages {
 
     #[test]
     fn every_package_reads_names_cut_crafts_posts_and_gives_a_size() {
-        let posts: Vec<String> = cut_craft_post::BUILT_IN
+        let posts: Vec<String> = powerwhittle_post::BUILT_IN
             .iter()
-            .map(|(_, text)| cut_craft_post::Post::parse(text).unwrap().name)
+            .map(|(_, text)| powerwhittle_post::Post::parse(text).unwrap().name)
             .collect();
         let mut names = vec![];
         for (file, text) in PACKAGES {
@@ -764,7 +765,10 @@ mod holder_tests {
     fn a_machine_saved_before_holders_has_the_usual_one() {
         let machine: Machine = serde_json::from_str(r#"{"name": "Shapeoko"}"#).unwrap();
         let holding = machine.holding();
-        assert_eq!(holding.holder, cut_craft_core::collision::Holder::default());
+        assert_eq!(
+            holding.holder,
+            powerwhittle_core::collision::Holder::default()
+        );
         assert!(!holding.per_bit);
     }
 }
@@ -772,7 +776,7 @@ mod holder_tests {
 #[cfg(test)]
 mod rotary_tests {
     use super::Machine;
-    use cut_craft_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
+    use powerwhittle_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
 
     #[test]
     fn a_rotary_machine_saved_before_a_can_turn_keeps_unwinding_a() {

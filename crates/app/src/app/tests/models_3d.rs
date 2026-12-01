@@ -34,7 +34,7 @@ fn importing_models_offers_what_the_options_say() {
 #[test]
 fn clicking_a_component_in_the_2d_view_selects_it() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.frame(vec![]);
     h.click(h.at(20.0, 20.0), Modifiers::NONE);
     assert_eq!(
@@ -49,7 +49,7 @@ fn clicking_a_component_in_the_2d_view_selects_it() {
 #[test]
 fn a_sculpting_drag_deposits_along_the_stroke() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.frame(vec![]);
     let top = |h: &Harness| {
         h.doc()
@@ -77,8 +77,8 @@ fn a_sculpting_drag_deposits_along_the_stroke() {
 /// relief, made again as a setting changes, never a pile of them.
 #[test]
 fn relief_from_photo_follows_its_settings_as_one_relief() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     c.add_bitmap(Bitmap {
@@ -119,8 +119,8 @@ fn relief_from_photo_follows_its_settings_as_one_relief() {
 /// ever happened (Matthew, 2026-11-22).
 #[test]
 fn relief_from_photos_create_button_makes_the_relief_and_shows_it_in_3d() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     c.add_bitmap(Bitmap {
@@ -147,8 +147,8 @@ fn relief_from_photos_create_button_makes_the_relief_and_shows_it_in_3d() {
 /// A colour photo with no depth yet: Create says what to do first, on the form.
 #[test]
 fn relief_from_photo_without_depth_says_to_estimate_it_first() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     c.add_bitmap(Bitmap {
@@ -176,8 +176,8 @@ fn relief_from_photo_without_depth_says_to_estimate_it_first() {
 #[cfg(unix)]
 #[test]
 fn estimate_depth_gives_the_photo_its_depth_from_the_add_on() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     use std::os::unix::fs::PermissionsExt;
     let addons = std::env::temp_dir().join(format!("cutcraft-addons-test-{}", std::process::id()));
     let dir = addons.join(crate::depth::ADDON_ID);
@@ -255,8 +255,8 @@ fn estimate_depth_gives_the_photo_its_depth_from_the_add_on() {
 #[cfg(unix)]
 #[test]
 fn estimate_depth_makes_the_relief_when_none_is_made_yet() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     use std::os::unix::fs::PermissionsExt;
     let addons = std::env::temp_dir().join(format!("cutcraft-addons-make-{}", std::process::id()));
     let dir = addons.join(crate::depth::ADDON_ID);
@@ -365,9 +365,9 @@ fn wait_for_depth(h: &mut Harness) {
 
 #[test]
 fn the_level_menu_mirrors_and_components_move_between_levels() {
-    use cut_craft_core::component::Mirror;
+    use powerwhittle_core::component::Mirror;
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     let params = h.opening_settings("insert_level");
     h.run("insert_level", &params).unwrap();
     h.choose_on_level(&["Mirror Mode", "Left to Right"]);
@@ -382,7 +382,7 @@ fn the_level_menu_mirrors_and_components_move_between_levels() {
 #[test]
 fn the_level_menu_selects_its_components_and_exports_them() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::two_components());
+    h.open_document(powerwhittle_core::testing::two_components());
     h.choose_on_level(&["Select Components"]);
     let all: Vec<EntityId> = h.doc().components.keys().copied().collect();
     assert_eq!(
@@ -400,7 +400,7 @@ fn the_level_menu_selects_its_components_and_exports_them() {
 
 #[test]
 fn the_component_menu_acts_on_the_component_clicked() {
-    use cut_craft_core::component::Combine;
+    use powerwhittle_core::component::Combine;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     let params = h.opening_settings("create_shape");
@@ -458,7 +458,7 @@ fn the_file_and_component_level_icons_have_their_tools() {
 #[test]
 fn a_collapsed_level_hides_its_components() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.pin(Page::Design);
     h.show_design_tab("Components");
     h.frame(vec![]);
@@ -476,7 +476,7 @@ fn a_collapsed_level_hides_its_components() {
 
 #[test]
 fn the_model_resolution_is_changed_from_the_model_menu() {
-    use cut_craft_core::document::Resolution;
+    use powerwhittle_core::document::Resolution;
     let mut h = Harness::new();
     assert_eq!(h.doc().job.resolution, Resolution::Standard);
     assert_eq!(
@@ -508,10 +508,10 @@ fn the_model_resolution_is_changed_from_the_model_menu() {
 
 #[test]
 fn dragging_a_model_in_the_2d_view_moves_it() {
-    use cut_craft_core::component::{Combine, Component};
+    use powerwhittle_core::component::{Combine, Component};
     let mut h = Harness::new();
     let o = h.doc().job.area().min;
-    let rect = cut_craft_core::geometry::Rect::new(
+    let rect = powerwhittle_core::geometry::Rect::new(
         o + Point::new(100.0, 100.0),
         o + Point::new(160.0, 140.0),
     );
@@ -583,14 +583,14 @@ fn the_model_menu_runs_the_component_tools_it_names() {
 #[test]
 fn a_vector_behind_the_model_is_not_drawn_over_it() {
     // a tall block on the right half; an outline on the floor left of it
-    use cut_craft_core::component::{Combine, Component};
+    use powerwhittle_core::component::{Combine, Component};
     let mut h = Harness::new();
     // material thick enough for the wall, so it stands whole in it
     let width = h.doc().job.width;
     h.given_document(|d| d.job.thickness = width / 2.0 + 10.0);
     let job = h.doc().job;
     let o = job.area().min;
-    let wall = cut_craft_core::geometry::Rect::new(
+    let wall = powerwhittle_core::geometry::Rect::new(
         o + Point::new(job.width / 2.0, 0.0),
         o + Point::new(job.width, job.height),
     );
@@ -634,7 +634,7 @@ fn a_vector_behind_the_model_is_not_drawn_over_it() {
         lines(&mut h, top, true) > lines(&mut h, top, false),
         "from above it shows"
     );
-    let low_right = view3d::Orbit::facing(cut_craft_core::glam::DVec3::new(1.0, 0.0, 0.1));
+    let low_right = view3d::Orbit::facing(powerwhittle_core::glam::DVec3::new(1.0, 0.0, 0.1));
     assert_eq!(
         lines(&mut h, low_right, true),
         lines(&mut h, low_right, false),
@@ -675,7 +675,7 @@ fn a_model_imports_again_from_its_own_file_while_it_is_there_a_changed_one_with_
     h.frame(vec![]);
     h.close_form();
     let (&id, k) = h.doc().components.iter().next().unwrap();
-    let width = |k: &cut_craft_core::component::Component| k.cell * k.columns as f64;
+    let width = |k: &powerwhittle_core::component::Component| k.cell * k.columns as f64;
     assert!((width(k) - 50.0).abs() <= k.cell, "{}", width(k));
     let source = k.source.clone().expect("the import remembers its file");
     assert_eq!(source.path, file);
@@ -740,7 +740,7 @@ fn importing_a_model_shows_the_3d_view() {
 #[test]
 fn sculpting_works_in_the_3d_view_with_its_keys_and_wheel() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.show_view(View::ThreeD);
     h.frame(vec![]);
     let total = |h: &Harness| -> f64 {
@@ -866,7 +866,7 @@ fn a_component_saved_as_a_sculpting_brush_is_pressed_into_the_model() {
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("dome.ccclip");
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     let id = EntityId(1);
     let action = format!("{}{}", gui::SAVE_BRUSH, id.0);
     let menu = gui::component_menu(h.doc(), id, &h.doc().components[&id]);
@@ -941,7 +941,9 @@ fn editing_a_model_again_and_again_keeps_one_picture_of_it() {
     let before = textures(&h);
     for _ in 0..4 {
         let change = Change::transform_selected(h.doc(), |_| {
-            cut_craft_core::glam::DAffine2::from_scale(cut_craft_core::glam::DVec2::splat(1.1))
+            powerwhittle_core::glam::DAffine2::from_scale(powerwhittle_core::glam::DVec2::splat(
+                1.1,
+            ))
         });
         h.make(change.unwrap(), "scaled");
         h.frame(vec![]);
@@ -969,7 +971,7 @@ fn a_decorative_relief_follows_its_settings_as_one_component() {
     h.frame(vec![]);
     assert_eq!(h.doc().components.len(), 1, "in place of the first");
     let second = &h.doc().components.values().next().unwrap().heights;
-    assert!(!cut_craft_core::component::same_heights(&first, second));
+    assert!(!powerwhittle_core::component::same_heights(&first, second));
     assert_eq!(h.undo_steps(), undo_depth);
     h.invoke("undo");
     assert!(h.doc().components.is_empty());
@@ -1032,7 +1034,7 @@ fn import_waits_for_a_model_that_was_placed() {
 #[test]
 fn ctrl_v_of_another_windows_vectors_leaves_out_this_windows_old_components() {
     let mut h = Harness::new();
-    let domed = cut_craft_core::testing::domed();
+    let domed = powerwhittle_core::testing::domed();
     let component = domed.components.values().next().unwrap().clone();
     // copied here earlier: a rectangle and a component
     h.rectangle(10.0, 10.0, 20.0, 20.0);
@@ -1055,7 +1057,7 @@ fn ctrl_v_of_another_windows_vectors_leaves_out_this_windows_old_components() {
 #[test]
 fn baking_component_properties_resets_the_form_so_apply_again_does_not_bake_twice() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     let top = |h: &Harness| h.doc().components[&EntityId(1)].height_range().unwrap().1;
     let high = top(&h);
     h.invoke("component_properties");
@@ -1113,7 +1115,7 @@ fn the_status_bar_names_no_level_when_a_tool_replaces_components() {
 
 #[test]
 fn only_new_components_all_on_one_level_have_their_level_named() {
-    use cut_craft_core::component::{Component, Level};
+    use powerwhittle_core::component::{Component, Level};
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     let shape = h.default_settings("create_shape");

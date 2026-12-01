@@ -9,7 +9,7 @@ use super::{CutCraftApp, egui, gui};
 use crate::custom_toolbars::{self as toolbars, Item};
 use crate::pages::Page;
 use crate::tool_names::group_name;
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 /// What the window has picked: on the left a tool or group, on the right a bar and one of
 /// its items, and what is typed in the search box.
@@ -217,7 +217,7 @@ impl CutCraftApp {
             .order(egui::Order::Foreground)
             .default_width(36.0 * row)
             .show(ctx, |ui| {
-                cut_craft_bug_report::mark(ui, "Customize toolbars");
+                powerwhittle_bug_report::mark(ui, "Customize toolbars");
                 // the two lists share the width; the buttons between take only their own
                 let middle = buttons_width(ui);
                 let gaps = 2.0 * ui.spacing().item_spacing.x;

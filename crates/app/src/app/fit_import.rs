@@ -6,15 +6,15 @@
 //! arc: the drawing runs its length, above, on or below it.
 
 use super::CutCraftApp;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::bend::{Bend, Side};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::fit::{FitError, FitMode, Morph, fit_into};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::{Change, Edit};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::bend::{Bend, Side};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::fit::{FitError, FitMode, Morph, fit_into};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::{Change, Edit};
+use powerwhittle_i18n::tr;
 
 /// How the drawing takes the shape's size.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -181,7 +181,7 @@ fn bent(raw: &Change, line: &Path, gap: f64, side: Side) -> Result<Change, Strin
                 let r = component.extent();
                 let to = solid(r);
                 let t = DAffine2::from_translation(to.center())
-                    * DAffine2::from_scale(cut_craft_core::glam::DVec2::splat(bend.scale()))
+                    * DAffine2::from_scale(powerwhittle_core::glam::DVec2::splat(bend.scale()))
                     * DAffine2::from_translation(-r.center());
                 **component = component.transformed(&t);
             }
@@ -375,7 +375,7 @@ impl CutCraftApp {
             .resizable(false)
             .collapsible(false)
             .show(ctx, |ui| {
-                cut_craft_bug_report::mark(ui, mark);
+                powerwhittle_bug_report::mark(ui, mark);
                 if line {
                     along_line_settings(ui, &mut side, &mut margin, units);
                 } else {
@@ -429,7 +429,7 @@ fn into_shape_settings(
     ui: &mut egui::Ui,
     way: &mut Way,
     margin: &mut f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) {
     ui.label(tr!("fit-import-how-the-drawing-takes-the"));
     let ways = [
@@ -459,7 +459,7 @@ fn along_line_settings(
     ui: &mut egui::Ui,
     side: &mut Side,
     gap: &mut f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) {
     ui.label(tr!("fit-import-the-drawing-is-bent-to"));
     ui.label(tr!("fit-import-where-it-sits"));
@@ -487,7 +487,7 @@ fn along_line_settings(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
+    use powerwhittle_core::geometry::Path;
 
     fn doc_with(paths: &[Path]) -> (Document, Vec<EntityId>) {
         let mut doc = Document::default();

@@ -37,7 +37,7 @@ impl CutCraftApp {
             }
             Asked::Restart(program) => {
                 // the new version may change the settings as it starts: they are kept first
-                self.back_up_before(cut_craft_backup::Reason::BeforeUpdate);
+                self.back_up_before(powerwhittle_backup::Reason::BeforeUpdate);
                 // closing asks to save unsaved work first, then starts the new version
                 self.restart_after_close = Some(program);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -98,7 +98,7 @@ impl CutCraftApp {
                     };
                     let _ = crate::files::write_recovery(
                         copy,
-                        &cut_craft_core::file::save_job(&self.doc),
+                        &powerwhittle_core::file::save_job(&self.doc),
                         &note,
                     );
                 }

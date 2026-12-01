@@ -1,9 +1,9 @@
 //! Smooth Point (node editing's right-click): the node under the point
 //! becomes smooth, its two spans Béziers whose handles there lie on one line.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct SmoothPoint;
 
@@ -36,10 +36,10 @@ impl Command for SmoothPoint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Segment;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Segment;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(SmoothPoint);
+    powerwhittle_core::contract_tests!(SmoothPoint);
 
     #[test]
     fn the_corner_under_the_point_becomes_smooth() {

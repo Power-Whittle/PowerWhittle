@@ -3,9 +3,9 @@
 //! colour. With several vectors, what is inside any of them is kept, and a
 //! vector inside another makes a hole.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect, inside};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect, inside};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct CropBitmap;
 
@@ -47,7 +47,7 @@ impl Command for CropBitmap {
             .iter()
             .filter_map(|id| doc.vectors.get(id))
             .filter(|p| p.closed)
-            .map(|p| p.flatten(cut_craft_core::polygon::TOLERANCE))
+            .map(|p| p.flatten(powerwhittle_core::polygon::TOLERANCE))
             .collect();
         let Some(bounds) = rings
             .iter()
@@ -119,7 +119,7 @@ impl Command for CropBitmap {
         let mut c = Change::builder(doc);
         c.replace_bitmap(
             id,
-            cut_craft_core::bitmap::Bitmap {
+            powerwhittle_core::bitmap::Bitmap {
                 columns: columns.len(),
                 rows: rows.len(),
                 grey,
@@ -156,9 +156,9 @@ fn covered(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{rejection, run_on, square};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{rejection, run_on, square};
 
     /// A black 10 × 10 picture of 1 mm pixels at the origin, selected, with a selected
     /// 4 mm square over pixels 2 to 6 across and up.
@@ -181,7 +181,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(CropBitmap, cropping);
+    powerwhittle_core::contract_tests!(CropBitmap, cropping);
 
     #[test]
     fn keeps_only_what_is_inside_trimmed_to_it() {
@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn a_round_vector_clears_the_corners() {
         let mut doc = cropping();
-        let circle = cut_craft_core::geometry::Path::circle(Point::new(5.0, 5.0), 3.0);
+        let circle = powerwhittle_core::geometry::Path::circle(Point::new(5.0, 5.0), 3.0);
         let mut c = Change::builder(&doc);
         let id = c.add(circle);
         c.select([id]);
@@ -219,7 +219,7 @@ mod tests {
         let mut doc = cropping();
         let b = doc.bitmaps.get_mut(&EntityId(1)).unwrap();
         b.rgb = (0..100).flat_map(|i: u8| [i, 0, 50]).collect();
-        let circle = cut_craft_core::geometry::Path::circle(Point::new(5.0, 5.0), 3.0);
+        let circle = powerwhittle_core::geometry::Path::circle(Point::new(5.0, 5.0), 3.0);
         let mut c = Change::builder(&doc);
         let id = c.add(circle);
         c.select([id]);
@@ -237,7 +237,7 @@ mod tests {
     fn needs_a_picture_and_closed_vectors() {
         assert!(rejection::<CropBitmap>(&NoParams {}).contains("picture"));
         let mut doc = cropping();
-        doc.selection = cut_craft_core::selection::Selection::new();
+        doc.selection = powerwhittle_core::selection::Selection::new();
         assert!(
             CropBitmap::run(&doc, &NoParams {})
                 .unwrap_err()

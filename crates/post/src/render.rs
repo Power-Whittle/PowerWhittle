@@ -244,7 +244,7 @@ impl Post {
     pub(super) fn can_write(
         &self,
         doc: &Document,
-        toolpaths: &[&cut_craft_core::toolpath::Toolpath],
+        toolpaths: &[&powerwhittle_core::toolpath::Toolpath],
     ) -> Result<(), String> {
         if let Some((axis, letter)) = &self.wrap
             && doc.job.rotary.is_none()
@@ -382,7 +382,7 @@ impl Post {
     /// inch post prints could otherwise put a small arc's ends that far apart.
     pub(super) fn as_printed(&self, from: DVec3, arc: arcs::Arc) -> (DVec3, arcs::Arc) {
         let at = |p: DVec3| {
-            cut_craft_core::glam::DVec2::new(self.printed("X", p.x), self.printed("Y", p.y))
+            powerwhittle_core::glam::DVec2::new(self.printed("X", p.x), self.printed("Y", p.y))
         };
         let (start, end) = (at(from), at(arc.to));
         let chord = end - start;
@@ -394,8 +394,9 @@ impl Post {
         let (si, sj) = (self.printed_step("I"), self.printed_step("J"));
         let offset = centre - start;
         let (i, j) = ((offset.x / si).round(), (offset.y / sj).round());
-        let mismatch = |c: cut_craft_core::glam::DVec2| (c.distance(start) - c.distance(end)).abs();
-        let nearest = start + cut_craft_core::glam::DVec2::new(i * si, j * sj);
+        let mismatch =
+            |c: powerwhittle_core::glam::DVec2| (c.distance(start) - c.distance(end)).abs();
+        let nearest = start + powerwhittle_core::glam::DVec2::new(i * si, j * sj);
         // the nearest rounding unless a step either way matches the ends noticeably better
         if mismatch(nearest) <= CLOSE_ENOUGH {
             return (
@@ -408,7 +409,7 @@ impl Post {
         }
         let best = (-1..=1)
             .flat_map(|a| (-1..=1).map(move |b| (f64::from(a), f64::from(b))))
-            .map(|(a, b)| start + cut_craft_core::glam::DVec2::new((i + a) * si, (j + b) * sj))
+            .map(|(a, b)| start + powerwhittle_core::glam::DVec2::new((i + a) * si, (j + b) * sj))
             .min_by(|a, b| mismatch(*a).total_cmp(&mismatch(*b)))
             .unwrap_or(centre);
         (
@@ -449,7 +450,7 @@ impl Post {
         let unit = if self.inches { MM_PER_INCH } else { 1.0 };
         Some(arcs::Limits {
             // the tolerance curves were flattened to, Options ▸ Advanced's curve accuracy
-            tolerance: cut_craft_core::accuracy::curve(),
+            tolerance: powerwhittle_core::accuracy::curve(),
             min_radius: self.arc_radius.0.map_or(0.0, |r| r * unit),
             max_radius: self.arc_radius.1.map_or(LARGEST_ARC, |r| r * unit),
             helical: has(["CW_HELICAL_ARC_MOVE", "CCW_HELICAL_ARC_MOVE"]),
@@ -491,7 +492,8 @@ impl Post {
             let across = toolpath.across.get(i).copied().unwrap_or(0.0);
             let mut to = m.to;
             if let Some((round, radius)) = held {
-                let (w, z) = cut_craft_core::rotary_axis::held_at(radius, to[round], to.z, across);
+                let (w, z) =
+                    powerwhittle_core::rotary_axis::held_at(radius, to[round], to.z, across);
                 to[round] = w;
                 to.z = z;
             }

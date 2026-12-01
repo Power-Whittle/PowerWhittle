@@ -273,7 +273,7 @@ fn announce(name: &str, unit: &str, field: &egui::Response, [up, down]: [&Presse
     };
     field.clone().accessible_name(heard);
     for (arrow, key) in [(up, "number-box-increase"), (down, "number-box-decrease")] {
-        let words = cut_craft_i18n::tr!(key, name = name);
+        let words = powerwhittle_i18n::tr!(key, name = name);
         arrow
             .response
             .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, arrow.on, &words));
@@ -827,7 +827,7 @@ mod tests {
         }
         assert!(
             bare.is_empty(),
-            "use cut_craft_bug_report::number::Number, so the box has its up and down \
+            "use powerwhittle_bug_report::number::Number, so the box has its up and down \
              buttons:\n{}",
             bare.join("\n")
         );

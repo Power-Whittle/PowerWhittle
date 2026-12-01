@@ -11,8 +11,8 @@ use crate::bars::{self, Place};
 use crate::custom_toolbars::{self as toolbars, Item};
 use crate::options::{AddToMenus, CanvasFlyouts, NewBars};
 use crate::tool_names::{group_name, page_tab_name};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The Canvas modeling bar's actions, after [`toolbars::ACTION`]: then what to do to where
 /// it sits ([`bars::apply`]).
@@ -273,7 +273,7 @@ impl CutCraftApp {
             .default_pos(at)
             .show(ui.ctx(), |ui| {
                 frame.show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Canvas toolbar");
+                    powerwhittle_bug_report::mark(ui, "Canvas toolbar");
                     // down to just above the chips; a longer toolbar scrolls
                     let row = ui.spacing().interact_size.y;
                     let room = ui.ctx().content_rect().bottom() - at.y - 3.0 * row;
@@ -591,7 +591,7 @@ impl CutCraftApp {
             .constrain(true)
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Toolbar group");
+                    powerwhittle_bug_report::mark(ui, "Toolbar group");
                     ui.strong(group_name(group.name));
                     ui.separator();
                     picked = self.tool_rows(ui, &tools);
@@ -712,7 +712,7 @@ impl CutCraftApp {
         };
         let mut done = None;
         let modal = egui::Modal::new(egui::Id::unique("toolbar_rename")).show(ctx, |ui| {
-            cut_craft_bug_report::mark(ui, "Rename toolbar");
+            powerwhittle_bug_report::mark(ui, "Rename toolbar");
             ui.heading(tr!("toolbars-rename"));
             let field = ui.text_edit_singleline(&mut name);
             field.request_focus();

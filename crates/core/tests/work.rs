@@ -1,7 +1,7 @@
 //! The one way heavy calculations get their threads: how many, at what priority, and how
 //! briskly the calculation is running.
 
-use cut_craft_core::work::{self, Gauge, Limit, Pace};
+use powerwhittle_core::work::{self, Gauge, Limit, Pace};
 use std::time::{Duration, Instant};
 
 #[test]
@@ -240,10 +240,10 @@ fn bands_of_rows_and_shares_of_items_cover_everything_once_in_order() {
 #[test]
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn calculation_threads_give_way_to_other_programs_and_the_caller_does_not() {
-    let caller = cut_craft_priority::this_thread_is_lowered();
+    let caller = powerwhittle_priority::this_thread_is_lowered();
     let workers = std::thread::scope(|s| {
         let handles: Vec<_> = (0..3)
-            .map(|_| work::spawn(s, cut_craft_priority::this_thread_is_lowered))
+            .map(|_| work::spawn(s, powerwhittle_priority::this_thread_is_lowered))
             .collect();
         handles
             .into_iter()
@@ -251,13 +251,13 @@ fn calculation_threads_give_way_to_other_programs_and_the_caller_does_not() {
             .collect::<Vec<_>>()
     });
     assert_eq!(workers, vec![true; 3], "every worker lowered");
-    let job = work::background("a test job", cut_craft_priority::this_thread_is_lowered)
+    let job = work::background("a test job", powerwhittle_priority::this_thread_is_lowered)
         .unwrap()
         .join()
         .unwrap();
     assert!(job, "a background job's own thread is lowered too");
     assert_eq!(
-        cut_craft_priority::this_thread_is_lowered(),
+        powerwhittle_priority::this_thread_is_lowered(),
         caller,
         "the caller is left alone"
     );
@@ -466,7 +466,7 @@ fn calculations_start_their_threads_in_one_place() {
     }
     assert!(
         found.is_empty(),
-        "start calculation threads with cut_craft_core::work (spawn, background, parallel, \
+        "start calculation threads with powerwhittle_core::work (spawn, background, parallel, \
          by_rows, each), or list the file in OWN_THREADS with why it may not: {found:?}"
     );
 }

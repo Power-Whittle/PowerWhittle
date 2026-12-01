@@ -118,7 +118,7 @@ pub struct ToolpathSettings {
         title = "Across air",
         extend("x-widget" = "drop-down", "x-show-when" = {"remove_air": true})
     )]
-    pub air_across: cut_craft_core::air_removal::Across,
+    pub air_across: powerwhittle_core::air_removal::Across,
     /// When a Pass Depth typed in Edit Passes does not go into the cut depth a whole number
     /// of times: 2 mm passes on a 5 mm cut
     #[serde(default)]
@@ -198,8 +198,8 @@ pub const MAX_TOLERANCE: f64 = 0.1;
 
 impl ToolpathSettings {
     /// The tolerance for a toolpath of this family.
-    pub fn tolerance(&self, family: cut_craft_core::simplify::Family) -> f64 {
-        use cut_craft_core::simplify::Family;
+    pub fn tolerance(&self, family: powerwhittle_core::simplify::Family) -> f64 {
+        use powerwhittle_core::simplify::Family;
         match family {
             Family::TwoD => self.tolerance_2d,
             Family::ThreeD => self.tolerance_3d,
@@ -214,17 +214,17 @@ impl ToolpathSettings {
     /// much air that was. Saving, the checks before cutting and the Web API all save this.
     pub fn as_saved(
         &self,
-        doc: &cut_craft_core::document::Document,
-        order: &[cut_craft_core::document::EntityId],
+        doc: &powerwhittle_core::document::Document,
+        order: &[powerwhittle_core::document::EntityId],
         max_rate: [f64; 3],
     ) -> (
-        cut_craft_core::document::Document,
-        cut_craft_core::air_removal::Removed,
+        powerwhittle_core::document::Document,
+        powerwhittle_core::air_removal::Removed,
     ) {
-        use cut_craft_core::air_removal::{AirRemoval, remove_air};
+        use powerwhittle_core::air_removal::{AirRemoval, remove_air};
         let mut doc = self.thinned(doc);
         if !self.remove_air {
-            return (doc, cut_craft_core::air_removal::Removed::default());
+            return (doc, powerwhittle_core::air_removal::Removed::default());
         }
         let mut toolpaths: Vec<_> = (order.iter())
             .filter_map(|id| doc.toolpaths.get(id).cloned())
@@ -244,9 +244,9 @@ impl ToolpathSettings {
     /// `doc` with each toolpath's cuts thinned to its tolerance, ready to save.
     pub fn thinned(
         &self,
-        doc: &cut_craft_core::document::Document,
-    ) -> cut_craft_core::document::Document {
-        use cut_craft_core::simplify::family;
+        doc: &powerwhittle_core::document::Document,
+    ) -> powerwhittle_core::document::Document {
+        use powerwhittle_core::simplify::family;
         let mut doc = doc.clone();
         for toolpath in doc.toolpaths.values_mut() {
             // a laser's power and a rotary toolpath's place across the axis are thinned with
@@ -312,7 +312,7 @@ pub(super) fn ask_to_recalculate() -> bool {
 }
 
 pub(super) fn material_left() -> f64 {
-    cut_craft_core::checks::LEFT
+    powerwhittle_core::checks::LEFT
 }
 
 impl Confirmations {
@@ -537,7 +537,7 @@ pub(super) fn preview_faces() -> u32 {
 }
 
 pub(super) fn picture_pixels_per_inch() -> f64 {
-    cut_craft_core::import_settings::PIXELS_PER_INCH
+    powerwhittle_core::import_settings::PIXELS_PER_INCH
 }
 
 pub(super) fn out_of_bounds_percent() -> u8 {
@@ -547,7 +547,7 @@ pub(super) fn out_of_bounds_percent() -> u8 {
 impl Import {
     /// Hands these settings to the importers.
     pub fn apply(&self) {
-        cut_craft_core::import_settings::set_pixels_per_inch(self.picture_pixels_per_inch);
+        powerwhittle_core::import_settings::set_pixels_per_inch(self.picture_pixels_per_inch);
         fmt_export_pdf::set_line_width(self.export_line_points);
     }
 

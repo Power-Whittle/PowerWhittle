@@ -26,7 +26,7 @@ fn loaded_template(app: &mut CutCraftApp, ctx: &egui::Context) {
         );
     }
     let loaded = crate::files::load_toolpath_template(&app.doc, &template)
-        .map_err(cut_craft_core::CommandError::Failed);
+        .map_err(powerwhittle_core::CommandError::Failed);
     app.record(loaded, "Loaded toolpaths.cctpt");
 }
 
@@ -399,7 +399,7 @@ pub(super) const TOURS: &[Tour] = &[
                           colour. Open **Layers** to see them, show or hide them, or change \
                           their colour.",
                 setup: |app, ctx| {
-                    use cut_craft_core::Importer as _;
+                    use powerwhittle_core::Importer as _;
                     const SHEET: &[u8] = include_bytes!(
                         "../../../formats/import-dxf/tests/fixtures/nesting-sheet-layers.dxf"
                     );

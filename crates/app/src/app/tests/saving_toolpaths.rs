@@ -152,8 +152,8 @@ fn a_toolpath_with_a_vector_selector_takes_the_vectors_on_its_layers_each_time()
     assert!(out.shapes.iter().any(|c| matches!(&c.shape,
         egui::Shape::Text(t) if t.galley.text() == "Associate a Vector Selector with this toolpath")));
     let mut params = h.form_settings().clone();
-    params["selector"] = serde_json::to_value(cut_craft_core::selector::Selector {
-        layers: cut_craft_core::selector::Layers::SelectedLayers,
+    params["selector"] = serde_json::to_value(powerwhittle_core::selector::Selector {
+        layers: powerwhittle_core::selector::Layers::SelectedLayers,
         layer_names: vec!["Cut".into()],
         ..Default::default()
     })
@@ -195,7 +195,7 @@ fn the_toolpath_summary_keeps_notes_per_toolpath_and_shows_the_rapid_rate_in_its
     h.invoke("toolpath_summary");
     h.frame(vec![]);
     // the rapid rate is kept in mm/min, shown in the units picked
-    h.edit_summary(|s| s.units = cut_craft_core::toolpath::RateUnits::InchPerMin);
+    h.edit_summary(|s| s.units = powerwhittle_core::toolpath::RateUnits::InchPerMin);
     h.frame(vec![]);
     assert!(
         (h.rapid_rate() - 5000.0).abs() < 1e-9,
@@ -304,7 +304,7 @@ fn job_sheets_take_the_editor_s_style_and_name_their_side() {
     );
     h.given_options(|o| o.job_sheet.title = "Shop Sheet".into());
     h.given_document(|d| {
-        d.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        d.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
     });
     let dir = std::env::temp_dir().join(format!("cut-craft-sheets-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -363,10 +363,10 @@ fn the_summary_allows_for_the_active_machines_acceleration_when_asked() {
         (h.estimated_minutes(&t) - plain).abs() < 1e-12,
         "no machine: no allowance"
     );
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Slow".into(),
         acceleration: [20.0, 20.0, 20.0],
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     let allowing = h.estimated_minutes(&t);
     assert!(allowing > plain, "{allowing} vs {plain}");
@@ -392,10 +392,12 @@ fn the_job_time_counts_every_move_tool_changes_and_the_trip_home() {
         .values()
         .map(|t| h.estimated_minutes(t))
         .sum();
-    let alone =
-        cut_craft_core::cut_time::toolpath(h.doc().toolpaths.values().next().unwrap(), &h.motion())
-            .total()
-            / 60.0;
+    let alone = powerwhittle_core::cut_time::toolpath(
+        h.doc().toolpaths.values().next().unwrap(),
+        &h.motion(),
+    )
+    .total()
+        / 60.0;
     assert!(
         one > alone,
         "getting there from home counts: {one} against {alone}"
@@ -438,11 +440,11 @@ fn save_toolpaths_refuses_toolpaths_bigger_than_the_machine_unless_its_check_is_
     let params = h.form_settings().clone();
     h.run("profile_toolpath", &params).unwrap();
     h.close_form();
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Desktop".into(),
         width: 100.0,
         height: 100.0,
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     let form = SaveForm {
         mode: crate::files::SaveMode::VisibleToOneFile,
@@ -470,7 +472,7 @@ fn save_toolpaths_refuses_toolpaths_bigger_than_the_machine_unless_its_check_is_
     assert!(
         !found
             .iter()
-            .any(|f| f.check == cut_craft_core::check_list::Check::Bed),
+            .any(|f| f.check == powerwhittle_core::check_list::Check::Bed),
         "{found:?}"
     );
     h.given_checks_passed();
@@ -487,7 +489,7 @@ fn save_toolpaths_refuses_toolpaths_bigger_than_the_machine_unless_its_check_is_
 
 #[test]
 fn send_to_machine_puts_the_files_and_job_sheet_in_the_projects_own_folder() {
-    use cut_craft_machines::send::{Folder, Store};
+    use powerwhittle_machines::send::{Folder, Store};
     let mut h = Harness::new();
     two_tools(&mut h);
     let card = std::env::temp_dir().join(format!("cut-craft-card-{}", std::process::id()));
@@ -553,7 +555,7 @@ fn send_to_machine_puts_the_files_and_job_sheet_in_the_projects_own_folder() {
 #[test]
 fn sending_again_replaces_or_archives_tile_files_an_earlier_layout_left_on_the_machine() {
     use crate::options::EarlierGcode;
-    use cut_craft_machines::send::{Folder, Store};
+    use powerwhittle_machines::send::{Folder, Store};
     let mut h = Harness::new();
     two_tools(&mut h);
     let card = std::env::temp_dir().join(format!("cut-craft-tiles-{}", std::process::id()));
@@ -745,7 +747,7 @@ fn first_time_setup_picks_the_machine_units_and_material_for_new_jobs() {
 fn first_time_setup_again_starts_from_the_answers_and_corrects_my_machine() {
     use super::first_run::Maker;
     use crate::options::CrashLogs;
-    use cut_craft_machines::Controller;
+    use powerwhittle_machines::Controller;
     let mut h = Harness::at_start();
     h.open_first_run();
     h.edit_first_run(|setup| {
@@ -783,7 +785,7 @@ fn first_time_setup_again_starts_from_the_answers_and_corrects_my_machine() {
 fn first_time_setup_again_keeps_the_posts_added_to_my_machine() {
     use super::first_run::Maker;
     use crate::options::CrashLogs;
-    use cut_craft_machines::Controller;
+    use powerwhittle_machines::Controller;
     let mut h = Harness::at_start();
     h.open_first_run();
     h.edit_first_run(|setup| {
@@ -855,11 +857,11 @@ fn skipping_first_time_setup_keeps_todays_start() {
     h.click(skip, Modifiers::NONE);
     h.frame(vec![]);
     assert!(!h.first_run_open() && h.options().first_run_done);
-    assert_eq!(h.machines(), [] as [cut_craft_machines::Machine; 0]);
+    assert_eq!(h.machines(), [] as [powerwhittle_machines::Machine; 0]);
     assert!(h.options().default_job.is_none());
     h.invoke("new");
     h.job_setup_ok();
-    let (job, usual) = (h.doc().job, cut_craft_core::document::Job::default());
+    let (job, usual) = (h.doc().job, powerwhittle_core::document::Job::default());
     assert_eq!(
         (job.width, job.height, job.thickness, job.units),
         (usual.width, usual.height, usual.thickness, usual.units)
@@ -891,11 +893,11 @@ fn the_toolpath_summary_s_notes_follow_their_toolpath_through_a_reorder() {
 #[test]
 fn a_tile_and_its_overlap_bigger_than_the_bed_is_said_in_red() {
     let mut h = Harness::new();
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Small".into(),
         width: 300.0,
         height: 300.0,
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     h.invoke("toolpath_tiling");
     h.edit_form(|p| {
@@ -925,9 +927,9 @@ fn a_tile_and_its_overlap_bigger_than_the_bed_is_said_in_red() {
 fn a_machine_with_no_bed_size_gets_no_tile_bed_warning() {
     let mut h = Harness::new();
     // the bed size was not given: 0 × 0, so there is nothing to check the tiles against
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Unsized".into(),
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     h.invoke("toolpath_tiling");
     h.edit_form(|p| p["enabled"] = serde_json::json!(true));
@@ -952,7 +954,7 @@ fn a_tile_with_nothing_to_cut_gets_no_file() {
     h.run("profile_toolpath", &params).unwrap();
     h.close_form();
     h.given_document(|d| {
-        d.tiling = Some(cut_craft_core::tiling::Tiling {
+        d.tiling = Some(powerwhittle_core::tiling::Tiling {
             width: area.size().x / 2.0,
             height: area.size().y,
             ..Default::default()
@@ -987,7 +989,7 @@ fn each_tile_is_numbered_in_the_2d_view_as_its_file_is() {
     let mut h = Harness::new();
     let area = h.doc().job.area();
     h.given_document(|d| {
-        d.tiling = Some(cut_craft_core::tiling::Tiling {
+        d.tiling = Some(powerwhittle_core::tiling::Tiling {
             width: area.size().x / 2.0,
             height: area.size().y,
             ..Default::default()
@@ -1009,10 +1011,10 @@ fn save_toolpaths_says_tiling_is_on_and_how_many_tiles() {
     assert!(!h.texts().iter().any(|t| t.starts_with("Tiling on")));
     h.close_save_form();
     let area = h.doc().job.area();
-    let tiling = cut_craft_core::tiling::Tiling {
+    let tiling = powerwhittle_core::tiling::Tiling {
         width: area.size().x / 2.0,
         height: area.size().y,
-        ..cut_craft_core::tiling::Tiling::default()
+        ..powerwhittle_core::tiling::Tiling::default()
     };
     h.given_document(|d| d.tiling = Some(tiling));
     h.invoke("save_toolpaths");
@@ -1159,10 +1161,10 @@ fn save_toolpaths_window_steps_aside_while_the_save_asks_then_comes_back() {
     h.given_checks_found(
         &form,
         &post,
-        vec![cut_craft_core::preflight::Finding {
-            severity: cut_craft_core::preflight::Severity::Warning,
+        vec![powerwhittle_core::preflight::Finding {
+            severity: powerwhittle_core::preflight::Severity::Warning,
             message: "Air cutting".to_owned(),
-            check: cut_craft_core::preflight::Check::AirCutting,
+            check: powerwhittle_core::preflight::Check::AirCutting,
         }],
     );
     h.frame(vec![]);
@@ -1234,10 +1236,10 @@ fn view_gcode_closes_when_saving_starts_so_it_cannot_cover_the_file_dialog() {
     h.given_checks_found(
         &form,
         &post,
-        vec![cut_craft_core::preflight::Finding {
-            severity: cut_craft_core::preflight::Severity::Warning,
+        vec![powerwhittle_core::preflight::Finding {
+            severity: powerwhittle_core::preflight::Severity::Warning,
             message: "Air cutting".to_owned(),
-            check: cut_craft_core::preflight::Check::AirCutting,
+            check: powerwhittle_core::preflight::Check::AirCutting,
         }],
     );
     h.given_save_waiting(form, false);
@@ -1273,7 +1275,7 @@ fn the_variable_explorer_searches_and_the_job_sheet_and_g_code_get_the_values() 
         sheet.contains(&format!("<li><strong>{thick}</strong> stock</li>")),
         "{sheet}"
     );
-    let lines = cut_craft_core::notes::gcode_lines(&h.doc().notes, &h.note_variables());
+    let lines = powerwhittle_core::notes::gcode_lines(&h.doc().notes, &h.note_variables());
     assert_eq!(lines, ["Cut".to_owned(), format!("- {thick} stock")]);
 }
 
@@ -1336,7 +1338,7 @@ fn save_toolpaths_buttons_sit_at_the_foot_with_the_checks_filling_the_window() {
         "the buttons sit at the foot: button at {button:?}, window {window:?}"
     );
     // the checks' box runs on down to just over the buttons, not stopping at nine lines
-    let name = cut_craft_core::preflight::Check::ALL[0].name();
+    let name = powerwhittle_core::preflight::Check::ALL[0].name();
     let list = (h.shapes.iter())
         .find(|c| matches!(&c.shape, egui::Shape::Text(t) if t.galley.text() == name))
         .map(|c| c.clip_rect)

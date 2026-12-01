@@ -3,9 +3,9 @@
 //! adds the border it saves to the Library, under Generated ▸ Borders.
 
 use super::CutCraftApp;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// The form's id.
@@ -243,7 +243,7 @@ impl CutCraftApp {
                     .on_disabled_hover_text(tr!("depth-addon-install.disabled"))
                     .clicked()
                 {
-                    let borders = cut_craft_updater::addon::OFFICIAL
+                    let borders = powerwhittle_updater::addon::OFFICIAL
                         .iter()
                         .find(|a| a.id == crate::borders::ADDON_ID)
                         .expect("Borders is an official add-on");

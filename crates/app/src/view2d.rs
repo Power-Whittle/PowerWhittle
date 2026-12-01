@@ -2,12 +2,12 @@
 //! gestures in job coordinates, and painting the document.
 
 use crate::options::Lines;
-use cut_craft_core::Drag;
-use cut_craft_core::document::{Document, EntityId, Job, Units};
-use cut_craft_core::geometry::{Path, Point, Rect as JobRect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::toolpath::MoveKind;
 use eframe::egui::{self, PointerButton, Pos2, Rect, Sense, Shape, Stroke, Vec2, pos2, vec2};
+use powerwhittle_core::Drag;
+use powerwhittle_core::document::{Document, EntityId, Job, Units};
+use powerwhittle_core::geometry::{Path, Point, Rect as JobRect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::toolpath::MoveKind;
 use std::f32::consts::FRAC_PI_2;
 
 mod wrap;
@@ -101,7 +101,7 @@ pub fn grid_step(spacing: f64, scale: f64, min_gap: f64) -> Option<f64> {
 
 /// The grid points `step` apart from the job's zero (whole multiples) inside `job`.
 #[expect(clippy::cast_possible_truncation, reason = "counts of grid points")]
-pub fn grid_points(job: cut_craft_core::geometry::Rect, step: f64) -> Vec<Point> {
+pub fn grid_points(job: powerwhittle_core::geometry::Rect, step: f64) -> Vec<Point> {
     let range = |lo: f64, hi: f64| (lo / step).ceil() as i64..=(hi / step).floor() as i64;
     let mut points = vec![];
     for row in range(job.min.y, job.max.y) {
@@ -296,7 +296,7 @@ impl Canvas {
     /// selection colour) and `overlay`.
     /// Where a guide's line crosses the view, on screen: from edge to edge for one along an
     /// axis, far past the view either way for an angled one.
-    pub fn guide_ends(&self, g: &cut_craft_core::document::Guide) -> [Pos2; 2] {
+    pub fn guide_ends(&self, g: &powerwhittle_core::document::Guide) -> [Pos2; 2] {
         let t = self.transform;
         if !g.tilted() {
             let at = t.to_screen(Point::new(g.at, g.at));
@@ -550,7 +550,7 @@ impl Canvas {
             // millions on a fine 3D finish, more than the graphics card takes
             let mut cuts = Runs::new(view.expand(cut.width), room);
             let mut marks = vec![];
-            let mut from: Option<cut_craft_core::glam::DVec3> = None;
+            let mut from: Option<powerwhittle_core::glam::DVec3> = None;
             for m in &toolpath.moves {
                 let to = t.to_screen(m.to.truncate());
                 let Some(was) = from.replace(m.to) else {
@@ -811,7 +811,8 @@ impl Canvas {
             } else {
                 (end - vec2(0.0, gap), egui::Align2::CENTER_BOTTOM)
             };
-            let text = cut_craft_i18n::tr!("views-rotary-seam-angle", degrees = rounded(degrees));
+            let text =
+                powerwhittle_i18n::tr!("views-rotary-seam-angle", degrees = rounded(degrees));
             let colour = if is_seam {
                 colour32(SEAM_COLOUR)
             } else {
@@ -1040,7 +1041,7 @@ fn paint_vectors(
     );
 }
 
-/// The job's common lines (see [`cut_craft_core::common_lines`]) as paths, found again only
+/// The job's common lines (see [`powerwhittle_core::common_lines`]) as paths, found again only
 /// when the job has changed since they were last drawn.
 fn common_lines(ctx: &egui::Context, doc: &Document, stamp: Stamp) -> std::sync::Arc<Vec<Path>> {
     type Kept = (Stamp, usize, std::sync::Arc<Vec<Path>>);
@@ -1053,9 +1054,9 @@ fn common_lines(ctx: &egui::Context, doc: &Document, stamp: Stamp) -> std::sync:
         return spans;
     }
     let spans: std::sync::Arc<Vec<Path>> = std::sync::Arc::new(
-        cut_craft_core::common_lines::common_lines(doc)
+        powerwhittle_core::common_lines::common_lines(doc)
             .iter()
-            .map(cut_craft_core::common_lines::Span::path)
+            .map(powerwhittle_core::common_lines::Span::path)
             .collect(),
     );
     ctx.data_mut(|d| d.insert_temp::<Kept>(key, (stamp, size, spans.clone())));
@@ -1080,7 +1081,7 @@ struct ComponentPicture {
 fn component_texture(
     ctx: &egui::Context,
     id: EntityId,
-    component: &cut_craft_core::component::Component,
+    component: &powerwhittle_core::component::Component,
     stamp: Stamp,
 ) -> egui::TextureHandle {
     let key = egui::Id::unique(("component picture", id.0));
@@ -1127,7 +1128,7 @@ fn component_texture(
 fn bitmap_texture(
     ctx: &egui::Context,
     id: EntityId,
-    bitmap: &cut_craft_core::bitmap::Bitmap,
+    bitmap: &powerwhittle_core::bitmap::Bitmap,
 ) -> egui::TextureHandle {
     let key = egui::Id::unique(("bitmap", id.0));
     let stamp = pixels_stamp(bitmap);
@@ -1146,7 +1147,7 @@ fn bitmap_texture(
 }
 
 /// `bitmap`'s pixels as shown: its colours when it has them, else its greys.
-fn bitmap_image(bitmap: &cut_craft_core::bitmap::Bitmap) -> egui::ColorImage {
+fn bitmap_image(bitmap: &powerwhittle_core::bitmap::Bitmap) -> egui::ColorImage {
     let size = [bitmap.columns, bitmap.rows];
     if bitmap.rgb.len() == 3 * bitmap.grey.len() {
         egui::ColorImage::from_rgb(size, &bitmap.rgb)
@@ -1157,7 +1158,7 @@ fn bitmap_image(bitmap: &cut_craft_core::bitmap::Bitmap) -> egui::ColorImage {
 
 /// What tells one picture's pixels from another's, cheaply enough for every frame: its size,
 /// where its grey levels are held (an edit makes new ones) and a sample of them.
-fn pixels_stamp(bitmap: &cut_craft_core::bitmap::Bitmap) -> u64 {
+fn pixels_stamp(bitmap: &powerwhittle_core::bitmap::Bitmap) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     (
@@ -1346,12 +1347,12 @@ pub fn zone_label(painter: &egui::Painter, ui: &egui::Ui, corner: Pos2, text: &s
 /// across: filled in the error colour where it went straight down, outlined in the warning
 /// colour where it zig-zagged instead. Always drawn: they are warnings.
 fn fallback_marks(
-    toolpath: &cut_craft_core::toolpath::Toolpath,
+    toolpath: &powerwhittle_core::toolpath::Toolpath,
     to_screen: impl Fn(Point) -> Pos2,
     size: f32,
     visuals: &egui::Visuals,
 ) -> Vec<Shape> {
-    use cut_craft_core::entry::EntryMode;
+    use powerwhittle_core::entry::EntryMode;
     toolpath
         .fallbacks
         .iter()

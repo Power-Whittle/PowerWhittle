@@ -3,8 +3,8 @@
 //! it, and the window's edges resize it. Options ▸ Appearance gives back the desktop's.
 
 use super::egui;
-use cut_craft_bug_report::hint::HoverHint;
 use egui::{CursorIcon, Rect, ResizeDirection, Sense, StrokeKind, Vec2, ViewportCommand, vec2};
+use powerwhittle_bug_report::hint::HoverHint;
 
 /// A window button's width, in its heights: wider than tall, as desktops draw them.
 const BUTTON_ASPECT: f32 = 1.5;

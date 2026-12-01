@@ -335,7 +335,7 @@ impl Store for Folder {
 
     fn upload(&self, at: &[String], name: &str, bytes: &[u8]) -> Result<(), String> {
         let path = self.file(at, name)?;
-        cut_craft_core::file::write_atomic(&path, bytes)
+        powerwhittle_core::file::write_atomic(&path, bytes)
             .map_err(|e| explain(&format!("{name} not sent"), &path, &e))
     }
 

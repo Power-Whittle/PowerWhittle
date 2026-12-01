@@ -38,7 +38,8 @@ impl CutCraftApp {
         self.picked_nodes.retain(|n| {
             doc.selection.contains(&n.vector)
                 && doc.vectors.get(&n.vector).is_some_and(|path| {
-                    cut_craft_core::nodes::node_near(path, n.at.into(), n.reach.max(1e-3)).is_some()
+                    powerwhittle_core::nodes::node_near(path, n.at.into(), n.reach.max(1e-3))
+                        .is_some()
                 })
         });
     }
@@ -47,11 +48,11 @@ impl CutCraftApp {
     /// selection's middle; V: across it) the nodes on the far side move the other way, so
     /// mirrored pairs stay mirrored.
     pub(super) fn nudge_nodes(&mut self, by: Point) {
-        use cut_craft_core::nodes::{move_node, node_near};
+        use powerwhittle_core::nodes::{move_node, node_near};
         let Some(middle) = self
             .doc
             .selection_bounds()
-            .map(cut_craft_core::geometry::Rect::center)
+            .map(powerwhittle_core::geometry::Rect::center)
         else {
             return;
         };
@@ -94,7 +95,7 @@ impl CutCraftApp {
                 }
                 for n in &mut self.picked_nodes {
                     let at = Point::from(n.at) + delta(Point::from(n.at));
-                    n.at = cut_craft_core::params::Xy::new(at.x, at.y);
+                    n.at = powerwhittle_core::params::Xy::new(at.x, at.y);
                 }
             }
             Err(e) => self.status.set_message(&e.to_string()),
@@ -105,7 +106,7 @@ impl CutCraftApp {
     /// line, as Delete Point does, in one step to undo. A shape keeps the nodes it needs
     /// (two, or three when closed); the status bar says when some were kept for that.
     pub(super) fn delete_picked_nodes(&mut self) {
-        use cut_craft_core::nodes::{delete_node, node_near};
+        use powerwhittle_core::nodes::{delete_node, node_near};
         let mut c = Change::builder(&self.doc);
         let vectors: std::collections::BTreeSet<EntityId> =
             self.picked_nodes.iter().map(|n| n.vector).collect();
@@ -278,7 +279,7 @@ impl CutCraftApp {
         {
             self.join_ends_forget();
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-end-let-go"));
+                .set_message(&powerwhittle_i18n::tr!("status-end-let-go"));
         }
         // Escape stops a preview playing (keeping what it has cut), and does nothing else
         if self.player.playback.is_some()
@@ -287,7 +288,7 @@ impl CutCraftApp {
         {
             self.finish_playback();
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-preview-stopped"));
+                .set_message(&powerwhittle_i18n::tr!("status-preview-stopped"));
         }
         // Escape with no form open, stepped inside a group, steps out one level
         if let Some(group) = self.doc.inside_group
@@ -340,7 +341,7 @@ impl CutCraftApp {
             }
             self.status.current_tool =
                 crate::tool_names::form_name(&self.registry, behind.id, behind.label);
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-back-to",
                 tool = self.status.current_tool.clone()
             ));
@@ -366,7 +367,7 @@ impl CutCraftApp {
 
     /// Help on the Open Tool's key pressed in a dialog window: that dialog's help page.
     fn dialog_help(&mut self, ctx: &egui::Context) {
-        if let Some(dialog) = cut_craft_bug_report::take_help_asked(ctx)
+        if let Some(dialog) = powerwhittle_bug_report::take_help_asked(ctx)
             && let Some(topic) = self.dialog_help_topic(dialog)
         {
             self.info = Some(Info::Help(topic));
@@ -404,7 +405,7 @@ impl CutCraftApp {
             shortcut::Trigger::Key(keys) if id == "tool_help" => Some(*keys),
             _ => None,
         });
-        cut_craft_bug_report::set_help_key(ctx, help_key);
+        powerwhittle_bug_report::set_help_key(ctx, help_key);
         let fired: Vec<String> = shortcut::most_specific_first(bindings)
             .into_iter()
             .filter(|(id, _)| id != shortcut::PAN_DRAG && id != shortcut::CLOSE_KEEP)
@@ -552,7 +553,7 @@ impl CutCraftApp {
             1,
             (
                 shortcut::CLOSE_KEEP.to_owned(),
-                cut_craft_i18n::tr!("form-close-keep"),
+                powerwhittle_i18n::tr!("form-close-keep"),
             ),
         );
         actions
@@ -652,7 +653,7 @@ impl CutCraftApp {
             files::show_folder(&path).map_err(|e| e.to_string())
         });
         if let Err(e) = opened {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-could-not-print",
                 error = e.clone()
             ));
@@ -668,7 +669,7 @@ impl CutCraftApp {
                 files::show_folder(&dir).map_err(|e| e.to_string())
             });
         if let Err(e) = opened {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-could-not-open-folder",
                 error = e.clone()
             ));
@@ -684,7 +685,7 @@ impl CutCraftApp {
                 let label = if id == shortcut::PAN_DRAG {
                     "Pan (hold and drag)".to_owned()
                 } else if id == shortcut::CLOSE_KEEP {
-                    cut_craft_i18n::tr!("form-close-keep")
+                    powerwhittle_i18n::tr!("form-close-keep")
                 } else {
                     self.tool_label(&id)
                 };

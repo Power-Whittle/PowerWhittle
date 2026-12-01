@@ -1,11 +1,11 @@
 //! Job files, imports and exports: the app's only file I/O. Every operation takes a path, so
 //! tests run them without dialogs.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::file::{load_job_noting, save_job, write_atomic};
-use cut_craft_core::toolpath::ToolDatabase;
-use cut_craft_core::{Change, History, Registry};
-use cut_craft_post::Post;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::file::{load_job_noting, save_job, write_atomic};
+use powerwhittle_core::toolpath::ToolDatabase;
+use powerwhittle_core::{Change, History, Registry};
+use powerwhittle_post::Post;
 use std::path::{Path, PathBuf};
 
 /// The job file being edited and whether it has unsaved changes.
@@ -115,7 +115,7 @@ pub fn save_through(
 
 /// The G-code [`save_through`] writes to `path`, as made at `made`, without writing it
 /// (View G-code); `notes` are the job's notes with their variables filled in, as G-code
-/// comment lines (`cut_craft_core::notes::gcode_lines`).
+/// comment lines (`powerwhittle_core::notes::gcode_lines`).
 pub fn render_through(
     post: &Post,
     slots: &[Option<String>],
@@ -125,7 +125,7 @@ pub fn render_through(
     made: chrono::NaiveDateTime,
     notes: &[String],
 ) -> Result<String, String> {
-    let file = cut_craft_post::File {
+    let file = powerwhittle_post::File {
         path,
         job,
         made,
@@ -293,7 +293,7 @@ impl FileNames {
     /// characters Windows refuses become `_`, runs of spaces one, at most 64 characters,
     /// and spaces underscores when asked.
     pub fn part(self, name: &str) -> String {
-        let safe = cut_craft_machines::send::safe_name(name, false);
+        let safe = powerwhittle_machines::send::safe_name(name, false);
         if self.underscores {
             safe.replace(' ', "_")
         } else {
@@ -676,12 +676,12 @@ fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
         .or_else(|_| std::fs::copy(from, to).and_then(|_| std::fs::remove_file(from)))
 }
 
-pub use cut_craft_core::file::config_dir;
+pub use powerwhittle_core::file::config_dir;
 
 /// Opens `path` (a folder, or a file such as a PDF to print) with the platform's own
 /// program for it.
 pub fn show_folder(path: &Path) -> std::io::Result<()> {
-    cut_craft_bug_report::open_with_platform(path.as_os_str())
+    powerwhittle_bug_report::open_with_platform(path.as_os_str())
 }
 
 /// Shows `file` in the desktop's file manager, picked in its folder where the file manager
@@ -820,8 +820,8 @@ pub fn materials_path() -> Option<PathBuf> {
 /// The Materials Library at `path`; the starter list when there is none yet.
 pub fn load_materials(
     path: &Path,
-) -> Result<cut_craft_core::material_library::MaterialLibrary, String> {
-    use cut_craft_core::material_library::MaterialLibrary;
+) -> Result<powerwhittle_core::material_library::MaterialLibrary, String> {
+    use powerwhittle_core::material_library::MaterialLibrary;
     if !path.exists() {
         return Ok(MaterialLibrary::starter());
     }
@@ -897,14 +897,14 @@ pub fn load_tools_joining(path: &Path) -> Result<(ToolDatabase, Vec<String>), St
     let report = db.join_material_copies();
     if db.tools.len() != before && path.exists() {
         if let Some(config) = path.parent() {
-            let auto = cut_craft_backup::Automatic::new(
+            let auto = powerwhittle_backup::Automatic::new(
                 config.to_path_buf(),
-                cut_craft_backup::KEEP,
+                powerwhittle_backup::KEEP,
                 env!("CARGO_PKG_VERSION"),
             );
             if let Err(e) = auto.make(
-                cut_craft_backup::Reason::BeforeLibraryChange,
-                cut_craft_backup::now(),
+                powerwhittle_backup::Reason::BeforeLibraryChange,
+                powerwhittle_backup::now(),
             ) {
                 log::warn!("backup before joining bits: {e}");
             }
@@ -927,8 +927,8 @@ pub fn read_tool_file(path: &Path) -> Result<ToolDatabase, String> {
         .extension()
         .map_or_default(|e| e.to_string_lossy().to_lowercase());
     match ext.as_str() {
-        "vtdb" => cut_craft_vtdb::read(path),
-        "tools" => cut_craft_tool_database::fusion::read(&read(path)?)
+        "vtdb" => powerwhittle_vtdb::read(path),
+        "tools" => powerwhittle_tool_database::fusion::read(&read(path)?)
             .map_err(|e| format!("{}: {e}", path.display())),
         _ => ToolDatabase::from_json(&read(path)?).map_err(|e| format!("{}: {e}", path.display())),
     }
@@ -948,12 +948,12 @@ pub const RECENT_KEPT: usize = 20;
 pub const TOOLPATH_TEMPLATE_EXTENSION: &str = "cctpt";
 
 /// The toolpaths `ids` as a template file.
-pub fn toolpath_template(doc: &Document, ids: &[cut_craft_core::document::EntityId]) -> Vec<u8> {
+pub fn toolpath_template(doc: &Document, ids: &[powerwhittle_core::document::EntityId]) -> Vec<u8> {
     let toolpaths: Vec<_> = ids
         .iter()
         .filter_map(|id| Some((id, doc.toolpaths.get(id)?)))
         .map(|(id, t)| {
-            let mut t = cut_craft_core::toolpath::Toolpath {
+            let mut t = powerwhittle_core::toolpath::Toolpath {
                 moves: vec![],
                 vectors: vec![],
                 power: vec![],
@@ -996,7 +996,11 @@ const TEMPLATE_GROUP_PATH: &str = "template_group_path";
 /// The groups a template's toolpaths came with, added to `doc`'s: each group the job
 /// doesn't have yet joins the list, inside the group holding it in the template; a group
 /// the job has stays where it is.
-fn template_groups(c: &mut cut_craft_core::ChangeBuilder, doc: &Document, paths: &[Vec<String>]) {
+fn template_groups(
+    c: &mut powerwhittle_core::ChangeBuilder,
+    doc: &Document,
+    paths: &[Vec<String>],
+) {
     let had = doc.toolpath_groups_in_use();
     let mut groups = doc.toolpath_groups.clone();
     let mut parents = doc.toolpath_group_parents.clone();
@@ -1039,7 +1043,7 @@ fn named_toolpaths(params: &mut serde_json::Value) -> Vec<&mut serde_json::Value
 
 /// A template's toolpaths added, empty, ready to be edited and calculated on vectors.
 pub fn load_toolpath_template(doc: &Document, bytes: &[u8]) -> Result<Change, String> {
-    let toolpaths: Vec<cut_craft_core::toolpath::Toolpath> =
+    let toolpaths: Vec<powerwhittle_core::toolpath::Toolpath> =
         serde_json::from_slice(bytes).map_err(|e| format!("not a toolpath template: {e}"))?;
     if toolpaths.is_empty() {
         return Err("the template holds no toolpaths".into());

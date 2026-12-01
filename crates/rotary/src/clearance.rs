@@ -9,9 +9,9 @@
 
 use crate::frame::{Pose, to_machine};
 use crate::voxels::Voxels;
-use cut_craft_core::collision::{Holding, bands};
-use cut_craft_core::rotary_axis::{CHUCK_RADIUS, Surroundings, TAILSTOCK_RADIUS};
-use cut_craft_core::toolpath::Tool;
+use powerwhittle_core::collision::{Holding, bands};
+use powerwhittle_core::rotary_axis::{CHUCK_RADIUS, Surroundings, TAILSTOCK_RADIUS};
+use powerwhittle_core::toolpath::Tool;
 
 /// The holder above a bit, and the chuck and tailstock holding the material.
 #[derive(Clone, Debug, PartialEq)]
@@ -305,8 +305,8 @@ fn sliding_max(row: &[f64], half: usize, out: &mut [f64]) {
 mod tests {
     use super::*;
     use crate::stock::{Section, Stock};
-    use cut_craft_core::collision::Holder;
-    use cut_craft_core::toolpath::ToolShape;
+    use powerwhittle_core::collision::Holder;
+    use powerwhittle_core::toolpath::ToolShape;
 
     fn bit() -> Tool {
         Tool {

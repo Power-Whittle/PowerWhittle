@@ -38,7 +38,7 @@ impl CutCraftApp {
         } else {
             if !set.is_empty() {
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("icons-set-missing"));
+                    .set_message(&powerwhittle_i18n::tr!("icons-set-missing"));
                 self.options.icons.set.clear();
                 self.save_options();
             }
@@ -111,7 +111,7 @@ impl CutCraftApp {
             }
             Err(e) => {
                 let file = &gadget.code.name;
-                self.status.set_message(&cut_craft_i18n::tr!(
+                self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-gadget-not-used",
                     file = file.clone(),
                     error = e.to_string()
@@ -184,12 +184,12 @@ impl CutCraftApp {
     pub(super) fn open_gadgets_folder(&mut self) {
         let Some(dir) = crate::gadgets::my_gadgets_dir() else {
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-no-gadgets-folder"));
+                .set_message(&powerwhittle_i18n::tr!("status-no-gadgets-folder"));
             return;
         };
         if let Err(e) = std::fs::create_dir_all(&dir).and_then(|()| crate::files::show_folder(&dir))
         {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-could-not-open-gadgets-folder",
                 path = dir.display().to_string(),
                 error = e.to_string()

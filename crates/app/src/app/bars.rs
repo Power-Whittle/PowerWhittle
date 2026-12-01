@@ -7,8 +7,8 @@
 use super::{CutCraftApp, egui, gui};
 use crate::bars::{Floating, Home, Side};
 use crate::options::{SnappedBars, WindowLayout};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// What drawing a bar gave back: an action picked from its grip's menu, and the place it
 /// was dragged to, if it was let go this frame.
@@ -204,7 +204,7 @@ impl CutCraftApp {
                 egui::Frame::window(ui.style())
                     .inner_margin(ui.spacing().item_spacing.y)
                     .show(ui, |ui| {
-                        cut_craft_bug_report::mark(ui, "Floating bar");
+                        powerwhittle_bug_report::mark(ui, "Floating bar");
                         grip = self.bar_body(ui, across, movable, name, menu, contents);
                     });
             });
@@ -264,7 +264,7 @@ impl CutCraftApp {
             panel
                 .resizable(false)
                 .show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Snapped bar");
+                    powerwhittle_bug_report::mark(ui, "Snapped bar");
                     picked = self
                         .bar_body(ui, across, false, name, menu, contents)
                         .and_then(|(_, picked)| picked);
@@ -303,7 +303,7 @@ impl CutCraftApp {
                     egui::Frame::window(ui.style())
                         .inner_margin(ui.spacing().item_spacing.y)
                         .show(ui, |ui| {
-                            cut_craft_bug_report::mark(ui, "Snapped bar");
+                            powerwhittle_bug_report::mark(ui, "Snapped bar");
                             picked = self
                                 .bar_body(ui, across, false, name, menu, contents)
                                 .and_then(|(_, picked)| picked);

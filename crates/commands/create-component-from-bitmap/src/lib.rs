@@ -1,9 +1,9 @@
 //! Create Component from Bitmap: the newest picture as a relief, its tones as heights (a
 //! depth map's at full precision, so a 16-bit or floating point one does not terrace).
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -79,8 +79,8 @@ impl Command for CreateComponentFromBitmap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
 
     /// Black on the left half of a 20 x 10 mm picture, white on the right.
     fn with_picture() -> Document {
@@ -100,7 +100,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(CreateComponentFromBitmap, with_picture);
+    powerwhittle_core::contract_tests!(CreateComponentFromBitmap, with_picture);
 
     #[test]
     fn a_depth_map_gives_heights_finer_than_grey_levels() {

@@ -14,7 +14,7 @@ fn a_vendor_tool_database_imports_when_one_is_given() {
         before,
         "nothing added on failure"
     );
-    let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
+    let Some(dir) = powerwhittle_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
         return;
     };
     let Some(file) = std::fs::read_dir(dir).ok().and_then(|d| {
@@ -41,8 +41,8 @@ fn a_vendor_tool_database_imports_when_one_is_given() {
 /// the job's resolution, and the relief is still one relief made again in place.
 #[test]
 fn relief_from_photo_carves_only_what_the_bit_can() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     // white all over, with one black column: a groove 1 mm wide
@@ -115,7 +115,7 @@ fn toolpath_forms_take_their_tool_from_the_database_and_follow_its_edits() {
     assert_eq!(h.form_value("tool")["diameter"], 3.0);
     h.edit_bit("3 mm End Mill");
     let manager = h.bit_library().expect("the Bit Library opens");
-    let Some(cut_craft_tool_database::Pick::Tool(i)) = manager.pick else {
+    let Some(powerwhittle_tool_database::Pick::Tool(i)) = manager.pick else {
         panic!("on the form's tool")
     };
     assert_eq!(manager.draft.tools[i].name, "3 mm End Mill");
@@ -253,7 +253,7 @@ fn the_tool_database_window_shows_the_chip_load() {
         };
     });
     h.invoke("tool_database");
-    h.in_bit_library(|m| m.pick = Some(cut_craft_tool_database::Pick::Tool(0)));
+    h.in_bit_library(|m| m.pick = Some(powerwhittle_tool_database::Pick::Tool(0)));
     h.frame(vec![]);
     h.frame(vec![]);
     // the details scroll: down to the feeds
@@ -384,7 +384,7 @@ fn pocket_clears_with_bigger_bits_picked_in_the_tool_database() {
     let manager = h.bit_library().expect("Select Bit");
     assert!(manager.selecting);
     let big = manager.draft.index_of("12 mm End Mill").unwrap();
-    h.in_bit_library(|m| m.pick = Some(cut_craft_tool_database::Pick::Tool(big)));
+    h.in_bit_library(|m| m.pick = Some(powerwhittle_tool_database::Pick::Tool(big)));
     h.frame(vec![]);
     h.frame(vec![]);
     let select = *h.texts_at("Select").last().expect("Select, in place of OK");
@@ -412,7 +412,7 @@ fn pocket_clears_with_bigger_bits_picked_in_the_tool_database() {
     h.frame(vec![]);
     let manager = h.bit_library().expect("Select Bit");
     let middle = manager.draft.index_of("6 mm End Mill").unwrap();
-    h.in_bit_library(|m| m.pick = Some(cut_craft_tool_database::Pick::Tool(middle)));
+    h.in_bit_library(|m| m.pick = Some(powerwhittle_tool_database::Pick::Tool(middle)));
     h.frame(vec![]);
     h.frame(vec![]);
     h.click(*h.texts_at("Select").last().unwrap(), Modifiers::NONE);
@@ -600,7 +600,7 @@ fn a_drill_shows_as_drill_only_in_the_tool_database_and_can_be_changed_there() {
     h.given_bits(|db| db.tools.push(drill));
     let at = h.tool_database().tools.len() - 1;
     h.invoke("tool_database");
-    h.in_bit_library(|m| m.pick = Some(cut_craft_tool_database::Pick::Tool(at)));
+    h.in_bit_library(|m| m.pick = Some(powerwhittle_tool_database::Pick::Tool(at)));
     h.frame(vec![]);
     h.frame(vec![]);
     let tick = h.text_at("Drill only").expect("shown beside its tool type");
@@ -680,7 +680,7 @@ fn a_tool_database_or_materials_library_that_could_not_be_read_is_never_said_sav
 
 #[test]
 fn the_materials_library_s_add_tool_keeps_a_catalogue_bit_copied_into_my_tools() {
-    use cut_craft_tool_database::materials::MaterialPick;
+    use powerwhittle_tool_database::materials::MaterialPick;
     let mut h = Harness::new();
     let mut bit = h.tool_database().tools[0].clone();
     bit.name = "Maker Bit".into();
@@ -700,17 +700,18 @@ fn the_materials_library_s_add_tool_keeps_a_catalogue_bit_copied_into_my_tools()
     window.pick = Some(MaterialPick::Material(maple));
     h.given_materials_window(window);
     // Add Tool, then Copy to My Bits and Select on the catalogue bit
-    let mut picker = cut_craft_tool_database::Manager::selecting(h.tool_database(), "Maker Bit");
-    cut_craft_tool_database::tree::copy_to_mine(&mut picker.draft, catalogue);
+    let mut picker = powerwhittle_tool_database::Manager::selecting(h.tool_database(), "Maker Bit");
+    powerwhittle_tool_database::tree::copy_to_mine(&mut picker.draft, catalogue);
     h.given_bit_picker_for_material(picker);
     assert!(
-        h.bit_library_outcome(&cut_craft_tool_database::Outcome::Select(
+        h.bit_library_outcome(&powerwhittle_tool_database::Outcome::Select(
             "Maker Bit".into()
         ))
     );
     h.keep_materials(true);
-    let has_maple =
-        |t: &cut_craft_core::toolpath::Tool| t.materials.iter().any(|d| d.material == "Hard Maple");
+    let has_maple = |t: &powerwhittle_core::toolpath::Tool| {
+        t.materials.iter().any(|d| d.material == "Hard Maple")
+    };
     let mine = h.tool_database().get("Maker Bit").unwrap();
     assert!(
         !h.tool_database().is_catalogue(mine),
@@ -725,7 +726,7 @@ fn the_materials_library_s_add_tool_keeps_a_catalogue_bit_copied_into_my_tools()
 
 #[test]
 fn a_broken_materials_json_still_saves_the_bits_feeds_to_tools_json() {
-    use cut_craft_tool_database::materials::MaterialPick;
+    use powerwhittle_tool_database::materials::MaterialPick;
     let mut h = Harness::new();
     let dir = std::env::temp_dir().join(format!("cut-craft-broken-lib-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

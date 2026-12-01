@@ -4,15 +4,15 @@
 
 use super::CutCraftApp;
 use crate::form;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_core::entry::{
+use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::entry::{
     Entry, TabPlacement, TabSettings, TabSpacing, Tabs, spread_tabs, tab_depth,
 };
-use cut_craft_core::toolpath::Tool;
-use cut_craft_i18n::tr;
-use eframe::egui;
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_i18n::tr;
 
 /// Where the window's open state is kept.
 fn window_id() -> egui::Id {
@@ -31,7 +31,7 @@ pub(super) struct Stock {
     /// The active machine's bed size, mm (0 when not known), for flattening the spoilboard.
     pub bed: [f64; 2],
     /// The job's Clearing Settings, said in the Cutting window.
-    pub clearing: cut_craft_core::entry::ClearingSettings,
+    pub clearing: powerwhittle_core::entry::ClearingSettings,
     /// With tabs placed by hand, how many of the shapes cut out got no tab.
     pub untabbed: usize,
 }
@@ -52,7 +52,7 @@ pub(super) fn cuts_loose(params: &serde_json::Value, stock: Stock) -> bool {
     };
     let through = stock.thickness > 0.0 && depth + THROUGH >= stock.thickness;
     let closed = side != "on" || stock.closed;
-    through && closed && !cut_craft_core::checks::held_by_tabs(params)
+    through && closed && !powerwhittle_core::checks::held_by_tabs(params)
 }
 
 /// Whether a Profile Toolpath form's `params` cut right through `stock`.
@@ -328,7 +328,7 @@ impl CutCraftApp {
             .iter()
             .filter_map(|id| self.doc.vectors.get(id))
             .flat_map(|path| {
-                let mut flat = path.flatten(cut_craft_core::polygon::TOLERANCE);
+                let mut flat = path.flatten(powerwhittle_core::polygon::TOLERANCE);
                 if path.closed && flat.len() > 1 && flat.first() == flat.last() {
                     flat.pop();
                 }

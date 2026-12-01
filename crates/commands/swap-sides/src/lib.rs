@@ -1,8 +1,8 @@
 //! Swap Sides: in a double-sided job, work on the other side of the material. Each side keeps
 //! its own vectors, components, pictures and toolpaths.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct SwapSides;
 
@@ -35,8 +35,8 @@ impl Command for SwapSides {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{DoubleSided, Job};
-    use cut_craft_core::testing::{rejection, run_on, sample_document};
+    use powerwhittle_core::document::{DoubleSided, Job};
+    use powerwhittle_core::testing::{rejection, run_on, sample_document};
 
     fn double_sided() -> Document {
         let mut doc = sample_document();
@@ -47,7 +47,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(SwapSides, double_sided);
+    powerwhittle_core::contract_tests!(SwapSides, double_sided);
 
     #[test]
     fn turns_to_the_other_side_and_back() {

@@ -2,8 +2,8 @@
 //! that place things (Embellish along them, bend a drawing along them, snap to them) but are
 //! never cut and never exported. Make Real Line turns them back.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 /// Turns the selected vectors into construction lines.
 pub struct MakeConstructionLine;
@@ -91,10 +91,10 @@ pub fn all_construction(doc: &Document) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::testing::{document_with, run_on, sample_document, square};
-    use cut_craft_core::{Change, History};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::testing::{document_with, run_on, sample_document, square};
+    use powerwhittle_core::{Change, History};
 
     fn constructed() -> Document {
         let mut doc = sample_document();
@@ -102,11 +102,11 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(MakeConstructionLine, sample_document);
+    powerwhittle_core::contract_tests!(MakeConstructionLine, sample_document);
 
     mod real {
         use super::*;
-        cut_craft_core::contract_tests!(MakeRealLine, constructed);
+        powerwhittle_core::contract_tests!(MakeRealLine, constructed);
     }
 
     fn line() -> Path {

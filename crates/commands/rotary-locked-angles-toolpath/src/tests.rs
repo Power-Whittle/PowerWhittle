@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::MoveKind;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::MoveKind;
 
 /// A rotary job 40 mm across, 60 mm long along X, holding a part `radius(x, angle)` from the
 /// axis (its top at the material's surface; angle in radians round from A=0).
@@ -39,7 +39,7 @@ fn bead(x: f64, _: f64) -> f64 {
     20.0 - 8.0 * (std::f64::consts::PI * x / 60.0).sin()
 }
 
-cut_craft_core::contract_tests!(RotaryLockedAnglesToolpath, squared);
+powerwhittle_core::contract_tests!(RotaryLockedAnglesToolpath, squared);
 
 fn ball(diameter: f64) -> Tool {
     Tool {
@@ -73,7 +73,7 @@ fn turns(t: &Toolpath) -> Vec<f64> {
         .zip(&t.across)
         .filter(|(m, _)| m.kind == MoveKind::Cut)
         .map(|(m, &across)| {
-            let (round, _) = cut_craft_core::rotary_axis::held_at(20.0, m.to.y, m.to.z, across);
+            let (round, _) = powerwhittle_core::rotary_axis::held_at(20.0, m.to.y, m.to.z, across);
             (round / 20.0).to_degrees().rem_euclid(360.0)
         })
         .collect()

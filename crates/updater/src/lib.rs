@@ -158,7 +158,7 @@ pub fn announcements_url(home: &str) -> String {
 
 /// The team's `announcements.md`, from the first of [`ANNOUNCEMENT_HOMES`] that has it.
 pub fn announcements() -> Result<String, String> {
-    let urls: Vec<String> = match cut_craft_env::var(ANNOUNCEMENTS_VARIABLE) {
+    let urls: Vec<String> = match powerwhittle_env::var(ANNOUNCEMENTS_VARIABLE) {
         Some(url) => vec![url],
         _ => ANNOUNCEMENT_HOMES
             .iter()
@@ -738,7 +738,7 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
-    /// Asks the real GitHub: `cargo test -p cut-craft-updater -- --ignored`.
+    /// Asks the real GitHub: `cargo test -p powerwhittle-updater -- --ignored`.
     #[test]
     #[ignore = "needs the network"]
     fn asks_github() {

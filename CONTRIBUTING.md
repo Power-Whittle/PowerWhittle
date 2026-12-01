@@ -38,7 +38,7 @@ says what it does, a help page intro (the `///` doc comment on its `Params`), an
 doc comment on every setting and every option of a choice. The help coverage suite checks
 this apart from the other tests:
 
-    cargo nextest run -p cut-craft --profile help
+    cargo nextest run -p powerwhittle --profile help
 
 It fails only on gaps not listed in `crates/app/help/coverage-baseline.txt`. When you fix a
 gap, delete its line there. The Help coverage workflow keeps one GitHub issue (label
@@ -47,7 +47,7 @@ gap, delete its line there. The Help coverage workflow keeps one GitHub issue (l
 ## Rotary tests
 
 Rotary work (the turning axis, the rotary toolpaths, the posts that write A, and the
-`cut-craft-rotary` crate that knows where the material and the model are in space) has its own
+`powerwhittle-rotary` crate that knows where the material and the model are in space) has its own
 suite. Run it after any change that touches rotary:
 
     cargo nextest run --workspace --profile rotary
@@ -72,7 +72,7 @@ pack has no words for yet.
   that writes the number box beside it. A count that picks a plural goes in as a number:
   `{ $count -> [one] { $count } toolpath *[other] { $count } toolpaths }`.
 - Leave room: labels sit in fixed areas and never reflow, and other languages run up to 40%
-  longer than English. `cut_craft_i18n::pseudo()` is a test language that stretches every word
+  longer than English. `powerwhittle_i18n::pseudo()` is a test language that stretches every word
   by that much.
 
 ### Tools and bits
@@ -87,7 +87,7 @@ the help pages and the text the code shows.
 
 Languages have their own test suite, run by the **Languages** workflow:
 
-    cargo nextest run -p cut-craft -p cut-craft-i18n --profile languages
+    cargo nextest run -p powerwhittle -p powerwhittle-i18n --profile languages
 
 The **hard-coded text** check in it (also in the ordinary run) warns of words handed
 straight to a button, label, tooltip, menu, window or the status line in `crates/app/src`: a
@@ -98,7 +98,7 @@ only shrinks).
 
 A form's words (each setting's name, tooltip and choices, from the command's doc comments)
 are copied into `crates/i18n/locales/en/settings.ftl`, keyed by their English words. When you
-change a form, write that file again: `cargo test -p cut-craft --bin cut-craft
+change a form, write that file again: `cargo test -p powerwhittle --bin powerwhittle
 write_settings_words -- --ignored` (a test fails until you do).
 
 ## Lint checks

@@ -1,14 +1,14 @@
 use super::*;
-use cut_craft_core::document::Job;
-use cut_craft_core::geometry::polyline_distance;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::testing::{made_toolpath, square};
-use cut_craft_core::toolpath::Toolpath;
+use powerwhittle_core::document::Job;
+use powerwhittle_core::geometry::polyline_distance;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::testing::{made_toolpath, square};
+use powerwhittle_core::toolpath::Toolpath;
 
-cut_craft_core::contract_tests!(VcarveEngraveToolpath);
+powerwhittle_core::contract_tests!(VcarveEngraveToolpath);
 
 fn moved(path: &Path, by: Point) -> Path {
-    path.transformed(&cut_craft_core::glam::DAffine2::from_translation(by))
+    path.transformed(&powerwhittle_core::glam::DAffine2::from_translation(by))
 }
 
 #[test]
@@ -113,7 +113,7 @@ fn carved(t: &Toolpath, job: &Job) -> Material {
 
 #[test]
 fn the_clearance_tool_goes_round_a_shape_inside_another() {
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
     let p = Params {
         flat_depth: 3.0,
         clearance_tools: vec![Tool::default()],
@@ -129,7 +129,7 @@ fn the_clearance_tool_goes_round_a_shape_inside_another() {
         .windows(2)
         .filter(|w| w[1].kind == MoveKind::Cut)
         .map(|w| {
-            cut_craft_core::geometry::polyline_distance(
+            powerwhittle_core::geometry::polyline_distance(
                 &[w[0].to.truncate(), w[1].to.truncate()],
                 island,
             )
@@ -144,7 +144,7 @@ fn the_clearance_tool_goes_round_a_shape_inside_another() {
 
 #[test]
 fn a_clearance_tool_clears_the_flat_bottom_and_the_v_bit_cuts_what_it_left() {
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
     let mill = Tool {
         name: "6 mm End Mill".into(),
         ..Tool::default()
@@ -674,7 +674,7 @@ fn the_area_to_carve_is_what_the_form_will_carve() {
 
 #[test]
 fn it_never_carves_below_the_material() {
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
     let mut doc = document_with(vec![rectangle(40.0, 10.0)]);
     doc.job.thickness = 3.0;
     let t = VcarveEngraveToolpath::run(&doc, &Params::default()).unwrap();
@@ -774,8 +774,8 @@ fn a_start_depth_lowers_the_whole_carving() {
 #[test]
 fn projected_onto_the_model_it_carves_below_its_surface() {
     // an 8 mm square on the top of the domed job's 8 mm dome
-    let mut doc = cut_craft_core::testing::domed();
-    let change = cut_craft_core::Change::swap(&doc, [], vec![square(16.0, 16.0, 8.0)]);
+    let mut doc = powerwhittle_core::testing::domed();
+    let change = powerwhittle_core::Change::swap(&doc, [], vec![square(16.0, 16.0, 8.0)]);
     doc.apply(&change).unwrap();
     let params = Params {
         project_onto_model: true,
@@ -802,7 +802,7 @@ fn projected_onto_the_model_it_carves_below_its_surface() {
     assert!(off.is_none(), "{off:?}");
     // the corners are cut where the dome has fallen away, not near the material's top
     let from_corner =
-        |q: &cut_craft_core::glam::DVec3| q.truncate().distance(Point::new(16.0, 16.0));
+        |q: &powerwhittle_core::glam::DVec3| q.truncate().distance(Point::new(16.0, 16.0));
     let corner = cuts
         .iter()
         .min_by(|a, b| from_corner(a).total_cmp(&from_corner(b)))
@@ -826,7 +826,7 @@ fn it_needs_a_v_bit_and_closed_vectors() {
 
 /// The notes Fill leaves on the form for `paths`.
 fn notes_for(paths: Vec<Path>, p: &Params) -> Vec<String> {
-    let doc = cut_craft_core::testing::document_with(paths);
+    let doc = powerwhittle_core::testing::document_with(paths);
     VcarveEngraveToolpath::run(&doc, p).unwrap().notes
 }
 

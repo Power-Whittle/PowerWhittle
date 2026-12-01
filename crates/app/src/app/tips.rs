@@ -4,7 +4,7 @@
 
 use super::{CutCraftApp, Info, SPLASH_LOGO, egui};
 use crate::options::WindowLayout;
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 use std::fmt::Write as _;
 mod list;
 pub(super) use list::*;
@@ -98,12 +98,12 @@ impl Tip {
     /// a check of them all, so a reworded tip gets a new key and an old translation never
     /// shows for it.
     pub fn words_key(&self) -> String {
-        cut_craft_i18n::text_key("tip", self.text)
+        powerwhittle_i18n::text_key("tip", self.text)
     }
 
     /// What this tip says (Markdown) in the language in use, in English when it has none.
     pub fn words(&self) -> String {
-        cut_craft_i18n::tr_or(&self.words_key(), self.text)
+        powerwhittle_i18n::tr_or(&self.words_key(), self.text)
     }
 }
 
@@ -326,7 +326,7 @@ impl CutCraftApp {
         let title = tr!("tools-did-you-know");
         let (cache, icons) = (&mut self.tips_cache, &self.icons);
         let id = egui::Id::unique("did_you_know");
-        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // the tick box and Close stay in sight below however long the tip is
             egui::Panel::bottom("tips_footer")
                 .frame(super::chrome::nested())
@@ -456,7 +456,7 @@ mod tests {
 
     #[test]
     fn every_tip_has_its_english_words() {
-        let english = cut_craft_i18n::english();
+        let english = powerwhittle_i18n::english();
         let problems: Vec<String> = TIPS
             .iter()
             .filter_map(|tip| {
@@ -474,7 +474,7 @@ mod tests {
         assert!(
             problems.is_empty(),
             "crates/i18n/locales/en/tips-list.ftl does not match the tips; run `cargo test -p \
-             cut-craft --bin cut-craft write_tip_words -- --ignored` to write it again:\n{}",
+             cut-craft --bin powerwhittle write_tip_words -- --ignored` to write it again:\n{}",
             problems.join("\n")
         );
         let keys: Vec<String> = TIPS.iter().map(Tip::words_key).collect();
@@ -486,7 +486,7 @@ mod tests {
         assert!(stale.is_empty(), "no tip says these any more: {stale:?}");
     }
 
-    /// Writes `locales/en/tips-list.ftl` from the tips (`cargo test -p cut-craft --bin
+    /// Writes `locales/en/tips-list.ftl` from the tips (`cargo test -p powerwhittle --bin
     /// cut-craft write_tip_words -- --ignored`), after a tip is added or reworded.
     #[test]
     #[ignore = "writes a file; run by hand"]
@@ -504,7 +504,7 @@ mod tests {
                     out,
                     "{} ={}",
                     tip.words_key(),
-                    cut_craft_i18n::ftl_value(tip.text)
+                    powerwhittle_i18n::ftl_value(tip.text)
                 );
             }
         }

@@ -5,10 +5,12 @@
 //! wait their turn. Nothing is ever sent to the machine: PowerWhittle is not a G-code sender.
 
 use super::{CutCraftApp, Split, View, files, view3d};
-use cut_craft_core::document::EntityId;
-use cut_craft_core::preflight::Finding;
-use cut_craft_web_api::{Answer, ApiError, Call, Gcode, Look, Pending, Picture, Shown, Which, job};
 use eframe::egui;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::preflight::Finding;
+use powerwhittle_web_api::{
+    Answer, ApiError, Call, Gcode, Look, Pending, Picture, Shown, Which, job,
+};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -46,7 +48,7 @@ pub(super) struct Capture {
     was: Was,
     since: Option<f64>,
     frames: u32,
-    asked: Option<(f64, cut_craft_bug_report::Shot)>,
+    asked: Option<(f64, powerwhittle_bug_report::Shot)>,
 }
 
 /// How the window was before a picture was taken.
@@ -58,8 +60,8 @@ struct Was {
     spinning: Option<f64>,
     /// The preview, set aside to show the model before it.
     set_aside: Option<(
-        Option<cut_craft_core::simulation::Material>,
-        Option<cut_craft_core::playback::Playback>,
+        Option<powerwhittle_core::simulation::Material>,
+        Option<powerwhittle_core::playback::Playback>,
     )>,
 }
 
@@ -222,14 +224,14 @@ impl CutCraftApp {
         let Some((asked_at, shot)) = &capture.asked else {
             let settle = if two_d { SETTLE_2D } else { SETTLE_3D };
             if capture.frames >= SETTLE_FRAMES && now - since >= settle {
-                let shot = cut_craft_bug_report::Shot::default();
+                let shot = powerwhittle_bug_report::Shot::default();
                 leave_out_windows(ctx);
-                cut_craft_bug_report::take_screenshot(ctx, &shot);
+                powerwhittle_bug_report::take_screenshot(ctx, &shot);
                 capture.asked = Some((now, shot));
             }
             return None;
         };
-        let Some(window) = cut_craft_bug_report::taken(shot) else {
+        let Some(window) = powerwhittle_bug_report::taken(shot) else {
             // the window may hand over a later frame than the one asked on: each frame is
             // kept clear until the picture comes
             leave_out_windows(ctx);
@@ -297,9 +299,9 @@ impl CutCraftApp {
                 for plan in plans {
                     // checked as saved: each toolpath thinned to its tolerance, its air out
                     let (doc, _) = tolerances.as_saved(&doc, &plan, limits.max_rate);
-                    let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
+                    let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> =
                         plan.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
-                    let each = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);
+                    let each = powerwhittle_core::preflight::check(&doc, &toolpaths, &limits);
                     if let Some(&first) = plan.first() {
                         found.entry(first).or_default().extend(each);
                     }
@@ -397,7 +399,7 @@ impl CutCraftApp {
             Ok(ids) => ids,
             Err(e) => return Started::Now(Err(e)),
         };
-        cut_craft_bug_report::logs::step("Web API calculated toolpaths");
+        powerwhittle_bug_report::logs::step("Web API calculated toolpaths");
         let done = match ids[..] {
             [_] => "Toolpath recalculated",
             _ => "Toolpaths recalculated",
@@ -415,7 +417,7 @@ impl CutCraftApp {
             Ok(ids) => ids,
             Err(e) => return Started::Now(Err(e)),
         };
-        cut_craft_bug_report::logs::step("Web API previewed toolpaths");
+        powerwhittle_bug_report::logs::step("Web API previewed toolpaths");
         let animate = std::mem::replace(&mut self.display.animate_preview, false);
         match which {
             Which::All => self.preview_all(false),
@@ -446,7 +448,7 @@ impl CutCraftApp {
         Started::Now(Ok(json!({
             "started": self.busy.as_ref().map(|b| b.what().to_owned()),
             "message": self.status.message,
-            "progress": format!("GET {}progress", cut_craft_web_api::PREFIX),
+            "progress": format!("GET {}progress", powerwhittle_web_api::PREFIX),
         })))
     }
 
@@ -592,7 +594,7 @@ impl CutCraftApp {
             let said = super::output::with_left_out(said, &left_out);
             self.status.set_message(&format!("{said} (Web API)"));
         }
-        cut_craft_bug_report::logs::step("Web API made G-code");
+        powerwhittle_bug_report::logs::step("Web API made G-code");
         let files: Vec<Value> = texts
             .iter()
             .map(|(p, text)| {
@@ -620,16 +622,17 @@ impl CutCraftApp {
     fn web_save(&mut self, path: Option<&str>) -> Answer {
         self.job_needed()?;
         let path = match path {
-            Some(path) => {
-                files::named_for_saving(&whole_path(path)?, &cut_craft_core::file::JOB_EXTENSIONS)
-            }
+            Some(path) => files::named_for_saving(
+                &whole_path(path)?,
+                &powerwhittle_core::file::JOB_EXTENSIONS,
+            ),
             None => self.session.path.clone().ok_or_else(|| {
                 ApiError::refused(
                     "The job has never been saved: give \"path\", where to save it (as Save As).",
                 )
             })?,
         };
-        cut_craft_bug_report::logs::step("Web API saved the job");
+        powerwhittle_bug_report::logs::step("Web API saved the job");
         self.save_to(&path);
         if self.session.path.as_deref() != Some(path.as_path())
             || self.session.is_dirty(&self.history)
@@ -645,7 +648,7 @@ impl CutCraftApp {
             return Err(ApiError::refused(format!(
                 "The job open has unsaved changes. Save it first (POST {}job/save), or send \
                  \"discard\": true to throw them away.",
-                cut_craft_web_api::PREFIX
+                powerwhittle_web_api::PREFIX
             )));
         }
         Ok(())
@@ -656,7 +659,7 @@ impl CutCraftApp {
     /// on a job of their own first, so they leave the job open as it was.
     fn web_new_job(&mut self, settings: &Value, discard: bool) -> Answer {
         self.unsaved_kept(discard)?;
-        let mut fresh = cut_craft_core::document::Document::default();
+        let mut fresh = powerwhittle_core::document::Document::default();
         if let Some(default) = self.options.default_job {
             fresh.job = default;
         }
@@ -672,7 +675,7 @@ impl CutCraftApp {
                 "Job Setup would not take that: {why}"
             )));
         }
-        cut_craft_bug_report::logs::step("Web API started a new job");
+        powerwhittle_bug_report::logs::step("Web API started a new job");
         // a drawing waiting on a Job Setup the window started is not this job's
         self.import_after_setup = None;
         self.reset_job();
@@ -715,7 +718,7 @@ impl CutCraftApp {
                 path.display()
             ))));
         }
-        cut_craft_bug_report::logs::step("Web API opened a job");
+        powerwhittle_bug_report::logs::step("Web API opened a job");
         // a job read puts itself in place of the one open, which starts a new job epoch;
         // one that will not read leaves it, even when it is the same file
         let before = self.job_epoch;
@@ -749,7 +752,7 @@ impl CutCraftApp {
             )));
         };
         let path = files::named_for_saving(&whole_path(path)?, entry.format.extensions);
-        cut_craft_bug_report::logs::step(&format!("Web API exported {format}"));
+        powerwhittle_bug_report::logs::step(&format!("Web API exported {format}"));
         files::export(&self.registry, format, &self.doc, &path).map_err(ApiError::refused)?;
         self.status
             .set_message(&format!("Exported {} (Web API)", path.display()));
@@ -804,7 +807,7 @@ fn whole_path(path: &str) -> Result<std::path::PathBuf, ApiError> {
 fn no_toolpath(id: u64) -> ApiError {
     ApiError::not_found(format!(
         "There is no toolpath {id}. GET {}toolpaths lists them.",
-        cut_craft_web_api::PREFIX
+        powerwhittle_web_api::PREFIX
     ))
 }
 

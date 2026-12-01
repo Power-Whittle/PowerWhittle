@@ -8,9 +8,9 @@ use super::{
     Align, Canvas, Change, CutCraftApp, Drag, Gesture, Grab, Overlay, Path, Point, Rect, ViewTool,
     ViewTransform, egui, measured, view2d,
 };
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The 2D view's drawing, and the snap grid's points while snapping to it.
@@ -53,7 +53,7 @@ impl CutCraftApp {
     }
 
     pub(super) fn view_2d(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "2D view");
+        powerwhittle_bug_report::mark(ui, "2D view");
         self.forget_gone_group();
         let job = self.shown_job();
         self.follow_view_2d(ui);
@@ -153,7 +153,7 @@ impl CutCraftApp {
                 Some(step) => format!("{step}; {}", Self::snap_hint(hit)),
                 None => Self::snap_hint(hit),
             };
-            cut_craft_bug_report::hint::hint(ui.ctx(), &hint);
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &hint);
         }
         self.paint_form_marks(ui, &canvas);
         canvas.rulers(ui, job.units);
@@ -401,7 +401,7 @@ impl CutCraftApp {
                 .ok()
                 .map_or_default(|p| {
                     let (_, paths) = self.doc.selected_paths(|_| true);
-                    cut_craft_core::medial::triangles(&cmd_vcarve_engrave_toolpath::carved_area(
+                    powerwhittle_core::medial::triangles(&cmd_vcarve_engrave_toolpath::carved_area(
                         &paths, &p,
                     ))
                 });
@@ -498,8 +498,8 @@ impl CutCraftApp {
         // the guide as the drag leaves it: moved through the pointer, keeping its angle
         let moved = match index.and_then(|i| self.doc.guides.get(i)) {
             Some(g) => g.through(at),
-            None if vertical => cut_craft_core::document::Guide::vertical(at.x),
-            None => cut_craft_core::document::Guide::horizontal(at.y),
+            None if vertical => powerwhittle_core::document::Guide::vertical(at.x),
+            None => powerwhittle_core::document::Guide::horizontal(at.y),
         };
         if !canvas.drag_stopped() {
             ui.painter_at(canvas.area)
@@ -542,7 +542,7 @@ impl CutCraftApp {
             .resizable(false)
             .open(&mut open)
             .show(ctx, |ui| {
-                cut_craft_bug_report::mark(ui, "Guide Properties");
+                powerwhittle_bug_report::mark(ui, "Guide Properties");
                 ui.label(if g.vertical {
                     tr!("views-a-vertical-guide-its-position")
                 } else {
@@ -639,7 +639,7 @@ impl CutCraftApp {
         let Some(g) = guides.get_mut(props.index) else {
             return;
         };
-        *g = cut_craft_core::document::Guide {
+        *g = powerwhittle_core::document::Guide {
             at: props.position,
             locked: props.locked,
             ..g.with_angle(props.angle)
@@ -667,9 +667,9 @@ impl CutCraftApp {
             let made = if props.relative {
                 g.parallel(by)
             } else {
-                cut_craft_core::document::Guide { at: g.at + by, ..g }
+                powerwhittle_core::document::Guide { at: g.at + by, ..g }
             };
-            guides.push(cut_craft_core::document::Guide {
+            guides.push(powerwhittle_core::document::Guide {
                 locked: false,
                 ..made
             });
@@ -690,7 +690,7 @@ impl CutCraftApp {
     }
 
     /// Replaces the guides, undoably.
-    pub(super) fn set_guides(&mut self, guides: Vec<cut_craft_core::document::Guide>) {
+    pub(super) fn set_guides(&mut self, guides: Vec<powerwhittle_core::document::Guide>) {
         let mut c = Change::builder(&self.doc);
         c.set_guides(guides);
         self.record(Ok(c.finish()), "Guides changed");
@@ -704,7 +704,7 @@ impl CutCraftApp {
         let Some(form) = &self.form else {
             return Overlay::None;
         };
-        let Some(selector) = cut_craft_core::selector::Selector::of(&form.params) else {
+        let Some(selector) = powerwhittle_core::selector::Selector::of(&form.params) else {
             return Overlay::None;
         };
         let paths: Vec<Path> = selector

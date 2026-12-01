@@ -1,8 +1,8 @@
-use cut_craft_core::component::{Combine, Component, Level, Mirror, model};
-use cut_craft_core::document::{Along, Document, Job};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::testing::square;
-use cut_craft_core::{Change, History};
+use powerwhittle_core::component::{Combine, Component, Level, Mirror, model};
+use powerwhittle_core::document::{Along, Document, Job};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::testing::square;
+use powerwhittle_core::{Change, History};
 
 fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Rect {
     Rect::new(Point::new(x0, y0), Point::new(x1, y1))
@@ -185,7 +185,7 @@ fn a_component_on_a_missing_level_counts_on_the_first() {
 
 #[test]
 fn a_group_combines_its_members_first_then_where_its_top_member_is() {
-    use cut_craft_core::component::Group;
+    use powerwhittle_core::component::Group;
     let cut = Group {
         id: 1,
         name: "Cut".into(),

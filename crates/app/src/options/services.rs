@@ -69,7 +69,7 @@ pub struct WebApi {
 }
 
 pub(super) fn web_api_port() -> u16 {
-    cut_craft_web_api::DEFAULT_PORT
+    powerwhittle_web_api::DEFAULT_PORT
 }
 
 impl Default for WebApi {
@@ -85,8 +85,8 @@ impl Default for WebApi {
 
 impl WebApi {
     /// What the server runs with, or `None` while it is switched off.
-    pub fn server_settings(&self) -> Option<cut_craft_web_api::Settings> {
-        self.enabled.then(|| cut_craft_web_api::Settings {
+    pub fn server_settings(&self) -> Option<powerwhittle_web_api::Settings> {
+        self.enabled.then(|| powerwhittle_web_api::Settings {
             allow_network: self.allow_network,
             port: self.port,
             // this computer's own programs need no token; open to the network, every call does
@@ -187,7 +187,7 @@ pub struct Backups {
 }
 
 fn backups_kept() -> u32 {
-    u32::try_from(cut_craft_backup::KEEP).expect("a small count")
+    u32::try_from(powerwhittle_backup::KEEP).expect("a small count")
 }
 
 impl Default for Backups {
@@ -203,7 +203,7 @@ impl Backups {
     /// How many automatic backups to keep, inside the range Options allows.
     pub fn kept(&self) -> usize {
         usize::try_from(self.keep)
-            .unwrap_or(cut_craft_backup::MOST_KEPT)
-            .clamp(1, cut_craft_backup::MOST_KEPT)
+            .unwrap_or(powerwhittle_backup::MOST_KEPT)
+            .clamp(1, powerwhittle_backup::MOST_KEPT)
     }
 }

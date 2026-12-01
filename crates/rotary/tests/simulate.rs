@@ -3,8 +3,8 @@
 mod common;
 
 use common::{ball, flat, turned};
-use cut_craft_core::glam::{DVec2, DVec3};
-use cut_craft_rotary::{Mesh, Pose, Section, Stock, Voxels, angle};
+use powerwhittle_core::glam::{DVec2, DVec3};
+use powerwhittle_rotary::{Mesh, Pose, Section, Stock, Voxels, angle};
 use std::f64::consts::{PI, TAU};
 
 fn round(diameter: f64, length: f64) -> Stock {
@@ -114,7 +114,7 @@ fn a_bit_held_to_one_side_cuts_where_its_tip_really_is() {
     );
     // just above the tip, in the part's frame
     let tip = pose.tip();
-    let above = cut_craft_rotary::to_part(DVec3::new(20.0, 6.0, 9.5), 0.7);
+    let above = powerwhittle_rotary::to_part(DVec3::new(20.0, 6.0, 9.5), 0.7);
     assert!(!v.solid(above));
     assert!(v.solid(tip - (above - tip)), "{tip:?}");
     // the part's angle there is A plus the bit's own angle off the top

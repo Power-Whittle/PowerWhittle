@@ -2,9 +2,9 @@
 //! the selected components (all visible ones when none is selected), grouped when there are
 //! several, for use as toolpath boundaries.
 
-use cut_craft_core::component::silhouette;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::component::silhouette;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct ComponentBoundary;
 
@@ -63,10 +63,10 @@ impl Command for ComponentBoundary {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on, two_components};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on, two_components};
 
-    cut_craft_core::contract_tests!(ComponentBoundary, domed);
+    powerwhittle_core::contract_tests!(ComponentBoundary, domed);
 
     #[test]
     fn the_dome_gets_a_circle_round_its_silhouette() {
@@ -104,7 +104,7 @@ mod tests {
     #[test]
     fn needs_a_component() {
         assert!(
-            cut_craft_core::testing::rejection::<ComponentBoundary>(&NoParams {})
+            powerwhittle_core::testing::rejection::<ComponentBoundary>(&NoParams {})
                 .contains("Select")
         );
     }

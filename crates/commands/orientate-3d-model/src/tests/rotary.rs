@@ -1,5 +1,5 @@
 use super::*;
-use cut_craft_core::document::Job;
+use powerwhittle_core::document::Job;
 
 /// Binary STL of `faces` in a temporary file of its own.
 fn stl(name: &str, faces: &[[[f32; 3]; 3]]) -> String {
@@ -459,7 +459,7 @@ fn scale_to_fit_grows_every_axis_alike_until_one_meets_the_material() {
         ..Params::default()
     };
     let mut doc = Document::default();
-    doc.job = cut_craft_core::document::Job {
+    doc.job = powerwhittle_core::document::Job {
         width: 100.0,
         height: 50.0,
         thickness: 12.0,
@@ -486,12 +486,12 @@ fn a_full_model_in_a_double_sided_job_puts_its_underside_on_the_other_side() {
     let faces: Vec<_> = [slab, post].concat();
     let file = stl("two-sided", &faces);
     let mut doc = Document::default();
-    doc.job = cut_craft_core::document::Job {
+    doc.job = powerwhittle_core::document::Job {
         width: 100.0,
         height: 50.0,
         thickness: 10.0,
-        double_sided: Some(cut_craft_core::document::DoubleSided {
-            flip: cut_craft_core::document::Flip::Horizontal,
+        double_sided: Some(powerwhittle_core::document::DoubleSided {
+            flip: powerwhittle_core::document::Flip::Horizontal,
             zero_same_side: false,
         }),
         ..doc.job

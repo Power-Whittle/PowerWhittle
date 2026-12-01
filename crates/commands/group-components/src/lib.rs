@@ -2,9 +2,9 @@
 //! the tree. Its members combine with each other first; the group then combines, Add to
 //! start with, where its top member is.
 
-use cut_craft_core::component::{Combine, Group};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::component::{Combine, Group};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -81,7 +81,7 @@ impl Command for GroupComponents {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, run_on, two_components};
+    use powerwhittle_core::testing::{domed, run_on, two_components};
 
     fn both_picked() -> Document {
         let mut doc = two_components();
@@ -89,7 +89,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(GroupComponents, both_picked);
+    powerwhittle_core::contract_tests!(GroupComponents, both_picked);
 
     #[test]
     fn the_picked_components_share_a_new_group() {

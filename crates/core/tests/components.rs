@@ -1,9 +1,9 @@
-use cut_craft_core::component::{Combine, Component, model};
-use cut_craft_core::document::{Document, Job};
-use cut_craft_core::file::{load_job, save_job};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::testing::square;
-use cut_craft_core::{Change, History};
+use powerwhittle_core::component::{Combine, Component, model};
+use powerwhittle_core::document::{Document, Job};
+use powerwhittle_core::file::{load_job, save_job};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::testing::square;
+use powerwhittle_core::{Change, History};
 
 /// `height` everywhere over `area`, in 1 mm cells.
 fn flat(area: Rect, height: f64, combine: Combine) -> Component {
@@ -111,8 +111,8 @@ fn components_are_saved_and_old_jobs_have_none() {
 
 #[test]
 fn the_placed_model_has_its_top_at_the_surface_and_must_fit() {
-    use cut_craft_core::component::placed_model;
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::component::placed_model;
+    use powerwhittle_core::toolpath::Tool;
     let mut doc = small_job();
     let tool = Tool::default(); // 6 mm: cells of 0.3 mm
     let why = placed_model(&doc, &tool).unwrap_err().to_string();
@@ -132,7 +132,7 @@ fn the_placed_model_has_its_top_at_the_surface_and_must_fit() {
         "{why}"
     );
     // an inch job is told in inches
-    doc.job.units = cut_craft_core::document::Units::Inch;
+    doc.job.units = powerwhittle_core::document::Units::Inch;
     let why = placed_model(&doc, &tool).unwrap_err().to_string();
     assert!(
         why.contains("0.236 in tall") && why.contains("0.197 in thick"),
@@ -177,9 +177,9 @@ fn components_saved_before_visibility_load_visible() {
 
 #[test]
 fn the_placed_model_is_no_finer_than_the_job_resolution() {
-    use cut_craft_core::component::placed_model;
-    use cut_craft_core::document::Resolution;
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::component::placed_model;
+    use powerwhittle_core::document::Resolution;
+    use powerwhittle_core::toolpath::Tool;
     let mut doc = small_job();
     doc.job.width = 2000.0;
     doc.job.height = 1000.0;
@@ -200,8 +200,8 @@ fn the_placed_model_is_no_finer_than_the_job_resolution() {
 
 #[test]
 fn the_chosen_component_is_the_last_picked_else_the_newest() {
-    use cut_craft_core::document::EntityId;
-    let mut doc = cut_craft_core::testing::two_components();
+    use powerwhittle_core::document::EntityId;
+    let mut doc = powerwhittle_core::testing::two_components();
     assert_eq!(
         doc.chosen_component(),
         Some(EntityId(2)),
@@ -219,8 +219,8 @@ fn the_chosen_component_is_the_last_picked_else_the_newest() {
 
 #[test]
 fn the_model_alone_leaves_uncovered_cells_empty() {
-    use cut_craft_core::component::{model, model_shape};
-    use cut_craft_core::testing::domed;
+    use powerwhittle_core::component::{model, model_shape};
+    use powerwhittle_core::testing::domed;
     let doc = domed();
     let (shape, whole) = (model_shape(&doc, 50), model(&doc, 50));
     let empty = shape.heights.iter().filter(|h| h.is_nan()).count();
@@ -240,7 +240,7 @@ fn the_model_alone_leaves_uncovered_cells_empty() {
 
 #[test]
 fn a_model_s_file_is_found_where_it_was_or_where_its_job_moved_with_it() {
-    use cut_craft_core::component::Source;
+    use powerwhittle_core::component::Source;
     use std::path::Path;
     let dir = std::env::temp_dir().join(format!("cut-craft-source-{}", std::process::id()));
     let (old, new) = (dir.join("old"), dir.join("new"));

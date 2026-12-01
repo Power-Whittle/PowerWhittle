@@ -1,10 +1,10 @@
 //! Move Nodes: the nodes picked with a box while node editing move together by one offset.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -84,7 +84,7 @@ impl Command for MoveNodes {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::testing::{run_on, sample_document};
 
     fn two_corners() -> Params {
         let doc = sample_document();
@@ -103,7 +103,7 @@ mod tests {
         }
     }
 
-    cut_craft_core::contract_tests!(MoveNodes);
+    powerwhittle_core::contract_tests!(MoveNodes);
 
     #[test]
     fn every_picked_node_moves_by_the_same_offset_and_the_rest_stay() {

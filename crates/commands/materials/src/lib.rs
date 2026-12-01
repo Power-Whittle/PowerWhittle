@@ -5,8 +5,8 @@
 //! preview colours the areas the toolpaths cut. Picking a Material in Job Setup picks the
 //! matching colour here.
 
-use cut_craft_core::document::{Document, Job, MachinedArea};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, Job, MachinedArea};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -223,9 +223,9 @@ impl Command for Materials {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, run_on, sample_document};
+    use powerwhittle_core::testing::{after, run_on, sample_document};
 
-    cut_craft_core::contract_tests!(Materials);
+    powerwhittle_core::contract_tests!(Materials);
 
     #[test]
     fn a_material_colours_the_job_and_custom_keeps_its_colour() {

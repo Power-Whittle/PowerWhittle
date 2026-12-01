@@ -3,13 +3,15 @@
 //! into the profile. Passes can be spaced along the profile's slope (vary stepover), and a
 //! larger clearance bit can rough it first in levels, leaving an allowance, its own toolpath.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::Ways;
-use cut_craft_core::geometry::{Path, Point, winding};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Move, Tool, ToolDatabase, ToolShape, cut_points, follow, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::Ways;
+use powerwhittle_core::geometry::{Path, Point, winding};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{
+    Move, Tool, ToolDatabase, ToolShape, cut_points, follow, made_by,
+};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -442,10 +444,10 @@ impl Sweep<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::{MoveKind, Toolpath};
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
-    cut_craft_core::contract_tests!(MouldingToolpath);
+    powerwhittle_core::contract_tests!(MouldingToolpath);
 
     /// A 10 mm wide profile: flat at the top for 5 mm, then a 45° slope 5 mm down.
     fn chamfered_profile() -> Path {
@@ -519,7 +521,7 @@ mod tests {
 
     /// The toolpaths made, clearance first: (name, (distance across, height) of each pass).
     fn made(p: &Params) -> Vec<(String, Vec<(f64, f64)>)> {
-        let mut doc = cut_craft_core::testing::document_with(vec![rail(), stepped_profile()]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![rail(), stepped_profile()]);
         doc.apply(&MouldingToolpath::run(&doc, p).unwrap()).unwrap();
         doc.toolpaths
             .values()
@@ -643,7 +645,7 @@ mod tests {
         let mut pass: Vec<Point> = vec![];
         let mut done = |pass: &mut Vec<Point>| {
             if pass.len() > 2 {
-                windings.push(cut_craft_core::geometry::winding(pass));
+                windings.push(powerwhittle_core::geometry::winding(pass));
             }
             pass.clear();
         };
@@ -689,7 +691,7 @@ mod tests {
             cut_direction: CutDirection::Climb,
             ..Params::default()
         };
-        let mut doc = cut_craft_core::testing::document_with(vec![
+        let mut doc = powerwhittle_core::testing::document_with(vec![
             square(20.0, 20.0, 40.0),
             stepped_profile(),
         ]);
@@ -805,10 +807,10 @@ mod tests {
 
     #[test]
     fn the_profile_is_the_open_vector_picked_last() {
-        use cut_craft_core::document::EntityId;
+        use powerwhittle_core::document::EntityId;
         // the profile drawn first, the rail second, then picked rail first
         let rail = Path::polyline(&[Point::new(0.0, 50.0), Point::new(100.0, 50.0)], false);
-        let mut doc = cut_craft_core::testing::document_with(vec![chamfered_profile(), rail]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![chamfered_profile(), rail]);
         doc.selection = [EntityId(2), EntityId(1)].into();
         let change = MouldingToolpath::run(&doc, &end_mill()).unwrap();
         doc.apply(&change).unwrap();

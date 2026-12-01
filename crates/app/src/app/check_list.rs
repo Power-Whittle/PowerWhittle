@@ -6,9 +6,9 @@
 //! through unticked, still shown. Errors and risks of damage are never let through so.
 
 use super::{CutCraftApp, Info, egui};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::preflight::{Check, Finding, Phase, Severity};
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::preflight::{Check, Finding, Phase, Severity};
+use powerwhittle_i18n::tr;
 
 /// The help page about all the checks.
 pub(super) const OVERVIEW: &str = "checks_before_cutting";

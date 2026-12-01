@@ -10,10 +10,10 @@ mod motif;
 mod patterns;
 mod scroll;
 
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::geometry::{Path, Point, Rect, inside};
-use cut_craft_core::random::Random;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::geometry::{Path, Point, Rect, inside};
+use powerwhittle_core::random::Random;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -156,7 +156,7 @@ impl Command for VectorTexture {
         let (_, boundary) = doc.selected_paths(|path| path.closed);
         let mut rings: Vec<_> = boundary
             .iter()
-            .map(|b| b.flatten(cut_craft_core::polygon::TOLERANCE))
+            .map(|b| b.flatten(powerwhittle_core::polygon::TOLERANCE))
             .collect();
         let area = boundary
             .iter()
@@ -185,7 +185,7 @@ impl Command for VectorTexture {
         if !p.place_on_layer {
             return Ok(Change::swap(doc, vec![], lines));
         }
-        let name = cut_craft_core::ensure_named(&p.layer_name)?;
+        let name = powerwhittle_core::ensure_named(&p.layer_name)?;
         let mut c = Change::builder(doc);
         let layer = doc
             .layers
@@ -412,7 +412,7 @@ pub use scroll::{Part, Piece};
 
 /// Scrolls' stems and leaves merged into whole shapes, and their details kept apart.
 fn merged(made: &scroll::Made, gap: f64) -> Vec<Path> {
-    use cut_craft_core::polygon::{Corners, offset_regions, union};
+    use powerwhittle_core::polygon::{Corners, offset_regions, union};
     // pieces nearer each other than the gap are joined (grown by half the gap and shrunk
     // back, its points thinned between, so the shrink has less to do), then slivers too
     // small to carve are dropped
@@ -423,7 +423,7 @@ fn merged(made: &scroll::Made, gap: f64) -> Vec<Path> {
         .into_iter()
         .filter(|p| {
             let size = p.bounds().size();
-            size.x.max(size.y) >= gap && cut_craft_core::polygon::area(p) >= gap * gap * 0.5
+            size.x.max(size.y) >= gap && powerwhittle_core::polygon::area(p) >= gap * gap * 0.5
         })
         .collect();
     let mut paths = without_thin_walls(paths, gap);
@@ -435,7 +435,7 @@ fn merged(made: &scroll::Made, gap: f64) -> Vec<Path> {
 /// The outlines with every hole that comes within the gap of an outline filled in (the
 /// pocket a curl wraps round, its wall too thin to carve).
 fn without_thin_walls(paths: Vec<Path>, gap: f64) -> Vec<Path> {
-    use cut_craft_core::geometry::winding;
+    use powerwhittle_core::geometry::winding;
     let (outer, holes): (Vec<Path>, Vec<Path>) = paths
         .into_iter()
         .partition(|p| winding(&p.flatten(0.01)) > 0.0);
@@ -548,9 +548,9 @@ fn clear_of(details: &[fill::Stroke], outlines: &[Path], gap: f64) -> Vec<fill::
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(VectorTexture);
+    powerwhittle_core::contract_tests!(VectorTexture);
 
     fn textured(p: &Params) -> Vec<Path> {
         let mut doc = document_with(vec![square(0.0, 0.0, 50.0)]);

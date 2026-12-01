@@ -12,9 +12,9 @@
 //!   headings (`Length (in)`), else the job's, and a note says which, for each column when
 //!   they differ.
 
-use cut_craft_core::document::{Document, EntityId, LayerId, Units};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, CommandError, Exporter, FileFormat, Importer};
+use powerwhittle_core::document::{Document, EntityId, LayerId, Units};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, CommandError, Exporter, FileFormat, Importer};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -406,7 +406,7 @@ pub fn read_noting(text: &str, units: Units) -> Result<(Vec<Entry>, String), Str
         .max_by_key(|d| first.matches(*d).count())
         .filter(|d| first.contains(*d))
         .unwrap_or(',');
-    let records = cut_craft_core::csv::records(text, delimiter);
+    let records = powerwhittle_core::csv::records(text, delimiter);
     // blank lines before the headings are skipped; rows keep their line numbers
     let start = records
         .iter()
@@ -515,7 +515,7 @@ impl Importer for ImportCutList {
     };
 
     fn import(doc: &Document, bytes: &[u8]) -> Result<Change, CommandError> {
-        let (entries, units) = read_noting(&cut_craft_core::csv::decode(bytes), doc.job.units)
+        let (entries, units) = read_noting(&powerwhittle_core::csv::decode(bytes), doc.job.units)
             .map_err(CommandError::Failed)?;
         let total: u64 = entries.iter().map(|e| u64::from(e.quantity)).sum();
         if total > MOST_PARTS {
@@ -582,7 +582,7 @@ impl Importer for ImportCutList {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
     fn imported(csv: &str) -> Document {
         let mut doc = Document::default();
@@ -781,7 +781,7 @@ mod tests {
 
     #[test]
     fn hidden_layers_are_left_off_and_every_sheet_is_listed() {
-        let mut doc = cut_craft_core::testing::two_sheets();
+        let mut doc = powerwhittle_core::testing::two_sheets();
         let mut c = Change::builder(&doc);
         c.activate_sheet(1);
         doc.apply(&c.finish()).unwrap();

@@ -2,10 +2,10 @@
 //! (with its group) is the one copied; every other selected vector is a path to copy it
 //! along. Or circles of a diameter, along every selected vector.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use glam::DAffine2;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -290,10 +290,10 @@ impl Walk {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(CopyAlongVectors);
+    powerwhittle_core::contract_tests!(CopyAlongVectors);
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)

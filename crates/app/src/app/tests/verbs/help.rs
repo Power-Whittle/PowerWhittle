@@ -53,7 +53,7 @@ impl Harness {
     }
 
     /// What the page `topic` lists beside it (Related pages, Other tools like this).
-    pub(in super::super) fn help_sidebar(&self, topic: &str) -> cut_craft_help::wiki::Sidebar {
+    pub(in super::super) fn help_sidebar(&self, topic: &str) -> powerwhittle_help::wiki::Sidebar {
         self.app.help_sidebar(topic, &self.app.help_page(topic))
     }
 

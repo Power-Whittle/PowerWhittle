@@ -1,5 +1,5 @@
 use super::*;
-use cut_craft_core::document::Job;
+use powerwhittle_core::document::Job;
 
 fn block(width: f64) -> Material {
     let job = Job {

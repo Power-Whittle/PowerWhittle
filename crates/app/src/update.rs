@@ -1,11 +1,11 @@
 //! Help ▸ Check for Updates and the check at startup: the window that offers a new version
 //! ("Download, install and relaunch?"), shows the download, and once it is installed closes
 //! PowerWhittle (asking to save first) and opens the new version on the same job. The work is
-//! [`cut_craft_updater`]'s, on a thread of its own so the window keeps drawing.
+//! [`powerwhittle_updater`]'s, on a thread of its own so the window keeps drawing.
 
-use cut_craft_i18n::tr;
-use cut_craft_updater::{Found, Install, RELEASES_PAGE, Step, Version};
 use eframe::egui;
+use powerwhittle_i18n::tr;
+use powerwhittle_updater::{Found, Install, RELEASES_PAGE, Step, Version};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 
@@ -63,8 +63,8 @@ pub struct Updates {
 impl Default for Updates {
     fn default() -> Self {
         Self::new(
-            cut_craft_updater::this_install(),
-            cut_craft_updater::current_version(),
+            powerwhittle_updater::this_install(),
+            powerwhittle_updater::current_version(),
         )
     }
 }
@@ -122,7 +122,9 @@ impl Updates {
         self.rx = Some(rx);
         let (install, current, ctx) = (self.install.clone(), self.current.clone(), ctx.clone());
         std::thread::spawn(move || {
-            let _ = tx.send(Msg::Checked(cut_craft_updater::check(&install, &current)));
+            let _ = tx.send(Msg::Checked(powerwhittle_updater::check(
+                &install, &current,
+            )));
             ctx.request_repaint();
         });
     }
@@ -143,7 +145,7 @@ impl Updates {
                 let _ = tx.send(Msg::Step(s));
                 ctx.request_repaint();
             };
-            let done = cut_craft_updater::install(&install, &found, &step);
+            let done = powerwhittle_updater::install(&install, &found, &step);
             let _ = tx.send(Msg::Done(done));
             ctx.request_repaint();
         });
@@ -223,7 +225,7 @@ impl Updates {
         let mut open = true;
         let id = egui::Id::unique("updates_window");
         let size = egui::vec2(460.0, 320.0);
-        let pressed = cut_craft_bug_report::dialog(
+        let pressed = powerwhittle_bug_report::dialog(
             ctx,
             id,
             &t!("PowerWhittle Updates"),
@@ -365,7 +367,7 @@ fn pressed(clicked: bool, press: Press) -> Press {
 /// Later and Skip This Version.
 fn offer(
     ui: &mut egui::Ui,
-    release: &cut_craft_updater::Release,
+    release: &powerwhittle_updater::Release,
     ready: &Result<(), String>,
     current: &Version,
 ) -> Press {
@@ -489,14 +491,14 @@ fn progress(step: Step) -> (String, Option<f32>) {
 /// Starts the new version on the job `open`, if one was open; called once closing went
 /// ahead after Install Now or Relaunch Now.
 pub fn restart(program: &std::path::Path, open: Option<&std::path::Path>) -> Result<(), String> {
-    cut_craft_updater::restart(program, open)
+    powerwhittle_updater::restart(program, open)
         .map_err(|e| tr!("update-could-not-restart", error = e.to_string()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_updater::{Asset, Release};
+    use powerwhittle_updater::{Asset, Release};
 
     fn updates() -> Updates {
         Updates::new(

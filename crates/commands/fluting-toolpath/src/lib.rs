@@ -3,10 +3,10 @@
 //! bit's pass depth is cut in passes (Edit Passes sets them), each the whole flute's shape a
 //! pass depth deeper than the last.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::toolpath::{Tool, cut_points, follow, made_by, project_onto_model};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::toolpath::{Tool, cut_points, follow, made_by, project_onto_model};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -244,11 +244,11 @@ impl Command for FlutingToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{made_toolpath, rejection, square};
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{made_toolpath, rejection, square};
+    use powerwhittle_core::toolpath::MoveKind;
 
-    cut_craft_core::contract_tests!(FlutingToolpath);
+    powerwhittle_core::contract_tests!(FlutingToolpath);
 
     /// A 100 mm line along x from the origin.
     fn line() -> Path {
@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn projected_onto_the_model_it_flutes_below_its_surface() {
-        let mut doc = cut_craft_core::testing::domed();
+        let mut doc = powerwhittle_core::testing::domed();
         let across = Path::polyline(&[Point::new(2.0, 20.0), Point::new(38.0, 20.0)], false);
         let change = Change::swap(&doc, [], vec![across]);
         doc.apply(&change).unwrap();

@@ -55,7 +55,7 @@ impl CutCraftApp {
         let stroke = ui.visuals().selection.stroke;
         let painter = ui.painter_at(area);
         for path in &preview {
-            let points = path.flatten(cut_craft_core::polygon::TOLERANCE);
+            let points = path.flatten(powerwhittle_core::polygon::TOLERANCE);
             for run in lines_on(&surface, (self.orbit, self.framing), fit, &points) {
                 painter.add(egui::Shape::line(run, stroke));
             }
@@ -70,7 +70,7 @@ impl CutCraftApp {
                 ),
                 None => format!("{step}; right-drag turns the view"),
             };
-            cut_craft_bug_report::hint::hint(ui.ctx(), &hint);
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &hint);
         }
         let modifiers = ui.input(|i| i.modifiers);
         self.drawing_gesture(id, gesture, reach, modifiers);

@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use cut_craft_core::document::EntityId;
-use cut_craft_core::toolpath::Toolpath;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::toolpath::Toolpath;
 
 use super::CutCraftApp;
 

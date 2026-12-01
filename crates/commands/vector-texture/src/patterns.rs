@@ -2,8 +2,8 @@
 //! hammered dimples.
 
 use crate::fill::{Area, Grower, Stroke, Walk};
-use cut_craft_core::geometry::{Path, Point, winding};
-use cut_craft_core::polygon::{self, Corners};
+use powerwhittle_core::geometry::{Path, Point, winding};
+use powerwhittle_core::polygon::{self, Corners};
 use std::f64::consts::{FRAC_PI_3, TAU};
 
 /// Points along the area's edge about `spacing` apart, each with the heading straight in.

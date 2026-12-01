@@ -1,8 +1,8 @@
 //! Part of the rotary carving engine.
 
-use cut_craft_core::geometry::Point;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Tool, ToolShape};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Tool, ToolShape};
 
 /// How far above where a stretch starts the bit comes down to at the rapid rate, when
 /// nothing is in the way, before it plunges, mm.

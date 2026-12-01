@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: bake_components, component_properties, export_as_stl
 ---
 

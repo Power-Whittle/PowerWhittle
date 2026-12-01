@@ -1,9 +1,9 @@
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::{DAffine2, DVec3};
-use cut_craft_core::testing::{document_with, square, two_components, with_toolpath};
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::{DAffine2, DVec3};
+use powerwhittle_core::testing::{document_with, square, two_components, with_toolpath};
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
 
 /// Test strategy: one plunge at the centre of each selected vector.
 struct Centres;
@@ -215,7 +215,7 @@ fn changing_the_model_makes_only_the_toolpaths_that_cut_it_stale() {
 
 #[test]
 fn recalculating_each_says_how_far_it_has_got_and_stops_when_cancelled() {
-    use cut_craft_core::progress::Progress;
+    use powerwhittle_core::progress::Progress;
     let (mut doc, first) = job();
     let mut c = Change::builder(&doc);
     c.select([EntityId(2)]);
@@ -244,8 +244,8 @@ fn recalculating_each_says_how_far_it_has_got_and_stops_when_cancelled() {
 
 #[test]
 fn a_toolpath_following_a_vector_selector_is_stale_once_new_vectors_pass_it() {
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::selector::Selector;
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::selector::Selector;
     let (mut doc, tp) = job();
     let open_only = Selector {
         open_vectors: true,
@@ -279,7 +279,7 @@ fn a_toolpath_following_a_vector_selector_is_stale_once_new_vectors_pass_it() {
 
 #[test]
 fn changing_the_material_or_where_the_model_sits_makes_the_toolpaths_stale() {
-    let set = |doc: &Document, edit: &dyn Fn(&mut cut_craft_core::document::Job)| {
+    let set = |doc: &Document, edit: &dyn Fn(&mut powerwhittle_core::document::Job)| {
         let mut job = doc.job;
         edit(&mut job);
         let mut c = Change::builder(doc);
@@ -287,13 +287,13 @@ fn changing_the_material_or_where_the_model_sits_makes_the_toolpaths_stale() {
         c.finish()
     };
     let (doc, tp) = job();
-    let thicker = |j: &mut cut_craft_core::document::Job| j.thickness += 6.0;
-    let moved_model = |j: &mut cut_craft_core::document::Job| j.model_position.gap += 2.0;
-    let recoloured = |j: &mut cut_craft_core::document::Job| j.colour = [1, 2, 3];
+    let thicker = |j: &mut powerwhittle_core::document::Job| j.thickness += 6.0;
+    let moved_model = |j: &mut powerwhittle_core::document::Job| j.model_position.gap += 2.0;
+    let recoloured = |j: &mut powerwhittle_core::document::Job| j.colour = [1, 2, 3];
     for (what, edit, stale) in [
         (
             "the thickness",
-            &thicker as &dyn Fn(&mut cut_craft_core::document::Job),
+            &thicker as &dyn Fn(&mut powerwhittle_core::document::Job),
             true,
         ),
         ("the model's gap", &moved_model, true),
@@ -478,7 +478,7 @@ fn a_copy_recalculated_while_its_source_is_out_of_date_is_not_left_with_old_move
 
 #[test]
 fn renaming_a_level_keeps_the_toolpaths_limited_to_it() {
-    use cut_craft_core::component::Level;
+    use powerwhittle_core::component::Level;
     let mut doc = with_toolpath();
     let flat = EntityId(1);
     let mut c = Change::builder(&doc);
@@ -526,7 +526,7 @@ fn renaming_a_level_keeps_the_toolpaths_limited_to_it() {
 
 #[test]
 fn moving_a_level_keeps_each_toolpath_on_its_own_level() {
-    use cut_craft_core::component::Level;
+    use powerwhittle_core::component::Level;
     let mut doc = with_toolpath();
     let flat = EntityId(1);
     let named = |name: &str| Level {

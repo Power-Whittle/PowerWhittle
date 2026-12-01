@@ -3,9 +3,9 @@
 //! one. Like every Options page, the choice is used once Apply is pressed.
 
 use crate::icon_themes::IconSet;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The page: `chosen` is the set picked (its key; empty for the flat icons). The set picked
 /// now, when another was clicked; `get_more` turns true when Get Icon Themes… is pressed.

@@ -62,10 +62,10 @@ fn rotary_renamed(old: &str) -> Option<String> {
     ))
 }
 
-use cut_craft_core::document::{Along, Datum, Document, Job, ZZero};
-use cut_craft_core::drill_bank::{BankHit, DrillBank, DrillId};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{MoveKind, Toolpath};
+use powerwhittle_core::document::{Along, Datum, Document, Job, ZZero};
+use powerwhittle_core::drill_bank::{BankHit, DrillBank, DrillId};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -279,7 +279,7 @@ pub struct File<'a> {
     /// without one: tools are numbered in the order they are first used.
     pub slots: &'a [Option<String>],
     /// The job's notes, variables filled in, as lines safe in a comment
-    /// (`cut_craft_core::notes::gcode_lines`): `[FILE_NOTES]`, and comment lines under the
+    /// (`powerwhittle_core::notes::gcode_lines`): `[FILE_NOTES]`, and comment lines under the
     /// header when the job asks for them (Notes ▸ Put these notes at the top of the G-code).
     /// Empty: the notes as typed, variables left unfilled.
     pub notes: &'a [String],
@@ -289,7 +289,7 @@ pub struct File<'a> {
 /// job's own as typed.
 fn notes_lines(doc: &Document, file: &File) -> Vec<String> {
     if file.notes.is_empty() {
-        cut_craft_core::notes::gcode_lines(&doc.notes, &[])
+        powerwhittle_core::notes::gcode_lines(&doc.notes, &[])
     } else {
         file.notes.to_vec()
     }
@@ -321,7 +321,7 @@ pub struct Post {
     inverse_time: bool,
     /// The machine's rotary, for a wrapping post: how far A may turn, its backlash and top
     /// speed ([`Post::with_rotary`]). Without it A is written just as the job unrolls.
-    rotary: Option<cut_craft_core::rotary_axis::RotaryAxis>,
+    rotary: Option<powerwhittle_core::rotary_axis::RotaryAxis>,
     /// Laser toolpaths may be written (`LASER_SUPPORT = "YES"`).
     laser: bool,
     /// Arcs smaller (`MIN_ARC_RADIUS`) or larger (`MAX_ARC_RADIUS`) than these stay lines, in
@@ -705,7 +705,7 @@ impl Post {
     /// turn, its backlash taken up, and inverse-time feeds kept to the bit's real speed.
     /// Only a wrapping post uses it.
     #[must_use]
-    pub fn with_rotary(mut self, axis: cut_craft_core::rotary_axis::RotaryAxis) -> Self {
+    pub fn with_rotary(mut self, axis: powerwhittle_core::rotary_axis::RotaryAxis) -> Self {
         self.rotary = Some(axis);
         self
     }
@@ -880,7 +880,7 @@ struct Values {
 }
 
 impl Values {
-    fn tool(&mut self, tool: &cut_craft_core::toolpath::Tool, number: u32) {
+    fn tool(&mut self, tool: &powerwhittle_core::toolpath::Tool, number: u32) {
         self.numbers.insert("T", f64::from(number));
         self.numbers.insert("S", tool.spindle_speed);
         self.numbers.insert("FC", tool.feed_rate);
@@ -949,7 +949,7 @@ fn parts(toolpath: &Toolpath) -> Vec<(Option<&BankHit>, std::borrow::Cow<'_, Too
                 .map_or(hit_moves.len(), |i| i + 1);
             let moves = hit_moves[..first_hole]
                 .iter()
-                .map(|m| cut_craft_core::toolpath::Move {
+                .map(|m| powerwhittle_core::toolpath::Move {
                     kind: m.kind,
                     to: DVec3::new(hit.head.x, hit.head.y, m.to.z),
                 })
@@ -1014,7 +1014,7 @@ pub fn tools_and_numbers(toolpaths: &[&Toolpath], slots: &[Option<String>]) -> V
         .collect()
 }
 
-fn tools_used<'a>(toolpaths: &[&'a cut_craft_core::toolpath::Toolpath]) -> Vec<(&'a str, u32)> {
+fn tools_used<'a>(toolpaths: &[&'a powerwhittle_core::toolpath::Toolpath]) -> Vec<(&'a str, u32)> {
     let mut tools: Vec<(&str, u32)> = vec![];
     for t in toolpaths {
         if !tools.iter().any(|(name, _)| *name == t.tool.name) {

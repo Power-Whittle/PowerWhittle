@@ -123,7 +123,7 @@ fn an_action_that_can_be_greyed_out_says_why_in_english() {
         }
         assert!(b.why.starts_with("actions-why-"), "{}: {}", b.id, b.why);
         assert!(
-            cut_craft_i18n::english().words(b.why, None).is_some(),
+            powerwhittle_i18n::english().words(b.why, None).is_some(),
             "{}: {} is not in locales/en/actions.ftl",
             b.id,
             b.why

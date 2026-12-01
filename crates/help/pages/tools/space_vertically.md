@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 see-also: space_horizontally, align_top, center_vertically
 ---
 

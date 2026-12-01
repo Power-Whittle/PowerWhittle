@@ -191,7 +191,7 @@ macro_rules! advanced_default {
 advanced_default!(
     dxf_spline_detail,
     is_dxf_spline_detail,
-    cut_craft_core::import_settings::SPLINE_SAMPLES
+    powerwhittle_core::import_settings::SPLINE_SAMPLES
 );
 advanced_default!(
     library_rescan_seconds,
@@ -216,49 +216,49 @@ advanced_default!(
 advanced_default!(
     curve_accuracy,
     is_curve_accuracy,
-    micrometres(cut_craft_core::accuracy::CURVE)
+    micrometres(powerwhittle_core::accuracy::CURVE)
 );
 advanced_default!(
     roughing_3d_accuracy,
     is_roughing_3d_accuracy,
-    micrometres(cut_craft_core::accuracy::ROUGHING_3D)
+    micrometres(powerwhittle_core::accuracy::ROUGHING_3D)
 );
 advanced_default!(
     finishing_3d_accuracy,
     is_finishing_3d_accuracy,
-    micrometres(cut_craft_core::accuracy::FINISHING_3D)
+    micrometres(powerwhittle_core::accuracy::FINISHING_3D)
 );
 advanced_default!(
     rest_threshold,
     is_rest_threshold,
-    micrometres(cut_craft_core::accuracy::REST)
+    micrometres(powerwhittle_core::accuracy::REST)
 );
 advanced_default!(
     nest_most_sheets,
     is_nest_most_sheets,
-    u32::try_from(cut_craft_core::accuracy::NEST_SHEETS).expect("a small count")
+    u32::try_from(powerwhittle_core::accuracy::NEST_SHEETS).expect("a small count")
 );
 advanced_default!(
     nest_most_fillers,
     is_nest_most_fillers,
-    u32::try_from(cut_craft_core::accuracy::NEST_FILLERS).expect("a small count")
+    u32::try_from(powerwhittle_core::accuracy::NEST_FILLERS).expect("a small count")
 );
 
 advanced_default!(
     gadget_million_instructions,
     is_gadget_million_instructions,
-    u32::try_from(cut_craft_scripting::Limits::default().instructions / 1_000_000)
+    u32::try_from(powerwhittle_scripting::Limits::default().instructions / 1_000_000)
         .expect("a count of millions")
 );
 advanced_default!(
     gadget_memory_mb,
     is_gadget_memory_mb,
-    u32::try_from(cut_craft_scripting::Limits::default().memory >> 20).expect("a count of MB")
+    u32::try_from(powerwhittle_scripting::Limits::default().memory >> 20).expect("a count of MB")
 );
 advanced_default!(
     gadget_most_commands,
     is_gadget_most_commands,
-    u32::try_from(cut_craft_scripting::Limits::default().commands).expect("a small count")
+    u32::try_from(powerwhittle_scripting::Limits::default().commands).expect("a small count")
 );
 
 /// A count from the options file as a `usize`.
@@ -307,16 +307,16 @@ impl Advanced {
 
     /// Hands these settings to the code they steer.
     pub fn apply(&self) {
-        cut_craft_core::import_settings::set_spline_samples(self.dxf_spline_detail);
+        powerwhittle_core::import_settings::set_spline_samples(self.dxf_spline_detail);
         let (relist, most, unused_days, keep) = self.library_limits();
         crate::clipart::limits::set(relist, most, unused_days, keep);
-        cut_craft_core::accuracy::set(self.accuracy());
-        cut_craft_scripting::set_gadget_limits(self.gadget_limits());
+        powerwhittle_core::accuracy::set(self.accuracy());
+        powerwhittle_scripting::set_gadget_limits(self.gadget_limits());
     }
 
     /// What a gadget may do before it is stopped, each kept to its range.
-    pub fn gadget_limits(&self) -> cut_craft_scripting::Limits {
-        cut_craft_scripting::kept_to_ranges(cut_craft_scripting::Limits {
+    pub fn gadget_limits(&self) -> powerwhittle_scripting::Limits {
+        powerwhittle_scripting::kept_to_ranges(powerwhittle_scripting::Limits {
             instructions: u64::from(self.gadget_million_instructions) * 1_000_000,
             memory: count(self.gadget_memory_mb) << 20,
             commands: count(self.gadget_most_commands),
@@ -335,9 +335,9 @@ impl Advanced {
     }
 
     /// How exactly toolpaths are worked out, in mm, each kept to its range.
-    pub fn accuracy(&self) -> cut_craft_core::accuracy::Accuracy {
+    pub fn accuracy(&self) -> powerwhittle_core::accuracy::Accuracy {
         let mm = |um: u32| f64::from(um) / 1000.0;
-        cut_craft_core::accuracy::kept_to_ranges(cut_craft_core::accuracy::Accuracy {
+        powerwhittle_core::accuracy::kept_to_ranges(powerwhittle_core::accuracy::Accuracy {
             curve: mm(self.curve_accuracy),
             roughing_3d: mm(self.roughing_3d_accuracy),
             finishing_3d: mm(self.finishing_3d_accuracy),

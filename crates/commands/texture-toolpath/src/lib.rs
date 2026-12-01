@@ -1,15 +1,15 @@
 //! Texture Toolpath: rows of shallow scallops of random depth and length, as a hand-tooled
 //! finish, inside the selected shapes; or the selected vectors themselves cut at random depths.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::random::Random;
-use cut_craft_core::toolpath::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::random::Random;
+use powerwhittle_core::toolpath::{
     Move, Tool, contour_moves, cut_points, follow, hatch_lines, made_by, project_onto_model,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -336,10 +336,10 @@ impl Command for TextureToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::{MoveKind, Toolpath};
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
-    cut_craft_core::contract_tests!(TextureToolpath);
+    powerwhittle_core::contract_tests!(TextureToolpath);
 
     fn texture(p: &Params) -> Toolpath {
         made_toolpath::<TextureToolpath>(vec![square(0.0, 0.0, 100.0)], p).unwrap()
@@ -356,7 +356,7 @@ mod tests {
     fn only_open_vectors_selected_textures_the_material_and_says_so() {
         let mut doc = Document::default();
         let mut c = Change::builder(&doc);
-        let line = c.add(cut_craft_core::geometry::Path::polyline(
+        let line = c.add(powerwhittle_core::geometry::Path::polyline(
             &[Point::new(10.0, 10.0), Point::new(50.0, 10.0)],
             false,
         ));
@@ -373,7 +373,7 @@ mod tests {
     #[test]
     fn nothing_selected_textures_the_material_wherever_the_datum_is() {
         let mut doc = Document::default();
-        doc.job.datum = cut_craft_core::document::Datum::Centre;
+        doc.job.datum = powerwhittle_core::document::Datum::Centre;
         let area = doc.job.area();
         let change = TextureToolpath::run(&doc, &Params::default()).unwrap();
         doc.apply(&change).unwrap();
@@ -407,7 +407,7 @@ mod tests {
     #[test]
     fn projected_onto_the_model_it_textures_its_surface() {
         // nothing selected: the whole 40 mm material, with the 8 mm dome in the middle
-        let mut doc = cut_craft_core::testing::domed();
+        let mut doc = powerwhittle_core::testing::domed();
         let p = Params {
             stepover: 1.0,
             project_onto_model: true,

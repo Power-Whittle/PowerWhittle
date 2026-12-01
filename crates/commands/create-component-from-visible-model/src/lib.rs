@@ -3,9 +3,9 @@
 //! the same. It goes on the lowest shown level, the level's Base Height not added twice;
 //! components on hidden levels are left as they are.
 
-use cut_craft_core::component::{model_component, model_shape_at_resolution, shown_components};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::component::{model_component, model_shape_at_resolution, shown_components};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct CreateComponentFromVisibleModel;
 
@@ -46,11 +46,11 @@ impl Command for CreateComponentFromVisibleModel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model_at_resolution;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::two_components;
+    use powerwhittle_core::component::model_at_resolution;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::two_components;
 
-    cut_craft_core::contract_tests!(CreateComponentFromVisibleModel, two_components);
+    powerwhittle_core::contract_tests!(CreateComponentFromVisibleModel, two_components);
 
     #[test]
     fn a_level_base_height_is_not_added_twice() {

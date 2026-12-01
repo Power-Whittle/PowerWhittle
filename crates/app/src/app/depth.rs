@@ -4,10 +4,10 @@
 //! ([`crate::form::past_material`]), as the form's red fields show while typing.
 
 use super::CutCraftApp;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// A Calculate held back for the warning: the form, its settings, the depth they cut to and
@@ -86,7 +86,7 @@ impl CutCraftApp {
             form.params[held.key] = (thickness - start).max(0.0).into();
             form.dirty = true;
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-cut-depth-is-thickness"));
+                .set_message(&powerwhittle_i18n::tr!("status-cut-depth-is-thickness"));
         }
     }
 

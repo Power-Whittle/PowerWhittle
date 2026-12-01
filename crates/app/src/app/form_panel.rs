@@ -4,9 +4,9 @@
 use super::panels::SELECTION_COUNT_HINT;
 use super::toolpath_output::KEEP_OUT_REFUSED;
 use super::{Align, CutCraftApp, Layout, Value, commit, egui, form};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::Form;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::Form;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The open form's commit button, its label and hint, if pressing it would do something:
@@ -197,7 +197,7 @@ impl CutCraftApp {
             .any(|trigger| match trigger {
                 Trigger::Mouse(held, button) => {
                     if close.hovered() && !held.is_none() {
-                        cut_craft_bug_report::hint::offer_held(
+                        powerwhittle_bug_report::hint::offer_held(
                             ctx,
                             held,
                             &tr!("form-close-keep-hint", keys = trigger.text()),
@@ -240,7 +240,7 @@ impl CutCraftApp {
             self.form = None;
             self.pages.done_with(page);
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-model-imported"));
+                .set_message(&powerwhittle_i18n::tr!("status-model-imported"));
         }
     }
 
@@ -278,7 +278,7 @@ impl CutCraftApp {
             }
         }
         self.pages.done_with(form.page);
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-cancelled",
             tool = crate::tool_names::form_name(&self.registry, form.id, form.label)
         ));
@@ -362,7 +362,7 @@ impl CutCraftApp {
         // Notes fill the panel with their own editor and Variable Explorer
         if self.form.as_ref().is_some_and(|f| f.id == "notes") {
             forget_fitted_height(ui.ctx());
-            cut_craft_bug_report::mark(ui, "Tool form: Notes");
+            powerwhittle_bug_report::mark(ui, "Tool form: Notes");
             self.form_heading(ui);
             self.notes_editor(ui);
             return;
@@ -400,12 +400,12 @@ impl CutCraftApp {
         if !form.kind.is_toolpath() || tool.get("drill_only") != Some(&Value::Bool(true)) {
             return None;
         }
-        let tool = cut_craft_core::toolpath::Tool {
+        let tool = powerwhittle_core::toolpath::Tool {
             name: tool.get("name")?.as_str()?.to_owned(),
             drill_only: true,
             ..Default::default()
         };
-        cut_craft_core::preflight::drill_sideways(form.id, &tool)
+        powerwhittle_core::preflight::drill_sideways(form.id, &tool)
     }
 
     /// The warning for a toolpath form whose tool is the wrong kind: a router bit on a laser
@@ -414,12 +414,12 @@ impl CutCraftApp {
         if !form.kind.is_toolpath() {
             return None;
         }
-        let tool: cut_craft_core::toolpath::Tool =
+        let tool: powerwhittle_core::toolpath::Tool =
             serde_json::from_value(form.params.get("tool")?.clone()).ok()?;
-        let laser_form = form.kind.needs() == cut_craft_core::Needs::Laser;
+        let laser_form = form.kind.needs() == powerwhittle_core::Needs::Laser;
         if laser_form && !tool.is_laser() {
             Some(tr!("form-not-a-laser", bit = tool.name))
-        } else if !laser_form && tool.shape == cut_craft_core::toolpath::ToolShape::Laser {
+        } else if !laser_form && tool.shape == powerwhittle_core::toolpath::ToolShape::Laser {
             Some(tr!("form-laser-cannot-cut", bit = tool.name))
         } else {
             None
@@ -438,7 +438,7 @@ impl CutCraftApp {
             .machines
             .active()
             .filter(|m| m.width > 0.0 && m.height > 0.0)?;
-        let tiling: cut_craft_core::tiling::Tiling =
+        let tiling: powerwhittle_core::tiling::Tiling =
             serde_json::from_value(form.params["tiling"].clone()).ok()?;
         let file = tiling.largest_file(self.doc.job.area());
         if file.x <= machine.width + 1e-9 && file.y <= machine.height + 1e-9 {
@@ -460,12 +460,12 @@ impl CutCraftApp {
     /// On a Rotary Lathe form: how fast A turns nearest the axis to keep the bit's feed there
     /// (its chipload), and whether the machine's top A speed caps it (said in red then).
     pub(super) fn lathe_a_speed(&self, form: &super::OpenForm) -> Option<(String, bool)> {
-        use cut_craft_core::rotary_axis::{a_rate_for, slowest_radius};
+        use powerwhittle_core::rotary_axis::{a_rate_for, slowest_radius};
         if form.id != "rotary_lathe_toolpath" {
             return None;
         }
         let rotary = self.doc.job.rotary?;
-        let tool: cut_craft_core::toolpath::Tool =
+        let tool: powerwhittle_core::toolpath::Tool =
             serde_json::from_value(form.params.get("tool")?.clone()).ok()?;
         if tool.feed_rate <= 0.0 {
             return None;
@@ -640,7 +640,7 @@ pub(super) fn closed_only_toolpath(id: &str, params: &Value) -> bool {
 pub(super) fn texture_area_note(
     id: &str,
     params: &Value,
-    count: cut_craft_core::document::VectorCount,
+    count: powerwhittle_core::document::VectorCount,
 ) -> Option<String> {
     if id != "texture_toolpath"
         || params["use_selected_vectors_as_pattern"] == Value::Bool(true)

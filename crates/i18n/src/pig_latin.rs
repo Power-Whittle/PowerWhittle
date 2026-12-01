@@ -197,7 +197,7 @@ mod tests {
         }
     }
 
-    /// Writes the pack's `.ftl` files (`cargo test -p cut-craft-i18n write_pig_latin_pack --
+    /// Writes the pack's `.ftl` files (`cargo test -p powerwhittle-i18n write_pig_latin_pack --
     /// --ignored`): the Language packs workflow runs it before zipping the packs.
     #[test]
     #[ignore = "writes files; run by the Language packs workflow"]

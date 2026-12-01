@@ -6,8 +6,8 @@ use super::{CutCraftApp, egui};
 use crate::form::{self, Field};
 use crate::form_sets::{self, Saved};
 use crate::options::Yagni;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// Whether form `id` (of `fields`) shows its saved settings: a toolpath's always, a drawing
 /// tool's once it is switched on in Advanced ▸ Features most people don't need. A form that

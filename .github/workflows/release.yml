@@ -74,25 +74,25 @@ jobs:
           key: release
 
       - name: Build
-        run: cargo build --release --package cut-craft --locked
+        run: cargo build --release --package powerwhittle --locked
 
       # it keeps running on a virtual screen, on Vulkan and on OpenGL alone
       - name: Start the program (Linux)
         if: runner.os == 'Linux'
-        run: scripts/start-check target/release/cut-craft
+        run: scripts/start-check target/release/powerwhittle
 
       # needs no Visual C++ runtime, and keeps running with its window set up
       - name: Start the program (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: scripts/start-check.ps1 target/release/cut-craft.exe
+        run: scripts/start-check.ps1 target/release/powerwhittle.exe
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
         run: |
           dir="powerwhittle-${{ needs.plan.outputs.tag }}-${{ matrix.name }}"
           mkdir -p "$dir"
-          cp target/release/cut-craft "$dir/powerwhittle"
+          cp target/release/powerwhittle "$dir/powerwhittle"
           cp -r assets README.md LICENSE credits "$dir/"
           tar -czf "$dir.tar.gz" "$dir"
           echo "ASSET=$dir.tar.gz" >> "$GITHUB_ENV"
@@ -103,7 +103,7 @@ jobs:
         run: |
           $dir = "powerwhittle-${{ needs.plan.outputs.tag }}-${{ matrix.name }}"
           New-Item -ItemType Directory $dir | Out-Null
-          Copy-Item target/release/cut-craft.exe "$dir/powerwhittle.exe"
+          Copy-Item target/release/powerwhittle.exe "$dir/powerwhittle.exe"
           Copy-Item -Recurse assets, README.md, LICENSE, credits $dir
           Compress-Archive -Path $dir -DestinationPath "$dir.zip"
           "ASSET=$dir.zip" | Out-File -Append $env:GITHUB_ENV

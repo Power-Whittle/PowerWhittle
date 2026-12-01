@@ -6,7 +6,7 @@
 
 use crate::fill::{Grower, Probe, Stroke, along};
 use crate::scroll::{Look, Made, Part, Piece, acanthus, centre_line, circle, rosette, wavy_leaf};
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// One scroll in its own frame (its foot at the origin heading along +x, curling
@@ -507,7 +507,7 @@ pub fn ornament(g: &mut Grower, size: f64, look: Look, axis: Option<(u32, f64)>)
         let left = axis.is_none_or(|(_, x)| at.x < x);
         let within = shapes
             .iter()
-            .any(|s| cut_craft_core::geometry::inside(std::slice::from_ref(s), at));
+            .any(|s| powerwhittle_core::geometry::inside(std::slice::from_ref(s), at));
         if !left || within || g.space.room(at, radius + gap) < radius + gap {
             misses += 1;
             continue;

@@ -1,12 +1,12 @@
 //! Construction lines: vectors that place things but are never cut.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::selector::Selector;
-use cut_craft_core::testing::{document_with, square, two_sheets};
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::selector::Selector;
+use powerwhittle_core::testing::{document_with, square, two_sheets};
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
 
 /// Test strategy, a toolpath: one plunge at the centre of each selected vector.
 struct Centres;

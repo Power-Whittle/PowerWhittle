@@ -13,10 +13,10 @@
 //! outside the job (see [`outside`]): they fetch from those hosts only, save downloads in the
 //! add-on's own folder, and never change the document.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Registry};
 use mlua::chunk::ChunkMode;
 use mlua::{HookTriggers, Lua, LuaOptions, LuaSerdeExt, StdLib, VmState};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Registry};
 use serde_json::Value;
 use std::cell::{Cell, RefCell};
 use std::fmt;
@@ -238,7 +238,7 @@ pub fn run_gadget(
 
 /// The job as a gadget reads it: its settings, plus where the material is (`area`, with
 /// `min` and `max` corners) and its middle (`centre`), in job coordinates.
-fn job_info(job: &cut_craft_core::document::Job) -> Value {
+fn job_info(job: &powerwhittle_core::document::Job) -> Value {
     let mut info = serde_json::to_value(job).unwrap_or_default();
     let area = job.area();
     let point = |x: f64, y: f64| serde_json::json!({ "x": x, "y": y });

@@ -3,11 +3,11 @@
 //! sculpting. Each drag is one stroke and one undoable change. Deposit and Remove can press a
 //! saved component in instead of the round brush: a custom brush.
 
-use cut_craft_core::component::{Component, chosen_or_baked, height_or};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::component::{Component, chosen_or_baked, height_or};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -451,12 +451,12 @@ impl Interactive for Sculpt {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Combine;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::geometry::Rect;
-    use cut_craft_core::testing::{domed, rejection, run_on};
+    use powerwhittle_core::component::Combine;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::geometry::Rect;
+    use powerwhittle_core::testing::{domed, rejection, run_on};
 
-    cut_craft_core::contract_tests!(Sculpt, domed);
+    powerwhittle_core::contract_tests!(Sculpt, domed);
 
     /// A 40 mm square job holding one component: `z` over the middle 20 mm.
     fn plateau(z: impl Fn(Point) -> f64) -> Document {

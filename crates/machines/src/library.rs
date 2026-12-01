@@ -2,7 +2,7 @@
 //! posts, each a `.pp` file in a folder of their own (`My_PostP`). Posts are known
 //! by their `POST_NAME`, as machines name them.
 
-use cut_craft_post::{BUILT_IN, Post};
+use powerwhittle_post::{BUILT_IN, Post};
 use std::path::{Path, PathBuf};
 
 /// Where a post comes from.
@@ -244,7 +244,7 @@ impl Library {
 
     /// Edit's Save: a custom post's new text, written whole or not at all.
     pub fn save(path: &Path, text: &str) -> Result<(), String> {
-        cut_craft_core::file::write_atomic(path, text.as_bytes())
+        powerwhittle_core::file::write_atomic(path, text.as_bytes())
             .map_err(|e| format!("{}: {e}", path.display()))
     }
 

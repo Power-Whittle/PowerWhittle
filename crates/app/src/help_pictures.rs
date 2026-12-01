@@ -10,8 +10,8 @@
 
 use super::help_tours::every_tour;
 use super::{CutCraftApp, View};
-use cut_craft_core::geometry::Point;
 use eframe::egui;
+use powerwhittle_core::geometry::Point;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
@@ -72,7 +72,7 @@ pub struct HelpShots {
     step: usize,
     since: Option<f64>,
     asked: bool,
-    shot: cut_craft_bug_report::Shot,
+    shot: powerwhittle_bug_report::Shot,
 }
 
 impl HelpShots {
@@ -88,7 +88,7 @@ impl HelpShots {
             step: 0,
             since: None,
             asked: false,
-            shot: cut_craft_bug_report::Shot::default(),
+            shot: powerwhittle_bug_report::Shot::default(),
         }
     }
 
@@ -120,12 +120,12 @@ impl HelpShots {
         }
         if !self.asked {
             if now - since >= HOLD_SECONDS {
-                cut_craft_bug_report::take_screenshot(ctx, &self.shot);
+                powerwhittle_bug_report::take_screenshot(ctx, &self.shot);
                 self.asked = true;
             }
             return;
         }
-        let Some(image) = cut_craft_bug_report::taken(&self.shot) else {
+        let Some(image) = powerwhittle_bug_report::taken(&self.shot) else {
             return;
         };
         let picture = crop(&image, place, ctx.pixels_per_point());
@@ -246,12 +246,12 @@ pub(super) fn where_is(app: &CutCraftApp, ctx: &egui::Context, mark: Mark) -> Op
 /// Where on screen the box round `shapes` is, if there are any.
 fn around<'a>(
     app: &CutCraftApp,
-    shapes: impl Iterator<Item = &'a cut_craft_core::geometry::Path>,
+    shapes: impl Iterator<Item = &'a powerwhittle_core::geometry::Path>,
 ) -> Option<egui::Rect> {
     let view = app.views_drawn.transform()?;
     let bounds = shapes
-        .map(cut_craft_core::geometry::Path::bounds)
-        .reduce(cut_craft_core::geometry::Rect::union)?;
+        .map(powerwhittle_core::geometry::Path::bounds)
+        .reduce(powerwhittle_core::geometry::Rect::union)?;
     Some(egui::Rect::from_two_pos(
         view.to_screen(bounds.min),
         view.to_screen(bounds.max),
@@ -418,7 +418,7 @@ mod tests {
     fn every_tour_is_a_tool_with_a_help_page_and_words_on_every_step() {
         for tour in every_tour() {
             assert!(
-                cut_craft_help::page(tour.tool).is_some(),
+                powerwhittle_help::page(tour.tool).is_some(),
                 "{}: no help page",
                 tour.tool
             );

@@ -3,9 +3,9 @@
 //! arcs that carry on smoothly from each end. Click both ends of one vector to close it.
 
 use cmd_join_close_vectors::{arriving, leaving};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -291,7 +291,7 @@ fn arc(from: Point, heading: Point, to: Point) -> Segment {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
     fn pt(x: f64, y: f64) -> Point {
         Point::new(x, y)
@@ -535,8 +535,8 @@ mod tests {
 
     #[test]
     fn default_params_round_trip_through_json() {
-        cut_craft_core::testing::default_params_round_trip_through_json::<JoinOpenEnds>();
-        cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<JoinOpenEnds>();
-        cut_craft_core::testing::schema_describes_an_object::<JoinOpenEnds>();
+        powerwhittle_core::testing::default_params_round_trip_through_json::<JoinOpenEnds>();
+        powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<JoinOpenEnds>();
+        powerwhittle_core::testing::schema_describes_an_object::<JoinOpenEnds>();
     }
 }

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: cut_vector, trim_objects, join_vectors
 ---
 

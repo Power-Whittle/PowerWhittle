@@ -40,15 +40,15 @@ fn cutting(points: &[DVec3]) -> Toolpath {
 /// The outside of a 40 mm circle for a 6 mm tool, as a profile would cut it: the offset
 /// outline, round to its start.
 fn circle_profile() -> Vec<DVec3> {
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::polygon::{Corners, offset};
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::polygon::{Corners, offset};
     let outline = offset(
         &[Path::circle(Point::new(100.0, 100.0), 20.0)],
         3.0,
         Corners::Round,
     );
     let mut points: Vec<DVec3> = outline[0]
-        .flatten(cut_craft_core::polygon::TOLERANCE)
+        .flatten(powerwhittle_core::polygon::TOLERANCE)
         .iter()
         .map(|p| p.extend(-3.0))
         .collect();
@@ -59,8 +59,8 @@ fn circle_profile() -> Vec<DVec3> {
 }
 
 /// The XY path a G-code text cuts at Z below 0, arcs expanded into fine steps.
-fn expand(lines: &[String]) -> Vec<cut_craft_core::geometry::Point> {
-    use cut_craft_core::geometry::Point;
+fn expand(lines: &[String]) -> Vec<powerwhittle_core::geometry::Point> {
+    use powerwhittle_core::geometry::Point;
     let word = |line: &str, letter: char| {
         line.split_whitespace()
             .find_map(|w| w.strip_prefix(letter)?.parse::<f64>().ok())
@@ -103,7 +103,7 @@ fn expand(lines: &[String]) -> Vec<cut_craft_core::geometry::Point> {
 
 #[test]
 fn a_circle_posts_as_a_few_arcs_that_retrace_its_lines() {
-    use cut_craft_core::geometry::{Point, polyline_distance};
+    use powerwhittle_core::geometry::{Point, polyline_distance};
     let circle = circle_profile();
     assert!(circle.len() > 100, "{} lines", circle.len());
     let lines = render(&arc_post(false), vec![cutting(&circle)]);
@@ -118,7 +118,7 @@ fn a_circle_posts_as_a_few_arcs_that_retrace_its_lines() {
         "only the plunge is straight: {lines:#?}"
     );
     // within the tolerance both ways, plus the 3 places the post prints to
-    let near = cut_craft_core::polygon::TOLERANCE + 0.002;
+    let near = powerwhittle_core::polygon::TOLERANCE + 0.002;
     let flat: Vec<Point> = circle.iter().map(|p| p.truncate()).collect();
     let traced = expand(&lines);
     for p in &flat {
@@ -275,7 +275,7 @@ fn every_arc_passes_grbls_check_that_its_ends_are_the_same_distance_from_its_cen
         }
         let lines = render_with(
             &post,
-            cut_craft_core::document::Job::default(),
+            powerwhittle_core::document::Job::default(),
             toolpaths.clone(),
         );
         let arcs = arc_mismatches(&lines, post.inches);
@@ -307,7 +307,7 @@ fn arcs_turning_clockwise_are_g2_with_the_centre_from_their_start() {
 
 #[test]
 fn plunges_rapid_down_to_the_plunge_gap_first() {
-    use cut_craft_core::document::Job;
+    use powerwhittle_core::document::Job;
     let job = Job {
         plunge: Some(1.0),
         ..Job::default()
@@ -328,7 +328,7 @@ fn plunges_rapid_down_to_the_plunge_gap_first() {
 
 #[test]
 fn the_tool_starts_and_ends_at_home() {
-    use cut_craft_core::document::{Home, Job, ZZero};
+    use powerwhittle_core::document::{Home, Job, ZZero};
     let job = Job {
         home: Some(Home {
             x: 10.0,
@@ -352,7 +352,7 @@ fn the_tool_starts_and_ends_at_home() {
 #[test]
 fn the_default_post_writes_arcs() {
     let g = render_default(
-        cut_craft_core::document::Job::default(),
+        powerwhittle_core::document::Job::default(),
         vec![cutting(&circle_profile())],
     );
     assert!(g.contains("\nG2 ") || g.contains("\nG3 "), "{g}");

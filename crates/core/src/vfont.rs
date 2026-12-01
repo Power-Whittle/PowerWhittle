@@ -618,7 +618,7 @@ mod tests {
 }
 
 /// Reads every `.vfont` in `$VFONT_DIR` (a Vectric install's `Fonts/`); run by hand with
-/// `VFONT_DIR=... cargo test -p cut-craft-core -- --ignored installed`.
+/// `VFONT_DIR=... cargo test -p powerwhittle-core -- --ignored installed`.
 #[cfg(test)]
 #[test]
 #[ignore = "needs a Vectric install"]

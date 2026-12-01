@@ -7,14 +7,14 @@ use std::time::Duration;
 fn a_lowered_thread_stays_lowered_and_others_are_not() {
     // the tests themselves may run lowered (`nice cargo test`): a fresh thread starts as they do
     let fresh = || {
-        std::thread::spawn(cut_craft_priority::this_thread_is_lowered)
+        std::thread::spawn(powerwhittle_priority::this_thread_is_lowered)
             .join()
             .unwrap()
     };
     let started = fresh();
     let lowered = std::thread::spawn(|| {
-        let did = cut_craft_priority::lower_this_thread();
-        (did, cut_craft_priority::this_thread_is_lowered())
+        let did = powerwhittle_priority::lower_this_thread();
+        (did, powerwhittle_priority::this_thread_is_lowered())
     })
     .join()
     .unwrap();
@@ -29,8 +29,8 @@ fn a_lowered_thread_stays_lowered_and_others_are_not() {
 #[test]
 fn lowering_twice_is_harmless() {
     std::thread::spawn(|| {
-        let first = cut_craft_priority::lower_this_thread();
-        assert_eq!(cut_craft_priority::lower_this_thread(), first);
+        let first = powerwhittle_priority::lower_this_thread();
+        assert_eq!(powerwhittle_priority::lower_this_thread(), first);
     })
     .join()
     .unwrap();
@@ -39,7 +39,7 @@ fn lowering_twice_is_harmless() {
 #[test]
 #[cfg(any(unix, windows))]
 fn processor_time_grows_while_working() {
-    let before = cut_craft_priority::process_time().expect("the system says");
+    let before = powerwhittle_priority::process_time().expect("the system says");
     // work until the processor has run us for 100 ms: on a busy computer that takes longer than
     // 100 ms by the clock, so the clock only limits how long to try
     let start = std::time::Instant::now();
@@ -51,7 +51,7 @@ fn processor_time_grows_while_working() {
         for _ in 0..100_000 {
             x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(7));
         }
-        after = cut_craft_priority::process_time().expect("the system says");
+        after = powerwhittle_priority::process_time().expect("the system says");
     }
     assert!(
         after.saturating_sub(before) >= Duration::from_millis(100),

@@ -2,8 +2,8 @@
 //! links it watches, the search box and its index, and the pages read before and after the
 //! one shown (Back and Forward).
 
-use cut_craft_help::search::{Doc, Index};
-use cut_craft_help::wiki::History;
+use powerwhittle_help::search::{Doc, Index};
+use powerwhittle_help::wiki::History;
 
 /// Every help page as (topic, title, Markdown).
 pub(super) type Pages = Vec<(&'static str, String, String)>;

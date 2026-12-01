@@ -1,14 +1,14 @@
 use super::*;
-use cut_craft_core::component::placed_model;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Along;
-use cut_craft_core::document::Job;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis;
-use cut_craft_core::toolpath::MoveKind;
-use cut_craft_rotary::Mesh;
-use cut_craft_rotary_carving::{GRAZE, MARK_DEPTH, Turned};
+use powerwhittle_core::component::placed_model;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Along;
+use powerwhittle_core::document::Job;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis;
+use powerwhittle_core::toolpath::MoveKind;
+use powerwhittle_rotary::Mesh;
+use powerwhittle_rotary_carving::{GRAZE, MARK_DEPTH, Turned};
 
 /// A rotary job 40 mm across, 60 mm long along X, holding a part `radius(x)` from the
 /// axis all the way round (its top at the material's surface).
@@ -38,7 +38,7 @@ fn lipped() -> Document {
     turned(|x| if x < 2.0 { 20.0 } else { 12.0 })
 }
 
-cut_craft_core::contract_tests!(RotaryMachiningToolpath, beaded);
+powerwhittle_core::contract_tests!(RotaryMachiningToolpath, beaded);
 
 fn ball(diameter: f64) -> Tool {
     Tool {
@@ -251,7 +251,7 @@ fn rings_run_from_start_to_end_and_a_registration_mark_comes_after() {
 
 #[test]
 fn a_job_zeroed_on_its_centre_cuts_the_same_part_where_the_material_is() {
-    use cut_craft_core::document::Datum;
+    use powerwhittle_core::document::Datum;
     // a part with a lip at its start and a flat on one side, on a job zeroed at `datum`
     let on = |datum| {
         let job = Job {
@@ -462,7 +462,7 @@ fn indexed_cuts_each_side_with_a_held_still_and_the_bit_moving_across() {
 
 #[test]
 fn a_flat_job_is_asked_to_be_rotary() {
-    let doc = cut_craft_core::testing::sample_document();
+    let doc = powerwhittle_core::testing::sample_document();
     let why = machine(&doc, &Params::default()).unwrap_err().to_string();
     assert!(why.contains("rotary"), "{why}");
 }
@@ -478,7 +478,7 @@ fn boxed() -> Document {
 fn boxed_at(offset: f64) -> Document {
     let mut doc = Document {
         job: Job {
-            offset: cut_craft_core::geometry::Point::new(offset, offset),
+            offset: powerwhittle_core::geometry::Point::new(offset, offset),
             ..Job::rotary(60.0, 40.0, Along::X)
         },
         ..Document::default()
@@ -891,10 +891,10 @@ fn what_is_left_rough_is_kept_with_the_toolpath_and_a_guessed_stick_out_is_said(
 }
 
 /// [`boxed`] held as `support` says.
-fn supported(joined: cut_craft_core::document::Joined, beam: f64) -> Document {
+fn supported(joined: powerwhittle_core::document::Joined, beam: f64) -> Document {
     let mut doc = boxed();
-    doc.job.rotary = doc.job.rotary.map(|r| cut_craft_core::document::Rotary {
-        support: cut_craft_core::document::Support { joined, beam },
+    doc.job.rotary = doc.job.rotary.map(|r| powerwhittle_core::document::Rotary {
+        support: powerwhittle_core::document::Support { joined, beam },
         ..r
     });
     doc
@@ -910,7 +910,7 @@ fn centres(toolpath: &Toolpath, ball: f64) -> Vec<(f64, f64)> {
 
 #[test]
 fn centre_stock_is_left_standing_along_the_axis_through_the_model_and_past_it() {
-    use cut_craft_core::document::Joined;
+    use powerwhittle_core::document::Joined;
     let long = || Tool {
         stickout: 40.0,
         flute_length: 25.0,
@@ -962,7 +962,7 @@ fn centre_stock_is_left_standing_along_the_axis_through_the_model_and_past_it() 
 
 #[test]
 fn past_the_model_at_an_end_it_is_kept_joined_at_the_material_is_left_whole() {
-    use cut_craft_core::document::Joined;
+    use powerwhittle_core::document::Joined;
     let p = Params {
         tool: Tool {
             stickout: 40.0,

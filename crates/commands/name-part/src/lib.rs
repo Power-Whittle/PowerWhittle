@@ -4,8 +4,8 @@
 //! own when it has none. Selecting several parts names them all (a cabinet's two sides are
 //! both "Side"); an empty name takes the names away.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -103,7 +103,7 @@ impl Command for NamePart {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on, square};
+    use powerwhittle_core::testing::{document_with, run_on, square};
 
     fn named(name: &str) -> Params {
         Params { name: name.into() }
@@ -130,8 +130,8 @@ mod tests {
 
     #[test]
     fn open_lines_alone_are_not_parts_and_nothing_selected_says_so() {
-        let p = cut_craft_core::geometry::Point::new;
-        let doc = document_with(vec![cut_craft_core::geometry::Path::polyline(
+        let p = powerwhittle_core::geometry::Point::new;
+        let doc = document_with(vec![powerwhittle_core::geometry::Path::polyline(
             &[p(0.0, 0.0), p(10.0, 0.0)],
             false,
         )]);
@@ -145,5 +145,5 @@ mod tests {
         ));
     }
 
-    cut_craft_core::contract_tests!(NamePart);
+    powerwhittle_core::contract_tests!(NamePart);
 }

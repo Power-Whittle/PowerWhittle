@@ -1,9 +1,9 @@
 //! Export vectors as PDF, EPS or AI (Illustrator reads a PDF saved as `.ai`), one page the
 //! size of the material, drawn in points the right way up. Arcs go out as Béziers.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Segment, arc_to_cubics};
-use cut_craft_core::{CommandError, Exporter, FileFormat};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Segment, arc_to_cubics};
+use powerwhittle_core::{CommandError, Exporter, FileFormat};
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -176,8 +176,8 @@ fn pdf_with(doc: &Document, line: f64) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{document_with, square};
 
     fn drawing_doc() -> Document {
         document_with(vec![

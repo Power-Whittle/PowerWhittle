@@ -214,9 +214,9 @@ pub fn favourite_item(page: crate::pages::Page, id: &str, favourite: bool) -> Me
 /// Add to (or Remove from) that name, in the language in use.
 pub fn favourite_named(item: MenuItem, favourite: bool, name: &str) -> MenuItem {
     let words = if favourite {
-        cut_craft_i18n::tr!("bars-remove-from", bar = name)
+        powerwhittle_i18n::tr!("bars-remove-from", bar = name)
     } else {
-        cut_craft_i18n::tr!("bars-add-to", bar = name)
+        powerwhittle_i18n::tr!("bars-add-to", bar = name)
     };
     MenuItem {
         name: words,

@@ -5,8 +5,8 @@ use super::{
     Align, Canvas, CutCraftApp, Drag, Gesture, Layout, Overlay, Path, Point, Rect, TOOL_ICON_ROWS,
     VIEW_BUTTONS, ViewTool, egui, gui, inspected, inspected_rows, measured, measured_rows,
 };
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The view buttons over the top right of the 2D view, below the ruler.
@@ -117,7 +117,7 @@ impl CutCraftApp {
         if !form.params["area"].is_null() {
             self.set_trace_area(None);
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-tracing-whole-picture"));
+                .set_message(&powerwhittle_i18n::tr!("status-tracing-whole-picture"));
             return;
         }
         let Ok(p) = serde_json::from_value::<cmd_trace_bitmap::Params>(form.params.clone()) else {
@@ -127,9 +127,9 @@ impl CutCraftApp {
             return;
         };
         self.status.set_message(&if colours.is_empty() {
-            cut_craft_i18n::tr!("status-no-colours-traced")
+            powerwhittle_i18n::tr!("status-no-colours-traced")
         } else {
-            cut_craft_i18n::tr!("status-colours-to-trace", colours = colours.join(", "))
+            powerwhittle_i18n::tr!("status-colours-to-trace", colours = colours.join(", "))
         });
         if let Some(form) = self.form.as_mut() {
             form.params["trace"] = serde_json::json!(colours);
@@ -164,7 +164,7 @@ impl CutCraftApp {
         self.form.as_ref().is_some_and(|f| {
             f.id == "profile_toolpath"
                 && f.params["tabs"].as_str().is_some_and(|t| t != "none")
-                && cut_craft_core::checks::placed_by_hand(&f.params)
+                && powerwhittle_core::checks::placed_by_hand(&f.params)
         })
     }
 
@@ -193,13 +193,13 @@ impl CutCraftApp {
             .iter()
             .filter_map(|id| self.doc.vectors.get(id))
             .filter_map(|path| {
-                let mut flat = path.flatten(cut_craft_core::polygon::TOLERANCE);
+                let mut flat = path.flatten(powerwhittle_core::polygon::TOLERANCE);
                 if path.closed
                     && let Some(&first) = flat.first()
                 {
                     flat.push(first);
                 }
-                cut_craft_core::geometry::polyline_closest(&flat, at)
+                powerwhittle_core::geometry::polyline_closest(&flat, at)
             })
             .min_by(|p, q| p.distance(at).total_cmp(&q.distance(at)))
             .filter(|p| p.distance(at) <= reach)
@@ -235,12 +235,12 @@ impl CutCraftApp {
         };
         let Some(on) = self.on_selected(drag.end, reach) else {
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-drop-tab-on-vector"));
+                .set_message(&powerwhittle_i18n::tr!("status-drop-tab-on-vector"));
             return;
         };
         points[i] = on;
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-tab-moved"));
+            .set_message(&powerwhittle_i18n::tr!("status-tab-moved"));
         if let Some(form) = self.form.as_mut() {
             form.params["tab_points"] = serde_json::json!(points);
         }
@@ -252,17 +252,17 @@ impl CutCraftApp {
         if let Some(i) = points.iter().position(|p| p.distance(at) <= reach) {
             points.remove(i);
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-tab-removed"));
+                .set_message(&powerwhittle_i18n::tr!("status-tab-removed"));
         } else {
             let on = self.on_selected(at, reach);
             let Some(on) = on else {
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-click-to-add-tab"));
+                    .set_message(&powerwhittle_i18n::tr!("status-click-to-add-tab"));
                 return;
             };
             points.push(on);
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-tab-added"));
+                .set_message(&powerwhittle_i18n::tr!("status-tab-added"));
         }
         if let Some(form) = self.form.as_mut() {
             form.params["tab_points"] = serde_json::json!(points);
@@ -351,7 +351,7 @@ impl CutCraftApp {
         let first = self.join_ends_first();
         let Some(end) = cmd_join_open_ends::end_near(&self.doc, at, reach) else {
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-no-open-end"));
+                .set_message(&powerwhittle_i18n::tr!("status-no-open-end"));
             return;
         };
         let Some(first) = first else {
@@ -359,7 +359,7 @@ impl CutCraftApp {
                 form.params["first"] = serde_json::json!(end.point);
             }
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-end-picked"));
+                .set_message(&powerwhittle_i18n::tr!("status-end-picked"));
             return;
         };
         let same = cmd_join_open_ends::end_near(&self.doc, first, reach)
@@ -372,7 +372,7 @@ impl CutCraftApp {
         if same {
             self.join_ends_forget();
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-end-let-go"));
+                .set_message(&powerwhittle_i18n::tr!("status-end-let-go"));
             return;
         }
         let Some(params) = self.join_ends_params(at, reach) else {
@@ -399,7 +399,7 @@ impl CutCraftApp {
         self.registry
             .get(form.id)
             .filter(|c| c.interactive())
-            .map(cut_craft_core::DynCommand::id)
+            .map(powerwhittle_core::DynCommand::id)
     }
 
     /// Measure / Inspect: a finished drag measures between its ends, a click inspects a vector.
@@ -418,7 +418,7 @@ impl CutCraftApp {
                     self.measure_rows = inspected_rows(path, at, reach, units);
                 } else {
                     self.status
-                        .set_message(&cut_craft_i18n::tr!("status-click-to-measure"));
+                        .set_message(&powerwhittle_i18n::tr!("status-click-to-measure"));
                 }
             }
             _ => {}
@@ -437,7 +437,7 @@ impl CutCraftApp {
         );
         let rows = &self.measure_rows;
         let title = t!("Measure / Inspect");
-        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             if rows.is_empty() {
                 ui.label(tr!("views-drag-between-two-points-to"));
             }

@@ -7,14 +7,14 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 cmd-draw-text = { path = "../draw-text" }
 serde_json.workspace = true
 schemars.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

@@ -2,7 +2,7 @@
 //! pick from them.
 
 use super::super::*;
-use cut_craft_tool_database::Manager;
+use powerwhittle_tool_database::Manager;
 
 impl Harness {
     // ---- the bits kept ----
@@ -101,7 +101,7 @@ impl Harness {
     /// The Bit Library window's `outcome` (Select, OK, ...); whether it closed.
     pub(in super::super) fn bit_library_outcome(
         &mut self,
-        outcome: &cut_craft_tool_database::Outcome,
+        outcome: &powerwhittle_tool_database::Outcome,
     ) -> bool {
         self.app.library_outcome(outcome)
     }
@@ -111,7 +111,7 @@ impl Harness {
     /// The Materials Library opened as `window`.
     pub(in super::super) fn given_materials_window(
         &mut self,
-        window: cut_craft_tool_database::materials::MaterialsWindow,
+        window: powerwhittle_tool_database::materials::MaterialsWindow,
     ) {
         self.app.materials_window = Some(window);
     }
@@ -119,8 +119,8 @@ impl Harness {
     /// A Materials Library window on the kept materials and bits.
     pub(in super::super) fn materials_window(
         &self,
-    ) -> cut_craft_tool_database::materials::MaterialsWindow {
-        cut_craft_tool_database::materials::MaterialsWindow::new(
+    ) -> powerwhittle_tool_database::materials::MaterialsWindow {
+        powerwhittle_tool_database::materials::MaterialsWindow::new(
             &self.app.materials,
             &self.app.tools,
         )
@@ -134,7 +134,7 @@ impl Harness {
     // ---- bits on forms ----
 
     /// The open form's line on how deep its bit reaches, if it shows one.
-    pub(in super::super) fn form_reach(&mut self) -> Option<cut_craft_core::reach::Line> {
+    pub(in super::super) fn form_reach(&mut self) -> Option<powerwhittle_core::reach::Line> {
         self.app.form_reach()
     }
 

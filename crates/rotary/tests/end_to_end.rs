@@ -4,14 +4,14 @@
 //! round it gone.
 
 use cmd_rotary_machining_toolpath::{Params, RotaryMachiningToolpath, Strategy};
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Along, Document, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis::RotaryAxis;
-use cut_craft_core::{Change, Command};
-use cut_craft_post::{File, Post};
-use cut_craft_rotary::gcode::{Reading, read};
-use cut_craft_rotary::{Cutter, Pose, Stock, Voxels};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Along, Document, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis::RotaryAxis;
+use powerwhittle_core::{Change, Command};
+use powerwhittle_post::{File, Post};
+use powerwhittle_rotary::gcode::{Reading, read};
+use powerwhittle_rotary::{Cutter, Pose, Stock, Voxels};
 
 const RADIUS: f64 = 20.0;
 /// The box held off to one side of the axis, in the part's frame.
@@ -28,7 +28,7 @@ fn boxed(board: Option<(f64, f64)>) -> Document {
     );
     if let Some((width, _)) = board {
         let mut rotary = job.rotary.expect("a rotary job");
-        rotary.blank = cut_craft_core::document::Blank::Board { width };
+        rotary.blank = powerwhittle_core::document::Blank::Board { width };
         job.rotary = Some(rotary);
     }
     let mut doc = Document {
@@ -121,7 +121,7 @@ fn finished(strategy: Strategy, clockwise: bool, board: Option<(f64, f64)>) -> f
     let cutter = Cutter::new(&tool);
     // fine enough to see a thin finishing cut as cutting
     let cell = 0.3;
-    let looks = Cutter::new(&cut_craft_core::toolpath::Tool {
+    let looks = Cutter::new(&powerwhittle_core::toolpath::Tool {
         diameter: tool.diameter + 2.0 * cell,
         flute_length: tool.flute_length + cell,
         ..tool.clone()

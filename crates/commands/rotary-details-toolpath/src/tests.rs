@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::MoveKind;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::MoveKind;
 
 /// A rotary job 40 mm across, 60 mm long along X: a plain round part the blank's own size
 /// with a groove round it at 30 mm along, 3 mm wide and 4 mm deep.
@@ -21,7 +21,7 @@ fn grooved() -> Document {
     doc
 }
 
-cut_craft_core::contract_tests!(RotaryDetailsToolpath, grooved);
+powerwhittle_core::contract_tests!(RotaryDetailsToolpath, grooved);
 
 fn ball(diameter: f64) -> Tool {
     Tool {

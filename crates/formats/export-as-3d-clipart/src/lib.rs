@@ -3,10 +3,10 @@
 //! origin; Import Component / 3D Model puts one back, centred on the job, on the first
 //! level. (`.3dclip` files are encrypted, so they are not read; see `re/SPEC.md`.)
 
-use cut_craft_core::component::{Component, chosen_or_baked};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::{Change, CommandError, Exporter, FileFormat, Importer};
+use powerwhittle_core::component::{Component, chosen_or_baked};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::{Change, CommandError, Exporter, FileFormat, Importer};
 use serde::{Deserialize, Serialize};
 
 /// What a clipart file holds.
@@ -91,8 +91,8 @@ impl Importer for ImportClipart {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::domed;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::domed;
 
     #[test]
     fn a_component_comes_back_with_its_shaped_heights_in_the_middle_of_the_job() {

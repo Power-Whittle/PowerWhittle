@@ -7,15 +7,15 @@ use super::{
     Value, egui, files, filtered_dialog, message_dialog, on_the_desktop,
 };
 use crate::options::IntersectionCheck;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::Form;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::Form;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// Applies a computed change for undo, reporting how it went in the status bar.
     pub(super) fn record(
         &mut self,
-        change: Result<Change, cut_craft_core::CommandError>,
+        change: Result<Change, powerwhittle_core::CommandError>,
         done: &str,
     ) {
         let (mut made, mut notes) = (vec![], vec![]);
@@ -124,14 +124,14 @@ impl CutCraftApp {
                     setting = t!(CLIP_SETTING)
                 ));
             }
-            warnings.extend(cut_craft_core::checks::problems_over(
+            warnings.extend(powerwhittle_core::checks::problems_over(
                 &self.doc,
                 t,
                 self.options.confirmations.left(),
             ));
         }
         if !warnings.is_empty() {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-warning",
                 warnings = warnings.join("; ")
             ));
@@ -162,10 +162,12 @@ impl CutCraftApp {
             ..cmd_vector_validator::Params::default()
         };
         // the validator fails when it finds nothing
-        let Ok(crossing) = <cmd_vector_validator::VectorValidator as cut_craft_core::Command>::run(
-            &self.doc,
-            &only_crossings,
-        ) else {
+        let Ok(crossing) =
+            <cmd_vector_validator::VectorValidator as powerwhittle_core::Command>::run(
+                &self.doc,
+                &only_crossings,
+            )
+        else {
             return Ok(());
         };
         let validator = match check {
@@ -298,7 +300,7 @@ impl CutCraftApp {
                             |(id, _)| (*id, path.clone()),
                         );
                     files::export(&self.registry, id, &self.doc, &path).map(|()| {
-                        self.status.set_message(&cut_craft_i18n::tr!(
+                        self.status.set_message(&powerwhittle_i18n::tr!(
                             "status-exported",
                             path = path.display().to_string()
                         ));
@@ -711,7 +713,7 @@ impl CutCraftApp {
             after.apply(&made).map_err(|e| e.to_string())?;
             let mut c = Change::builder(&after);
             for edit in &made.edits {
-                if let cut_craft_core::Edit::Add { id, .. } = edit {
+                if let powerwhittle_core::Edit::Add { id, .. } = edit {
                     c.set_group(*id, Some(group));
                 }
             }
@@ -729,7 +731,7 @@ impl CutCraftApp {
         self.history
             .apply(&mut self.doc, change)
             .map_err(|e| e.to_string())?;
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-changed",
             tool = crate::tool_names::name_of(&self.registry, id)
         ));
@@ -780,7 +782,7 @@ pub(super) fn typed_sizes(form: &mut OpenForm, params: &mut Value) {
 pub(super) fn typed_into_scale(
     form: &mut OpenForm,
     params: &mut Value,
-    doc: &cut_craft_core::document::Document,
+    doc: &powerwhittle_core::document::Document,
 ) {
     const SIZES: [&str; 3] = ["x", "y", "z"];
     let size = &params["size"];
@@ -850,7 +852,7 @@ pub(super) fn forget_typed_alignment(form: &mut OpenForm) {
 /// (a centred model kept centred from now on).
 pub(super) fn show_alignment(
     form: &mut OpenForm,
-    area: cut_craft_core::geometry::Rect,
+    area: powerwhittle_core::geometry::Rect,
     thickness: f64,
     shown: [f64; 3],
 ) {
@@ -869,11 +871,11 @@ pub(super) fn show_alignment(
     }
     let align = kept_alignment(&form.params);
     let placing = &mut form.params["placing"];
-    let typed = cut_craft_core::geometry::Point::new(
+    let typed = powerwhittle_core::geometry::Point::new(
         placing["position"]["x"].as_f64().unwrap_or(0.0),
         placing["position"]["y"].as_f64().unwrap_or(0.0),
     );
-    let footprint = cut_craft_core::geometry::Point::new(shown[0], shown[1]);
+    let footprint = powerwhittle_core::geometry::Point::new(shown[0], shown[1]);
     let corner = align.corner(area, footprint, typed);
     if align.across.is_some() {
         placing["position"]["x"] = Value::from(round(corner.x));
@@ -897,8 +899,10 @@ pub(super) fn model_size(faces: &[cmd_orientate_3d_model::Seen]) -> Option<[f64;
     let lo = corners
         .clone()
         .copied()
-        .reduce(cut_craft_core::glam::DVec3::min)?;
-    let hi = corners.copied().reduce(cut_craft_core::glam::DVec3::max)?;
+        .reduce(powerwhittle_core::glam::DVec3::min)?;
+    let hi = corners
+        .copied()
+        .reduce(powerwhittle_core::glam::DVec3::max)?;
     Some((hi - lo).to_array())
 }
 

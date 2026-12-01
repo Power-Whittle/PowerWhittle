@@ -1,6 +1,6 @@
 use super::*;
 use crate::commands::registry;
-use cut_craft_core::document::Units;
+use powerwhittle_core::document::Units;
 
 mod choice_pictures;
 mod columns;
@@ -217,7 +217,7 @@ fn set_sizes_width_is_a_length_until_percent_is_ticked() {
 
 #[test]
 fn number_boxes_step_and_drag_in_amounts_that_fit_the_unit_shown() {
-    use cut_craft_bug_report::number::nudged;
+    use powerwhittle_bug_report::number::nudged;
     // 3D finishing accuracy, 1..20 µm, in an inch job: one click is not the whole range
     let (lo, hi) = (1.0 / 25_400.0, 20.0 / 25_400.0);
     let (step, speed) = feel(Some("in"), false, lo..=hi);
@@ -325,7 +325,7 @@ fn job_setups_datum_x_and_y_follow_the_datum_sections_own_tick_when_drawn() {
     let colours = |use_offset: bool| {
         let mut params = registry()
             .get("job_setup")
-            .map(cut_craft_core::DynCommand::default_params)
+            .map(powerwhittle_core::DynCommand::default_params)
             .expect("Job Setup's form");
         params["datum"]["use_offset"] = Value::Bool(use_offset);
         let ctx = egui::Context::default();
@@ -333,7 +333,7 @@ fn job_setups_datum_x_and_y_follow_the_datum_sections_own_tick_when_drawn() {
         let look = Look {
             units: Units::Mm,
             picture: &picture,
-            material: cut_craft_core::calc::Values::default(),
+            material: powerwhittle_core::calc::Values::default(),
             tool: None,
             group_end: None,
             materials: None,
@@ -405,7 +405,7 @@ fn every_form() -> Vec<(String, Value)> {
         ),
         (
             "Snapping",
-            schemars::schema_for!(cut_craft_core::snap::SnapOptions),
+            schemars::schema_for!(powerwhittle_core::snap::SnapOptions),
         ),
     ] {
         forms.push((name.to_owned(), serde_json::to_value(schema).unwrap()));
@@ -604,7 +604,7 @@ fn drawn(fields: &[Field], params: &mut Value, units: Units) -> Vec<String> {
     let look = Look {
         units,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,
@@ -633,7 +633,7 @@ fn no_form_drawn_in_inches_shows_millimetres() {
         let all = fields(&schema);
         let mut params = registry().get(&form).map_or_else(
             || Value::Object(serde_json::Map::new()),
-            cut_craft_core::DynCommand::default_params,
+            powerwhittle_core::DynCommand::default_params,
         );
         for text in drawn(&all, &mut params, Units::Inch) {
             if text.contains(" mm") || text.contains("µm") {
@@ -864,7 +864,7 @@ fn a_pockets_form_offers_first_for_raster_and_never_leaves_a_hidden_pick() {
     let pocket = |strategy: &str, pass: &str| {
         let mut params = registry()
             .get("pocket_toolpath")
-            .map(cut_craft_core::DynCommand::default_params)
+            .map(powerwhittle_core::DynCommand::default_params)
             .expect("Pocket's form");
         params["strategy"] = Value::String(strategy.into());
         params["profile_pass"] = Value::String(pass.into());
@@ -890,7 +890,7 @@ fn quick_engraves_old_passes_show_only_while_above_one() {
     let drawn_with = |passes: u32| {
         let mut params = registry()
             .get("quick_engrave_toolpath")
-            .map(cut_craft_core::DynCommand::default_params)
+            .map(powerwhittle_core::DynCommand::default_params)
             .expect("Quick Engrave's form");
         params["passes"] = passes.into();
         drawn(&f, &mut params, Units::Mm)
@@ -1163,7 +1163,7 @@ fn lengths_and_feeds_show_in_the_units_chosen() {
 fn a_metric_tool_leaves_an_inch_jobs_toolpath_form_in_inches() {
     // a Profile form in an inch job with a 6 mm end mill picked: the bit's own units are
     // the bit's, so cut depth, allowance and leads stay in the job's inches
-    let tool = cut_craft_core::toolpath::Tool {
+    let tool = powerwhittle_core::toolpath::Tool {
         units: Units::Mm,
         ..Default::default()
     };
@@ -1268,7 +1268,7 @@ fn drawn_with_pictures(fields: &[Field], params: &mut Value) -> (Vec<String>, Ve
     let look = Look {
         units: Units::Mm,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,
@@ -1395,7 +1395,7 @@ fn split_lines(rows: crate::options::SettingRows) -> usize {
     let look = Look {
         units: Units::Mm,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,

@@ -8,9 +8,9 @@
 //! same place on the material with A turned whole turns further.
 
 use crate::Step;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
-use cut_craft_core::toolpath::MoveKind;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
+use powerwhittle_core::toolpath::MoveKind;
 
 /// A rotary file's winding as it is written: the machine's rotary and where A has got to.
 #[derive(Clone, Debug)]

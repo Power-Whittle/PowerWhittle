@@ -1,10 +1,10 @@
 //! Part of the rotary carving engine.
 
-use cut_craft_core::component::Combine;
-use cut_craft_core::document::{Document, Support};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::Tool;
-use cut_craft_rotary::{Cutter, Mesh};
+use powerwhittle_core::component::Combine;
+use powerwhittle_core::document::{Document, Support};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_rotary::{Cutter, Mesh};
 
 /// Full 3D models as they really are round the axis: undercuts, holes through and all.
 pub struct Solid {
@@ -34,7 +34,7 @@ impl Solid {
             .components
             .values()
             .filter(|k| k.visible && takes_solid(k))
-            .flat_map(cut_craft_core::component::Component::solid_triangles)
+            .flat_map(powerwhittle_core::component::Component::solid_triangles)
             .collect();
         if triangles.is_empty() {
             return None;
@@ -62,7 +62,7 @@ impl Solid {
 
 /// Whether a component is cut as its real 3D shape: a full model on a rotary job, raised
 /// onto or merged with what is under it.
-pub fn takes_solid(k: &cut_craft_core::component::Component) -> bool {
+pub fn takes_solid(k: &powerwhittle_core::component::Component) -> bool {
     !k.solid.is_empty() && matches!(k.combine, Combine::Add | Combine::Merge)
 }
 

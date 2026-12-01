@@ -20,7 +20,7 @@ impl Harness {
     /// The names of the keep-out zones `toolpath` cuts into.
     pub(in super::super) fn zones_entered(
         &self,
-        toolpath: &cut_craft_core::toolpath::Toolpath,
+        toolpath: &powerwhittle_core::toolpath::Toolpath,
     ) -> Vec<String> {
         self.app.zones_entered(toolpath)
     }
@@ -45,7 +45,7 @@ impl Harness {
     // ---- machines and the tool changer ----
 
     /// A machine set up as `machine`, now the one in use.
-    pub(in super::super) fn given_machine_like(&mut self, machine: cut_craft_machines::Machine) {
+    pub(in super::super) fn given_machine_like(&mut self, machine: powerwhittle_machines::Machine) {
         self.app.machines.machines.push(machine);
         self.app.machines.active = self.app.machines.machines.len() - 1;
     }
@@ -77,7 +77,7 @@ impl Harness {
     }
 
     /// The machine's limits the checks before cutting go by.
-    pub(in super::super) fn machine_limits(&self) -> cut_craft_core::preflight::Limits {
+    pub(in super::super) fn machine_limits(&self) -> powerwhittle_core::preflight::Limits {
         self.app.limits()
     }
 
@@ -109,7 +109,9 @@ impl Harness {
     }
 
     /// What the first set of checks found, once they have run.
-    pub(in super::super) fn first_found(&self) -> Option<Vec<cut_craft_core::preflight::Finding>> {
+    pub(in super::super) fn first_found(
+        &self,
+    ) -> Option<Vec<powerwhittle_core::preflight::Finding>> {
         self.app.save_checks.first().and_then(|c| c.found.clone())
     }
 
@@ -122,7 +124,7 @@ impl Harness {
     pub(in super::super) fn given_checks_cancelled_for(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
     ) {
         self.given_checks_found(form, post, vec![]);
         self.given_first_checks_cancelled();

@@ -9,10 +9,10 @@ use super::{
     TOOL_ICON_ROWS, TOOL_SHANK, VIEW_ZOOM_QUARTERS, Value, View, ViewTool, egui, file_name, files,
     gui, handles, menu_items, sheet_length, view2d, view3d, wrap_for,
 };
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::{MachinedArea, Units};
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::{MachinedArea, Units};
+use powerwhittle_i18n::tr;
 
 mod components;
 mod handles_3d;
@@ -53,7 +53,7 @@ type Places = std::collections::BTreeMap<EntityId, usize>;
 /// picked if any.
 fn toolpath_row(
     ui: &mut egui::Ui,
-    toolpath: &cut_craft_core::toolpath::Toolpath,
+    toolpath: &powerwhittle_core::toolpath::Toolpath,
     (selected, collided): (bool, Option<&str>),
     swatch: Option<(usize, [u8; 3])>,
 ) -> (egui::Response, Option<bool>, Option<[u8; 3]>) {
@@ -93,7 +93,7 @@ fn toolpath_row(
                     .on_hover_hint(&toolpath.tool.name)
             };
             // made from whatever passes its Vector Selector, not a fixed set of vectors
-            if cut_craft_core::selector::Selector::of(&toolpath.params).is_some() {
+            if powerwhittle_core::selector::Selector::of(&toolpath.params).is_some() {
                 ui.weak(tr!("panels-by-rule"))
                     .on_hover_hint(t!(FOLLOWS_RULE_HINT));
             }
@@ -185,13 +185,13 @@ fn is_model(path: &std::path::Path) -> bool {
     path.extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("stl") || e.eq_ignore_ascii_case("obj"))
         // a generated border: its depth map, read as a model at its recipe's size
-        || cut_craft_border_tile::of_depth_map(path).is_some()
+        || powerwhittle_border_tile::of_depth_map(path).is_some()
 }
 
 /// `change` (an import) with what it adds moved to be centred on `at`.
-fn centred_on(mut change: Change, at: cut_craft_core::geometry::Point) -> Change {
-    use cut_craft_core::Edit;
-    use cut_craft_core::geometry::Rect;
+fn centred_on(mut change: Change, at: powerwhittle_core::geometry::Point) -> Change {
+    use powerwhittle_core::Edit;
+    use powerwhittle_core::geometry::Rect;
     let boxes = change.edits.iter().filter_map(|e| match e {
         Edit::Add { path, .. } => Some(path.bounds()),
         Edit::AddComponent { component, .. } => Some(component.extent()),
@@ -202,7 +202,7 @@ fn centred_on(mut change: Change, at: cut_craft_core::geometry::Point) -> Change
         return change;
     };
     let by = at - all.center();
-    let t = cut_craft_core::glam::DAffine2::from_translation(by);
+    let t = powerwhittle_core::glam::DAffine2::from_translation(by);
     for edit in &mut change.edits {
         match edit {
             Edit::Add { path, .. } => *path = path.transformed(&t),
@@ -223,7 +223,7 @@ fn centred_on(mut change: Change, at: cut_craft_core::geometry::Point) -> Change
 /// list (the material's `colour` when it has no fill); the colour picked, if one was.
 fn preview_swatch(
     ui: &mut egui::Ui,
-    toolpath: &cut_craft_core::toolpath::Toolpath,
+    toolpath: &powerwhittle_core::toolpath::Toolpath,
     place: usize,
     colour: [u8; 3],
 ) -> Option<[u8; 3]> {
@@ -246,11 +246,11 @@ fn preview_swatch(
 /// little past the material on every side so it shows under the model.
 fn modeling_plane(
     ui: &egui::Ui,
-    screen: &dyn Fn(cut_craft_core::glam::DVec3) -> egui::Pos2,
-    lo: cut_craft_core::glam::DVec3,
-    hi: cut_craft_core::glam::DVec3,
+    screen: &dyn Fn(powerwhittle_core::glam::DVec3) -> egui::Pos2,
+    lo: powerwhittle_core::glam::DVec3,
+    hi: powerwhittle_core::glam::DVec3,
 ) -> egui::Mesh {
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::glam::DVec3;
     let margin = (hi - lo).max_element() * MODELING_PLANE_MARGIN;
     let (lo, hi) = (lo - DVec3::splat(margin), hi + DVec3::splat(margin));
     let fill = ui
@@ -284,7 +284,7 @@ fn combine_radios_3d(ui: &mut egui::Ui, icons: &crate::icons::Icons, s: &mut Set
                 .selected(s.params.combine == mode)
                 .min_size(egui::Vec2::splat(edge));
             // the names the Combine Mode menu shows
-            let name = cut_craft_i18n::tr_or(&crate::tool_names::menu_item_key(name), name);
+            let name = powerwhittle_i18n::tr_or(&crate::tool_names::menu_item_key(name), name);
             let response = ui.add(radio).on_hover_hint(name);
             if response.clicked() {
                 s.params.combine = mode;
@@ -322,7 +322,7 @@ struct Plane3d<'a> {
 impl Plane3d<'_> {
     /// Where the job's point `p` on this plane shows.
     fn screen(&self, p: Point) -> egui::Pos2 {
-        use cut_craft_core::glam::DVec3;
+        use powerwhittle_core::glam::DVec3;
         self.camera
             .screen(DVec3::new(p.x - self.origin.x, p.y - self.origin.y, self.z))
     }
@@ -335,7 +335,7 @@ impl Plane3d<'_> {
 
 /// The highest surface over `bounds` (sampled on a 9 by 9 grid), or the material's top
 /// when that is higher or the surface is not there.
-fn top_over(surface: &Material, bounds: cut_craft_core::geometry::Rect) -> f64 {
+fn top_over(surface: &Material, bounds: powerwhittle_core::geometry::Rect) -> f64 {
     const SAMPLES: u32 = 9;
     let size = bounds.size();
     (0..SAMPLES)
@@ -348,7 +348,7 @@ fn top_over(surface: &Material, bounds: cut_craft_core::geometry::Rect) -> f64 {
 }
 
 /// The corners of `bounds`, round from its minimum.
-fn box_corners(bounds: cut_craft_core::geometry::Rect) -> [Point; 4] {
+fn box_corners(bounds: powerwhittle_core::geometry::Rect) -> [Point; 4] {
     [
         bounds.min,
         Point::new(bounds.max.x, bounds.min.y),
@@ -526,7 +526,7 @@ fn tool_cell<R>(ui: &mut egui::Ui, edge: f32, add: impl FnOnce(&mut egui::Ui) ->
     add(&mut cell)
 }
 
-/// The [`cut_craft_core::eta`] history kind for importing `path`: by its sort of file, as
+/// The [`powerwhittle_core::eta`] history kind for importing `path`: by its sort of file, as
 /// an STL takes far longer than a DXF.
 pub(super) fn importing(path: &std::path::Path) -> String {
     let sort = path
@@ -539,7 +539,7 @@ pub(super) fn importing(path: &std::path::Path) -> String {
 /// (Job Setup ▸ Z Zero Position ▸ Machine Bed) on the bed under it, a height from the
 /// material's top at 0. While a model is being `imported` the frame has the bed at 0 and the
 /// top a thickness up, as the material's outline is drawn there.
-pub(super) fn origin_3d(job: &cut_craft_core::document::Job, imported: bool) -> f64 {
+pub(super) fn origin_3d(job: &powerwhittle_core::document::Job, imported: bool) -> f64 {
     job.zero_height() + if imported { job.thickness } else { 0.0 }
 }
 
@@ -620,10 +620,11 @@ const RING_MARK_GAP: f32 = 9.0;
 
 /// Whether a component is a full 3D model kept as it really is (a rotary job's), raised onto
 /// or merged with what is under it: drawn and cut from its real shape, not its heights.
-fn real_3d(k: &cut_craft_core::component::Component) -> bool {
+fn real_3d(k: &powerwhittle_core::component::Component) -> bool {
     !k.solid.is_empty()
         && matches!(
             k.combine,
-            cut_craft_core::component::Combine::Add | cut_craft_core::component::Combine::Merge
+            powerwhittle_core::component::Combine::Add
+                | powerwhittle_core::component::Combine::Merge
         )
 }

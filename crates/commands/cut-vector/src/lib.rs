@@ -1,8 +1,8 @@
 //! Cut Vector: the vector is cut open at the node under the point (an open one in two).
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct CutVector;
 
@@ -35,10 +35,10 @@ impl Command for CutVector {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(CutVector);
+    powerwhittle_core::contract_tests!(CutVector);
 
     #[test]
     fn a_closed_square_opens_at_the_corner() {

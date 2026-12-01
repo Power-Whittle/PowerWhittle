@@ -3,8 +3,8 @@
 mod common;
 
 use common::{Shuffle, ball, bits, flat, scattered, turned};
-use cut_craft_core::glam::{DVec2, DVec3};
-use cut_craft_rotary::{Cutter, Mesh, to_machine};
+use powerwhittle_core::glam::{DVec2, DVec3};
+use powerwhittle_rotary::{Cutter, Mesh, to_machine};
 use std::f64::consts::{PI, TAU};
 
 /// How far the bit standing with its tip at `tip` is above the model at its nearest:

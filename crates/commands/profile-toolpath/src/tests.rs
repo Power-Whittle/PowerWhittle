@@ -1,20 +1,20 @@
 use super::*;
-use cut_craft_core::geometry::Rect;
-use cut_craft_core::testing::{cut_bounds, made_toolpath, square};
-use cut_craft_core::toolpath::{MoveKind, Toolpath};
+use powerwhittle_core::geometry::Rect;
+use powerwhittle_core::testing::{cut_bounds, made_toolpath, square};
+use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
 /// The default settings going straight down, so the cut itself is what is tested.
 fn plain() -> Params {
     Params {
         entry: Some(EntrySettings {
-            mode: cut_craft_core::entry::EntryMode::Plunge,
+            mode: powerwhittle_core::entry::EntryMode::Plunge,
             ..EntrySettings::default()
         }),
         ..Params::default()
     }
 }
 
-cut_craft_core::contract_tests!(ProfileToolpath);
+powerwhittle_core::contract_tests!(ProfileToolpath);
 
 fn profile(side: Side, square_side: f64) -> Result<Toolpath, String> {
     made_toolpath::<ProfileToolpath>(
@@ -198,7 +198,7 @@ fn reach_at(tp: &Toolpath, z: f64) -> (f64, f64) {
 
 #[test]
 fn loops_keep_turning_anticlockwise_on_a_pass_back_unless_the_job_alternates() {
-    use cut_craft_core::geometry::Point;
+    use powerwhittle_core::geometry::Point;
     // how the path bends, move to move, at `z`: positive where it turns anticlockwise
     let bending = |tp: &Toolpath, z: f64| -> f64 {
         let at: Vec<Point> = tp
@@ -218,15 +218,15 @@ fn loops_keep_turning_anticlockwise_on_a_pass_back_unless_the_job_alternates() {
         ..plain()
     };
     let made = |way_back| {
-        let mut doc = cut_craft_core::testing::document_with(vec![square(0.0, 0.0, 40.0)]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![square(0.0, 0.0, 40.0)]);
         doc.job.clearing.way_back = way_back;
         let change = ProfileToolpath::run(&doc, &p).unwrap();
         doc.apply(&change).unwrap();
         doc.toolpaths.into_values().next().unwrap()
     };
-    let kept = made(cut_craft_core::entry::WayBack::KeepClimb);
+    let kept = made(powerwhittle_core::entry::WayBack::KeepClimb);
     assert!(bending(&kept, -3.0) > 0.0 && bending(&kept, -6.0) > 0.0);
-    let alternate = made(cut_craft_core::entry::WayBack::Alternate);
+    let alternate = made(powerwhittle_core::entry::WayBack::Alternate);
     assert!(bending(&alternate, -3.0) > 0.0 && bending(&alternate, -6.0) < 0.0);
 }
 
@@ -399,14 +399,19 @@ fn clicked_tabs_sit_where_clicked_on_the_path() {
 /// The tabs a profile round a `w` x `h` rectangle leaves, cut `depth` deep with a 1/4"
 /// bit in 1/4" passes: (how many, their thickness, lifted length on the centre line).
 fn tabs_on(w: f64, h: f64, depth: f64) -> (usize, f64, f64) {
-    tabs_with(w, h, depth, cut_craft_core::entry::TabSettings::default())
+    tabs_with(
+        w,
+        h,
+        depth,
+        powerwhittle_core::entry::TabSettings::default(),
+    )
 }
 
 fn tabs_with(
     w: f64,
     h: f64,
     depth: f64,
-    tab: cut_craft_core::entry::TabSettings,
+    tab: powerwhittle_core::entry::TabSettings,
 ) -> (usize, f64, f64) {
     let quarter = 6.35;
     let tool = Tool {
@@ -415,7 +420,7 @@ fn tabs_with(
         ..Tool::default()
     };
     let tp = made_toolpath::<ProfileToolpath>(
-        vec![cut_craft_core::geometry::Path::polyline(
+        vec![powerwhittle_core::geometry::Path::polyline(
             &[(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)].map(|(x, y)| Point::new(x, y)),
             true,
         )],
@@ -477,7 +482,7 @@ fn tabs_are_sized_from_the_tool_and_spread_about_every_150_mm() {
 
 #[test]
 fn tabs_by_distance_keep_between_the_minimum_and_maximum_number() {
-    use cut_craft_core::entry::{TabSettings, TabSpacing};
+    use powerwhittle_core::entry::{TabSettings, TabSpacing};
     let by = |distance: f64, minimum: u32, maximum: u32| TabSettings {
         spacing: TabSpacing::ConstantDistance,
         distance,
@@ -776,7 +781,7 @@ fn sharp_corners_follow_the_vectors_angle_out_to_a_point_within_the_limit() {
 
 #[test]
 fn projected_onto_the_model_it_follows_the_dome() {
-    let mut doc = cut_craft_core::testing::domed();
+    let mut doc = powerwhittle_core::testing::domed();
     let mut c = Change::builder(&doc);
     let id = c.add(square(14.0, 14.0, 12.0));
     c.select(vec![id]);
@@ -809,7 +814,7 @@ fn projected_onto_the_model_it_follows_the_dome() {
 /// middle of its bottom side, in 6 mm material cut `depth` deep with this bit: the heights 1 mm apart from 8 mm
 /// before the tab's middle to 8 mm after, along the middle of the groove.
 fn across_the_tab(tabs: Tabs, diameter: f64, depth: f64) -> Vec<f64> {
-    use cut_craft_core::simulation::Material;
+    use powerwhittle_core::simulation::Material;
     let mut doc = Document::default();
     doc.job.width = 300.0;
     doc.job.height = 250.0;

@@ -1,17 +1,17 @@
 //! A toolpath form's reach line, under its Tool: can the bit reach everything? The same
-//! check Calculate and Save Toolpaths make ([`cut_craft_core::reach`]), worked out from the
+//! check Calculate and Save Toolpaths make ([`powerwhittle_core::reach`]), worked out from the
 //! form's settings and the selected shapes before anything is calculated.
 
-use cut_craft_core::reach::{self, Line, Missed, Side};
-use cut_craft_core::toolpath::Tool;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_core::reach::{self, Line, Missed, Side};
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// What the last reach line was worked out from, and what it found: shapes take a moment, so
 /// they are only measured again when something here changes.
 pub(super) struct ReachFound {
-    key: (Value, Value, u64, cut_craft_core::selection::Selection),
+    key: (Value, Value, u64, powerwhittle_core::selection::Selection),
     missed: Option<Missed>,
 }
 
@@ -56,7 +56,7 @@ impl super::CutCraftApp {
     pub(super) fn form_reach(&mut self) -> Option<Line> {
         let form = self.form.as_ref()?;
         // a drag knife has no flutes and is never too wide: nothing to check
-        if form.id == cut_craft_core::drag_knife::STRATEGY {
+        if form.id == powerwhittle_core::drag_knife::STRATEGY {
             return None;
         }
         let tool: Tool = serde_json::from_value(form.params.get("tool")?.clone()).ok()?;

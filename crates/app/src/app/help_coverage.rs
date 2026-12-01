@@ -268,7 +268,7 @@ pub(super) fn gaps(app: &CutCraftApp) -> Vec<Gap> {
         let schema = app
             .registry
             .get(&id)
-            .map(cut_craft_core::DynCommand::schema);
+            .map(powerwhittle_core::DynCommand::schema);
         gaps.extend(page_gaps(&id, &label, intro.as_deref(), schema.as_ref()));
     }
     for (action, name) in menu_actions(app) {

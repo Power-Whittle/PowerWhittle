@@ -2,9 +2,9 @@
 //! crossing themselves or each other, or with zero-length spans) and selects them, or fixes
 //! the zero-length spans.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -279,9 +279,9 @@ fn edges_cross((a, b): (Point, Point), (c, d): (Point, Point)) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(VectorValidator, crossed);
+    powerwhittle_core::contract_tests!(VectorValidator, crossed);
 
     /// A job with a problem to find: a bow tie.
     fn crossed() -> Document {

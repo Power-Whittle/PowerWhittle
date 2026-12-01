@@ -1,7 +1,7 @@
 #!/bin/bash
 # Packs the Linux program as a .deb (Debian, Ubuntu, Mint) and an .rpm (Fedora, openSUSE,
 # RHEL-likes), in dist/.
-#   scripts/linux-distro-packages [PROGRAM]  (default: target/release/cut-craft)
+#   scripts/linux-distro-packages [PROGRAM]  (default: target/release/powerwhittle)
 # Both install the same files: the program in /usr/bin, the desktop entry and icon, the
 # licence, and /usr/lib/powerwhittle/packaged-by, the note that tells the program its package
 # manager updates it (so Help > Check for Updates says how, and replaces nothing).
@@ -9,7 +9,7 @@
 # and rsvg-convert. MAINTAINER sets the packages' maintainer.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-program=${1:-target/release/cut-craft}
+program=${1:-target/release/powerwhittle}
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 maintainer=${MAINTAINER:-PowerWhittle <6624403+NoobyNull@users.noreply.github.com>}
 home=https://github.com/Power-Whittle/PowerWhittle

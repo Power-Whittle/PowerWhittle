@@ -32,7 +32,7 @@ fn placed(width: f32) -> [egui::Rect; 3] {
     let look = Look {
         units: Units::Mm,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,
@@ -103,7 +103,7 @@ fn a_size_has_x_and_y_in_a_row_under_its_picture_z_beside_it_and_a_padlock_in_it
     let look = Look {
         units: Units::Mm,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,

@@ -4,11 +4,11 @@
 
 use super::diagram::pt;
 use super::photo;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::cut_list::{Area, AreaKind, AreaShape, CutList, CutStock, SheetPhoto};
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::cut_list::{Area, AreaKind, AreaShape, CutList, CutStock, SheetPhoto};
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 
 /// What the window shows: the photo to pin by its corners, or the sheet to draw areas on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

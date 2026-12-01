@@ -3,9 +3,9 @@
 //! selected are joined into one at their closest ends; one is closed. A straight line bridges the gap, or a smooth
 //! curve carrying on from each end, or the ends both move to the point halfway between.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment, arc_to_cubics};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment, arc_to_cubics};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -219,7 +219,7 @@ fn move_start(path: &mut Path, to: Point) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, rejection, run_on};
+    use powerwhittle_core::testing::{document_with, rejection, run_on};
 
     fn line(a: (f64, f64), b: (f64, f64)) -> Path {
         Path::polyline(&[Point::new(a.0, a.1), Point::new(b.0, b.1)], false)
@@ -233,7 +233,7 @@ mod tests {
         ])
     }
 
-    cut_craft_core::contract_tests!(JoinCloseVectors, two_lines);
+    powerwhittle_core::contract_tests!(JoinCloseVectors, two_lines);
 
     fn joined(method: Method) -> Path {
         let mut doc = two_lines();

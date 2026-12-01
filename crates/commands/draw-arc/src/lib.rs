@@ -1,9 +1,9 @@
 //! Draw Arc: counter-clockwise from the start angle to the end angle.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment, polar};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment, polar};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -74,9 +74,9 @@ impl Command for DrawArc {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawArc);
+    powerwhittle_core::contract_tests!(DrawArc);
 
     #[test]
     fn runs_counter_clockwise_between_the_angles_and_stays_open() {

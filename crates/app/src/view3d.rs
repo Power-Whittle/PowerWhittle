@@ -1,8 +1,8 @@
 //! The 3D view: the simulated material as a lit block, turned, tilted, panned and zoomed.
 
-use cut_craft_core::glam::{DVec2, DVec3};
-use cut_craft_core::simulation::Material;
 use eframe::egui::{Color32, FontId, Mesh, Painter, Pos2, Rect, Rgba, Shape, Vec2, Visuals};
+use powerwhittle_core::glam::{DVec2, DVec3};
+use powerwhittle_core::simulation::Material;
 
 mod cube;
 pub mod gpu;
@@ -127,7 +127,7 @@ impl Orbit {
         }
         let turn = seconds.clamp(0.0, SPIN_LONGEST_STEP) * degrees_per_second.to_radians();
         Self::from_matrix(
-            self.matrix() * cut_craft_core::glam::DMat3::from_axis_angle(axis.normalize(), turn),
+            self.matrix() * powerwhittle_core::glam::DMat3::from_axis_angle(axis.normalize(), turn),
         )
     }
 
@@ -151,23 +151,27 @@ impl Orbit {
     /// x, and the picture turns anticlockwise for one about z.
     #[must_use]
     pub fn turned(self, by: DVec3) -> Self {
-        let screen = cut_craft_core::glam::DQuat::from_rotation_x(by.x)
-            * cut_craft_core::glam::DQuat::from_rotation_y(by.y)
-            * cut_craft_core::glam::DQuat::from_rotation_z(by.z);
-        Self::from_matrix(cut_craft_core::glam::DMat3::from_quat(screen) * self.matrix())
+        let screen = powerwhittle_core::glam::DQuat::from_rotation_x(by.x)
+            * powerwhittle_core::glam::DQuat::from_rotation_y(by.y)
+            * powerwhittle_core::glam::DQuat::from_rotation_z(by.z);
+        Self::from_matrix(powerwhittle_core::glam::DMat3::from_quat(screen) * self.matrix())
     }
 
     /// Job directions to the screen's (x right, y up, z towards the viewer).
-    fn matrix(self) -> cut_craft_core::glam::DMat3 {
+    fn matrix(self) -> powerwhittle_core::glam::DMat3 {
         let column = |v: DVec3| {
             let (p, depth) = self.project(v);
             DVec3::new(p.x, p.y, depth)
         };
-        cut_craft_core::glam::DMat3::from_cols(column(DVec3::X), column(DVec3::Y), column(DVec3::Z))
+        powerwhittle_core::glam::DMat3::from_cols(
+            column(DVec3::X),
+            column(DVec3::Y),
+            column(DVec3::Z),
+        )
     }
 
     /// The view whose [`Orbit::matrix`] is `m`.
-    fn from_matrix(m: cut_craft_core::glam::DMat3) -> Self {
+    fn from_matrix(m: powerwhittle_core::glam::DMat3) -> Self {
         // the job direction towards the viewer gives yaw and pitch, as `facing` does
         let towards = m.transpose() * DVec3::Z;
         let level = Self {
@@ -499,7 +503,7 @@ pub fn coarse(material: &Material, most: usize) -> Material {
 )]
 pub fn on_sheet(
     material: &Material,
-    area: cut_craft_core::geometry::Rect,
+    area: powerwhittle_core::geometry::Rect,
     most: usize,
 ) -> Material {
     let m = material;
@@ -586,7 +590,7 @@ const UNDER_PREVIEW: f64 = 0.01;
 /// sheet reaches under the preview's edge with no gap, and its own outer edge kept so its
 /// sides stand.
 #[expect(clippy::cast_precision_loss, reason = "cell indices")]
-pub fn holed(mut sheet: Material, hole: cut_craft_core::geometry::Rect) -> Material {
+pub fn holed(mut sheet: Material, hole: powerwhittle_core::geometry::Rect) -> Material {
     let ring = 2.0 * sheet.cell;
     let (inner_min, inner_max) = (hole.min + DVec2::splat(ring), hole.max - DVec2::splat(ring));
     for r in 0..sheet.rows {
@@ -907,8 +911,8 @@ impl Camera {
     /// Material coordinates to clip space over `area` (x and y across it, -1 to 1), placing
     /// points as [`Camera::screen`] does in `area`; depth runs from 0 at `reach` radii
     /// nearer than the middle to 1 as far behind it.
-    fn clip(&self, area: Rect, reach: f64) -> cut_craft_core::glam::DMat4 {
-        use cut_craft_core::glam::{DMat4, DVec4};
+    fn clip(&self, area: Rect, reach: f64) -> powerwhittle_core::glam::DMat4 {
+        use powerwhittle_core::glam::{DMat4, DVec4};
         let rotation = self.orbit.matrix();
         let (right, up, depth) = (rotation.row(0), rotation.row(1), rotation.row(2));
         let half = area.size() / 2.0;
@@ -1108,10 +1112,10 @@ pub fn turned_outline(screen: impl Fn(DVec3) -> Pos2, tip: DVec3, rings: &[[f64;
 /// [`turned_outline`] (out from the axis, up from the tip, mm): its cutting end (a V-bit's cone, a
 /// ball nose's ball) up to the top of its flutes, then its neck and shank, as the Bit
 /// Library draws it (a guess where a length is not set). Empty for a tool with no size.
-pub fn tool_parts(tool: &cut_craft_core::toolpath::Tool) -> Vec<Vec<[f64; 2]>> {
+pub fn tool_parts(tool: &powerwhittle_core::toolpath::Tool) -> Vec<Vec<[f64; 2]>> {
     // ponytail: every fourth point of the edge is round enough at a preview's size
     const EVERY: usize = 4;
-    let Some(shape) = cut_craft_tool_database::profile::outline(tool) else {
+    let Some(shape) = powerwhittle_tool_database::profile::outline(tool) else {
         return vec![];
     };
     let last = shape.edge.len().saturating_sub(1);
@@ -1266,8 +1270,8 @@ mod tests;
 #[cfg(test)]
 mod pick_tests {
     use super::*;
-    use cut_craft_core::document::Job;
     use eframe::egui::pos2;
+    use powerwhittle_core::document::Job;
 
     #[test]
     fn from_above_the_cell_under_the_cursor_is_picked_and_off_the_block_nothing() {

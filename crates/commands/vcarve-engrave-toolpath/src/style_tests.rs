@@ -2,8 +2,8 @@
 //! Lift between cuts (shallow in or depth out), and how few moves each makes.
 
 use super::*;
-use cut_craft_core::testing::made_toolpath;
-use cut_craft_core::toolpath::Toolpath;
+use powerwhittle_core::testing::made_toolpath;
+use powerwhittle_core::toolpath::Toolpath;
 
 /// A five-pointed star round (`x`, `y`), its points `r` from the middle.
 fn star(x: f64, y: f64, r: f64) -> Path {

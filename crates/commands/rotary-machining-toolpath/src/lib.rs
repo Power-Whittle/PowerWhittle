@@ -19,13 +19,13 @@
 //! material and of the chuck and tailstock: where they would not fit it leaves the material,
 //! and says so in red.
 
-use cut_craft_core::component::MachiningBoundary;
-use cut_craft_core::document::Document;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::toolpath::{Tool, ToolDatabase, ToolShape, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
-use cut_craft_rotary::{Cutter, Head, Stock};
-use cut_craft_rotary_carving::{
+use powerwhittle_core::component::MachiningBoundary;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::toolpath::{Tool, ToolDatabase, ToolShape, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
+use powerwhittle_rotary::{Cutter, Head, Stock};
+use powerwhittle_rotary_carving::{
     Carving, Details, Limit, NO_ROOM_FOR_MARK, Pass, Reach, angles, in_material, joined, left_note,
     limit_vectors, too_near,
 };
@@ -169,7 +169,7 @@ impl Command for RotaryMachiningToolpath {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // a limit with nothing in it makes an empty toolpath and says why, never refuses
-        let empty = cut_craft_rotary_carving::nothing_in(
+        let empty = powerwhittle_rotary_carving::nothing_in(
             doc,
             p.machining_boundary,
             p.machining_boundary_offset,
@@ -177,11 +177,11 @@ impl Command for RotaryMachiningToolpath {
         );
         let (toolpath, notes) = match empty {
             Some(why) => (
-                cut_craft_core::toolpath::made_by::<Self>(
+                powerwhittle_core::toolpath::made_by::<Self>(
                     p,
                     p.name.clone(),
                     p.tool.clone(),
-                    cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary),
+                    powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary),
                     vec![],
                 ),
                 vec![why],
@@ -334,7 +334,7 @@ fn made(doc: &Document, p: &Params) -> Result<(Toolpath, Vec<String>), CommandEr
     );
     toolpath.across = across;
     if !kept.is_empty() {
-        toolpath.params[cut_craft_core::toolpath::MADE_NOTES] = kept.clone().into();
+        toolpath.params[powerwhittle_core::toolpath::MADE_NOTES] = kept.clone().into();
     }
     notes.extend(kept);
     Ok((toolpath, notes))

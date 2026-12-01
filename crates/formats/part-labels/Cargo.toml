@@ -7,7 +7,7 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 fmt-cut-list = { path = "../cut-list" }
 # the QR code on each label; no image feature, the label draws the modules as SVG
 qrcode = { version = "0.14", default-features = false }
@@ -16,7 +16,7 @@ serde.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

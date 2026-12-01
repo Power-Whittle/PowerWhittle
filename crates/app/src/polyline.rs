@@ -6,7 +6,7 @@
 //! a double-click on the last point; Tab to close, Esc, or a click on the first point) into
 //! the command's params.
 
-use cut_craft_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::geometry::{Path, Point, Segment};
 
 /// A polyline being drawn.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -24,7 +24,7 @@ pub struct Draft {
     pub tabbed: bool,
     /// Edit Polyline: the open vector drawn on from (by id, turned to end where the drawing
     /// starts), which the drawing extends rather than making a new one.
-    pub extends: Option<(cut_craft_core::document::EntityId, Path)>,
+    pub extends: Option<(powerwhittle_core::document::EntityId, Path)>,
 }
 
 impl Draft {
@@ -105,7 +105,7 @@ impl Draft {
 
     /// Edit Polyline's result: the vector it extends with its spans added (closed back to
     /// the vector's start when `closed`), if it has a span.
-    pub fn extended(&self, closed: bool) -> Option<(cut_craft_core::document::EntityId, Path)> {
+    pub fn extended(&self, closed: bool) -> Option<(powerwhittle_core::document::EntityId, Path)> {
         let (id, base) = self.extends.as_ref()?;
         let tail = self.path(false, None)?;
         let mut path = base.clone();

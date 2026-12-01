@@ -1,8 +1,8 @@
 //! A vector's height: the Z a drawing file gave it (a DXF line's elevation), kept so a
 //! toolpath can set its cut depth from it.
 
-use cut_craft_core::testing::{document_with, square};
-use cut_craft_core::{Change, History};
+use powerwhittle_core::testing::{document_with, square};
+use powerwhittle_core::{Change, History};
 
 #[test]
 fn a_vectors_z_is_kept_undone_and_goes_with_it() {
@@ -46,7 +46,7 @@ fn a_vectors_z_is_saved_with_the_job() {
     let change = c.finish();
     History::default().apply(&mut doc, change).unwrap();
     let json = serde_json::to_string(&doc).unwrap();
-    let back: cut_craft_core::document::Document = serde_json::from_str(&json).unwrap();
+    let back: powerwhittle_core::document::Document = serde_json::from_str(&json).unwrap();
     assert_eq!(back.vector_z(ids[0]), Some(-2.0));
 }
 
@@ -58,26 +58,26 @@ struct Depth {
     depth: f64,
 }
 
-impl cut_craft_core::Command for Plunge {
+impl powerwhittle_core::Command for Plunge {
     const ID: &'static str = "plunge";
     type Params = Depth;
 
-    fn meta() -> cut_craft_core::Meta {
-        cut_craft_core::Meta {
+    fn meta() -> powerwhittle_core::Meta {
+        powerwhittle_core::Meta {
             label: "Plunge",
             group: "Toolpath Operations",
             icon: "",
             shortcut: "",
-            form: cut_craft_core::Form::TOOLPATH,
+            form: powerwhittle_core::Form::TOOLPATH,
         }
     }
 
     fn run(
-        doc: &cut_craft_core::document::Document,
+        doc: &powerwhittle_core::document::Document,
         p: &Depth,
-    ) -> Result<Change, cut_craft_core::CommandError> {
-        use cut_craft_core::glam::DVec3;
-        use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
+    ) -> Result<Change, powerwhittle_core::CommandError> {
+        use powerwhittle_core::glam::DVec3;
+        use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
         let (ids, paths) = doc.selected_paths(|_| true);
         let moves = paths.iter().map(|path| {
             let c = path.bounds().center();
@@ -100,7 +100,7 @@ impl cut_craft_core::Command for Plunge {
 
 #[test]
 fn a_toolpaths_selector_can_set_its_cut_depth_from_the_vectors_z() {
-    use cut_craft_core::selector::{Selector, kept};
+    use powerwhittle_core::selector::{Selector, kept};
     let mut doc = document_with(vec![square(0.0, 0.0, 10.0), square(50.0, 0.0, 10.0)]);
     let ids: Vec<_> = doc.vectors.keys().copied().collect();
     let mut history = History::default();
@@ -133,7 +133,7 @@ fn a_toolpaths_selector_can_set_its_cut_depth_from_the_vectors_z() {
         "off, the depth typed stands"
     );
 
-    let mut registry = cut_craft_core::Registry::default();
+    let mut registry = powerwhittle_core::Registry::default();
     registry.add::<Plunge>();
     let change = registry
         .get("plunge")

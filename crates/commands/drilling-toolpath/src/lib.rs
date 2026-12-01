@@ -5,11 +5,11 @@
 //! before cutting) warn in red when the bit is wider than a hole, or a hole much wider than
 //! the bit: cut those with a Pocket or a Profile (Inside) instead.
 
-use cut_craft_core::checks;
-use cut_craft_core::document::Document;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::checks;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -162,10 +162,10 @@ impl Command for DrillingToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::testing::made_toolpath;
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::testing::made_toolpath;
 
-    cut_craft_core::contract_tests!(DrillingToolpath);
+    powerwhittle_core::contract_tests!(DrillingToolpath);
 
     fn holes() -> Vec<Path> {
         vec![
@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn a_bit_not_the_size_of_the_holes_is_warned_of_at_the_forms_foot() {
-        let doc = cut_craft_core::testing::document_with(holes()); // 4 mm holes
+        let doc = powerwhittle_core::testing::document_with(holes()); // 4 mm holes
         let p = Params::default(); // a 6 mm bit
         let notes = DrillingToolpath::run(&doc, &p).unwrap().notes;
         assert_eq!(notes.len(), 1, "{notes:?}");
@@ -229,7 +229,7 @@ mod tests {
                 .take(4)
                 .collect()
         };
-        let safe = cut_craft_core::document::Job::default().clearance;
+        let safe = powerwhittle_core::document::Job::default().clearance;
         assert_eq!(rises(&Params::default()), [1.0, 1.0, 1.0, safe]);
         let previous = Params {
             retract: Retract::AbovePreviousPass,
@@ -253,11 +253,11 @@ mod tests {
 
     #[test]
     fn holes_are_drilled_in_the_order_picked_when_asked() {
-        use cut_craft_core::testing::document_with;
+        use powerwhittle_core::testing::document_with;
         let mut doc = document_with(holes());
         // picked right hole first
         let ids: Vec<_> = doc.selection.iter().copied().collect();
-        doc.selection = cut_craft_core::selection::Selection::default();
+        doc.selection = powerwhittle_core::selection::Selection::default();
         doc.selection.insert(ids[1]);
         doc.selection.insert(ids[0]);
         let first_x = |p: &Params| {

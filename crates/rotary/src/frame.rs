@@ -1,6 +1,6 @@
 //! The machine's frame and the part's, which turns with A.
 
-use cut_craft_core::glam::DVec3;
+use powerwhittle_core::glam::DVec3;
 
 /// Where the machine holds the bit: `along` the axis, `across` it (from the axis), the
 /// tip's `height` above the axis, and how far A has `turn`ed (radians). Turning A by a
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn the_part_frame_matches_the_unrolled_sheets_off_axis_rule() {
-        use cut_craft_core::rotary_axis::tip_of;
+        use powerwhittle_core::rotary_axis::tip_of;
         // a bit held 4 across, 26 up, A turned to 30 mm round a 30 radius part
         let (radius, round, across, height) = (30.0, 30.0, 4.0, 26.0);
         let tip = Pose::new(0.0, across, height, round / radius).tip();

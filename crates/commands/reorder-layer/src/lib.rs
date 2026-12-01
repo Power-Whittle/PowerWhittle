@@ -1,8 +1,8 @@
 //! Move Layer (the Layers List's arrows): a layer one place up or down the list, the order
 //! the layers are listed and drawn in. The list shows the document's last layer at the top.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -73,9 +73,9 @@ impl Command for ReorderLayer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, two_layers};
+    use powerwhittle_core::testing::{run_on, two_layers};
 
-    cut_craft_core::contract_tests!(ReorderLayer, two_layers);
+    powerwhittle_core::contract_tests!(ReorderLayer, two_layers);
 
     #[test]
     fn a_layer_moves_up_and_back_down_and_not_past_the_ends() {

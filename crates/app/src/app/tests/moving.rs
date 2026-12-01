@@ -442,7 +442,7 @@ fn ctrl_alt_s_saves_a_numbered_copy_and_leaves_the_file_as_it_was() {
 fn cut_craft_opens_to_a_blank_job_unless_classic_startup_flow_is_ticked() {
     let mut h = Harness::at_start();
     h.given_options(|o| {
-        o.default_job = Some(cut_craft_core::document::Job {
+        o.default_job = Some(powerwhittle_core::document::Job {
             width: 1220.0,
             height: 610.0,
             ..Default::default()

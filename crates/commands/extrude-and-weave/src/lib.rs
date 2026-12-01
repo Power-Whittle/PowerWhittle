@@ -7,10 +7,10 @@
 //! lowers the other, alternately along each rail.
 
 use cmd_two_rail_sweep::{Section, height as section_height};
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -417,7 +417,7 @@ struct Rail {
 
 impl Rail {
     fn new(path: &Path) -> Self {
-        let pts = path.flatten(cut_craft_core::polygon::TOLERANCE);
+        let pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
         let mut lengths = vec![0.0];
         for pair in pts.windows(2) {
             lengths.push(lengths[lengths.len() - 1] + pair[0].distance(pair[1]));
@@ -598,7 +598,7 @@ fn crossing(start: Point, end: Point, other: Point, other_end: Point) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on};
+    use powerwhittle_core::testing::{document_with, run_on};
 
     fn polyline(points: &[(f64, f64)], closed: bool) -> Path {
         let points: Vec<Point> = points.iter().map(|&(x, y)| Point::new(x, y)).collect();
@@ -619,7 +619,7 @@ mod tests {
         doc.components.values().last().unwrap().clone()
     }
 
-    cut_craft_core::contract_tests!(ExtrudeAndWeave, rail_and_section);
+    powerwhittle_core::contract_tests!(ExtrudeAndWeave, rail_and_section);
 
     #[test]
     fn a_triangle_swept_along_a_line_is_a_ridge() {
@@ -803,7 +803,7 @@ mod tests {
 
     #[test]
     fn needs_rails_and_an_open_section() {
-        let doc = document_with(vec![cut_craft_core::testing::square(0.0, 0.0, 5.0)]);
+        let doc = document_with(vec![powerwhittle_core::testing::square(0.0, 0.0, 5.0)]);
         assert!(ExtrudeAndWeave::run(&doc, &Params::default()).is_err());
     }
 }

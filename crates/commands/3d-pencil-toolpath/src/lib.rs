@@ -4,16 +4,16 @@
 
 mod valleys;
 
-use cut_craft_core::component::{MachiningBoundary, machining_boundary, placed_model};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, inside};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::progress;
-use cut_craft_core::simulation::rest_areas;
-use cut_craft_core::toolpath::{
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, inside};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::progress;
+use powerwhittle_core::simulation::rest_areas;
+use powerwhittle_core::toolpath::{
     Drop, Tool, ToolDatabase, ToolShape, Toolpath, cut_points, follow_linked, made_by,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -113,7 +113,7 @@ impl Command for PencilToolpath3d {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let (toolpath, notes) = pencil(doc, p, cut_craft_core::accuracy::get().finishing_3d)?;
+        let (toolpath, notes) = pencil(doc, p, powerwhittle_core::accuracy::get().finishing_3d)?;
         let mut c = Change::builder(doc);
         c.add_toolpath(toolpath);
         for note in notes {
@@ -246,12 +246,12 @@ fn pencil(doc: &Document, p: &Params, gouge: f64) -> Result<(Toolpath, Vec<Strin
 /// The valley lines over `surface` sharper than `sharpest` degrees for `tool`'s tip, where
 /// `wanted` says yes, each smoothed and with whether it closes on itself.
 fn valley_lines(
-    surface: &cut_craft_core::simulation::Material,
+    surface: &powerwhittle_core::simulation::Material,
     tool: &Tool,
     sharpest: f64,
     wanted: &dyn Fn(Point) -> bool,
 ) -> Vec<(Vec<Point>, bool)> {
-    let tips = cut_craft_core::compute::compute().drop_everywhere(surface, tool);
+    let tips = powerwhittle_core::compute::compute().drop_everywhere(surface, tool);
     let grid = valleys::Grid {
         values: &tips,
         columns: surface.columns,
@@ -315,12 +315,12 @@ fn boundary_vectors(doc: &Document, limit: MachiningBoundary) -> Vec<EntityId> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::domed;
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::component::model;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::domed;
+    use powerwhittle_core::toolpath::MoveKind;
 
-    cut_craft_core::contract_tests!(PencilToolpath3d, domed);
+    powerwhittle_core::contract_tests!(PencilToolpath3d, domed);
 
     const MIDDLE: Point = Point::new(20.0, 20.0);
 
@@ -492,7 +492,7 @@ mod tests {
     fn a_selected_vectors_boundary_is_kept_so_the_toolpath_recalculates() {
         let mut doc = domed();
         let mut c = Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 40.0));
+        let id = c.add(powerwhittle_core::testing::square(0.0, 0.0, 40.0));
         c.select([id]);
         doc.apply(&c.finish()).unwrap();
         let p = Params {
@@ -503,7 +503,7 @@ mod tests {
             .unwrap();
         let (&tp, made) = doc.toolpaths.iter().next().unwrap();
         assert_eq!(made.vectors, [id]);
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<PencilToolpath3d>();
         let again = r.recalculate(&doc, tp);
         assert!(again.is_ok(), "{:?}", again.err());
@@ -511,14 +511,14 @@ mod tests {
 
     /// A job with valleys to clean: four domes run together, and a round-topped wall.
     fn valleys_job() -> Document {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::Rect;
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::Rect;
         let mut doc = Document {
-            job: cut_craft_core::document::Job {
+            job: powerwhittle_core::document::Job {
                 width: 60.0,
                 height: 40.0,
                 thickness: 12.0,
-                ..cut_craft_core::document::Job::default()
+                ..powerwhittle_core::document::Job::default()
             },
             ..Document::default()
         };

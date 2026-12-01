@@ -11,11 +11,11 @@ name = "make-staunton-pack"
 path = "src/main.rs"
 
 [dependencies]
-cut-craft-content-pack = { path = "../../content-pack" }
+powerwhittle-content-pack = { path = "../../content-pack" }
 cmd-3d-finishing-toolpath = { path = "../../commands/3d-finishing-toolpath" }
 cmd-3d-roughing-toolpath = { path = "../../commands/3d-roughing-toolpath" }
 cmd-drilling-toolpath = { path = "../../commands/drilling-toolpath" }
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 fmt-export-as-stl = { path = "../../formats/export-as-stl" }
 glam.workspace = true
 

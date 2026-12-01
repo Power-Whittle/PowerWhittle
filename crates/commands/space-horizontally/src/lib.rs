@@ -1,8 +1,8 @@
 //! Space Horizontally: evenly spaces the selected objects along x, the outermost staying put.
 
-use cut_craft_core::Sequence;
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::Sequence;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -57,12 +57,12 @@ impl Command for SpaceHorizontally {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(SpaceHorizontally);
+    powerwhittle_core::contract_tests!(SpaceHorizontally);
 
-    fn at(x: f64) -> cut_craft_core::geometry::Path {
+    fn at(x: f64) -> powerwhittle_core::geometry::Path {
         let p = if false {
             Point::new(0.0, x)
         } else {
@@ -132,13 +132,13 @@ mod tests {
 #[cfg(test)]
 #[test]
 fn inside_the_last_vector_the_gaps_at_its_edges_match_those_between() {
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
     // two 10 wide squares picked, then a 100 wide frame: three gaps of 80 / 3
-    let frame = cut_craft_core::geometry::Path::polyline(
+    let frame = powerwhittle_core::geometry::Path::polyline(
         &[
-            cut_craft_core::geometry::Point::new(0.0, -20.0),
-            cut_craft_core::geometry::Point::new(100.0, -20.0),
-            cut_craft_core::geometry::Point::new(100.0, 40.0),
+            powerwhittle_core::geometry::Point::new(0.0, -20.0),
+            powerwhittle_core::geometry::Point::new(100.0, -20.0),
+            powerwhittle_core::geometry::Point::new(100.0, 40.0),
         ],
         true,
     );

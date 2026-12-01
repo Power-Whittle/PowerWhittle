@@ -1,8 +1,8 @@
 //! Delete Point: the node under the point goes; its spans become one line.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct DeletePoint;
 
@@ -36,10 +36,10 @@ impl Command for DeletePoint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(DeletePoint);
+    powerwhittle_core::contract_tests!(DeletePoint);
 
     #[test]
     fn the_corner_goes() {

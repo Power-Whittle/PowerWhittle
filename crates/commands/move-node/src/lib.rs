@@ -1,10 +1,10 @@
 //! Move Node: the node under the point is dragged to a new place. Move Handle: a Bézier
 //! span's handle is dragged to bend the span.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -87,10 +87,10 @@ impl Command for MoveHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(MoveNode);
+    powerwhittle_core::contract_tests!(MoveNode);
 
     #[test]
     fn the_corner_moves() {
@@ -105,8 +105,8 @@ mod tests {
 
     mod move_handle {
         use super::*;
-        use cut_craft_core::geometry::Segment;
-        cut_craft_core::contract_tests!(MoveHandle, curved_sample);
+        use powerwhittle_core::geometry::Segment;
+        powerwhittle_core::contract_tests!(MoveHandle, curved_sample);
 
         /// The sample with its square's bottom side a Bézier, the first handle pulled in
         /// beside the corner, where the default settings point.

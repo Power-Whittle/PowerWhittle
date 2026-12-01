@@ -1,9 +1,9 @@
 //! Draw Rectangle: drag from one corner to the opposite one, or type its position and size. Its
 //! corners can be square, rounded or notched; it is a closed vector.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -223,10 +223,10 @@ mod tests {
         );
         assert!(DrawRectangle::params_from(&skewed, &Params::default()).is_none());
     }
-    use cut_craft_core::geometry::Rect;
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::geometry::Rect;
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawRectangle);
+    powerwhittle_core::contract_tests!(DrawRectangle);
 
     fn params(corners: Corners) -> Params {
         Params {
@@ -324,7 +324,7 @@ mod tests {
 
     #[test]
     fn a_drag_sets_the_corner_and_size_and_keeps_the_corner_style() {
-        let drag = cut_craft_core::Drag {
+        let drag = powerwhittle_core::Drag {
             start: Point::new(10.0, 20.0),
             end: Point::new(4.0, 2.0),
             from_center: false,

@@ -2,9 +2,9 @@
 //! visible component's heights, base heights and tilts, and the shown levels' base heights,
 //! by the same factor. Components on hidden levels are left as they are.
 
-use cut_craft_core::component::{Combine, model_at_resolution, shown_components};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::component::{Combine, model_at_resolution, shown_components};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -112,9 +112,9 @@ impl Command for ScaleModelZHeight {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::domed;
+    use powerwhittle_core::testing::domed;
 
-    cut_craft_core::contract_tests!(ScaleModelZHeight, domed);
+    powerwhittle_core::contract_tests!(ScaleModelZHeight, domed);
 
     #[test]
     fn the_model_ends_the_height_asked_for() {
@@ -155,7 +155,7 @@ mod tests {
 
     #[test]
     fn components_on_hidden_levels_are_left_alone() {
-        use cut_craft_core::component::Level;
+        use powerwhittle_core::component::Level;
         let mut doc = domed();
         let mut on_hidden = doc.components.values().next().unwrap().clone();
         on_hidden.level = 1;
@@ -173,7 +173,7 @@ mod tests {
         let change = ScaleModelZHeight::run(&doc, &p).unwrap();
         doc.apply(&change).unwrap();
         let kept = doc.components.values().last().unwrap();
-        assert!(cut_craft_core::component::same_heights(
+        assert!(powerwhittle_core::component::same_heights(
             &kept.heights,
             &on_hidden.heights
         ));

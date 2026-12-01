@@ -188,7 +188,7 @@ impl CutCraftApp {
             return;
         }
         let (job, grid) = (self.doc.job, self.preview_grid());
-        let cuts: Vec<cut_craft_core::toolpath::Toolpath> =
+        let cuts: Vec<powerwhittle_core::toolpath::Toolpath> =
             (self.doc.other_side.toolpaths.values())
                 .filter(|t| t.visible || !visible_only)
                 .cloned()
@@ -201,16 +201,16 @@ impl CutCraftApp {
             move || {
                 let mut other = Material::over(&job, grid.area, grid.cell);
                 for (i, t) in cuts.iter().enumerate() {
-                    if cut_craft_core::progress::cancelled() {
+                    if powerwhittle_core::progress::cancelled() {
                         break;
                     }
-                    cut_craft_core::progress::stage(&format!(
+                    powerwhittle_core::progress::stage(&format!(
                         "{} ({} of {})",
                         t.name,
                         i + 1,
                         cuts.len()
                     ));
-                    cut_craft_core::progress::part_weighted(i, &weights, || other.cut(t));
+                    powerwhittle_core::progress::part_weighted(i, &weights, || other.cut(t));
                 }
                 other
             },
@@ -235,7 +235,9 @@ impl CutCraftApp {
 
     /// What a preview cuts: the job's toolpaths, or (Toolpath Tiling with a tile active)
     /// only the active tile's moves, at the machine's corner or in their original place.
-    pub(in super::super) fn preview_source(&self) -> Cow<'_, cut_craft_core::document::Document> {
+    pub(in super::super) fn preview_source(
+        &self,
+    ) -> Cow<'_, powerwhittle_core::document::Document> {
         match self.doc.tiling.and_then(|t| t.preview(&self.doc)) {
             Some(tiled) => Cow::Owned(tiled),
             None => Cow::Borrowed(&self.doc),
@@ -254,7 +256,7 @@ impl CutCraftApp {
     ) {
         self.finish_playback();
         let source = self.preview_source();
-        let (list, marks): (Vec<cut_craft_core::toolpath::Toolpath>, Vec<u32>) = toolpaths
+        let (list, marks): (Vec<powerwhittle_core::toolpath::Toolpath>, Vec<u32>) = toolpaths
             .iter()
             .filter_map(|&id| Some((source.toolpaths.get(&id)?.clone(), self.preview_mark(id))))
             .unzip();
@@ -266,7 +268,7 @@ impl CutCraftApp {
         let played = checked.clone();
         // the toolpaths cut before these clear material out of the parts' way, so they are
         // checked too (in cutting order), though only these are reported
-        let earlier: Vec<(EntityId, cut_craft_core::toolpath::Toolpath)> = (source.toolpaths)
+        let earlier: Vec<(EntityId, powerwhittle_core::toolpath::Toolpath)> = (source.toolpaths)
             .iter()
             .take_while(|(id, _)| !checked.contains(id))
             .map(|(&id, t)| (id, t.clone()))
@@ -301,11 +303,11 @@ impl CutCraftApp {
             &what,
             "preview:ready",
             move || {
-                let list: Vec<&cut_craft_core::toolpath::Toolpath> = list.iter().collect();
+                let list: Vec<&powerwhittle_core::toolpath::Toolpath> = list.iter().collect();
                 let collided = {
                     let ids: Vec<EntityId> =
                         earlier.iter().map(|(id, _)| *id).chain(checked).collect();
-                    let all: Vec<&cut_craft_core::toolpath::Toolpath> = earlier
+                    let all: Vec<&powerwhittle_core::toolpath::Toolpath> = earlier
                         .iter()
                         .map(|(_, t)| t)
                         .chain(list.iter().copied())
@@ -315,8 +317,9 @@ impl CutCraftApp {
                     collided.retain(|id, _| !earlier.iter().any(|(e, _)| e == id));
                     collided
                 };
-                let playback = cut_craft_core::playback::Playback::planned(start, &list, &motion)
-                    .marked(&marks);
+                let playback =
+                    powerwhittle_core::playback::Playback::planned(start, &list, &motion)
+                        .marked(&marks);
                 let turning = making.map(super::super::turning::Making::make);
                 (playback, collided, turning)
             },
@@ -368,7 +371,7 @@ impl CutCraftApp {
         self.finish_playback();
         self.player.kept = None;
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-preview-closed-job-changed"));
+            .set_message(&powerwhittle_i18n::tr!("status-preview-closed-job-changed"));
     }
 
     /// Once Job Setup changes the block's size, thickness or place, the preview of the old
@@ -379,7 +382,7 @@ impl CutCraftApp {
         if self.preview.drop_old(|m| !m.lies_on(&job)) {
             self.preview_changed();
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-preview-new-material"));
+                .set_message(&powerwhittle_i18n::tr!("status-preview-new-material"));
         }
     }
 
@@ -418,7 +421,7 @@ impl CutCraftApp {
     /// stops it too. Once stopped or played through they stay, to scrub it again, with
     /// Close in place of Stop, till another preview, Reset Preview or another job.
     pub(in super::super) fn playback_bar(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Toolpath playback bar");
+        powerwhittle_bug_report::mark(ui, "Toolpath playback bar");
         let kept = self.player.playback.is_none();
         let Some(playback) = self.player.playback.as_ref().or(self.player.kept.as_ref()) else {
             return;

@@ -1,6 +1,6 @@
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, History};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, History};
 
 fn p(x: f64, y: f64) -> Point {
     Point::new(x, y)
@@ -94,7 +94,7 @@ fn crossing_does_not_select_a_shape_whose_hole_contains_the_box() {
 
 #[test]
 fn a_vector_selector_takes_only_circles_or_only_circles_of_a_size() {
-    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    use powerwhittle_core::selector::{Circles, ClosedKind, Selector};
     let mut doc = doc();
     let mut c = Change::builder(&doc);
     let small = c.add(Path::circle(p(80.0, 50.0), 3.0));
@@ -122,7 +122,7 @@ fn a_vector_selector_takes_only_circles_or_only_circles_of_a_size() {
 
 #[test]
 fn a_toolpaths_selector_can_take_the_circles_its_bit_fits() {
-    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    use powerwhittle_core::selector::{Circles, ClosedKind, Selector};
     let mut doc = doc();
     let mut c = Change::builder(&doc);
     let small = c.add(Path::circle(p(80.0, 50.0), 3.0));

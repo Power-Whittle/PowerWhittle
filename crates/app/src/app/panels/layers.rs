@@ -51,13 +51,13 @@ impl CutCraftApp {
     }
 
     pub(in super::super) fn layers_panel(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Layers tab");
+        powerwhittle_bug_report::mark(ui, "Layers tab");
         self.layer_order_arrows(ui);
         let edge = ui.spacing().interact_size.y;
         let label = |id: &str| self.registry.get(id).map_or("", |c| c.meta().label);
         let mut clicked: Option<(LayerId, &str)> = None;
         let mut chosen = None;
-        let shown = |l: &&cut_craft_core::document::Layer| {
+        let shown = |l: &&powerwhittle_core::document::Layer| {
             !self.layers_on_sheet
                 || l.id == self.doc.current_layer
                 || self.doc.vectors_on(l.id).next().is_some()
@@ -153,7 +153,7 @@ impl CutCraftApp {
     /// The Library tab: its folders, and the chosen folder's clipart to add to the project.
     pub(in super::super) fn clipart_panel(&mut self, ui: &mut egui::Ui) {
         use crate::clipart::Picked;
-        cut_craft_bug_report::mark(ui, "Library tab");
+        powerwhittle_bug_report::mark(ui, "Library tab");
         let importable: crate::clipart::Importable = (self.registry.importers())
             .flat_map(|i| i.format.extensions)
             .map(|e| e.to_lowercase())
@@ -165,7 +165,7 @@ impl CutCraftApp {
             Some(Picked::AddFolder) => self.invoke(ui.ctx(), "add_clipart_folder"),
             Some(Picked::ShowFolder(folder)) => {
                 if let Err(e) = files::show_folder(&folder) {
-                    self.status.set_message(&cut_craft_i18n::tr!(
+                    self.status.set_message(&powerwhittle_i18n::tr!(
                         "status-could-not-show",
                         path = folder.display().to_string(),
                         error = e.to_string()
@@ -216,7 +216,7 @@ impl CutCraftApp {
                     self.import_file(&path);
                 }
             } else {
-                self.status.set_message(&cut_craft_i18n::tr!(
+                self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-file-gone",
                     path = path.display().to_string()
                 ));
@@ -231,7 +231,7 @@ impl CutCraftApp {
     pub(in super::super) fn import_clipart(
         &mut self,
         path: &std::path::Path,
-        at: Option<cut_craft_core::geometry::Point>,
+        at: Option<powerwhittle_core::geometry::Point>,
         level: Option<crate::clipart::ToLevel>,
     ) {
         let name = path
@@ -250,7 +250,7 @@ impl CutCraftApp {
                 let mut c = Change::builder(&self.doc);
                 c.set_level(
                     id,
-                    Some(cut_craft_core::component::Level {
+                    Some(powerwhittle_core::component::Level {
                         name: name.clone(),
                         ..Default::default()
                     }),
@@ -284,9 +284,9 @@ impl CutCraftApp {
                 Some(at) => centred_on(c, at),
                 None => c,
             })
-            .map_err(cut_craft_core::CommandError::Failed);
+            .map_err(powerwhittle_core::CommandError::Failed);
         // dropped at a point, other units are scaled about it
-        let pivot = at.unwrap_or(cut_craft_core::geometry::Point::ZERO);
+        let pivot = at.unwrap_or(powerwhittle_core::geometry::Point::ZERO);
         self.record_import(change, &format!("Imported {}", path.display()), pivot);
     }
 
@@ -316,8 +316,8 @@ impl CutCraftApp {
             &importing(path),
             move || files::import(&registry, &doc, &reading),
             move |app, change| {
-                let change = change.map_err(cut_craft_core::CommandError::Failed);
-                app.record_import(change, &done, cut_craft_core::geometry::Point::ZERO);
+                let change = change.map_err(powerwhittle_core::CommandError::Failed);
+                app.record_import(change, &done, powerwhittle_core::geometry::Point::ZERO);
             },
         );
     }
@@ -326,7 +326,7 @@ impl CutCraftApp {
     /// marked) and its Add New Sheet button. A click activates a sheet; a right-click has its
     /// menu.
     pub(in super::super) fn sheets_panel(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Sheets tab");
+        powerwhittle_bug_report::mark(ui, "Sheets tab");
         ui.strong(tr!("panels-sheets-list"));
         let units = self.doc.job.units;
         let (mut activate, mut chosen) = (None, None);
@@ -379,7 +379,7 @@ impl CutCraftApp {
         menu: impl FnOnce() -> Vec<gui::MenuItem>,
     ) -> Option<String> {
         let mut clicked = None;
-        cut_craft_bug_report::context_menu(response, |ui| {
+        powerwhittle_bug_report::context_menu(response, |ui| {
             let menus = Menus {
                 available: &|id| self.available(id),
                 why: &|id| self.unavailable_why(id),

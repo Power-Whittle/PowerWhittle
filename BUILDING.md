@@ -112,16 +112,16 @@ Do this once on a new machine or a fresh clone.
 1. Build the release binary:
 
    ```bash
-   cargo build --release -p cut-craft
+   cargo build --release -p powerwhittle
    ```
 
    The first build takes several minutes; later ones take about three. The program is
-   `target/release/cut-craft`.
+   `target/release/powerwhittle`.
 
 2. Run it:
 
    ```bash
-   cargo run --release -p cut-craft
+   cargo run --release -p powerwhittle
    ```
 
 3. To run the same checks the commit hook runs, without committing:
@@ -178,7 +178,7 @@ To cut a release:
    they still match, skip this step:
 
    ```bash
-   cargo run --release -p cut-craft -- --screenshots docs/screenshots
+   cargo run --release -p powerwhittle -- --screenshots docs/screenshots
    ```
 
    The app opens, sets up each scene, saves it as `docs/screenshots/NN-name.png` and quits

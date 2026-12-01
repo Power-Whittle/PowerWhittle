@@ -2,8 +2,8 @@
 //! bottom up, so the order changes the model. The two levels trade ids, their components
 //! going with them.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -46,7 +46,7 @@ impl Command for ReorderLevel {
         let moving = doc
             .levels
             .get(&p.level)
-            .ok_or_else(|| cut_craft_core::gone("level"))?;
+            .ok_or_else(|| powerwhittle_core::gone("level"))?;
         let other = match p.direction {
             Direction::Up => doc.levels.range(p.level + 1..).next(),
             Direction::Down => doc.levels.range(..p.level).next_back(),
@@ -75,9 +75,9 @@ impl Command for ReorderLevel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Level;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::component::Level;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{domed, run_on};
 
     /// The dome on the first level, and an empty "Top" level above it.
     fn two_levels() -> Document {
@@ -94,7 +94,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(ReorderLevel, two_levels);
+    powerwhittle_core::contract_tests!(ReorderLevel, two_levels);
 
     #[test]
     fn a_level_moves_up_with_its_components() {

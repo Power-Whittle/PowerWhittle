@@ -8,10 +8,10 @@
 //! that do not fit are counted in red at the foot of the form, and the parts left out are
 //! selected where they were.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -475,7 +475,7 @@ fn place(doc: &Document, p: &Params, parts: &[Part], fresh: impl Fn() -> Grid) -
             .map(|spin| spin * DAffine2::from_translation(-part.bounds.center()))
             .collect();
         let wanted = if part.filler {
-            cut_craft_core::accuracy::get().nest_fillers
+            powerwhittle_core::accuracy::get().nest_fillers
         } else {
             p.copies.max(1) as usize
         };
@@ -505,7 +505,7 @@ fn place(doc: &Document, p: &Params, parts: &[Part], fresh: impl Fn() -> Grid) -
             }
             sheet += 1;
             if sheet == grids.len() {
-                if !p.more_sheets || grids.len() > cut_craft_core::accuracy::get().nest_sheets {
+                if !p.more_sheets || grids.len() > powerwhittle_core::accuracy::get().nest_sheets {
                     break;
                 }
                 grids.push(fresh());
@@ -547,7 +547,7 @@ fn write(
     left: &[EntityId],
     note: Option<String>,
 ) -> Change {
-    use cut_craft_core::document::{Sheet, SheetObjects, StoredVector};
+    use powerwhittle_core::document::{Sheet, SheetObjects, StoredVector};
     let mut c = Change::builder(doc);
     let mut made = Vec::new();
     let mirror = doc.job.double_sided.map(|d| d.flip.mirror(doc.job.area()));
@@ -707,14 +707,14 @@ impl Grid {
             for column in n(lo.x)..=n(hi.x) {
                 let q = Point::new(column as f64, row as f64) * self.cell;
                 let near = turned.iter().any(|r| {
-                    cut_craft_core::geometry::polyline_distance(r, q) <= grow + self.cell / 2.0
+                    powerwhittle_core::geometry::polyline_distance(r, q) <= grow + self.cell / 2.0
                 });
                 let within = if holes {
-                    cut_craft_core::geometry::inside(&turned, q)
+                    powerwhittle_core::geometry::inside(&turned, q)
                 } else {
                     turned
                         .iter()
-                        .any(|r| cut_craft_core::geometry::inside(std::slice::from_ref(r), q))
+                        .any(|r| powerwhittle_core::geometry::inside(std::slice::from_ref(r), q))
                 };
                 if near || within {
                     cells.push((column, row));
@@ -782,9 +782,10 @@ impl Grid {
         for row in 0..self.rows {
             for column in 0..self.columns {
                 let q = self.centre((column as i64, row as i64));
-                let clear = cut_craft_core::geometry::inside(rings, q)
+                let clear = powerwhittle_core::geometry::inside(rings, q)
                     && rings.iter().all(|r| {
-                        cut_craft_core::geometry::polyline_distance(r, q) >= edge + self.cell / 2.0
+                        powerwhittle_core::geometry::polyline_distance(r, q)
+                            >= edge + self.cell / 2.0
                     });
                 if !clear {
                     self.full[row * self.columns + column] = true;
@@ -862,11 +863,11 @@ fn nothing_fits() -> CommandError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on, square};
+    use powerwhittle_core::testing::{document_with, run_on, square};
 
     #[test]
     fn true_shapes_fill_a_ring_s_hole_and_nest_copies() {
-        use cut_craft_core::geometry::Path;
+        use powerwhittle_core::geometry::Path;
         // a 60 mm frame with a 40 mm hole (one part: its two squares), and a 10 mm square
         let mut doc = document_with(vec![
             square(300.0, 300.0, 60.0),
@@ -919,7 +920,7 @@ mod tests {
 
     /// Parts each over half the material's width and height: only one fits.
     fn too_many_parts() -> Document {
-        use cut_craft_core::geometry::Path;
+        use powerwhittle_core::geometry::Path;
         let doc = Document::default();
         let size = 0.6 * doc.job.area().size();
         let part = |x: f64| {
@@ -997,8 +998,8 @@ mod tests {
         assert_eq!(change.notes, Vec::<String>::new());
     }
 
-    use cut_craft_core::document::{Layer, LayerId};
-    use cut_craft_core::geometry::Path;
+    use powerwhittle_core::document::{Layer, LayerId};
+    use powerwhittle_core::geometry::Path;
 
     /// `doc` with a layer `name` holding the vectors `ids`.
     fn on_layer(doc: &mut Document, name: &str, ids: &[EntityId]) {
@@ -1145,7 +1146,7 @@ mod tests {
 
     #[test]
     fn a_two_sided_part_takes_its_other_side_with_it() {
-        use cut_craft_core::document::{DoubleSided, Flip, StoredVector};
+        use powerwhittle_core::document::{DoubleSided, Flip, StoredVector};
         let mut doc = document_with(vec![square(400.0, 200.0, 50.0)]);
         doc.job.double_sided = Some(DoubleSided {
             flip: Flip::Horizontal,
@@ -1195,13 +1196,13 @@ mod tests {
         ])
     }
 
-    cut_craft_core::contract_tests!(NestParts, scattered);
+    powerwhittle_core::contract_tests!(NestParts, scattered);
 
     fn boxes(doc: &Document) -> Vec<Rect> {
         let mut v: Vec<Rect> = doc
             .vectors
             .values()
-            .map(cut_craft_core::geometry::Path::bounds)
+            .map(powerwhittle_core::geometry::Path::bounds)
             .filter(|r| r.size().x > 50.0)
             .collect();
         v.sort_by(|a, b| a.min.x.total_cmp(&b.min.x));

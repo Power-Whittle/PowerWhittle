@@ -55,8 +55,8 @@ fn a_toolpath_preview_becomes_a_component() {
 /// follows the settings as they change; Apply in it traces into the job.
 #[test]
 fn trace_bitmap_previews_in_its_window_and_follows_the_settings() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     // white round a red square and a blue one
@@ -409,15 +409,15 @@ fn preview_visible_leaves_hidden_toolpaths_out() {
 
 #[test]
 fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::toolpath::{Move, MoveKind, Tool, Toolpath};
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
     let mut h = Harness::new();
     h.given_document(|d| {
         d.job.width = 100.0;
         d.job.height = 100.0;
     });
     let job = h.doc().job;
-    let mut m = cut_craft_core::simulation::Material::new(&job, 200);
+    let mut m = powerwhittle_core::simulation::Material::new(&job, 200);
     // a ring cut right through round the middle
     let ring = [
         (30.0, 30.0),
@@ -454,7 +454,10 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
     // the middle of the view is the part: it goes, the waste round it stays
     assert!(h.remove_preview_piece(fit, fit.center()));
     let sim = h.previewed().unwrap();
-    let at = |x, y| sim.at(cut_craft_core::geometry::Point::new(x, y)).unwrap();
+    let at = |x, y| {
+        sim.at(powerwhittle_core::geometry::Point::new(x, y))
+            .unwrap()
+    };
     assert!(at(50.0, 50.0).is_nan());
     assert_eq!(at(5.0, 5.0), 0.0);
     assert!(
@@ -469,7 +472,9 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
 fn double_clicking_an_uncut_preview_leaves_the_block() {
     let mut h = Harness::new();
     let job = h.doc().job;
-    h.given_previewed(Some(cut_craft_core::simulation::Material::new(&job, 200)));
+    h.given_previewed(Some(powerwhittle_core::simulation::Material::new(
+        &job, 200,
+    )));
     h.given_orbit(view3d::Orbit::TOP);
     let fit = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(400.0, 400.0));
     assert!(
@@ -517,7 +522,7 @@ fn a_double_sided_preview_cuts_both_sides_and_turns_over_with_the_job() {
     let mut h = Harness::new();
     h.given_animated_preview(false);
     h.given_document(|d| {
-        d.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        d.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
     });
     // a pocket on this side, a pocket on the other
     let pocket = |h: &mut Harness| {
@@ -562,7 +567,7 @@ fn undoing_swap_sides_turns_the_preview_back_and_redo_turns_it_over_again() {
     let mut h = Harness::new();
     h.given_animated_preview(false);
     h.given_document(|d| {
-        d.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        d.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
     });
     h.rectangle(10.0, 10.0, 40.0, 40.0);
     h.invoke("pocket_toolpath");
@@ -602,7 +607,7 @@ fn undoing_swap_sides_turns_the_preview_back_and_redo_turns_it_over_again() {
 #[test]
 fn toolpath_groups_are_listed_picked_previewed_saved_as_one_and_joined_by_new_toolpaths() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::three_toolpaths());
+    h.open_document(powerwhittle_core::testing::three_toolpaths());
     h.given_job_screen();
     h.pin(Page::Toolpaths);
     // Group Visible, with the third toolpath hidden
@@ -693,7 +698,7 @@ fn previewing_several_toolpaths_off_the_windows_thread_says_how_many() {
 fn a_double_sided_preview_cuts_the_other_side_off_the_windows_thread_too() {
     let mut h = Harness::new();
     h.given_document(|d| {
-        d.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        d.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
     });
     let pocket = |h: &mut Harness| {
         h.rectangle(10.0, 10.0, 40.0, 40.0);
@@ -718,7 +723,7 @@ fn a_double_sided_preview_cuts_the_other_side_off_the_windows_thread_too() {
 
 #[test]
 fn a_component_from_the_toolpath_preview_goes_on_the_top_shown_level_and_says_so() {
-    use cut_craft_core::component::Level;
+    use powerwhittle_core::component::Level;
     let mut h = Harness::new();
     // the first level hidden, a second one shown above it
     h.given_document(|d| {
@@ -732,7 +737,7 @@ fn a_component_from_the_toolpath_preview_goes_on_the_top_shown_level_and_says_so
         );
     });
     let job = h.doc().job;
-    h.given_previewed(Some(cut_craft_core::simulation::Material::new(&job, 50)));
+    h.given_previewed(Some(powerwhittle_core::simulation::Material::new(&job, 50)));
     h.component_from_preview();
     assert_eq!(h.doc().components.values().last().unwrap().level, 1);
     assert!(
@@ -829,7 +834,7 @@ fn undo_last_preview_after_swap_sides_brings_the_preview_back_turned_over_with_t
     let mut h = Harness::new();
     h.given_animated_preview(false);
     h.given_document(|d| {
-        d.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        d.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
     });
     h.rectangle(10.0, 10.0, 40.0, 40.0);
     h.invoke("pocket_toolpath");

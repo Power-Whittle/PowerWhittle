@@ -2,8 +2,8 @@
 //! or one in a corner of the other (picture in picture); ⇄ swaps them.
 
 use super::{CutCraftApp, Split, View, egui};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The narrowest a view in a split may be dragged; past it the split ends and the other
 /// view has the whole room.

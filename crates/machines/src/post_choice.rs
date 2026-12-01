@@ -5,8 +5,8 @@
 //! kind of job.
 
 use crate::{Library, Machine, NO_A_AXIS};
-use cut_craft_core::document::{Along, Job};
-use cut_craft_post::Post;
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_post::Post;
 
 /// The axis a rotary job wraps round onto A: Y for a cylinder along X, X for one along Y;
 /// `None` for a flat job.
@@ -148,7 +148,7 @@ fn as_written(machine: Option<&Machine>, job: &Job, library: &Library) -> Result
 mod tests {
     use super::*;
     use crate::Firmware;
-    use cut_craft_core::document::Rotary;
+    use powerwhittle_core::document::Rotary;
 
     const FLAT: &str = "PowerWhittle GRBL Arcs (mm) (*.nc)";
     const ROUND_X: &str = "PowerWhittle grblHAL Rotary A, cylinder along X (mm) (*.nc)";
@@ -180,8 +180,8 @@ mod tests {
             rotary: Some(Rotary {
                 diameter: 50.0,
                 along,
-                support: cut_craft_core::document::Support::default(),
-                blank: cut_craft_core::document::Blank::default(),
+                support: powerwhittle_core::document::Support::default(),
+                blank: powerwhittle_core::document::Blank::default(),
             }),
             ..Job::default()
         }

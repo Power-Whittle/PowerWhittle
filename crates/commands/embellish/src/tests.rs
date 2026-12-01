@@ -41,15 +41,15 @@ fn the_samples_show_each_way_round_and_turned_ones_stay_in_the_band() {
 }
 
 use super::*;
-use cut_craft_core::Change;
-use cut_craft_core::testing::{document_with, square};
+use powerwhittle_core::Change;
+use powerwhittle_core::testing::{document_with, square};
 use std::f64::consts::TAU;
 
 fn framed() -> Document {
     document_with(vec![square(0.0, 0.0, 200.0)])
 }
 
-cut_craft_core::contract_tests!(Embellish, framed);
+powerwhittle_core::contract_tests!(Embellish, framed);
 
 fn polygon(n: u32, r: f64) -> Path {
     let pts: Vec<Point> = (0..n)
@@ -82,12 +82,12 @@ fn made(doc: &Document, p: &Params) -> Document {
 
 fn selecting_components(doc: &Document) -> Document {
     let mut d = doc.clone();
-    d.selection = cut_craft_core::selection::Selection::default();
+    d.selection = powerwhittle_core::selection::Selection::default();
     d.selected_components = d.components.keys().copied().collect();
     d
 }
 
-fn layer_vectors(doc: &Document, layer: cut_craft_core::document::LayerId) -> usize {
+fn layer_vectors(doc: &Document, layer: powerwhittle_core::document::LayerId) -> usize {
     doc.vectors
         .keys()
         .filter(|id| doc.layer_of(**id) == layer)
@@ -638,7 +638,7 @@ fn every_patterned_style_runs_along_an_open_line_from_end_to_end() {
         let (mut first, mut last) = (f64::INFINITY, f64::INFINITY);
         for v in &pieces {
             for q in v.flatten(0.1) {
-                let d = cut_craft_core::geometry::polyline_distance(&flat, q);
+                let d = powerwhittle_core::geometry::polyline_distance(&flat, q);
                 assert!(
                     d < p.border_width / 2.0 + 0.6,
                     "{style:?}: {d} off the line"

@@ -1,12 +1,12 @@
 //! Sketch Carving Toolpath: carves the lines of a sketch drawn from a picture or the 3D
 //! model: wherever it is darker (or lower) than its surroundings.
 
-use cut_craft_core::component::model;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Move, Tool, contour_moves, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::component::model;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Move, Tool, contour_moves, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -41,7 +41,7 @@ pub struct Params {
     /// toolpath templates and saved settings, which carve the other job's own picture
     #[schemars(skip)]
     #[serde(default)]
-    pub bitmap: Option<cut_craft_core::document::EntityId>,
+    pub bitmap: Option<powerwhittle_core::document::EntityId>,
     /// Where the sketch lines come from
     #[schemars(extend("x-group" = "Sketch"))]
     pub source: Source,
@@ -302,7 +302,7 @@ impl Command for SketchCarvingToolpath {
 struct Sketch {
     grid: Grid,
     line: Vec<bool>,
-    ids: Vec<cut_craft_core::document::EntityId>,
+    ids: Vec<powerwhittle_core::document::EntityId>,
     boundary: Option<Vec<Vec<Point>>>,
 }
 
@@ -358,7 +358,7 @@ impl Sketch {
     fn inside(&self, q: Point) -> bool {
         self.boundary
             .as_ref()
-            .is_none_or(|rings| cut_craft_core::geometry::inside(rings, q))
+            .is_none_or(|rings| powerwhittle_core::geometry::inside(rings, q))
     }
 }
 
@@ -393,12 +393,12 @@ pub fn areas(doc: &Document, p: &Params) -> Result<Vec<Rect>, CommandError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::toolpath::MoveKind;
 
     /// 40 x 40 mm, white with a black vertical line 2 mm wide down the middle.
     fn with_picture() -> Document {
-        let mut doc = cut_craft_core::testing::sample_document();
+        let mut doc = powerwhittle_core::testing::sample_document();
         let grey = (0..40 * 40)
             .map(|i| if (19..21).contains(&(i % 40)) { 0 } else { 255 })
             .collect();
@@ -417,7 +417,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(SketchCarvingToolpath, with_picture);
+    powerwhittle_core::contract_tests!(SketchCarvingToolpath, with_picture);
 
     fn sketch(doc: &Document, p: &Params) -> Vec<Move> {
         let change = SketchCarvingToolpath::run(doc, p).unwrap();
@@ -449,7 +449,7 @@ mod tests {
         let change = c.finish();
         doc.apply(&change).unwrap();
         doc.selected_bitmaps = [other].into();
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<SketchCarvingToolpath>();
         let mut again = doc.clone();
         again.apply(&r.recalculate(&doc, tp).unwrap()).unwrap();
@@ -512,11 +512,13 @@ mod tests {
     fn a_boundary_vector_limits_it() {
         let mut doc = with_picture();
         let mut c = Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 40.0).transformed(
-            &cut_craft_core::glam::DAffine2::from_scale(cut_craft_core::glam::DVec2::new(
-                1.0, 0.25,
-            )),
-        ));
+        let id = c.add(
+            powerwhittle_core::testing::square(0.0, 0.0, 40.0).transformed(
+                &powerwhittle_core::glam::DAffine2::from_scale(
+                    powerwhittle_core::glam::DVec2::new(1.0, 0.25),
+                ),
+            ),
+        );
         c.select([id]);
         let change = c.finish();
         doc.apply(&change).unwrap();

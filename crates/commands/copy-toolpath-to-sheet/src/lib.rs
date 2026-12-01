@@ -1,8 +1,8 @@
 //! Copy Toolpath to Sheet: a toolpath onto another sheet, with copies of the vectors it was
 //! made from, so it can be recalculated there.
 
-use cut_craft_core::document::{Document, EntityId, StoredVector};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId, StoredVector};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -40,7 +40,7 @@ impl Command for CopyToolpathToSheet {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        let toolpath = cut_craft_core::existing(&doc.toolpaths, p.toolpath, "toolpath")?;
+        let toolpath = powerwhittle_core::existing(&doc.toolpaths, p.toolpath, "toolpath")?;
         if p.sheet >= doc.sheets.len() || p.sheet == doc.active_sheet {
             return Err(CommandError::InvalidParams(
                 "pick another sheet to copy the toolpath to".into(),
@@ -82,9 +82,9 @@ impl Command for CopyToolpathToSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Sheet;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::toolpath::{Tool, Toolpath};
+    use powerwhittle_core::document::Sheet;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::toolpath::{Tool, Toolpath};
 
     /// Toolpath 1, made from vector 2, on the second sheet; the first sheet empty.
     fn on_two_sheets() -> Document {
@@ -106,7 +106,7 @@ mod tests {
             feeds: vec![],
             across: vec![],
         });
-        c.add(cut_craft_core::geometry::Path::polyline(
+        c.add(powerwhittle_core::geometry::Path::polyline(
             &[Point::new(0.0, 0.0), Point::new(10.0, 0.0)],
             false,
         ));
@@ -117,7 +117,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(CopyToolpathToSheet, on_two_sheets);
+    powerwhittle_core::contract_tests!(CopyToolpathToSheet, on_two_sheets);
 
     #[test]
     fn the_toolpath_and_its_vectors_arrive_on_the_sheet() {

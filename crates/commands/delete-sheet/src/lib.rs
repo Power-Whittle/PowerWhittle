@@ -1,8 +1,8 @@
 //! Delete Sheet: removes a sheet and what is on it; a job keeps at least one. Deleting the
 //! active sheet activates the one that takes its place.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -36,7 +36,7 @@ impl Command for DeleteSheet {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         if p.sheet >= doc.sheets.len() {
-            return Err(cut_craft_core::gone("sheet"));
+            return Err(powerwhittle_core::gone("sheet"));
         }
         if doc.sheets.len() == 1 {
             return Err(CommandError::Failed(
@@ -67,9 +67,9 @@ impl Command for DeleteSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, two_sheets};
+    use powerwhittle_core::testing::{rejection, run_on, two_sheets};
 
-    cut_craft_core::contract_tests!(DeleteSheet, two_sheets);
+    powerwhittle_core::contract_tests!(DeleteSheet, two_sheets);
 
     #[test]
     fn deleting_the_active_sheet_activates_the_next() {

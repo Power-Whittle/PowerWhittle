@@ -8,10 +8,10 @@
 
 use super::{CutCraftApp, Split, View};
 use crate::options::WindowLayout;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Datum, GapFrom, ModelPosition, ZZero};
-use cut_craft_core::geometry::Point;
 use eframe::egui;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Datum, GapFrom, ModelPosition, ZZero};
+use powerwhittle_core::geometry::Point;
 use std::path::PathBuf;
 
 /// How far the 3D scenes are zoomed in from fitting the whole job.
@@ -68,7 +68,7 @@ const SCENES: &[Scene] = &[
     ("update-downloading", |app, _| {
         update_window(
             app,
-            crate::update::Phase::Working(cut_craft_updater::Step::Downloading {
+            crate::update::Phase::Working(powerwhittle_updater::Step::Downloading {
                 done: 9_200_000,
                 total: 21_400_000,
             }),
@@ -77,18 +77,18 @@ const SCENES: &[Scene] = &[
     ("update-checking", |app, _| {
         update_window(
             app,
-            crate::update::Phase::Working(cut_craft_updater::Step::Checking),
+            crate::update::Phase::Working(powerwhittle_updater::Step::Checking),
         );
     }),
     ("update-installing", |app, _| {
         update_window(
             app,
-            crate::update::Phase::Working(cut_craft_updater::Step::Installing),
+            crate::update::Phase::Working(powerwhittle_updater::Step::Installing),
         );
     }),
     ("update-by-hand", |app, _| {
         let version = next_version();
-        let steps = cut_craft_updater::Install::flatpak_steps(&version);
+        let steps = powerwhittle_updater::Install::flatpak_steps(&version);
         update_window(app, update_offer(Err(steps)));
     }),
     // Help: 3D View ▸ Changing a model's height (each builds on the one before)
@@ -175,12 +175,12 @@ const SCENES: &[Scene] = &[
         if let Some(w) = &mut app.post_window {
             let f = w.filter_mut();
             (f.arcs, f.straight) = (false, false);
-            f.family = Some(cut_craft_machines::Family::Grbl);
+            f.family = Some(powerwhittle_machines::Family::Grbl);
         }
     }),
     ("post-capabilities", |app, _| {
         if let Some(w) = &mut app.post_window {
-            *w.filter_mut() = cut_craft_machines::Filter::all();
+            *w.filter_mut() = powerwhittle_machines::Filter::all();
             w.edit_capabilities(&app.posts, "PowerWhittle GRBL Arcs (mm) (*.nc)");
         }
     }),
@@ -192,9 +192,9 @@ const SCENES: &[Scene] = &[
             .as_mut()
             .and_then(|w| w.draft.active_mut())
         {
-            m.firmware = Some(cut_craft_machines::Firmware::FluidNc);
+            m.firmware = Some(powerwhittle_machines::Firmware::FluidNc);
             // the help's winding picture shows a limited rotary
-            m.rotary_axis.turning = cut_craft_core::rotary_axis::Turning::Unwind;
+            m.rotary_axis.turning = powerwhittle_core::rotary_axis::Turning::Unwind;
             m.rotary_axis.backlash = 0.2;
         }
     }),
@@ -230,7 +230,7 @@ const SCENES: &[Scene] = &[
     ("find-tool", |app, _| {
         everyday(app);
         draw_shapes(app);
-        app.doc.selection = cut_craft_core::selection::Selection::new();
+        app.doc.selection = powerwhittle_core::selection::Selection::new();
         app.search = Some("poc".into());
     }),
     // Help: Guide lines
@@ -253,8 +253,10 @@ const SCENES: &[Scene] = &[
             version: "1.0.2".into(),
             signed: true,
             translators: vec!["Ivan".into()],
-            from: cut_craft_updater::addon::Repo::parse(cut_craft_updater::addon::TRANSLATIONS)
-                .ok(),
+            from: powerwhittle_updater::addon::Repo::parse(
+                powerwhittle_updater::addon::TRANSLATIONS,
+            )
+            .ok(),
         };
         app.language_packs = Some(vec![(pack, 40)]);
         // picked, not applied: the page shows it with where to report a word
@@ -286,7 +288,7 @@ const SCENES: &[Scene] = &[
         (app.info, app.form, app.tool_manager) = (None, None, None);
         app.snap.close();
         app.first_run = None;
-        cut_craft_bug_report::open_here(ctx);
+        powerwhittle_bug_report::open_here(ctx);
     }),
     // Help: 3D View ▸ Which way is X, Y and Z (the view cube's arrows and the zero's)
     ("axis-colours", |app, ctx| {
@@ -339,7 +341,7 @@ fn post_window(app: &mut CutCraftApp, ctx: &egui::Context, rotary: bool) {
         m.name = "Shop Router".into();
         m.inches = false;
         m.rotary = rotary;
-        m.firmware = Some(cut_craft_machines::Firmware::FluidNc);
+        m.firmware = Some(powerwhittle_machines::Firmware::FluidNc);
     }
     app.post_window = None;
     app.invoke(ctx, "post_processor_management");
@@ -378,7 +380,7 @@ fn notes(app: &mut CutCraftApp, ctx: &egui::Context, text: &str, preview: bool, 
     app.gcode_view = None;
     if app.doc.toolpaths.is_empty() {
         app.form = None;
-        app.doc = cut_craft_core::document::Document::default();
+        app.doc = powerwhittle_core::document::Document::default();
         (app.preview.material, app.player.playback) = (None, None);
         draw_shapes(app);
         toolpaths(app, ctx);
@@ -401,7 +403,7 @@ fn progress_window(app: &mut CutCraftApp, _: &egui::Context) {
     app.info = None;
     app.snap.close();
     let kind = "screenshots:progress-window";
-    cut_craft_core::eta::record(kind, 150.0);
+    powerwhittle_core::eta::record(kind, 150.0);
     let (keep, wait) = std::sync::mpsc::channel::<()>();
     // never told to finish: the app quits once the picture is taken
     std::mem::forget(keep);
@@ -409,9 +411,9 @@ fn progress_window(app: &mut CutCraftApp, _: &egui::Context) {
         "Calculating 3D Finishing",
         kind,
         move || {
-            cut_craft_core::progress::stage("Following the model's surface");
-            cut_craft_core::progress::note("Steep areas take a little longer than flat ones.");
-            cut_craft_core::progress::report(0.2);
+            powerwhittle_core::progress::stage("Following the model's surface");
+            powerwhittle_core::progress::note("Steep areas take a little longer than flat ones.");
+            powerwhittle_core::progress::report(0.2);
             wait.recv().ok();
         },
         |_, ()| {},
@@ -426,7 +428,7 @@ fn checks_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     (app.info, app.gcode_view) = (None, None);
     app.help.search.clear();
     app.pages.set_pinned(super::Page::Toolpaths, false);
-    app.doc = cut_craft_core::document::Document::default();
+    app.doc = powerwhittle_core::document::Document::default();
     draw_shapes(app);
     toolpaths(app, ctx);
     app.invoke(ctx, "reset_preview");
@@ -490,11 +492,11 @@ fn everyday(app: &mut CutCraftApp) {
 /// Two guide lines pulled out of the rulers through the shapes, and Guide Properties open on
 /// the upright one.
 fn guide_lines(app: &mut CutCraftApp, ctx: &egui::Context) {
-    use cut_craft_core::document::Guide;
+    use powerwhittle_core::document::Guide;
     everyday(app);
     app.invoke(ctx, "select");
     draw_shapes(app);
-    app.doc.selection = cut_craft_core::selection::Selection::new();
+    app.doc.selection = powerwhittle_core::selection::Selection::new();
     let o = app.doc.job.area().min;
     app.set_guides(vec![
         Guide::vertical(o.x + 400.0),
@@ -527,8 +529,10 @@ fn checks_running(app: &mut CutCraftApp, ctx: &egui::Context) {
         super::CHECKING,
         "check",
         || {
-            cut_craft_core::progress::stage(&cut_craft_core::preflight::Phase::Machine.stage(""));
-            cut_craft_core::progress::report(0.55);
+            powerwhittle_core::progress::stage(
+                &powerwhittle_core::preflight::Phase::Machine.stage(""),
+            );
+            powerwhittle_core::progress::report(0.55);
             std::thread::sleep(std::time::Duration::from_secs(3));
         },
         |_, ()| {},
@@ -570,8 +574,8 @@ fn machine_damage(app: &mut CutCraftApp, _: &egui::Context) {
     app.save_anyway = None;
     app.gcode_view = None;
     app.save_form = Some(app.default_save_form());
-    let bed = cut_craft_core::preflight::Finding::damage(
-        cut_craft_core::preflight::Check::Bed,
+    let bed = powerwhittle_core::preflight::Finding::damage(
+        powerwhittle_core::preflight::Check::Bed,
         "The toolpaths cover 900 mm × 600 mm, more than the bed of Shop Router (800 mm × \
          600 mm). Make the job smaller, split it with Toolpath Tiling (or make its tiles \
          smaller), or pick the right machine"
@@ -579,7 +583,7 @@ fn machine_damage(app: &mut CutCraftApp, _: &egui::Context) {
     );
     for checks in &mut app.save_checks {
         if let Some(found) = &mut checks.found {
-            found.retain(|f| f.check != cut_craft_core::preflight::Check::Bed);
+            found.retain(|f| f.check != powerwhittle_core::preflight::Check::Bed);
             found.insert(0, bed.clone());
         }
     }
@@ -598,7 +602,7 @@ fn tool_number_taken(app: &mut CutCraftApp, ctx: &egui::Context) {
     }
     app.invoke(ctx, "tool_database");
     if let Some(manager) = &mut app.tool_manager {
-        manager.pick = Some(cut_craft_tool_database::Pick::Tool(1));
+        manager.pick = Some(powerwhittle_tool_database::Pick::Tool(1));
     }
 }
 
@@ -613,7 +617,7 @@ fn model_position(
 ) {
     app.updates = crate::update::Updates::default();
     if app.form.as_ref().is_none_or(|f| f.id != "material_setup") {
-        app.doc = cut_craft_core::document::Document::default();
+        app.doc = powerwhittle_core::document::Document::default();
         (app.preview.material, app.player.playback) = (None, None);
         model(app, ctx);
         app.invoke(ctx, "material_setup");
@@ -635,7 +639,7 @@ fn z_zero(app: &mut CutCraftApp, ctx: &egui::Context, z_zero: ZZero, datum: Datu
     app.updates = crate::update::Updates::default();
     app.form = None;
     (app.preview.material, app.player.playback) = (None, None);
-    app.doc = cut_craft_core::document::Document::default();
+    app.doc = powerwhittle_core::document::Document::default();
     (app.doc.job.z_zero, app.doc.job.datum) = (z_zero, datum);
     model(app, ctx);
     app.form = None;
@@ -654,7 +658,7 @@ fn calculate_again(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.gcode_view = None;
     app.updates = crate::update::Updates::default();
     (app.preview.material, app.player.playback) = (None, None);
-    app.doc = cut_craft_core::document::Document::default();
+    app.doc = powerwhittle_core::document::Document::default();
     app.view = View::TwoD;
     draw_shapes(app);
     let o = app.doc.job.area().min;
@@ -680,21 +684,21 @@ fn update_window(app: &mut CutCraftApp, phase: crate::update::Phase) {
 
 /// Version 0.6.14 offered, as GitHub would describe it; `ready` says whether it installs.
 /// The release after the one running: what an update offers.
-fn next_version() -> cut_craft_updater::Version {
-    let now = cut_craft_updater::current_version();
-    cut_craft_updater::Version::new(now.major, now.minor + 1, 0)
+fn next_version() -> powerwhittle_updater::Version {
+    let now = powerwhittle_updater::current_version();
+    powerwhittle_updater::Version::new(now.major, now.minor + 1, 0)
 }
 
 fn update_offer(ready: Result<(), String>) -> crate::update::Phase {
     let version = next_version();
-    crate::update::Phase::Found(cut_craft_updater::Found::Release {
-        release: cut_craft_updater::Release {
+    crate::update::Phase::Found(powerwhittle_updater::Found::Release {
+        release: powerwhittle_updater::Release {
             tag: format!("v{version}"),
             version,
             notes: "- Install Now downloads, installs and reopens PowerWhittle on your job\n\
                     - Pocket and Profile remember the last bit you picked"
                 .into(),
-            page: cut_craft_updater::RELEASES_PAGE.into(),
+            page: powerwhittle_updater::RELEASES_PAGE.into(),
             assets: vec![],
         },
         ready,
@@ -710,7 +714,7 @@ pub struct Shots {
     /// Asked for the window's picture, waiting for it.
     asked: bool,
     /// Where it lands.
-    shot: cut_craft_bug_report::Shot,
+    shot: powerwhittle_bug_report::Shot,
     /// The scene before's picture: the light half of a `…-dark` scene's pair.
     last: Option<std::sync::Arc<egui::ColorImage>>,
 }
@@ -722,7 +726,7 @@ impl Shots {
             scene: 0,
             since: None,
             asked: false,
-            shot: cut_craft_bug_report::Shot::default(),
+            shot: powerwhittle_bug_report::Shot::default(),
             last: None,
         }
     }
@@ -751,12 +755,12 @@ impl Shots {
                 HOLD_SECONDS
             };
             if now - since >= hold {
-                cut_craft_bug_report::take_screenshot(ctx, &self.shot);
+                powerwhittle_bug_report::take_screenshot(ctx, &self.shot);
                 self.asked = true;
             }
             return;
         }
-        if let Some(image) = cut_craft_bug_report::taken(&self.shot) {
+        if let Some(image) = powerwhittle_bug_report::taken(&self.shot) {
             let number = self.scene + 1;
             self.save(&format!("{number:02}-{name}.png"), &image);
             if let (Some(base), Some(light)) = (name.strip_suffix(DARK), &self.last) {
@@ -771,9 +775,9 @@ impl Shots {
     /// Saves `image` as `file` in the folder, and says where (or why not).
     fn save(&self, file: &str, image: &egui::ColorImage) {
         let path = self.dir.join(file);
-        let saved = cut_craft_bug_report::png(image)
+        let saved = powerwhittle_bug_report::png(image)
             .map_err(std::io::Error::other)
-            .and_then(|png| cut_craft_core::file::write_atomic(&path, &png));
+            .and_then(|png| powerwhittle_core::file::write_atomic(&path, &png));
         match saved {
             Ok(()) => println!("{}", path.display()),
             Err(e) => eprintln!("{}: {e}", path.display()),
@@ -844,7 +848,7 @@ fn model(app: &mut CutCraftApp, _: &egui::Context) {
     let o = job.area().min;
     let cell = job.model_cell();
     let (centre, size) = (o + Point::new(150.0, 110.0), 95.0);
-    let area = cut_craft_core::geometry::Rect::new(
+    let area = powerwhittle_core::geometry::Rect::new(
         centre - Point::splat(size),
         centre + Point::splat(size),
     );
@@ -857,7 +861,7 @@ fn model(app: &mut CutCraftApp, _: &egui::Context) {
             2.0 + rim + rings.max(0.0)
         })
     };
-    let mut c = cut_craft_core::Change::builder(&app.doc);
+    let mut c = powerwhittle_core::Change::builder(&app.doc);
     c.add_component(Component::from_fn(
         "Medallion",
         Combine::Add,
@@ -878,7 +882,7 @@ fn model(app: &mut CutCraftApp, _: &egui::Context) {
         let shape = app
             .registry
             .get("create_shape")
-            .map(cut_craft_core::DynCommand::default_params);
+            .map(powerwhittle_core::DynCommand::default_params);
         if let Some(params) = shape {
             let _ = app.apply("create_shape", &params);
         }
@@ -904,7 +908,7 @@ fn toolpaths(app: &mut CutCraftApp, ctx: &egui::Context) {
     if let Some(params) = app
         .registry
         .get("profile_toolpath")
-        .map(cut_craft_core::DynCommand::default_params)
+        .map(powerwhittle_core::DynCommand::default_params)
     {
         let _ = app.apply("profile_toolpath", &params);
     }
@@ -913,7 +917,7 @@ fn toolpaths(app: &mut CutCraftApp, ctx: &egui::Context) {
     if let Some(params) = app
         .registry
         .get("pocket_toolpath")
-        .map(cut_craft_core::DynCommand::default_params)
+        .map(powerwhittle_core::DynCommand::default_params)
     {
         let _ = app.apply("pocket_toolpath", &params);
     }
@@ -932,7 +936,7 @@ fn tool_database(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.view = View::TwoD;
     app.invoke(ctx, "tool_database");
     if let Some(manager) = &mut app.tool_manager {
-        manager.pick = Some(cut_craft_tool_database::Pick::Tool(1));
+        manager.pick = Some(powerwhittle_tool_database::Pick::Tool(1));
     }
 }
 
@@ -1024,13 +1028,13 @@ fn classic(app: &mut CutCraftApp, ctx: &egui::Context) {
 /// the bottom, a circle across the bottom seam and one in the middle; the first line picked,
 /// so its ghost is picked too.
 fn rotary_wrap_bands(app: &mut CutCraftApp, ctx: &egui::Context) {
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::geometry::Path;
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::geometry::Path;
     everyday(app);
     app.invoke(ctx, "select");
     app.doc.job = Job::rotary(300.0, 60.0, Along::X);
     let turn = std::f64::consts::PI * 60.0;
-    let mut c = cut_craft_core::Change::builder(&app.doc);
+    let mut c = powerwhittle_core::Change::builder(&app.doc);
     let line = c.add(Path::polyline(
         &[Point::new(60.0, 15.0), Point::new(130.0, turn + 35.0)],
         false,
@@ -1050,15 +1054,18 @@ fn rotary_import(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.options.general.layout = WindowLayout::Ribbon;
     app.form = None;
     app.doc.components.clear();
-    app.doc.job =
-        cut_craft_core::document::Job::rotary(200.0, 90.0, cut_craft_core::document::Along::X);
+    app.doc.job = powerwhittle_core::document::Job::rotary(
+        200.0,
+        90.0,
+        powerwhittle_core::document::Along::X,
+    );
     import(app, ctx);
     // the Size padlock opened and Scale to Fit Material pressed, as a person would
     if let Some(form) = app.form.as_mut() {
         form.params["size"]["change_size"] = serde_json::Value::Bool(true);
-        let doc = cut_craft_core::document::Document {
+        let doc = powerwhittle_core::document::Document {
             job: app.doc.job,
-            ..cut_craft_core::document::Document::default()
+            ..powerwhittle_core::document::Document::default()
         };
         if let Ok(fits) = serde_json::from_value(form.params.clone())
             .map_err(|e| e.to_string())
@@ -1074,7 +1081,7 @@ fn rotary_import(app: &mut CutCraftApp, ctx: &egui::Context) {
 /// A rotary job's preview paused part way: a star and a circle cut round a 60 mm dowel, the
 /// dowel turned with A under the bit as the file has it.
 fn rotary_turning(app: &mut CutCraftApp, _: &egui::Context) {
-    use cut_craft_core::document::{Along, Document, Job};
+    use powerwhittle_core::document::{Along, Document, Job};
     app.form = None;
     app.doc = Document::default();
     app.doc.job = Job::rotary(200.0, 60.0, Along::X);
@@ -1101,7 +1108,7 @@ fn rotary_turning(app: &mut CutCraftApp, _: &egui::Context) {
         if let Some(mut params) = app
             .registry
             .get(command)
-            .map(cut_craft_core::DynCommand::default_params)
+            .map(powerwhittle_core::DynCommand::default_params)
         {
             params["depth"] = 4.0.into();
             let _ = app.apply(command, &params);
@@ -1113,8 +1120,8 @@ fn rotary_turning(app: &mut CutCraftApp, _: &egui::Context) {
     let ids: Vec<_> = app.doc.toolpaths.keys().copied().collect();
     app.play(&ids, true, |app| {
         app.player.playing = false;
-        let length =
-            (app.player.playback.as_ref()).map_or(0.0, cut_craft_core::playback::Playback::length);
+        let length = (app.player.playback.as_ref())
+            .map_or(0.0, powerwhittle_core::playback::Playback::length);
         app.player.goal = Some(0.75 * length);
     });
     app.view = View::ThreeD;
@@ -1125,7 +1132,7 @@ fn rotary_turning(app: &mut CutCraftApp, _: &egui::Context) {
 /// job again (the job is replaced as is: a New would ask about the unsaved rotary one).
 fn view_gcode(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.form = None;
-    app.doc = cut_craft_core::document::Document::default();
+    app.doc = powerwhittle_core::document::Document::default();
     draw_shapes(app);
     toolpaths(app, ctx);
     app.invoke(ctx, "reset_preview");
@@ -1180,7 +1187,7 @@ fn height_start(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.pages.done_with(super::Page::Toolpaths);
     app.form = None;
     app.view_tool = None;
-    app.doc = cut_craft_core::document::Document::default();
+    app.doc = powerwhittle_core::document::Document::default();
     draw_shapes(app);
     model(app, ctx);
     // the medallion in the middle of the view, its height buttons in sight below it

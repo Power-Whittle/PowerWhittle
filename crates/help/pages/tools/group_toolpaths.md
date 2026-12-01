@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: ungroup_toolpaths, rename_toolpath_group, arrange_toolpaths, show_toolpath_group
 ---
 

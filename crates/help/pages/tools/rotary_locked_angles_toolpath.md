@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-01
 see-also: rotary_roughing_toolpath, rotary_finishing_toolpath, rotary_details_toolpath, rotary_machining_toolpath, rotary_firmware, job_setup, collisions, save_toolpaths, tool_database
 ---
 

@@ -55,9 +55,9 @@ fn with_file(name: &str, p: &Params) -> Params {
 
 #[test]
 fn contract() {
-    cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<Orientate3dModel>();
-    cut_craft_core::testing::schema_describes_an_object::<Orientate3dModel>();
-    cut_craft_core::testing::default_params_round_trip_through_json::<Orientate3dModel>();
+    powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<Orientate3dModel>();
+    powerwhittle_core::testing::schema_describes_an_object::<Orientate3dModel>();
+    powerwhittle_core::testing::default_params_round_trip_through_json::<Orientate3dModel>();
     let doc = Document::default();
     let change = Orientate3dModel::run(&doc, &with_file("contract", &Params::default())).unwrap();
     let mut done = doc.clone();
@@ -90,14 +90,14 @@ fn a_generated_border_from_the_library_comes_in_at_its_recipes_size() {
             1.0 - (y - 9.5).abs() / 9.5
         })
         .collect();
-    cut_craft_border_tile::save(
+    powerwhittle_border_tile::save(
         &dir,
         "Rope",
         &depth,
         wide,
         high,
         &one_pixel_bmp(),
-        &cut_craft_border_tile::Recipe::new("rope", "3:1", 90.0, 30.0, 4.0),
+        &powerwhittle_border_tile::Recipe::new("rope", "3:1", 90.0, 30.0, 4.0),
     )
     .unwrap();
     let params = Params {
@@ -178,7 +178,7 @@ fn undercuts_are_noted_and_a_plain_box_has_none() {
 
 #[test]
 fn the_model_position_in_material_chosen_on_import_is_the_jobs() {
-    use cut_craft_core::document::{GapFrom, ModelPosition};
+    use powerwhittle_core::document::{GapFrom, ModelPosition};
     let at = |from, gap| Params {
         in_material: ModelPosition { from, gap },
         ..Params::default()

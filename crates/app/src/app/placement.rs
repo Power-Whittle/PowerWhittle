@@ -4,10 +4,10 @@
 //! Top at material top and Bottom on material bottom. A model that pokes out of the
 //! material is said in red at the foot of the form, never refused.
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::{GapFrom, ModelPosition, Poke, Units};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::{GapFrom, ModelPosition, Poke, Units};
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// The section's title on both forms.

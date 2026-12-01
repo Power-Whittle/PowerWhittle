@@ -1,10 +1,10 @@
 //! Close With a Line: the open vector under the point is closed by a straight line from its
 //! end back to its start.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Segment;
-use cut_craft_core::nodes::NodeAt;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Segment;
+use powerwhittle_core::nodes::NodeAt;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct CloseWithLine;
 
@@ -44,20 +44,20 @@ impl Command for CloseWithLine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::testing::{run_on, sample_document};
 
     fn on_polyline() -> NodeAt {
         NodeAt {
-            vector: cut_craft_core::document::EntityId(3),
+            vector: powerwhittle_core::document::EntityId(3),
             ..NodeAt::default()
         }
     }
 
     #[test]
     fn contract() {
-        cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<CloseWithLine>();
-        cut_craft_core::testing::schema_describes_an_object::<CloseWithLine>();
-        cut_craft_core::testing::default_params_round_trip_through_json::<CloseWithLine>();
+        powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<CloseWithLine>();
+        powerwhittle_core::testing::schema_describes_an_object::<CloseWithLine>();
+        powerwhittle_core::testing::default_params_round_trip_through_json::<CloseWithLine>();
     }
 
     #[test]

@@ -3,11 +3,11 @@
 //! The text stays editable: it keeps the curve and these settings, so selecting it alone
 //! and running this again lays it out anew (the form opens with its settings).
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::font;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::font;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -244,7 +244,7 @@ struct Walk {
 
 impl Walk {
     fn new(path: &Path) -> Self {
-        let pts = path.flatten(cut_craft_core::polygon::TOLERANCE);
+        let pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
         let mut lengths = vec![0.0];
         for pair in pts.windows(2) {
             lengths.push(lengths[lengths.len() - 1] + pair[0].distance(pair[1]));
@@ -277,8 +277,8 @@ impl Walk {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Rect;
-    use cut_craft_core::testing::run_on;
+    use powerwhittle_core::geometry::Rect;
+    use powerwhittle_core::testing::run_on;
 
     /// "HI" in the test font (made by Draw Text's settings) and a 100 mm line up the y axis.
     fn text_and_line() -> Document {
@@ -309,7 +309,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(TextOnACurve, text_and_line);
+    powerwhittle_core::contract_tests!(TextOnACurve, text_and_line);
 
     fn letters(doc: &Document) -> Rect {
         doc.selection

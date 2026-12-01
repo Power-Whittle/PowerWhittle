@@ -8,11 +8,11 @@
 //! are left shown: show the next sheet's (and hide the last) to save and cut it. The
 //! template's own toolpaths are hidden.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::glam::{DAffine2, DVec3};
-use cut_craft_core::toolpath::{Move, Toolpath};
-use cut_craft_core::{Change, Command, CommandError, Edit, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::glam::{DAffine2, DVec3};
+use powerwhittle_core::toolpath::{Move, Toolpath};
+use powerwhittle_core::{Change, Command, CommandError, Edit, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -65,9 +65,9 @@ impl Separator {
     /// them, a line a record), each field trimmed.
     fn records(self, text: &str) -> Vec<Vec<String>> {
         let records = match self {
-            Self::Comma => cut_craft_core::csv::records(text, ','),
-            Self::Tab => cut_craft_core::csv::records(text, '\t'),
-            Self::Semicolon => cut_craft_core::csv::records(text, ';'),
+            Self::Comma => powerwhittle_core::csv::records(text, ','),
+            Self::Tab => powerwhittle_core::csv::records(text, '\t'),
+            Self::Semicolon => powerwhittle_core::csv::records(text, ';'),
             Self::Space => text
                 .lines()
                 .map(|l| l.split_whitespace().map(str::to_owned).collect())
@@ -360,12 +360,12 @@ impl Command for PlateProduction {
 
 /// Sheet `sheet`'s layer (counting from 0), made current. Each sheet of plates is laid on
 /// the same material, for its own board: only the first is shown, the rest hidden until cut.
-fn sheet_layer(c: &mut cut_craft_core::ChangeBuilder, sheet: usize) {
+fn sheet_layer(c: &mut powerwhittle_core::ChangeBuilder, sheet: usize) {
     let name = format!("Sheet {}", sheet + 1);
     let layer = c.add_layer(&name);
     c.set_current_layer(layer);
     if sheet > 0 {
-        let mut hidden = cut_craft_core::document::Layer::new(layer, &name);
+        let mut hidden = powerwhittle_core::document::Layer::new(layer, &name);
         hidden.visible = false;
         c.replace_layer(hidden);
     }
@@ -483,7 +483,7 @@ fn overflowing(
             .filter(|m| m.plate == k && m.text)
             .flat_map(|m| &m.vectors)
             .filter_map(|v| after.vectors.get(v))
-            .map(cut_craft_core::geometry::Path::bounds)
+            .map(powerwhittle_core::geometry::Path::bounds)
             .reduce(Rect::union);
         let Some(text) = text else { continue };
         let outside = text.min.x < plate.min.x - GIVE
@@ -534,7 +534,7 @@ fn rows(data: &Data) -> Result<Vec<Row>, CommandError> {
     }
     let bytes = std::fs::read(&data.file)
         .map_err(|e| CommandError::Failed(format!("{}: {e}", data.file)))?;
-    let text = cut_craft_core::csv::decode(&bytes);
+    let text = powerwhittle_core::csv::decode(&bytes);
     let skip = usize::from(data.first_row_names);
     let rows: Vec<Row> = data
         .separator
@@ -633,7 +633,7 @@ fn layout(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, run_on};
+    use powerwhittle_core::testing::{after, run_on};
 
     /// A job with a selected template: a 40 × 20 border and the text "!!name!!".
     fn template() -> Document {
@@ -643,7 +643,7 @@ mod tests {
             ..cmd_draw_text::Params::default()
         });
         let mut c = Change::builder(&doc);
-        let border = c.add(cut_craft_core::geometry::Path::polyline(
+        let border = c.add(powerwhittle_core::geometry::Path::polyline(
             &[
                 Point::new(5.0, 5.0),
                 Point::new(45.0, 5.0),
@@ -668,7 +668,7 @@ mod tests {
         path.display().to_string()
     }
 
-    cut_craft_core::contract_tests!(PlateProduction, template);
+    powerwhittle_core::contract_tests!(PlateProduction, template);
 
     #[test]
     fn variables_are_found_in_the_template_text() {
@@ -749,7 +749,7 @@ mod tests {
 
     #[test]
     fn toolpaths_on_placeholder_text_are_left_to_recalculate_with_each_plates_text() {
-        use cut_craft_core::toolpath::Tool;
+        use powerwhittle_core::toolpath::Tool;
         let mut doc = template();
         let border = *doc.selection.iter().last().unwrap();
         let letters: Vec<EntityId> = doc
@@ -839,7 +839,7 @@ mod tests {
 
     #[test]
     fn the_templates_toolpaths_are_made_again_for_each_sheet_of_plates() {
-        use cut_craft_core::toolpath::{MoveKind, Tool};
+        use powerwhittle_core::toolpath::{MoveKind, Tool};
         let mut doc = template();
         let border = *doc.selection.iter().last().unwrap();
         let at = |x, y, z| DVec3::new(x, y, z);

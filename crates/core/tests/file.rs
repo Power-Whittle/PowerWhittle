@@ -1,8 +1,8 @@
-use cut_craft_core::file::{
+use powerwhittle_core::file::{
     JOB_EXTENSION, JOB_EXTENSIONS, LoadError, OLD_JOB_EXTENSION, TEMPLATE_EXTENSIONS, is_template,
     load_job, save_job,
 };
-use cut_craft_core::testing::sample_document;
+use powerwhittle_core::testing::sample_document;
 use std::path::Path;
 
 #[test]
@@ -71,7 +71,7 @@ fn a_damaged_document_reports_why() {
 
 #[test]
 fn an_atomic_write_replaces_the_file_whole_and_leaves_no_temp_behind() {
-    use cut_craft_core::file::write_atomic;
+    use powerwhittle_core::file::write_atomic;
     let dir = std::env::temp_dir().join(format!("cut-craft-atomic-{}", std::process::id()));
     let path = dir.join("deep/er/job.ccjob");
     write_atomic(&path, b"first").unwrap();
@@ -95,7 +95,7 @@ fn an_atomic_write_replaces_the_file_whole_and_leaves_no_temp_behind() {
 
 #[test]
 fn settings_a_newer_version_added_are_named_rather_than_dropped_silently() {
-    use cut_craft_core::file::load_job_noting;
+    use powerwhittle_core::file::load_job_noting;
     let mut json: serde_json::Value =
         serde_json::from_slice(&save_job(&sample_document())).unwrap();
     json["document"]["hologram"] = serde_json::json!(true);
@@ -123,7 +123,7 @@ fn jobs_save_as_pwjob_and_cut_craft_s_ccjob_open_as_the_very_same_file() {
 
 #[test]
 fn settings_from_before_the_rename_come_over_once_and_stay_where_they_were() {
-    use cut_craft_core::file::{OLD_SETTINGS_FOLDER, SETTINGS_FOLDER, bring_over_settings};
+    use powerwhittle_core::file::{OLD_SETTINGS_FOLDER, SETTINGS_FOLDER, bring_over_settings};
     assert_eq!(
         (OLD_SETTINGS_FOLDER, SETTINGS_FOLDER),
         ("cut-craft", "powerwhittle")
@@ -166,7 +166,7 @@ fn settings_from_before_the_rename_come_over_once_and_stay_where_they_were() {
 
 #[test]
 fn a_bring_over_cut_short_is_finished_next_start_keeping_what_the_new_folder_has() {
-    use cut_craft_core::file::{BROUGHT_OVER, bring_over_settings};
+    use powerwhittle_core::file::{BROUGHT_OVER, bring_over_settings};
     let base = std::env::temp_dir().join(format!("pw-settings-retry-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (old, new) = (base.join("cut-craft"), base.join("powerwhittle"));
@@ -206,7 +206,9 @@ fn a_bring_over_cut_short_is_finished_next_start_keeping_what_the_new_folder_has
 
 #[test]
 fn after_a_failed_bring_over_the_app_saves_in_the_old_folder_and_the_next_start_brings_it() {
-    use cut_craft_core::file::{BROUGHT_OVER, COPIED_SO_FAR, bring_over_settings, settings_folder};
+    use powerwhittle_core::file::{
+        BROUGHT_OVER, COPIED_SO_FAR, bring_over_settings, settings_folder,
+    };
     let base = std::env::temp_dir().join(format!("pw-settings-failed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (old, new) = (base.join("cut-craft"), base.join("powerwhittle"));
@@ -252,7 +254,7 @@ fn after_a_failed_bring_over_the_app_saves_in_the_old_folder_and_the_next_start_
 
 #[test]
 fn starts_at_the_same_time_take_turns_and_bring_the_settings_over_once() {
-    use cut_craft_core::file::bring_over_settings;
+    use powerwhittle_core::file::bring_over_settings;
     let base = std::env::temp_dir().join(format!("pw-settings-together-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let old = base.join("cut-craft");
@@ -283,7 +285,9 @@ fn starts_at_the_same_time_take_turns_and_bring_the_settings_over_once() {
 
 #[test]
 fn a_list_of_copied_files_that_cannot_be_read_stops_the_bring_over() {
-    use cut_craft_core::file::{BROUGHT_OVER, COPIED_SO_FAR, bring_over_settings, settings_folder};
+    use powerwhittle_core::file::{
+        BROUGHT_OVER, COPIED_SO_FAR, bring_over_settings, settings_folder,
+    };
     let base = std::env::temp_dir().join(format!("pw-settings-list-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (old, new) = (base.join("cut-craft"), base.join("powerwhittle"));
@@ -304,7 +308,7 @@ fn a_list_of_copied_files_that_cannot_be_read_stops_the_bring_over() {
 #[cfg(unix)]
 #[test]
 fn a_link_in_the_old_folder_comes_over_as_the_same_link_even_when_it_points_nowhere() {
-    use cut_craft_core::file::{BROUGHT_OVER, bring_over_settings, settings_folder};
+    use powerwhittle_core::file::{BROUGHT_OVER, bring_over_settings, settings_folder};
     use std::os::unix::fs::symlink;
     let base = std::env::temp_dir().join(format!("pw-settings-links-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
@@ -335,7 +339,7 @@ fn a_link_in_the_old_folder_comes_over_as_the_same_link_even_when_it_points_nowh
 #[cfg(unix)]
 #[test]
 fn a_link_already_in_the_new_folder_is_kept() {
-    use cut_craft_core::file::bring_over_settings;
+    use powerwhittle_core::file::bring_over_settings;
     use std::os::unix::fs::symlink;
     let base = std::env::temp_dir().join(format!("pw-settings-own-link-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);

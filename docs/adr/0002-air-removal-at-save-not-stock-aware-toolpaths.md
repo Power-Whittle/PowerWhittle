@@ -2,7 +2,7 @@
 
 Flat toolpaths plan their passes from the top of the material and know nothing of what the
 toolpaths before them cut. To stop them cutting air, we take the air out when the toolpaths
-are saved (**Air removal**, `cut_craft_core::air_removal`): the toolpaths being saved are cut
+are saved (**Air removal**, `powerwhittle_core::air_removal`): the toolpaths being saved are cut
 in list order on the height-grid simulation the checks before cutting already use, and cutting
 moves clear of what the earlier ones in that save left (by a margin below and to the side) are
 lifted over, or crossed at a fast feed. It runs once, before posting, so every post processor

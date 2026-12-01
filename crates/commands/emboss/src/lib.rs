@@ -3,9 +3,9 @@
 //! kept, then smoothed. Several selected components are embossed as one, and the space
 //! between them stays empty.
 
-use cut_craft_core::component::{Component, chosen_or_baked};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::{Component, chosen_or_baked};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -131,11 +131,11 @@ fn blur(part: &Component, reach: usize) -> Vec<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Combine;
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::component::Combine;
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(Emboss, domed);
+    powerwhittle_core::contract_tests!(Emboss, domed);
 
     /// A 20 mm high dome with 0.5 mm ripples on it.
     fn rippled() -> Document {

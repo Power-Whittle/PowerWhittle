@@ -1,10 +1,10 @@
 //! Convert Span to Line, Arc or Bezier: the span under the point becomes that kind of
 //! segment. Node editing's right-click menu offers the three.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 fn meta(label: &'static str) -> Meta {
     Meta {
@@ -77,9 +77,9 @@ impl Command for SpanToBezier {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Segment;
-    use cut_craft_core::params::Xy;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Segment;
+    use powerwhittle_core::params::Xy;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
     /// The sample's circle, pointed at halfway up its right side.
     fn on_the_circle(doc: &Document) -> NodeAt {
@@ -92,7 +92,7 @@ mod tests {
 
     mod span_to_line {
         use super::*;
-        cut_craft_core::contract_tests!(SpanToLine);
+        powerwhittle_core::contract_tests!(SpanToLine);
 
         #[test]
         fn a_circle_half_becomes_a_line() {
@@ -108,7 +108,7 @@ mod tests {
 
     mod span_to_arc {
         use super::*;
-        cut_craft_core::contract_tests!(SpanToArc);
+        powerwhittle_core::contract_tests!(SpanToArc);
 
         #[test]
         fn a_square_side_bows_into_an_arc() {
@@ -127,7 +127,7 @@ mod tests {
 
     mod span_to_bezier {
         use super::*;
-        cut_craft_core::contract_tests!(SpanToBezier);
+        powerwhittle_core::contract_tests!(SpanToBezier);
 
         #[test]
         fn a_circle_half_becomes_beziers() {

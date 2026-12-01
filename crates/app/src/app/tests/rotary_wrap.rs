@@ -2,7 +2,7 @@
 //! on them.
 
 use super::*;
-use cut_craft_core::document::{Along, Job};
+use powerwhittle_core::document::{Along, Job};
 
 /// One turn of the 50 mm blank the tests use.
 fn turn() -> f64 {

@@ -1,7 +1,7 @@
 use super::*;
 use crate::gui::{self, MenuSystem, Toolbar};
 use crate::pages::Page;
-use cut_craft_i18n::english;
+use powerwhittle_i18n::english;
 
 /// Every tool on the pages, in group order, then those with no button of their own: every
 /// command, each once.
@@ -351,7 +351,7 @@ fn a_name_with_no_key_shows_as_given() {
     );
 }
 
-/// Writes the English files from the code (`cargo test -p cut-craft --bin cut-craft
+/// Writes the English files from the code (`cargo test -p powerwhittle --bin powerwhittle
 /// write_english_names -- --ignored`), when adding many names at once.
 #[test]
 #[ignore = "writes files; run by hand"]
@@ -397,7 +397,7 @@ fn write_english_names() {
             tips,
             "{} ={}",
             tooltip_key(id),
-            cut_craft_i18n::ftl_value(about)
+            powerwhittle_i18n::ftl_value(about)
         );
     }
     std::fs::write(dir.join("tooltips.ftl"), tips).unwrap();

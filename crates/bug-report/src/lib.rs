@@ -74,7 +74,7 @@ pub const DIALOG_HEIGHT_SHARE: f32 = 0.8;
 /// Configuration, Report a Bug...), closed with the desktop's own button or Esc: `open` goes
 /// false then. Help on the Open Tool's key (F1) there asks for its help
 /// ([`take_help_asked`]). It stays above the main window until it closes
-/// ([`cut_craft_window_owner`]). Its content scrolls when it is taller than the window. Where
+/// ([`powerwhittle_window_owner`]). Its content scrolls when it is taller than the window. Where
 /// no second window can open (the web, tests), an egui window inside the main one instead.
 pub fn dialog<R>(
     ctx: &egui::Context,
@@ -110,7 +110,7 @@ fn dialog_in<R>(
 ) -> Option<R> {
     let key = egui::ViewportId::from_hash_of(id).0.value();
     if !*open {
-        cut_craft_window_owner::dialog_closed(key);
+        powerwhittle_window_owner::dialog_closed(key);
         return None;
     }
     if ctx.embed_viewports() {
@@ -125,7 +125,7 @@ fn dialog_in<R>(
     let mut add = Some(add);
     let viewport = egui::ViewportId::from_hash_of(id);
     let frame = ctx.cumulative_pass_nr_for(egui::ViewportId::ROOT);
-    let mut step = cut_craft_window_owner::Step::Nothing;
+    let mut step = powerwhittle_window_owner::Step::Nothing;
     let out = ctx.show_viewport_immediate(
         viewport,
         egui::ViewportBuilder::default()
@@ -134,7 +134,7 @@ fn dialog_in<R>(
         |ui, _| {
             // before the controls run: a file dialog one opens belongs to this window
             let focused = ui.ctx().input(|i| i.viewport().focused) == Some(true);
-            step = cut_craft_window_owner::dialog_seen(key, frame, focused);
+            step = powerwhittle_window_owner::dialog_seen(key, frame, focused);
             // its own keys, before the content takes Esc to close a list or leave a field
             if dialog_keys::before_content(ui.ctx(), id) {
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
@@ -161,9 +161,9 @@ fn dialog_in<R>(
     // the window is open now: it is made the main window's own, so it stays above it until
     // it closes, and file dialogs opened from it belong to it
     if !*open {
-        cut_craft_window_owner::dialog_closed(key);
-    } else if cut_craft_window_owner::dialog_window(key, title, step) {
-        ctx.request_repaint_after(cut_craft_window_owner::RETRY);
+        powerwhittle_window_owner::dialog_closed(key);
+    } else if powerwhittle_window_owner::dialog_window(key, title, step) {
+        ctx.request_repaint_after(powerwhittle_window_owner::RETRY);
     }
     out
 }
@@ -257,7 +257,7 @@ pub fn context_menu(response: &egui::Response, add_contents: impl FnOnce(&mut eg
         add_contents(ui);
         ui.separator();
         if ui
-            .button(cut_craft_i18n::t!("Report a Bug Here…"))
+            .button(powerwhittle_i18n::t!("Report a Bug Here…"))
             .clicked()
         {
             open_here(ui.ctx());
@@ -620,7 +620,7 @@ impl Reporter {
             .show(ctx, |ui| {
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
                     chosen = ui
-                        .button(cut_craft_i18n::t!("Report a Bug Here…"))
+                        .button(powerwhittle_i18n::t!("Report a Bug Here…"))
                         .clicked();
                 });
             });
@@ -653,20 +653,22 @@ impl Reporter {
         dialog(
             ctx,
             id,
-            &cut_craft_i18n::t!("Report a Bug"),
+            &powerwhittle_i18n::t!("Report a Bug"),
             size,
             &mut open,
             |ui| {
                 if let Some((language, url)) = &translation {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(wording_note(language));
-                        ui.hyperlink_to(cut_craft_i18n::t!("Tell its translators"), url);
+                        ui.hyperlink_to(powerwhittle_i18n::t!("Tell its translators"), url);
                     });
                     ui.separator();
                 }
-                ui.label(cut_craft_i18n::t!("Title"));
+                ui.label(powerwhittle_i18n::t!("Title"));
                 ui.add(egui::TextEdit::singleline(&mut draft.title).desired_width(f32::INFINITY));
-                ui.label(cut_craft_i18n::t!("What went wrong, and what you expected"));
+                ui.label(powerwhittle_i18n::t!(
+                    "What went wrong, and what you expected"
+                ));
                 ui.add(
                     egui::TextEdit::multiline(&mut draft.text)
                         .desired_rows(TEXT_ROWS)
@@ -674,7 +676,7 @@ impl Reporter {
                 );
                 what_is_sent(ui, draft);
                 ui.horizontal(|ui| {
-                    if ui.button(cut_craft_i18n::t!("Add Pictures…")).clicked() {
+                    if ui.button(powerwhittle_i18n::t!("Add Pictures…")).clicked() {
                         draft.pictures.extend((host.pick_pictures)());
                     }
                     let mut remove = None;
@@ -684,7 +686,7 @@ impl Reporter {
                             .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
                         if ui
                             .small_button(format!("{name} ✕"))
-                            .on_hover_text(cut_craft_i18n::t!("Leave it out"))
+                            .on_hover_text(powerwhittle_i18n::t!("Leave it out"))
                             .clicked()
                         {
                             remove = Some(i);
@@ -703,14 +705,14 @@ impl Reporter {
                     submit_now = ui
                         .add_enabled(
                             ready,
-                            egui::Button::new(cut_craft_i18n::t!("Submit to GitHub")),
+                            egui::Button::new(powerwhittle_i18n::t!("Submit to GitHub")),
                         )
-                        .on_disabled_hover_text(cut_craft_i18n::t!("Give it a title"))
+                        .on_disabled_hover_text(powerwhittle_i18n::t!("Give it a title"))
                         .clicked();
-                    cancel = ui.button(cut_craft_i18n::t!("Cancel")).clicked();
+                    cancel = ui.button(powerwhittle_i18n::t!("Cancel")).clicked();
                     if sending {
                         ui.spinner();
-                        ui.label(cut_craft_i18n::t!("Sending…"));
+                        ui.label(powerwhittle_i18n::t!("Sending…"));
                     }
                 });
             },
@@ -789,16 +791,16 @@ fn computer_lines() -> Vec<String> {
 /// what always goes is shown as well.
 fn what_is_sent(ui: &mut egui::Ui, draft: &mut Draft) {
     ui.separator();
-    ui.strong(cut_craft_i18n::t!(
+    ui.strong(powerwhittle_i18n::t!(
         "May PowerWhittle send these with your report?"
     ));
-    ui.weak(cut_craft_i18n::t!(PUBLIC_NOTE));
+    ui.weak(powerwhittle_i18n::t!(PUBLIC_NOTE));
     if let Some(image) = &draft.screenshot {
         ui.checkbox(
             &mut draft.send_screenshot,
-            cut_craft_i18n::t!("A picture of the PowerWhittle window"),
+            powerwhittle_i18n::t!("A picture of the PowerWhittle window"),
         );
-        ui.weak(cut_craft_i18n::t!(
+        ui.weak(powerwhittle_i18n::t!(
             "It shows your design as it is on screen."
         ));
         let texture = ui.ctx().load_texture(
@@ -823,11 +825,11 @@ fn what_is_sent(ui: &mut egui::Ui, draft: &mut Draft) {
             "PowerWhittle's log"
         };
         ui.checkbox(&mut draft.send_log, label);
-        ui.weak(cut_craft_i18n::t!(
+        ui.weak(powerwhittle_i18n::t!(
             "What PowerWhittle was doing: the tools used, what each did and how it ended. Your \
              user name and home folder are left out."
         ));
-        ui.collapsing(cut_craft_i18n::t!("See the log"), |ui| {
+        ui.collapsing(powerwhittle_i18n::t!("See the log"), |ui| {
             egui::ScrollArea::vertical()
                 .max_height(ui.text_style_height(&egui::TextStyle::Monospace) * LOG_ROWS)
                 .stick_to_bottom(true)
@@ -837,9 +839,9 @@ fn what_is_sent(ui: &mut egui::Ui, draft: &mut Draft) {
     if !draft.computer.is_empty() {
         ui.checkbox(
             &mut draft.send_computer,
-            cut_craft_i18n::t!("Details of my computer"),
+            powerwhittle_i18n::t!("Details of my computer"),
         );
-        ui.weak(cut_craft_i18n::t!(
+        ui.weak(powerwhittle_i18n::t!(
             "Which system and version it runs, its processor and graphics card: some bugs \
              happen only on some computers. Never your computer's name or your user name."
         ));
@@ -851,14 +853,16 @@ fn what_is_sent(ui: &mut egui::Ui, draft: &mut Draft) {
         });
     }
     ui.collapsing(
-        cut_craft_i18n::t!("Always sent: the version and where you clicked"),
+        powerwhittle_i18n::t!("Always sent: the version and where you clicked"),
         |ui| {
-            ui.weak(cut_craft_i18n::t!("No designs or files: only these lines."));
+            ui.weak(powerwhittle_i18n::t!(
+                "No designs or files: only these lines."
+            ));
             if let Some(widget) = &draft.widget {
                 ui.label(format!("Clicked: {widget}"));
             }
             if draft.regions.is_empty() && !draft.crash {
-                ui.weak(cut_craft_i18n::t!("No named part of the window here"));
+                ui.weak(powerwhittle_i18n::t!("No named part of the window here"));
             }
             for r in &draft.regions {
                 ui.label(format!("{} — {}:{}", r.name, r.at.file(), r.at.line()));

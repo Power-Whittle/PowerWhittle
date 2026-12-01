@@ -1,11 +1,11 @@
 //! Part of the rotary carving engine.
 
 use crate::{Limit, MARK_DEPTH, Pass, Solid, Turned, runs};
-use cut_craft_core::CommandError;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::progress;
-use cut_craft_core::toolpath::Tool;
-use cut_craft_rotary::{Clearance, Cutter, Head, Pose, Stock, Voxels};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::progress;
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_rotary::{Clearance, Cutter, Head, Pose, Stock, Voxels};
 
 /// The part as the passes are worked out on it.
 pub struct Work<'a> {
@@ -28,7 +28,7 @@ pub struct Work<'a> {
     /// (a board or a square reaches past its own radius as it turns).
     pub top: f64,
     /// What lengths are said in.
-    pub units: cut_craft_core::document::Units,
+    pub units: powerwhittle_core::document::Units,
     /// Where on the unrolled material the bit may cut: none for all of it.
     pub limit: Option<&'a Limit>,
 }
@@ -612,7 +612,7 @@ pub struct Outcome {
     pub tilts: Vec<f64>,
 }
 
-use cut_craft_core::work::{cores, parallel};
+use powerwhittle_core::work::{cores, parallel};
 
 /// How a pass of bulk to fine detail decides whether a point cuts anything.
 pub struct Check {

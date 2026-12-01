@@ -3,7 +3,7 @@
 //! the vines, flowers) where there is room.
 
 use crate::fill::{Grower, Stroke, Walk, leaf};
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// Which of the two the scrolls make.

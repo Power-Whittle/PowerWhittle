@@ -2,12 +2,12 @@
 //! sloping down or up away from them. A V-bit cuts the slope with its side; a ball nose
 //! approximates it with a series of fine cuts.
 
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::entry::{Ways, contour_ways};
-use cut_craft_core::geometry::{Path, winding};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Move, Tool, ToolDatabase, ToolShape, cut_points, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::entry::{Ways, contour_ways};
+use powerwhittle_core::geometry::{Path, winding};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Move, Tool, ToolDatabase, ToolShape, cut_points, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -325,13 +325,13 @@ impl Command for ChamferToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(ChamferToolpath);
+    powerwhittle_core::contract_tests!(ChamferToolpath);
 
     fn chamfer(p: &Params) -> Toolpath {
         made_toolpath::<ChamferToolpath>(vec![square(20.0, 20.0, 40.0)], p).unwrap()

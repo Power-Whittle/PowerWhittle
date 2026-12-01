@@ -2,9 +2,9 @@
 //! `settings` list it declares.
 
 use crate::{ScriptError, describe, run_gadget};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::{Change, CommandError, Drag, DynCommand, Form, Meta, Needs, Registry};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::{Change, CommandError, Drag, DynCommand, Form, Meta, Needs, Registry};
 use serde_json::{Map, Value, json};
 use std::sync::{Arc, OnceLock};
 

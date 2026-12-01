@@ -2,9 +2,9 @@
 //! simulator cuts exactly what the machine will.
 
 use crate::frame::Pose;
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis::RotaryAxis;
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis::RotaryAxis;
 
 /// How a file's numbers are read on the machine.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -250,7 +250,7 @@ mod tests {
 
     #[test]
     fn a_job_reads_its_file_from_its_own_start_and_its_axis_letters() {
-        use cut_craft_core::document::{Along, Datum, Job, ZZero};
+        use powerwhittle_core::document::{Along, Datum, Job, ZZero};
         let axis = RotaryAxis {
             centre_across: 12.0,
             ..RotaryAxis::default()

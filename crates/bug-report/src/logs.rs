@@ -37,7 +37,7 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 
 /// Logs a tool being used: `what` it is and how it is used ("Tool: Pocket Toolpath").
 pub fn step(what: &str) {
-    log::info!(target: "cut_craft::trace", "{what}");
+    log::info!(target: "powerwhittle::trace", "{what}");
 }
 
 /// A job running: logged as started now, and as finished, failed or stopped when it ends,
@@ -62,7 +62,7 @@ pub fn doing_with(what: &str, stage: impl Fn() -> String + Send + 'static) -> Do
 
 fn doing_in(what: &str, stage: Option<Stage>) -> Doing {
     let number = NEXT.fetch_add(1, Ordering::Relaxed);
-    log::info!(target: "cut_craft::trace", "Started: {what}");
+    log::info!(target: "powerwhittle::trace", "Started: {what}");
     if let Ok(mut doing) = DOING.lock() {
         doing.push((number, what.to_owned(), stage));
     }
@@ -95,9 +95,9 @@ impl Doing {
         };
         let line = format!("{how}: {} in {took:.2} s{note}", self.what);
         if how == "Failed" {
-            log::warn!(target: "cut_craft::trace", "{line}");
+            log::warn!(target: "powerwhittle::trace", "{line}");
         } else {
-            log::info!(target: "cut_craft::trace", "{line}");
+            log::info!(target: "powerwhittle::trace", "{line}");
         }
     }
 }
@@ -133,10 +133,16 @@ pub fn running() -> Vec<String> {
 
 struct Logger;
 
+/// Whether a log record's `target` is PowerWhittle's own (its crates are `powerwhittle_…` and
+/// the app `powerwhittle`), kept from Info up; everyone else's only from Warn.
+fn ours(target: &str) -> bool {
+    target.starts_with("powerwhittle")
+}
+
 impl log::Log for Logger {
     /// Cut Craft's own news and up; others' warnings and up (wgpu's info is a flood).
     fn enabled(&self, metadata: &log::Metadata) -> bool {
-        let floor = if metadata.target().starts_with("cut_craft") {
+        let floor = if ours(metadata.target()) {
             log::Level::Info
         } else {
             log::Level::Warn
@@ -304,6 +310,21 @@ pub fn take_crash(dir: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn our_own_info_lines_are_kept_after_the_rename() {
+        for target in [
+            "powerwhittle",
+            "powerwhittle::app",
+            "powerwhittle_core::file",
+            "powerwhittle::trace",
+        ] {
+            assert!(ours(target), "{target}");
+        }
+        for target in ["wgpu_core::device", "naga", "eframe"] {
+            assert!(!ours(target), "{target}");
+        }
+    }
 
     #[test]
     fn a_crash_log_says_what_panicked_and_is_offered_once() {

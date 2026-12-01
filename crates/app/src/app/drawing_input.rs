@@ -120,7 +120,7 @@ impl CutCraftApp {
                 p.spacing.line_pitch = (p.spacing.line_pitch + way * LINE_STEP).max(LINE_STEP);
             }
             _ if modifiers.shift => return self.shift_click_shape("draw_text", at, reach),
-            _ => p.anchor = cut_craft_core::params::Xy::new(at.x, at.y),
+            _ => p.anchor = powerwhittle_core::params::Xy::new(at.x, at.y),
         }
         let value = serde_json::to_value(&p).expect("text settings serialise");
         if let Some(form) = self.form.as_mut() {
@@ -272,7 +272,7 @@ impl CutCraftApp {
             Some((v, params)) => self.edit_shape(v, id, params),
             None => self
                 .status
-                .set_message(&cut_craft_i18n::tr!("status-shift-click-to-edit")),
+                .set_message(&powerwhittle_i18n::tr!("status-shift-click-to-edit")),
         }
     }
 
@@ -305,7 +305,7 @@ impl CutCraftApp {
         if key(Key::S) {
             self.polyline.toggle_curves();
             self.status
-                .set_message(&cut_craft_i18n::tr!(if self.polyline.curved {
+                .set_message(&powerwhittle_i18n::tr!(if self.polyline.curved {
                     "status-drawing-curves"
                 } else {
                     "status-drawing-lines"
@@ -337,7 +337,7 @@ impl CutCraftApp {
                 key(k);
             }
             self.polyline.typed.push_str(&typed);
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-next-point",
                 typed = self.polyline.typed.clone()
             ));
@@ -347,14 +347,14 @@ impl CutCraftApp {
             let toward = ctx
                 .pointer_latest_pos()
                 .zip(self.views_drawn.transform())
-                .map_or(cut_craft_core::geometry::Point::ZERO, |(at, t)| {
+                .map_or(powerwhittle_core::geometry::Point::ZERO, |(at, t)| {
                     t.to_job(at)
                 });
             match self.polyline.typed_point(unit, toward) {
                 Some(at) => self.polyline.click(at),
                 None => self
                     .status
-                    .set_message(&cut_craft_i18n::tr!("status-type-a-point")),
+                    .set_message(&powerwhittle_i18n::tr!("status-type-a-point")),
             }
             self.polyline.typed.clear();
         }
@@ -392,7 +392,7 @@ impl CutCraftApp {
         let end = path
             .segments
             .last()
-            .map_or(path.start, cut_craft_core::geometry::Segment::end);
+            .map_or(path.start, powerwhittle_core::geometry::Segment::end);
         self.view_tool = None;
         self.start_command("draw_polyline");
         let curved = self.polyline.curved;
@@ -400,7 +400,7 @@ impl CutCraftApp {
         (self.polyline.curved, self.polyline.extends) = (curved, Some((id, path)));
         self.polyline.click(end);
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-drawing-on-from-end"));
+            .set_message(&powerwhittle_i18n::tr!("status-drawing-on-from-end"));
     }
 
     /// The polyline drawn so far made (closed or not), and a new one begun in the same mode.
@@ -432,7 +432,7 @@ impl CutCraftApp {
     fn polyline_gesture(&mut self, gesture: Option<Gesture>, reach: f64) {
         match gesture {
             Some(Gesture::Click { at, .. }) => {
-                let near = |p: Option<&cut_craft_core::geometry::Point>| {
+                let near = |p: Option<&powerwhittle_core::geometry::Point>| {
                     p.is_some_and(|p| p.distance(at) <= reach)
                 };
                 // the polyline's first point: an extended vector's start

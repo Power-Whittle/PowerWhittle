@@ -1,10 +1,10 @@
 //! A gadget drives the same commands the UI does, inside a sandbox, as one undoable change.
 
 use cmd_draw_circle::DrawCircle;
-use cut_craft_core::Registry;
-use cut_craft_core::document::Document;
-use cut_craft_core::testing::sample_document;
-use cut_craft_scripting::{Limits, ScriptError, run_gadget};
+use powerwhittle_core::Registry;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::testing::sample_document;
+use powerwhittle_scripting::{Limits, ScriptError, run_gadget};
 use serde_json::{Value, json};
 
 fn registry() -> Registry {
@@ -13,11 +13,11 @@ fn registry() -> Registry {
     r
 }
 
-fn run(source: &str) -> Result<cut_craft_core::Change, ScriptError> {
+fn run(source: &str) -> Result<powerwhittle_core::Change, ScriptError> {
     run_with(source, &json!({}))
 }
 
-fn run_with(source: &str, settings: &Value) -> Result<cut_craft_core::Change, ScriptError> {
+fn run_with(source: &str, settings: &Value) -> Result<powerwhittle_core::Change, ScriptError> {
     run_gadget(
         "test.lua",
         source,
@@ -28,7 +28,7 @@ fn run_with(source: &str, settings: &Value) -> Result<cut_craft_core::Change, Sc
     )
 }
 
-fn applied(change: &cut_craft_core::Change) -> Document {
+fn applied(change: &powerwhittle_core::Change) -> Document {
     let mut doc = sample_document();
     doc.apply(change).expect("a gadget's change applies");
     doc
@@ -228,7 +228,7 @@ fn a_gadget_that_runs_too_many_commands_is_stopped() {
 
 #[test]
 fn gadget_limits_are_kept_to_what_options_offers() {
-    use cut_craft_scripting::{gadget_limits, kept_to_ranges};
+    use powerwhittle_scripting::{gadget_limits, kept_to_ranges};
     assert_eq!(kept_to_ranges(Limits::default()), Limits::default());
     let tiny = Limits {
         instructions: 0,

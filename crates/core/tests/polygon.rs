@@ -1,8 +1,8 @@
-use cut_craft_core::Change;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::testing::square;
+use powerwhittle_core::Change;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::testing::square;
 use std::f64::consts::PI;
 
 fn total_area(paths: &[Path]) -> f64 {
@@ -159,7 +159,7 @@ fn swap_replaces_vectors_with_new_selected_ones() {
 
 #[test]
 fn regions_make_inner_paths_holes_and_shrinking_grows_the_holes() {
-    use cut_craft_core::geometry::inside;
+    use powerwhittle_core::geometry::inside;
     let regions = polygon::regions(&[square(0.0, 0.0, 100.0), square(40.0, 40.0, 20.0)]);
     assert_eq!(regions.len(), 2, "outline and hole");
     let shrunk = polygon::offset_regions(&regions, -5.0, Corners::Sharp);

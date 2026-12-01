@@ -131,7 +131,7 @@ fn a_tour_pointing_at_a_setting_finds_its_tab() {
 
 #[test]
 fn every_toolpath_forms_own_tab_has_a_short_name() {
-    let english = cut_craft_i18n::english();
+    let english = powerwhittle_i18n::english();
     let missing: Vec<String> = registry()
         .iter()
         .filter(|c| crate::form::picks_bits(&fields(&c.schema())))

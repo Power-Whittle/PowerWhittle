@@ -2,8 +2,8 @@
 //! (on an empty job, on shapes, with every number at 0) and each message it gives must read as
 //! a sentence and say what to do about it, not only what is wrong.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::testing;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::testing;
 use serde_json::Value;
 use std::collections::BTreeSet;
 

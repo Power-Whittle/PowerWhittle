@@ -3,7 +3,7 @@
 
 use super::{DVec3, Orbit, Rotation};
 use crate::view3d::cube::{FACES, Nudge};
-use cut_craft_core::glam::{DMat3, DQuat};
+use powerwhittle_core::glam::{DMat3, DQuat};
 
 /// How near (the cosine of the angle) the line of sight must be to a face's to count as
 /// looking straight at it.

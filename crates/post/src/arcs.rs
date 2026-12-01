@@ -1,7 +1,7 @@
 //! Arcs fitted to runs of straight cuts, so a post with arc blocks writes one G2 / G3 where a
 //! toolpath has many short lines.
 
-use cut_craft_core::glam::{DVec2, DVec3};
+use powerwhittle_core::glam::{DVec2, DVec3};
 use std::f64::consts::PI;
 
 /// The fewest lines one arc replaces: any two fit some circle.

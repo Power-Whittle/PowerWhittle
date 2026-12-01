@@ -7,12 +7,12 @@
 
 use super::{CutCraftApp, SaveForm, dialog_size, message_dialog};
 use crate::options::EarlierGcode;
-use cut_craft_i18n::tr;
-use cut_craft_machines::send::{
+use eframe::egui;
+use powerwhittle_i18n::tr;
+use powerwhittle_machines::send::{
     Folder, Item, SendTo, Store, distinct_names, safe_file_name, safe_name, size_text,
 };
-use cut_craft_machines::webdav;
-use eframe::egui;
+use powerwhittle_machines::webdav;
 use std::path::{Path, PathBuf};
 
 /// Says no machine folder is set, and where to set it.
@@ -37,7 +37,7 @@ impl CutCraftApp {
     pub(super) fn send_choosing(
         &mut self,
         form: &SaveForm,
-        post: cut_craft_post::Post,
+        post: powerwhittle_post::Post,
         choice: EarlierGcode,
     ) {
         let Some(store) = self.machines.active().and_then(|m| store_of(&m.send_to)) else {
@@ -79,7 +79,7 @@ impl CutCraftApp {
     pub(super) fn send_to(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         store: &dyn Store,
         earlier: &dyn Fn(&[String]) -> Option<EarlierGcode>,
     ) -> Result<String, String> {
@@ -100,7 +100,7 @@ impl CutCraftApp {
     fn stage_and_send(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         store: &dyn Store,
         folder: &str,
         short: bool,
@@ -215,7 +215,7 @@ impl CutCraftApp {
         let mut upload = false;
         let (id, size) = (egui::Id::unique("machine_files"), dialog_size(ctx));
         let title = tr!("send-machine-files-title", machine = files.machine.as_str());
-        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             upload = files.show(ui);
         });
         if upload

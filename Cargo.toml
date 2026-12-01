@@ -10,16 +10,16 @@ license-file = "LICENSE"
 publish = false
 
 [workspace.dependencies]
-cut-craft-core = { path = "crates/core" }
-cut-craft-env = { path = "crates/env" }
-cut-craft-border-tile = { path = "crates/border-tile" }
-cut-craft-rotary = { path = "crates/rotary" }
-cut-craft-rotary-carving = { path = "crates/rotary-carving" }
-cut-craft-window-owner = { path = "crates/window-owner" }
-cut-craft-priority = { path = "crates/priority" }
-cut-craft-backup = { path = "crates/backup" }
-cut-craft-help = { path = "crates/help" }
-cut-craft-i18n = { path = "crates/i18n" }
+powerwhittle-core = { path = "crates/core" }
+powerwhittle-env = { path = "crates/env" }
+powerwhittle-border-tile = { path = "crates/border-tile" }
+powerwhittle-rotary = { path = "crates/rotary" }
+powerwhittle-rotary-carving = { path = "crates/rotary-carving" }
+powerwhittle-window-owner = { path = "crates/window-owner" }
+powerwhittle-priority = { path = "crates/priority" }
+powerwhittle-backup = { path = "crates/backup" }
+powerwhittle-help = { path = "crates/help" }
+powerwhittle-i18n = { path = "crates/i18n" }
 base64 = "0.21"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # accesskit: hands the controls to screen readers (Narrator and NVDA on Windows, Orca on Linux,

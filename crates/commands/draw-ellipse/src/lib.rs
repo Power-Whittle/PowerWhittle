@@ -1,11 +1,11 @@
 //! Draw Ellipse: an oval, dragged from its centre out to a corner of the box it fits, or typed
 //! as a centre, width and height. It is a closed vector.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -89,10 +89,10 @@ impl Interactive for DrawEllipse {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawEllipse);
+    powerwhittle_core::contract_tests!(DrawEllipse);
 
     #[test]
     fn a_drawn_ellipse_reads_back_and_a_rectangle_does_not() {
@@ -139,7 +139,7 @@ mod tests {
         assert!(
             path.segments
                 .iter()
-                .all(|s| matches!(s, cut_craft_core::geometry::Segment::Arc { .. }))
+                .all(|s| matches!(s, powerwhittle_core::geometry::Segment::Arc { .. }))
         );
     }
 
@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn a_drag_box_sets_the_centre_and_size() {
-        let drag = cut_craft_core::Drag {
+        let drag = powerwhittle_core::Drag {
             start: Point::new(0.0, 0.0),
             end: Point::new(10.0, 4.0),
             from_center: false,

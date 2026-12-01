@@ -7,14 +7,14 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
-cut-craft-rotary.workspace = true
-cut-craft-rotary-carving.workspace = true
+powerwhittle-core.workspace = true
+powerwhittle-rotary.workspace = true
+powerwhittle-rotary-carving.workspace = true
 schemars.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 cmd-rotary-roughing-toolpath = { path = "../rotary-roughing-toolpath" }
 
 [lints]

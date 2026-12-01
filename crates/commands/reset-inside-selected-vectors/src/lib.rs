@@ -2,9 +2,9 @@
 //! there is back to the flat base: only on the components picked, or on every shown one when
 //! none is picked.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::inside;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::inside;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct ResetInsideSelectedVectors;
 
@@ -31,7 +31,7 @@ impl Command for ResetInsideSelectedVectors {
         }
         let rings: Vec<_> = paths
             .iter()
-            .map(|p| p.flatten(cut_craft_core::polygon::TOLERANCE))
+            .map(|p| p.flatten(powerwhittle_core::polygon::TOLERANCE))
             .collect();
         let mut c = Change::builder(doc);
         for (&id, component) in doc.components_to_change() {
@@ -52,8 +52,8 @@ impl Command for ResetInsideSelectedVectors {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, square};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, square};
 
     /// The dome with a 10 mm square over its middle selected.
     fn with_square() -> Document {
@@ -66,7 +66,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(ResetInsideSelectedVectors, with_square);
+    powerwhittle_core::contract_tests!(ResetInsideSelectedVectors, with_square);
 
     #[test]
     fn clears_the_shape_only_inside() {

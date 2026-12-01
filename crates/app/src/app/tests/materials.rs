@@ -23,7 +23,7 @@ fn hiding_or_locking_a_layer_keeps_its_material() {
 fn a_tool_chosen_for_a_toolpath_cuts_with_the_active_material() {
     let mut h = Harness::new();
     let mut tool = h.tool_database().get("3 mm End Mill").unwrap().clone();
-    tool.set_cutting(cut_craft_core::toolpath::CuttingData {
+    tool.set_cutting(powerwhittle_core::toolpath::CuttingData {
         material: "Oak".into(),
         feed_rate: 450.0,
         ..tool.cutting("")
@@ -40,7 +40,7 @@ fn a_tool_chosen_for_a_toolpath_cuts_the_hardest_material_its_vectors_are_on() {
     let mut h = Harness::new();
     let mut tool = h.tool_database().get("3 mm End Mill").unwrap().clone();
     for (material, feed_rate) in [("Pine", 1500.0), ("Hard Maple", 700.0)] {
-        tool.set_cutting(cut_craft_core::toolpath::CuttingData {
+        tool.set_cutting(powerwhittle_core::toolpath::CuttingData {
             material: material.into(),
             feed_rate,
             ..tool.cutting("")
@@ -62,8 +62,8 @@ fn a_tool_chosen_for_a_toolpath_cuts_the_hardest_material_its_vectors_are_on() {
     // one selected vector on a layer of maple: the harder material's feeds
     h.rectangle(0.0, 0.0, 20.0, 20.0);
     let id = *h.doc().vectors.keys().next_back().unwrap();
-    let maple = cut_craft_core::document::LayerId(9);
-    let mut layer = cut_craft_core::document::Layer::new(maple, "Maple");
+    let maple = powerwhittle_core::document::LayerId(9);
+    let mut layer = powerwhittle_core::document::Layer::new(maple, "Maple");
     layer.material = "Hard Maple".into();
     h.given_document(|doc| {
         doc.layers.push(layer);
@@ -188,7 +188,7 @@ fn scaling_an_import_to_fit_keeps_it_where_it_was_aligned_in_the_material() {
 
 #[test]
 fn a_rotary_preview_plays_the_file_turning_the_material_with_a_in_step_with_its_controls() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|doc| doc.job = Job::rotary(100.0, 40.0, Along::X));
     h.rectangle(10.0, 10.0, 50.0, 50.0);
@@ -248,7 +248,9 @@ fn a_rotary_preview_plays_the_file_turning_the_material_with_a_in_step_with_its_
     // the material catches up a frame's budget at a time (a slow computer takes a few)
     for _ in 0..200 {
         h.frame(vec![]);
-        if h.turning().is_some_and(cut_craft_rotary::Replay::finished) {
+        if h.turning()
+            .is_some_and(powerwhittle_rotary::Replay::finished)
+        {
             break;
         }
     }
@@ -284,7 +286,7 @@ fn toolpaths_preview_colors_opens_the_material_colours() {
     h.run("materials", &walnut).unwrap();
     assert_ne!(
         h.doc().job.colour,
-        cut_craft_core::document::Job::default().colour
+        powerwhittle_core::document::Job::default().colour
     );
 }
 
@@ -384,7 +386,7 @@ fn a_toolpath_made_with_cut_right_through_reads_as_the_materials_thickness() {
 
 #[test]
 fn the_texture_form_says_when_it_will_texture_the_whole_material() {
-    use cut_craft_core::document::VectorCount;
+    use powerwhittle_core::document::VectorCount;
     let filled = serde_json::json!({ "use_selected_vectors_as_pattern": false });
     let note = |closed, open| {
         form_panel::texture_area_note("texture_toolpath", &filled, VectorCount { closed, open })
@@ -459,7 +461,7 @@ fn the_uncut_material_follows_job_setup_and_the_model_sits_on_it() {
         "the model's top at the material's top: {top}"
     );
     let off = model
-        .at(cut_craft_core::geometry::Point::new(
+        .at(powerwhittle_core::geometry::Point::new(
             job_corner(&h).x + 1.0,
             job_corner(&h).y + 1.0,
         ))
@@ -474,7 +476,7 @@ fn the_uncut_material_follows_job_setup_and_the_model_sits_on_it() {
 
 #[test]
 fn material_setups_model_position_moves_the_model_in_the_3d_view_on_apply() {
-    use cut_craft_core::document::{GapFrom, ModelPosition};
+    use powerwhittle_core::document::{GapFrom, ModelPosition};
     let mut h = Harness::new();
     h.show_view(View::ThreeD);
     h.given_document(|doc| doc.job.thickness = 30.0);
@@ -533,7 +535,7 @@ fn the_first_click_on_the_toolpaths_page_opens_material_setup_once_per_job() {
 
 #[test]
 fn material_setup_hides_the_thickness_on_a_rotary_job() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.invoke("material_setup");
     for _ in 0..3 {
@@ -582,7 +584,7 @@ fn previewing_a_group_played_starts_from_uncut_material() {
 
 #[test]
 fn material_setup_shows_both_gaps_and_says_in_red_when_the_model_sticks_out() {
-    use cut_craft_core::document::{GapFrom, ModelPosition};
+    use powerwhittle_core::document::{GapFrom, ModelPosition};
     let mut h = Harness::new();
     h.given_document(|doc| doc.job.thickness = 20.0);
     h.rectangle(10.0, 10.0, 50.0, 50.0);
@@ -684,7 +686,7 @@ fn setup_material_shows_the_kind_and_size_with_the_rest_one_link_away() {
 /// its bottom for Machine Bed, never off the outline.
 #[test]
 fn the_3d_origin_sits_on_the_material_outline_while_a_model_is_imported() {
-    use cut_craft_core::document::ZZero;
+    use powerwhittle_core::document::ZZero;
     let mut h = Harness::new();
     h.given_document(|doc| doc.job.thickness = 18.0);
     let file = pyramid_stl("origin-import");
@@ -715,7 +717,7 @@ fn the_3d_origin_sits_on_the_material_outline_while_a_model_is_imported() {
 /// marks, with the arrows under it.
 #[test]
 fn a_big_model_being_imported_sits_on_the_modeling_plane_with_the_origin() {
-    use cut_craft_core::document::ZZero;
+    use powerwhittle_core::document::ZZero;
     let mut h = Harness::new();
     h.given_document(|doc| doc.job.thickness = 18.0);
     h.given_document(|doc| doc.job.z_zero = ZZero::MachineBed);

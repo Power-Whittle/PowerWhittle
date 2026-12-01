@@ -2,8 +2,8 @@
 //! and setup are the job's while it is active (Job Setup). Only the active sheet is drawn,
 //! so there is no Show or Hide for a sheet.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -55,7 +55,7 @@ impl Command for SheetProperties {
         let name = ensure_named(&p.name)?;
         let mut sheets = doc.sheets.clone();
         let Some(sheet) = sheets.get_mut(p.sheet) else {
-            return Err(cut_craft_core::gone("sheet"));
+            return Err(powerwhittle_core::gone("sheet"));
         };
         sheet.name = name;
         let mut c = Change::builder(doc);
@@ -67,9 +67,9 @@ impl Command for SheetProperties {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, two_sheets};
+    use powerwhittle_core::testing::{rejection, run_on, two_sheets};
 
-    cut_craft_core::contract_tests!(SheetProperties, two_sheets);
+    powerwhittle_core::contract_tests!(SheetProperties, two_sheets);
 
     #[test]
     fn the_form_shows_only_the_name_not_the_sheets_place_in_the_list() {

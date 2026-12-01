@@ -8,8 +8,8 @@ use super::{
     menu_items, page_width, show_page, side_tabs, side_tabs_width,
 };
 use crate::tool_names::{page_tab_name, subtab_hint, subtab_name};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The least room, in rows, left in the menu bar's row to drag the window by.
 const DRAG_ROWS: f32 = 3.0;
@@ -47,7 +47,7 @@ fn header_fits_id() -> egui::Id {
 
 impl CutCraftApp {
     pub(super) fn menu_bar(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Menu bar");
+        powerwhittle_bug_report::mark(ui, "Menu bar");
         let mut clicked = None;
         let recent: Vec<gui::MenuItem> = self
             .recent_shown()
@@ -164,7 +164,7 @@ impl CutCraftApp {
 
     /// No job open: the startup tasks and the jobs opened lately.
     pub(super) fn start_page(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Start page");
+        powerwhittle_bug_report::mark(ui, "Start page");
         let edge = ui.spacing().interact_size.y;
         let mut clicked = None;
         ui.strong(tr!("start-tasks"));
@@ -251,7 +251,7 @@ impl CutCraftApp {
 
     /// The Design page: the chosen design tab's tools, under any form opened from them.
     pub(super) fn design_page(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Design page");
+        powerwhittle_bug_report::mark(ui, "Design page");
         self.page_header(ui, Page::Design, DESIGN_TABS[self.design_tab]);
         let tab = DESIGN_TABS[self.design_tab];
         // a tool's form takes the page's place
@@ -329,7 +329,7 @@ impl CutCraftApp {
     /// The Design tab's sub-tabs, under the groups always shown: Create, Edit, Arrange,
     /// Model, Import (see [`Self::subtabs`]).
     pub(super) fn design_subtabs(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Design sub-tabs");
+        powerwhittle_bug_report::mark(ui, "Design sub-tabs");
         self.subtabs(ui, Page::Design);
     }
 

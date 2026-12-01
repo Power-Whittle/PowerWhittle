@@ -1,7 +1,7 @@
-use cut_craft_core::document::{Along, Datum, Document, Home, Job, Resolution, Rotary, ZZero};
-use cut_craft_core::file::{load_job, save_job};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::simulation::Material;
+use powerwhittle_core::document::{Along, Datum, Document, Home, Job, Resolution, Rotary, ZZero};
+use powerwhittle_core::file::{load_job, save_job};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::simulation::Material;
 
 fn sized(datum: Datum, offset: Point) -> Job {
     Job {
@@ -183,7 +183,7 @@ fn older_jobs_plunge_from_the_clearance_and_start_at_x0_y0_at_it() {
 
 #[test]
 fn a_square_or_a_board_on_the_rotary_swings_further_than_its_top() {
-    use cut_craft_core::document::Blank;
+    use powerwhittle_core::document::Blank;
     let round = Rotary::round(40.0, Along::X);
     assert!((round.swing() - 20.0).abs() < 1e-12);
     let square = Rotary {

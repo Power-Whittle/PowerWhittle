@@ -5,19 +5,19 @@
 mod areas;
 
 use areas::{Cutting, LevelRuns};
-use cut_craft_core::accuracy;
-use cut_craft_core::component::{MachiningBoundary, machining_boundary, placed_model};
-use cut_craft_core::compute::compute;
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::{Entry, Ramp, Ramping};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::progress;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{
+use glam::DVec3;
+use powerwhittle_core::accuracy;
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::compute::compute;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::{Entry, Ramp, Ramping};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::progress;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{
     Drop, Move, MoveKind, Tool, cut_points, follow, made_by, raster_lines,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
-use glam::DVec3;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -456,7 +456,7 @@ fn tips(grid: &Material, tool: &Tool, boundary: &[Path]) -> Vec<f64> {
 /// The edges of what a level cuts: round the cells whose tip rests no higher than it, as
 /// closed lines (the first point again at the end).
 fn outline(grid: &Material, tips: &[f64], level: f64) -> Vec<Vec<Point>> {
-    use cut_craft_core::trace::{self, Grid};
+    use powerwhittle_core::trace::{self, Grid};
     let at = Grid {
         columns: grid.columns,
         rows: grid.rows,
@@ -480,7 +480,7 @@ fn outline(grid: &Material, tips: &[f64], level: f64) -> Vec<Vec<Point>> {
 fn boundary_vectors(
     doc: &Document,
     limit: MachiningBoundary,
-) -> Vec<cut_craft_core::document::EntityId> {
+) -> Vec<powerwhittle_core::document::EntityId> {
     match limit {
         MachiningBoundary::SelectedVectors => doc.selected_paths(|path| path.closed).0,
         _ => vec![],
@@ -490,13 +490,13 @@ fn boundary_vectors(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::domed;
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::component::model;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::domed;
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(RoughingToolpath3d, domed);
+    powerwhittle_core::contract_tests!(RoughingToolpath3d, domed);
 
     fn rough(params: &Params) -> Toolpath {
         let mut doc = domed();
@@ -530,9 +530,9 @@ mod tests {
 
     #[test]
     fn a_selected_vectors_boundary_is_kept_so_the_toolpath_recalculates() {
-        let mut doc = cut_craft_core::testing::domed();
-        let mut c = cut_craft_core::Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 10.0));
+        let mut doc = powerwhittle_core::testing::domed();
+        let mut c = powerwhittle_core::Change::builder(&doc);
+        let id = c.add(powerwhittle_core::testing::square(0.0, 0.0, 10.0));
         c.select([id]);
         doc.apply(&c.finish()).unwrap();
         let p = Params {
@@ -544,10 +544,10 @@ mod tests {
         let (&tp, made) = doc.toolpaths.iter().next().unwrap();
         assert_eq!(made.vectors, [id], "the boundary is what it was made from");
         // nothing selected now: recalculating still uses the boundary it was made with
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         c.select([]);
         doc.apply(&c.finish()).unwrap();
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<RoughingToolpath3d>();
         let again = r.recalculate(&doc, tp);
         assert!(again.is_ok(), "{:?}", again.err());
@@ -555,15 +555,15 @@ mod tests {
 
     #[test]
     fn switched_to_selected_vectors_in_edit_it_machines_inside_the_vectors_selected_now() {
-        let mut doc = cut_craft_core::testing::domed();
+        let mut doc = powerwhittle_core::testing::domed();
         doc.apply(&RoughingToolpath3d::run(&doc, &Params::default()).unwrap())
             .unwrap();
         let tp = *doc.toolpaths.keys().next().unwrap();
-        let mut c = cut_craft_core::Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 10.0));
+        let mut c = powerwhittle_core::Change::builder(&doc);
+        let id = c.add(powerwhittle_core::testing::square(0.0, 0.0, 10.0));
         c.select([id]);
         doc.apply(&c.finish()).unwrap();
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<RoughingToolpath3d>();
         let mut edited = doc.toolpaths[&tp].params.clone();
         edited["machining_boundary"] = "selected_vectors".into();
@@ -667,10 +667,10 @@ mod tests {
 
     #[test]
     fn depth_first_finishes_one_area_before_the_next_and_cuts_the_same() {
-        use cut_craft_core::testing::square;
+        use powerwhittle_core::testing::square;
         let mut doc = domed();
         // two separate corners, clear of the dome
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         let ids = vec![
             c.add(square(0.0, 0.0, 10.0)),
             c.add(square(30.0, 30.0, 10.0)),

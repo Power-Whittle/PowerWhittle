@@ -6,7 +6,7 @@
 //! - **How many cores**: Options ▸ Performance's limit ([`Limit`]), by default 80% of them
 //!   rounded down, so the computer keeps some for everything else.
 //! - **Their priority**: while the limit is on, each thread lowers its own priority as it
-//!   starts ([`cut_craft_priority`]), so a video, the browser and PowerWhittle's own window come
+//!   starts ([`powerwhittle_priority`]), so a video, the browser and PowerWhittle's own window come
 //!   first. It still runs flat out when nothing else wants the processor.
 //! - **A count of what is running** ([`running`]), which the status bar's [`Gauge`] turns into
 //!   how briskly the calculation is going: Crawl, Walk, Run or Sprint ([`Pace`]).
@@ -183,7 +183,7 @@ struct Counted;
 impl Counted {
     fn start() -> Self {
         if limit().on {
-            cut_craft_priority::lower_this_thread();
+            powerwhittle_priority::lower_this_thread();
         }
         COUNTED.set(true);
         RUNNING.fetch_add(1, Ordering::Relaxed);
@@ -355,7 +355,7 @@ pub fn each<T: Sync, U: Send>(items: &[T], f: impl Fn(&T) -> U + Sync) -> Vec<U>
 /// The processor time all of PowerWhittle's threads have used so far, for [`Gauge::tick`]; none
 /// where the system will not say.
 pub fn process_time() -> Option<Duration> {
-    cut_craft_priority::process_time()
+    powerwhittle_priority::process_time()
 }
 
 /// How briskly a calculation is going, as the status bar shows it.

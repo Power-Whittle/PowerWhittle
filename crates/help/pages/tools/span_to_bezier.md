@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: move_handle, node_edit, span_to_line, span_to_arc, smooth_point
 ---
 

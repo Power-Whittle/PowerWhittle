@@ -3,12 +3,12 @@
 //! stays short.
 
 use crate::form;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_core::entry::{EntryMode, EntrySettings, Ramp, Ramping};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::entry::{EntryMode, EntrySettings, Ramp, Ramping};
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// The groups an entry line goes under: Profile's Tabs (on Movement), Pocket's cut settings, by a field

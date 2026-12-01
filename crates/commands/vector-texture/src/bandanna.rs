@@ -5,8 +5,8 @@
 use crate::fill::{Grower, Stroke};
 use crate::motif::{Curve, Motif, band, fits, lay, spine};
 use crate::scroll::{Made, circle, rosette};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::polygon::union;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::polygon::union;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 /// One paisley in its own frame, its belly `radius` round the origin, its tip curling

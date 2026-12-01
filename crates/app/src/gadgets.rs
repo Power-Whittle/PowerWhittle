@@ -5,8 +5,8 @@
 //! said yes to it ([`crate::trust`]): until then it is listed by its file's name.
 
 use crate::trust::{Code, Trust};
-use cut_craft_core::{DynCommand, Registry};
-use cut_craft_scripting::{Waiting, load_gadget, waiting_gadget};
+use powerwhittle_core::{DynCommand, Registry};
+use powerwhittle_scripting::{Waiting, load_gadget, waiting_gadget};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -68,7 +68,7 @@ impl Loaded {
 /// whether it was signed with PowerWhittle's release key. Add-ons that list web hosts
 /// (`network`) are left out: their gadgets are not job commands.
 pub fn from_addons(addons: &Path) -> Vec<(PathBuf, bool)> {
-    use cut_craft_updater::addon::{MANIFEST, Manifest, installed};
+    use powerwhittle_updater::addon::{MANIFEST, Manifest, installed};
     let mut found: Vec<(PathBuf, bool)> = std::fs::read_dir(addons)
         .into_iter()
         .flatten()

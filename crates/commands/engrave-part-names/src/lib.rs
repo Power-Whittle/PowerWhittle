@@ -5,11 +5,11 @@
 //! again replaces the names it drew before. Text too big for a part is made smaller to fit,
 //! and each text stays editable with Draw Text.
 
-use cut_craft_core::document::{Document, EntityId, LayerId};
-use cut_craft_core::font::{self, Align};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use fmt_cut_list::Part;
+use powerwhittle_core::document::{Document, EntityId, LayerId};
+use powerwhittle_core::font::{self, Align};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
@@ -207,7 +207,7 @@ fn fitted(
     let shift = room.center() - b.center();
     let paths = paths
         .iter()
-        .map(|path| path.transformed(&cut_craft_core::glam::DAffine2::from_translation(shift)))
+        .map(|path| path.transformed(&powerwhittle_core::glam::DAffine2::from_translation(shift)))
         .collect();
     Some((h, shift, paths))
 }
@@ -215,7 +215,7 @@ fn fitted(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on, square};
+    use powerwhittle_core::testing::{document_with, run_on, square};
 
     fn boxes() -> Params {
         Params {
@@ -317,5 +317,5 @@ mod tests {
         assert_eq!(words(&part, Words::Number), "1");
     }
 
-    cut_craft_core::contract_tests!(EngravePartNames);
+    powerwhittle_core::contract_tests!(EngravePartNames);
 }

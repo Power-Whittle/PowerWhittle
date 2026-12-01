@@ -1,8 +1,8 @@
 //! Duplicate Component: a copy of a component, in the same place on the same level, just
 //! above it in the tree (the top of the tree, as new components go).
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -55,9 +55,9 @@ impl Command for DuplicateComponent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, rejection, run_on};
+    use powerwhittle_core::testing::{domed, rejection, run_on};
 
-    cut_craft_core::contract_tests!(DuplicateComponent, domed);
+    powerwhittle_core::contract_tests!(DuplicateComponent, domed);
 
     #[test]
     fn copies_the_component_with_its_heights_and_level() {
@@ -66,7 +66,7 @@ mod tests {
         run_on::<DuplicateComponent>(&mut doc, &p);
         let [one, two] = [EntityId(1), EntityId(2)].map(|id| doc.components[&id].clone());
         assert_eq!(two.name, "dome copy");
-        assert!(cut_craft_core::component::same_heights(
+        assert!(powerwhittle_core::component::same_heights(
             &two.heights,
             &one.heights
         ));

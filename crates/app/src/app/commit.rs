@@ -11,8 +11,8 @@
 //! Close (keep what is there) and Cancel (take back what the form did) are always offered.
 
 use crate::pages::Page;
-use cut_craft_core::Form;
-use cut_craft_i18n::tr;
+use powerwhittle_core::Form;
+use powerwhittle_i18n::tr;
 
 /// What a form's commit button does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,7 +45,7 @@ impl Commit {
 }
 
 /// The commit button a form of `kind` shows, if any (each command says its kind in its
-/// [`Meta`](cut_craft_core::Meta)). `drawing`: the tool can be drawn with the mouse; `made`:
+/// [`Meta`](powerwhittle_core::Meta)). `drawing`: the tool can be drawn with the mouse; `made`:
 /// what the form made still follows its settings, or the form was opened on something it
 /// made earlier.
 pub(super) fn commit(kind: Form, page: Page, drawing: bool, made: bool) -> Option<Commit> {

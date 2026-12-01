@@ -1,7 +1,7 @@
 //! Draw Text's spelling: its dictionary, looked for once when spelling is first wanted,
 //! and the user's own words, kept one a line in their words file.
 
-use cut_craft_core::spell::Speller;
+use powerwhittle_core::spell::Speller;
 use std::path::PathBuf;
 
 #[derive(Default)]

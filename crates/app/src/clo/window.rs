@@ -4,14 +4,14 @@
 
 use super::diagram::{self, Names, shop_size};
 use super::plan::{Note, Plan, Reason};
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::cut_list::{
+use eframe::egui;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::cut_list::{
     CutList, CutOn, CutPiece, CutSettings, CutStock, Goal, PieceGrain, Preference, SizeIs,
     StockGrain, presets,
 };
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
-use eframe::egui;
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 
 /// What the person asked for, for the app to do.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -818,7 +818,7 @@ pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: 
             ui.label(tr!("clo-set-add-pieces"))
                 .on_hover_text(tr!("clo-set-add-pieces-hint"));
             ui.horizontal(|ui| {
-                use cut_craft_core::cut_list::AddPieces;
+                use powerwhittle_core::cut_list::AddPieces;
                 ui.radio_value(
                     &mut s.add_pieces,
                     AddPieces::WhenSent,

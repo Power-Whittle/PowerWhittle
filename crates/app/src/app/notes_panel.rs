@@ -3,10 +3,10 @@
 //! Explorer, which lists every live value notes can show and puts one in with a
 //! double-click, a drag or Insert.
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::notes::{self, Format, Kind, Variable};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::notes::{self, Format, Kind, Variable};
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 use std::rc::Rc;
 

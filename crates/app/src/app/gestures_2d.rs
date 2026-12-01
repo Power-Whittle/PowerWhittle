@@ -121,7 +121,7 @@ impl CutCraftApp {
     /// takes away.
     pub(super) fn click_select(
         &mut self,
-        at: cut_craft_core::geometry::Point,
+        at: powerwhittle_core::geometry::Point,
         shift: bool,
         tolerance: f64,
     ) {
@@ -137,7 +137,7 @@ impl CutCraftApp {
                 revision: self.history.revision(),
             });
             let kind = snap.to.kind();
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-snap-picked",
                 kind = kind.label().to_lowercase()
             ));
@@ -221,7 +221,7 @@ impl CutCraftApp {
     /// (not one of a group, not text): clicking it again edits its nodes.
     pub(super) fn clicked_again(
         &self,
-        at: cut_craft_core::geometry::Point,
+        at: powerwhittle_core::geometry::Point,
         tolerance: f64,
     ) -> bool {
         let pick = |p| self.doc.pick(p, tolerance);
@@ -245,7 +245,7 @@ impl CutCraftApp {
     /// A double-click in the 2D view with nothing in hand, at `at`: on a group, steps inside
     /// it (picking the item clicked); on text, opens Edit Text on it; off everything while
     /// inside a group, steps out one level.
-    pub(super) fn double_click_2d(&mut self, at: cut_craft_core::geometry::Point, reach: f64) {
+    pub(super) fn double_click_2d(&mut self, at: powerwhittle_core::geometry::Point, reach: f64) {
         let inside = self.doc.inside_group;
         let Some(hit) = self.doc.pick(at, reach) else {
             if let Some(group) = inside {
@@ -294,7 +294,7 @@ impl CutCraftApp {
         let members = self.doc.members_under(group);
         self.select(members, false);
         self.status
-            .set_message(&cut_craft_i18n::tr!(if around.is_some() {
+            .set_message(&powerwhittle_i18n::tr!(if around.is_some() {
                 "status-stepped-out-to-group"
             } else {
                 "status-stepped-out-of-group"

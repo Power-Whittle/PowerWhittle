@@ -1,8 +1,8 @@
 //! Layer Properties: changes a layer's name, whether it is shown or locked against changes,
 //! the material its vectors are cut from, and the colour they are drawn in.
 
-use cut_craft_core::document::{Document, Layer, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing_layer};
+use powerwhittle_core::document::{Document, Layer, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -114,9 +114,9 @@ impl Command for LayerProperties {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, rejection, two_layers};
+    use powerwhittle_core::testing::{after, rejection, two_layers};
 
-    cut_craft_core::contract_tests!(LayerProperties);
+    powerwhittle_core::contract_tests!(LayerProperties);
 
     fn hidden_and_locked() -> Params {
         Params {

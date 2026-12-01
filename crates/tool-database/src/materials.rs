@@ -5,13 +5,13 @@
 //! and OK hand them back.
 
 use crate::manager::{length, percent, rate};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_core::material_class::MaterialClass;
-use cut_craft_core::material_library::{ClassFeeds, Material, MaterialLibrary};
-use cut_craft_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase};
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::material_class::MaterialClass;
+use powerwhittle_core::material_library::{ClassFeeds, Material, MaterialLibrary};
+use powerwhittle_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase};
 
 /// What is picked in the tree.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -245,19 +245,19 @@ impl MaterialsWindow {
 
     /// Draws the window; what it asks of the app, if anything.
     pub fn show(&mut self, ctx: &egui::Context) -> Option<MaterialsOutcome> {
-        use cut_craft_bug_report::unapplied::{self, Answer};
+        use powerwhittle_bug_report::unapplied::{self, Answer};
         let mut open = true;
         let mut outcome = None;
         let dirty = self.dirty();
         let size = ctx.content_rect().size() * WINDOW_SHARE;
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             egui::Id::unique("materials_library_window"),
-            &cut_craft_i18n::t!("Materials Library"),
+            &powerwhittle_i18n::t!("Materials Library"),
             size,
             &mut open,
             |ui| {
-                cut_craft_bug_report::mark(ui, "Materials Library window");
+                powerwhittle_bug_report::mark(ui, "Materials Library window");
                 unapplied::hold_close(ui, dirty);
                 if self.closing {
                     match unapplied::question(ui.ctx(), "materials_apply_question") {
@@ -269,10 +269,10 @@ impl MaterialsWindow {
                 }
                 egui::Panel::bottom("materials_buttons").show(ui, |ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(cut_craft_i18n::t!("Cancel")).clicked() {
+                        if ui.button(powerwhittle_i18n::t!("Cancel")).clicked() {
                             outcome = Some(MaterialsOutcome::Cancel);
                         }
-                        if ui.button(cut_craft_i18n::t!("OK")).clicked() {
+                        if ui.button(powerwhittle_i18n::t!("OK")).clicked() {
                             outcome = Some(MaterialsOutcome::Ok);
                         }
                         if unapplied::apply_button(ui, dirty) {
@@ -289,16 +289,16 @@ impl MaterialsWindow {
                     .show(ui, |ui| {
                         egui::Panel::bottom("materials_tree_buttons").show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                if ui.button(cut_craft_i18n::t!("New Material")).clicked() {
+                                if ui.button(powerwhittle_i18n::t!("New Material")).clicked() {
                                     self.new_material();
                                 }
                                 let picked = self.material().is_some();
                                 if ui
                                     .add_enabled(
                                         picked,
-                                        egui::Button::new(cut_craft_i18n::t!("Delete")),
+                                        egui::Button::new(powerwhittle_i18n::t!("Delete")),
                                     )
-                                    .on_hover_hint(cut_craft_i18n::t!(
+                                    .on_hover_hint(powerwhittle_i18n::t!(
                                         "Deletes the material and every bit's feeds for it"
                                     ))
                                     .clicked()
@@ -373,7 +373,9 @@ impl MaterialsWindow {
             }
             Some(MaterialPick::Class(class)) => self.class_details(ui, class),
             _ => {
-                ui.weak(cut_craft_i18n::t!("Pick a class or material in the list"));
+                ui.weak(powerwhittle_i18n::t!(
+                    "Pick a class or material in the list"
+                ));
                 false
             }
         }
@@ -385,10 +387,10 @@ impl MaterialsWindow {
         egui::Grid::new("material_details")
             .num_columns(2)
             .show(ui, |ui| {
-                ui.label(cut_craft_i18n::t!("Name"));
+                ui.label(powerwhittle_i18n::t!("Name"));
                 ui.text_edit_singleline(&mut m.name);
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Class"));
+                ui.label(powerwhittle_i18n::t!("Class"));
                 egui::ComboBox::from_id_salt("material_class")
                     .selected_text(format!("{}. {}", m.class.number(), m.class.name()))
                     .show_ui(ui, |ui| {
@@ -398,8 +400,8 @@ impl MaterialsWindow {
                         }
                     });
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Hardness"))
-                    .on_hover_hint(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!("Hardness"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "Where it sits in its class: a bit's feeds for the class are placed \
                      between its softest and hardest materials by this"
                     ));
@@ -412,7 +414,7 @@ impl MaterialsWindow {
                     ui.weak(m.class.scale());
                 });
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Notes"));
+                ui.label(powerwhittle_i18n::t!("Notes"));
                 ui.text_edit_multiline(&mut m.notes);
                 ui.end_row();
             });
@@ -421,7 +423,7 @@ impl MaterialsWindow {
             self.rename(i, &before);
         }
         ui.separator();
-        ui.strong(cut_craft_i18n::t!("Bits with feeds and speeds for it"));
+        ui.strong(powerwhittle_i18n::t!("Bits with feeds and speeds for it"));
         let library = self.library.clone();
         let mut remove = None;
         for (t, tool) in self.tools.tools.iter_mut().enumerate() {
@@ -438,7 +440,7 @@ impl MaterialsWindow {
                     ui.label(&tool.name);
                     if ui
                         .small_button("×")
-                        .on_hover_hint(cut_craft_i18n::t!("Remove its feeds for this material"))
+                        .on_hover_hint(powerwhittle_i18n::t!("Remove its feeds for this material"))
                         .clicked()
                     {
                         remove = Some((t, at));
@@ -461,7 +463,7 @@ impl MaterialsWindow {
                 .any(|d| d.material.eq_ignore_ascii_case(&name));
             if !own && tool.class_feeds.iter().any(|f| f.class == class) {
                 let cut = tool.for_material_in(&name, &library);
-                ui.weak(cut_craft_i18n::tr!(
+                ui.weak(powerwhittle_i18n::tr!(
                     "tool-database-from-class-range",
                     tool = tool.name.clone(),
                     class = class.name().to_string(),
@@ -470,8 +472,8 @@ impl MaterialsWindow {
                 ));
             }
         }
-        ui.button(cut_craft_i18n::t!("Add Tool…"))
-            .on_hover_hint(cut_craft_i18n::t!(
+        ui.button(powerwhittle_i18n::t!("Add Tool…"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Pick a bit with the bit selector: it gets feeds and speeds for this material"
             ))
             .clicked()
@@ -481,7 +483,7 @@ impl MaterialsWindow {
         ui.heading(format!("{}. {}", class.number(), class.name()));
         let members = self.library.in_class(class);
         if let (Some(soft), Some(hard)) = (members.first(), members.last()) {
-            ui.weak(cut_craft_i18n::tr!(
+            ui.weak(powerwhittle_i18n::tr!(
                 "tool-database-class-span",
                 soft = soft.name.clone(),
                 soft_hardness = soft.hardness.to_string(),
@@ -491,7 +493,7 @@ impl MaterialsWindow {
             ));
         }
         ui.separator();
-        ui.strong(cut_craft_i18n::t!(
+        ui.strong(powerwhittle_i18n::t!(
             "Bits with feeds and speeds for the class"
         ));
         let mut remove = None;
@@ -505,7 +507,7 @@ impl MaterialsWindow {
                     ui.label(&tool.name);
                     if ui
                         .small_button("×")
-                        .on_hover_hint(cut_craft_i18n::t!("Remove its feeds for this class"))
+                        .on_hover_hint(powerwhittle_i18n::t!("Remove its feeds for this class"))
                         .clicked()
                     {
                         remove = Some((t, at));
@@ -513,11 +515,11 @@ impl MaterialsWindow {
                 });
                 let feeds = &mut tool.class_feeds[at];
                 ui.push_id("softest", |ui| {
-                    ui.weak(cut_craft_i18n::t!("Softest"));
+                    ui.weak(powerwhittle_i18n::t!("Softest"));
                     data_row(ui, &mut feeds.softest, units, rates);
                 });
                 ui.push_id("hardest", |ui| {
-                    ui.weak(cut_craft_i18n::t!("Hardest"));
+                    ui.weak(powerwhittle_i18n::t!("Hardest"));
                     data_row(ui, &mut feeds.hardest, units, rates);
                 });
             });
@@ -525,8 +527,8 @@ impl MaterialsWindow {
         if let Some((t, at)) = remove {
             self.tools.tools[t].class_feeds.remove(at);
         }
-        ui.button(cut_craft_i18n::t!("Add Tool…"))
-            .on_hover_hint(cut_craft_i18n::t!(
+        ui.button(powerwhittle_i18n::t!("Add Tool…"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Pick a bit with the bit selector: it gets feeds and speeds for the whole class"
             ))
             .clicked()
@@ -538,11 +540,11 @@ impl MaterialsWindow {
 fn data_row(ui: &mut egui::Ui, d: &mut CuttingData, units: Units, rates: RateUnits) -> bool {
     let mut changed = false;
     ui.horizontal_wrapped(|ui| {
-        ui.label(cut_craft_i18n::t!("Feed"));
+        ui.label(powerwhittle_i18n::t!("Feed"));
         changed |= rate(ui, "Feed", &mut d.feed_rate, rates);
-        ui.label(cut_craft_i18n::t!("Plunge"));
+        ui.label(powerwhittle_i18n::t!("Plunge"));
         changed |= rate(ui, "Plunge", &mut d.plunge_rate, rates);
-        ui.label(cut_craft_i18n::t!("Spindle"));
+        ui.label(powerwhittle_i18n::t!("Spindle"));
         changed |= ui
             .add(
                 Number::new(&mut d.spindle_speed)
@@ -551,11 +553,11 @@ fn data_row(ui: &mut egui::Ui, d: &mut CuttingData, units: Units, rates: RateUni
                     .name("Spindle"),
             )
             .changed();
-        ui.label(cut_craft_i18n::t!("Pass Depth"));
+        ui.label(powerwhittle_i18n::t!("Pass Depth"));
         changed |= length(ui, "Pass Depth", &mut d.pass_depth, units);
-        ui.label(cut_craft_i18n::t!("Clearing"));
+        ui.label(powerwhittle_i18n::t!("Clearing"));
         changed |= percent(ui, "Clearing Stepover", &mut d.stepover);
-        ui.label(cut_craft_i18n::t!("Finishing"));
+        ui.label(powerwhittle_i18n::t!("Finishing"));
         changed |= percent(ui, "Finishing Stepover", &mut d.finish_stepover);
     });
     changed
@@ -674,7 +676,7 @@ mod tests {
         w.pick = Some(MaterialPick::Material(at(&w, "Hard Maple")));
         w.add_tool("Maker Bit");
         let merged = w.tools_onto(&now);
-        let has_maple = |t: &cut_craft_core::toolpath::Tool| {
+        let has_maple = |t: &powerwhittle_core::toolpath::Tool| {
             t.materials.iter().any(|d| d.material == "Hard Maple")
         };
         let mine = merged.get("Maker Bit").unwrap();

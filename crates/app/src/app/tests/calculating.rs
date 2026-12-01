@@ -3,7 +3,7 @@
 use super::*;
 
 fn cut_min_x(h: &Harness) -> f64 {
-    cut_craft_core::testing::cut_bounds(h.doc().toolpaths.values().next().unwrap())
+    powerwhittle_core::testing::cut_bounds(h.doc().toolpaths.values().next().unwrap())
         .min
         .x
 }
@@ -32,7 +32,7 @@ fn toolpaths_follow_their_vectors_when_recalculated() {
 
 #[test]
 fn clearing_settings_are_the_jobs_an_edit_that_undoes_and_marks_toolpaths_out_of_date() {
-    use cut_craft_core::entry::WayBack;
+    use powerwhittle_core::entry::WayBack;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     h.invoke("clearing_settings");
@@ -96,7 +96,7 @@ fn a_slow_job_shows_a_progress_window_that_cancels_with_nothing_changed() {
     let (reported, said) = std::sync::mpsc::channel::<()>();
     let before = h.job_revision();
     h.start_slow_job("Calculating Slow Toolpath", move || {
-        cut_craft_core::progress::report(0.4);
+        powerwhittle_core::progress::report(0.4);
         reported.send(()).ok();
         wait.recv().ok();
     });
@@ -138,7 +138,7 @@ fn moving_what_a_toolpath_was_made_from_says_it_is_out_of_date() {
     h.rectangle(10.0, 10.0, 40.0, 30.0);
     let vector = *h.doc().vectors.keys().next().unwrap();
     let mut c = Change::builder(h.doc());
-    c.add_toolpath(cut_craft_core::toolpath::Toolpath {
+    c.add_toolpath(powerwhittle_core::toolpath::Toolpath {
         name: "Profile 1".into(),
         strategy: "test".into(),
         params: serde_json::Value::Null,
@@ -311,8 +311,8 @@ fn calculate_after_undo_makes_the_toolpath_again_rather_than_calling_it_up_to_da
 fn calculate_after_the_vectors_changed_works_the_toolpath_out_again_in_place() {
     let (mut h, id) = calculated_profile();
     // the square moved: the toolpath is out of date
-    let moved = cut_craft_core::Change::transform_selected(h.doc(), |_| {
-        cut_craft_core::glam::DAffine2::from_translation((5.0, 0.0).into())
+    let moved = powerwhittle_core::Change::transform_selected(h.doc(), |_| {
+        powerwhittle_core::glam::DAffine2::from_translation((5.0, 0.0).into())
     })
     .unwrap();
     h.make(moved, "move");

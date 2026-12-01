@@ -1,7 +1,7 @@
 //! Delete Layer: removes a layer and every vector on it.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -61,9 +61,9 @@ impl Command for DeleteLayer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after_err, run_on, sample_document, two_layers};
+    use powerwhittle_core::testing::{after_err, run_on, sample_document, two_layers};
 
-    cut_craft_core::contract_tests!(DeleteLayer, two_layers);
+    powerwhittle_core::contract_tests!(DeleteLayer, two_layers);
 
     #[test]
     fn deletes_the_layer_and_its_vectors() {

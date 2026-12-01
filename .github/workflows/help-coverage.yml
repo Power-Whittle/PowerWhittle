@@ -50,7 +50,7 @@ jobs:
       - name: Help coverage
         env:
           HELP_COVERAGE_REPORT: ${{ github.workspace }}/help-coverage.md
-        run: cargo nextest run -p cut-craft --profile help
+        run: cargo nextest run -p powerwhittle --profile help
 
       - name: Report on the run's page
         if: always()

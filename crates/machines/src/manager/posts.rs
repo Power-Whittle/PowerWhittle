@@ -20,9 +20,9 @@ pub(super) fn posts_section(
     let mut asked = None;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
-        ui.strong(cut_craft_i18n::t!("Associated Post-Processors"));
+        ui.strong(powerwhittle_i18n::t!("Associated Post-Processors"));
         if machine.posts.is_empty() {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "None: toolpaths are saved through PowerWhittle's own FluidNC post"
             ));
         }
@@ -36,19 +36,19 @@ pub(super) fn posts_section(
             }
             let row = ui.selectable_label(*picked == Some(i), text);
             let row = if missing {
-                row.on_hover_hint(cut_craft_i18n::t!("Not in the post library"))
+                row.on_hover_hint(powerwhittle_i18n::t!("Not in the post library"))
             } else {
                 row
             };
             if row.clicked() {
                 *picked = Some(i);
             }
-            cut_craft_bug_report::context_menu(&row, |ui| {
-                if ui.button(cut_craft_i18n::t!("View")).clicked() {
+            powerwhittle_bug_report::context_menu(&row, |ui| {
+                if ui.button(powerwhittle_i18n::t!("View")).clicked() {
                     *viewing = entries.iter().find(|e| &e.name == name).and_then(view);
                     ui.close();
                 }
-                if ui.button(cut_craft_i18n::t!("Make Default")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Make Default")).clicked() {
                     make_default = Some(name.clone());
                     ui.close();
                 }
@@ -81,7 +81,7 @@ pub(super) fn posts_section(
                     filter.ui(ui, shown.len(), unused.len());
                     ui.separator();
                     if shown.is_empty() {
-                        ui.weak(cut_craft_i18n::t!(NONE_SHOWN));
+                        ui.weak(powerwhittle_i18n::t!(NONE_SHOWN));
                     }
                     for (title, group) in groups(&shown) {
                         ui.strong(title);
@@ -103,13 +103,13 @@ pub(super) fn posts_section(
                 machine.posts.remove(i);
             }
             if ui
-                .button(cut_craft_i18n::t!("Post-Processor Management…"))
+                .button(powerwhittle_i18n::t!("Post-Processor Management…"))
                 .clicked()
             {
                 asked = Some(MachineOutcome::ManagePosts);
             }
         });
-        ui.weak(cut_craft_i18n::t!(
+        ui.weak(powerwhittle_i18n::t!(
             "The default (bold) saves toolpaths; right-click a post for more"
         ));
     });
@@ -124,24 +124,24 @@ pub(super) fn buttons(ui: &mut egui::Ui, can_keep: bool, dirty: bool) -> Option<
     // the window grew down the screen with it
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if cut_craft_bug_report::unapplied::apply_button(ui, can_keep && dirty) {
+            if powerwhittle_bug_report::unapplied::apply_button(ui, can_keep && dirty) {
                 outcome = Some(MachineOutcome::Apply);
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                cut_craft_bug_report::unapplied::note(ui, dirty);
+                powerwhittle_bug_report::unapplied::note(ui, dirty);
             });
         });
     });
     ui.separator();
     ui.horizontal(|ui| {
         if ui
-            .add_enabled(can_keep, egui::Button::new(cut_craft_i18n::t!("OK")))
+            .add_enabled(can_keep, egui::Button::new(powerwhittle_i18n::t!("OK")))
             .clicked()
         {
             outcome = Some(MachineOutcome::Ok);
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.button(cut_craft_i18n::t!("Cancel")).clicked() {
+            if ui.button(powerwhittle_i18n::t!("Cancel")).clicked() {
                 outcome = Some(MachineOutcome::Cancel);
             }
         });
@@ -218,15 +218,15 @@ pub(super) fn corrector(
     let mut done = false;
     let id = egui::Id::unique("post_processor_capabilities");
     let title = format!("Edit Capabilities: {}", entry.name);
-    cut_craft_bug_report::dialog(ctx, id, &title, egui::vec2(460.0, 420.0), &mut open, |ui| {
-        cut_craft_bug_report::mark(ui, "Edit Capabilities");
-        ui.weak(cut_craft_i18n::t!(
+    powerwhittle_bug_report::dialog(ctx, id, &title, egui::vec2(460.0, 420.0), &mut open, |ui| {
+        powerwhittle_bug_report::mark(ui, "Edit Capabilities");
+        ui.weak(powerwhittle_i18n::t!(
             "How the filters in the post lists see this post. The post itself is not changed."
         ));
         egui::Grid::new("post_capabilities")
             .num_columns(2)
             .show(ui, |ui| {
-                ui.label(cut_craft_i18n::t!("Controller"));
+                ui.label(powerwhittle_i18n::t!("Controller"));
                 egui::ComboBox::from_id_salt("post_capability_family")
                     .selected_text(caps.family.label())
                     .show_ui(ui, |ui| {
@@ -235,13 +235,13 @@ pub(super) fn corrector(
                         }
                     });
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Units"));
+                ui.label(powerwhittle_i18n::t!("Units"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut caps.inches, false, cut_craft_i18n::t!("mm"));
-                    ui.radio_value(&mut caps.inches, true, cut_craft_i18n::t!("inch"));
+                    ui.radio_value(&mut caps.inches, false, powerwhittle_i18n::t!("mm"));
+                    ui.radio_value(&mut caps.inches, true, powerwhittle_i18n::t!("inch"));
                 });
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Moves"));
+                ui.label(powerwhittle_i18n::t!("Moves"));
                 ui.vertical(|ui| {
                     for m in Moves::ALL {
                         ui.radio_value(&mut caps.moves, m, m.label())
@@ -254,22 +254,22 @@ pub(super) fn corrector(
                     caps.moves == Moves::Rotary,
                     egui::Checkbox::new(
                         &mut caps.inverse_time,
-                        cut_craft_i18n::t!("Inverse-time feeds (G93)"),
+                        powerwhittle_i18n::t!("Inverse-time feeds (G93)"),
                     ),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Rotary feeds written as one over each move's time in minutes"
                 ));
                 ui.end_row();
             });
-        ui.label(cut_craft_i18n::t!("What it is for (shown on hover)"));
+        ui.label(powerwhittle_i18n::t!("What it is for (shown on hover)"));
         ui.add(
             egui::TextEdit::multiline(&mut caps.about)
                 .desired_rows(3)
                 .desired_width(f32::INFINITY),
         );
         ui.horizontal(|ui| {
-            if ui.button(cut_craft_i18n::t!("Save")).clicked() {
+            if ui.button(powerwhittle_i18n::t!("Save")).clicked() {
                 let kept = caps.clone();
                 outcome = Some(PostOutcome::Message(match db.set(entry, Some(kept)) {
                     Ok(()) => format!("Capabilities kept for {}", entry.name),
@@ -280,12 +280,12 @@ pub(super) fn corrector(
             if ui
                 .add_enabled(
                     db.corrected(entry),
-                    egui::Button::new(cut_craft_i18n::t!("Read From the Post")),
+                    egui::Button::new(powerwhittle_i18n::t!("Read From the Post")),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Forget the correction and go by what the post's lines say"
                 ))
-                .on_disabled_hover_text(cut_craft_i18n::t!(
+                .on_disabled_hover_text(powerwhittle_i18n::t!(
                     "Nothing corrected yet: this is what its lines say"
                 ))
                 .clicked()
@@ -296,7 +296,7 @@ pub(super) fn corrector(
                 }));
                 done = true;
             }
-            if ui.button(cut_craft_i18n::t!("Cancel")).clicked() {
+            if ui.button(powerwhittle_i18n::t!("Cancel")).clicked() {
                 done = true;
             }
         });
@@ -351,55 +351,62 @@ pub(super) fn editor(ctx: &egui::Context, editing: &mut Option<Editing>) -> Opti
         egui::Id::unique("post_processor_edit"),
         format!("Edit Post-Processor: {}", edit.name),
     );
-    cut_craft_bug_report::dialog_with_panels(ctx, id, &title, dialog_size(ctx), &mut open, |ui| {
-        cut_craft_bug_report::mark(ui, "Edit Post-Processor");
-        match cut_craft_post::Post::parse(&edit.text) {
-            Ok(post) if post.name == edit.name => {
-                ui.weak(cut_craft_i18n::t!("Reads as a post-processor"));
+    powerwhittle_bug_report::dialog_with_panels(
+        ctx,
+        id,
+        &title,
+        dialog_size(ctx),
+        &mut open,
+        |ui| {
+            powerwhittle_bug_report::mark(ui, "Edit Post-Processor");
+            match powerwhittle_post::Post::parse(&edit.text) {
+                Ok(post) if post.name == edit.name => {
+                    ui.weak(powerwhittle_i18n::t!("Reads as a post-processor"));
+                }
+                // machines know a post by its name, so a new one leaves them looking for the old
+                Ok(post) => {
+                    ui.colored_label(
+                        ui.visuals().warn_fg_color,
+                        powerwhittle_i18n::tr!(
+                            "machines-post-renamed",
+                            name = post.name.clone(),
+                            old = edit.name.clone()
+                        ),
+                    );
+                }
+                Err(why) => {
+                    ui.colored_label(
+                        ui.visuals().error_fg_color,
+                        powerwhittle_i18n::tr!("machines-post-will-not-load", why = why.clone()),
+                    );
+                }
             }
-            // machines know a post by its name, so a new one leaves them looking for the old
-            Ok(post) => {
-                ui.colored_label(
-                    ui.visuals().warn_fg_color,
-                    cut_craft_i18n::tr!(
-                        "machines-post-renamed",
-                        name = post.name.clone(),
-                        old = edit.name.clone()
-                    ),
-                );
-            }
-            Err(why) => {
-                ui.colored_label(
-                    ui.visuals().error_fg_color,
-                    cut_craft_i18n::tr!("machines-post-will-not-load", why = why.clone()),
-                );
-            }
-        }
-        let changed = edit.text != edit.saved;
-        ui.horizontal(|ui| {
-            if ui
-                .add_enabled(changed, egui::Button::new(cut_craft_i18n::t!("Save")))
-                .clicked()
-            {
-                outcome = Some(PostOutcome::Message(match edit.save() {
-                    Ok(()) => format!("Saved {}", edit.name),
-                    Err(e) => e,
-                }));
-            }
-            if ui
-                .add_enabled(changed, egui::Button::new(cut_craft_i18n::t!("Revert")))
-                .clicked()
-            {
-                edit.text.clone_from(&edit.saved);
-            }
-            if changed {
-                ui.weak(cut_craft_i18n::t!(
-                    "Unsaved changes are lost when this closes"
-                ));
-            }
-        });
-        text_view(ui, &mut edit.text);
-    });
+            let changed = edit.text != edit.saved;
+            ui.horizontal(|ui| {
+                if ui
+                    .add_enabled(changed, egui::Button::new(powerwhittle_i18n::t!("Save")))
+                    .clicked()
+                {
+                    outcome = Some(PostOutcome::Message(match edit.save() {
+                        Ok(()) => format!("Saved {}", edit.name),
+                        Err(e) => e,
+                    }));
+                }
+                if ui
+                    .add_enabled(changed, egui::Button::new(powerwhittle_i18n::t!("Revert")))
+                    .clicked()
+                {
+                    edit.text.clone_from(&edit.saved);
+                }
+                if changed {
+                    ui.weak(powerwhittle_i18n::t!(
+                        "Unsaved changes are lost when this closes"
+                    ));
+                }
+            });
+            text_view(ui, &mut edit.text);
+        },
+    );
     if !open {
         *editing = None;
     }
@@ -444,14 +451,14 @@ impl PostManager {
             egui::Id::unique("post_processor_management"),
             "Post-Processor Management",
         );
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             id,
             title,
             dialog_size(ctx),
             &mut open,
             |ui| {
-                cut_craft_bug_report::mark(ui, "Post-Processor Management");
+                powerwhittle_bug_report::mark(ui, "Post-Processor Management");
                 outcome = self.contents(ui, library, look).1;
             },
         );
@@ -489,13 +496,13 @@ impl PostManager {
                     outcome = Some(PostOutcome::Install);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(cut_craft_i18n::t!("Close")).clicked() {
+                    if ui.button(powerwhittle_i18n::t!("Close")).clicked() {
                         outcome = Some(PostOutcome::Close);
                     }
                     let picked = self.picked.clone();
                     let select = ui
-                        .add_enabled(picked.is_some(), egui::Button::new(cut_craft_i18n::t!("Select")))
-                        .on_hover_hint(cut_craft_i18n::t!("Make it the post the active machine saves toolpaths through, for the jobs it suits: a flat post for flat jobs, a wrapping one for rotary jobs"),
+                        .add_enabled(picked.is_some(), egui::Button::new(powerwhittle_i18n::t!("Select")))
+                        .on_hover_hint(powerwhittle_i18n::t!("Make it the post the active machine saves toolpaths through, for the jobs it suits: a flat post for flat jobs, a wrapping one for rotary jobs"),
                         );
                     if select.clicked()
                         && let Some(name) = picked
@@ -528,7 +535,7 @@ impl PostManager {
             .auto_shrink(false)
             .show(ui, |ui| {
                 if shown.is_empty() {
-                    ui.weak(cut_craft_i18n::t!(NONE_SHOWN));
+                    ui.weak(powerwhittle_i18n::t!(NONE_SHOWN));
                 }
                 // one grid for every group, so the columns line up down the whole list
                 egui::Grid::new("post_rows")
@@ -543,7 +550,7 @@ impl PostManager {
                                     .strong();
                             if ui
                                 .selectable_label(false, heading)
-                                .on_hover_hint(cut_craft_i18n::t!("Fold or unfold this group"))
+                                .on_hover_hint(powerwhittle_i18n::t!("Fold or unfold this group"))
                                 .clicked()
                                 && !self.folded.remove(title)
                             {
@@ -606,23 +613,24 @@ impl PostManager {
         }
         match Library::text(entry).ok().and_then(|t| Library::version(&t)) {
             Some(version) => {
-                ui.weak(version)
-                    .on_hover_hint(cut_craft_i18n::t!("Version: the date of its last change"));
+                ui.weak(version).on_hover_hint(powerwhittle_i18n::t!(
+                    "Version: the date of its last change"
+                ));
             }
             None => {
                 ui.label("");
             }
         }
-        ui.weak(caps.tags()).on_hover_hint(cut_craft_i18n::t!(
+        ui.weak(caps.tags()).on_hover_hint(powerwhittle_i18n::t!(
             "What it writes: units, moves, and G93 for inverse-time feeds"
         ));
-        let button = ui.menu_button(cut_craft_i18n::t!("Inspect ▾"), |ui| {
+        let button = ui.menu_button(powerwhittle_i18n::t!("Inspect ▾"), |ui| {
             self.inspect(ui, library, entry, caps)
         });
         if let Some(Some(a)) = button.inner {
             asked = Some(a);
         }
-        cut_craft_bug_report::context_menu(&label, |ui| {
+        powerwhittle_bug_report::context_menu(&label, |ui| {
             if let Some(a) = self.inspect(ui, library, entry, caps) {
                 asked = Some(a);
             }
@@ -641,17 +649,17 @@ impl PostManager {
         caps: &Capabilities,
     ) -> Option<PostOutcome> {
         let mut asked = None;
-        if ui.button(cut_craft_i18n::t!("View")).clicked() {
+        if ui.button(powerwhittle_i18n::t!("View")).clicked() {
             self.viewing = view(entry);
             ui.close();
         }
-        if ui.button(cut_craft_i18n::t!("Changelog")).clicked() {
+        if ui.button(powerwhittle_i18n::t!("Changelog")).clicked() {
             self.viewing = change_log(entry);
             ui.close();
         }
         if ui
-            .button(cut_craft_i18n::t!("Edit Capabilities…"))
-            .on_hover_hint(cut_craft_i18n::t!(
+            .button(powerwhittle_i18n::t!("Edit Capabilities…"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Correct its controller, units or moves, for the filters"
             ))
             .clicked()
@@ -661,7 +669,7 @@ impl PostManager {
         }
         match &entry.source {
             Source::BuiltIn(_) => {
-                if ui.button(cut_craft_i18n::t!("Customize")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Customize")).clicked() {
                     asked = Some(match library.customize(entry) {
                         Ok(copy) => {
                             self.picked = Some(copy.name.clone());
@@ -674,12 +682,12 @@ impl PostManager {
                 }
             }
             Source::Custom(path) => {
-                if ui.button(cut_craft_i18n::t!("Edit…")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Edit…")).clicked() {
                     self.editing = Editing::of(entry);
                     ui.close();
                 }
                 if ui
-                    .button(cut_craft_i18n::t!("Open File Location…"))
+                    .button(powerwhittle_i18n::t!("Open File Location…"))
                     .clicked()
                 {
                     asked = path
@@ -687,7 +695,7 @@ impl PostManager {
                         .map(|d| PostOutcome::OpenFolder(d.to_path_buf()));
                     ui.close();
                 }
-                if ui.button(cut_craft_i18n::t!("Delete…")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Delete…")).clicked() {
                     self.deleting = Some(entry.clone());
                     ui.close();
                 }
@@ -703,17 +711,17 @@ impl PostManager {
         ui.group(|ui| {
             ui.colored_label(
                 ui.visuals().warn_fg_color,
-                cut_craft_i18n::tr!("machines-delete-post", name = entry.name.clone()),
+                powerwhittle_i18n::tr!("machines-delete-post", name = entry.name.clone()),
             );
             ui.horizontal(|ui| {
-                if ui.button(cut_craft_i18n::t!("Delete")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Delete")).clicked() {
                     self.deleting = None;
                     asked = Some(PostOutcome::Message(match Library::delete(&entry) {
                         Ok(()) => format!("Deleted {}", entry.name),
                         Err(e) => e,
                     }));
                 }
-                if ui.button(cut_craft_i18n::t!("Keep")).clicked() {
+                if ui.button(powerwhittle_i18n::t!("Keep")).clicked() {
                     self.deleting = None;
                 }
             });

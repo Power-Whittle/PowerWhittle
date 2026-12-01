@@ -5,9 +5,9 @@
 use crate::capabilities::{Capabilities, CapabilityDb, Family, Filter, Moves};
 use crate::library::{Entry, Library, Source};
 use crate::machine::{ChangePosition, Firmware, HandChanges, Machine, Machines, NO_A_AXIS};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
 use std::path::PathBuf;
 mod drill_bank;
 mod posts;
@@ -45,7 +45,8 @@ fn icon_button(ui: &mut egui::Ui, look: &Look, icon: &str, label: &str, enabled:
 
 /// How big the windows open: a share of the main window.
 fn dialog_size(ctx: &egui::Context) -> egui::Vec2 {
-    ctx.content_rect().size() * egui::vec2(WINDOW_SHARE, cut_craft_bug_report::DIALOG_HEIGHT_SHARE)
+    ctx.content_rect().size()
+        * egui::vec2(WINDOW_SHARE, powerwhittle_bug_report::DIALOG_HEIGHT_SHARE)
 }
 
 /// Read-only text about a post, under its title: its instructions (Post-Processor Content)
@@ -54,12 +55,19 @@ fn viewer(ctx: &egui::Context, viewing: &mut Option<(String, String)>) {
     let Some((title, text)) = viewing else { return };
     let mut open = true;
     let id = egui::Id::unique("post_processor_content");
-    cut_craft_bug_report::dialog_with_panels(ctx, id, title, dialog_size(ctx), &mut open, |ui| {
-        if ui.button(cut_craft_i18n::t!("Copy")).clicked() {
-            ui.ctx().copy_text(text.clone());
-        }
-        text_view(ui, &mut text.as_str());
-    });
+    powerwhittle_bug_report::dialog_with_panels(
+        ctx,
+        id,
+        title,
+        dialog_size(ctx),
+        &mut open,
+        |ui| {
+            if ui.button(powerwhittle_i18n::t!("Copy")).clicked() {
+                ui.ctx().copy_text(text.clone());
+            }
+            text_view(ui, &mut text.as_str());
+        },
+    );
     if !open {
         *viewing = None;
     }
@@ -181,13 +189,13 @@ impl MachineManager {
         library: &Library,
         look: &Look,
     ) -> Option<MachineOutcome> {
-        use cut_craft_bug_report::unapplied::{self, Answer};
+        use powerwhittle_bug_report::unapplied::{self, Answer};
         let mut open = true;
         let (mut outcome, mut row) = (None, None);
         let dirty = self.dirty();
         let (id, title) = (machine_window(), "Machine Configuration Management");
-        cut_craft_bug_report::dialog(ctx, id, title, dialog_size(ctx), &mut open, |ui| {
-            cut_craft_bug_report::mark(ui, "Machine Configuration Management");
+        powerwhittle_bug_report::dialog(ctx, id, title, dialog_size(ctx), &mut open, |ui| {
+            powerwhittle_bug_report::mark(ui, "Machine Configuration Management");
             unapplied::hold_close(ui, dirty);
             if self.closing {
                 match unapplied::question(ui.ctx(), "machines_apply_question") {
@@ -201,7 +209,9 @@ impl MachineManager {
             ui.separator();
             let names_clash = self.draft.names_clash();
             let Some(machine) = self.draft.active_mut() else {
-                ui.weak(cut_craft_i18n::t!("No machines yet: Add Machine makes one"));
+                ui.weak(powerwhittle_i18n::t!(
+                    "No machines yet: Add Machine makes one"
+                ));
                 outcome = buttons(ui, false, dirty).or(outcome.take());
                 return;
             };
@@ -220,7 +230,7 @@ impl MachineManager {
             if names_clash {
                 ui.colored_label(
                     ui.visuals().error_fg_color,
-                    cut_craft_i18n::t!("Two machines cannot have the same name"),
+                    powerwhittle_i18n::t!("Two machines cannot have the same name"),
                 );
             }
             let entries = library.entries();
@@ -256,7 +266,7 @@ impl MachineManager {
     /// what was asked for.
     fn machine_row(&mut self, ui: &mut egui::Ui, look: &Look) -> Option<MachineOutcome> {
         let mut asked = None;
-        ui.label(cut_craft_i18n::t!("Machine Configuration"));
+        ui.label(powerwhittle_i18n::t!("Machine Configuration"));
         ui.horizontal(|ui| {
             let shown = self
                 .draft
@@ -321,13 +331,13 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     ui.end_row();
                 }
                 // the controller (board) and the firmware it runs, side by side
-                ui.label(cut_craft_i18n::t!("Controller"));
+                ui.label(powerwhittle_i18n::t!("Controller"));
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut machine.controller)
                             .desired_width((ui.available_width() - 290.0).max(120.0)),
                     );
-                    ui.label(cut_craft_i18n::t!("Firmware"));
+                    ui.label(powerwhittle_i18n::t!("Firmware"));
                     firmware(ui, machine, find_firmware);
                 });
                 ui.end_row();
@@ -345,22 +355,22 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     measure(ui, label, value, per, unit);
                     ui.end_row();
                 }
-                ui.label(cut_craft_i18n::t!("Units"));
+                ui.label(powerwhittle_i18n::t!("Units"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut machine.inches, false, cut_craft_i18n::t!("mm"));
-                    ui.radio_value(&mut machine.inches, true, cut_craft_i18n::t!("inches"));
+                    ui.radio_value(&mut machine.inches, false, powerwhittle_i18n::t!("mm"));
+                    ui.radio_value(&mut machine.inches, true, powerwhittle_i18n::t!("inches"));
                 });
                 ui.end_row();
                 // standard GRBL has no A axis: no 4th axis to offer at all
                 if machine.firmware().has_a_axis() {
-                    ui.label(cut_craft_i18n::t!("4th axis"));
+                    ui.label(powerwhittle_i18n::t!("4th axis"));
                     let mut ticked = machine.rotary;
                     if ui
                         .checkbox(
                             &mut ticked,
-                            cut_craft_i18n::t!("A, turning the material (rotary jobs)"),
+                            powerwhittle_i18n::t!("A, turning the material (rotary jobs)"),
                         )
-                        .on_hover_hint(cut_craft_i18n::t!(
+                        .on_hover_hint(powerwhittle_i18n::t!(
                             "Rotary jobs are saved through the machine's post that turns their \
                              side into A; ticking this adds PowerWhittle's for its posts"
                         ))
@@ -375,9 +385,9 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     }
                     ui.end_row();
                 }
-                ui.label(cut_craft_i18n::t!("Laser"));
-                ui.checkbox(&mut machine.laser, cut_craft_i18n::t!("Laser fitted"))
-                    .on_hover_hint(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!("Laser"));
+                ui.checkbox(&mut machine.laser, powerwhittle_i18n::t!("Laser fitted"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "Tick if a laser is fitted to the head: only then are the laser \
                          toolpaths offered on the Toolpaths page"
                     ));
@@ -389,7 +399,7 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
             ui.horizontal_wrapped(|ui| {
                 ui.colored_label(
                     ui.visuals().error_fg_color,
-                    format!("⚠ {}", cut_craft_i18n::t!(NO_A_AXIS)),
+                    format!("⚠ {}", powerwhittle_i18n::t!(NO_A_AXIS)),
                 );
                 if ui.link("Pick the firmware").clicked() {
                     *find_firmware = true;
@@ -417,7 +427,7 @@ fn firmware(ui: &mut egui::Ui, machine: &mut Machine, find: &mut bool) {
                 }
             }
         });
-    let response = combo.response.on_hover_hint(cut_craft_i18n::t!(
+    let response = combo.response.on_hover_hint(powerwhittle_i18n::t!(
         "Which firmware the controller runs. It decides whether the machine can have a 4th axis: \
          standard GRBL has none. Not picked, it is read from Controller, and taken for standard \
          GRBL when Controller does not name one"
@@ -455,8 +465,8 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
     };
     ui.group(|ui| {
         ui.set_width(ui.available_width());
-        ui.strong(cut_craft_i18n::t!("Limits"))
-            .on_hover_hint(cut_craft_i18n::t!(
+        ui.strong(powerwhittle_i18n::t!("Limits"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "From the controller's settings (GRBL $110-$112 and $120-$122); 0 is not given"
             ));
         egui::Grid::new("machine_limits")
@@ -482,8 +492,8 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
                     }
                     ui.end_row();
                 }
-                ui.label(cut_craft_i18n::t!("Cornering"))
-                    .on_hover_hint(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!("Cornering"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "How far the controller lets the bit stray from a sharp corner to keep \
                      its speed through it (junction deviation, GRBL $11); 0 is the usual \
                      0.01 mm. The cutting time estimates use it"
@@ -499,7 +509,7 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
                     machine.junction_deviation = shown * per;
                 }
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Spindle"));
+                ui.label(powerwhittle_i18n::t!("Spindle"));
                 for (end, value) in ["slowest", "fastest"].into_iter().zip(&mut machine.spindle) {
                     ui.add(
                         Number::new(value)
@@ -537,7 +547,7 @@ fn holder(ui: &mut egui::Ui, machine: &mut Machine) {
     egui::CollapsingHeader::new(summary)
         .id_salt("machine_holder")
         .show(ui, |ui| {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Only the bit's flutes cut. On a deep cut the collet nut or the spindle above \
                  it can run into material still standing beside the cut: the preview and Save \
                  Toolpaths warn of it. Measure across the nut and the spindle with a ruler"
@@ -574,9 +584,9 @@ fn holder(ui: &mut egui::Ui, machine: &mut Machine) {
                 });
             ui.checkbox(
                 &mut machine.holder_per_bit,
-                cut_craft_i18n::t!("Holder per bit"),
+                powerwhittle_i18n::t!("Holder per bit"),
             )
-            .on_hover_hint(cut_craft_i18n::t!(
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Tick for a tool changer whose bits each sit in a holder of their own: \
                      each bit can then have its own collet nut and spindle sizes in the Bit \
                      Library. A bit without them uses the sizes above"
@@ -588,7 +598,7 @@ fn holder(ui: &mut egui::Ui, machine: &mut Machine) {
 /// chuck and tailstock. Folded to one line, and shown only on a machine with a 4th axis its
 /// firmware can drive.
 fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
-    use cut_craft_core::document::Along;
+    use powerwhittle_core::document::Along;
     if !machine.has_rotary() {
         return;
     }
@@ -612,7 +622,7 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
         .id_salt("machine_rotary")
         .default_open(!axis.centre_set)
         .show(ui, |ui| {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Where the rotary sits and which way it turns. Rotary jobs cut round its \
                  turning axis, so the bit must sit exactly over it: a centre line out by half a \
                  millimetre makes a round carving lumpy"
@@ -620,22 +630,26 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
             egui::Grid::new("machine_rotary_axis")
                 .num_columns(2)
                 .show(ui, |ui| {
-                    ui.label(cut_craft_i18n::t!("Lies along"))
-                        .on_hover_hint(cut_craft_i18n::t!(
+                    ui.label(powerwhittle_i18n::t!("Lies along")).on_hover_hint(
+                        powerwhittle_i18n::t!(
                             "The direction of the turning axis on the bed: along X (left to right, \
                          most kits) or along Y (front to back)"
-                        ));
+                        ),
+                    );
                     ui.horizontal(|ui| {
-                        ui.radio_value(&mut axis.along, Along::X, cut_craft_i18n::t!("X"));
-                        ui.radio_value(&mut axis.along, Along::Y, cut_craft_i18n::t!("Y"));
+                        ui.radio_value(&mut axis.along, Along::X, powerwhittle_i18n::t!("X"));
+                        ui.radio_value(&mut axis.along, Along::Y, powerwhittle_i18n::t!("Y"));
                     });
                     ui.end_row();
                     let across = if axis.along == Along::X { "Y" } else { "X" };
-                    ui.label(cut_craft_i18n::tr!("machines-centre-line", across = across))
-                        .on_hover_hint(cut_craft_i18n::tr!(
-                            "machines-centre-line-hint",
-                            across = across
-                        ));
+                    ui.label(powerwhittle_i18n::tr!(
+                        "machines-centre-line",
+                        across = across
+                    ))
+                    .on_hover_hint(powerwhittle_i18n::tr!(
+                        "machines-centre-line-hint",
+                        across = across
+                    ));
                     let mut v = axis.centre_across / per;
                     if ui
                         .add(
@@ -653,9 +667,9 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
                     ui.label("");
                     ui.checkbox(
                         &mut axis.centre_set,
-                        cut_craft_i18n::t!("Centre line found"),
+                        powerwhittle_i18n::t!("Centre line found"),
                     )
-                    .on_hover_hint(cut_craft_i18n::t!(
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "Tick once you have found the centre line on the machine and set \
                              the value above (Help: The 4th Axis and Your Firmware shows \
                              how). Until then, the checks before cutting ask about it"
@@ -672,26 +686,30 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
 /// tailstock (lengths shown `per` to the `length` unit).
 fn turning(
     ui: &mut egui::Ui,
-    axis: &mut cut_craft_core::rotary_axis::RotaryAxis,
+    axis: &mut powerwhittle_core::rotary_axis::RotaryAxis,
     per: f64,
     length: &str,
 ) {
-    ui.label(cut_craft_i18n::t!("+A turns"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("+A turns"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "Seen from the chuck end, looking along the axis. Jog A by +10° and \
          watch which way the chuck turns"
         ));
     ui.horizontal(|ui| {
-        ui.radio_value(&mut axis.clockwise, true, cut_craft_i18n::t!("Clockwise"));
+        ui.radio_value(
+            &mut axis.clockwise,
+            true,
+            powerwhittle_i18n::t!("Clockwise"),
+        );
         ui.radio_value(
             &mut axis.clockwise,
             false,
-            cut_craft_i18n::t!("Anticlockwise"),
+            powerwhittle_i18n::t!("Anticlockwise"),
         );
     });
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("A top speed"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("A top speed"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "The fastest A turns, from the controller's settings (grblHAL's $113, \
          FluidNC's max_rate_mm_per_min for A). For cutting times and to keep \
          feeds within it"
@@ -730,30 +748,30 @@ fn turning(
 /// unit). 0 is not measured yet.
 fn room(
     ui: &mut egui::Ui,
-    axis: &mut cut_craft_core::rotary_axis::RotaryAxis,
+    axis: &mut powerwhittle_core::rotary_axis::RotaryAxis,
     per: f64,
     length: &str,
 ) {
-    ui.label(cut_craft_i18n::t!("Axis height"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Axis height"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "From the top of the spoilboard up to the turning axis: the middle of the chuck. \
          Material turning on the rotary can swing out no further than this below it. 0 until \
          you measure it"
         ));
     measure(ui, "Axis height", &mut axis.axis_height, per, length);
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("Spoilboard"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Spoilboard"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "How thick the spoilboard under the rotary is. Take it out and material can swing \
          down past where its top was, to the bed"
         ));
     ui.horizontal(|ui| {
         measure(ui, "Spoilboard", &mut axis.spoilboard, per, length);
-        ui.checkbox(&mut axis.spoilboard_off, cut_craft_i18n::t!("Taken out"));
+        ui.checkbox(&mut axis.spoilboard_off, powerwhittle_i18n::t!("Taken out"));
     });
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("Room above"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Room above"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "With Z all the way up, from the turning axis up to the tip of the bit. Material can \
          turn under the bit only if it swings out less than this. 0 until you measure it"
         ));
@@ -762,10 +780,10 @@ fn room(
 }
 
 /// How far A may wind one way, what happens at the limit, and its backlash.
-fn winding(ui: &mut egui::Ui, axis: &mut cut_craft_core::rotary_axis::RotaryAxis) {
-    use cut_craft_core::rotary_axis::{AtLimit, Turning};
-    ui.label(cut_craft_i18n::t!("A can turn"))
-        .on_hover_hint(cut_craft_i18n::t!(
+fn winding(ui: &mut egui::Ui, axis: &mut powerwhittle_core::rotary_axis::RotaryAxis) {
+    use powerwhittle_core::rotary_axis::{AtLimit, Turning};
+    ui.label(powerwhittle_i18n::t!("A can turn"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "Freely: A keeps turning one way as long as the job needs, like a lathe. Choose a \
          number of turns when a cable, a hose or a limit switch on the rotary stops it \
          winding on and on"
@@ -774,12 +792,12 @@ fn winding(ui: &mut egui::Ui, axis: &mut cut_craft_core::rotary_axis::RotaryAxis
         ui.radio_value(
             &mut axis.turning,
             Turning::Free,
-            cut_craft_i18n::t!("Freely"),
+            powerwhittle_i18n::t!("Freely"),
         );
         ui.radio_value(
             &mut axis.turning,
             Turning::Unwind,
-            cut_craft_i18n::t!("Up to"),
+            powerwhittle_i18n::t!("Up to"),
         );
         ui.add_enabled(
             axis.turning == Turning::Unwind,
@@ -792,8 +810,8 @@ fn winding(ui: &mut egui::Ui, axis: &mut cut_craft_core::rotary_axis::RotaryAxis
         );
     });
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("At the limit"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("At the limit"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "When the next pass would turn A past its turns. Cut both ways: the next pass is \
          cut the other way round, so A comes back as it cuts. Lift and spin back: the bit \
          lifts clear and A spins back whole turns before the next pass; spinning back to \
@@ -804,18 +822,18 @@ fn winding(ui: &mut egui::Ui, axis: &mut cut_craft_core::rotary_axis::RotaryAxis
             ui.radio_value(
                 &mut axis.at_limit,
                 AtLimit::CutBothWays,
-                cut_craft_i18n::t!("Cut both ways"),
+                powerwhittle_i18n::t!("Cut both ways"),
             );
             ui.radio_value(
                 &mut axis.at_limit,
                 AtLimit::SpinBack,
-                cut_craft_i18n::t!("Lift and spin back"),
+                powerwhittle_i18n::t!("Lift and spin back"),
             );
         });
     });
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("Backlash"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Backlash"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "How far A turns before the material moves when it changes direction (a little \
          play in its gears or belt). The file turns that much further each time A changes \
          direction. 0 for none"
@@ -856,26 +874,26 @@ pub fn tool_changer(
     let mut select = None;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
-        ui.strong(cut_craft_i18n::t!("Automatic Tool Changer"));
+        ui.strong(powerwhittle_i18n::t!("Automatic Tool Changer"));
         let mut has = !machine.slots.is_empty();
         if ui
             .checkbox(
                 &mut has,
-                cut_craft_i18n::t!("This machine has a tool changer"),
+                powerwhittle_i18n::t!("This machine has a tool changer"),
             )
             .changed()
         {
             machine.set_slot_count(usize::from(has));
         }
         if !has {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Bit changes are by hand; bits are numbered in the order they are used"
             ));
             return;
         }
         let mut count = machine.slots.len();
         ui.horizontal(|ui| {
-            ui.label(cut_craft_i18n::t!("Slots"));
+            ui.label(powerwhittle_i18n::t!("Slots"));
             if ui
                 .add(Number::new(&mut count).range(1..=MOST_SLOTS).name("Slots"))
                 .changed()
@@ -889,19 +907,19 @@ pub fn tool_changer(
                     ui.label(format!("T{}", i + 1));
                     match tool {
                         Some(name) => ui.label(name),
-                        None => ui.weak(cut_craft_i18n::t!("(empty)")),
+                        None => ui.weak(powerwhittle_i18n::t!("(empty)")),
                     };
                     ui.end_row();
                 }
             });
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Load the holders in Machine ▸ Tool Changer…"
             ));
             return;
         };
         if ui
-            .button(cut_craft_i18n::t!("Load by Bit Number"))
-            .on_hover_hint(cut_craft_i18n::t!(
+            .button(powerwhittle_i18n::t!("Load by Bit Number"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Each bit with a bit number goes in that holder"
             ))
             .clicked()
@@ -919,12 +937,12 @@ pub fn tool_changer(
                     ui.label(format!("T{}", i + 1));
                     match &machine.slots[i] {
                         Some(name) => ui.label(name),
-                        None => ui.weak(cut_craft_i18n::t!("(empty)")),
+                        None => ui.weak(powerwhittle_i18n::t!("(empty)")),
                     };
                     ui.horizontal(|ui| {
                         if ui
-                            .button(cut_craft_i18n::t!("Select…"))
-                            .on_hover_hint(cut_craft_i18n::t!(
+                            .button(powerwhittle_i18n::t!("Select…"))
+                            .on_hover_hint(powerwhittle_i18n::t!(
                                 "Pick the bit for this holder in the Bit Library"
                             ))
                             .clicked()
@@ -934,7 +952,7 @@ pub fn tool_changer(
                         if machine.slots[i].is_some()
                             && ui
                                 .small_button("×")
-                                .on_hover_hint(cut_craft_i18n::t!("Empty this holder"))
+                                .on_hover_hint(powerwhittle_i18n::t!("Empty this holder"))
                                 .clicked()
                         {
                             machine.slots[i] = None;
@@ -959,7 +977,7 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
         (true, HandChanges::Pause) => "one file that pauses",
     };
     let grouped = if machine.group_by_bit { "yes" } else { "no" };
-    egui::CollapsingHeader::new(cut_craft_i18n::tr!(
+    egui::CollapsingHeader::new(powerwhittle_i18n::tr!(
         "machines-bit-changes",
         how = how,
         grouped = grouped
@@ -969,13 +987,13 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
         if machine.slots.is_empty() {
             hand_changes(ui, machine);
         } else {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "The tool changer changes the bits; a pause chosen in Save Toolpaths uses these:"
             ));
         }
         change_position(ui, machine);
         ui.horizontal(|ui| {
-            ui.label(cut_craft_i18n::t!("Spindle spin-up after a pause"));
+            ui.label(powerwhittle_i18n::t!("Spindle spin-up after a pause"));
             ui.add(
                 Number::new(&mut machine.spin_up)
                     .range(0.0..=120.0)
@@ -983,7 +1001,7 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
                     .suffix(" s")
                     .name("Spindle spin-up"),
             )
-            .on_hover_hint(cut_craft_i18n::t!(
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "How long the machine waits for the spindle to come up to speed before \
                      cutting again; 0 keeps the post's own wait (3 s in PowerWhittle's posts). \
                      It is written in the units the post gives its dwells"
@@ -991,9 +1009,9 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
         });
         ui.checkbox(
             &mut machine.group_by_bit,
-            cut_craft_i18n::t!("Group by bit"),
+            powerwhittle_i18n::t!("Group by bit"),
         )
-        .on_hover_hint(cut_craft_i18n::t!(
+        .on_hover_hint(powerwhittle_i18n::t!(
             "Off (safest): toolpaths are cut in the order they are listed. On: each \
                      bit's toolpaths are cut together, for fewer bit changes, which changes \
                      the order. The checks before cutting show the new order to look over"
@@ -1004,31 +1022,31 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
 /// What Save Toolpaths starts on for a job with several bits on a machine without a tool
 /// changer: a file for each bit, or one file that pauses (warned on standard GRBL).
 fn hand_changes(ui: &mut egui::Ui, machine: &mut Machine) {
-    ui.label(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!(
         "When a job uses more than one bit, save it as:"
     ));
     ui.radio_value(
         &mut machine.hand_changes,
         HandChanges::SeparateFiles,
-        cut_craft_i18n::t!("A separate file for each bit"),
+        powerwhittle_i18n::t!("A separate file for each bit"),
     )
-    .on_hover_hint(cut_craft_i18n::t!(
+    .on_hover_hint(powerwhittle_i18n::t!(
         "The safest: run the files in number order, changing the bit and setting Z zero \
          between them. Save Toolpaths starts on this choice"
     ));
     ui.radio_value(
         &mut machine.hand_changes,
         HandChanges::Pause,
-        cut_craft_i18n::t!("One file that pauses at each bit change"),
+        powerwhittle_i18n::t!("One file that pauses at each bit change"),
     )
-    .on_hover_hint(cut_craft_i18n::t!(
+    .on_hover_hint(powerwhittle_i18n::t!(
         "The machine stops (M0) at each change; change the bit, set Z zero, then resume. \
          Standard GRBL cannot jog while paused, so use separate files there"
     ));
     if machine.hand_changes == HandChanges::Pause && machine.cannot_jog_when_paused() {
         ui.colored_label(
             ui.visuals().warn_fg_color,
-            cut_craft_i18n::t!(
+            powerwhittle_i18n::t!(
                 "⚠ Standard GRBL cannot jog while paused, so setting Z zero at a pause is hard. \
              Pick the firmware above if yours is not standard GRBL"
             ),
@@ -1048,9 +1066,9 @@ fn change_position(ui: &mut egui::Ui, machine: &mut Machine) {
     if ui
         .checkbox(
             &mut moving,
-            cut_craft_i18n::t!("Go to a bit change position at each pause"),
+            powerwhittle_i18n::t!("Go to a bit change position at each pause"),
         )
-        .on_hover_hint(cut_craft_i18n::t!(
+        .on_hover_hint(powerwhittle_i18n::t!(
             "Off: the bit lifts straight up to the safe Z, often over the work. On: the head \
              also goes to this spot, out of the way, to change the bit"
         ))
@@ -1099,8 +1117,8 @@ fn keep_out(ui: &mut egui::Ui, machine: &mut Machine) {
     };
     ui.group(|ui| {
         ui.set_width(ui.available_width());
-        ui.strong(cut_craft_i18n::t!("Keep-Out Zones"))
-            .on_hover_hint(cut_craft_i18n::t!(
+        ui.strong(powerwhittle_i18n::t!("Keep-Out Zones"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Clamps fixed to the bed: no toolpath of any job passes over them. X and Y are \
              from the job's XY origin, as the G-code is"
             ));
@@ -1111,8 +1129,8 @@ fn keep_out(ui: &mut egui::Ui, machine: &mut Machine) {
                 for heading in ["Name", "X", "Y", "Width", "Height"] {
                     ui.label(heading);
                 }
-                ui.label(cut_craft_i18n::t!("Tall"))
-                    .on_hover_hint(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!("Tall"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "How tall the clamp stands above the top of the material, so the checks \
                      see the collet nut or spindle coming down over it beside a deep cut; 0 \
                      takes 20 mm"
@@ -1126,7 +1144,7 @@ fn keep_out(ui: &mut egui::Ui, machine: &mut Machine) {
                             .hint_text(hint.clone())
                             .desired_width(ui.spacing().text_edit_width / 2.0),
                     )
-                    .on_hover_hint(cut_craft_i18n::t!(
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "What its label in the 2D and 3D views calls it"
                     ));
                     // the corner may be either side of the origin
@@ -1153,7 +1171,7 @@ fn keep_out(ui: &mut egui::Ui, machine: &mut Machine) {
                         let name = format!("{zone_name} {what}");
                         measure(ui, &name, value, per, &format!(" {length}"));
                     }
-                    if ui.button(cut_craft_i18n::t!("Remove")).clicked() {
+                    if ui.button(powerwhittle_i18n::t!("Remove")).clicked() {
                         gone = Some(i);
                     }
                     ui.end_row();
@@ -1162,7 +1180,7 @@ fn keep_out(ui: &mut egui::Ui, machine: &mut Machine) {
         if let Some(i) = gone {
             machine.keep_out.remove(i);
         }
-        if ui.button(cut_craft_i18n::t!("Add Zone")).clicked() {
+        if ui.button(powerwhittle_i18n::t!("Add Zone")).clicked() {
             machine.keep_out.push(crate::machine::Zone::default());
         }
     });
@@ -1243,8 +1261,8 @@ fn g_code_folders(ui: &mut egui::Ui, machine: &mut Machine) -> Option<MachineOut
     let mut asked = None;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
-        ui.strong(cut_craft_i18n::t!("G-code Files"))
-            .on_hover_hint(cut_craft_i18n::t!(
+        ui.strong(powerwhittle_i18n::t!("G-code Files"))
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Each project's G-code goes in a folder of its own, named after the project"
             ));
         egui::Grid::new("machine_g_code_folders")
@@ -1271,7 +1289,7 @@ fn g_code_folders(ui: &mut egui::Ui, machine: &mut Machine) -> Option<MachineOut
                 ] {
                     ui.label(label).on_hover_hint(tip);
                     ui.horizontal(|ui| {
-                        let browse = ui.button(cut_craft_i18n::t!("Browse…"));
+                        let browse = ui.button(powerwhittle_i18n::t!("Browse…"));
                         let width = ui.available_width();
                         ui.add(
                             egui::TextEdit::singleline(value)
@@ -1288,9 +1306,9 @@ fn g_code_folders(ui: &mut egui::Ui, machine: &mut Machine) -> Option<MachineOut
                 ui.label("");
                 ui.checkbox(
                     &mut machine.send_to.short_names,
-                    cut_craft_i18n::t!("Short names (8 letters) for controllers that need them"),
+                    powerwhittle_i18n::t!("Short names (8 letters) for controllers that need them"),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Some older controllers only read names of up to 8 letters off their card. \
                      Files that would end up with the same 8 letters get a number instead \
                      (Oaksign2.nc), so none overwrites another. Leave this off for FluidNC and \
@@ -1300,11 +1318,16 @@ fn g_code_folders(ui: &mut egui::Ui, machine: &mut Machine) -> Option<MachineOut
             });
         let can = machine.send_to.is_set();
         let manage = ui
-            .add_enabled(can, egui::Button::new(cut_craft_i18n::t!("Machine Files…")))
-            .on_hover_hint(cut_craft_i18n::t!(
+            .add_enabled(
+                can,
+                egui::Button::new(powerwhittle_i18n::t!("Machine Files…")),
+            )
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "See, upload, rename and delete the files on the machine"
             ))
-            .on_disabled_hover_text(cut_craft_i18n::t!("Set the machine's files folder first"));
+            .on_disabled_hover_text(powerwhittle_i18n::t!(
+                "Set the machine's files folder first"
+            ));
         if manage.clicked() {
             asked = Some(MachineOutcome::ManageFiles);
         }

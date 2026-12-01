@@ -3,7 +3,7 @@
 
 use super::{Deserialize, JsonSchema, Serialize};
 use super::{Detail, MovingDetail, preview_detail, target_fps, yes};
-use cut_craft_core::work::Limit;
+use powerwhittle_core::work::Limit;
 
 /// How hard PowerWhittle works the computer: how much of it calculations may use, and how much
 /// detail the previews and the 3D view are drawn with. Toward speed or toward detail, each.
@@ -77,7 +77,7 @@ pub struct Performance {
 }
 
 fn share() -> u8 {
-    cut_craft_core::work::DEFAULT_SHARE
+    powerwhittle_core::work::DEFAULT_SHARE
 }
 
 impl Default for Performance {
@@ -106,7 +106,7 @@ impl Performance {
 
     /// Hands the calculation limit to the code that starts calculations' threads.
     pub fn apply(&self) {
-        cut_craft_core::work::set_limit(self.limit());
+        powerwhittle_core::work::set_limit(self.limit());
     }
 
     /// Frames a second wanted while moving, kept to the setting's range.
@@ -161,7 +161,7 @@ pub(super) fn carry_over(file: &mut serde_json::Value) {
         .and_then(serde_json::Value::as_u64)
         .and_then(|c| usize::try_from(c).ok())
         .unwrap_or(0);
-    let limit = Limit::from_old_cores(cores, cut_craft_core::work::all_cores());
+    let limit = Limit::from_old_cores(cores, powerwhittle_core::work::all_cores());
     page.insert("limit_calculations".to_owned(), limit.on.into());
     page.insert("share".to_owned(), limit.share.into());
     sections.insert(PAGE.to_owned(), page.into());

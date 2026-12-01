@@ -6,8 +6,8 @@
 #![allow(clippy::many_single_char_names)]
 
 use base64::Engine as _;
-use cut_craft_core::cut_list::{Area, AreaKind, SheetPhoto};
 use eframe::egui;
+use powerwhittle_core::cut_list::{Area, AreaKind, SheetPhoto};
 
 /// The longest side a photo is kept at, pixels: plenty to see a knot by, small in the job.
 pub const LONGEST_SIDE: u32 = 2000;

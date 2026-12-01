@@ -1,7 +1,7 @@
 use super::*;
-use cut_craft_core::document::Job;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, Toolpath};
+use powerwhittle_core::document::Job;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 
 /// A preview of an 80 mm cut across a 100 × 100 job at a millimetre a second, rapids too, so
 /// seconds along read as millimetres: 87 + 7 + 80 + 7 long.
@@ -183,7 +183,7 @@ fn a_kept_preview_can_be_taken_up_again_until_it_is_closed() {
 
 #[test]
 fn it_says_where_the_bit_is_in_the_whole_job() {
-    let id = cut_craft_core::document::EntityId;
+    let id = powerwhittle_core::document::EntityId;
     // three toolpaths of 10, 30 and 60 minutes; previewing the second and third
     let order = [(id(1), 10.0), (id(2), 30.0), (id(3), 60.0)];
     let previewed = [id(2), id(3)];
@@ -203,7 +203,7 @@ fn it_says_where_the_bit_is_in_the_whole_job() {
 
 #[test]
 fn a_job_of_one_toolpath_has_no_whole_job_place() {
-    let id = cut_craft_core::document::EntityId;
+    let id = powerwhittle_core::document::EntityId;
     assert_eq!(in_job(&[(id(1), 10.0)], &[id(1)], (0, 0.5)), None);
     let order = [(id(1), 10.0), (id(2), 30.0)];
     assert_eq!(in_job(&order, &[id(9)], (0, 0.5)), None, "not in the job");

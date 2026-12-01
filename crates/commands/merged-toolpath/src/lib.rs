@@ -3,11 +3,11 @@
 //! in whichever of the orders asked for leaves the least travelling between them, each
 //! part's cuts together when asked; and Ungroup, which takes a merged toolpath apart again.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, inside};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, inside};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -523,8 +523,8 @@ impl Command for UngroupMergedToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::with_toolpath;
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::testing::with_toolpath;
+    use powerwhittle_core::toolpath::Tool;
 
     fn mv(kind: MoveKind, x: f64, z: f64) -> Move {
         Move {
@@ -563,7 +563,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(MergedToolpath, two);
+    powerwhittle_core::contract_tests!(MergedToolpath, two);
 
     fn merged(doc: &Document) -> Toolpath {
         let change = MergedToolpath::run(doc, &Params::default()).unwrap();
@@ -658,7 +658,7 @@ mod tests {
         let mut doc = two();
         let id = *doc.toolpaths.keys().last().unwrap();
         let mut bank = doc.toolpaths[&id].clone();
-        bank.drill_bank = Some(cut_craft_core::drill_bank::BankToolpath::default());
+        bank.drill_bank = Some(powerwhittle_core::drill_bank::BankToolpath::default());
         let mut c = Change::builder(&doc);
         c.replace_toolpath(id, bank);
         doc.apply(&c.finish()).unwrap();
@@ -903,7 +903,7 @@ mod tests {
             .unwrap();
         doc.toolpaths.get_mut(&EntityId(1)).unwrap().visible = false;
         let p = UngroupParams { toolpath: merged };
-        cut_craft_core::testing::run_on::<UngroupMergedToolpath>(&mut doc, &p);
+        powerwhittle_core::testing::run_on::<UngroupMergedToolpath>(&mut doc, &p);
         assert!(!doc.toolpaths.contains_key(&merged));
         assert!(
             doc.toolpaths[&EntityId(1)].visible,

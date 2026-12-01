@@ -5,12 +5,12 @@
 
 use super::trimmed;
 use crate::form;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_core::toolpath::Tool;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// The Edit Passes… button under a form's tool, and its window while open. `even` is the

@@ -86,7 +86,7 @@ impl Icons {
 
     /// The built-in icons, unless `POWERWHITTLE_ICON_DIR` names a folder to read instead.
     pub fn default_set() -> Self {
-        match cut_craft_env::var_os("POWERWHITTLE_ICON_DIR") {
+        match powerwhittle_env::var_os("POWERWHITTLE_ICON_DIR") {
             Some(dir) => Self::load(Path::new(&dir)),
             None => Self::built_in(),
         }

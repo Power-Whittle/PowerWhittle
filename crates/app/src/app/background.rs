@@ -4,11 +4,11 @@
 
 use super::CutCraftApp;
 use crate::busy::Busy;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::progress;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::{Change, CommandError, Registry};
 use eframe::egui;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::progress;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::{Change, CommandError, Registry};
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -17,7 +17,7 @@ impl CutCraftApp {
     /// Toolpath") once it takes a while; `then` gets what it made. While it runs the
     /// window can only show it; should the job change anyway, what it made is not used.
     /// `kind` names the sort of job ("calculate:pocket-toolpath", "preview") so its time
-    /// left starts from how long the last one took ([`cut_craft_core::eta`]).
+    /// left starts from how long the last one took ([`powerwhittle_core::eta`]).
     pub(super) fn in_background<T: crate::busy::Outcome + Send + 'static>(
         &mut self,
         what: &str,
@@ -36,7 +36,7 @@ impl CutCraftApp {
             match made {
                 Err(why) => app.status.set_message(&why),
                 Ok(_) if app.history.revision() != revision => app.status.set_message(
-                    &cut_craft_i18n::tr!("status-not-used-job-changed", what = named.clone()),
+                    &powerwhittle_i18n::tr!("status-not-used-job-changed", what = named.clone()),
                 ),
                 Ok(made) => then(app, made),
             }
@@ -49,21 +49,21 @@ impl CutCraftApp {
     }
 
     /// Finds the spelling words added and how long each kind of job took last run
-    /// ([`cut_craft_core::eta`]), so the first guesses at the time left start from them.
+    /// ([`powerwhittle_core::eta`]), so the first guesses at the time left start from them.
     pub(super) fn load_words_and_job_times(&mut self) {
         let dir = super::files::config_dir();
         (self.spelling).words_at(dir.as_ref().map(|d| d.join("words.txt")));
         self.job_times_path = dir.map(|d| d.join("job-times.json"));
         if let Some(path) = &self.job_times_path {
-            cut_craft_core::eta::set_history(cut_craft_core::eta::History::load(path));
+            powerwhittle_core::eta::set_history(powerwhittle_core::eta::History::load(path));
         }
     }
 
-    /// Writes how long each kind of job took ([`cut_craft_core::eta`]) to the settings
+    /// Writes how long each kind of job took ([`powerwhittle_core::eta`]) to the settings
     /// folder, so the next run's first guesses start from them; nothing in tests.
     pub(super) fn keep_job_times(&self) {
         if let Some(path) = &self.job_times_path
-            && let Err(e) = cut_craft_core::eta::history().save(path)
+            && let Err(e) = powerwhittle_core::eta::history().save(path)
         {
             log::warn!("Could not keep the job times in {}: {e}", path.display());
         }
@@ -80,7 +80,7 @@ impl CutCraftApp {
         } else if busy.window(ctx) {
             let what = busy.what().to_owned();
             busy.cancel();
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-cancelled-nothing-changed",
                 what = what
             ));
@@ -92,7 +92,10 @@ impl CutCraftApp {
     /// What the window says a command's job is doing: a toolpath is calculated, anything
     /// else applied.
     fn doing(&self, id: &str) -> String {
-        let meta = self.registry.get(id).map(cut_craft_core::DynCommand::meta);
+        let meta = self
+            .registry
+            .get(id)
+            .map(powerwhittle_core::DynCommand::meta);
         let label = meta.map_or(id, |m| m.label);
         if meta.is_some_and(|m| m.group.contains("Toolpath")) {
             format!("Calculating {label}")
@@ -101,12 +104,15 @@ impl CutCraftApp {
         }
     }
 
-    /// The [`cut_craft_core::eta`] history kind for running command `id`: a toolpath's
+    /// The [`powerwhittle_core::eta`] history kind for running command `id`: a toolpath's
     /// calculation shares one with its Edit and Recalculate.
     fn job_kind(&self, id: &str) -> String {
-        let meta = self.registry.get(id).map(cut_craft_core::DynCommand::meta);
+        let meta = self
+            .registry
+            .get(id)
+            .map(powerwhittle_core::DynCommand::meta);
         if meta.is_some_and(|m| m.group.contains("Toolpath")) {
-            cut_craft_core::eta::calculating(id)
+            powerwhittle_core::eta::calculating(id)
         } else {
             format!("apply:{id}")
         }
@@ -269,7 +275,7 @@ impl CutCraftApp {
         then: impl FnOnce(&mut Self) + 'static,
     ) {
         let source = self.preview_source();
-        let cuts: Vec<(u32, cut_craft_core::toolpath::Toolpath)> = ids
+        let cuts: Vec<(u32, powerwhittle_core::toolpath::Toolpath)> = ids
             .iter()
             .filter_map(|&id| Some((self.preview_mark(id), source.toolpaths.get(&id)?.clone())))
             .collect();
@@ -291,7 +297,7 @@ impl CutCraftApp {
             [(_, one)] => Some(format!("Previewed {}", one.name)),
             _ => Some(format!("Previewed {} toolpaths", cuts.len())),
         };
-        let tools: Vec<cut_craft_core::toolpath::Tool> =
+        let tools: Vec<powerwhittle_core::toolpath::Tool> =
             cuts.iter().map(|(_, t)| t.tool.clone()).collect();
         // a toolpath of many moves takes longer to cut than one of a few: its share of the bar
         let weights = preview_weights(cuts.iter().map(|(_, t)| t));
@@ -308,7 +314,7 @@ impl CutCraftApp {
                     material.cutting = *mark;
                     progress::part_weighted(i, &weights, || material.cut(toolpath));
                 }
-                let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
+                let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> =
                     cuts.iter().map(|(_, t)| t).collect();
                 let collided = collided(&job, &checked, &toolpaths, (&holding, &clamps));
                 (material, collided)
@@ -381,7 +387,7 @@ fn settings_line(params: &Value) -> String {
 /// What a command made, for the log: how many of each kind of thing it added, changed or
 /// removed, and how many moves its toolpaths have.
 pub(super) fn summary(change: &Change) -> String {
-    use cut_craft_core::Edit;
+    use powerwhittle_core::Edit;
     let (mut vectors, mut toolpaths, mut components, mut bitmaps, mut moves) = (0, 0, 0, 0, 0);
     for edit in &change.edits {
         match edit {
@@ -426,12 +432,12 @@ pub(super) fn summary(change: &Change) -> String {
 }
 
 fn command_change_of(
-    cmd: &dyn cut_craft_core::DynCommand,
+    cmd: &dyn powerwhittle_core::DynCommand,
     doc: &Document,
     params: &Value,
 ) -> Result<Change, String> {
     let mut with_depth = None;
-    let change = match cut_craft_core::selector::Selector::of(params) {
+    let change = match powerwhittle_core::selector::Selector::of(params) {
         Some(selector) => {
             let mut settings = params.clone();
             let params = if selector.set_depth(doc, &mut settings) {
@@ -450,16 +456,16 @@ fn command_change_of(
     }
     .map_err(|e: CommandError| e.to_string())?;
     let change =
-        cut_craft_core::rest::with_rest(&doc.job, params, change).map_err(|e| e.to_string())?;
-    let change = cut_craft_core::locked_face::with_locked_face(&doc.job, params, change)
+        powerwhittle_core::rest::with_rest(&doc.job, params, change).map_err(|e| e.to_string())?;
+    let change = powerwhittle_core::locked_face::with_locked_face(&doc.job, params, change)
         .map_err(|e| e.to_string())?;
-    Ok(cut_craft_core::selector::kept(params, change))
+    Ok(powerwhittle_core::selector::kept(params, change))
 }
 
 /// Each toolpath's share of a preview's progress bar: cutting takes about as long as the
 /// moves it makes.
 pub(super) fn preview_weights<'a>(
-    toolpaths: impl Iterator<Item = &'a cut_craft_core::toolpath::Toolpath>,
+    toolpaths: impl Iterator<Item = &'a powerwhittle_core::toolpath::Toolpath>,
 ) -> Vec<f64> {
     #[expect(clippy::cast_precision_loss, reason = "a share of a progress bar")]
     toolpaths.map(|t| t.moves.len() as f64 + 1.0).collect()
@@ -469,20 +475,20 @@ pub(super) fn preview_weights<'a>(
 /// turn into `job`'s uncut material, held as `holding` says, with `clamps` (the keep-out
 /// zones) standing on it: each toolpath that hits, with what to say of it.
 pub(super) fn collided(
-    job: &cut_craft_core::document::Job,
+    job: &powerwhittle_core::document::Job,
     ids: &[EntityId],
-    toolpaths: &[&cut_craft_core::toolpath::Toolpath],
+    toolpaths: &[&powerwhittle_core::toolpath::Toolpath],
     (holding, clamps): (
-        &cut_craft_core::collision::Holding,
-        &[cut_craft_core::keep_out::KeepOutZone],
+        &powerwhittle_core::collision::Holding,
+        &[powerwhittle_core::keep_out::KeepOutZone],
     ),
 ) -> std::collections::BTreeMap<EntityId, super::Collided> {
-    let found = cut_craft_core::collision::find(job, toolpaths, holding, clamps);
+    let found = powerwhittle_core::collision::find(job, toolpaths, holding, clamps);
     ids.iter()
         .zip(toolpaths)
         .zip(found)
         .filter_map(|((&id, toolpath), found)| {
-            let sentence = cut_craft_core::collision::sentence(
+            let sentence = powerwhittle_core::collision::sentence(
                 &toolpath.name,
                 &toolpath.tool,
                 &found,
@@ -502,7 +508,7 @@ pub(super) fn collided(
 
 /// A quick stamp of `toolpath`'s moves and bit, which changes when it is recalculated or its
 /// bit is edited: its length and up to 64 moves spread through it.
-pub(super) fn fingerprint(toolpath: &cut_craft_core::toolpath::Toolpath) -> u64 {
+pub(super) fn fingerprint(toolpath: &powerwhittle_core::toolpath::Toolpath) -> u64 {
     use std::hash::{Hash as _, Hasher as _};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     let moves = &toolpath.moves;

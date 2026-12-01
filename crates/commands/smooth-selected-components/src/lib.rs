@@ -2,9 +2,9 @@
 //! tree (the newest when none is) by averaging each height with its neighbours, once per
 //! pass.
 
-use cut_craft_core::component::Component;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::Component;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -97,9 +97,9 @@ fn smoothed(k: &Component, passes: u32) -> Component {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, two_components};
+    use powerwhittle_core::testing::{domed, two_components};
 
-    cut_craft_core::contract_tests!(SmoothSelectedComponents, domed);
+    powerwhittle_core::contract_tests!(SmoothSelectedComponents, domed);
 
     fn smoothed(picked: &[u64]) -> Vec<bool> {
         let mut doc = two_components();
@@ -112,7 +112,7 @@ mod tests {
             .iter()
             .map(|(id, k)| {
                 let was = &before.components[id];
-                !cut_craft_core::component::same_heights(&k.heights, &was.heights)
+                !powerwhittle_core::component::same_heights(&k.heights, &was.heights)
             })
             .collect()
     }

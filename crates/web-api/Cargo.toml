@@ -1,13 +1,13 @@
 [package]
 publish.workspace = true
-name = "cut-craft-web-api"
+name = "powerwhittle-web-api"
 description = "Options ▸ Web API: a small local HTTP server that hands requests to the app, which runs them like clicks"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 # the access token: random bytes from the operating system
 getrandom = "0.3"
 log = "0.4"
@@ -19,7 +19,7 @@ tiny_http = "0.12"
 utoipa-swagger-ui = { version = "10", default-features = false, features = ["vendored"] }
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 schemars.workspace = true
 
 [lints]

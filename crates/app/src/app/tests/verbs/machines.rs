@@ -14,30 +14,30 @@ impl Harness {
     /// Changes the machine in use, as its Machine Configuration would.
     pub(in super::super) fn edit_machine(
         &mut self,
-        edit: impl FnOnce(&mut cut_craft_machines::Machine),
+        edit: impl FnOnce(&mut powerwhittle_machines::Machine),
     ) {
         edit(self.app.machines.active_mut().expect("a machine in use"));
     }
 
     /// The machine in use, if there is one.
-    pub(in super::super) fn machine(&self) -> Option<&cut_craft_machines::Machine> {
+    pub(in super::super) fn machine(&self) -> Option<&powerwhittle_machines::Machine> {
         self.app.machines.active()
     }
 
     /// Every machine PowerWhittle keeps.
-    pub(in super::super) fn machines(&self) -> &[cut_craft_machines::Machine] {
+    pub(in super::super) fn machines(&self) -> &[powerwhittle_machines::Machine] {
         &self.app.machines.machines
     }
 
     /// The post processor File ▸ Save Toolpaths would save through now, or why there is none.
-    pub(in super::super) fn output_post(&self) -> Result<cut_craft_post::Post, String> {
+    pub(in super::super) fn output_post(&self) -> Result<powerwhittle_post::Post, String> {
         self.app.output_post()
     }
 
     /// The job's toolpaths saved through `post` to `path`, as Save Toolpaths does.
     pub(in super::super) fn save_through(
         &self,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<(), String> {
         files::save_through(post, &self.app.slots(), &self.app.doc, path, None)
@@ -47,7 +47,7 @@ impl Harness {
     pub(in super::super) fn save_toolpaths_to(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<String, String> {
         self.app.save_toolpaths_to(form, post, path)
@@ -57,7 +57,7 @@ impl Harness {
     pub(in super::super) fn form_post(
         &self,
         form: &SaveForm,
-    ) -> Result<cut_craft_post::Post, String> {
+    ) -> Result<powerwhittle_post::Post, String> {
         self.app.form_post(form)
     }
 
@@ -66,8 +66,8 @@ impl Harness {
     pub(in super::super) fn send_to(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
-        store: &dyn cut_craft_machines::send::Store,
+        post: &powerwhittle_post::Post,
+        store: &dyn powerwhittle_machines::send::Store,
         earlier: &dyn Fn(&[String]) -> Option<crate::options::EarlierGcode>,
     ) -> Result<String, String> {
         self.app.send_to(form, post, store, earlier)
@@ -75,11 +75,11 @@ impl Harness {
 
     /// The custom post processors kept in `folder`, as the settings folder holds them.
     pub(in super::super) fn given_posts_folder(&mut self, folder: std::path::PathBuf) {
-        self.app.posts = cut_craft_machines::Library::new(Some(folder));
+        self.app.posts = powerwhittle_machines::Library::new(Some(folder));
     }
 
     /// The post processors PowerWhittle has: its own and the ones installed.
-    pub(in super::super) fn posts(&self) -> &cut_craft_machines::Library {
+    pub(in super::super) fn posts(&self) -> &powerwhittle_machines::Library {
         &self.app.posts
     }
 
@@ -99,7 +99,7 @@ impl Harness {
     }
 
     /// Picks a post in Post Processor Management (Select, ...).
-    pub(in super::super) fn pick_post(&mut self, outcome: cut_craft_machines::PostOutcome) {
+    pub(in super::super) fn pick_post(&mut self, outcome: powerwhittle_machines::PostOutcome) {
         self.app.post_outcome(outcome);
     }
 
@@ -124,7 +124,9 @@ impl Harness {
     }
 
     /// The machines Machine Configuration is editing, if it is open.
-    pub(in super::super) fn machines_being_edited(&self) -> Option<&cut_craft_machines::Machines> {
+    pub(in super::super) fn machines_being_edited(
+        &self,
+    ) -> Option<&powerwhittle_machines::Machines> {
         self.app.machine_window.as_ref().map(|w| &w.draft)
     }
 
@@ -157,7 +159,7 @@ impl Harness {
 
     /// Opens the Materials Library.
     pub(in super::super) fn open_materials_library(&mut self) {
-        let window = cut_craft_tool_database::materials::MaterialsWindow::new(
+        let window = powerwhittle_tool_database::materials::MaterialsWindow::new(
             &self.app.materials,
             &self.app.tools,
         );
@@ -181,7 +183,7 @@ impl Harness {
         &self,
         plan: &[Vec<EntityId>],
         changes: crate::files::ToolChanges,
-    ) -> Vec<cut_craft_core::preflight::Finding> {
+    ) -> Vec<powerwhittle_core::preflight::Finding> {
         self.app.preflight(plan, changes)
     }
 
@@ -197,7 +199,7 @@ impl Harness {
         &mut self,
         plan: &[Vec<EntityId>],
         changes: crate::files::ToolChanges,
-    ) -> Option<Vec<cut_craft_core::preflight::Finding>> {
+    ) -> Option<Vec<powerwhittle_core::preflight::Finding>> {
         self.app.save_checks(plan, changes).map(<[_]>::to_vec)
     }
 
@@ -210,8 +212,8 @@ impl Harness {
     pub(in super::super) fn given_checks_found(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
-        found: Vec<cut_craft_core::preflight::Finding>,
+        post: &powerwhittle_post::Post,
+        found: Vec<powerwhittle_core::preflight::Finding>,
     ) {
         self.app.save_checks = vec![SaveChecks {
             plan: self.app.plan(form, post).expect("a plan"),
@@ -233,7 +235,7 @@ impl Harness {
         &mut self,
         form: &SaveForm,
         sending: bool,
-    ) -> Option<cut_craft_post::Post> {
+    ) -> Option<powerwhittle_post::Post> {
         self.app.ready_to_save(form, sending)
     }
 
@@ -247,7 +249,7 @@ impl Harness {
     pub(in super::super) fn save_over_earlier(
         &mut self,
         form: &SaveForm,
-        post: cut_craft_post::Post,
+        post: powerwhittle_post::Post,
         path: std::path::PathBuf,
     ) {
         self.app.save_over_earlier(form, post, path);
@@ -257,7 +259,7 @@ impl Harness {
     pub(in super::super) fn send_choosing(
         &mut self,
         form: &SaveForm,
-        post: cut_craft_post::Post,
+        post: powerwhittle_post::Post,
         choice: crate::options::EarlierGcode,
     ) {
         self.app.send_choosing(form, post, choice);

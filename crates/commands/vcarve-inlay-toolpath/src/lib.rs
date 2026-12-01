@@ -6,12 +6,12 @@
 //! list, and Calculate says where the Plug went.
 
 use cmd_vcarve_engrave_toolpath::{VcarveEngraveToolpath, carve};
-use cut_craft_core::document::{Document, Sheet, StoredVector};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Tool, ToolDatabase, ToolShape, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, Sheet, StoredVector};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Tool, ToolDatabase, ToolShape, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -210,11 +210,11 @@ fn plug_sheet(sheets: &mut Vec<Sheet>, doc: &Document) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::{document_with, square};
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::{document_with, square};
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(VcarveInlayToolpath);
+    powerwhittle_core::contract_tests!(VcarveInlayToolpath);
 
     /// The document after an inlay of a 20 mm square near the left of the default job.
     fn inlaid(p: &Params) -> Document {
@@ -234,7 +234,7 @@ mod tests {
     }
 
     /// A vector on the plug's sheet.
-    fn plug_vector(doc: &Document, id: cut_craft_core::document::EntityId) -> &Path {
+    fn plug_vector(doc: &Document, id: powerwhittle_core::document::EntityId) -> &Path {
         &doc.sheets[1].objects.vectors[&id].path
     }
 

@@ -9,8 +9,8 @@
 //!
 //! The filters are worked out here without opening anything, so tests check every dialog.
 
-use cut_craft_core::Registry;
-use cut_craft_core::file::{JOB_EXTENSIONS, TEMPLATE_EXTENSIONS};
+use powerwhittle_core::Registry;
+use powerwhittle_core::file::{JOB_EXTENSIONS, TEMPLATE_EXTENSIONS};
 
 /// One entry in a dialog's file-type list.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -216,7 +216,7 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
         ],
         Dialog::SaveBackup => vec![Filter::new(
             "PowerWhittle backup",
-            &[cut_craft_backup::EXTENSION],
+            &[powerwhittle_backup::EXTENSION],
         )],
         Dialog::SheetPhoto => vec![Filter::new(
             "Photo",

@@ -1,17 +1,17 @@
 //! V-Carve / Engrave Toolpath (V-bit carving): a V-bit carves the selected shapes, going deeper the
 //! further it is from their edges so its sides cut the edges exactly.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::{Entry, EntryMode, EntrySettings, Fallback, Fallbacks, path_moves};
-use cut_craft_core::geometry::{Path, Point, inside};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::medial;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::{Entry, EntryMode, EntrySettings, Fallback, Fallbacks, path_moves};
+use powerwhittle_core::geometry::{Path, Point, inside};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::medial;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{
     Move, MoveKind, Tool, ToolDatabase, ToolShape, contour_moves, cut_points, made_by,
     project_onto_model,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -262,7 +262,7 @@ impl Command for VcarveEngraveToolpath {
                 "clearance bits clear the flat bottom: give a flat depth".into(),
             ));
         }
-        cut_craft_core::rest::check_clearing(&p.tool, &p.clearance_tools, false)?;
+        powerwhittle_core::rest::check_clearing(&p.tool, &p.clearance_tools, false)?;
         // each clearance tool, largest first (each kept to what the ones before it left),
         // then the V-bit on the slopes and the edge of the flat bottom
         let mut sorted = p.clearance_tools.clone();
@@ -286,17 +286,17 @@ impl Command for VcarveEngraveToolpath {
             // each bit its share of the progress bar, its rest machining included, the
             // V-bit's last
             let bits = p.clearance_tools.len() + 1;
-            let toolpath = cut_craft_core::progress::part(i, bits, || {
+            let toolpath = powerwhittle_core::progress::part(i, bits, || {
                 let mut toolpath = vcarve(doc, &own)?;
                 if i > 0 {
-                    let rest = cut_craft_core::rest::Rest {
+                    let rest = powerwhittle_core::rest::Rest {
                         after: p.clearance_tools[..i].to_vec(),
                         ..Default::default()
                     };
                     toolpath.params["rest"] =
                         serde_json::to_value(&rest).expect("rest settings serialise");
                     let params = toolpath.params.clone();
-                    cut_craft_core::rest::apply(&doc.job, &mut toolpath, &params)?;
+                    powerwhittle_core::rest::apply(&doc.job, &mut toolpath, &params)?;
                 }
                 Ok::<_, CommandError>(toolpath)
             })?;
@@ -309,7 +309,7 @@ impl Command for VcarveEngraveToolpath {
             ..p.clone()
         };
         let last = p.clearance_tools.len();
-        c.add_toolpath(cut_craft_core::progress::part(last, last + 1, || {
+        c.add_toolpath(powerwhittle_core::progress::part(last, last + 1, || {
             vcarve(doc, &vbit)
         })?);
         Ok(c.finish())
@@ -322,7 +322,7 @@ impl Command for VcarveEngraveToolpath {
 fn bit_too_short(
     doc: &Document,
     p: &Params,
-    toolpath: &cut_craft_core::toolpath::Toolpath,
+    toolpath: &powerwhittle_core::toolpath::Toolpath,
 ) -> Option<String> {
     let tool = &p.tool;
     if p.place != Place::Fill || p.flat_depth > 0.0 || p.clearing.is_some() {
@@ -353,7 +353,10 @@ fn bit_too_short(
 
 /// The toolpath for `p`'s own bit: the V-bit's carving, or (`clearing`) an end mill's
 /// pocket of the flat bottom.
-fn vcarve(doc: &Document, p: &Params) -> Result<cut_craft_core::toolpath::Toolpath, CommandError> {
+fn vcarve(
+    doc: &Document,
+    p: &Params,
+) -> Result<powerwhittle_core::toolpath::Toolpath, CommandError> {
     {
         let tool = &p.tool;
         if let Some(clearer) = &p.clearing {
@@ -404,11 +407,12 @@ fn vcarve(doc: &Document, p: &Params) -> Result<cut_craft_core::toolpath::Toolpa
         let notes = Fallbacks::default();
         // dropping onto the model takes its own share of the progress bar after the carving
         let steps = if p.project_onto_model { 2 } else { 1 };
-        let mut moves = cut_craft_core::progress::part(0, steps, || {
+        let mut moves = powerwhittle_core::progress::part(0, steps, || {
             carve_above(&paths, p, doc.job.clearance, bottom, &notes)
         });
         if p.project_onto_model {
-            moves = cut_craft_core::progress::part(1, 2, || project_onto_model(doc, tool, &moves))?;
+            moves =
+                powerwhittle_core::progress::part(1, 2, || project_onto_model(doc, tool, &moves))?;
         }
         let mut toolpath =
             made_by::<VcarveEngraveToolpath>(p, p.name.clone(), tool.clone(), ids, moves);
@@ -427,7 +431,7 @@ fn clearing(
     doc: &Document,
     p: &Params,
     tool: &Tool,
-) -> Result<cut_craft_core::toolpath::Toolpath, CommandError> {
+) -> Result<powerwhittle_core::toolpath::Toolpath, CommandError> {
     ensure_positive("bit diameter", tool.diameter)?;
     ensure_positive("pass depth", tool.pass_depth)?;
     let (ids, paths) = doc.selected_paths(|path| path.closed);
@@ -503,7 +507,7 @@ fn carve_above(
         .iter()
         .enumerate()
         .flat_map(|(i, shape)| {
-            cut_craft_core::progress::part(i, shapes.len(), || {
+            powerwhittle_core::progress::part(i, shapes.len(), || {
                 carve_together(shape, p, safe, bottom, notes)
             })
         })
@@ -673,7 +677,7 @@ fn carve_together(
     // each piece of the shapes (an outline with its holes) carved in full, the bit staying
     // down from its first cut to its last, then the nearest piece next
     while !pieces.is_empty() {
-        if cut_craft_core::progress::cancelled() {
+        if powerwhittle_core::progress::cancelled() {
             break;
         }
         let away = |marks: &[Point]| {
@@ -698,11 +702,11 @@ fn carve_together(
         let lift = p.style == Style::Lift;
         let link = |a, b| if lift { None } else { ways.between(a, b) };
         moves.extend(run_moves(&runs, safe, link, enter));
-        cut_craft_core::progress::report_steps(carved, total);
+        powerwhittle_core::progress::report_steps(carved, total);
     }
     // the centre lines are found from points along the edges, so they wobble by a few
     // thousandths of a millimetre: cut straight past what is that close to the line
-    cut_craft_core::simplify::simplify(&moves, SMOOTH)
+    powerwhittle_core::simplify::simplify(&moves, SMOOTH)
 }
 
 /// How far, mm, a cut may pass a point of the carving rather than going through it: the

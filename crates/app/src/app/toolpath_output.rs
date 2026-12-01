@@ -5,7 +5,7 @@ use super::{
     Change, CutCraftApp, Dialog, EntityId, SaveChecks, SaveForm, Value, file_name, files,
     filtered_dialog, output,
 };
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The active machine's keep-out zones put on the job, as job millimetres (the G-code's,
@@ -20,7 +20,7 @@ impl CutCraftApp {
             .enumerate()
             .filter(|(_, z)| z.width > 0.0 && z.height > 0.0)
             .map(|(i, z)| {
-                cut_craft_core::keep_out::KeepOutZone::new(z.name_at(i), z.path())
+                powerwhittle_core::keep_out::KeepOutZone::new(z.name_at(i), z.path())
                     .standing(z.stands)
             })
             .collect();
@@ -57,7 +57,7 @@ impl CutCraftApp {
     /// one) or rapids over.
     pub(super) fn zones_entered(
         &self,
-        toolpath: &cut_craft_core::toolpath::Toolpath,
+        toolpath: &powerwhittle_core::toolpath::Toolpath,
     ) -> Vec<String> {
         output::zones_entered(&self.doc, toolpath)
     }
@@ -156,7 +156,7 @@ impl CutCraftApp {
     /// The posts of the active machine that suit this job (flat, or wrapping its side), for
     /// Save Toolpaths to choose from; none without a machine (PowerWhittle's own is used).
     pub(super) fn post_choices(&self) -> Vec<String> {
-        cut_craft_machines::post_choices(self.machines.active(), &self.doc.job, &self.posts)
+        powerwhittle_machines::post_choices(self.machines.active(), &self.doc.job, &self.posts)
     }
 
     /// Save Toolpaths' Save: the checks before cutting, a file name (the dialog opening in
@@ -195,7 +195,7 @@ impl CutCraftApp {
     pub(super) fn save_over_earlier(
         &mut self,
         form: &SaveForm,
-        post: cut_craft_post::Post,
+        post: powerwhittle_post::Post,
         path: std::path::PathBuf,
     ) {
         let earlier = files::earlier_save(&path);
@@ -231,7 +231,7 @@ impl CutCraftApp {
         let Some(choice) = choice else {
             return self
                 .status
-                .set_message(&cut_craft_i18n::tr!("status-toolpaths-not-saved"));
+                .set_message(&powerwhittle_i18n::tr!("status-toolpaths-not-saved"));
         };
         if remember {
             self.options.confirmations.earlier_gcode = choice;
@@ -248,7 +248,7 @@ impl CutCraftApp {
         &mut self,
         choice: crate::options::EarlierGcode,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
         earlier: &[std::path::PathBuf],
     ) {
@@ -278,7 +278,7 @@ impl CutCraftApp {
     fn finish_save(
         &mut self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) {
         match self.write_toolpath_files(form, post, path) {
@@ -338,7 +338,7 @@ impl CutCraftApp {
         &mut self,
         form: &SaveForm,
         sending: bool,
-    ) -> Option<cut_craft_post::Post> {
+    ) -> Option<powerwhittle_post::Post> {
         // a Save Anyway answer is for this save only, whichever way it ends
         let accepted = self.saving.start();
         let post = match self.form_post(form) {
@@ -357,7 +357,7 @@ impl CutCraftApp {
         };
         let Some(found) = self.save_checks(&plan, form.changes).map(<[_]>::to_vec) else {
             self.status
-                .set_message(&cut_craft_i18n::tr!(if self.checking() {
+                .set_message(&powerwhittle_i18n::tr!(if self.checking() {
                     "status-still-checking"
                 } else if self.busy.is_some() {
                     "status-checked-after-work"
@@ -413,9 +413,9 @@ impl CutCraftApp {
         let html = fmt_create_job_sheet::sheet_for(&self.doc, &self.options.job_sheet, &setup)
             .map_err(|e| tr!("gcode-view-job-sheet-not-saved", why = e.to_string()))?;
         let sheet =
-            cut_craft_machines::send::safe_file_name(&format!("{name} job sheet.html"), false);
+            powerwhittle_machines::send::safe_file_name(&format!("{name} job sheet.html"), false);
         let path = folder.join(&sheet);
-        cut_craft_core::file::write_atomic(&path, html.as_bytes()).map_err(|e| {
+        powerwhittle_core::file::write_atomic(&path, html.as_bytes()).map_err(|e| {
             tr!(
                 "gcode-view-job-sheet-not-written",
                 path = path.display().to_string(),
@@ -431,7 +431,7 @@ impl CutCraftApp {
     pub(super) fn save_toolpaths_to(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<String, String> {
         let plan = self.plan(form, post)?;
@@ -465,7 +465,8 @@ impl CutCraftApp {
         let machine = self.machines.active();
         if self.has_tool_changer() {
             files::ToolChanges::ToolChanger
-        } else if machine.is_some_and(|m| m.hand_changes == cut_craft_machines::HandChanges::Pause)
+        } else if machine
+            .is_some_and(|m| m.hand_changes == powerwhittle_machines::HandChanges::Pause)
         {
             files::ToolChanges::Pause
         } else {
@@ -474,7 +475,7 @@ impl CutCraftApp {
     }
 
     /// The post the form saves through: see [`output::Output::post`].
-    pub(super) fn form_post(&self, form: &SaveForm) -> Result<cut_craft_post::Post, String> {
+    pub(super) fn form_post(&self, form: &SaveForm) -> Result<powerwhittle_post::Post, String> {
         self.output().post(form)
     }
 
@@ -482,7 +483,7 @@ impl CutCraftApp {
     pub(super) fn plan(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
     ) -> Result<Vec<Vec<EntityId>>, String> {
         self.output().plan(form, post)
     }
@@ -496,7 +497,7 @@ impl CutCraftApp {
         &mut self,
         plan: &[Vec<EntityId>],
         changes: files::ToolChanges,
-    ) -> Option<&[cut_craft_core::preflight::Finding]> {
+    ) -> Option<&[powerwhittle_core::preflight::Finding]> {
         let key = SaveChecks {
             plan: plan.to_vec(),
             changes,
@@ -532,9 +533,9 @@ impl CutCraftApp {
                 move || {
                     // checked as saved: each toolpath thinned to its tolerance, its air out
                     let (doc, _) = tolerances.as_saved(&doc, &ids, limits.max_rate);
-                    let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
+                    let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> =
                         ids.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
-                    let mut found = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);
+                    let mut found = powerwhittle_core::preflight::check(&doc, &toolpaths, &limits);
                     found.extend(no_changer);
                     found
                 },
@@ -583,16 +584,16 @@ impl CutCraftApp {
         &self,
         plan: &[Vec<EntityId>],
         changes: files::ToolChanges,
-    ) -> Vec<cut_craft_core::preflight::Finding> {
+    ) -> Vec<powerwhittle_core::preflight::Finding> {
         let ids: Vec<EntityId> = plan.iter().flatten().copied().collect();
         let limits = self.check_limits(&ids, changes);
         let (doc, _) = self
             .options
             .toolpaths
             .as_saved(&self.doc, &ids, limits.max_rate);
-        let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> =
+        let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> =
             ids.iter().filter_map(|id| doc.toolpaths.get(id)).collect();
-        let mut found = cut_craft_core::preflight::check(&doc, &toolpaths, &limits);
+        let mut found = powerwhittle_core::preflight::check(&doc, &toolpaths, &limits);
         found.extend(self.no_tool_changer_for(changes));
         found
     }
@@ -602,7 +603,7 @@ impl CutCraftApp {
     pub(super) fn no_tool_changer_for(
         &self,
         changes: files::ToolChanges,
-    ) -> Option<cut_craft_core::preflight::Finding> {
+    ) -> Option<powerwhittle_core::preflight::Finding> {
         self.output().no_tool_changer_for(changes)
     }
 
@@ -612,7 +613,7 @@ impl CutCraftApp {
     fn write_toolpaths(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<String, String> {
         let written = self.write_toolpath_files(form, post, path)?;
@@ -624,7 +625,7 @@ impl CutCraftApp {
     pub(super) fn write_toolpath_files(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<Vec<std::path::PathBuf>, String> {
         self.still_as_checked()?;
@@ -650,7 +651,7 @@ impl CutCraftApp {
     pub(super) fn toolpath_texts(
         &self,
         form: &SaveForm,
-        post: &cut_craft_post::Post,
+        post: &powerwhittle_post::Post,
         path: &std::path::Path,
         made: chrono::NaiveDateTime,
     ) -> Result<Vec<(std::path::PathBuf, String)>, String> {
@@ -659,18 +660,18 @@ impl CutCraftApp {
     }
 
     /// The post toolpaths are saved through when none is picked: the active machine's
-    /// choice for this job (see [`cut_craft_machines::post_for`]).
-    pub(super) fn output_post(&self) -> Result<cut_craft_post::Post, String> {
-        cut_craft_machines::post_for(self.machines.active(), &self.doc.job, &self.posts, None)
+    /// choice for this job (see [`powerwhittle_machines::post_for`]).
+    pub(super) fn output_post(&self) -> Result<powerwhittle_post::Post, String> {
+        powerwhittle_machines::post_for(self.machines.active(), &self.doc.job, &self.posts, None)
     }
 
     /// What the active machine can do, for the checks before cutting; nothing is checked
     /// against a machine without one.
-    pub(super) fn limits(&self) -> cut_craft_core::preflight::Limits {
+    pub(super) fn limits(&self) -> powerwhittle_core::preflight::Limits {
         let mut limits =
             self.machines
                 .active()
-                .map_or_default(|m| cut_craft_core::preflight::Limits {
+                .map_or_default(|m| powerwhittle_core::preflight::Limits {
                     name: m.name.clone(),
                     bed: [m.width, m.height],
                     z_travel: m.depth,
@@ -694,7 +695,7 @@ impl CutCraftApp {
         &self,
         ids: &[EntityId],
         changes: files::ToolChanges,
-    ) -> cut_craft_core::preflight::Limits {
+    ) -> powerwhittle_core::preflight::Limits {
         let mut limits = self.limits();
         if changes != files::ToolChanges::ToolChanger {
             limits.slots.clear();
@@ -719,13 +720,13 @@ impl CutCraftApp {
         &self,
         plan: &[Vec<EntityId>],
         changes: files::ToolChanges,
-    ) -> Vec<(cut_craft_core::preflight::Check, String)> {
+    ) -> Vec<(powerwhittle_core::preflight::Check, String)> {
         let ids: Vec<EntityId> = plan.iter().flatten().copied().collect();
-        let toolpaths: Vec<&cut_craft_core::toolpath::Toolpath> = ids
+        let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> = ids
             .iter()
             .filter_map(|id| self.doc.toolpaths.get(id))
             .collect();
-        cut_craft_core::preflight::not_checked(
+        powerwhittle_core::preflight::not_checked(
             &self.doc,
             &toolpaths,
             &self.check_limits(&ids, changes),
@@ -734,7 +735,7 @@ impl CutCraftApp {
 
     /// Whether every warning in `found` was ticked as read, or need not be (Options ▸
     /// Toolpaths' Save without ticking warnings).
-    pub(super) fn all_acknowledged(&self, found: &[cut_craft_core::preflight::Finding]) -> bool {
+    pub(super) fn all_acknowledged(&self, found: &[powerwhittle_core::preflight::Finding]) -> bool {
         output::all_acknowledged(found, &self.ticks(found))
     }
 
@@ -742,7 +743,7 @@ impl CutCraftApp {
     /// while Options ▸ Toolpaths says to save without ticking them.
     pub(super) fn ticks(
         &self,
-        found: &[cut_craft_core::preflight::Finding],
+        found: &[powerwhittle_core::preflight::Finding],
     ) -> std::collections::BTreeSet<String> {
         if self.options.toolpaths.save_without_ticking_warnings {
             output::warnings_passed(found, &self.acknowledged)
@@ -753,21 +754,21 @@ impl CutCraftApp {
 
     /// How the active machine holds its bits, for the collet and holder checks (the usual
     /// holder without a machine).
-    pub(super) fn holding(&self) -> cut_craft_core::collision::Holding {
+    pub(super) fn holding(&self) -> powerwhittle_core::collision::Holding {
         self.machines
             .active()
-            .map_or_default(cut_craft_machines::Machine::holding)
+            .map_or_default(powerwhittle_machines::Machine::holding)
     }
 
     /// `params` for command `id` with what a rotary toolpath must keep its holder clear of
     /// (the active machine's holder for its bit, chuck and tailstock) filled in; other
     /// commands' as they are.
     pub(super) fn with_surroundings(&self, id: &str, params: &Value) -> Value {
-        use cut_craft_core::rotary_axis::{RotaryAxis, Surroundings};
+        use powerwhittle_core::rotary_axis::{RotaryAxis, Surroundings};
         if !ROTARY_SURROUNDED.contains(&id) {
             return params.clone();
         }
-        let tool: cut_craft_core::toolpath::Tool = params
+        let tool: powerwhittle_core::toolpath::Tool = params
             .get("tool")
             .and_then(|t| serde_json::from_value(t.clone()).ok())
             .unwrap_or_default();
@@ -796,7 +797,7 @@ pub(super) const KEEP_OUT_REFUSED: &str = "Not made, to keep out of a keep-out z
 
 /// Whether clipping at keep-out zones can keep `toolpath` out of them: not a laser's (its
 /// power goes with each move) or a drill bank's (its head plunges whole).
-pub(super) fn can_clip(toolpath: &cut_craft_core::toolpath::Toolpath) -> bool {
+pub(super) fn can_clip(toolpath: &powerwhittle_core::toolpath::Toolpath) -> bool {
     toolpath.power.is_empty() && toolpath.drill_bank.is_none()
 }
 

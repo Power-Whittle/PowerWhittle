@@ -32,12 +32,12 @@ fn rail_and_ribbon_browsers_show_the_checks_before_cutting() {
 
 #[test]
 fn a_toolpath_into_a_keep_out_zone_is_not_made_unless_clipping_is_turned_on() {
-    use cut_craft_core::keep_out::KeepOutZone;
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::keep_out::KeepOutZone;
+    use powerwhittle_core::toolpath::MoveKind;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     // a clamp over the rectangle's right-hand side
-    let zone = cut_craft_core::testing::square(55.0, 20.0, 10.0);
+    let zone = powerwhittle_core::testing::square(55.0, 20.0, 10.0);
     h.given_document(|d| d.keep_out = vec![KeepOutZone::new("Clamp 1", zone)]);
     h.invoke("profile_toolpath");
     let params = h.form_settings().clone();
@@ -96,8 +96,8 @@ fn keep_out_zone_labels_turn_on_and_off_and_are_remembered() {
 
 #[test]
 fn rapids_go_round_the_jobs_and_the_machines_keep_out_zones_and_save_refuses_a_cut_over_one() {
-    use cut_craft_core::keep_out::crossed;
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::keep_out::crossed;
+    use powerwhittle_core::toolpath::MoveKind;
     let mut h = Harness::new();
     // two parts with a gap between them, cut by one profile toolpath
     h.rectangle(10.0, 10.0, 40.0, 40.0);
@@ -132,7 +132,7 @@ fn rapids_go_round_the_jobs_and_the_machines_keep_out_zones_and_save_refuses_a_c
     assert_eq!(rapids(&h), straight, "straight across again");
     h.given_machine();
     h.edit_machine(|m| {
-        m.keep_out = vec![cut_craft_machines::machine::Zone {
+        m.keep_out = vec![powerwhittle_machines::machine::Zone {
             x: 70.0,
             y: 0.0,
             width: 20.0,
@@ -350,10 +350,10 @@ fn a_wide_window_widens_the_pages_to_keep_the_view_four_by_three() {
 #[test]
 fn the_tool_changer_window_loads_holders_and_tools_carry_their_own_numbers() {
     let mut h = Harness::new();
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Router".into(),
         slots: vec![None; 4],
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     assert!(h.available("tool_changer"));
     h.invoke("tool_changer");
@@ -416,11 +416,11 @@ fn the_job_sheet_names_the_file_machine_post_and_slots() {
     let job = dir.join("Sign.ccraft");
     std::fs::write(&job, b"job").unwrap();
     h.given_job_path(job.clone());
-    h.given_machine_like(cut_craft_machines::Machine {
+    h.given_machine_like(powerwhittle_machines::Machine {
         name: "Shop CNC".into(),
         posts: vec!["FluidNC".into()],
         slots: vec![None, Some("6 mm End Mill".into())],
-        ..cut_craft_machines::Machine::default()
+        ..powerwhittle_machines::Machine::default()
     });
     let setup = h.job_sheet();
     assert_eq!(
@@ -615,13 +615,13 @@ fn the_sample_project_opens_with_toolpaths_that_pass_the_checks() {
         .collect();
     assert_eq!(names, [super::sample::CARVE, super::sample::CUT_OUT]);
     let toolpaths: Vec<_> = h.doc().toolpaths.values().collect();
-    let found = cut_craft_core::preflight::check(h.doc(), &toolpaths, &h.machine_limits());
+    let found = powerwhittle_core::preflight::check(h.doc(), &toolpaths, &h.machine_limits());
     // where to zero the bit is asked of every job whose Material Setup was never opened
     let faults: Vec<_> = found
         .iter()
-        .filter(|f| f.check != cut_craft_core::preflight::Check::Zeroing)
+        .filter(|f| f.check != powerwhittle_core::preflight::Check::Zeroing)
         .collect();
-    assert_eq!(faults, [] as [&cut_craft_core::preflight::Finding; 0]);
+    assert_eq!(faults, [] as [&powerwhittle_core::preflight::Finding; 0]);
     assert!(
         !h.has_unsaved_changes(),
         "closing an untouched sample asks nothing"
@@ -642,7 +642,7 @@ fn the_pocket_form_says_when_the_bit_cannot_reach_everything() {
     h.frame(vec![]);
     let line = h.form_reach().expect("a reach line under the tool");
     assert!(
-        matches!(line, cut_craft_core::reach::Line::Short(_)),
+        matches!(line, powerwhittle_core::reach::Line::Short(_)),
         "{line:?}"
     );
     assert!(h.text_at(line.text()).is_some(), "shown: {line:?}");
@@ -730,7 +730,7 @@ fn the_chamfer_form_says_when_it_goes_deeper_than_the_v() {
     // 3 wide with a 90° V-bit is 3 deep: well inside its 6.35 mm V
     let line = h.form_reach().expect("a reach line under the tool");
     assert!(
-        matches!(line, cut_craft_core::reach::Line::Reaches(_)),
+        matches!(line, powerwhittle_core::reach::Line::Reaches(_)),
         "{line:?}"
     );
     // from 5 below the surface it is 8 deep, past the V: fine in passes within the V
@@ -742,7 +742,7 @@ fn the_chamfer_form_says_when_it_goes_deeper_than_the_v() {
     h.frame(vec![]);
     let line = h.form_reach().expect("a reach line");
     assert!(
-        matches!(line, cut_craft_core::reach::Line::Reaches(_)),
+        matches!(line, powerwhittle_core::reach::Line::Reaches(_)),
         "{line:?}"
     );
     assert!(
@@ -754,7 +754,7 @@ fn the_chamfer_form_says_when_it_goes_deeper_than_the_v() {
     h.frame(vec![]);
     let line = h.form_reach().expect("a reach line");
     assert!(
-        matches!(line, cut_craft_core::reach::Line::Short(_)),
+        matches!(line, powerwhittle_core::reach::Line::Short(_)),
         "{line:?}"
     );
     assert!(line.text().contains("each pass is 8.0 mm"), "{line:?}");
@@ -945,17 +945,17 @@ fn a_check_started_before_the_machine_changed_never_fills_the_checks_after() {
 
 #[test]
 fn the_keep_out_check_at_saving_checks_the_moves_that_are_saved() {
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::keep_out::KeepOutZone;
-    use cut_craft_core::toolpath::{Move, MoveKind};
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::keep_out::KeepOutZone;
+    use powerwhittle_core::toolpath::{Move, MoveKind};
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::with_toolpath());
+    h.open_document(powerwhittle_core::testing::with_toolpath());
     let id = EntityId(1);
     let at = |kind, x: f64, y: f64| Move {
         kind,
         to: DVec3::new(x, y, -1.0),
     };
-    let clamp = cut_craft_core::testing::square(4.9, -3.5, 0.55);
+    let clamp = powerwhittle_core::testing::square(4.9, -3.5, 0.55);
     h.given_document(|d| {
         let toolpath = d.toolpaths.get_mut(&id).unwrap();
         toolpath.tool.diameter = 6.0;
@@ -974,11 +974,11 @@ fn the_keep_out_check_at_saving_checks_the_moves_that_are_saved() {
     let found = h.preflight(&plan, crate::files::ToolChanges::SeparateFiles);
     let keep_out = found
         .iter()
-        .find(|f| f.check == cut_craft_core::check_list::Check::KeepOut)
+        .find(|f| f.check == powerwhittle_core::check_list::Check::KeepOut)
         .expect("the thinned cut enters the clamp's zone");
     assert_eq!(
         keep_out.severity,
-        cut_craft_core::preflight::Severity::Damage
+        powerwhittle_core::preflight::Severity::Damage
     );
     assert!(keep_out.message.contains("Clamp 1"), "{}", keep_out.message);
 }
@@ -1009,20 +1009,20 @@ fn a_previewed_toolpath_s_cuts_keep_its_colour_through_a_reorder() {
 
 #[test]
 fn a_laser_cutting_into_a_keep_out_zone_is_not_told_to_turn_on_clipping() {
-    use cut_craft_core::toolpath::{Move, MoveKind};
+    use powerwhittle_core::toolpath::{Move, MoveKind};
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::with_toolpath());
+    h.open_document(powerwhittle_core::testing::with_toolpath());
     h.given_document(|d| {
         d.clip_keep_out = false;
-        d.keep_out = vec![cut_craft_core::keep_out::KeepOutZone::new(
+        d.keep_out = vec![powerwhittle_core::keep_out::KeepOutZone::new(
             "Clamp",
-            cut_craft_core::testing::square(40.0, -10.0, 20.0),
+            powerwhittle_core::testing::square(40.0, -10.0, 20.0),
         )];
     });
     let mut t = h.doc().toolpaths.values().next().unwrap().clone();
     let at = |kind, x: f64, z: f64| Move {
         kind,
-        to: cut_craft_core::glam::DVec3::new(x, 0.0, z),
+        to: powerwhittle_core::glam::DVec3::new(x, 0.0, z),
     };
     // a line burned right across the clamp
     t.moves = vec![
@@ -1129,8 +1129,8 @@ fn the_collet_nut_coming_down_over_a_clamp_is_marked_after_a_preview() {
     // a clamp just outside the profile, standing taller than the nut is above the deepest
     // pass
     let o = h.doc().job.area().min;
-    let at = |x: f64, y: f64| cut_craft_core::geometry::Point::new(o.x + x, o.y + y);
-    let clamp = cut_craft_core::geometry::Path::polyline(
+    let at = |x: f64, y: f64| powerwhittle_core::geometry::Point::new(o.x + x, o.y + y);
+    let clamp = powerwhittle_core::geometry::Path::polyline(
         &[
             at(64.0, 20.0),
             at(74.0, 20.0),
@@ -1141,7 +1141,7 @@ fn the_collet_nut_coming_down_over_a_clamp_is_marked_after_a_preview() {
     );
     h.given_document(|d| {
         d.keep_out = vec![
-            cut_craft_core::keep_out::KeepOutZone::new("Clamp 1", clamp)
+            powerwhittle_core::keep_out::KeepOutZone::new("Clamp 1", clamp)
                 .standing(60.0 + deepest + 10.0),
         ];
     });
@@ -1232,7 +1232,7 @@ fn saving_without_ticking_warnings_lets_them_through_still_shown() {
     assert!(
         found
             .iter()
-            .all(|f| f.severity == cut_craft_core::preflight::Severity::Warning),
+            .all(|f| f.severity == powerwhittle_core::preflight::Severity::Warning),
         "{found:?}"
     );
     assert!(h.nothing_ticked(), "nothing ticked");

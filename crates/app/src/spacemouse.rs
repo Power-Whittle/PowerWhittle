@@ -4,8 +4,8 @@
 
 use crate::options::{SpaceMouse, SpaceMouseMode};
 use crate::view3d::{Framing, Orbit, Rotation};
-use cut_craft_core::glam::DVec3;
 use eframe::egui;
+use powerwhittle_core::glam::DVec3;
 use std::sync::mpsc;
 
 /// The cap at full deflection, as spacenavd counts it.

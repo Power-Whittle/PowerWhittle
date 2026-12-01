@@ -4,7 +4,7 @@
 use crate::cutter::Cutter;
 use crate::frame::{Pose, to_machine, to_part};
 use crate::stock::Stock;
-use cut_craft_core::glam::DVec3;
+use powerwhittle_core::glam::DVec3;
 use std::collections::HashMap;
 
 /// The material, cell by cell: each cell a cube `cell` across, solid or cut away. A cell
@@ -384,7 +384,7 @@ mod tests {
 
     #[test]
     fn a_bit_knows_whether_it_would_cut_anything_before_it_cuts() {
-        use cut_craft_core::toolpath::{Tool, ToolShape};
+        use powerwhittle_core::toolpath::{Tool, ToolShape};
         let stock = Stock::new(Section::Round { diameter: 20.0 }, 30.0);
         let mut v = Voxels::of(&stock, 0.25);
         let ball = Cutter::new(&Tool {

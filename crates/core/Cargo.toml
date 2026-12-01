@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-core"
+name = "powerwhittle-core"
 description = "Document model, invertible changes, and the Command contract every command implements"
 version.workspace = true
 edition.workspace = true
@@ -11,8 +11,8 @@ license-file.workspace = true
 testing = []
 
 [dependencies]
-cut-craft-i18n.workspace = true
-cut-craft-priority.workspace = true
+powerwhittle-i18n.workspace = true
+powerwhittle-priority.workspace = true
 base64.workspace = true
 fontdb = "0.16"
 glam.workspace = true
@@ -27,8 +27,8 @@ spade = "2.15.1"
 ttf-parser = "0.20"
 
 [dev-dependencies]
-cut-craft-core = { path = ".", features = ["testing"] }
-cut-craft-priority.workspace = true
+powerwhittle-core = { path = ".", features = ["testing"] }
+powerwhittle-priority.workspace = true
 
 [lints]
 workspace = true

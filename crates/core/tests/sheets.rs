@@ -1,5 +1,5 @@
-use cut_craft_core::Change;
-use cut_craft_core::document::{Document, Job, Sheet};
+use powerwhittle_core::Change;
+use powerwhittle_core::document::{Document, Job, Sheet};
 
 fn sized(width: f64, height: f64, thickness: f64) -> Job {
     Job {
@@ -63,7 +63,7 @@ fn activating_a_sheet_brings_its_setup_and_keeps_the_one_left() {
 
 #[test]
 fn each_sheet_keeps_its_own_objects() {
-    use cut_craft_core::testing::{square, with_toolpath};
+    use powerwhittle_core::testing::{square, with_toolpath};
     let mut doc = with_toolpath();
     let mut c = Change::builder(&doc);
     let a = c.add(square(0.0, 0.0, 10.0));
@@ -115,7 +115,7 @@ fn each_sheet_keeps_its_own_objects() {
 
 #[test]
 fn activating_is_undone_exactly() {
-    use cut_craft_core::testing::{square, with_toolpath};
+    use powerwhittle_core::testing::{square, with_toolpath};
     let mut doc = with_toolpath();
     let mut c = Change::builder(&doc);
     c.add(square(0.0, 0.0, 10.0));

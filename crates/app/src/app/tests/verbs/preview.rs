@@ -14,12 +14,12 @@ impl Harness {
     }
 
     /// The preview playing, if one is.
-    pub(in super::super) fn playback(&self) -> Option<&cut_craft_core::playback::Playback> {
+    pub(in super::super) fn playback(&self) -> Option<&powerwhittle_core::playback::Playback> {
         self.app.player.playback.as_ref()
     }
 
     /// A rotary job's file played turning the material, if one is shown.
-    pub(in super::super) fn turning(&self) -> Option<&cut_craft_rotary::Replay> {
+    pub(in super::super) fn turning(&self) -> Option<&powerwhittle_rotary::Replay> {
         self.app.turning.as_ref().map(|t| &t.replay)
     }
 

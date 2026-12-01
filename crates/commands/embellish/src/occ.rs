@@ -2,7 +2,7 @@
 //! a new piece is kept only where it clears every other piece and the shape's edge.
 
 use crate::motif::Item;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::collections::HashMap;
 
 pub struct Occ {

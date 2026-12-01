@@ -3,8 +3,8 @@
 //! under the last right-click for the view's menu.
 
 use super::Handle3d;
-use cut_craft_core::document::EntityId;
 use egui::{Pos2, Rect};
+use powerwhittle_core::document::EntityId;
 
 #[derive(Default)]
 pub(super) struct Drawn3d {

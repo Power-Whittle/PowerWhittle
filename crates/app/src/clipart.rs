@@ -9,9 +9,9 @@ pub(crate) mod preview;
 mod properties;
 mod tags;
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -239,13 +239,13 @@ pub enum ToLevel {
 pub fn takes_a_level(files: &[PathBuf]) -> bool {
     files.iter().all(|f| {
         preview::MODELS.contains(&preview::extension(f).as_str())
-            || cut_craft_border_tile::of_depth_map(f).is_some()
+            || powerwhittle_border_tile::of_depth_map(f).is_some()
     })
 }
 
 /// `change` with the components it adds or remakes on `level`.
-pub fn onto_level(mut change: cut_craft_core::Change, level: u64) -> cut_craft_core::Change {
-    use cut_craft_core::Edit;
+pub fn onto_level(mut change: powerwhittle_core::Change, level: u64) -> powerwhittle_core::Change {
+    use powerwhittle_core::Edit;
     for edit in &mut change.edits {
         if let Edit::AddComponent { component, .. }
         | Edit::ReplaceComponent {
@@ -332,7 +332,7 @@ impl Clipart {
             && let Ok(bytes) = serde_json::to_vec(&self.open.as_deref().map(network::kept))
         {
             // only a convenience: not remembered, all the folders are shown next time
-            let _ = cut_craft_core::file::write_atomic(&open_path(store), &bytes);
+            let _ = powerwhittle_core::file::write_atomic(&open_path(store), &bytes);
         }
     }
 
@@ -666,7 +666,7 @@ fn list(folder: &Path, importable: &Importable, greys: &mut Greys) -> Listing {
     // the one saved with it
     let tiles: HashMap<&PathBuf, PathBuf> = (files.iter())
         .filter(|p| is(p, &["png"]))
-        .filter_map(|p| Some((p, cut_craft_border_tile::of_depth_map(p)?.picture)))
+        .filter_map(|p| Some((p, powerwhittle_border_tile::of_depth_map(p)?.picture)))
         .collect();
     let picture_of = |p: &Path| {
         if let Some(picture) = tiles.get(&p.to_path_buf()) {
@@ -879,7 +879,7 @@ fn node(
         if row.clicked() {
             tree.choose = Some(folder.to_path_buf());
         }
-        cut_craft_bug_report::context_menu(&row, |ui| {
+        powerwhittle_bug_report::context_menu(&row, |ui| {
             if ui.button(tr!("clipart-open-folder")).clicked() {
                 tree.show = Some(folder.to_path_buf());
             }
@@ -1202,7 +1202,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     }
     // the name under a tile has the tile's menu too
     for response in [&thumbnail, &caption] {
-        cut_craft_bug_report::context_menu(response, |ui| {
+        powerwhittle_bug_report::context_menu(response, |ui| {
             if let Some(p) = menu(ui, clipart, tile) {
                 picked = Some(p);
             }
@@ -1210,7 +1210,10 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     }
     let tags: Vec<String> = clipart.tags.of(file).map(str::to_owned).collect();
     if thumbnail.hovered() || caption.hovered() {
-        cut_craft_bug_report::hint::hint(ui.ctx(), &tr!("clipart-tile-hint", name = label.clone()));
+        powerwhittle_bug_report::hint::hint(
+            ui.ctx(),
+            &tr!("clipart-tile-hint", name = label.clone()),
+        );
     }
     // the pop-up hangs off the tile, not the pointer, so it holds still while looked at
     for response in [thumbnail, caption] {

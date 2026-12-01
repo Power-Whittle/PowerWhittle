@@ -2,7 +2,7 @@
 //! or more sets of icons laid out as PowerWhittle's own. Edit ▸ Options ▸ Icons picks one; the
 //! built-in (flat) icons stay for anything the set has no picture for.
 
-use cut_craft_updater::addon::{self, Manifest};
+use powerwhittle_updater::addon::{self, Manifest};
 use std::path::{Path, PathBuf};
 
 /// One set of icons an installed theme brings.

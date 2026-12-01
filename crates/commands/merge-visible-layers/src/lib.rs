@@ -4,8 +4,8 @@
 //! locked one unlocked, so the work stays in sight and editable. What was left out, and layers cut from another material, are said in
 //! red.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -71,7 +71,7 @@ impl Command for MergeVisibleLayers {
             ));
         }
         if !target.visible || target.locked {
-            c.replace_layer(cut_craft_core::document::Layer {
+            c.replace_layer(powerwhittle_core::document::Layer {
                 visible: true,
                 locked: false,
                 ..target.clone()
@@ -109,7 +109,7 @@ impl Command for MergeVisibleLayers {
         // vectors on layers that are gone
         let mut sheets = c.sheets().to_vec();
         let first = doc.layers.first().map(|l| l.id);
-        let onto = |objects: &mut cut_craft_core::document::SheetObjects| {
+        let onto = |objects: &mut powerwhittle_core::document::SheetObjects| {
             for v in objects.vectors.values_mut() {
                 if v.layer.or(first).is_some_and(|l| merged.contains(&l)) {
                     v.layer = Some(p.layer);
@@ -132,9 +132,9 @@ impl Command for MergeVisibleLayers {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, two_layers};
+    use powerwhittle_core::testing::{run_on, two_layers};
 
-    cut_craft_core::contract_tests!(MergeVisibleLayers, two_layers);
+    powerwhittle_core::contract_tests!(MergeVisibleLayers, two_layers);
 
     #[test]
     fn the_visible_layers_vectors_come_onto_this_one_and_hidden_layers_stay() {
@@ -158,7 +158,7 @@ mod tests {
         assert!(MergeVisibleLayers::run(&doc, &Params { layer: target }).is_err());
     }
 
-    fn layer(doc: &mut Document, id: LayerId) -> &mut cut_craft_core::document::Layer {
+    fn layer(doc: &mut Document, id: LayerId) -> &mut powerwhittle_core::document::Layer {
         doc.layers.iter_mut().find(|l| l.id == id).unwrap()
     }
 

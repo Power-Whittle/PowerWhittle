@@ -5,10 +5,10 @@ use super::*;
 
 #[test]
 fn a_drill_bank_toolpath_drills_with_the_machines_bank_and_says_when_there_is_none() {
-    use cut_craft_core::drill_bank::DrillBank;
-    use cut_craft_core::geometry::{Path, Point};
+    use powerwhittle_core::drill_bank::DrillBank;
+    use powerwhittle_core::geometry::{Path, Point};
     let mut h = Harness::new();
-    let mut c = cut_craft_core::Change::builder(h.doc());
+    let mut c = powerwhittle_core::Change::builder(h.doc());
     let holes: Vec<_> = (0..3)
         .map(|i| {
             c.add(Path::circle(
@@ -64,7 +64,7 @@ fn any_toolpath_rest_machines_after_the_tools_named_in_its_form() {
                 &mut section,
                 h.tool_database(),
                 &[],
-                cut_craft_core::document::Units::Mm,
+                powerwhittle_core::document::Units::Mm,
             )
         });
     }));
@@ -77,10 +77,10 @@ fn any_toolpath_rest_machines_after_the_tools_named_in_its_form() {
     let mut params = h.form_settings().clone();
     h.run("pocket_toolpath", &params).unwrap();
     // how far it cuts: a pocket links its rings at depth, so moves alone undercount it
-    let cut_length = |t: &cut_craft_core::toolpath::Toolpath| -> f64 {
+    let cut_length = |t: &powerwhittle_core::toolpath::Toolpath| -> f64 {
         t.moves
             .windows(2)
-            .filter(|w| w[1].kind == cut_craft_core::toolpath::MoveKind::Cut)
+            .filter(|w| w[1].kind == powerwhittle_core::toolpath::MoveKind::Cut)
             .map(|w| w[0].to.distance(w[1].to))
             .sum()
     };
@@ -96,7 +96,7 @@ fn any_toolpath_rest_machines_after_the_tools_named_in_its_form() {
         cut_length(rest)
     );
     assert!(
-        cut_craft_core::rest::Rest::of(&rest.params).is_some(),
+        powerwhittle_core::rest::Rest::of(&rest.params).is_some(),
         "kept to recalculate"
     );
 }
@@ -119,7 +119,7 @@ fn an_installed_post_is_kept_and_the_machine_saves_through_it() {
     h.given_posts_folder(dir.join("posts"));
     let file = dir.join("mine.pp");
     std::fs::create_dir_all(&dir).unwrap();
-    let text = cut_craft_post::BUILT_IN[0]
+    let text = powerwhittle_post::BUILT_IN[0]
         .1
         .replace("PowerWhittle FluidNC ATC (mm)", "My Router (mm)");
     std::fs::write(&file, text).unwrap();
@@ -158,7 +158,7 @@ fn an_installed_post_is_kept_and_the_machine_saves_through_it() {
 
 #[test]
 fn toolpaths_save_through_the_default_fluidnc_post_until_one_is_installed() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     assert_eq!(
         h.output_post().unwrap().name,
@@ -220,7 +220,7 @@ fn an_offline_package_installs_its_machines_once() {
 
 #[test]
 fn rotary_jobs_need_a_4th_axis_and_save_through_the_post_wrapping_their_side() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     let package =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../machines/genmitsu.json");
@@ -230,7 +230,7 @@ fn rotary_jobs_need_a_4th_axis_and_save_through_the_post_wrapping_their_side() {
     h.given_document(|d| d.job = Job::rotary(300.0, 50.0, Along::X));
     let why = wraps(&h).unwrap_err();
     assert!(why.contains("Standard GRBL supports only 3 axes"), "{why}");
-    h.edit_machine(|m| m.firmware = Some(cut_craft_machines::Firmware::GrblHal));
+    h.edit_machine(|m| m.firmware = Some(powerwhittle_machines::Firmware::GrblHal));
     let why = wraps(&h).unwrap_err();
     assert!(why.contains("tick its 4th axis"), "{why}");
     let names: Vec<String> = h.posts().entries().into_iter().map(|e| e.name).collect();
@@ -239,7 +239,7 @@ fn rotary_jobs_need_a_4th_axis_and_save_through_the_post_wrapping_their_side() {
         machine.rotary = true;
         machine.add_rotary_posts(&names);
         firmware = Some(machine.firmware());
-        machine.firmware = Some(cut_craft_machines::Firmware::Grbl);
+        machine.firmware = Some(powerwhittle_machines::Firmware::Grbl);
     });
     let firmware = firmware.unwrap();
     let why = wraps(&h).unwrap_err();
@@ -257,7 +257,7 @@ fn rotary_jobs_need_a_4th_axis_and_save_through_the_post_wrapping_their_side() {
         (machine.posts, machine.rotary) = (posts, ticked);
         machine.firmware = Some(firmware)
             .filter(|f| f.has_a_axis())
-            .or(Some(cut_craft_machines::Firmware::GrblHal));
+            .or(Some(powerwhittle_machines::Firmware::GrblHal));
     });
     assert_eq!(
         wraps(&h),
@@ -290,7 +290,7 @@ fn a_crash_is_not_offered_when_crash_logs_are_not_to_be_sent() {
 fn a_post_that_cannot_change_tools_saves_a_file_for_each_tool_named_after_it() {
     let mut h = Harness::new();
     two_tools(&mut h);
-    let plain = cut_craft_post::Post::parse(
+    let plain = powerwhittle_post::Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
          begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
          begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
@@ -318,7 +318,7 @@ fn a_post_that_cannot_change_tools_saves_a_file_for_each_tool_named_after_it() {
 
 #[test]
 fn short_names_never_send_two_files_under_one_name() {
-    use cut_craft_machines::send::{Folder, Store};
+    use powerwhittle_machines::send::{Folder, Store};
     let mut h = Harness::new();
     two_tools(&mut h);
     let card = std::env::temp_dir().join(format!("cut-craft-short-{}", std::process::id()));
@@ -332,7 +332,7 @@ fn short_names_never_send_two_files_under_one_name() {
     h.given_job_path(std::path::PathBuf::from("/jobs/Oak sign front.ccjob"));
     // a post that can't change tools writes one file per tool, Oak sign front_1_6_mm… and
     // Oak sign front_2_3_mm...: cut to 8 letters both are Oaksignf.nc
-    let plain = cut_craft_post::Post::parse(
+    let plain = powerwhittle_post::Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
          begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
          begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
@@ -367,7 +367,7 @@ fn short_names_never_send_two_files_under_one_name() {
 
 #[test]
 fn nothing_is_sent_while_the_machine_runs_a_job() {
-    use cut_craft_machines::send::{Folder, Item, Store};
+    use powerwhittle_machines::send::{Folder, Item, Store};
     /// A card on a machine that is cutting.
     struct Cutting(Folder);
     impl Store for Cutting {
@@ -437,7 +437,7 @@ fn machine_files_uploads_renames_makes_folders_and_deletes_only_on_the_second_as
     std::fs::create_dir_all(card.join("Sign")).unwrap();
     let local = card.with_extension("local.nc");
     std::fs::write(&local, "G0 X0").unwrap();
-    let store = Box::new(cut_craft_machines::send::Folder::new(&card));
+    let store = Box::new(powerwhittle_machines::send::Folder::new(&card));
     let mut files = super::send::MachineFiles::new("Router", store, false);
     files.open_folder("Sign");
     files.upload(std::slice::from_ref(&local));
@@ -511,7 +511,7 @@ fn machine_files_asks_before_uploading_over_a_file_already_on_the_machine() {
     std::fs::write(&local, "G0 X1").unwrap();
     let name = crate::app::file_name(&local);
     std::fs::write(card.join(&name), "G0 X0").unwrap();
-    let store = Box::new(cut_craft_machines::send::Folder::new(&card));
+    let store = Box::new(powerwhittle_machines::send::Folder::new(&card));
     let mut files = super::send::MachineFiles::new("Router", store, false);
     let asked = std::cell::RefCell::new(vec![]);
     files.upload_asking(std::slice::from_ref(&local), &|names: &[String]| {
@@ -531,17 +531,17 @@ fn machine_files_asks_before_uploading_over_a_file_already_on_the_machine() {
 fn selecting_a_post_makes_it_the_one_the_machine_saves_through() {
     let mut h = Harness::new();
     h.given_machine();
-    let first = cut_craft_post::Post::parse(cut_craft_post::BUILT_IN[0].1)
+    let first = powerwhittle_post::Post::parse(powerwhittle_post::BUILT_IN[0].1)
         .unwrap()
         .name;
     // another flat post, so it suits this flat job
-    let second = (cut_craft_post::BUILT_IN.iter())
-        .map(|(_, text)| cut_craft_post::Post::parse(text).unwrap())
+    let second = (powerwhittle_post::BUILT_IN.iter())
+        .map(|(_, text)| powerwhittle_post::Post::parse(text).unwrap())
         .find(|p| p.wraps().is_none() && p.name != first)
         .unwrap()
         .name;
     h.edit_machine(|m| m.posts = vec![first.clone()]);
-    h.pick_post(cut_craft_machines::PostOutcome::Select(second.clone()));
+    h.pick_post(powerwhittle_machines::PostOutcome::Select(second.clone()));
     let machine = h.machine().unwrap();
     assert_eq!(machine.post(), Some(second.as_str()));
     assert_eq!(h.output_post().unwrap().name, second, "what Save uses");
@@ -558,7 +558,7 @@ fn selecting_a_post_makes_it_the_one_the_machine_saves_through() {
 fn machine_configuration_s_install_offline_package_adds_to_the_machines_being_edited() {
     let mut h = Harness::new();
     let file = std::env::temp_dir().join(format!("cut-craft-package-{}.json", std::process::id()));
-    let mut package = cut_craft_machines::Machines::default();
+    let mut package = powerwhittle_machines::Machines::default();
     package.add();
     package.machines[0].name = "Packaged Router".into();
     package.save(&file).unwrap();
@@ -579,7 +579,7 @@ fn machine_configuration_s_install_offline_package_adds_to_the_machines_being_ed
 
 #[test]
 fn selecting_a_post_that_does_not_suit_the_open_job_says_which_post_it_saves_through() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_machine();
     let entries = h.posts().entries();
@@ -596,12 +596,12 @@ fn selecting_a_post_that_does_not_suit_the_open_job_says_which_post_it_saves_thr
         .clone();
     h.edit_machine(|machine| {
         machine.rotary = true;
-        machine.firmware = Some(cut_craft_machines::Firmware::FluidNc);
+        machine.firmware = Some(powerwhittle_machines::Firmware::FluidNc);
         machine.posts = vec![round.clone()];
     });
     // a rotary job: a flat post picked is the default for flat jobs only
     h.given_document(|d| d.job = Job::rotary(300.0, 50.0, Along::X));
-    h.pick_post(cut_craft_machines::PostOutcome::Select(flat.clone()));
+    h.pick_post(powerwhittle_machines::PostOutcome::Select(flat.clone()));
     let message = h.status_message().to_owned();
     assert_eq!(h.output_post().unwrap().name, round);
     assert!(
@@ -616,7 +616,7 @@ fn selecting_a_post_that_does_not_suit_the_open_job_says_which_post_it_saves_thr
     );
     // a flat job: the picked one is used, and said plainly
     h.given_document(|d| d.job = Job::default());
-    h.pick_post(cut_craft_machines::PostOutcome::Select(flat.clone()));
+    h.pick_post(powerwhittle_machines::PostOutcome::Select(flat.clone()));
     assert_eq!(h.output_post().unwrap().name, flat);
     assert!(
         h.status_message()
@@ -628,7 +628,7 @@ fn selecting_a_post_that_does_not_suit_the_open_job_says_which_post_it_saves_thr
 
 #[test]
 fn a_rotary_job_s_z_zero_reads_turning_axis_not_machine_bed() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     for form in ["material_setup", "job_setup"] {
         let mut h = Harness::new();
         h.given_document(|d| d.job = Job::rotary(300.0, 50.0, Along::X));
@@ -681,7 +681,7 @@ fn print_is_one_honest_item_and_no_post_database_update() {
 /// outline's middle while a model is imported unwrapped.
 #[test]
 fn a_rotary_jobs_3d_origin_is_on_the_axis_for_machine_bed() {
-    use cut_craft_core::document::{Along, Job, ZZero};
+    use powerwhittle_core::document::{Along, Job, ZZero};
     let job = Job {
         z_zero: ZZero::MachineBed,
         ..Job::rotary(300.0, 40.0, Along::X)
@@ -742,7 +742,7 @@ fn laser_and_rotary_toolpaths_show_only_on_a_machine_that_has_them() {
     assert!(!shown(&mut h, "laser_picture_toolpath"));
     assert!(shown(&mut h, "pocket_toolpath"));
     // a laser toolpath opened on a machine without one is said to be so, never refused
-    let lacks = crate::app::machine_fit::lacks(None, cut_craft_core::Needs::Laser).unwrap();
+    let lacks = crate::app::machine_fit::lacks(None, powerwhittle_core::Needs::Laser).unwrap();
     h.invoke("laser_cut_fill_toolpath");
     h.frame(vec![]);
     assert!(h.text_at(lacks).is_some(), "said in red");
@@ -753,7 +753,7 @@ fn laser_and_rotary_toolpaths_show_only_on_a_machine_that_has_them() {
 
 #[test]
 fn the_lathe_form_says_how_fast_a_turns_and_when_the_machine_caps_it() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|d| d.job = Job::rotary(100.0, 40.0, Along::X));
     h.invoke("rotary_lathe_toolpath");
@@ -769,7 +769,7 @@ fn the_lathe_form_says_how_fast_a_turns_and_when_the_machine_caps_it() {
     h.install_package(&package);
     h.edit_machine(|machine| {
         machine.rotary = true;
-        machine.firmware = Some(cut_craft_machines::Firmware::GrblHal);
+        machine.firmware = Some(powerwhittle_machines::Firmware::GrblHal);
         machine.rotary_axis.max_rate = 3600.0;
     });
     let (note, capped) = h.lathe_a_speed_note().unwrap();

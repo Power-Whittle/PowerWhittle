@@ -9,20 +9,20 @@ pub(super) const UNITS: [(&str, Units, &str); 2] = [
     ("units_mm", Units::Mm, "millimetres"),
     ("units_inch", Units::Inch, "inches"),
 ];
-pub(super) const RESOLUTIONS: [(&str, cut_craft_core::document::Resolution, &str); 3] = [
+pub(super) const RESOLUTIONS: [(&str, powerwhittle_core::document::Resolution, &str); 3] = [
     (
         "model_resolution_standard",
-        cut_craft_core::document::Resolution::Standard,
+        powerwhittle_core::document::Resolution::Standard,
         "Standard",
     ),
     (
         "model_resolution_high",
-        cut_craft_core::document::Resolution::High,
+        powerwhittle_core::document::Resolution::High,
         "High",
     ),
     (
         "model_resolution_highest",
-        cut_craft_core::document::Resolution::Highest,
+        powerwhittle_core::document::Resolution::Highest,
         "Highest",
     ),
 ];
@@ -93,7 +93,7 @@ pub(in super::super) struct BeforePreview(pub(super) Option<Material>, pub(super
 /// A save held while the user chooses what happens to an earlier save's G-code.
 pub(in super::super) struct EarlierAsk {
     pub(super) form: SaveForm,
-    pub(super) post: cut_craft_post::Post,
+    pub(super) post: powerwhittle_post::Post,
     /// Where the files go, as named.
     pub(super) path: std::path::PathBuf,
     /// The earlier save's files there.
@@ -130,7 +130,7 @@ pub(in super::super) struct SaveChecks {
     pub(super) changes: files::ToolChanges,
     pub(super) revision: u64,
     pub(super) machine: usize,
-    pub(super) found: Option<Vec<cut_craft_core::preflight::Finding>>,
+    pub(super) found: Option<Vec<powerwhittle_core::preflight::Finding>>,
 }
 
 impl SaveChecks {
@@ -152,7 +152,7 @@ pub(super) const CHECKING: &str = "Checking the toolpaths before cutting";
 #[derive(Clone, Debug)]
 pub(super) struct Summary {
     pub(super) rapid: f64,
-    pub(super) units: cut_craft_core::toolpath::RateUnits,
+    pub(super) units: powerwhittle_core::toolpath::RateUnits,
     pub(super) scale: f64,
     /// The Machine Acceleration: the times allow for the active machine's accelerations.
     pub(super) acceleration: bool,
@@ -164,7 +164,7 @@ impl Default for Summary {
     fn default() -> Self {
         Self {
             rapid: 5000.0,
-            units: cut_craft_core::toolpath::RateUnits::MmPerMin,
+            units: powerwhittle_core::toolpath::RateUnits::MmPerMin,
             scale: 1.0,
             acceleration: true,
             picked: None,
@@ -240,7 +240,7 @@ pub(super) fn dialog_size(ctx: &egui::Context) -> egui::Vec2 {
     ctx.content_rect().size()
         * egui::vec2(
             DIALOG_WIDTH_SHARE,
-            cut_craft_bug_report::DIALOG_HEIGHT_SHARE,
+            powerwhittle_bug_report::DIALOG_HEIGHT_SHARE,
         )
 }
 
@@ -278,7 +278,7 @@ pub(super) const STARTUP_TASKS: [(&str, &str); 4] = [
 /// A menu's words' key (`locales/en/menus.ftl`): `menu-` and its English name, lower case and
 /// hyphenated, so a menu is still found by its English name.
 pub(crate) fn menu_key(name: &str) -> String {
-    cut_craft_i18n::key_of("menu", name)
+    powerwhittle_i18n::key_of("menu", name)
 }
 /// The level menu's Select Components and Export as 3D Clipart: these, then the level's id.
 pub const SELECT_LEVEL: &str = "select_level_components:";

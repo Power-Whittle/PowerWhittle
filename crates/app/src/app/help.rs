@@ -3,9 +3,9 @@
 
 use super::help_browser::Step;
 use super::{CutCraftApp, Info, Page, dialog_size, egui, form, gui};
-use cut_craft_help::wiki::{Name, Sidebar, autolink, sidebar};
-use cut_craft_i18n::tr;
 use egui_commonmark::CommonMarkViewer;
+use powerwhittle_help::wiki::{Name, Sidebar, autolink, sidebar};
+use powerwhittle_i18n::tr;
 use std::fmt::Write as _;
 
 /// The help's own pages, which the app writes: every other topic in [`CutCraftApp::help_topics`]
@@ -45,7 +45,7 @@ const PAGE_MAX_WIDTH: f32 = 820.0;
 
 /// The words of help page `id` from the help crate, without its header: empty when it has none.
 fn written(id: &str) -> &'static str {
-    cut_craft_help::page(id).map_or("", |p| p.body)
+    powerwhittle_help::page(id).map_or("", |p| p.body)
 }
 
 impl CutCraftApp {
@@ -68,7 +68,7 @@ impl CutCraftApp {
         let (markdown, bar) = if query.is_empty() {
             let md = self.help_page(topic);
             let bar = self.help_sidebar_rows(topic, &md, &topics);
-            (cut_craft_help::with_picture_uris(&md), bar)
+            (powerwhittle_help::with_picture_uris(&md), bar)
         } else {
             (String::new(), vec![])
         };
@@ -86,7 +86,7 @@ impl CutCraftApp {
         let (mut open, cache, search) = (true, &mut self.help.cache, &mut self.help.search);
         let (id, size) = (egui::Id::unique("help"), dialog_size(ctx));
         let title = t!("PowerWhittle Help");
-        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             let (stepped, top) = top_bar(ui, search, can_back, can_forward);
             step = stepped.or(step);
             picked = top.or(picked);
@@ -182,7 +182,7 @@ impl CutCraftApp {
     /// The icon page `id` shows, by its path: the one its header names (`icon:`, for a page
     /// that is no tool's), else the button icon of the tool it is.
     pub(super) fn help_icon_key(&self, id: &str) -> Option<&str> {
-        match cut_craft_help::page(id).and_then(|p| p.icon) {
+        match powerwhittle_help::page(id).and_then(|p| p.icon) {
             Some(named) => self.tip_icon(named),
             None => self.icons.find(self.explicit_icon(id), id),
         }
@@ -201,7 +201,7 @@ impl CutCraftApp {
     /// Page `topic`'s side bar: its tool group, the pages its words link to, and back.
     pub(super) fn help_sidebar(&self, topic: &str, markdown: &str) -> Sidebar {
         let group = self.help_group_of(topic);
-        let more = cut_craft_help::help_links(markdown);
+        let more = powerwhittle_help::help_links(markdown);
         sidebar(topic, &group, &more)
     }
 
@@ -224,7 +224,7 @@ impl CutCraftApp {
             .filter(|t| !matches!(*t, "contents" | "design" | "toolpaths" | "tips"))
             .filter_map(|t| {
                 let words = self.help_title(t);
-                let idea = cut_craft_help::IDEAS.contains(&t);
+                let idea = powerwhittle_help::IDEAS.contains(&t);
                 (idea || words.split_whitespace().count() >= 2).then(|| Name {
                     words,
                     id: t.to_owned(),
@@ -261,7 +261,7 @@ impl CutCraftApp {
     /// (stepover, tabs…), each linked from the tools and settings that use it.
     pub(super) fn all_help_topics(&self) -> Vec<&'static str> {
         let mut topics = self.help_topics();
-        let concepts: Vec<&'static str> = cut_craft_help::pages()
+        let concepts: Vec<&'static str> = powerwhittle_help::pages()
             .map(|p| p.id)
             .filter(|id| !topics.contains(id))
             .collect();
@@ -271,7 +271,7 @@ impl CutCraftApp {
 
     /// Whether `id` is a help page of its own, not a tool's, nor one the app writes.
     fn is_concept(&self, id: &str) -> bool {
-        !self.help_topics().contains(&id) && cut_craft_help::page(id).is_some()
+        !self.help_topics().contains(&id) && powerwhittle_help::page(id).is_some()
     }
 
     fn help_groups(&self, page: Page) -> Vec<gui::ToolGroup> {
@@ -397,10 +397,10 @@ impl CutCraftApp {
 /// same) as plain words.
 pub(super) fn search(
     index: &[(&'static str, String, String)],
-    ranked: &cut_craft_help::search::Index,
+    ranked: &powerwhittle_help::search::Index,
     query: &str,
 ) -> Vec<(&'static str, String, String)> {
-    use cut_craft_help::search::{SYNONYMS, expand, synonym_groups, words};
+    use powerwhittle_help::search::{SYNONYMS, expand, synonym_groups, words};
     let terms = expand(&words(query), &synonym_groups(SYNONYMS));
     // a word's start finds its other endings in a line: "cutting" shows a line saying "cut"
     let starts: Vec<String> = terms
@@ -645,8 +645,8 @@ pub(super) fn load_pictures(ctx: &egui::Context) {
     if ctx.data(|d| d.get_temp::<bool>(done).unwrap_or(false)) {
         return;
     }
-    for (path, bytes) in cut_craft_help::PICTURES {
-        ctx.include_bytes(cut_craft_help::picture_uri(path), *bytes);
+    for (path, bytes) in powerwhittle_help::PICTURES {
+        ctx.include_bytes(powerwhittle_help::picture_uri(path), *bytes);
     }
     ctx.data_mut(|d| d.insert_temp(done, true));
 }
@@ -665,7 +665,7 @@ fn form_of(id: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::{icon_uris, plain_line, search, without_pictures};
-    use cut_craft_help::search::{Doc, Index};
+    use powerwhittle_help::search::{Doc, Index};
 
     fn index() -> Vec<(&'static str, String, String)> {
         vec![

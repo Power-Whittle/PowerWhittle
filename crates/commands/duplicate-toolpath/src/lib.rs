@@ -1,8 +1,8 @@
 //! Duplicate Toolpath: a copy added to the toolpath list, named with the next free number
 //! after it ("Cut out (1)").
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -45,7 +45,7 @@ impl Command for DuplicateToolpath {
             .find(|name| !taken(name))
             .expect("some number is free");
         let mut c = Change::builder(doc);
-        c.add_toolpath(cut_craft_core::toolpath::Toolpath {
+        c.add_toolpath(powerwhittle_core::toolpath::Toolpath {
             name,
             ..original.clone()
         });
@@ -56,9 +56,9 @@ impl Command for DuplicateToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, with_toolpath};
+    use powerwhittle_core::testing::{rejection, run_on, with_toolpath};
 
-    cut_craft_core::contract_tests!(DuplicateToolpath, with_toolpath);
+    powerwhittle_core::contract_tests!(DuplicateToolpath, with_toolpath);
 
     #[test]
     fn copies_the_toolpath_under_the_next_free_number() {

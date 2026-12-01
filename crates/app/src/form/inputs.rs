@@ -50,7 +50,7 @@ pub(super) fn edit(
             // a sum typed in (calculation edit boxes) is worked out
             let material = look.material.clone();
             let mut drag = Number::new(&mut n)
-                .custom_parser(move |text| cut_craft_core::calc::evaluate(text, &material))
+                .custom_parser(move |text| powerwhittle_core::calc::evaluate(text, &material))
                 .range(range)
                 .step(step)
                 .speed(speed)

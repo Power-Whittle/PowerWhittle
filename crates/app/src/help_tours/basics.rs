@@ -407,7 +407,7 @@ pub(super) const TOURS: &[Tour] = &[
                     let params = app
                         .registry
                         .get("profile_toolpath")
-                        .map(cut_craft_core::DynCommand::default_params);
+                        .map(powerwhittle_core::DynCommand::default_params);
                     if let Some(params) = params {
                         super::apply_checked(app, "profile_toolpath", &params);
                     }

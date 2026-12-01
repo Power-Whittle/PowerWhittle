@@ -14,9 +14,9 @@
 //! layout too, or from before tiling was turned off) asks to Replace or Archive them, as
 //! Edit ▸ Options ▸ Confirmation Choices sets.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::tiling::Tiling;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::tiling::Tiling;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -72,9 +72,9 @@ impl Command for ToolpathTiling {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, rejection};
+    use powerwhittle_core::testing::{after, rejection};
 
-    cut_craft_core::contract_tests!(ToolpathTiling);
+    powerwhittle_core::contract_tests!(ToolpathTiling);
 
     #[test]
     fn turns_tiling_on_with_its_settings_and_off() {

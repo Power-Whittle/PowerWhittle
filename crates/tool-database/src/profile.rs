@@ -4,10 +4,10 @@
 //! what each number is, and what is not set yet.
 
 use crate::manager::length;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::toolpath::{Tool, ToolShape};
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::toolpath::{Tool, ToolShape};
 
 /// Points across the edge from the axis to the outside.
 const EDGE_STEPS: u32 = 48;
@@ -188,10 +188,10 @@ impl View {
 pub fn editor(ui: &mut egui::Ui, tool: &mut Tool) -> bool {
     let Some(shape) = outline(tool) else {
         ui.vertical(|ui| {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Give the tool a diameter to see it drawn"
             ));
-            ui.label(cut_craft_i18n::t!("Diameter"));
+            ui.label(powerwhittle_i18n::t!("Diameter"));
         });
         return length(ui, "Diameter", &mut tool.diameter, tool.units);
     };
@@ -511,7 +511,7 @@ fn left_sizes(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) 
             "Angle"
         };
         changed |= on_left(ui, view, height, pointing, |ui| {
-            ui.weak(caption).on_hover_hint(cut_craft_i18n::t!(
+            ui.weak(caption).on_hover_hint(powerwhittle_i18n::t!(
                 "The angle across the point, from one side to the other"
             ));
             ui.add(
@@ -527,8 +527,8 @@ fn left_sizes(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) 
         let pointing = view.at(-shape.radius, 0.0);
         let units = tool.units;
         changed |= on_left(ui, view, 0.0, pointing, |ui| {
-            ui.weak(cut_craft_i18n::t!("Corner radius"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!("Corner radius"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "How rounded the bit's bottom corners are"
                 ));
             length(ui, "Corner radius", &mut tool.tip_radius, units)
@@ -538,8 +538,8 @@ fn left_sizes(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) 
         let height = shape.flute_top / 2.0;
         let pointing = view.at(-shape.radius, height);
         changed |= on_left(ui, view, height, pointing, |ui| {
-            ui.weak(cut_craft_i18n::t!("Taper angle"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!("Taper angle"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "For a tapered bit, how far each side leans from straight; 0 for straight"
                 ));
             ui.add(
@@ -569,7 +569,7 @@ fn labelled(
     hint: &str,
     set: bool,
     value: &mut f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> bool {
     let mut changed = false;
     let ui = &mut ui.new_child(column(area));
@@ -579,7 +579,7 @@ fn labelled(
         ui.horizontal(|ui| {
             changed = length(ui, caption, value, units);
             if !set {
-                ui.colored_label(ui.visuals().warn_fg_color, cut_craft_i18n::t!("not set"))
+                ui.colored_label(ui.visuals().warn_fg_color, powerwhittle_i18n::t!("not set"))
                     .on_hover_hint(hint);
             }
         });

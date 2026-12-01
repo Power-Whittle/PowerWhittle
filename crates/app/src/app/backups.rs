@@ -1,10 +1,10 @@
-//! Backing up the settings ([`cut_craft_backup`]): Help ▸ Back Up Settings, the backups made
+//! Backing up the settings ([`powerwhittle_backup`]): Help ▸ Back Up Settings, the backups made
 //! by themselves before big changes and every week, and their list on Options ▸ Backups.
 
 use super::{CutCraftApp, egui, files};
-use cut_craft_backup::{Automatic, Choice, Kept, Part, Reason, now};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_backup::{Automatic, Choice, Kept, Part, Reason, now};
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 use std::path::PathBuf;
 
 /// The backups' state while PowerWhittle runs.
@@ -97,7 +97,7 @@ impl CutCraftApp {
         let id = egui::Id::unique("back_up_settings");
         let size = egui::vec2(460.0, 420.0);
         let title = tr!("backup-window-title");
-        let pressed = cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
+        let pressed = powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
             choice_ui(ui, choice)
         })
         .flatten();
@@ -119,7 +119,7 @@ impl CutCraftApp {
             return;
         };
         let name = tr!("backup-file-name", date = when(now()).replace(':', "-"));
-        let ext = cut_craft_backup::EXTENSION;
+        let ext = powerwhittle_backup::EXTENSION;
         let dialog = super::dialogs::filtered_dialog(
             crate::file_filters::Dialog::SaveBackup,
             &self.registry,
@@ -131,7 +131,7 @@ impl CutCraftApp {
         else {
             return;
         };
-        let written = cut_craft_backup::write(
+        let written = powerwhittle_backup::write(
             &config,
             choice,
             Reason::ByHand,
@@ -272,7 +272,7 @@ pub(super) fn list_ui(ui: &mut egui::Ui, listed: &[Kept]) -> Option<Pressed> {
 
 #[cfg(test)]
 mod tests {
-    use cut_craft_backup::{Part, Reason};
+    use powerwhittle_backup::{Part, Reason};
 
     #[test]
     fn every_part_and_reason_has_words() {
@@ -290,7 +290,7 @@ mod tests {
             .chain(reasons.iter().map(|r| r.key().to_owned()));
         for key in keys {
             assert!(
-                cut_craft_i18n::english().has(&key),
+                powerwhittle_i18n::english().has(&key),
                 "{key} has no English words"
             );
         }

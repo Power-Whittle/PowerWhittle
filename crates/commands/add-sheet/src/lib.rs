@@ -1,8 +1,8 @@
 //! Add New Sheet: another material sheet, sized as the one it was asked from (the sheet
 //! right-clicked) or else as the active one, which stays active.
 
-use cut_craft_core::document::{Document, Sheet};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::document::{Document, Sheet};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -66,9 +66,9 @@ impl Command for AddSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, rejection, two_sheets};
+    use powerwhittle_core::testing::{after, rejection, two_sheets};
 
-    cut_craft_core::contract_tests!(AddSheet);
+    powerwhittle_core::contract_tests!(AddSheet);
 
     #[test]
     fn adds_a_sheet_sized_as_the_active_one() {

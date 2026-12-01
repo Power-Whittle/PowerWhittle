@@ -3,8 +3,8 @@
 //! model. The two components trade places by trading ids, so the moved one ends up at
 //! [`neighbour`].
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -40,7 +40,7 @@ impl Default for Params {
 /// The component on the same level next to `id` in `direction`, if there is one.
 pub fn neighbour(doc: &Document, id: EntityId, direction: Direction) -> Option<EntityId> {
     let level = doc.components.get(&id)?.level;
-    let same = |(k, c): (&EntityId, &cut_craft_core::component::Component)| {
+    let same = |(k, c): (&EntityId, &powerwhittle_core::component::Component)| {
         (c.level == level).then_some(*k)
     };
     match direction {
@@ -88,8 +88,8 @@ impl Command for ReorderComponent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Combine;
-    use cut_craft_core::testing::{run_on, two_components};
+    use powerwhittle_core::component::Combine;
+    use powerwhittle_core::testing::{run_on, two_components};
 
     /// Two domes, the top one (2) subtracting.
     fn bowl_over_dome() -> Document {
@@ -103,7 +103,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(ReorderComponent, bowl_over_dome);
+    powerwhittle_core::contract_tests!(ReorderComponent, bowl_over_dome);
 
     #[test]
     fn moving_down_trades_places_with_the_one_below() {

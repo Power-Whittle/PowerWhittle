@@ -5,7 +5,7 @@ fn the_grid_thins_out_when_its_points_would_crowd() {
     // at 0.3 points a mm only every third is 8 or more points apart
     assert_eq!(grid_step(10.0, 0.3, 8.0), Some(30.0));
     assert_eq!(grid_step(0.0, 1.0, 8.0), None);
-    let job = cut_craft_core::geometry::Rect::new(Point::new(-5.0, 0.0), Point::new(20.0, 10.0));
+    let job = powerwhittle_core::geometry::Rect::new(Point::new(-5.0, 0.0), Point::new(20.0, 10.0));
     let points = grid_points(job, 10.0);
     assert_eq!(points.len(), 3 * 2, "x 0, 10, 20 by y 0, 10");
     assert!(points.contains(&Point::new(20.0, 10.0)));
@@ -17,12 +17,12 @@ use eframe::egui::{pos2, vec2};
 #[test]
 fn a_picture_edited_or_swapped_at_the_same_size_is_drawn_afresh() {
     let ctx = egui::Context::default();
-    let picture = |grey: u8| cut_craft_core::bitmap::Bitmap {
+    let picture = |grey: u8| powerwhittle_core::bitmap::Bitmap {
         name: "photo".into(),
         columns: 40,
         rows: 30,
         grey: vec![grey; 40 * 30],
-        rect: cut_craft_core::geometry::Rect::new(Point::new(0.0, 0.0), Point::new(4.0, 3.0)),
+        rect: powerwhittle_core::geometry::Rect::new(Point::new(0.0, 0.0), Point::new(4.0, 3.0)),
         depth: vec![],
         rgb: vec![],
     };
@@ -40,12 +40,12 @@ fn a_picture_edited_or_swapped_at_the_same_size_is_drawn_afresh() {
 /// photo, but in black and white").
 #[test]
 fn a_colour_picture_is_drawn_in_colour() {
-    let mut picture = cut_craft_core::bitmap::Bitmap {
+    let mut picture = powerwhittle_core::bitmap::Bitmap {
         name: "photo".into(),
         columns: 2,
         rows: 1,
         grey: vec![76, 150],
-        rect: cut_craft_core::geometry::Rect::new(Point::new(0.0, 0.0), Point::new(2.0, 1.0)),
+        rect: powerwhittle_core::geometry::Rect::new(Point::new(0.0, 0.0), Point::new(2.0, 1.0)),
         depth: vec![],
         rgb: vec![255, 0, 0, 0, 255, 0],
     };
@@ -270,7 +270,7 @@ fn ruler_steps_go_one_two_five_and_never_crowd_their_labels() {
 fn a_job_centred_on_its_datum_is_still_fitted_in_the_middle() {
     let area = Rect::from_min_size(pos2(0.0, 0.0), vec2(500.0, 300.0));
     let job = Job {
-        datum: cut_craft_core::document::Datum::Centre,
+        datum: powerwhittle_core::document::Datum::Centre,
         ..Job::default()
     };
     let t = ViewTransform::fit(area, 10.0, job.area());

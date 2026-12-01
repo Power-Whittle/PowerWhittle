@@ -1,8 +1,8 @@
 //! Export vectors as SVG, in millimetres, the right way up.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Segment, arc_sweep};
-use cut_craft_core::{CommandError, Exporter, FileFormat};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Segment, arc_sweep};
+use powerwhittle_core::{CommandError, Exporter, FileFormat};
 use std::f64::consts::{PI, TAU};
 use std::fmt::Write as _;
 
@@ -80,7 +80,7 @@ fn path_data(path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::sample_document;
+    use powerwhittle_core::testing::sample_document;
 
     fn svg() -> String {
         String::from_utf8(ExportSvg::export(&sample_document()).unwrap()).unwrap()
@@ -89,7 +89,7 @@ mod tests {
     #[test]
     fn the_material_fills_the_page_wherever_the_datum_is() {
         let mut doc = sample_document();
-        doc.job.datum = cut_craft_core::document::Datum::Centre;
+        doc.job.datum = powerwhittle_core::document::Datum::Centre;
         let svg = String::from_utf8(ExportSvg::export(&doc).unwrap()).unwrap();
         // x from the left edge (-300) and y flipped down from the top edge (200)
         assert!(

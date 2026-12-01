@@ -3,11 +3,13 @@
 //! Edits are made to a copy; only Apply and OK hand it back.
 
 use crate::tree;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_core::toolpath::{CATALOGUES, CuttingData, RateUnits, Tool, ToolDatabase, ToolShape};
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::toolpath::{
+    CATALOGUES, CuttingData, RateUnits, Tool, ToolDatabase, ToolShape,
+};
 use std::collections::BTreeMap;
 mod form;
 pub use form::*;
@@ -61,7 +63,7 @@ pub struct Look<'a> {
     /// The picture at an icon path (`tool_database/end_mill.png`), if there is one.
     pub picture: &'a dyn Fn(&str) -> Option<egui::Image<'static>>,
     /// The job's selected open vector, which a form tool can take its shape from.
-    pub profile: Option<&'a cut_craft_core::geometry::Path>,
+    pub profile: Option<&'a powerwhittle_core::geometry::Path>,
 }
 
 /// The open window: the database being edited and what is picked in it.
@@ -92,7 +94,7 @@ pub struct Manager {
     index: crate::search::SearchIndex,
     /// The Materials Library: its materials are offered as the active material, and a
     /// bit's feeds for their class are placed by their hardness.
-    pub library: cut_craft_core::material_library::MaterialLibrary,
+    pub library: powerwhittle_core::material_library::MaterialLibrary,
     /// What a button inside the window asked for this frame (Materials Library…).
     pending: Option<Outcome>,
     /// The tools renamed since it opened, first name to the name now.
@@ -120,7 +122,7 @@ pub struct Manager {
 /// Apply at the right, greyed out until something changes, with whether changes wait
 /// beside it. Whether Apply was pressed.
 fn apply_row(ui: &mut egui::Ui, dirty: bool) -> bool {
-    use cut_craft_bug_report::unapplied;
+    use powerwhittle_bug_report::unapplied;
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         let pressed = unapplied::apply_button(ui, dirty);
         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -310,7 +312,7 @@ impl Manager {
             selecting: false,
             lasers: None,
             index: crate::search::SearchIndex::default(),
-            library: cut_craft_core::material_library::MaterialLibrary::starter(),
+            library: powerwhittle_core::material_library::MaterialLibrary::starter(),
             pending: None,
             followed: None,
             renames: vec![],
@@ -468,7 +470,7 @@ impl Manager {
 
     /// Closed with changes waiting: asks Apply or Discard; what the answer asks of the app.
     fn close_question(&mut self, ctx: &egui::Context) -> Option<Outcome> {
-        use cut_craft_bug_report::unapplied::{Answer, question};
+        use powerwhittle_bug_report::unapplied::{Answer, question};
         if !self.closing {
             return None;
         }
@@ -484,32 +486,32 @@ impl Manager {
 
     /// Draws the window; what it asks of the app, if anything.
     pub fn show(&mut self, ctx: &egui::Context, look: &Look) -> Option<Outcome> {
-        use cut_craft_bug_report::unapplied;
+        use powerwhittle_bug_report::unapplied;
         let mut open = true;
         let mut outcome = None;
         let dirty = self.dirty();
         let size = ctx.content_rect().size() * WINDOW_SHARE;
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             tool_window(),
             &if self.selecting {
-                cut_craft_i18n::t!("Select Bit")
+                powerwhittle_i18n::t!("Select Bit")
             } else {
-                cut_craft_i18n::t!("Bit Library")
+                powerwhittle_i18n::t!("Bit Library")
             },
             size,
             &mut open,
             |ui| {
-                cut_craft_bug_report::mark(ui, "Bit Library window");
+                powerwhittle_bug_report::mark(ui, "Bit Library window");
                 unapplied::hold_close(ui, dirty);
                 outcome = self.close_question(ui.ctx());
                 egui::Panel::bottom("tool_database_buttons").show(ui, |ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(cut_craft_i18n::t!("Cancel")).clicked() {
+                        if ui.button(powerwhittle_i18n::t!("Cancel")).clicked() {
                             outcome = Some(Outcome::Cancel);
                         }
                         if !self.selecting {
-                            if ui.button(cut_craft_i18n::t!("OK")).clicked() {
+                            if ui.button(powerwhittle_i18n::t!("OK")).clicked() {
                                 outcome = Some(Outcome::Ok);
                             }
                             return;
@@ -521,12 +523,12 @@ impl Manager {
                         };
                         let select = ui
                             .add_enabled(self.shown_tool().is_some(), egui::Button::new(text))
-                            .on_hover_hint(cut_craft_i18n::t!(
+                            .on_hover_hint(powerwhittle_i18n::t!(
                                 "Cut with the tool shown, with its saved feeds, speeds and \
                                  pass depth (any edits made here are kept); a catalogue's \
                                  tool is copied into My Bits first"
                             ))
-                            .on_disabled_hover_text(cut_craft_i18n::t!(
+                            .on_disabled_hover_text(powerwhittle_i18n::t!(
                                 "Pick a bit in the list first"
                             ));
                         if select.clicked() {
@@ -534,7 +536,7 @@ impl Manager {
                         }
                         match self.shown_tool() {
                             Some(name) => ui.label(name),
-                            None => ui.weak(cut_craft_i18n::t!("Pick a bit in the list")),
+                            None => ui.weak(powerwhittle_i18n::t!("Pick a bit in the list")),
                         };
                     });
                 });
@@ -679,17 +681,17 @@ impl Manager {
 
     /// The tree: groups that open and close, each over its groups and tools.
     fn tree(&mut self, ui: &mut egui::Ui, look: &Look) {
-        cut_craft_bug_report::mark(ui, "Bit Library tree");
+        powerwhittle_bug_report::mark(ui, "Bit Library tree");
         self.changer_list(ui);
         ui.add(
             egui::TextEdit::singleline(&mut self.search)
-                .hint_text(cut_craft_i18n::t!("Search bit names"))
+                .hint_text(powerwhittle_i18n::t!("Search bit names"))
                 .desired_width(f32::INFINITY),
         );
         if self.search.trim().is_empty() {
             let all = tree::groups(&self.draft);
-            ui.strong(cut_craft_i18n::t!("My Bits"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.strong(powerwhittle_i18n::t!("My Bits"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Your own bits: the ones toolpaths and the tool changer use"
                 ));
             for sub in tree::subgroups(&all, "") {
@@ -715,7 +717,7 @@ impl Manager {
         let mut found = self.index.find(&self.search);
         found.retain(|&i| self.may_pick(&self.draft.tools[i]));
         if found.is_empty() {
-            ui.weak(cut_craft_i18n::t!("No bit has that name"));
+            ui.weak(powerwhittle_i18n::t!("No bit has that name"));
         }
         let row = ui.spacing().interact_size.y;
         for i in found {
@@ -739,7 +741,7 @@ impl Manager {
     fn changer_list(&mut self, ui: &mut egui::Ui) {
         let Some(changer) = &self.changer else { return };
         let mut picked = None;
-        egui::CollapsingHeader::new(cut_craft_i18n::tr!(
+        egui::CollapsingHeader::new(powerwhittle_i18n::tr!(
             "tool-database-tool-changer",
             machine = changer.machine.clone()
         ))
@@ -784,13 +786,16 @@ impl Manager {
                 };
                 let label = ui.selectable_label(picked, egui::RichText::new(text).strong());
                 if sub == CATALOGUES {
-                    label.clone().on_hover_hint(cut_craft_i18n::t!(
+                    label.clone().on_hover_hint(powerwhittle_i18n::t!(
                         "Bit libraries imported from makers, kept as they came: copy a tool \
                          into My Bits to edit it, cut with it or load it in the tool changer"
                     ));
                 }
-                cut_craft_bug_report::context_menu(&label, |ui| {
-                    ui.checkbox(&mut self.hide_unset, cut_craft_i18n::t!("Hide Unset Bits"));
+                powerwhittle_bug_report::context_menu(&label, |ui| {
+                    ui.checkbox(
+                        &mut self.hide_unset,
+                        powerwhittle_i18n::t!("Hide Unset Bits"),
+                    );
                 });
                 if label.clicked() {
                     self.pick = Some(Pick::Group(sub.to_owned()));
@@ -819,20 +824,23 @@ impl Manager {
                 }
                 let label = ui.selectable_label(picked, name);
                 if unset {
-                    label.clone().on_hover_hint(cut_craft_i18n::tr!(
+                    label.clone().on_hover_hint(powerwhittle_i18n::tr!(
                         "tool-database-no-cutting-data",
                         material = self.draft.material.clone()
                     ));
                 }
-                cut_craft_bug_report::context_menu(&label, |ui| {
-                    ui.checkbox(&mut self.hide_unset, cut_craft_i18n::t!("Hide Unset Bits"));
+                powerwhittle_bug_report::context_menu(&label, |ui| {
+                    ui.checkbox(
+                        &mut self.hide_unset,
+                        powerwhittle_i18n::t!("Hide Unset Bits"),
+                    );
                 });
                 if label.clicked() {
                     self.pick = Some(Pick::Tool(i));
                 }
                 if let Some(n) = self.changer.as_ref().and_then(|c| c.slot_of(&tool.name)) {
                     ui.weak(format!("T{n}"))
-                        .on_hover_hint(cut_craft_i18n::t!("Loaded in the tool changer"));
+                        .on_hover_hint(powerwhittle_i18n::t!("Loaded in the tool changer"));
                 }
             });
         }
@@ -1109,7 +1117,7 @@ impl Manager {
 
     /// The picked group's name and notes, or the picked tool's settings.
     fn details(&mut self, ui: &mut egui::Ui, look: &Look) {
-        cut_craft_bug_report::mark(ui, "Bit Library details");
+        powerwhittle_bug_report::mark(ui, "Bit Library details");
         match self.pick.clone() {
             Some(Pick::Group(group)) => self.group_details(ui, &group),
             Some(Pick::Tool(i)) if i < self.draft.tools.len() && self.shown_is_catalogue() => {
@@ -1152,7 +1160,7 @@ impl Manager {
                 }
             }
             _ => {
-                ui.weak(cut_craft_i18n::t!("Pick a group or bit in the tree"));
+                ui.weak(powerwhittle_i18n::t!("Pick a group or bit in the tree"));
             }
         }
     }
@@ -1164,7 +1172,7 @@ impl Manager {
     fn materials(&mut self, ui: &mut egui::Ui) {
         const DEFAULT: &str = "(default)";
         ui.horizontal_wrapped(|ui| {
-            ui.label(cut_craft_i18n::t!("Material"));
+            ui.label(powerwhittle_i18n::t!("Material"));
             let active = &mut self.draft.material;
             let shown = if active.is_empty() {
                 DEFAULT.to_owned()
@@ -1180,7 +1188,7 @@ impl Manager {
                     }
                     // the library's, by class: picking one and changing the feeds shown
                     // gives the bit feeds of its own for it
-                    for class in cut_craft_core::material_class::MaterialClass::ALL {
+                    for class in powerwhittle_core::material_class::MaterialClass::ALL {
                         let listed = self.library.in_class(class);
                         let new: Vec<_> = listed
                             .iter()
@@ -1203,8 +1211,8 @@ impl Manager {
                     }
                 });
             if ui
-                .button(cut_craft_i18n::t!("Materials Library…"))
-                .on_hover_hint(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Materials Library…"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "The materials by class and hardness, and each one's bits with their \
                      feeds. Your changes here are kept first, as Apply does (it asks first \
                      when they delete tools or materials)"
@@ -1215,11 +1223,14 @@ impl Manager {
             }
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_material)
-                    .hint_text(cut_craft_i18n::t!("New material")),
+                    .hint_text(powerwhittle_i18n::t!("New material")),
             );
             let typed = !self.new_material.trim().is_empty();
             if ui
-                .add_enabled(typed, egui::Button::new(cut_craft_i18n::t!("Add Material")))
+                .add_enabled(
+                    typed,
+                    egui::Button::new(powerwhittle_i18n::t!("Add Material")),
+                )
                 .clicked()
             {
                 self.add_material();
@@ -1227,9 +1238,9 @@ impl Manager {
             if ui
                 .add_enabled(
                     !self.draft.material.is_empty(),
-                    egui::Button::new(cut_craft_i18n::t!("Delete Material")),
+                    egui::Button::new(powerwhittle_i18n::t!("Delete Material")),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Deletes every bit's cutting data for it"
                 ))
                 .clicked()
@@ -1240,9 +1251,9 @@ impl Manager {
             if ui
                 .add_enabled(
                     !self.draft.material.is_empty(),
-                    egui::Button::new(cut_craft_i18n::t!("Duplicate Material")),
+                    egui::Button::new(powerwhittle_i18n::t!("Duplicate Material")),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "A copy of the active material, named as typed (or \"… copy\")"
                 ))
                 .clicked()
@@ -1251,9 +1262,9 @@ impl Manager {
             }
             ui.checkbox(
                 &mut self.copy_cutting_data,
-                cut_craft_i18n::t!("with cutting data"),
+                powerwhittle_i18n::t!("with cutting data"),
             )
-            .on_hover_hint(cut_craft_i18n::t!(
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "The copy gets every bit's cutting data for the material"
             ));
         });
@@ -1264,11 +1275,13 @@ impl Manager {
         let mut copy = false;
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.label(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!(
                     "This tool is in a maker's catalogue, which stays as it came. Copy it into \
                      My Bits to change it, cut with it or load it in the tool changer."
                 ));
-                copy = ui.button(cut_craft_i18n::t!("Copy to My Bits")).clicked();
+                copy = ui
+                    .button(powerwhittle_i18n::t!("Copy to My Bits"))
+                    .clicked();
             });
         });
         let groups = tree::groups(&self.draft);
@@ -1318,7 +1331,7 @@ impl Manager {
     fn group_details(&mut self, ui: &mut egui::Ui, group: &str) {
         if self.in_catalogues(group) {
             ui.label(egui::RichText::new(tree::leaf(group)).strong());
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "A maker's catalogue, kept as it came: copy its tools into My Bits to edit \
                  them. Delete takes a whole catalogue out (copies in My Bits stay)."
             ));
@@ -1328,8 +1341,8 @@ impl Manager {
                 ui.label(&notes.notes);
             }
             if ui
-                .button(cut_craft_i18n::t!("Copy All to My Bits"))
-                .on_hover_hint(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Copy All to My Bits"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Every bit in this group, each into its maker ▸ type group"
                 ))
                 .clicked()
@@ -1341,7 +1354,7 @@ impl Manager {
         egui::Grid::new("tool_group_details")
             .num_columns(2)
             .show(ui, |ui| {
-                ui.label(cut_craft_i18n::t!("Name"));
+                ui.label(powerwhittle_i18n::t!("Name"));
                 let mut name = tree::leaf(group).to_owned();
                 let edit =
                     ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY));
@@ -1351,7 +1364,7 @@ impl Manager {
                     self.pick = Some(Pick::Group(renamed));
                 }
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Notes"));
+                ui.label(powerwhittle_i18n::t!("Notes"));
                 let path = match &self.pick {
                     Some(Pick::Group(g)) => g.clone(),
                     _ => group.to_owned(),

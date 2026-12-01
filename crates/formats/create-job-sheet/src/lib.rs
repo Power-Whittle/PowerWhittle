@@ -7,9 +7,9 @@
 mod cut_list;
 
 use base64::Engine as _;
-use cut_craft_core::document::{Datum, Document, Flip, Units, ZZero};
-use cut_craft_core::toolpath::Toolpath;
-use cut_craft_core::{Change, CommandError, Exporter, FileFormat};
+use powerwhittle_core::document::{Datum, Document, Flip, Units, ZZero};
+use powerwhittle_core::toolpath::Toolpath;
+use powerwhittle_core::{Change, CommandError, Exporter, FileFormat};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
@@ -101,16 +101,16 @@ pub struct Setup {
     pub printed: String,
     /// What the run times go by: the rapid rate, the machine's speeds, accelerations and
     /// cornering, and the bit change times.
-    pub motion: cut_craft_core::cut_time::Motion,
+    pub motion: powerwhittle_core::cut_time::Motion,
     /// The Toolpath Summary's run time scale factor (1 for none).
     pub scale: f64,
     /// How tall the 3D model is, mm; `None` when there is none.
     pub model_height: Option<f64>,
     /// How the machine holds its bits (collet nut, spindle, holder per bit).
-    pub holding: cut_craft_core::collision::Holding,
+    pub holding: powerwhittle_core::collision::Holding,
     /// The notes' variables as the app has them (machine, model height…); empty: worked out
     /// from the job and this setup.
-    pub variables: Vec<cut_craft_core::notes::Variable>,
+    pub variables: Vec<powerwhittle_core::notes::Variable>,
 }
 
 impl Default for Setup {
@@ -123,27 +123,27 @@ impl Default for Setup {
             outputs: vec![],
             slots: vec![],
             printed: String::new(),
-            motion: cut_craft_core::cut_time::Motion {
+            motion: powerwhittle_core::cut_time::Motion {
                 rapid: RAPID,
-                ..cut_craft_core::cut_time::Motion::default()
+                ..powerwhittle_core::cut_time::Motion::default()
             },
             scale: 1.0,
             model_height: None,
-            holding: cut_craft_core::collision::Holding::default(),
+            holding: powerwhittle_core::collision::Holding::default(),
             variables: vec![],
         }
     }
 }
 
 /// What the notes' variables need, from what the sheet is given.
-fn notes_context(setup: &Setup) -> cut_craft_core::notes::Context {
+fn notes_context(setup: &Setup) -> powerwhittle_core::notes::Context {
     let (date, time) = setup
         .printed
         .split_once(' ')
         .map_or((setup.printed.clone(), String::new()), |(d, t)| {
             (d.to_owned(), t.to_owned())
         });
-    cut_craft_core::notes::Context {
+    powerwhittle_core::notes::Context {
         job_file: setup.job_file.clone(),
         machine: setup.machine.clone(),
         post: setup.post.clone(),
@@ -154,7 +154,7 @@ fn notes_context(setup: &Setup) -> cut_craft_core::notes::Context {
         scale: setup.scale,
         model_height: setup.model_height,
         holding: setup.holding,
-        ..cut_craft_core::notes::Context::default()
+        ..powerwhittle_core::notes::Context::default()
     }
 }
 
@@ -226,7 +226,7 @@ pub fn sheets(
             model_height,
             ..setup.clone()
         };
-        let mut vars = cut_craft_core::notes::variables(&on, &notes_context(&sheet_setup));
+        let mut vars = powerwhittle_core::notes::variables(&on, &notes_context(&sheet_setup));
         for v in &mut vars {
             if let Some(given) = setup.variables.iter().find(|g| {
                 g.key == v.key
@@ -256,7 +256,7 @@ pub fn sheets(
 /// A page of `list`'s plan alone, in `style`'s title and colours: for the Cut List
 /// Optimizer's Print Plan, before the plan is sent to the job.
 pub fn cut_list_page(
-    list: &cut_craft_core::cut_list::CutList,
+    list: &powerwhittle_core::cut_list::CutList,
     units: Units,
     style: &Style,
 ) -> String {
@@ -286,14 +286,15 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
     let mut h = head(style);
     let visible: Vec<_> = doc.toolpaths.values().filter(|t| t.visible).collect();
     // as the Toolpath Summary and the notes' run times have them
-    let (times, total) = cut_craft_core::notes::run_minutes(doc, &visible, &notes_context(setup));
+    let (times, total) =
+        powerwhittle_core::notes::run_minutes(doc, &visible, &notes_context(setup));
     let minutes = |t: &Toolpath| {
         visible
             .iter()
             .position(|v| std::ptr::eq(*v, t))
             .map_or(0.0, |i| times[i])
     };
-    let tools = cut_craft_post::tools_and_numbers(&visible, &setup.slots);
+    let tools = powerwhittle_post::tools_and_numbers(&visible, &setup.slots);
     let number = |name: &str| tools.iter().find(|(t, _)| t == name).map_or(0, |&(_, n)| n);
     let has_changer = !setup.slots.is_empty();
     let slot_heading = if has_changer { "Slot" } else { "Bit number" };
@@ -388,14 +389,14 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
     if style.notes && !doc.notes.is_empty() {
         // rich text with its variables filled in; everything typed is escaped
         let vars = if setup.variables.is_empty() {
-            cut_craft_core::notes::variables(doc, &notes_context(setup))
+            powerwhittle_core::notes::variables(doc, &notes_context(setup))
         } else {
             setup.variables.clone()
         };
         let _ = write!(
             h,
             "<h2>Job Notes</h2><div class=\"notes\">{}</div>",
-            cut_craft_core::notes::html(&doc.notes, &vars)
+            powerwhittle_core::notes::html(&doc.notes, &vars)
         );
     }
     if style.material {
@@ -542,18 +543,18 @@ mod tests {
 
     #[test]
     fn the_time_estimates_use_the_rapid_rate_given() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         let t = doc.toolpaths.values_mut().next().unwrap();
         // a long rapid, so the rate shows in the time
         for x in [0.0, 10_000.0] {
-            t.moves.push(cut_craft_core::toolpath::Move {
-                kind: cut_craft_core::toolpath::MoveKind::Rapid,
-                to: cut_craft_core::glam::DVec3::new(x, 0.0, 5.0),
+            t.moves.push(powerwhittle_core::toolpath::Move {
+                kind: powerwhittle_core::toolpath::MoveKind::Rapid,
+                to: powerwhittle_core::glam::DVec3::new(x, 0.0, 5.0),
             });
         }
         let time = |rapid| {
             let setup = Setup {
-                motion: cut_craft_core::cut_time::Motion {
+                motion: powerwhittle_core::cut_time::Motion {
                     rapid,
                     ..Setup::default().motion
                 },
@@ -569,7 +570,7 @@ mod tests {
 
     #[test]
     fn the_sheet_has_the_layout_setup_and_each_toolpath() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         doc.notes = "Glue <first>\n- **{{toolpath.1.name}}** on {{material.thickness}}".into();
         let html = String::from_utf8(JobSheet::export(&doc).unwrap()).unwrap();
         for part in [
@@ -587,12 +588,12 @@ mod tests {
 
     #[test]
     fn a_rotary_job_s_sheet_says_z_zero_is_on_the_cylinder_s_surface_or_axis() {
-        use cut_craft_core::document::{Along, Job};
+        use powerwhittle_core::document::{Along, Job};
         for (z_zero, says) in [
             (ZZero::MaterialSurface, "Cylinder surface"),
             (ZZero::MachineBed, "Cylinder axis"),
         ] {
-            let mut doc = cut_craft_core::testing::with_toolpath();
+            let mut doc = powerwhittle_core::testing::with_toolpath();
             doc.job = Job {
                 z_zero,
                 ..Job::rotary(300.0, 50.0, Along::X)
@@ -607,7 +608,7 @@ mod tests {
 
     #[test]
     fn an_inch_jobs_sheet_gives_every_size_and_speed_in_inches() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         doc.job.units = Units::Inch;
         let html = String::from_utf8(JobSheet::export(&doc).unwrap()).unwrap();
         assert!(html.contains("23.622 in"), "the material's width");
@@ -620,11 +621,11 @@ mod tests {
 
     #[test]
     fn the_cut_list_section_draws_the_plan_sent_to_the_job() {
-        use cut_craft_core::cut_list::plan::{
+        use powerwhittle_core::cut_list::plan::{
             Blank, Cut, Placement, Plan, Rect, Route, Sheet, Size,
         };
-        use cut_craft_core::cut_list::{CutList, CutPiece, CutStock};
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        use powerwhittle_core::cut_list::{CutList, CutPiece, CutStock};
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         doc.job.units = Units::Inch;
         let mm = |inches: f64| inches * 25.4;
         let at = |x: f64, y: f64, l: f64, w: f64| Rect {
@@ -730,7 +731,7 @@ mod tests {
 
     #[test]
     fn the_editor_s_style_sets_title_colours_logo_and_sections() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         doc.notes = "Glue first".into();
         let style = Style {
             title: "Shop Sheet".into(),
@@ -752,14 +753,14 @@ mod tests {
 
     #[test]
     fn a_double_sided_job_names_its_side_and_several_sheets_get_a_page_each() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
-        doc.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        let mut doc = powerwhittle_core::testing::with_toolpath();
+        doc.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
         let pages = sheets(&doc, &Style::default(), &Setup::default()).unwrap();
         assert_eq!(pages.len(), 1);
         assert_eq!(pages[0].0, "_Top");
         assert!(pages[0].1.contains("<th>Side</th><td>Top</td>"));
         // a second sheet without toolpaths gets no page; with the first one, two pages
-        let mut two = cut_craft_core::testing::two_sheets();
+        let mut two = powerwhittle_core::testing::two_sheets();
         two.toolpaths = doc.toolpaths.clone();
         let pages = sheets(&two, &Style::default(), &Setup::default()).unwrap();
         assert_eq!(pages.len(), 1, "only the sheet with toolpaths");
@@ -768,13 +769,15 @@ mod tests {
 
     #[test]
     fn each_sheet_s_notes_use_its_own_toolpaths_and_the_app_s_machine() {
-        let doc = cut_craft_core::testing::with_toolpath();
-        let mut two = cut_craft_core::testing::two_sheets();
+        let doc = powerwhittle_core::testing::with_toolpath();
+        let mut two = powerwhittle_core::testing::two_sheets();
         two.toolpaths = doc.toolpaths.clone();
         two.notes = "{{toolpath.1.name}} on {{machine.name}}|{{model.measured_from}}".into();
         // what the app had for its active sheet: another toolpath, and the machine
-        let mut vars =
-            cut_craft_core::notes::variables(&doc, &cut_craft_core::notes::Context::default());
+        let mut vars = powerwhittle_core::notes::variables(
+            &doc,
+            &powerwhittle_core::notes::Context::default(),
+        );
         for v in &mut vars {
             match v.key.as_str() {
                 "toolpath.1.name" | "model.measured_from" => v.value = "Wrong".into(),
@@ -794,23 +797,23 @@ mod tests {
 
     #[test]
     fn two_sheets_with_different_model_placements_each_show_their_own() {
-        use cut_craft_core::document::GapFrom;
-        let with = cut_craft_core::testing::with_toolpath();
-        let mut doc = cut_craft_core::testing::two_sheets();
+        use powerwhittle_core::document::GapFrom;
+        let with = powerwhittle_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::two_sheets();
         doc.toolpaths = with.toolpaths.clone();
         doc.sheets[1].objects.toolpaths = with.toolpaths.clone();
         doc.job.model_position.from = GapFrom::Above;
         doc.sheets[0].job.model_position.from = GapFrom::Above;
         doc.sheets[1].job.model_position.from = GapFrom::Below;
         // the second sheet in inches with a model on it, the first in mm with none
-        doc.sheets[1].job.units = cut_craft_core::document::Units::Inch;
-        doc.sheets[1].objects.components = cut_craft_core::testing::domed().components;
+        doc.sheets[1].job.units = powerwhittle_core::document::Units::Inch;
+        doc.sheets[1].objects.components = powerwhittle_core::testing::domed().components;
         doc.notes = "Gap from {{model.measured_from}}\n{{job.units}}: {{model.height}}".into();
         // what the app has: the active (first) sheet's values
         let setup = Setup {
-            variables: cut_craft_core::notes::variables(
+            variables: powerwhittle_core::notes::variables(
                 &doc,
-                &cut_craft_core::notes::Context::default(),
+                &powerwhittle_core::notes::Context::default(),
             ),
             ..Setup::default()
         };
@@ -829,12 +832,12 @@ mod tests {
 
     #[test]
     fn the_run_times_follow_the_summary_s_scale() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         let t = doc.toolpaths.values_mut().next().unwrap();
         for x in [0.0, 10_000.0] {
-            t.moves.push(cut_craft_core::toolpath::Move {
-                kind: cut_craft_core::toolpath::MoveKind::Cut,
-                to: cut_craft_core::glam::DVec3::new(x, 0.0, -1.0),
+            t.moves.push(powerwhittle_core::toolpath::Move {
+                kind: powerwhittle_core::toolpath::MoveKind::Cut,
+                to: powerwhittle_core::glam::DVec3::new(x, 0.0, -1.0),
             });
         }
         let total = |scale: f64| {
@@ -855,13 +858,13 @@ mod tests {
 
     #[test]
     fn the_printout_names_the_files_machine_run_times_and_each_tool_s_slot() {
-        let mut doc = cut_craft_core::testing::with_toolpath();
+        let mut doc = powerwhittle_core::testing::with_toolpath();
         let first = doc.toolpaths.values().next().unwrap().clone();
         let mut carve = first.clone();
         carve.name = "Carve".into();
         carve.tool.name = "60° V-Bit".into();
         doc.toolpaths
-            .insert(cut_craft_core::document::EntityId(u64::MAX), carve);
+            .insert(powerwhittle_core::document::EntityId(u64::MAX), carve);
         let setup = Setup {
             job_file: "/jobs/Sign.ccraft".into(),
             machine: "Shop CNC".into(),

@@ -4,8 +4,8 @@
 //! placed with two clicks in the 3D view.
 
 use cmd_component_properties::Params;
-use cut_craft_core::document::EntityId;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::geometry::Point;
 
 /// Whose anchors the 3D view's clicks place (help: in the 3D view, the fade's or
 /// tilt's direction is set there).
@@ -18,7 +18,7 @@ pub(super) enum Anchor {
 impl Anchor {
     /// What to click next, once `first` is placed or not.
     pub(super) fn prompt(self, first: bool) -> String {
-        cut_craft_i18n::tr(match (self, first) {
+        powerwhittle_i18n::tr(match (self, first) {
             (Self::Fade, false) => "panels-fade-click-first",
             (Self::Fade, true) => "panels-fade-click-second",
             (Self::Tilt, false) => "panels-tilt-click-first",
@@ -35,7 +35,7 @@ pub(super) struct Settings3d {
     /// Where it opened on screen.
     pub(super) at: egui::Pos2,
     /// Its combine-mode radios, where they were drawn last frame.
-    pub(super) radios: Vec<(cut_craft_core::component::Combine, egui::Pos2)>,
+    pub(super) radios: Vec<(powerwhittle_core::component::Combine, egui::Pos2)>,
     /// Set pressed: the fade's or tilt's anchors being clicked in the 3D view, and the
     /// first point once clicked.
     pub(super) anchors: Option<(Anchor, Option<Point>)>,
@@ -69,7 +69,7 @@ impl Settings3d {
     /// clicked before, if one was): the first is kept until the second, which turns the
     /// fade or tilt on between them.
     pub(super) fn place_anchor(&mut self, which: Anchor, first: Option<Point>, p: Point) {
-        use cut_craft_core::params::Xy;
+        use powerwhittle_core::params::Xy;
         let Some(first) = first else {
             self.anchors = Some((which, Some(p)));
             return;

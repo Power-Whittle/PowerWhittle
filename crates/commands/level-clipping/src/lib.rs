@@ -2,8 +2,8 @@
 //! its components. Update reads the vectors again (the selected ones, else the ones it was
 //! made from); Remove takes the clipping off.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -48,7 +48,7 @@ impl Command for LevelClipping {
         let mut level = doc
             .levels
             .get(&p.level)
-            .ok_or_else(|| cut_craft_core::gone("level"))?
+            .ok_or_else(|| powerwhittle_core::gone("level"))?
             .clone();
         let closed = |ids: &[EntityId]| -> Vec<EntityId> {
             ids.iter()
@@ -78,9 +78,9 @@ impl Command for LevelClipping {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on, square};
+    use powerwhittle_core::component::model;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on, square};
 
     /// The dome with a square over its left half, selected.
     fn dome_and_square() -> Document {
@@ -92,7 +92,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(LevelClipping, dome_and_square);
+    powerwhittle_core::contract_tests!(LevelClipping, dome_and_square);
 
     fn height(doc: &Document, x: f64) -> f64 {
         model(doc, 200).at(Point::new(x, 15.0)).unwrap()

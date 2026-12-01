@@ -4,11 +4,11 @@
 //! sides are machined; all are laid out side by side across the job, their tops at the
 //! material surface, as components, and a segment that still has undercuts says so.
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::glam::{DMat3, DVec3};
-use cut_craft_core::{Change, Command, CommandError, EMPTY_MODEL, Form, Meta, ensure_positive};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::glam::{DMat3, DVec3};
+use powerwhittle_core::{Change, Command, CommandError, EMPTY_MODEL, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -403,7 +403,7 @@ impl Command for Segment3dModel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
+    use powerwhittle_core::document::EntityId;
 
     /// A 20 x 10 x 10 box with a 10 x 10 x 10 cube on top at its left end: an L from the
     /// front. Binary STL in a temporary file of its own.
@@ -456,9 +456,9 @@ mod tests {
 
     #[test]
     fn contract() {
-        cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<Segment3dModel>();
-        cut_craft_core::testing::schema_describes_an_object::<Segment3dModel>();
-        cut_craft_core::testing::default_params_round_trip_through_json::<Segment3dModel>();
+        powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<Segment3dModel>();
+        powerwhittle_core::testing::schema_describes_an_object::<Segment3dModel>();
+        powerwhittle_core::testing::default_params_round_trip_through_json::<Segment3dModel>();
         assert!(Segment3dModel::run(&Document::default(), &Params::default()).is_err());
     }
 
@@ -529,7 +529,7 @@ mod tests {
         assert!(Segment3dModel::run(&Document::default(), &p).is_err());
     }
 
-    fn named<'a>(doc: &'a Document, name: &str) -> &'a cut_craft_core::component::Component {
+    fn named<'a>(doc: &'a Document, name: &str) -> &'a powerwhittle_core::component::Component {
         doc.components
             .values()
             .find(|k| k.name == format!("Segment {name}"))

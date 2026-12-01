@@ -5,10 +5,10 @@
 //! left to right, a horizontal cut on the same side top to bottom. A cross-section for
 //! Extrude and Weave is added beside the knot if asked.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::trace::{Fit, fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::trace::{Fit, fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -245,7 +245,7 @@ fn cuts_off_crossings(p: &Params) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::rejection;
+    use powerwhittle_core::testing::rejection;
 
     fn crossings_passed(p: &Params) -> usize {
         let (w, h) = (2 * p.columns, 2 * p.rows);
@@ -264,7 +264,7 @@ mod tests {
             .count()
     }
 
-    cut_craft_core::contract_tests!(CelticWeave);
+    powerwhittle_core::contract_tests!(CelticWeave);
 
     #[test]
     fn a_cut_off_the_crossings_is_named_in_red() {
@@ -348,7 +348,7 @@ mod tests {
     #[test]
     fn the_loops_are_closed_vectors_centred_on_the_job_with_a_cross_section() {
         let mut doc = Document::default();
-        cut_craft_core::testing::run_on::<CelticWeave>(&mut doc, &Params::default());
+        powerwhittle_core::testing::run_on::<CelticWeave>(&mut doc, &Params::default());
         let closed = doc.vectors.values().filter(|v| v.closed).count();
         assert_eq!(closed, loops(&Params::default()).len());
         assert_eq!(doc.vectors.len(), closed + 1, "and the cross-section");
@@ -356,8 +356,8 @@ mod tests {
             .vectors
             .values()
             .filter(|v| v.closed)
-            .map(cut_craft_core::geometry::Path::bounds)
-            .reduce(cut_craft_core::geometry::Rect::union)
+            .map(powerwhittle_core::geometry::Path::bounds)
+            .reduce(powerwhittle_core::geometry::Rect::union)
             .unwrap();
         assert!(
             (knot.center() - doc.job.area().center()).length() < 1.0,

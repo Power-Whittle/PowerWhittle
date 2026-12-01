@@ -1,11 +1,11 @@
 //! Auto Layout Text: the words wrapped into as many lines as make them biggest, scaled to fill
 //! the selected closed vector inside a border, and grouped so they pick and move as one.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::font::{self, Align, Font};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::font::{self, Align, Font};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
@@ -119,7 +119,7 @@ fn largest_layout(font: &Font, words: &[&str], align: Align, fit: Rect) -> Optio
         let scale = (fit.size().x / b.size().x).min(fit.size().y / b.size().y);
         if best.as_ref().is_none_or(|(s, _)| scale > *s) {
             let place = DAffine2::from_translation(fit.center())
-                * DAffine2::from_scale(cut_craft_core::glam::DVec2::splat(scale))
+                * DAffine2::from_scale(powerwhittle_core::glam::DVec2::splat(scale))
                 * DAffine2::from_translation(-b.center());
             best = Some((
                 scale,
@@ -168,9 +168,9 @@ fn wrapped(font: &Font, words: &[&str], count: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, document_with, rejection, run_on, square};
+    use powerwhittle_core::testing::{after, document_with, rejection, run_on, square};
 
-    cut_craft_core::contract_tests!(AutoLayoutText);
+    powerwhittle_core::contract_tests!(AutoLayoutText);
 
     fn boxes(text: &str) -> Params {
         Params {
@@ -210,7 +210,7 @@ mod tests {
     fn wraps_onto_the_lines_that_make_the_text_largest() {
         // a tall narrow box: four words on four lines are far bigger than on one
         let mut doc = document_with(vec![square(0.0, 0.0, 40.0).transformed(
-            &DAffine2::from_scale(cut_craft_core::glam::DVec2::new(1.0, 5.0)),
+            &DAffine2::from_scale(powerwhittle_core::glam::DVec2::new(1.0, 5.0)),
         )]);
         run_on::<AutoLayoutText>(&mut doc, &boxes("HI HI HI HI"));
         let b = drawn(&doc);

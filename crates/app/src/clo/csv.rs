@@ -2,9 +2,9 @@
 //! the table saw or the CNC (and which blank), its cut size, where it sits and whether it is
 //! turned. Sizes are in the job's units, as a shop tape reads them.
 
-use cut_craft_core::cut_list::plan::{Placement, Plan, Route};
-use cut_craft_core::cut_list::{CutList, shop};
-use cut_craft_core::document::Units;
+use powerwhittle_core::cut_list::plan::{Placement, Plan, Route};
+use powerwhittle_core::cut_list::{CutList, shop};
+use powerwhittle_core::document::Units;
 use std::fmt::Write as _;
 
 /// The plan as CSV text, with a header line.
@@ -72,8 +72,8 @@ fn field(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::cut_list::plan::{Blank, Rect, Sheet, Size};
-    use cut_craft_core::cut_list::{CutPiece, CutStock};
+    use powerwhittle_core::cut_list::plan::{Blank, Rect, Sheet, Size};
+    use powerwhittle_core::cut_list::{CutPiece, CutStock};
 
     #[test]
     fn every_placed_piece_is_a_line_in_the_job_s_units() {

@@ -55,18 +55,18 @@ jobs:
             libxcursor-dev libxrandr-dev libxi-dev libvulkan-dev \
             libxkbcommon-x11-0 libxcb-xkb1 xvfb libegl1 mesa-vulkan-drivers
       - name: Build
-        run: cargo build --release -p cut-craft
+        run: cargo build --release -p powerwhittle
       # it keeps running on a virtual screen, on Vulkan and on OpenGL alone
       - name: Start the program
-        run: scripts/start-check target/release/cut-craft
+        run: scripts/start-check target/release/powerwhittle
       - name: Package the program
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name="powerwhittle-${version}-linux-x86_64"
           mkdir -p "dist/$name"
-          cp target/release/cut-craft "dist/$name/powerwhittle"
+          cp target/release/powerwhittle "dist/$name/powerwhittle"
           # the same program under its old name too, for copies from before the rename, whose updater looks only for that name
-          cp target/release/cut-craft "dist/$name/cut-craft"
+          cp target/release/powerwhittle "dist/$name/cut-craft"
           cp -r README.md LICENSE credits "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
       - uses: actions/upload-artifact@v4

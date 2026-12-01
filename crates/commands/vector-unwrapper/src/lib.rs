@@ -5,11 +5,11 @@
 //! Vectors Drive Rails" layer. The rails and the profile are left selected in the order Two
 //! Rail Sweep takes them.
 
-use cut_craft_core::document::{Along, Document, Layer};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::params::Xy;
-use cut_craft_core::trace::{self, Fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Along, Document, Layer};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::trace::{self, Fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -190,8 +190,8 @@ impl Command for VectorUnwrapper {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{EntityId, Job};
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::document::{EntityId, Job};
+    use powerwhittle_core::testing::{rejection, run_on};
 
     /// A rotary job along X, 100 long, 40 across, with a closed `section` selected.
     fn rotary_with(section: Path) -> Document {
@@ -210,7 +210,7 @@ mod tests {
         rotary_with(Path::circle(Point::new(50.0, 60.0), 15.0))
     }
 
-    cut_craft_core::contract_tests!(VectorUnwrapper, circle);
+    powerwhittle_core::contract_tests!(VectorUnwrapper, circle);
 
     fn profile(doc: &Document) -> Vec<Point> {
         let picked: Vec<EntityId> = doc.selection.iter().copied().collect();
@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn a_square_reaches_further_at_its_corners() {
-        let mut doc = rotary_with(cut_craft_core::testing::square(40.0, 50.0, 20.0));
+        let mut doc = rotary_with(powerwhittle_core::testing::square(40.0, 50.0, 20.0));
         run_on::<VectorUnwrapper>(&mut doc, &Params::default());
         let job = doc.job.area();
         let base = job.center().x;
@@ -292,9 +292,9 @@ mod tests {
 #[cfg(test)]
 mod sweep {
     use super::*;
-    use cut_craft_core::component::model;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::testing::run_on;
+    use powerwhittle_core::component::model;
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::testing::run_on;
 
     #[test]
     fn swept_between_its_rails_a_circle_makes_a_cylinder_of_its_radius() {

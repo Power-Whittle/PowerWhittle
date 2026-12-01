@@ -2,10 +2,10 @@
 //! cut where it crosses the closed vector picked last (and the rest of its group), and the
 //! pieces inside it, or outside it, are cleared away. The boundary itself stays.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, inside};
-use cut_craft_core::trace::{Fit, fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, inside};
+use powerwhittle_core::trace::{Fit, fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -99,7 +99,7 @@ impl Command for TrimObjects {
                     .into(),
             ));
         }
-        let tolerance = cut_craft_core::polygon::TOLERANCE;
+        let tolerance = powerwhittle_core::polygon::TOLERANCE;
         let rings: Vec<Vec<Point>> = boundary
             .iter()
             .map(|id| doc.vectors[id].flatten(tolerance))
@@ -173,20 +173,20 @@ impl Command for TrimObjects {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
     /// A long line across a 20 mm square, the square picked last.
     fn crossed() -> Document {
         let line = Path::polyline(&[Point::new(-10.0, 10.0), Point::new(30.0, 10.0)], false);
         let mut doc = document_with(vec![line, square(0.0, 0.0, 20.0)]);
         let ids: Vec<_> = doc.vectors.keys().copied().collect();
-        doc.selection = cut_craft_core::selection::Selection::default();
+        doc.selection = powerwhittle_core::selection::Selection::default();
         doc.selection.insert(ids[0]);
         doc.selection.insert(ids[1]);
         doc
     }
 
-    cut_craft_core::contract_tests!(TrimObjects, crossed);
+    powerwhittle_core::contract_tests!(TrimObjects, crossed);
 
     fn ends(doc: &Document) -> Vec<(f64, f64)> {
         doc.vectors
@@ -238,7 +238,7 @@ mod tests {
     fn the_boundary_must_be_closed_and_picked_last() {
         let mut doc = crossed();
         let ids: Vec<_> = doc.vectors.keys().copied().collect();
-        doc.selection = cut_craft_core::selection::Selection::default();
+        doc.selection = powerwhittle_core::selection::Selection::default();
         doc.selection.insert(ids[1]);
         doc.selection.insert(ids[0]);
         assert!(TrimObjects::run(&doc, &Params::default()).is_err());

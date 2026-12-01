@@ -2,10 +2,10 @@
 //! whether it is part of the model, and its dynamic shape and base height, fade and tilt
 //! (kept apart from its heights until baked).
 
-use cut_craft_core::component::{self, Combine, Component, Shaping};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
+use powerwhittle_core::component::{self, Combine, Component, Shaping};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -253,10 +253,10 @@ impl Command for ComponentProperties {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, rejection, run_on};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, rejection, run_on};
 
-    cut_craft_core::contract_tests!(ComponentProperties, domed);
+    powerwhittle_core::contract_tests!(ComponentProperties, domed);
 
     #[test]
     fn renames_recombines_and_hides_a_component() {
@@ -291,7 +291,7 @@ mod tests {
         run_on::<ComponentProperties>(&mut doc, &p);
         assert!((top(&doc) - (high / 2.0 + 2.0)).abs() < 1e-9);
         assert!(
-            cut_craft_core::component::same_heights(&doc.components[&EntityId(1)].heights, &raw),
+            powerwhittle_core::component::same_heights(&doc.components[&EntityId(1)].heights, &raw),
             "kept until baked"
         );
         let again = ComponentProperties::initial_params(&doc);

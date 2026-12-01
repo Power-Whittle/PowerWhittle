@@ -2,7 +2,7 @@
 
 use super::super::*;
 use crate::clipart::ToLevel;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 
 impl Harness {
     // ---- files ----

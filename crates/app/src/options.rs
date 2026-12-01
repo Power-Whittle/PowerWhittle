@@ -87,7 +87,7 @@ pub struct Options {
     /// angles, kept from one run to the next.
     #[serde(default)]
     #[schemars(skip)]
-    pub snapping: cut_craft_core::snap::SnapOptions,
+    pub snapping: powerwhittle_core::snap::SnapOptions,
     /// Gadgets ▸ Job Setup Sheet Editor: how job sheets look.
     #[serde(default)]
     #[schemars(skip)]
@@ -95,7 +95,7 @@ pub struct Options {
     /// Gadgets ▸ Cut List Optimizer ▸ Settings: kerf, bit, margins, cut preference and goals.
     #[serde(default)]
     #[schemars(skip)]
-    pub cut_list_optimizer: cut_craft_core::cut_list::CutSettings,
+    pub cut_list_optimizer: powerwhittle_core::cut_list::CutSettings,
     /// Toolpaths ▸ Print Part Labels: the labels' size and what they show.
     #[serde(default)]
     #[schemars(skip)]
@@ -109,7 +109,7 @@ pub struct Options {
     /// clearing kept by Clearing Settings' Use as My Default stays.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(skip)]
-    pub default_job: Option<cut_craft_core::document::Job>,
+    pub default_job: Option<powerwhittle_core::document::Job>,
     /// First-time setup was answered or skipped, so it is not shown at start again (Help ▸
     /// Run First-Time Setup Again still opens it). Kept here, in the options file, wherever
     /// the platform keeps that.
@@ -246,7 +246,7 @@ fn toolpath_defaults(d: &Display) -> ToolpathSettings {
         vcarve_order: cmd_vcarve_engrave_toolpath::Order::default(),
         vcarve_direction: cmd_vcarve_engrave_toolpath::Direction::default(),
         remove_air: true,
-        air_across: cut_craft_core::air_removal::Across::default(),
+        air_across: powerwhittle_core::air_removal::Across::default(),
         pass_leftover: toolpaths::PassLeftover::default(),
         save_without_ticking_warnings: false,
     }
@@ -305,9 +305,9 @@ impl Default for Options {
             },
             job_defaults: JobDefaults::default(),
             confirmations: Confirmations::default(),
-            snapping: cut_craft_core::snap::SnapOptions::default(),
+            snapping: powerwhittle_core::snap::SnapOptions::default(),
             job_sheet: fmt_create_job_sheet::Style::default(),
-            cut_list_optimizer: cut_craft_core::cut_list::CutSettings::default(),
+            cut_list_optimizer: powerwhittle_core::cut_list::CutSettings::default(),
             part_labels: fmt_part_labels::Style::default(),
             stl: fmt_export_as_stl::Settings::default(),
             import: Import::default(),
@@ -525,7 +525,7 @@ impl Options {
         let mut file = serde_json::to_value(self).expect("options serialise");
         file[SEAL] = self.advanced.seal().into();
         let json = serde_json::to_vec_pretty(&file).expect("options serialise");
-        cut_craft_core::file::write_atomic(path, &json)
+        powerwhittle_core::file::write_atomic(path, &json)
             .map_err(|e| format!("{}: {e}", path.display()))
     }
 

@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn edit_units_switches_the_job_between_millimetres_and_inches() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     let mut h = Harness::new();
     assert_eq!(h.units_checked("units_mm"), Some(true));
     assert_eq!(h.units_checked("zoom_box"), None);
@@ -147,7 +147,7 @@ fn drawn_alone(draw: impl FnMut(&mut egui::Ui)) -> Vec<String> {
 
 #[test]
 fn rest_machining_sizes_show_in_inches_in_an_inch_job() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     let h = Harness::new();
     let tool = h
         .tool_database()
@@ -359,7 +359,7 @@ fn set_as_default_in_job_setup_is_what_new_jobs_start_with() {
 
 #[test]
 fn a_crash_log_goes_to_the_service_by_itself_when_allowed() {
-    use cut_craft_bug_report::relay::Failure;
+    use powerwhittle_bug_report::relay::Failure;
     type Post = fn(&str, &str) -> Result<(), Failure>;
     #[expect(
         clippy::unnecessary_wraps,
@@ -406,7 +406,7 @@ fn a_crash_log_goes_to_the_service_by_itself_when_allowed() {
         h.frame(vec![]);
         assert!(h.status_message().contains(said), "{}", h.status_message());
         assert_eq!(h.bug_report_open(), form, "{said}");
-        let kept = cut_craft_bug_report::logs::take_crash(&dir);
+        let kept = powerwhittle_bug_report::logs::take_crash(&dir);
         assert_eq!(
             kept.is_some(),
             retried,
@@ -706,7 +706,7 @@ fn opening_a_job_from_a_newer_version_warns_which_settings_this_one_will_leave_o
     let dir = fresh_dir("newer");
     let path = dir.join("newer.ccjob");
     let mut json: serde_json::Value =
-        serde_json::from_slice(&cut_craft_core::file::save_job(&Document::default())).unwrap();
+        serde_json::from_slice(&powerwhittle_core::file::save_job(&Document::default())).unwrap();
     json["document"]["hologram"] = serde_json::json!(true);
     std::fs::write(&path, serde_json::to_vec(&json).unwrap()).unwrap();
     let mut h = Harness::at_start();
@@ -731,7 +731,11 @@ fn opening_a_job_from_a_newer_version_warns_which_settings_this_one_will_leave_o
 fn a_file_named_on_the_command_line_opens_at_startup() {
     let dir = fresh_dir("argv");
     let path = dir.join("sign.ccjob");
-    std::fs::write(&path, cut_craft_core::file::save_job(&Document::default())).unwrap();
+    std::fs::write(
+        &path,
+        powerwhittle_core::file::save_job(&Document::default()),
+    )
+    .unwrap();
     let mut h = Harness::at_start();
     h.open_given(&path);
     assert_eq!(h.screen(), Screen::Job);
@@ -753,10 +757,10 @@ fn save_anyway_is_asked_in_the_window_not_by_a_dialog_that_can_hide_behind_it() 
     h.given_checks_found(
         &form,
         &post,
-        vec![cut_craft_core::preflight::Finding {
-            severity: cut_craft_core::preflight::Severity::Warning,
+        vec![powerwhittle_core::preflight::Finding {
+            severity: powerwhittle_core::preflight::Severity::Warning,
             message: "Air cutting".to_owned(),
-            check: cut_craft_core::preflight::Check::AirCutting,
+            check: powerwhittle_core::preflight::Check::AirCutting,
         }],
     );
     // asked over the window rather than by the system (a test opening one panics)
@@ -788,16 +792,16 @@ fn save_anyway_counts_only_for_the_save_it_answered() {
     let form = one_file_form();
     let post = h.form_post(&form).unwrap();
     let found = |severity, message: &str| {
-        vec![cut_craft_core::preflight::Finding {
+        vec![powerwhittle_core::preflight::Finding {
             severity,
             message: message.to_owned(),
-            check: cut_craft_core::preflight::Check::AirCutting,
+            check: powerwhittle_core::preflight::Check::AirCutting,
         }]
     };
     h.given_checks_found(
         &form,
         &post,
-        found(cut_craft_core::preflight::Severity::Error, "Too deep"),
+        found(powerwhittle_core::preflight::Severity::Error, "Too deep"),
     );
     h.given_save_anyway_agreed(&["Too deep"]);
     assert!(
@@ -814,7 +818,10 @@ fn save_anyway_counts_only_for_the_save_it_answered() {
     h.given_checks_found(
         &form,
         &post,
-        found(cut_craft_core::preflight::Severity::MustAsk, "Collet hits"),
+        found(
+            powerwhittle_core::preflight::Severity::MustAsk,
+            "Collet hits",
+        ),
     );
     assert!(h.ready_to_save(&form, false).is_none(), "asks again");
     assert!(h.asking_save_anyway());
@@ -829,10 +836,10 @@ fn saving_past_an_error_ticks_each_one_and_the_files_say_so() {
     h.given_checks_found(
         &form,
         &post,
-        vec![cut_craft_core::preflight::Finding {
-            severity: cut_craft_core::preflight::Severity::Error,
+        vec![powerwhittle_core::preflight::Finding {
+            severity: powerwhittle_core::preflight::Severity::Error,
             message: error.to_owned(),
-            check: cut_craft_core::preflight::Check::CanCut,
+            check: powerwhittle_core::preflight::Check::CanCut,
         }],
     );
     // asked, not refused: the error to tick on its own, and the job will not run
@@ -873,7 +880,7 @@ fn saving_past_an_error_ticks_each_one_and_the_files_say_so() {
 fn new_and_close_give_a_blank_job_and_classic_startup_flow_asks_first() {
     let mut h = Harness::at_start();
     h.given_options(|o| {
-        o.default_job = Some(cut_craft_core::document::Job {
+        o.default_job = Some(powerwhittle_core::document::Job {
             thickness: 12.0,
             ..Default::default()
         });
@@ -1124,10 +1131,10 @@ fn save_anyway_agrees_only_to_the_problems_it_showed() {
     let mut h = ready_for_output();
     let form = one_file_form();
     let post = h.form_post(&form).unwrap();
-    let finding = |message: &str| cut_craft_core::preflight::Finding {
-        severity: cut_craft_core::preflight::Severity::Warning,
+    let finding = |message: &str| powerwhittle_core::preflight::Finding {
+        severity: powerwhittle_core::preflight::Severity::Warning,
         message: message.to_owned(),
-        check: cut_craft_core::preflight::Check::AirCutting,
+        check: powerwhittle_core::preflight::Check::AirCutting,
     };
     h.given_checks_found(
         &form,
@@ -1159,7 +1166,7 @@ fn jobs_saved_by_powerwhittle_open_by_drop_like_any_other_job() {
     let dir = fresh_dir("pwjob");
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 10.0);
-    let bytes = cut_craft_core::file::save_job(h.doc());
+    let bytes = powerwhittle_core::file::save_job(h.doc());
     let job = dir.join("sign.pwjob");
     let template = dir.join("plate.pwjobt");
     std::fs::write(&job, &bytes).unwrap();

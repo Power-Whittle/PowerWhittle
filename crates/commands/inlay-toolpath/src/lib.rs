@@ -4,12 +4,12 @@
 //! material has no tabs to hold it, so the form (and the checks before cutting) warn in red
 //! that it comes loose: hold it down, or leave a thin skin to cut off by hand.
 
-use cut_craft_core::checks;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Move, Tool, contour_moves, cut_points, made_by};
-use cut_craft_core::{
+use powerwhittle_core::checks;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Move, Tool, contour_moves, cut_points, made_by};
+use powerwhittle_core::{
     Change, Command, CommandError, Form, Meta, ensure_positive, tool_does_not_fit,
 };
 use schemars::JsonSchema;
@@ -230,13 +230,13 @@ impl Command for InlayToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(InlayToolpath);
+    powerwhittle_core::contract_tests!(InlayToolpath);
 
     fn inlay(kind: InlayType, allowance: f64) -> Toolpath {
         let p = Params {
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn an_insert_or_hole_cut_right_through_is_warned_of_at_the_forms_foot() {
-        let mut doc = cut_craft_core::testing::document_with(vec![square(20.0, 20.0, 40.0)]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![square(20.0, 20.0, 40.0)]);
         doc.job.thickness = 6.0;
         let notes = |kind: InlayType, cut_depth: f64| {
             let p = Params {

@@ -1,9 +1,9 @@
 //! Toolpath Properties: a toolpath's name, whether it is shown and previewed, and its
 //! colour in a Toolpath Color preview.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::toolpath::{PREVIEW_COLOUR, SUMMARY_NOTES, Toolpath};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::toolpath::{PREVIEW_COLOUR, SUMMARY_NOTES, Toolpath};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -105,9 +105,9 @@ impl Command for ToolpathProperties {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, with_toolpath};
+    use powerwhittle_core::testing::{rejection, run_on, with_toolpath};
 
-    cut_craft_core::contract_tests!(ToolpathProperties, with_toolpath);
+    powerwhittle_core::contract_tests!(ToolpathProperties, with_toolpath);
 
     #[test]
     fn renames_and_hides_a_toolpath() {

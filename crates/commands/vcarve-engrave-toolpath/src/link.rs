@@ -3,10 +3,10 @@
 //! shape's edges, straight across where that stays inside the shape and otherwise along its
 //! centre lines.
 
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::medial::CentreLine;
-use cut_craft_core::toolpath::cut_points;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::medial::CentreLine;
+use powerwhittle_core::toolpath::cut_points;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 use std::sync::OnceLock;

@@ -1,9 +1,9 @@
 //! A toolpath form's Calculate pressed again: what it makes goes in place of what it made
 //! last time, so the job never gets a second copy.
 
-use cut_craft_core::Change;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::toolpath::{Tool, Toolpath};
+use powerwhittle_core::Change;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::toolpath::{Tool, Toolpath};
 
 fn toolpath(name: &str, group: Option<&str>) -> Toolpath {
     Toolpath {

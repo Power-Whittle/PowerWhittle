@@ -4,7 +4,7 @@
 //! the shipped weights from the official file. Small and Large both run; the weights say
 //! which.
 
-use cut_craft_depth::{Estimator, to_grey16};
+use powerwhittle_depth::{Estimator, to_grey16};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -12,7 +12,7 @@ fn main() -> ExitCode {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     let done = match args.as_slice() {
         [command, pth, out] if command.as_os_str() == "convert" => {
-            cut_craft_depth::convert(pth, out).map_err(|e| format!("conversion failed: {e}"))
+            powerwhittle_depth::convert(pth, out).map_err(|e| format!("conversion failed: {e}"))
         }
         [weights, photo, out] => run(weights, photo, out),
         _ => {

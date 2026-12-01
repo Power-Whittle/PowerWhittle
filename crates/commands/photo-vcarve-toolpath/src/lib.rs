@@ -1,15 +1,15 @@
 //! Photo V-Carve Toolpath (V-bit carved photo): a V-bit etches a picture as grooves, deeper (so
 //! wider) where it is darker, along parallel lines across it or along the selected vectors.
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{
     Move, MoveKind, Tool, ToolDatabase, ToolShape, cut_points, hatch_lines, made_by,
     project_onto_model,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -36,7 +36,7 @@ pub struct Params {
     /// toolpath templates and saved settings, which carve the other job's own picture
     #[schemars(skip)]
     #[serde(default)]
-    pub bitmap: Option<cut_craft_core::document::EntityId>,
+    pub bitmap: Option<powerwhittle_core::document::EntityId>,
     /// Below the material surface where the carving is (the floor of an earlier pocket)
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-group" = "Cutting Depths"))]
@@ -275,11 +275,11 @@ impl Command for PhotoVcarveToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Rect;
+    use powerwhittle_core::geometry::Rect;
 
     /// A 20 x 10 mm picture: black on the left half, white on the right.
     fn with_picture() -> Document {
-        let mut doc = cut_craft_core::testing::sample_document();
+        let mut doc = powerwhittle_core::testing::sample_document();
         let mut c = Change::builder(&doc);
         c.add_bitmap(Bitmap {
             name: "half".into(),
@@ -295,7 +295,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(PhotoVcarveToolpath, with_picture);
+    powerwhittle_core::contract_tests!(PhotoVcarveToolpath, with_picture);
 
     fn carve(p: &Params) -> Vec<Move> {
         let mut doc = with_picture();
@@ -325,7 +325,7 @@ mod tests {
         let change = c.finish();
         doc.apply(&change).unwrap();
         doc.selected_bitmaps = [other].into();
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<PhotoVcarveToolpath>();
         let mut again = doc.clone();
         again.apply(&r.recalculate(&doc, tp).unwrap()).unwrap();
@@ -366,7 +366,7 @@ mod tests {
     #[test]
     fn projected_onto_the_model_it_carves_below_its_surface() {
         // an all-black picture over the domed 40 mm job: 1 mm deep everywhere
-        let mut doc = cut_craft_core::testing::domed();
+        let mut doc = powerwhittle_core::testing::domed();
         let mut c = Change::builder(&doc);
         c.add_bitmap(Bitmap {
             name: "black".into(),

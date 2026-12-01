@@ -1,10 +1,10 @@
 //! Settings forms generated from a command's parameter schema, so no command writes UI.
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 mod inputs;
 pub use inputs::*;
@@ -261,7 +261,7 @@ pub struct Look<'a> {
     /// A picture by icon path, sized for a section; `None` when the icon is missing.
     pub picture: &'a dyn Fn(&str) -> Option<egui::Image<'static>>,
     /// The material's size in the units shown, for sums typed into number fields (W, H, T).
-    pub material: cut_craft_core::calc::Values,
+    pub material: powerwhittle_core::calc::Values,
     /// Draws a `tool` field, or a list of tools ([`TOOL_LISTS`]), in its place (the Bit
     /// Library's tools, which the form does not edit), and what follows the bit
     /// ([`AFTER_TOOL`]), given the field's key and the parameters holding it; `None` leaves
@@ -272,7 +272,7 @@ pub struct Look<'a> {
     /// nothing.
     pub group_end: Option<&'a GroupEnd<'a>>,
     /// The Materials Library, for `x-kind: material` fields; `None` shows them as text.
-    pub materials: Option<&'a cut_craft_core::material_library::MaterialLibrary>,
+    pub materials: Option<&'a powerwhittle_core::material_library::MaterialLibrary>,
     /// Draws a Sequence's samples and makes up a random one; `None` shows the box alone.
     pub pattern: Option<PatternMaker<'a>>,
     /// A toolpath's form: its cut depths turn red past the material's bottom
@@ -294,7 +294,7 @@ pub struct PatternMaker<'a> {
 
 impl Look<'_> {
     /// A look without pictures, tools, group ends or the Materials Library.
-    pub fn plain(units: Units, material: cut_craft_core::calc::Values) -> Self {
+    pub fn plain(units: Units, material: powerwhittle_core::calc::Values) -> Self {
         Look {
             units,
             picture: &no_picture,
@@ -322,12 +322,12 @@ pub fn unit_mm(units: Units) -> f64 {
 
 /// The job's material, in `units`, and its document variables, for [`Look::material`].
 pub fn material(
-    doc: &cut_craft_core::document::Document,
+    doc: &powerwhittle_core::document::Document,
     units: Units,
-) -> cut_craft_core::calc::Values {
+) -> powerwhittle_core::calc::Values {
     let factor = unit_mm(units);
     let job = &doc.job;
-    cut_craft_core::calc::Values {
+    powerwhittle_core::calc::Values {
         width: job.width / factor,
         height: job.height / factor,
         thickness: job.thickness / factor,
@@ -672,7 +672,7 @@ fn slide(
 /// The seed after `seed`: well away from it, the same every time, so a variation can be
 /// found again by stepping from the first.
 pub fn next_seed(seed: u32) -> u32 {
-    let mut random = cut_craft_core::random::Random(u64::from(seed));
+    let mut random = powerwhittle_core::random::Random(u64::from(seed));
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -691,9 +691,9 @@ pub fn next_seed(seed: u32) -> u32 {
 fn pick_material(
     ui: &mut egui::Ui,
     value: &mut Value,
-    library: Option<&cut_craft_core::material_library::MaterialLibrary>,
+    library: Option<&powerwhittle_core::material_library::MaterialLibrary>,
 ) -> bool {
-    use cut_craft_core::material_class::MaterialClass;
+    use powerwhittle_core::material_class::MaterialClass;
     let mut name = value.as_str().unwrap_or_default().to_owned();
     let Some(library) = library else {
         let changed = ui.text_edit_singleline(&mut name).changed();
@@ -702,7 +702,7 @@ fn pick_material(
         }
         return changed;
     };
-    let none = cut_craft_i18n::t!(NO_MATERIAL);
+    let none = powerwhittle_i18n::t!(NO_MATERIAL);
     let shown = if name.is_empty() {
         none.as_str()
     } else {
@@ -1066,14 +1066,14 @@ fn choices(s: &Value) -> Option<Vec<Choice>> {
 /// A form's text in the language in use, found by its English words (a setting's label, its
 /// tooltip, a choice, a group's or a tab's heading): the forms are made from the commands'
 /// own descriptions, so these have no names of their own. `locales/en/settings.ftl` holds
-/// every one (a test checks), under [`cut_craft_i18n::text_key`].
+/// every one (a test checks), under [`powerwhittle_i18n::text_key`].
 pub fn setting_text(english: &str) -> String {
-    cut_craft_i18n::tr_or(&setting_key(english), english)
+    powerwhittle_i18n::tr_or(&setting_key(english), english)
 }
 
 /// The key of a form's text: `setting-`, its first words and a check of all of it.
 pub fn setting_key(english: &str) -> String {
-    cut_craft_i18n::text_key("setting", english)
+    powerwhittle_i18n::text_key("setting", english)
 }
 
 fn sentence_case(key: &str) -> String {

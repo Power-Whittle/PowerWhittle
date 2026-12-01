@@ -7,7 +7,7 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 schemars.workspace = true
 serde.workspace = true
 cmd-layer-properties = { path = "../layer-properties" }
@@ -16,7 +16,7 @@ cmd-component-properties = { path = "../component-properties" }
 cmd-level-properties = { path = "../level-properties" }
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

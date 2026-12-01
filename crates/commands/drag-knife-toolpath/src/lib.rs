@@ -2,12 +2,12 @@
 //! the knife runs past the corner by its blade offset, lifts to the swivel depth and swings
 //! round the corner so the blade faces the new direction before cutting on.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::drag_knife::{Overrides, surface_top};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, cut_points, made_by, project_onto_model};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::drag_knife::{Overrides, surface_top};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, cut_points, made_by, project_onto_model};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -188,7 +188,7 @@ struct Pass<'a> {
 const OVERSHOOT_GAP: f64 = 0.25;
 
 /// Every span of `paths`, for overshoots to stop short of.
-fn spans(paths: &[&cut_craft_core::geometry::Path]) -> Vec<(Point, Point)> {
+fn spans(paths: &[&powerwhittle_core::geometry::Path]) -> Vec<(Point, Point)> {
     paths
         .iter()
         .flat_map(|path| {
@@ -391,7 +391,7 @@ impl Command for DragKnifeToolpath {
         let top = surface_top(doc, &p.name, &doc.toolpaths_before_made(), &ids, overrides)
             .map_err(CommandError::Failed)?;
         let safe = doc.job.clearance;
-        let all: Vec<&cut_craft_core::geometry::Path> = doc.vectors.values().collect();
+        let all: Vec<&powerwhittle_core::geometry::Path> = doc.vectors.values().collect();
         let all = spans(&all);
         let room = |from: Point, dir: Point| room(&all, from, dir, p.overshoot.max(0.0));
         // the blade starts out facing along +X
@@ -452,11 +452,11 @@ impl Command for DragKnifeToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(DragKnifeToolpath);
+    powerwhittle_core::contract_tests!(DragKnifeToolpath);
 
     /// A 3 mm cut (all of a 3 mm spring travel), swivelling 0.5 mm down.
     fn deep() -> Params {
@@ -601,7 +601,7 @@ mod tests {
             ..deep()
         };
         let t = cut(vec![square(0.0, 0.0, 10.0), open], &p);
-        let safe = cut_craft_core::document::Job::default().clearance;
+        let safe = powerwhittle_core::document::Job::default().clearance;
         assert!(
             t.moves
                 .iter()
@@ -622,14 +622,14 @@ mod tests {
 
     /// A job with a square to cut and `before` already in the toolpath list.
     fn job_with(before: &[(&str, serde_json::Value)]) -> Document {
-        let mut doc = cut_craft_core::testing::document_with(vec![square(0.0, 0.0, 10.0)]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![square(0.0, 0.0, 10.0)]);
         for (i, (strategy, params)) in before.iter().enumerate() {
             let mut t = cut(vec![square(50.0, 50.0, 5.0)], &deep());
             t.name = format!("{strategy} {i}");
             t.strategy = (*strategy).into();
             t.params = params.clone();
             doc.toolpaths
-                .insert(cut_craft_core::document::EntityId(1000 + i as u64), t);
+                .insert(powerwhittle_core::document::EntityId(1000 + i as u64), t);
         }
         doc
     }
@@ -704,9 +704,9 @@ mod tests {
     fn made_again_it_looks_only_at_the_toolpaths_above_it() {
         let mut doc = job_with(&[("pocket_toolpath", serde_json::json!({}))]);
         // the knife at the top, the pocket under it
-        doc.remaking = Some(cut_craft_core::document::EntityId(1));
+        doc.remaking = Some(powerwhittle_core::document::EntityId(1));
         assert!(DragKnifeToolpath::run(&doc, &Params::default()).is_ok());
-        doc.remaking = Some(cut_craft_core::document::EntityId(2000));
+        doc.remaking = Some(powerwhittle_core::document::EntityId(2000));
         assert!(DragKnifeToolpath::run(&doc, &Params::default()).is_err());
     }
 
@@ -747,9 +747,9 @@ mod tests {
     fn an_overshoot_never_runs_into_another_vector() {
         // a line 0.6 past the square's right edge: the overshoot stops 0.25 short of it
         let wall = Path::polyline(&[Point::new(10.6, -5.0), Point::new(10.6, 15.0)], false);
-        let mut doc = cut_craft_core::testing::document_with(vec![square(0.0, 0.0, 10.0)]);
+        let mut doc = powerwhittle_core::testing::document_with(vec![square(0.0, 0.0, 10.0)]);
         doc.vectors
-            .insert(cut_craft_core::document::EntityId(99), wall);
+            .insert(powerwhittle_core::document::EntityId(99), wall);
         let change = DragKnifeToolpath::run(&doc, &deep()).unwrap();
         let mut done = doc.clone();
         done.apply(&change).unwrap();

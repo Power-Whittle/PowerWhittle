@@ -9,10 +9,10 @@ use super::{
     paint_focus_ring, show_page,
 };
 use crate::options::WindowLayout;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::Units;
-use cut_craft_core::file::{JOB_EXTENSIONS, TEMPLATE_EXTENSIONS};
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::file::{JOB_EXTENSIONS, TEMPLATE_EXTENSIONS};
+use powerwhittle_i18n::tr;
 
 /// Where a crash log is kept when the person chose not to send crash logs.
 const LAST_CRASH: &str = "last-crash.log";
@@ -143,7 +143,7 @@ impl CutCraftApp {
             return;
         };
         let mut c = Change::builder(&self.doc);
-        c.set_job(cut_craft_core::document::Job {
+        c.set_job(powerwhittle_core::document::Job {
             units,
             ..self.doc.job
         });
@@ -169,7 +169,7 @@ impl CutCraftApp {
             return;
         };
         let mut c = Change::builder(&self.doc);
-        c.set_job(cut_craft_core::document::Job {
+        c.set_job(powerwhittle_core::document::Job {
             resolution,
             ..self.doc.job
         });
@@ -243,7 +243,7 @@ impl CutCraftApp {
             }
             "pp" => self.install_post(path),
             e if files::TOOL_FILE_EXTENSIONS.contains(&e) && e != "json" => self.import_tools(path),
-            _ if self.screen != Screen::Job => self.status.set_message(&cut_craft_i18n::tr!(
+            _ if self.screen != Screen::Job => self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-open-a-job-to-import",
                 file = file_name(path).clone()
             )),
@@ -262,9 +262,9 @@ impl CutCraftApp {
                     .map(|d| d.join(LAST_CRASH))
                     .filter(|path| std::fs::write(path, &crash).is_ok());
                 self.status.set_message(&kept.map_or_else(
-                    || cut_craft_i18n::tr!("status-closed-with-error"),
+                    || powerwhittle_i18n::tr!("status-closed-with-error"),
                     |p| {
-                        cut_craft_i18n::tr!(
+                        powerwhittle_i18n::tr!(
                             "status-closed-with-error-log",
                             path = p.display().to_string()
                         )
@@ -276,7 +276,7 @@ impl CutCraftApp {
                     .options
                     .bug_reports
                     .install_id
-                    .get_or_insert_with(cut_craft_bug_report::relay::new_install_id)
+                    .get_or_insert_with(powerwhittle_bug_report::relay::new_install_id)
                     .clone();
                 self.save_options();
                 self.reporter.computer_details = self.options.bug_reports.computer_details;
@@ -294,7 +294,7 @@ impl CutCraftApp {
         self.bug_route();
         let mut reporter = std::mem::replace(
             &mut self.reporter,
-            cut_craft_bug_report::Reporter::new("", None),
+            powerwhittle_bug_report::Reporter::new("", None),
         );
         let state = || self.bug_state();
         let pick = || {
@@ -311,7 +311,7 @@ impl CutCraftApp {
             let url = crate::languages::wording_issues(&in_use);
             Some((in_use.name, url))
         };
-        let host = cut_craft_bug_report::Host {
+        let host = powerwhittle_bug_report::Host {
             state: &state,
             pick_pictures: &pick,
             translation: &translation,
@@ -326,13 +326,13 @@ impl CutCraftApp {
     /// Where Report a Bug sends to, as Options says now: the bug-report service (with this
     /// install's number, made the first time) unless the person chose their own GitHub CLI.
     fn bug_route(&mut self) {
-        use cut_craft_bug_report::send::Route;
+        use powerwhittle_bug_report::send::Route;
         let service = if cfg!(test) {
             // tests never reach the live service
             None
         } else {
             Some(
-                cut_craft_env::var(super::BUG_SERVICE_VARIABLE)
+                powerwhittle_env::var(super::BUG_SERVICE_VARIABLE)
                     .unwrap_or_else(|| super::BUG_SERVICE.to_owned()),
             )
         };
@@ -344,7 +344,7 @@ impl CutCraftApp {
         if matches!(self.reporter.route, Route::Service(_)) && self.reporter.install.is_empty() {
             let fresh = self.options.bug_reports.install_id.is_none();
             self.reporter.install = (self.options.bug_reports.install_id)
-                .get_or_insert_with(cut_craft_bug_report::relay::new_install_id)
+                .get_or_insert_with(powerwhittle_bug_report::relay::new_install_id)
                 .clone();
             if fresh {
                 self.save_options();
@@ -715,7 +715,7 @@ impl CutCraftApp {
     /// One of the top bar's snapping switches, the other way, kept with the options.
     pub(super) fn toggle_snapping(
         &mut self,
-        which: fn(&mut cut_craft_core::snap::SnapOptions) -> &mut bool,
+        which: fn(&mut powerwhittle_core::snap::SnapOptions) -> &mut bool,
     ) {
         *which(&mut self.options.snapping) ^= true;
         self.save_options();
@@ -728,7 +728,7 @@ impl CutCraftApp {
     /// names are short and the drop-downs have no icons; narrower still, long names are cut
     /// short in their drop-downs, and the middle is clipped to the room between the ends.
     pub(super) fn top_bar(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Top bar");
+        powerwhittle_bug_report::mark(ui, "Top bar");
         let edge = ui.spacing().interact_size.y;
         let gap = ui.spacing().item_spacing.x;
         let (mut clicked, mut apply) = (None::<&str>, None::<(&str, Value)>);
@@ -906,7 +906,7 @@ impl CutCraftApp {
     }
 
     /// The job the views show: while Job Setup is open, the one being set up.
-    pub(super) fn shown_job(&self) -> cut_craft_core::document::Job {
+    pub(super) fn shown_job(&self) -> powerwhittle_core::document::Job {
         self.form
             .as_ref()
             .filter(|f| f.id == "job_setup")
@@ -924,7 +924,7 @@ impl CutCraftApp {
             }
             _ => self
                 .status
-                .set_message(&cut_craft_i18n::tr!("status-select-to-zoom")),
+                .set_message(&powerwhittle_i18n::tr!("status-select-to-zoom")),
         }
     }
 }
@@ -1039,7 +1039,7 @@ pub(super) fn tiling_on(tiles: usize) -> String {
 /// each is saved once per tile while tiling is on.
 pub(super) fn files_section(
     ui: &mut egui::Ui,
-    doc: &cut_craft_core::document::Document,
+    doc: &powerwhittle_core::document::Document,
     plan: &Result<Vec<Vec<EntityId>>, String>,
     split: Option<&str>,
 ) {

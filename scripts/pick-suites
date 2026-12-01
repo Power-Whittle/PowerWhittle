@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / ".config" / "test-suites.toml"
-APP_PACKAGE = "cut-craft"
+APP_PACKAGE = "powerwhittle"
 APP_SRC = "crates/app/src/"
 
 

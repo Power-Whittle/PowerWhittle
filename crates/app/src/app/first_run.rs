@@ -6,12 +6,12 @@
 
 use super::CutCraftApp;
 use crate::options::{CrashLogs, WindowLayout};
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::{Job, Units};
-use cut_craft_core::toolpath::ToolDatabase;
-use cut_craft_i18n::tr;
-use cut_craft_machines::{Controller, Machine, Machines};
 use eframe::egui;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::{Job, Units};
+use powerwhittle_core::toolpath::ToolDatabase;
+use powerwhittle_i18n::tr;
+use powerwhittle_machines::{Controller, Machine, Machines};
 
 const MM_PER_INCH: f64 = 25.4;
 /// The thickness offered to start with: 18 mm, or 3/4 inch (common plywood and MDF).
@@ -22,8 +22,8 @@ const THICKNESS_INCH: f64 = 0.75 * MM_PER_INCH;
 const BED_MM: [f64; 2] = [600.0, 400.0];
 const BED_INCH: [f64; 2] = [24.0 * MM_PER_INCH, 16.0 * MM_PER_INCH];
 /// The starter tool groups, by units.
-const METRIC_TOOLS: &str = cut_craft_core::toolpath::STARTER_METRIC;
-const IMPERIAL_TOOLS: &str = cut_craft_core::toolpath::STARTER_IMPERIAL;
+const METRIC_TOOLS: &str = powerwhittle_core::toolpath::STARTER_METRIC;
+const IMPERIAL_TOOLS: &str = powerwhittle_core::toolpath::STARTER_IMPERIAL;
 /// What a machine not in the list is called.
 const MY_MACHINE: &str = "My Machine";
 
@@ -68,7 +68,7 @@ pub(super) struct Setup {
 impl Setup {
     pub fn new() -> Self {
         Self {
-            catalogue: cut_craft_machines::catalogue(),
+            catalogue: powerwhittle_machines::catalogue(),
             maker: Maker::Unpicked,
             model: None,
             bed: BED_MM,
@@ -310,7 +310,7 @@ impl CutCraftApp {
         // the layout question's pictures
         super::help::load_pictures(ctx);
         egui::Modal::new(egui::Id::unique("first_run")).show(ctx, |ui| {
-            cut_craft_bug_report::mark(ui, "First-time setup");
+            powerwhittle_bug_report::mark(ui, "First-time setup");
             ui.set_width(ui.spacing().interact_size.x * 14.0);
             // five questions and the layouts' pictures: they scroll on a short screen, and
             // Start and Skip stay in sight under them
@@ -411,7 +411,7 @@ impl CutCraftApp {
     }
 
     fn machine_question(ui: &mut egui::Ui, setup: &mut Setup) {
-        let makers = cut_craft_machines::makers(&setup.catalogue);
+        let makers = powerwhittle_machines::makers(&setup.catalogue);
         let shown = match &setup.maker {
             Maker::Unpicked => tr!("first-run-pick-the-maker"),
             Maker::Named(m) => m.clone(),
@@ -501,7 +501,7 @@ impl CutCraftApp {
     /// answered, and the starter tools in those units first.
     pub(super) fn finish_first_run(&mut self, setup: &Setup) {
         // run again, setup rewrites My Machine and the layout: what was there is kept first
-        self.back_up_before(cut_craft_backup::Reason::BeforeSetup);
+        self.back_up_before(powerwhittle_backup::Reason::BeforeSetup);
         let job = setup.job();
         let mut name = None;
         if let Some(machine) = setup.machine() {
@@ -531,14 +531,14 @@ impl CutCraftApp {
             && !self.session.is_dirty(&self.history);
         if blank && !self.options.job_defaults.classic_startup {
             self.start_blank_job();
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-set-up-blank",
                 machine = machine.clone(),
                 size = size.clone()
             ));
             return;
         }
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-set-up-start",
             machine = machine,
             size = size
@@ -593,7 +593,7 @@ impl CutCraftApp {
         self.options.first_run_done = true;
         self.save_options();
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-setup-skipped"));
+            .set_message(&powerwhittle_i18n::tr!("status-setup-skipped"));
     }
 }
 

@@ -1,8 +1,8 @@
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Anchor;
-use cut_craft_core::{Change, CommandError};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Anchor;
+use powerwhittle_core::{Change, CommandError};
 
 fn doc_with_squares() -> Document {
     let mut doc = Document::default();
@@ -92,7 +92,7 @@ fn align_selected_moves_each_path_by_an_offset_from_its_bounds() {
 
 mod components {
     use super::*;
-    use cut_craft_core::testing::domed;
+    use powerwhittle_core::testing::domed;
 
     fn dome_selected() -> Document {
         let mut doc = domed();
@@ -154,7 +154,7 @@ mod components {
 
     #[test]
     fn rotating_a_ramp_turns_its_slope() {
-        use cut_craft_core::component::{Combine, Component};
+        use powerwhittle_core::component::{Combine, Component};
         let mut doc = Document::default();
         let ramp = Component::from_fn(
             "ramp",
@@ -181,8 +181,8 @@ mod components {
 
     #[test]
     fn fade_and_tilt_anchors_move_with_it() {
-        use cut_craft_core::component::Tilt;
-        use cut_craft_core::params::Xy;
+        use powerwhittle_core::component::Tilt;
+        use powerwhittle_core::params::Xy;
         let mut doc = dome_selected();
         let mut k = doc.components[&EntityId(1)].clone();
         k.shaping.tilt = Some(Tilt {
@@ -279,7 +279,8 @@ fn spacing_spaces_whole_groups() {
     c.select(ids.clone());
     doc.apply(&c.finish()).unwrap();
     let change =
-        Change::space_selected(&doc, false, cut_craft_core::Sequence::ByPosition, false).unwrap();
+        Change::space_selected(&doc, false, powerwhittle_core::Sequence::ByPosition, false)
+            .unwrap();
     doc.apply(&change).unwrap();
     let x = |i: usize| doc.vectors[&ids[i]].bounds().min.x;
     assert!(
@@ -378,9 +379,9 @@ fn a_dimension_copied_onto_itself_is_still_a_dimension() {
 
 mod rotary_solids {
     use super::*;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::glam::DVec3;
 
     /// A rotary job 40 mm across, its axis along `along`, holding a full 3D model: one
     /// triangle, at A=0 straight up 10 from the axis and one turned a quarter round.

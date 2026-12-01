@@ -1,8 +1,8 @@
 use super::{Anchor, Settings3d};
 use cmd_component_properties::Params;
-use cut_craft_core::document::EntityId;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::params::Xy;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::params::Xy;
 
 fn popup() -> Settings3d {
     Settings3d::open(EntityId(1), Params::default(), egui::pos2(0.0, 0.0))

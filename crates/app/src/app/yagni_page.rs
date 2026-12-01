@@ -7,8 +7,8 @@
 use super::CutCraftApp;
 use super::shortcut_groups::{Grouping, ShortcutGroup};
 use crate::options::Yagni;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_i18n::tr;
 use std::sync::OnceLock;
 
 /// A drawing tool that keeps settings: its id and its group.

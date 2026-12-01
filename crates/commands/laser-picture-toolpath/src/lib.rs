@@ -2,11 +2,11 @@
 //! the picture is, or (dithered) switching full on and off to give the tones.
 
 use cmd_laser_cut_fill_toolpath::laser;
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, cut_points, hatch_lines, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, cut_points, hatch_lines, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -275,11 +275,11 @@ impl Command for LaserPictureToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::toolpath::Toolpath;
 
     /// A 10 x 2 mm picture: black, then 25 % grey, then white, left to right.
     fn with_picture() -> Document {
-        let mut doc = cut_craft_core::testing::sample_document();
+        let mut doc = powerwhittle_core::testing::sample_document();
         let mut c = Change::builder(&doc);
         c.add_bitmap(Bitmap {
             name: "tones".into(),
@@ -295,7 +295,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(LaserPictureToolpath, with_picture);
+    powerwhittle_core::contract_tests!(LaserPictureToolpath, with_picture);
 
     fn burn(p: &Params) -> Toolpath {
         let mut doc = with_picture();
@@ -327,7 +327,7 @@ mod tests {
     fn vectors_off_the_picture_are_told_to_go_over_it() {
         let mut doc = with_picture();
         let mut c = Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(100.0, 100.0, 10.0));
+        let id = c.add(powerwhittle_core::testing::square(100.0, 100.0, 10.0));
         c.select([id]);
         doc.apply(&c.finish()).unwrap();
         let why = LaserPictureToolpath::run(

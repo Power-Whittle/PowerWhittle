@@ -75,7 +75,7 @@ fn line_pictures() {
         })
         .collect();
     let line = Path::polyline(&pts, false);
-    let doc = cut_craft_core::testing::document_with(vec![line]);
+    let doc = powerwhittle_core::testing::document_with(vec![line]);
     for (key, style) in [
         ("folk_mix", Style::FolkMix),
         ("scrolls", Style::Scrolls),
@@ -100,8 +100,8 @@ fn line_pictures() {
         after.apply(&Embellish::run(&doc, &p).unwrap()).unwrap();
         let part = after.components.values().next().unwrap();
         shade(part, &out.join(format!("line-{key}.png")));
-        let shape = cut_craft_core::testing::square(0.0, 0.0, 160.0);
-        let boxed = cut_craft_core::testing::document_with(vec![shape]);
+        let shape = powerwhittle_core::testing::square(0.0, 0.0, 160.0);
+        let boxed = powerwhittle_core::testing::document_with(vec![shape]);
         let mut after = boxed.clone();
         after.apply(&Embellish::run(&boxed, &p).unwrap()).unwrap();
         let part = after.components.values().next().unwrap();
@@ -116,7 +116,7 @@ fn sequence_pictures() {
     let pts: Vec<Point> = (0..=100)
         .map(|i| Point::new(10.0 + f64::from(i) * 3.0, 50.0))
         .collect();
-    let doc = cut_craft_core::testing::document_with(vec![Path::polyline(&pts, false)]);
+    let doc = powerwhittle_core::testing::document_with(vec![Path::polyline(&pts, false)]);
     for (key, style, sequence) in [
         ("chevrons-111000222", Style::Chevrons, "111000222"),
         ("chevrons-turns", Style::Chevrons, "1,1/4,R1/4,2,2/4,R2/4"),
@@ -347,7 +347,7 @@ fn pictures() {
             {
                 continue;
             }
-            let doc = cut_craft_core::testing::document_with(shape.clone());
+            let doc = powerwhittle_core::testing::document_with(shape.clone());
             let t = std::time::Instant::now();
             let change = Embellish::run(&doc, p).unwrap();
             let ms = t.elapsed().as_millis();

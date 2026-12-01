@@ -4,9 +4,9 @@
 //! inches to the nearest 1/16, millimetres to the tenth.
 
 use super::escape;
-use cut_craft_core::cut_list::plan::{Grain, Placement, Plan, Reason, Rect, Route};
-use cut_craft_core::cut_list::{Area, AreaKind, CutList, shop_size};
-use cut_craft_core::document::Units;
+use powerwhittle_core::cut_list::plan::{Grain, Placement, Plan, Reason, Rect, Route};
+use powerwhittle_core::cut_list::{Area, AreaKind, CutList, shop_size};
+use powerwhittle_core::document::Units;
 use std::fmt::Write as _;
 
 const SHEET: &str = "#ded2be";
@@ -369,8 +369,8 @@ impl Svg {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::cut_list::plan::{Sheet, Size};
-    use cut_craft_core::cut_list::{AreaShape, CutStock, SheetPhoto};
+    use powerwhittle_core::cut_list::plan::{Sheet, Size};
+    use powerwhittle_core::cut_list::{AreaShape, CutStock, SheetPhoto};
 
     #[test]
     fn a_sheet_s_areas_are_drawn_but_never_its_photo() {

@@ -12,7 +12,7 @@ pub(super) fn load_slot(ui: &mut egui::Ui, changer: &Changer, tool: &str) -> Opt
     let shown = now.map_or_else(|| "(not loaded)".to_owned(), |n| format!("T{n}"));
     let mut chosen = None;
     ui.horizontal(|ui| {
-        ui.label(cut_craft_i18n::tr!(
+        ui.label(powerwhittle_i18n::tr!(
             "tool-database-loaded-in",
             machine = changer.machine.clone()
         ));
@@ -20,7 +20,7 @@ pub(super) fn load_slot(ui: &mut egui::Ui, changer: &Changer, tool: &str) -> Opt
             .selected_text(shown)
             .show_ui(ui, |ui| {
                 if ui
-                    .selectable_label(now.is_none(), cut_craft_i18n::t!("(not loaded)"))
+                    .selectable_label(now.is_none(), powerwhittle_i18n::t!("(not loaded)"))
                     .clicked()
                 {
                     chosen = Some(0);
@@ -38,7 +38,7 @@ pub(super) fn load_slot(ui: &mut egui::Ui, changer: &Changer, tool: &str) -> Opt
                 }
             });
     });
-    ui.weak(cut_craft_i18n::t!(
+    ui.weak(powerwhittle_i18n::t!(
         "The slot it is loaded in becomes its bit number"
     ));
     chosen
@@ -97,7 +97,7 @@ pub(super) fn tool_details(
     (groups, formats): (&[String], &mut BTreeMap<String, String>),
     (look, loaded, taken): (&Look, Option<(&str, usize)>, &[String]),
     material: &str,
-    library: Option<&cut_craft_core::material_library::MaterialLibrary>,
+    library: Option<&powerwhittle_core::material_library::MaterialLibrary>,
 ) {
     // the drawing in a card of its own right of Bit Info, so it does not push the cutting
     // data down; under it when the window is too narrow for both
@@ -127,7 +127,7 @@ pub(super) fn tool_details(
         .iter()
         .any(|m| m.material.eq_ignore_ascii_case(material));
     if !material.is_empty() && !own {
-        ui.weak(cut_craft_i18n::tr!(
+        ui.weak(powerwhittle_i18n::tr!(
             "tool-database-no-data-yet",
             material = material.to_string()
         ));
@@ -155,7 +155,7 @@ pub(super) fn copy_settings_from(ui: &mut egui::Ui, tool: &mut Tool, material: &
         return;
     }
     ui.horizontal(|ui| {
-        ui.label(cut_craft_i18n::t!("Copy settings from"));
+        ui.label(powerwhittle_i18n::t!("Copy settings from"));
         egui::ComboBox::from_id_salt("copy_cutting_from")
             .selected_text("another material…")
             .show_ui(ui, |ui| {
@@ -191,7 +191,7 @@ pub(super) fn name_format(
     tool: &mut Tool,
     formats: &mut BTreeMap<String, String>,
 ) {
-    use cut_craft_core::tool_names::type_key;
+    use powerwhittle_core::tool_names::type_key;
     let key = type_key(tool.shape);
     ui.vertical(|ui| {
         ui.add(
@@ -199,7 +199,7 @@ pub(super) fn name_format(
                 .hint_text("{Bit Type} {Diameter|F}")
                 .desired_width(f32::INFINITY),
         )
-        .on_hover_hint(cut_craft_i18n::t!(
+        .on_hover_hint(powerwhittle_i18n::t!(
             "The name made from the tool's own sizes: leave empty to type the name. \
              Modifiers: |U upper case, |L lower case, |0.00 decimals, |F inches as a \
              fraction"
@@ -215,7 +215,7 @@ pub(super) fn name_format_buttons(
     formats: &mut BTreeMap<String, String>,
     key: &str,
 ) {
-    use cut_craft_core::tool_names::VARIABLES;
+    use powerwhittle_core::tool_names::VARIABLES;
     egui::ComboBox::from_id_salt("name_variable")
         .selected_text("Add variable")
         .show_ui(ui, |ui| {
@@ -226,8 +226,8 @@ pub(super) fn name_format_buttons(
             }
         });
     if ui
-        .button(cut_craft_i18n::t!("Set as Default"))
-        .on_hover_hint(cut_craft_i18n::t!(
+        .button(powerwhittle_i18n::t!("Set as Default"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "New bits of this type are named by this format"
         ))
         .clicked()
@@ -236,8 +236,8 @@ pub(super) fn name_format_buttons(
     }
     if let Some(default) = formats.get(key).filter(|d| **d != tool.name_format)
         && ui
-            .button(cut_craft_i18n::t!("Restore"))
-            .on_hover_hint(cut_craft_i18n::tr!(
+            .button(powerwhittle_i18n::t!("Restore"))
+            .on_hover_hint(powerwhittle_i18n::tr!(
                 "tool-database-back-to-default",
                 default = default.clone()
             ))
@@ -253,18 +253,18 @@ pub(super) fn form_row(ui: &mut egui::Ui, tool: &mut Tool, look: &Look) {
     if tool.shape != ToolShape::FormTool {
         return;
     }
-    ui.label(cut_craft_i18n::t!("Form"));
+    ui.label(powerwhittle_i18n::t!("Form"));
     ui.horizontal(|ui| {
         let use_it = ui
             .add_enabled(
                 look.profile.is_some(),
-                egui::Button::new(cut_craft_i18n::t!("Use Selected Vector")),
+                egui::Button::new(powerwhittle_i18n::t!("Use Selected Vector")),
             )
-            .on_hover_hint(cut_craft_i18n::t!(
+            .on_hover_hint(powerwhittle_i18n::t!(
                 "Half the tool's section, drawn upright: the axis at its left, the \
                  tip at its lowest point"
             ))
-            .on_disabled_hover_text(cut_craft_i18n::t!(
+            .on_disabled_hover_text(powerwhittle_i18n::t!(
                 "Select one open vector in the job first"
             ));
         if use_it.clicked()
@@ -273,9 +273,9 @@ pub(super) fn form_row(ui: &mut egui::Ui, tool: &mut Tool, look: &Look) {
             tool.set_form(path);
         }
         ui.weak(if tool.form.is_empty() {
-            cut_craft_i18n::t!("no profile yet")
+            powerwhittle_i18n::t!("no profile yet")
         } else {
-            cut_craft_i18n::tr!("tool-database-points", count = tool.form.len())
+            powerwhittle_i18n::tr!("tool-database-points", count = tool.form.len())
         });
     });
     ui.end_row();
@@ -290,7 +290,7 @@ pub(super) fn tool_info(
     (loaded, taken): (Option<(&str, usize)>, &[String]),
 ) {
     egui::Grid::new("tool_info").num_columns(2).show(ui, |ui| {
-        ui.label(cut_craft_i18n::t!("Name"));
+        ui.label(powerwhittle_i18n::t!("Name"));
         // a name made from its name format is not typed
         ui.add_enabled(
             tool.name_format.is_empty(),
@@ -298,18 +298,18 @@ pub(super) fn tool_info(
         );
         ui.end_row();
         // under the name it makes (rather than in a dialog of its own)
-        ui.label(cut_craft_i18n::t!("Name Format"));
+        ui.label(powerwhittle_i18n::t!("Name Format"));
         name_format(ui, tool, formats);
         ui.end_row();
-        ui.label(cut_craft_i18n::t!("Manufacturer"))
-            .on_hover_hint(cut_craft_i18n::t!("Who makes the bit, for the name format's {Manufacturer}; leave it empty if you don't know"));
+        ui.label(powerwhittle_i18n::t!("Manufacturer"))
+            .on_hover_hint(powerwhittle_i18n::t!("Who makes the bit, for the name format's {Manufacturer}; leave it empty if you don't know"));
         ui.add(
             egui::TextEdit::singleline(&mut tool.manufacturer)
-                .hint_text(cut_craft_i18n::t!("e.g. Amana, Whiteside"))
+                .hint_text(powerwhittle_i18n::t!("e.g. Amana, Whiteside"))
                 .desired_width(f32::INFINITY),
         );
         ui.end_row();
-        ui.label(cut_craft_i18n::t!("Bit Type"));
+        ui.label(powerwhittle_i18n::t!("Bit Type"));
         ui.horizontal(|ui| {
             tool_type(ui, tool);
             // the tool's own units beside it, whatever the job's: a 6 mm end mill reads
@@ -321,19 +321,19 @@ pub(super) fn tool_info(
                     "mm"
                 })
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut tool.units, Units::Mm, cut_craft_i18n::t!("mm"));
-                    ui.selectable_value(&mut tool.units, Units::Inch, cut_craft_i18n::t!("inches"));
+                    ui.selectable_value(&mut tool.units, Units::Mm, powerwhittle_i18n::t!("mm"));
+                    ui.selectable_value(&mut tool.units, Units::Inch, powerwhittle_i18n::t!("inches"));
                 })
                 .response
-                .on_hover_hint(cut_craft_i18n::t!("Units: how this bit's lengths read; the bit stays the same size"));
-            ui.checkbox(&mut tool.drill_only, cut_craft_i18n::t!("Drill only")).on_hover_hint(cut_craft_i18n::t!("A drill (twist or brad-point) cuts only straight down. Any toolpath but \
+                .on_hover_hint(powerwhittle_i18n::t!("Units: how this bit's lengths read; the bit stays the same size"));
+            ui.checkbox(&mut tool.drill_only, powerwhittle_i18n::t!("Drill only")).on_hover_hint(powerwhittle_i18n::t!("A drill (twist or brad-point) cuts only straight down. Any toolpath but \
                  Drilling that uses it is warned of in red, as moved sideways it can snap or \
                  tear the work"),
             );
         });
         ui.end_row();
         // stands in for dragging a tool between groups
-        ui.label(cut_craft_i18n::t!("Group"));
+        ui.label(powerwhittle_i18n::t!("Group"));
         egui::ComboBox::from_id_salt("tool_group")
             .selected_text(if tool.group.is_empty() {
                 "(top)"
@@ -341,20 +341,20 @@ pub(super) fn tool_info(
                 &tool.group
             })
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut tool.group, String::new(), cut_craft_i18n::t!("(top)"));
+                ui.selectable_value(&mut tool.group, String::new(), powerwhittle_i18n::t!("(top)"));
                 for g in groups {
                     ui.selectable_value(&mut tool.group, g.clone(), g);
                 }
             });
         ui.end_row();
-        ui.label(cut_craft_i18n::t!("Bit Number"))
-            .on_hover_hint(cut_craft_i18n::t!("The post's [T] for this bit without a tool changer, and its holder for Load by Bit Number; 0 for none"));
+        ui.label(powerwhittle_i18n::t!("Bit Number"))
+            .on_hover_hint(powerwhittle_i18n::t!("The post's [T] for this bit without a tool changer, and its holder for Load by Bit Number; 0 for none"));
         // a tool in a tool changer is numbered by its slot: change the slot, not the number
         match loaded {
             Some((machine, slot)) => {
                 ui.horizontal(|ui| {
                     ui.add_enabled(false, Number::new(&mut tool.number).name("Bit Number"));
-                    ui.weak(cut_craft_i18n::tr!("tool-database-from-slot", slot = slot, machine = machine.to_string()));
+                    ui.weak(powerwhittle_i18n::tr!("tool-database-from-slot", slot = slot, machine = machine.to_string()));
                 });
             }
             None => {
@@ -374,7 +374,7 @@ pub(super) fn tool_info(
             ui.end_row();
         }
         form_row(ui, tool, look);
-        ui.label(cut_craft_i18n::t!("Notes"));
+        ui.label(powerwhittle_i18n::t!("Notes"));
         ui.add(
             egui::TextEdit::multiline(&mut tool.notes)
                 .desired_rows(NOTES_ROWS)
@@ -394,7 +394,7 @@ pub fn sharing_number(tools: &[Tool], i: usize) -> Vec<String> {
         .iter()
         .enumerate()
         .filter(|&(j, t)| j != i && t.number == tool.number && t.name != tool.name)
-        .filter(|(_, t)| !t.group.starts_with(cut_craft_core::toolpath::CATALOGUES))
+        .filter(|(_, t)| !t.group.starts_with(powerwhittle_core::toolpath::CATALOGUES))
         .map(|(_, t)| t.name.clone())
         .collect()
 }
@@ -437,8 +437,8 @@ pub(super) fn geometry(ui: &mut egui::Ui, tool: &mut Tool) {
         egui::Grid::new("tool_geometry")
             .num_columns(2)
             .show(ui, |ui| {
-                ui.label(cut_craft_i18n::t!("Kerf"))
-                    .on_hover_hint(cut_craft_i18n::t!(
+                ui.label(powerwhittle_i18n::t!("Kerf"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "The width the laser burns (its diameter): Cut Outside and Cut Inside \
                      keep half of it off the line"
                     ));
@@ -454,8 +454,8 @@ pub(super) fn geometry(ui: &mut egui::Ui, tool: &mut Tool) {
             if tool.shape == ToolShape::ThreadMill {
                 thread_mill(ui, tool);
             }
-            ui.label(cut_craft_i18n::t!("Number of Flutes"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.label(powerwhittle_i18n::t!("Number of Flutes"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "How many cutting edges the bit has, for the chip load"
                 ));
             ui.add(
@@ -472,8 +472,8 @@ pub(super) fn geometry(ui: &mut egui::Ui, tool: &mut Tool) {
 /// Stick-out: how far the bit pokes out below the collet nut, with what is taken while it
 /// is not set.
 pub(super) fn stickout_row(ui: &mut egui::Ui, tool: &mut Tool) {
-    ui.label(cut_craft_i18n::t!("Stick-out"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Stick-out"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "How far the bit pokes out below the collet nut, from its tip up to the nut's face. \
          Measure it once the bit is tightened in. On a deep cut the collet nut and spindle \
          can hit material beside the cut: the preview and Save Toolpaths warn of it. 0 for \
@@ -481,14 +481,14 @@ pub(super) fn stickout_row(ui: &mut egui::Ui, tool: &mut Tool) {
         ));
     ui.horizontal(|ui| {
         length(ui, "Stickout", &mut tool.stickout, tool.units);
-        let (taken, guessed) = cut_craft_core::collision::stickout(tool);
+        let (taken, guessed) = powerwhittle_core::collision::stickout(tool);
         if guessed {
             let shown = if tool.units == Units::Inch {
                 format!("{:.3} in", taken / INCH)
             } else {
                 format!("{taken:.1} mm")
             };
-            ui.weak(cut_craft_i18n::tr!(
+            ui.weak(powerwhittle_i18n::tr!(
                 "tool-database-taken-as",
                 shown = shown.clone()
             ));
@@ -508,17 +508,20 @@ pub(super) fn own_holder(ui: &mut egui::Ui, tool: &mut Tool) {
     egui::CollapsingHeader::new(summary)
         .id_salt("tool_own_holder")
         .show(ui, |ui| {
-            ui.weak(cut_craft_i18n::t!(
+            ui.weak(powerwhittle_i18n::t!(
                 "Only for a machine with Holder per bit ticked in Machine Configuration (a \
                  tool changer, each bit in a holder of its own). Otherwise the machine's \
                  collet nut and spindle are used"
             ));
             let mut own = tool.holder.is_some();
             if ui
-                .checkbox(&mut own, cut_craft_i18n::t!("This bit has its own holder"))
+                .checkbox(
+                    &mut own,
+                    powerwhittle_i18n::t!("This bit has its own holder"),
+                )
                 .changed()
             {
-                tool.holder = own.then(cut_craft_core::collision::Holder::default);
+                tool.holder = own.then(powerwhittle_core::collision::Holder::default);
             }
             if let Some(holder) = tool.holder.as_mut() {
                 egui::Grid::new("tool_own_holder_sizes")
@@ -541,17 +544,17 @@ pub(super) fn own_holder(ui: &mut egui::Ui, tool: &mut Tool) {
 /// A single-point thread mill's tooth: size, height (which changes the size, the angle
 /// staying) and offset.
 pub(super) fn thread_mill(ui: &mut egui::Ui, tool: &mut Tool) {
-    ui.label(cut_craft_i18n::t!("Tooth Size"));
+    ui.label(powerwhittle_i18n::t!("Tooth Size"));
     length(ui, "Tooth Size", &mut tool.tooth_size, tool.units);
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("Tooth Height"));
+    ui.label(powerwhittle_i18n::t!("Tooth Height"));
     let mut height = tool.tooth_height();
     if length(ui, "Tooth Height", &mut height, tool.units) {
         tool.set_tooth_height(height);
     }
     ui.end_row();
-    ui.label(cut_craft_i18n::t!("Tooth Offset"))
-        .on_hover_hint(cut_craft_i18n::t!(
+    ui.label(powerwhittle_i18n::t!("Tooth Offset"))
+        .on_hover_hint(powerwhittle_i18n::t!(
             "From the bottom of the bit up to the tip of the tooth"
         ));
     length(ui, "Tooth Offset", &mut tool.tooth_offset, tool.units);
@@ -560,25 +563,25 @@ pub(super) fn thread_mill(ui: &mut egui::Ui, tool: &mut Tool) {
 
 pub(super) fn cutting(ui: &mut egui::Ui, tool: &mut Tool) {
     if tool.shape == ToolShape::Laser {
-        ui.weak(cut_craft_i18n::t!(LASER_CUTTING));
+        ui.weak(powerwhittle_i18n::t!(LASER_CUTTING));
         return;
     }
     egui::Grid::new("tool_cutting")
         .num_columns(2)
         .show(ui, |ui| {
-            ui.label(cut_craft_i18n::t!("Pass Depth"));
+            ui.label(powerwhittle_i18n::t!("Pass Depth"));
             length(ui, "Pass Depth", &mut tool.pass_depth, tool.units);
             ui.end_row();
-            ui.label(cut_craft_i18n::t!("Clearing Stepover"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.label(powerwhittle_i18n::t!("Clearing Stepover"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "Stepover is how far the tool moves sideways between passes, as a share of \
                  its width. Clearing (roughing) removes the bulk of the wood, in pockets, \
                  flat bottoms and 3D roughing: a big step is faster. 40% suits most end mills"
                 ));
             percent(ui, "Clearing Stepover", &mut tool.stepover);
             ui.end_row();
-            ui.label(cut_craft_i18n::t!("Finishing Stepover"))
-                .on_hover_hint(cut_craft_i18n::t!(
+            ui.label(powerwhittle_i18n::t!("Finishing Stepover"))
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "How far the tool moves sideways between finishing passes, which leave the \
                  surface you see: 3D finishing, V-carved edges, chamfers and mouldings. A \
                  smaller step leaves finer ridges but takes longer; 8-10% suits a ball nose"
@@ -589,7 +592,7 @@ pub(super) fn cutting(ui: &mut egui::Ui, tool: &mut Tool) {
                     tool.finish_stepover = finish;
                 }
                 if tool.finish_stepover <= 0.0 {
-                    ui.weak(cut_craft_i18n::t!("same as clearing until changed"));
+                    ui.weak(powerwhittle_i18n::t!("same as clearing until changed"));
                 }
             });
             ui.end_row();
@@ -623,7 +626,7 @@ pub(super) fn feeds(ui: &mut egui::Ui, tool: &mut Tool) {
     egui::Grid::new("tool_feeds").num_columns(2).show(ui, |ui| {
         // a laser has no spindle or plunge: only how fast it moves
         if !laser {
-            ui.label(cut_craft_i18n::t!("Spindle Speed"));
+            ui.label(powerwhittle_i18n::t!("Spindle Speed"));
             ui.add(
                 Number::new(&mut tool.spindle_speed)
                     .range(0.0..=f64::MAX)
@@ -634,9 +637,9 @@ pub(super) fn feeds(ui: &mut egui::Ui, tool: &mut Tool) {
         }
         // the rate units beside the feed rate
         ui.label(if laser {
-            cut_craft_i18n::t!("Speed")
+            powerwhittle_i18n::t!("Speed")
         } else {
-            cut_craft_i18n::t!("Feed Rate")
+            powerwhittle_i18n::t!("Feed Rate")
         });
         ui.horizontal(|ui| {
             rate(
@@ -653,11 +656,11 @@ pub(super) fn feeds(ui: &mut egui::Ui, tool: &mut Tool) {
                     }
                 })
                 .response
-                .on_hover_hint(cut_craft_i18n::t!("Rate Units"));
+                .on_hover_hint(powerwhittle_i18n::t!("Rate Units"));
         });
         ui.end_row();
         if !laser {
-            ui.label(cut_craft_i18n::t!("Plunge Rate"));
+            ui.label(powerwhittle_i18n::t!("Plunge Rate"));
             rate(ui, "Plunge Rate", &mut tool.plunge_rate, tool.rate_units);
             ui.end_row();
         }
@@ -669,7 +672,7 @@ pub(super) fn feeds(ui: &mut egui::Ui, tool: &mut Tool) {
         } else {
             (1.0, "mm", 3)
         };
-        ui.label(cut_craft_i18n::tr!(
+        ui.label(powerwhittle_i18n::tr!(
             "tool-database-chip-load",
             load = format!("{:.places$} {unit}", load / per)
         ));

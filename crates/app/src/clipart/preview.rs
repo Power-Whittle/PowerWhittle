@@ -4,11 +4,11 @@
 //! (`mydesign.png` for `mydesign.stl`) is shown instead. Each preview is made once and kept
 //! in the cache folder, until the file it was made from changes.
 
-use cut_craft_core::component::Component;
-use cut_craft_core::glam::DVec3;
-use cut_craft_i18n::tr;
 use eframe::egui;
 use image::{Rgba, RgbaImage};
+use powerwhittle_core::component::Component;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_i18n::tr;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -465,7 +465,7 @@ impl Default for Previews {
 impl Previews {
     /// Tiles' previews, [`SIZE`] pixels across.
     pub fn new(cache: Option<PathBuf>) -> Self {
-        let threads = cut_craft_core::work::cores().saturating_sub(1).max(1);
+        let threads = powerwhittle_core::work::cores().saturating_sub(1).max(1);
         Self::sized(cache, SIZE, super::limits::keep(), threads)
     }
 
@@ -519,7 +519,7 @@ impl Previews {
             self.workers += 1;
             let (jobs, send, cache) = (self.jobs.clone(), self.send.clone(), self.cache.clone());
             let size = self.size;
-            let spawned = cut_craft_core::work::background("clipart previews", move || {
+            let spawned = powerwhittle_core::work::background("clipart previews", move || {
                 work(&jobs, &send, cache.as_deref(), size);
             });
             if spawned.is_err() {
@@ -680,7 +680,7 @@ fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
                 break job;
             }
             // waiting for a preview to make is not calculating
-            waiting = match cut_craft_core::work::waiting(|| jobs.ready.wait(waiting)) {
+            waiting = match powerwhittle_core::work::waiting(|| jobs.ready.wait(waiting)) {
                 Ok(w) => w,
                 Err(_) => return,
             };
@@ -780,8 +780,8 @@ mod tests {
 
     #[test]
     fn renders_stl_and_clipart_files() {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::{Point, Rect};
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::{Point, Rect};
         let dir = temp("files");
         let stl = dir.join("pyramid.STL");
         std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();

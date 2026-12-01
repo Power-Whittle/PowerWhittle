@@ -1,7 +1,7 @@
 //! Activate Sheet: work on another sheet; the job takes its setup.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -35,7 +35,7 @@ impl Command for ActivateSheet {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         if p.sheet >= doc.sheets.len() {
-            return Err(cut_craft_core::gone("sheet"));
+            return Err(powerwhittle_core::gone("sheet"));
         }
         let mut c = Change::builder(doc);
         c.activate_sheet(p.sheet);
@@ -46,9 +46,9 @@ impl Command for ActivateSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, two_sheets};
+    use powerwhittle_core::testing::{rejection, run_on, two_sheets};
 
-    cut_craft_core::contract_tests!(ActivateSheet, two_sheets);
+    powerwhittle_core::contract_tests!(ActivateSheet, two_sheets);
 
     #[test]
     fn the_job_takes_the_sheets_setup() {

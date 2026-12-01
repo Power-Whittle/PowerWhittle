@@ -12,7 +12,7 @@ use crate::motif::{
     Ctx, Item, Track, band, circ, flower_ring, pt, rosette, sh, trace, willow_leaf,
 };
 use crate::rng::Rng;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::PI;
 
 /// Which arrangement it has.

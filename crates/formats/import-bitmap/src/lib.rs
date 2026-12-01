@@ -4,10 +4,10 @@
 //! depth map) keeps its tones at full precision too, for reliefs made from it, and a colour
 //! picture its colours, for tracing by colour.
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::{Change, CommandError, FileFormat, Importer};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::{Change, CommandError, FileFormat, Importer};
 
 pub struct ImportBitmap;
 
@@ -22,14 +22,14 @@ impl Importer for ImportBitmap {
         import_at(
             doc,
             bytes,
-            cut_craft_core::import_settings::pixels_per_inch(),
+            powerwhittle_core::import_settings::pixels_per_inch(),
         )
     }
 }
 
 /// The picture in `bytes` imported at `ppi` pixels per inch (kept to Options' range).
 pub fn import_at(doc: &Document, bytes: &[u8], ppi: f64) -> Result<Change, CommandError> {
-    let mm_per_px = 25.4 / cut_craft_core::import_settings::ppi_in_range(ppi);
+    let mm_per_px = 25.4 / powerwhittle_core::import_settings::ppi_in_range(ppi);
     let (columns, rows, grey, depth) = match float_tiff(bytes) {
         Some((columns, rows, heights)) => {
             let tones = stretched(heights);
@@ -230,7 +230,7 @@ mod tests {
         assert!((b.rect.max.x - b.rect.min.x - doc.job.width).abs() < 1e-9);
     }
 
-    fn imported(bytes: &[u8]) -> cut_craft_core::bitmap::Bitmap {
+    fn imported(bytes: &[u8]) -> powerwhittle_core::bitmap::Bitmap {
         let mut doc = Document::default();
         doc.apply(&ImportBitmap::import(&doc, bytes).unwrap())
             .unwrap();
@@ -281,7 +281,7 @@ mod tests {
     /// part of the repo).
     #[test]
     fn a_real_depth_map_keeps_its_levels_when_given() {
-        let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
+        let Some(dir) = powerwhittle_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
             return;
         };
         let Ok(bytes) = std::fs::read(std::path::Path::new(&dir).join("depth.png")) else {

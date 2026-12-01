@@ -5,7 +5,7 @@
 use super::{CutCraftApp, egui};
 use crate::announcements::{self as notes, Note};
 use chrono::NaiveDate;
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
@@ -49,7 +49,7 @@ impl Default for Announcements {
             failed: false,
             waiting_tip: None,
             at_startup: false,
-            fetch: cut_craft_updater::announcements,
+            fetch: powerwhittle_updater::announcements,
             today: None,
             cache: egui_commonmark::CommonMarkCache::default(),
         }
@@ -70,7 +70,7 @@ impl Announcements {
     fn current(&self) -> Vec<Note> {
         let mut all = notes::bundled();
         all.extend(self.fetched.iter().flatten().cloned());
-        notes::current(&all, self.today(), &cut_craft_i18n::language())
+        notes::current(&all, self.today(), &powerwhittle_i18n::language())
     }
 
     /// Asks GitHub in the background, unless already asking.
@@ -226,7 +226,7 @@ impl CutCraftApp {
         let cache = &mut self.announcements.cache;
         let id = egui::Id::unique("announcements");
         let title = tr!("announcements-title");
-        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // the tick box and Close stay in sight below; the notes fill the rest
             egui::Panel::bottom("announcements_footer")
                 .frame(super::chrome::nested())

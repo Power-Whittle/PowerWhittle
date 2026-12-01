@@ -2,11 +2,11 @@
 //! becomes a height grid at the job's modeling resolution, centred on the job with its lowest
 //! point on the zero plane, shrunk to fit the job if it is bigger.
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::{Change, CommandError, FileFormat, Importer};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::{Change, CommandError, FileFormat, Importer};
 
 pub struct ImportStl;
 
@@ -102,10 +102,10 @@ pub fn top_down(k: &mut Component, triangles: &[[DVec3; 3]]) {
     // the grid in bands of rows, one per core, each thread raising its own band
     // ponytail: every thread scans every triangle for its band; an index by row if models of
     // millions of faces drag
-    let threads = cut_craft_core::work::cores();
+    let threads = powerwhittle_core::work::cores();
     let band = rows.div_ceil(threads.min(rows));
     let index = |v: f64, n: usize| (v.max(0.0) as usize).min(n.saturating_sub(1));
-    cut_craft_core::work::scope(|scope| {
+    powerwhittle_core::work::scope(|scope| {
         for (i, (heights, steep)) in k.heights[..columns * rows]
             .chunks_mut(band * columns)
             .zip(steep.chunks_mut(band * columns))
@@ -113,7 +113,7 @@ pub fn top_down(k: &mut Component, triangles: &[[DVec3; 3]]) {
         {
             let first = i * band;
             let last = first + heights.len() / columns - 1;
-            cut_craft_core::work::spawn(scope, move || {
+            powerwhittle_core::work::spawn(scope, move || {
                 for [a, b, c] in triangles {
                     let (ab, ac) = (b - a, c - a);
                     let det = ab.x * ac.y - ab.y * ac.x;
@@ -446,8 +446,8 @@ mod tests {
 
     #[test]
     fn a_plate_with_steep_sides_has_no_low_spikes_round_its_edge() {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::Rect;
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::Rect;
         // a 10 x 10 plate 5 tall whose sides lean out 0.2 mm from top to bottom, so the
         // cells along its edge sit over the sides, not the top
         let (t, b) = (0.0, -0.2);

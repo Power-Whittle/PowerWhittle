@@ -3,10 +3,10 @@
 //! and every piece the drag crosses goes. Rejoin puts what is left back together where
 //! pieces meet end to end.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -72,7 +72,7 @@ impl Command for InteractiveVectorTrim {
             match trim_at(&scratch, at, p.reach) {
                 Ok(step) => {
                     made.extend(step.edits.iter().filter_map(|e| match e {
-                        cut_craft_core::Edit::Add { id, .. } => Some(*id),
+                        powerwhittle_core::Edit::Add { id, .. } => Some(*id),
                         _ => None,
                     }));
                     scratch
@@ -98,7 +98,7 @@ impl Command for InteractiveVectorTrim {
                 .collect();
             // the pieces meet where crossings were found on each flattened outline
             let tight = cmd_join_vectors::Params {
-                tolerance: 10.0 * cut_craft_core::polygon::TOLERANCE,
+                tolerance: 10.0 * powerwhittle_core::polygon::TOLERANCE,
             };
             // nothing meeting end to end is no error
             if let Ok(join) = <cmd_join_vectors::JoinVectors as Command>::run(&joining, &tight) {
@@ -111,7 +111,7 @@ impl Command for InteractiveVectorTrim {
 
 /// Where the stroke through `stroke` crosses each shown, editable vector.
 fn crossings_of(doc: &Document, stroke: &[Point]) -> Vec<Point> {
-    let tolerance = cut_craft_core::polygon::TOLERANCE;
+    let tolerance = powerwhittle_core::polygon::TOLERANCE;
     let mut out = vec![];
     for (id, path) in &doc.vectors {
         if !doc.shown(*id) || !doc.editable(*id) {
@@ -150,7 +150,7 @@ fn trim_at(doc: &Document, at: Point, reach: f64) -> Result<Change, CommandError
                 "click on the piece of a vector to trim".into(),
             ));
         };
-        let tolerance = cut_craft_core::polygon::TOLERANCE;
+        let tolerance = powerwhittle_core::polygon::TOLERANCE;
         let pts = doc.vectors[&id].flatten(tolerance);
         let others: Vec<Vec<Point>> = doc
             .vectors
@@ -185,9 +185,9 @@ fn trim_at(doc: &Document, at: Point, reach: f64) -> Result<Change, CommandError
             let end = path
                 .segments
                 .last()
-                .map_or(path.start, cut_craft_core::geometry::Segment::end);
+                .map_or(path.start, powerwhittle_core::geometry::Segment::end);
             for q in [path.start, end] {
-                if cut_craft_core::geometry::polyline_distance(&pts, q) <= 2.0 * tolerance {
+                if powerwhittle_core::geometry::polyline_distance(&pts, q) <= 2.0 * tolerance {
                     cuts.push(along(&pts, &lengths, q));
                 }
             }
@@ -302,7 +302,7 @@ fn stretch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on};
+    use powerwhittle_core::testing::{document_with, run_on};
 
     /// A horizontal line crossed by two vertical ones at x = 30 and x = 70.
     fn crossed() -> Document {
@@ -326,9 +326,10 @@ mod tests {
 
     #[test]
     fn contract() {
-        cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<InteractiveVectorTrim>();
-        cut_craft_core::testing::schema_describes_an_object::<InteractiveVectorTrim>();
-        cut_craft_core::testing::default_params_round_trip_through_json::<InteractiveVectorTrim>();
+        powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<InteractiveVectorTrim>();
+        powerwhittle_core::testing::schema_describes_an_object::<InteractiveVectorTrim>();
+        powerwhittle_core::testing::default_params_round_trip_through_json::<InteractiveVectorTrim>(
+        );
         let doc = crossed();
         let change = InteractiveVectorTrim::run(&doc, &click(50.0, 50.0)).unwrap();
         let mut done = doc.clone();

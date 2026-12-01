@@ -4,11 +4,11 @@
 //! The components it came from are hidden, so the model keeps its height (the drafted copy
 //! takes their place; show them again to compare).
 
-use cut_craft_core::component::{
+use powerwhittle_core::component::{
     model_at_resolution, model_component, model_shape_at_resolution, shown_components,
 };
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -125,11 +125,11 @@ impl Command for AddDraft {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(AddDraft, domed);
+    powerwhittle_core::contract_tests!(AddDraft, domed);
 
     /// A 10 mm high block with vertical walls, 10 mm square, on a 40 mm job.
     fn block() -> Document {

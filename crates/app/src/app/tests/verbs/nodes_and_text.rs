@@ -3,8 +3,8 @@
 
 use super::super::*;
 
-type JobRect = cut_craft_core::geometry::Rect;
-type NodeAt = cut_craft_core::nodes::NodeAt;
+type JobRect = powerwhittle_core::geometry::Rect;
+type NodeAt = powerwhittle_core::nodes::NodeAt;
 
 impl Harness {
     // ---- node editing ----
@@ -114,12 +114,12 @@ impl Harness {
     // ---- spelling ----
 
     /// Spelling is checked with `speller`.
-    pub(in super::super) fn given_speller(&mut self, speller: cut_craft_core::spell::Speller) {
+    pub(in super::super) fn given_speller(&mut self, speller: powerwhittle_core::spell::Speller) {
         self.app.spelling.given(speller);
     }
 
     /// The speller in use.
-    pub(in super::super) fn speller(&self) -> &cut_craft_core::spell::Speller {
+    pub(in super::super) fn speller(&self) -> &powerwhittle_core::spell::Speller {
         self.app.spelling.found().expect("a speller")
     }
 
@@ -151,7 +151,7 @@ impl Harness {
     }
 
     /// Picks `side` in the Import Into Shape window, which places the drawing again.
-    pub(in super::super) fn fit_import_side(&mut self, side: cut_craft_core::bend::Side) {
+    pub(in super::super) fn fit_import_side(&mut self, side: powerwhittle_core::bend::Side) {
         self.app
             .fit_import
             .as_mut()

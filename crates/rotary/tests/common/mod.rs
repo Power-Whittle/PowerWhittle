@@ -1,9 +1,9 @@
 //! Shared makings for the rotary tests: bits, models and a repeatable shuffle.
 #![allow(dead_code, reason = "each test file uses some of these")]
 
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Tool, ToolShape};
-use cut_craft_rotary::Cutter;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Tool, ToolShape};
+use powerwhittle_rotary::Cutter;
 
 /// A repeatable stream of numbers in 0..1, the same on every run and machine.
 pub struct Shuffle(u64);

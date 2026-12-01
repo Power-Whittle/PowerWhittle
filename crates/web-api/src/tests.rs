@@ -293,14 +293,14 @@ fn tokens_are_long_and_different_each_time() {
 mod job {
     use crate::job::{command, pick, run_params, summary};
     use crate::{ComponentRef, Pick};
-    use cut_craft_core::document::{EntityId, Layer, LayerId, Units};
-    use cut_craft_core::testing::sample_document;
+    use powerwhittle_core::document::{EntityId, Layer, LayerId, Units};
+    use powerwhittle_core::testing::sample_document;
     use serde_json::json;
 
     #[test]
     fn the_state_tells_the_material_the_model_and_what_is_picked_in_the_jobs_units() {
-        use cut_craft_core::document::Units;
-        let mut doc = cut_craft_core::testing::domed();
+        use powerwhittle_core::document::Units;
+        let mut doc = powerwhittle_core::testing::domed();
         let s = crate::job::state(&doc, None);
         assert_eq!(s["units"], "mm");
         assert_eq!(s["material"]["width"], 40.0);
@@ -324,14 +324,14 @@ mod job {
 
     #[test]
     fn the_toolpath_list_gives_each_ones_time_and_what_to_look_at() {
-        use cut_craft_core::preflight::{Finding, Severity};
-        use cut_craft_core::toolpath::Toolpath;
+        use powerwhittle_core::preflight::{Finding, Severity};
+        use powerwhittle_core::toolpath::Toolpath;
         let mut doc = sample_document();
         let t = |name: &str, stale: bool| Toolpath {
             name: name.into(),
             strategy: "profile_toolpath".into(),
             params: json!({}),
-            tool: cut_craft_core::toolpath::Tool::default(),
+            tool: powerwhittle_core::toolpath::Tool::default(),
             vectors: vec![],
             moves: vec![],
             visible: true,
@@ -350,7 +350,7 @@ mod job {
             vec![Finding {
                 severity: Severity::Error,
                 message: "Too deep for the bit".into(),
-                check: cut_craft_core::preflight::Check::Reach,
+                check: powerwhittle_core::preflight::Check::Reach,
             }],
         )]);
         let list = crate::job::toolpaths(
@@ -392,13 +392,13 @@ mod job {
     fn vectors_are_picked_by_id_layer_area_or_kind_never_from_a_locked_layer() {
         let mut doc = sample_document();
         let ids: Vec<EntityId> = doc.vectors.keys().copied().collect();
-        let by = |doc: &cut_craft_core::document::Document, p: Pick| pick(doc, &p).unwrap();
+        let by = |doc: &powerwhittle_core::document::Document, p: Pick| pick(doc, &p).unwrap();
         assert_eq!(by(&doc, Pick::All).len(), 4);
         assert_eq!(by(&doc, Pick::Open), vec![ids[2]]);
         assert_eq!(by(&doc, Pick::Closed).len(), 3);
         assert_eq!(
             by(&doc, Pick::None),
-            [] as [cut_craft_core::document::EntityId; 0]
+            [] as [powerwhittle_core::document::EntityId; 0]
         );
         let inside = Pick::Inside {
             x1: 0.0,
@@ -437,7 +437,7 @@ mod job {
                     layer: "Cut".into()
                 }
             ),
-            [] as [cut_craft_core::document::EntityId; 0]
+            [] as [powerwhittle_core::document::EntityId; 0]
         );
         assert_eq!(by(&doc, Pick::All).len(), 3);
         let locked = pick(
@@ -502,12 +502,12 @@ mod job {
     }
 
     /// The dome job with a second component, "Prop", beside it.
-    fn two_components() -> (cut_craft_core::document::Document, EntityId, EntityId) {
-        let mut doc = cut_craft_core::testing::domed();
+    fn two_components() -> (powerwhittle_core::document::Document, EntityId, EntityId) {
+        let mut doc = powerwhittle_core::testing::domed();
         let dome = *doc.components.keys().next().unwrap();
         let mut prop = doc.components[&dome].clone();
         prop.name = "Prop".into();
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         let prop = c.add_component(prop);
         let change = c.finish();
         doc.apply(&change).unwrap();
@@ -551,8 +551,8 @@ mod job {
         assert!(both.message.contains("id"), "{}", both.message);
     }
 
-    fn registry() -> cut_craft_core::Registry {
-        let mut r = cut_craft_core::Registry::default();
+    fn registry() -> powerwhittle_core::Registry {
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<Stretch>();
         r
     }
@@ -572,23 +572,23 @@ mod job {
         height: bool,
     }
 
-    impl cut_craft_core::Command for Stretch {
+    impl powerwhittle_core::Command for Stretch {
         const ID: &'static str = "stretch";
         type Params = StretchParams;
-        fn meta() -> cut_craft_core::Meta {
-            cut_craft_core::Meta {
+        fn meta() -> powerwhittle_core::Meta {
+            powerwhittle_core::Meta {
                 label: "Stretch",
                 group: "Edit",
                 icon: "",
                 shortcut: "",
-                form: cut_craft_core::Form::Apply,
+                form: powerwhittle_core::Form::Apply,
             }
         }
         fn run(
-            doc: &cut_craft_core::document::Document,
+            doc: &powerwhittle_core::document::Document,
             _: &StretchParams,
-        ) -> Result<cut_craft_core::Change, cut_craft_core::CommandError> {
-            Ok(cut_craft_core::Change::builder(doc).finish())
+        ) -> Result<powerwhittle_core::Change, powerwhittle_core::CommandError> {
+            Ok(powerwhittle_core::Change::builder(doc).finish())
         }
     }
 
@@ -907,11 +907,12 @@ fn the_description_lists_the_new_calls_and_shows_the_picture_as_one() {
 #[test]
 fn notes_come_filled_in_and_a_change_keeps_what_is_left_out() {
     use crate::call::NotesBody;
-    let doc = cut_craft_core::document::Document {
+    let doc = powerwhittle_core::document::Document {
         notes: ".# Cut\n- **{{material.thickness}}** board".into(),
         ..Default::default()
     };
-    let vars = cut_craft_core::notes::variables(&doc, &cut_craft_core::notes::Context::default());
+    let vars =
+        powerwhittle_core::notes::variables(&doc, &powerwhittle_core::notes::Context::default());
     let n = crate::job::notes(&doc, &vars);
     assert_eq!(n["text"], "# Cut\n- **{{material.thickness}}** board");
     assert_eq!(n["opens_with_job"], true);
@@ -953,7 +954,7 @@ fn notes_come_filled_in_and_a_change_keeps_what_is_left_out() {
     .unwrap();
     assert_eq!(p["notes"], "new");
     // a "." first would open them with the job: refused unless they are to open
-    let plain = cut_craft_core::document::Document::default();
+    let plain = powerwhittle_core::document::Document::default();
     let dotted = |opens| NotesBody {
         text: Some(".Clamp".into()),
         opens_with_job: opens,

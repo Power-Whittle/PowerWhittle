@@ -7,11 +7,11 @@ pub mod centerline;
 pub mod colours;
 
 use colours::{Grouping, Swatches, grouped};
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::trace::{self, Fit, Grid};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::trace::{self, Fit, Grid};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -862,9 +862,9 @@ pub fn toggled_at(doc: &Document, p: &Params, at: Point) -> Option<Vec<String>> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::polygon;
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::polygon;
+    use powerwhittle_core::testing::{rejection, run_on};
 
     #[test]
     fn colours_are_traced_each_onto_a_layer_of_its_own() {
@@ -937,7 +937,7 @@ mod tests {
         let added = one
             .edits
             .iter()
-            .filter(|e| matches!(e, cut_craft_core::Edit::Add { .. }))
+            .filter(|e| matches!(e, powerwhittle_core::Edit::Add { .. }))
             .count();
         assert_eq!(added, 1);
         // a grey picture has no colours to trace
@@ -976,7 +976,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(TraceBitmap, picture);
+    powerwhittle_core::contract_tests!(TraceBitmap, picture);
 
     #[test]
     fn dark_shapes_become_grouped_vectors_and_specks_are_filtered() {

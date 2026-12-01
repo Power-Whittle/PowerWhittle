@@ -1,8 +1,8 @@
 //! Insert Point: a new node on the span under the point, splitting it there.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct InsertPoint;
 
@@ -34,16 +34,16 @@ impl Command for InsertPoint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(InsertPoint);
+    powerwhittle_core::contract_tests!(InsertPoint);
 
     #[test]
     fn a_point_on_a_side_becomes_a_node() {
         let mut doc = sample_document();
         let p = NodeAt {
-            at: cut_craft_core::params::Xy::new(20.0, 10.3),
+            at: powerwhittle_core::params::Xy::new(20.0, 10.3),
             ..NodeAt::default()
         };
         run_on::<InsertPoint>(&mut doc, &p);

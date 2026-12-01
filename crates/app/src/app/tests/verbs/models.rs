@@ -88,7 +88,7 @@ impl Harness {
     /// Where the 3D settings popup draws the radio for `combine`.
     pub(in super::super) fn combine_radio_at(
         &self,
-        combine: cut_craft_core::component::Combine,
+        combine: powerwhittle_core::component::Combine,
     ) -> Pos2 {
         (self
             .app
@@ -107,7 +107,7 @@ impl Harness {
     /// Components copied in this window, as Copy keeps them.
     pub(in super::super) fn given_copied_components(
         &mut self,
-        components: Vec<cut_craft_core::component::Component>,
+        components: Vec<powerwhittle_core::component::Component>,
     ) {
         self.app.clipboard_components = components;
     }
@@ -140,7 +140,7 @@ impl Harness {
         &mut self,
         installed: &crate::depth::Installed,
         id: EntityId,
-        photo: &cut_craft_core::bitmap::Bitmap,
+        photo: &powerwhittle_core::bitmap::Bitmap,
     ) {
         let estimate = crate::depth::Estimating::start(installed, id, photo, &self.ctx);
         self.app.photo_depth.estimate = Some(estimate.expect("the add-on starts"));

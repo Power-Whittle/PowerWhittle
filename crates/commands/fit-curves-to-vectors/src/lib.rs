@@ -2,9 +2,9 @@
 //! lines within a tolerance, replacing them on their own layer or added beside them on the
 //! current layer.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::trace::{self, Fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::trace::{self, Fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -113,8 +113,8 @@ impl Command for FitCurvesToVectors {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point, Segment};
-    use cut_craft_core::testing::{document_with, rejection};
+    use powerwhittle_core::geometry::{Path, Point, Segment};
+    use powerwhittle_core::testing::{document_with, rejection};
 
     fn fitted(path: Path, p: &Params) -> Document {
         let mut doc = document_with(vec![path]);
@@ -131,7 +131,7 @@ mod tests {
         Path::polyline(&pts, true)
     }
 
-    cut_craft_core::contract_tests!(FitCurvesToVectors);
+    powerwhittle_core::contract_tests!(FitCurvesToVectors);
 
     #[test]
     fn a_faceted_circle_becomes_a_few_arcs_within_the_tolerance() {
@@ -185,7 +185,7 @@ mod tests {
 
     #[test]
     fn sharp_corners_survive_when_kept() {
-        let square = cut_craft_core::testing::square(0.0, 0.0, 10.0);
+        let square = powerwhittle_core::testing::square(0.0, 0.0, 10.0);
         let doc = fitted(square, &Params::default());
         let path = doc.vectors.values().next().unwrap();
         let mut corners = vec![path.start];

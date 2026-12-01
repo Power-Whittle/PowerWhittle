@@ -2,7 +2,7 @@
 //! outline. Insets of the outline (where the border band and the bead row run), the room
 //! there is for a piece, and the shape's middle all come from it.
 
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::collections::HashMap;
 
 const INF: f64 = 1e20;

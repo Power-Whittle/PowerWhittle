@@ -119,7 +119,7 @@ pub fn save(
     let dir = sets_dir(templates, id);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{}.{FORM_SETTINGS_EXTENSION}", name.trim()));
-    cut_craft_core::file::write_atomic(&path, &form_settings(id, label, &kept(params)))
+    powerwhittle_core::file::write_atomic(&path, &form_settings(id, label, &kept(params)))
         .map_err(|e| e.to_string())?;
     Ok(Saved {
         name: name.trim().to_owned(),
@@ -171,7 +171,7 @@ pub fn set_default(templates: &Path, id: &str, label: &str, params: &Value) -> R
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-    cut_craft_core::file::write_atomic(&path, &form_settings(id, label, &kept(params)))
+    powerwhittle_core::file::write_atomic(&path, &form_settings(id, label, &kept(params)))
         .map_err(|e| e.to_string())
 }
 

@@ -7,7 +7,7 @@
 use crate::field::{Field, loop_len, resample_loop, resample_open};
 use crate::motif::{Item, Profile, Track, band, pt, sh};
 use crate::seq::{self, Seq};
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// The border's pattern.

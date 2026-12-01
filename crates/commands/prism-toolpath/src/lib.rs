@@ -1,12 +1,12 @@
 //! Prism Carving Toolpath: a V-bit runs along the edges of the selected shapes deep enough
 //! that its sloping sides leave each shape standing as a raised, ridged bevel.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::{Ways, contour_ways};
-use cut_craft_core::geometry::{Path, winding};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Tool, ToolDatabase, ToolShape, cut_points, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::{Ways, contour_ways};
+use powerwhittle_core::geometry::{Path, winding};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Tool, ToolDatabase, ToolShape, cut_points, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -86,7 +86,7 @@ pub fn widest_half(paths: &[Path]) -> f64 {
     let Some(b) = paths
         .iter()
         .map(Path::bounds)
-        .reduce(cut_craft_core::geometry::Rect::union)
+        .reduce(powerwhittle_core::geometry::Rect::union)
     else {
         return 0.0;
     };
@@ -173,13 +173,13 @@ impl Command for PrismToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::made_toolpath;
-    use cut_craft_core::toolpath::{MoveKind, Toolpath};
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::made_toolpath;
+    use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
-    cut_craft_core::contract_tests!(PrismToolpath);
+    powerwhittle_core::contract_tests!(PrismToolpath);
 
     /// A strip 10 mm wide and 80 long.
     fn strip() -> Path {
@@ -301,7 +301,7 @@ mod tests {
 
     #[test]
     fn a_full_prism_wider_than_the_bit_is_refused() {
-        let wide = cut_craft_core::testing::square(0.0, 0.0, 40.0);
+        let wide = powerwhittle_core::testing::square(0.0, 0.0, 40.0);
         let why = made_toolpath::<PrismToolpath>(vec![wide], &full()).unwrap_err();
         assert!(why.contains("too narrow"), "{why}");
     }

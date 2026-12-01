@@ -1,6 +1,6 @@
 //! The bit's shape, as the drop and the simulator see it.
 
-use cut_craft_core::toolpath::{Tool, ToolShape};
+use powerwhittle_core::toolpath::{Tool, ToolShape};
 
 /// A bit: how far its cutting edge is above its tip at each distance from its axis, how far
 /// out it reaches, and how much of it cuts.

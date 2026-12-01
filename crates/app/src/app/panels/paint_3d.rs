@@ -18,7 +18,7 @@ impl CutCraftApp {
     /// the axis its box turns about (help: Orientate 3D Model, Turning the model).
     pub(super) fn rings_3d(&mut self, ui: &egui::Ui, area: egui::Rect, fit: egui::Rect) {
         use crate::axes::Axis;
-        use cut_craft_core::glam::DVec3;
+        use powerwhittle_core::glam::DVec3;
         self.turn_rings.clear();
         let model = self
             .form
@@ -143,7 +143,7 @@ impl CutCraftApp {
         {
             let screen = view3d::screen_of(&surface, self.orbit, self.framing, fit, None);
             let z = surface.at(first).unwrap_or(0.0);
-            let at = screen(cut_craft_core::glam::DVec3::new(
+            let at = screen(powerwhittle_core::glam::DVec3::new(
                 first.x - surface.origin.x,
                 first.y - surface.origin.y,
                 z,
@@ -247,13 +247,13 @@ impl CutCraftApp {
         &mut self,
         ui: &egui::Ui,
         area: egui::Rect,
-        surface: &cut_craft_core::simulation::Material,
+        surface: &powerwhittle_core::simulation::Material,
         wrap: view3d::Wrap,
         camera: &view3d::Camera,
         look: &view3d::Look,
         gpu: Option<&mut Option<view3d::gpu::Draw>>,
     ) {
-        use cut_craft_core::glam::DVec3;
+        use powerwhittle_core::glam::DVec3;
         let Some(model) = self.turned_models() else {
             return;
         };
@@ -341,7 +341,7 @@ impl CutCraftApp {
         model: &std::sync::Arc<Vec<cmd_orientate_3d_model::Seen>>,
         view: (view3d::Orbit, view3d::Framing, egui::Rect, view3d::Look),
         mark: egui::Color32,
-        screen: impl Fn(cut_craft_core::glam::DVec3) -> egui::Pos2,
+        screen: impl Fn(powerwhittle_core::glam::DVec3) -> egui::Pos2,
     ) -> std::sync::Arc<egui::Mesh> {
         let (orbit, framing, fit, look) = view;
         let key = super::super::ModelKey {
@@ -405,7 +405,7 @@ impl CutCraftApp {
             .player
             .playback
             .as_ref()
-            .and_then(cut_craft_core::playback::Playback::tool)
+            .and_then(powerwhittle_core::playback::Playback::tool)
             .map(|(tip, tool)| (tip, view3d::tool_parts(tool)));
         let Some(surface) = self.surface_3d().map(Cow::into_owned) else {
             return;
@@ -428,8 +428,8 @@ impl CutCraftApp {
         if importing && wrap.is_none() {
             let screen = view3d::screen_of(&surface, orbit, framing, fit, None);
             let area = job.area();
-            let at = |p: cut_craft_core::geometry::Point| {
-                cut_craft_core::glam::DVec3::new(
+            let at = |p: powerwhittle_core::geometry::Point| {
+                powerwhittle_core::glam::DVec3::new(
                     p.x - surface.origin.x,
                     p.y - surface.origin.y,
                     0.0,
@@ -450,7 +450,7 @@ impl CutCraftApp {
             surface_draw = self.paint_turning(ui, area, &camera, &look, slot.is_some());
         } else if slot.is_some() {
             let geometry = self.surface_geometry(ui.ctx(), look.wrap, look.sides);
-            let at = cut_craft_core::glam::DVec3::ZERO;
+            let at = powerwhittle_core::glam::DVec3::ZERO;
             surface_draw = Some(view3d::gpu::Draw::new(
                 geometry, &camera, area, at, &look, mark,
             ));
@@ -473,7 +473,7 @@ impl CutCraftApp {
             .then(|| self.meshes.solid_gpu.clone())
             .flatten()
             .map(|geometry| {
-                let at = cut_craft_core::glam::DVec3::ZERO;
+                let at = powerwhittle_core::glam::DVec3::ZERO;
                 view3d::gpu::Draw::new(geometry, &camera, area, at, &look, mark)
             });
         // a finished preview at its own detail, in its place over the sheet (on the card)
@@ -518,7 +518,7 @@ impl CutCraftApp {
             shadows: false,
             ..look
         };
-        let origin = cut_craft_core::glam::DVec3::new(-surface.origin.x, -surface.origin.y, 0.0);
+        let origin = powerwhittle_core::glam::DVec3::new(-surface.origin.x, -surface.origin.y, 0.0);
         if on_gpu {
             let geometry = faces_geometry(&mut self.meshes.ghost_gpu, &ghost);
             return Some(view3d::gpu::Draw::new(
@@ -541,20 +541,20 @@ impl CutCraftApp {
         surface: &Material,
         camera: &view3d::Camera,
         look: view3d::Look,
-        tool_at: Option<(cut_craft_core::glam::DVec3, Vec<Vec<[f64; 2]>>)>,
+        tool_at: Option<(powerwhittle_core::glam::DVec3, Vec<Vec<[f64; 2]>>)>,
         gpu: Option<&mut Option<view3d::gpu::Draw>>,
     ) {
         let (job, painter) = (self.shown_job(), ui.painter_at(area));
         let (orbit, framing) = (self.orbit, self.framing);
         let fit = area.shrink(ui.spacing().item_spacing.x * 2.0);
         let screen = |p| camera.screen(p);
-        let local = |p: cut_craft_core::geometry::Point, z: f64| {
-            cut_craft_core::glam::DVec3::new(p.x - surface.origin.x, p.y - surface.origin.y, z)
+        let local = |p: powerwhittle_core::geometry::Point, z: f64| {
+            powerwhittle_core::glam::DVec3::new(p.x - surface.origin.x, p.y - surface.origin.y, z)
         };
         // an imported model whole, what a cutter cannot reach marked, inside the material's
         // outline to judge its size by, over the modeling plane it is placed on
         if let Some(model) = self.form.as_ref().and_then(|f| f.model.clone()) {
-            let origin = local(cut_craft_core::geometry::Point::new(0.0, 0.0), 0.0);
+            let origin = local(powerwhittle_core::geometry::Point::new(0.0, 0.0), 0.0);
             let mark = ui.visuals().error_fg_color;
             if let Some(draw) = gpu {
                 let geometry = self.model_geometry(&model);
@@ -625,10 +625,10 @@ impl CutCraftApp {
             .is_none_or(|(kept, _)| *kept != key)
         {
             let parts: Vec<_> = key.0.iter().map(|id| &self.doc.components[id]).collect();
-            let rings = cut_craft_core::component::silhouette(&parts)
+            let rings = powerwhittle_core::component::silhouette(&parts)
                 .iter()
                 .map(|path| {
-                    let mut points = path.flatten(cut_craft_core::polygon::TOLERANCE);
+                    let mut points = path.flatten(powerwhittle_core::polygon::TOLERANCE);
                     points.extend(points.first().copied());
                     points
                 })
@@ -645,7 +645,7 @@ impl CutCraftApp {
         // round the model's foot: the lowest surface within a cell of the outline (what is
         // just outside it), a cell above that so the surface does not hide it
         let (cell, lift) = (surface.cell, surface.cell);
-        let foot = |p: cut_craft_core::geometry::Point| {
+        let foot = |p: powerwhittle_core::geometry::Point| {
             [
                 (0.0, 0.0),
                 (cell, 0.0),
@@ -654,7 +654,7 @@ impl CutCraftApp {
                 (0.0, -cell),
             ]
             .into_iter()
-            .filter_map(|(x, y)| surface.at(p + cut_craft_core::geometry::Point::new(x, y)))
+            .filter_map(|(x, y)| surface.at(p + powerwhittle_core::geometry::Point::new(x, y)))
             .filter(|z| z.is_finite())
             .reduce(f64::min)
             .unwrap_or(0.0)
@@ -664,7 +664,7 @@ impl CutCraftApp {
                 .iter()
                 .map(|&p| {
                     let z = foot(p);
-                    cut_craft_core::glam::DVec3::new(
+                    powerwhittle_core::glam::DVec3::new(
                         p.x - surface.origin.x,
                         p.y - surface.origin.y,
                         z + lift,
@@ -706,7 +706,7 @@ impl CutCraftApp {
         fit: egui::Rect,
     ) {
         let shown = self.display;
-        let vectors: Vec<(Vec<cut_craft_core::geometry::Point>, Option<[u8; 3]>)> =
+        let vectors: Vec<(Vec<powerwhittle_core::geometry::Point>, Option<[u8; 3]>)> =
             if shown.vectors_3d {
                 self.doc
                     .vectors
@@ -714,7 +714,7 @@ impl CutCraftApp {
                     // construction lines only place things in the 2D view: nothing to see in 3D
                     .filter(|(id, _)| self.doc.shown(**id) && !self.doc.is_construction(**id))
                     .map(|(id, path)| {
-                        let points = path.flatten(cut_craft_core::polygon::TOLERANCE);
+                        let points = path.flatten(powerwhittle_core::polygon::TOLERANCE);
                         (points, self.doc.colour_of(*id))
                     })
                     .collect()
@@ -729,11 +729,11 @@ impl CutCraftApp {
             crate::view2d::colour32(self.options.appearance.lines(ui.visuals().dark_mode).vector),
         );
         let screen = view3d::screen_of(surface, orbit, framing, fit, None);
-        let local = |p: cut_craft_core::geometry::Point, z: f64| {
-            cut_craft_core::glam::DVec3::new(p.x - surface.origin.x, p.y - surface.origin.y, z)
+        let local = |p: powerwhittle_core::geometry::Point, z: f64| {
+            powerwhittle_core::glam::DVec3::new(p.x - surface.origin.x, p.y - surface.origin.y, z)
         };
         let seen = view3d::seen_of(surface, orbit, framing);
-        let in_sight = |points: &[cut_craft_core::glam::DVec3]| {
+        let in_sight = |points: &[powerwhittle_core::glam::DVec3]| {
             view3d::visible_runs(points, surface.cell, &seen)
                 .into_iter()
                 .map(|run| run.into_iter().map(&screen).collect::<Vec<_>>())
@@ -758,7 +758,7 @@ impl CutCraftApp {
             vec![]
         };
         for zone in zones {
-            let mut points = zone.path.flatten(cut_craft_core::polygon::TOLERANCE);
+            let mut points = zone.path.flatten(powerwhittle_core::polygon::TOLERANCE);
             points.extend(points.first().copied());
             let z = view3d::vector_plane(surface, &points);
             let line: Vec<_> = points.iter().map(|&p| local(p, z)).collect();
@@ -768,7 +768,7 @@ impl CutCraftApp {
             // its name at its top-left corner, as in the 2D view
             if shown.keep_out_labels {
                 let b = zone.path.bounds();
-                let corner = local(cut_craft_core::geometry::Point::new(b.min.x, b.max.y), z);
+                let corner = local(powerwhittle_core::geometry::Point::new(b.min.x, b.max.y), z);
                 crate::view2d::zone_label(painter, ui, screen(corner), &zone.label());
             }
         }
@@ -784,7 +784,7 @@ impl CutCraftApp {
             ];
             let line = corners
                 .iter()
-                .map(|&(x, y)| cut_craft_core::glam::DVec3::new(x, y, 0.0))
+                .map(|&(x, y)| powerwhittle_core::glam::DVec3::new(x, y, 0.0))
                 .collect::<Vec<_>>();
             let dash = ui.spacing().item_spacing.x;
             for run in in_sight(&line) {
@@ -796,7 +796,7 @@ impl CutCraftApp {
             // used everywhere, each with an arrow head and its letter at the + end, at the
             // height Z zero is: the material's top or the bed under it
             let o = local(
-                cut_craft_core::geometry::Point::ZERO,
+                powerwhittle_core::geometry::Point::ZERO,
                 self.origin_height_3d(),
             );
             let reach = size.x.max(size.y) / 10.0;

@@ -4,11 +4,11 @@
 //! the material is still left is cut, and where the collet nut and spindle can't get down
 //! beside what is left the bit is kept off, and that is said.
 
-use cut_craft_core::CommandError;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::progress;
-use cut_craft_core::work::parallel;
-use cut_craft_rotary::{Head, Voxels};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::progress;
+use powerwhittle_core::work::parallel;
+use powerwhittle_rotary::{Head, Voxels};
 
 use crate::{Check, CutDirection, Pass, Posed, Way, Work, forward_climbs, reach_along};
 

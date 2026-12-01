@@ -3,8 +3,8 @@
 //! add-on and never with PowerWhittle itself. Edit ▸ Options ▸ Language picks one; English is
 //! built in, and any words a pack lacks show in English.
 
-use cut_craft_i18n::{Catalogue, tr};
-use cut_craft_updater::addon::{self, Manifest, Repo};
+use powerwhittle_i18n::{Catalogue, tr};
+use powerwhittle_updater::addon::{self, Manifest, Repo};
 use std::path::Path;
 
 /// What Options keeps for the test language: English stretched and accented, to show where
@@ -88,11 +88,11 @@ pub fn load(dir: &Path, pack: &Pack) -> Result<(Catalogue, Vec<String>), String>
 /// now on. A pack that is no longer installed or will not read leaves English, and says why.
 pub fn use_chosen(dir: Option<&Path>, chosen: &str) -> Result<(), String> {
     if chosen.is_empty() {
-        cut_craft_i18n::use_language(None);
+        powerwhittle_i18n::use_language(None);
         return Ok(());
     }
     if chosen == TEST_LANGUAGE {
-        cut_craft_i18n::use_language(Some(cut_craft_i18n::pseudo()));
+        powerwhittle_i18n::use_language(Some(powerwhittle_i18n::pseudo()));
         return Ok(());
     }
     let found = dir.and_then(|dir| {
@@ -102,7 +102,7 @@ pub fn use_chosen(dir: Option<&Path>, chosen: &str) -> Result<(), String> {
             .map(|p| (dir, p))
     });
     let Some((dir, pack)) = found else {
-        cut_craft_i18n::use_language(None);
+        powerwhittle_i18n::use_language(None);
         return Err(format!(
             "The language pack \"{chosen}\" is not installed any more, so PowerWhittle is in \
              English. Install it again in Gadgets ▸ Add-ons, or pick another language in Edit \
@@ -114,11 +114,11 @@ pub fn use_chosen(dir: Option<&Path>, chosen: &str) -> Result<(), String> {
             for p in &problems {
                 log::warn!("language pack {}: {p}", pack.id);
             }
-            cut_craft_i18n::use_language(Some(catalogue));
+            powerwhittle_i18n::use_language(Some(catalogue));
             Ok(())
         }
         Err(e) => {
-            cut_craft_i18n::use_language(None);
+            powerwhittle_i18n::use_language(None);
             Err(format!(
                 "The language pack {} could not be read ({e}), so PowerWhittle is in English.",
                 pack.name
@@ -252,7 +252,7 @@ mod tests {
         assert!(e.contains("not installed"), "{e}");
         assert!(use_chosen(Some(&dir), "").is_ok());
         assert!(use_chosen(None, TEST_LANGUAGE).is_ok());
-        cut_craft_i18n::use_language(None);
+        powerwhittle_i18n::use_language(None);
     }
 
     #[test]

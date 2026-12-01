@@ -1,15 +1,15 @@
 //! A slow job (calculating a toolpath, a preview, recalculating them all) run on a thread
 //! of its own, so the window keeps drawing a progress bar with a Cancel button instead of
-//! freezing. The job reports through [`cut_craft_core::progress`]; what it makes is handed
+//! freezing. The job reports through [`powerwhittle_core::progress`]; what it makes is handed
 //! back to the window's state once it is done.
 //!
 //! A job that is over quickly never shows the bar: the window waits a moment for it first
 //! ([`Busy::wait`]) and goes on as if it had run in place.
 
-use cut_craft_core::eta::{self, Estimate, Estimator};
-use cut_craft_core::progress::Progress;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_core::eta::{self, Estimate, Estimator};
+use powerwhittle_core::progress::Progress;
+use powerwhittle_i18n::tr;
 use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -63,8 +63,8 @@ impl<T, E> Outcome for Result<T, E> {
 // answers that are always worth timing: a preview's material, the checks' findings
 impl Outcome for () {}
 impl Outcome for u32 {}
-impl Outcome for cut_craft_core::simulation::Material {}
-impl Outcome for cut_craft_core::playback::Playback {}
+impl Outcome for powerwhittle_core::simulation::Material {}
+impl Outcome for powerwhittle_core::playback::Playback {}
 impl<T> Outcome for Vec<T> {}
 impl<K, V> Outcome for std::collections::BTreeMap<K, V> {}
 impl<A, B> Outcome for (A, B) {}
@@ -88,7 +88,7 @@ impl<A: 'static> Busy<A> {
         let done = Arc::new(AtomicBool::new(false));
         let (tracked, flag, wake) = (progress.clone(), Arc::clone(&done), ctx.cloned());
         let timed = kind.to_owned();
-        let spawned = cut_craft_core::work::background("cut-craft job", move || {
+        let spawned = powerwhittle_core::work::background("cut-craft job", move || {
             let _done = Done(flag, wake);
             let answer = tracked.track(work);
             if answer.succeeded() && !tracked.is_cancelled() {
@@ -99,7 +99,7 @@ impl<A: 'static> Busy<A> {
         // logged as started now and as finished or failed once its answer is used; a crash
         // meanwhile names it and the step it was on
         let at = progress.clone();
-        let doing = cut_craft_bug_report::logs::doing_with(what, move || at.stage());
+        let doing = powerwhittle_bug_report::logs::doing_with(what, move || at.stage());
         let estimator = RefCell::new(Estimator::new(eta::usual(kind)));
         let finish: Box<dyn FnOnce(&mut A)> = if let Ok(handle) = spawned {
             Box::new(move |state| {
@@ -196,7 +196,7 @@ impl<A: 'static> Busy<A> {
         let note = self.progress.note();
         let mut cancel = false;
         egui::Modal::new(egui::Id::unique("busy_job")).show(ctx, |ui| {
-            cut_craft_bug_report::mark(ui, "Progress window");
+            powerwhittle_bug_report::mark(ui, "Progress window");
             ui.set_width(ui.spacing().interact_size.x * 8.0);
             ui.heading(format!("{}…", self.what));
             // what it is doing and its word on that, each in room of its own that never
@@ -308,7 +308,7 @@ pub fn seconds(s: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::progress;
+    use powerwhittle_core::progress;
 
     #[test]
     fn times_read_as_a_person_says_them() {

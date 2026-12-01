@@ -33,22 +33,25 @@ pub enum Answer {
 /// [`NOT_APPLIED`] while `dirty`, else [`ALL_APPLIED`], in the same place.
 pub fn note(ui: &mut egui::Ui, dirty: bool) {
     if dirty {
-        ui.colored_label(ui.visuals().warn_fg_color, cut_craft_i18n::t!(NOT_APPLIED))
-            .on_hover_text(cut_craft_i18n::t!(
-                "Your changes take effect when you press Apply. Cancel throws them away."
-            ));
+        ui.colored_label(
+            ui.visuals().warn_fg_color,
+            powerwhittle_i18n::t!(NOT_APPLIED),
+        )
+        .on_hover_text(powerwhittle_i18n::t!(
+            "Your changes take effect when you press Apply. Cancel throws them away."
+        ));
     } else {
-        ui.weak(cut_craft_i18n::t!(ALL_APPLIED));
+        ui.weak(powerwhittle_i18n::t!(ALL_APPLIED));
     }
 }
 
 /// Apply, greyed out until something changes.
 pub fn apply_button(ui: &mut egui::Ui, dirty: bool) -> bool {
-    ui.add_enabled(dirty, egui::Button::new(cut_craft_i18n::t!("Apply")))
-        .on_hover_text(cut_craft_i18n::t!(
+    ui.add_enabled(dirty, egui::Button::new(powerwhittle_i18n::t!("Apply")))
+        .on_hover_text(powerwhittle_i18n::t!(
             "Use the changes now and keep this window open"
         ))
-        .on_disabled_hover_text(cut_craft_i18n::t!("Nothing has changed yet"))
+        .on_disabled_hover_text(powerwhittle_i18n::t!("Nothing has changed yet"))
         .clicked()
 }
 
@@ -63,8 +66,8 @@ pub fn footer(ui: &mut egui::Ui, dirty: bool) -> Option<Button> {
                 pressed = Some(Button::Apply);
             }
             if ui
-                .button(cut_craft_i18n::t!("Cancel"))
-                .on_hover_text(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Cancel"))
+                .on_hover_text(powerwhittle_i18n::t!(
                     "Throw away the changes not applied yet and close"
                 ))
                 .clicked()
@@ -72,8 +75,8 @@ pub fn footer(ui: &mut egui::Ui, dirty: bool) -> Option<Button> {
                 pressed = Some(Button::Cancel);
             }
             if ui
-                .button(cut_craft_i18n::t!("Close"))
-                .on_hover_text(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Close"))
+                .on_hover_text(powerwhittle_i18n::t!(
                     "Close this window; if some changes aren't applied yet, it asks first"
                 ))
                 .clicked()
@@ -105,22 +108,24 @@ pub fn question(ctx: &egui::Context, salt: &str) -> Option<Answer> {
     let mut answer = None;
     let shown = egui::Modal::new(egui::Id::unique(salt)).show(ctx, |ui| {
         ui.set_width(ui.spacing().interact_size.x * 9.0);
-        ui.heading(cut_craft_i18n::t!(ASK));
-        ui.label(cut_craft_i18n::t!(
+        ui.heading(powerwhittle_i18n::t!(ASK));
+        ui.label(powerwhittle_i18n::t!(
             "You changed some settings but haven't pressed Apply."
         ));
         ui.separator();
         ui.horizontal(|ui| {
             if ui
-                .button(cut_craft_i18n::t!("Apply and Close"))
-                .on_hover_text(cut_craft_i18n::t!("Use the changes, keep them, and close"))
+                .button(powerwhittle_i18n::t!("Apply and Close"))
+                .on_hover_text(powerwhittle_i18n::t!(
+                    "Use the changes, keep them, and close"
+                ))
                 .clicked()
             {
                 answer = Some(Answer::ApplyAndClose);
             }
             if ui
-                .button(cut_craft_i18n::t!("Discard Changes"))
-                .on_hover_text(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Discard Changes"))
+                .on_hover_text(powerwhittle_i18n::t!(
                     "Throw the changes away and close: the settings stay as they were"
                 ))
                 .clicked()
@@ -128,8 +133,8 @@ pub fn question(ctx: &egui::Context, salt: &str) -> Option<Answer> {
                 answer = Some(Answer::Discard);
             }
             if ui
-                .button(cut_craft_i18n::t!("Keep Editing"))
-                .on_hover_text(cut_craft_i18n::t!(
+                .button(powerwhittle_i18n::t!("Keep Editing"))
+                .on_hover_text(powerwhittle_i18n::t!(
                     "Go back to the settings without closing"
                 ))
                 .clicked()

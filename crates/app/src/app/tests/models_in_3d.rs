@@ -86,16 +86,16 @@ fn importing_a_model_shows_orientation_and_position_on_one_page() {
 #[test]
 fn a_double_click_in_the_3d_view_picks_the_component_under_it() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.given_orbit(view3d::Orbit::TOP);
     let fit = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 400.0));
     let surface = h.surface_3d().unwrap();
     let screen = view3d::screen_of(&surface, h.orbit(), h.framing_3d(), fit, None);
     let local = |x: f64, y: f64| {
         let z = surface
-            .at(cut_craft_core::geometry::Point::new(x, y))
+            .at(powerwhittle_core::geometry::Point::new(x, y))
             .unwrap();
-        cut_craft_core::glam::DVec3::new(x - surface.origin.x, y - surface.origin.y, z)
+        powerwhittle_core::glam::DVec3::new(x - surface.origin.x, y - surface.origin.y, z)
     };
     assert_eq!(
         h.component_at_3d(fit, screen(local(20.0, 20.0))),
@@ -111,7 +111,7 @@ fn a_double_click_in_the_3d_view_picks_the_component_under_it() {
 #[test]
 fn right_clicking_a_component_in_the_3d_view_picks_it_and_opens_its_menu() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.given_orbit(view3d::Orbit::TOP);
     h.show_view(View::ThreeD);
     h.frame(vec![]);
@@ -120,7 +120,7 @@ fn right_clicking_a_component_in_the_3d_view_picks_it_and_opens_its_menu() {
     let surface = h.surface_3d().unwrap();
     let screen = view3d::screen_of(&surface, h.orbit(), h.framing_3d(), fit, None);
     let z = surface.at(Point::new(20.0, 20.0)).unwrap();
-    let top = screen(cut_craft_core::glam::DVec3::new(
+    let top = screen(powerwhittle_core::glam::DVec3::new(
         20.0 - surface.origin.x,
         20.0 - surface.origin.y,
         z,
@@ -243,8 +243,8 @@ fn polyline_clicks_in_the_3d_view_place_its_points_on_the_model() {
 
 #[test]
 fn the_3d_transform_handles_sit_on_top_of_a_raised_component() {
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::handles::Handle;
     // nearly side on in perspective, where a box on the material's top would sit well
     // below the dome
     let low = view3d::Orbit {
@@ -336,9 +336,9 @@ fn a_picked_model_is_outlined_in_3d_even_out_of_transform_mode() {
 
 #[test]
 fn the_3d_views_handles_scale_the_selected_component_and_open_its_settings() {
-    use cut_craft_core::component::Combine;
+    use powerwhittle_core::component::Combine;
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.select_components([EntityId(1)]);
     h.given_orbit(view3d::Orbit::TOP);
     h.show_view(View::ThreeD);
@@ -350,7 +350,7 @@ fn the_3d_views_handles_scale_the_selected_component_and_open_its_settings() {
     let surface = h.surface_3d().unwrap();
     let screen = view3d::screen_of(&surface, h.orbit(), h.framing_3d(), fit, None);
     let z = surface.at(Point::new(20.0, 20.0)).unwrap();
-    h.double_click(screen(cut_craft_core::glam::DVec3::new(
+    h.double_click(screen(powerwhittle_core::glam::DVec3::new(
         20.0 - surface.origin.x,
         20.0 - surface.origin.y,
         z,
@@ -396,7 +396,7 @@ fn the_3d_views_handles_scale_the_selected_component_and_open_its_settings() {
     let said = |h: &Harness| h.status_message().to_owned();
     assert!(said(&h).starts_with("Base height") && said(&h).ends_with(" mm"));
     // the total height handle scales shape and base together, said in an inch job's inches
-    h.given_document(|d| d.job.units = cut_craft_core::document::Units::Inch);
+    h.given_document(|d| d.job.units = powerwhittle_core::document::Units::Inch);
     h.frame(vec![]);
     let before = dome(&h);
     let from = at(&h, Handle3d::Total);

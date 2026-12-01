@@ -4,14 +4,14 @@
 //! ready to type the size wanted. Cancel brings nothing in.
 
 use super::CutCraftApp;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::Units;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_core::{Change, CommandError, Edit, UnitGuess};
-use cut_craft_i18n::tr;
 use eframe::egui;
 use fmt_import_dxf::{Fit, fit, other_units};
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::Units;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_core::{Change, CommandError, Edit, UnitGuess};
+use powerwhittle_i18n::tr;
 
 /// An import held for the question.
 pub(super) struct UnitsAsk {
@@ -119,7 +119,7 @@ impl CutCraftApp {
         };
         if cancel {
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-import-cancelled"));
+                .set_message(&powerwhittle_i18n::tr!("status-import-cancelled"));
             return;
         }
         let factor = ask.chosen.per() / ask.guess.taken.per();

@@ -1,11 +1,11 @@
 //! Vector Selector: selects the vectors that pass its filters (open, closed, circles,
 //! circles of a diameter) on every visible layer, the current one, or the layers named;
-//! toolpaths use the same filters. They live in `cut_craft_core::selector`. Vectors on
+//! toolpaths use the same filters. They live in `powerwhittle_core::selector`. Vectors on
 //! hidden or locked layers are never selected: the form says in red how many were left out.
 
-use cut_craft_core::document::Document;
-pub use cut_craft_core::selector::{Circles, ClosedKind, Layers, Selector as Params};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+pub use powerwhittle_core::selector::{Circles, ClosedKind, Layers, Selector as Params};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct VectorSelector;
 
@@ -55,10 +55,10 @@ impl Command for VectorSelector {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(VectorSelector);
+    powerwhittle_core::contract_tests!(VectorSelector);
 
     fn picked(p: &Params) -> Vec<u64> {
         let mut doc = sample_document();
@@ -93,7 +93,7 @@ mod tests {
 
     #[test]
     fn selected_layers_pick_vectors_on_the_layers_named_even_hidden() {
-        use cut_craft_core::document::EntityId;
+        use powerwhittle_core::document::EntityId;
         let mut doc = sample_document();
         let mut c = Change::builder(&doc);
         let holes = c.add_layer("Holes");
@@ -116,11 +116,11 @@ mod tests {
     fn the_command_leaves_out_hidden_and_locked_vectors_and_says_so() {
         fn layer(
             doc: &mut Document,
-            id: cut_craft_core::document::LayerId,
-        ) -> &mut cut_craft_core::document::Layer {
+            id: powerwhittle_core::document::LayerId,
+        ) -> &mut powerwhittle_core::document::Layer {
             doc.layers.iter_mut().find(|l| l.id == id).unwrap()
         }
-        use cut_craft_core::document::EntityId;
+        use powerwhittle_core::document::EntityId;
         let mut doc = sample_document();
         let mut c = Change::builder(&doc);
         let holes = c.add_layer("Holes");

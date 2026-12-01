@@ -1,11 +1,11 @@
 //! Import the vectors of a Vectric `.crv3d` job: each contour onto a layer of the job's
 //! name (see `re/SPEC.md`, Job files). Text objects, the model and toolpaths are left out.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::import_layers::ImportLayers;
-use cut_craft_core::vfont::{arc, compound_streams};
-use cut_craft_core::{Change, CommandError, FileFormat, Importer};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::import_layers::ImportLayers;
+use powerwhittle_core::vfont::{arc, compound_streams};
+use powerwhittle_core::{Change, CommandError, FileFormat, Importer};
 
 pub struct ImportCrv3d;
 

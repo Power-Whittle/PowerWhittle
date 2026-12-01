@@ -5,7 +5,7 @@
 //! and these tests say what to change when a form changes.
 
 use super::{Field, Kind, english_fields, is_font, setting_key};
-use cut_craft_i18n::english;
+use powerwhittle_i18n::english;
 use serde_json::Value;
 use std::fmt::Write as _;
 
@@ -19,7 +19,7 @@ fn schemas() -> Vec<(String, Value)> {
         ),
         (
             "Snapping Options".to_owned(),
-            as_value(schemars::schema_for!(cut_craft_core::snap::SnapOptions)),
+            as_value(schemars::schema_for!(powerwhittle_core::snap::SnapOptions)),
         ),
         (
             "Job Setup Sheet".to_owned(),
@@ -119,7 +119,7 @@ fn file() -> String {
                 out,
                 "{} ={}",
                 setting_key(&w),
-                cut_craft_i18n::ftl_value(&w)
+                powerwhittle_i18n::ftl_value(&w)
             );
         }
     }
@@ -155,7 +155,7 @@ fn every_form_text_has_its_english_words() {
     assert!(
         problems.is_empty(),
         "crates/i18n/locales/en/settings.ftl does not match the forms; run `cargo test -p \
-         cut-craft --bin cut-craft write_settings_words -- --ignored` to write it again:\n{}",
+         cut-craft --bin powerwhittle write_settings_words -- --ignored` to write it again:\n{}",
         problems.join("\n")
     );
 }
@@ -185,14 +185,14 @@ fn a_form_text_reads_back_from_fluent_as_written() {
         "A {curly} value",
         "[1] first\n\n*bold* second\n.dot line",
     ] {
-        let source = format!("k ={}\n", cut_craft_i18n::ftl_value(text));
-        let (words, problems) = cut_craft_i18n::Catalogue::parse("en", &[("a.ftl", &source)]);
+        let source = format!("k ={}\n", powerwhittle_i18n::ftl_value(text));
+        let (words, problems) = powerwhittle_i18n::Catalogue::parse("en", &[("a.ftl", &source)]);
         assert!(problems.is_empty(), "{source}: {problems:?}");
         assert_eq!(words.words("k", None).as_deref(), Some(text), "{source}");
     }
 }
 
-/// Writes `locales/en/settings.ftl` from the forms (`cargo test -p cut-craft --bin cut-craft
+/// Writes `locales/en/settings.ftl` from the forms (`cargo test -p powerwhittle --bin powerwhittle
 /// write_settings_words -- --ignored`), after a form's words change.
 #[test]
 #[ignore = "writes a file; run by hand"]

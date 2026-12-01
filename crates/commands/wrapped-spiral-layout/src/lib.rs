@@ -4,9 +4,9 @@
 //! Coves round the ends if asked. It lays out vectors for Profile toolpaths only.
 
 use cmd_wrapped_fluting_layout::Unrolled;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -145,8 +145,8 @@ pub fn revolutions(doc: &Document, p: &Params) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::testing::{rejection, run_on};
 
     fn rotary() -> Document {
         Document {
@@ -155,7 +155,7 @@ mod tests {
         }
     }
 
-    cut_craft_core::contract_tests!(WrappedSpiralLayout, rotary);
+    powerwhittle_core::contract_tests!(WrappedSpiralLayout, rotary);
 
     #[test]
     fn strands_turn_once_per_pitch() {

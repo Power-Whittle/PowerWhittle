@@ -6,8 +6,8 @@ use super::{CutCraftApp, ShortcutCapture};
 use crate::shortcut::{
     self, ARROWS_REFUSED, CLICK_REFUSED, CLIPBOARD_REFUSED, Captured, RIGHT_REFUSED, Trigger,
 };
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_i18n::tr;
 use std::sync::OnceLock;
 
 /// The key of the Options category this page draws under.
@@ -688,7 +688,7 @@ fn waiting_note(
     if let Some((t, other)) = &c.clash {
         ui.colored_label(
             ui.visuals().warn_fg_color,
-            cut_craft_i18n::tr!(
+            powerwhittle_i18n::tr!(
                 "shortcuts-page-already-runs",
                 keys = t.text(),
                 action = label_of(other)

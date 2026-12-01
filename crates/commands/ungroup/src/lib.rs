@@ -3,8 +3,8 @@
 //! grouped comes back out as it was (text stays editable); ungrouping text itself turns it
 //! into curves.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 /// Ungroup onto the original object layers (U).
 pub struct Ungroup;
@@ -103,10 +103,10 @@ impl Command for Ungroup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
+    use powerwhittle_core::document::EntityId;
 
     fn grouped() -> Document {
-        let mut doc = cut_craft_core::testing::sample_document();
+        let mut doc = powerwhittle_core::testing::sample_document();
         let group = doc.next_group();
         let mut c = Change::builder(&doc);
         for &id in &doc.selection {
@@ -117,7 +117,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(Ungroup, grouped);
+    powerwhittle_core::contract_tests!(Ungroup, grouped);
 
     #[test]
     fn the_vectors_stand_alone_again() {
@@ -155,7 +155,7 @@ mod tests {
 
     #[test]
     fn ungrouping_gives_back_the_text_inside_as_text() {
-        use cut_craft_core::testing::{document_with, square};
+        use powerwhittle_core::testing::{document_with, square};
         let mut doc = document_with(vec![square(0.0, 0.0, 5.0), square(-5.0, -5.0, 20.0)]);
         doc.vector_groups.insert(EntityId(1), 4);
         doc.vector_groups.insert(EntityId(2), 9);
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn ungrouping_a_group_inside_a_group_keeps_it_in_the_outer_one() {
-        use cut_craft_core::testing::{document_with, square};
+        use powerwhittle_core::testing::{document_with, square};
         let mut doc = document_with(vec![
             square(0.0, 0.0, 5.0),
             square(10.0, 0.0, 5.0),
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn one_item_picked_inside_a_group_leaves_it_alone() {
-        use cut_craft_core::testing::{document_with, square};
+        use powerwhittle_core::testing::{document_with, square};
         let mut doc = document_with(vec![
             square(0.0, 0.0, 5.0),
             square(10.0, 0.0, 5.0),

@@ -33,7 +33,7 @@ pub const WEEK: u64 = 7 * 24 * 60 * 60;
 /// Where an add-on's folder says where it came from (the updater's `addon::RECORD`).
 const ADD_ON_RECORD: &str = "installed.json";
 const ADD_ONS: &str = "addons";
-const FORMAT: &str = "cut-craft-backup";
+const FORMAT: &str = "powerwhittle-backup";
 /// Bump when the backup's shape changes, and teach [`read_manifest`] to read the old one.
 const VERSION: u32 = 1;
 const MANIFEST: &str = "manifest.json";

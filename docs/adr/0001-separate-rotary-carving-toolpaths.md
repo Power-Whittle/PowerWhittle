@@ -4,7 +4,7 @@ Carving a part on a rotary job is split into separate toolpaths, one bit each: R
 Rotary Finishing, Locked Angles and Rotary Details, alongside Rotary Lathe for turned parts. The
 list order is the cutting order, and each toolpath cuts only what the toolpaths above it leave
 (unless Settings' Advanced rotary mode is on). They all sit on one engine, the
-`cut-craft-rotary-carving` crate: the model round the axis, the drop, what is left of the
+`powerwhittle-rotary-carving` crate: the model round the axis, the drop, what is left of the
 material, and the holder, chuck and tailstock kept clear.
 
 We chose this over one toolpath with many strategies (the old 4-Axis Rotary Machining with

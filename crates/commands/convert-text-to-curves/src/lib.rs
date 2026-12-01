@@ -1,8 +1,8 @@
 //! Convert Text to Curves: the selected text becomes plain vectors that node editing can
 //! change, still grouped; after it, the text cannot be edited as text.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct ConvertTextToCurves;
 
@@ -43,12 +43,12 @@ impl Command for ConvertTextToCurves {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::testing::{rejection, run_on};
 
     fn text() -> Document {
         let mut doc = Document::default();
         let mut c = Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 5.0));
+        let id = c.add(powerwhittle_core::testing::square(0.0, 0.0, 5.0));
         let group = doc.next_group();
         c.set_group(id, Some(group));
         c.set_text(group, Some(serde_json::json!({ "text": "I" })));
@@ -57,7 +57,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(ConvertTextToCurves, text);
+    powerwhittle_core::contract_tests!(ConvertTextToCurves, text);
 
     #[test]
     fn text_becomes_curves_still_grouped() {

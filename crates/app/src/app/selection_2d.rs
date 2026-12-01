@@ -98,7 +98,7 @@ impl CutCraftApp {
                 crossing: drag.end.x < drag.start.x,
             };
         };
-        let by = cut_craft_core::glam::DAffine2::from_translation(
+        let by = powerwhittle_core::glam::DAffine2::from_translation(
             self.select_move_by(drag, axis, reach),
         );
         let models: Vec<EntityId> = match grab {
@@ -241,7 +241,7 @@ impl CutCraftApp {
             self.paint_handles(ui, canvas);
             // over a handle, the status bar says what it does and the keys that change it
             if let Some(handle) = canvas.cursor().and_then(|at| self.handle_at(at, reach)) {
-                cut_craft_bug_report::hint::hint(
+                powerwhittle_bug_report::hint::hint(
                     ui.ctx(),
                     &handle.hint(self.options.snapping.steps()),
                 );
@@ -255,14 +255,14 @@ impl CutCraftApp {
             .filter(|_| modes.placing_tabs)
             .and_then(|at| self.tab_hint(at, reach))
         {
-            cut_craft_bug_report::hint::hint(ui.ctx(), &words);
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &words);
             return;
         }
         if canvas.hover().is_some()
             && !(handles_shown && self.on_any_handle(canvas, reach))
             && let Some(step) = self.step_hint(modes)
         {
-            cut_craft_bug_report::hint::hint(ui.ctx(), &step);
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &step);
         }
     }
 
@@ -402,9 +402,9 @@ impl CutCraftApp {
                 .filter(|_| {
                     self.registry
                         .get(id)
-                        .is_some_and(cut_craft_core::DynCommand::interactive)
+                        .is_some_and(powerwhittle_core::DynCommand::interactive)
                 })
-                .map(|about| cut_craft_i18n::tr!("status-drag-in-the-view", about = about)),
+                .map(|about| powerwhittle_i18n::tr!("status-drag-in-the-view", about = about)),
         }
     }
 

@@ -4,8 +4,8 @@
 
 use crate::library::{Entry, Library};
 use crate::machine::Machine;
-use cut_craft_bug_report::hint::HoverHint;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -227,7 +227,7 @@ impl CapabilityDb {
             std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         }
         let text = serde_json::to_string_pretty(&self.edits).map_err(|e| e.to_string())?;
-        cut_craft_core::file::write_atomic(path, text.as_bytes())
+        powerwhittle_core::file::write_atomic(path, text.as_bytes())
             .map_err(|e| format!("{}: {e}", path.display()))
     }
 }
@@ -307,33 +307,33 @@ impl Filter {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.search)
-                    .hint_text(cut_craft_i18n::t!("Search posts…"))
+                    .hint_text(powerwhittle_i18n::t!("Search posts…"))
                     .desired_width(200.0),
             )
-            .on_hover_hint(cut_craft_i18n::t!("Words in the post's name or notes"));
+            .on_hover_hint(powerwhittle_i18n::t!("Words in the post's name or notes"));
             egui::ComboBox::from_id_salt(ui.scope_id().with("post_family"))
                 .selected_text(self.family.map_or("Any controller", Family::label))
                 .show_ui(ui, |ui| {
                     ui.selectable_value(
                         &mut self.family,
                         None,
-                        cut_craft_i18n::t!("Any controller"),
+                        powerwhittle_i18n::t!("Any controller"),
                     );
                     for f in Family::ALL {
                         ui.selectable_value(&mut self.family, Some(f), f.label());
                     }
                 })
                 .response
-                .on_hover_hint(cut_craft_i18n::t!("The controller your machine runs"));
+                .on_hover_hint(powerwhittle_i18n::t!("The controller your machine runs"));
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label(cut_craft_i18n::t!("Units"));
-            ui.checkbox(&mut self.mm, cut_craft_i18n::t!("mm"))
-                .on_hover_hint(cut_craft_i18n::t!("Posts that write millimetres"));
-            ui.checkbox(&mut self.inch, cut_craft_i18n::t!("inch"))
-                .on_hover_hint(cut_craft_i18n::t!("Posts that write inches"));
+            ui.label(powerwhittle_i18n::t!("Units"));
+            ui.checkbox(&mut self.mm, powerwhittle_i18n::t!("mm"))
+                .on_hover_hint(powerwhittle_i18n::t!("Posts that write millimetres"));
+            ui.checkbox(&mut self.inch, powerwhittle_i18n::t!("inch"))
+                .on_hover_hint(powerwhittle_i18n::t!("Posts that write inches"));
             ui.add_space(12.0);
-            ui.label(cut_craft_i18n::t!("Moves"));
+            ui.label(powerwhittle_i18n::t!("Moves"));
             ui.checkbox(&mut self.arcs, Moves::Arcs.label())
                 .on_hover_hint(Moves::Arcs.hint());
             ui.checkbox(&mut self.straight, Moves::Straight.label())
@@ -342,15 +342,15 @@ impl Filter {
                 .on_hover_hint(Moves::Rotary.hint());
         });
         ui.horizontal(|ui| {
-            ui.weak(cut_craft_i18n::tr!(
+            ui.weak(powerwhittle_i18n::tr!(
                 "machines-showing",
                 shown = shown,
                 total = total
             ));
             if shown < total
                 && ui
-                    .small_button(cut_craft_i18n::t!("Show All"))
-                    .on_hover_hint(cut_craft_i18n::t!("Clear the filters"))
+                    .small_button(powerwhittle_i18n::t!("Show All"))
+                    .on_hover_hint(powerwhittle_i18n::t!("Clear the filters"))
                     .clicked()
             {
                 *self = Self::all();
@@ -362,7 +362,7 @@ impl Filter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_post::BUILT_IN;
+    use powerwhittle_post::BUILT_IN;
 
     #[test]
     fn every_own_post_reads_as_its_file_name_says() {
