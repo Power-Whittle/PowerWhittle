@@ -949,13 +949,13 @@ fn a_preview_says_where_the_bit_is_in_the_whole_job() {
         "a job of one toolpath: Progress says it all"
     );
     // a second toolpath, previewed on its own: the second of two in the job
-    h.app.player.close();
-    h.app.invoke(&h.ctx, "profile_toolpath");
-    let params = h.app.form.as_ref().unwrap().params.clone();
-    h.app.apply("profile_toolpath", &params).unwrap();
-    h.app.form = None;
+    h.invoke("profile_toolpath");
+    let params = h.opening_settings("profile_toolpath");
+    h.run("profile_toolpath", &params).unwrap();
+    h.close_form();
+    assert_eq!(h.doc().toolpaths.len(), 2);
     let second = *h.doc().toolpaths.keys().last().unwrap();
-    h.app.preview_toolpath(second);
+    h.preview_toolpath(second);
     h.frame(vec![]);
     let text = in_job(&h).expect("where it is in the job");
     assert!(text.starts_with("Toolpath 2 of 2 in the job"), "{text}");
