@@ -141,8 +141,8 @@ rings, so the help pictures never point at something that moved.
 
 ## Keep Power-Whittle up to date
 
-Cut Craft is moving to the [Power-Whittle](https://github.com/Power-Whittle) organisation. Until
-it has moved, every pull request keeps that side current too (the pull request template has the
+PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its
+add-ons beside it. Every pull request keeps that side current too (the pull request template has the
 boxes to tick):
 
 - **The timeline.** The **Timeline** workflow (`.github/workflows/timeline.yml`) puts every
@@ -186,7 +186,7 @@ secret the workflow warns and the pull request waits for a merge by hand.
 
 ## Pull request titles and versions
 
-Cut Craft's version is **0.MINOR.PATCH**, and it only changes when a release is cut, one step at
+PowerWhittle's version is **0.MINOR.PATCH**, and it only changes when a release is cut, one step at
 a time: usually the last number (0.6.0 → 0.6.1 → 0.6.2), and the middle one (0.6.2 → 0.7.0)
 for a milestone. Merging a pull request never changes it. See "Cut a versioned release" in
 [BUILDING.md](BUILDING.md).

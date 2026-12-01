@@ -12,3 +12,6 @@ rusqlite = { version = "0.41", features = ["bundled"] }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+cut-craft-env.workspace = true

@@ -5,7 +5,7 @@ see-also: new, save, open_folder
 
 ## Steps
 
-1. Open a job you saved before (a .pwjob file, or a .ccjob file saved when the app was called Cut Craft).
+1. Open a job you saved before (a .pwjob file, or a .ccjob file saved when the app was called CutCraft).
 
    ![Step 1](pictures/open/step-1.png)
 

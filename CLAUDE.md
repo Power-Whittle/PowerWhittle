@@ -1,4 +1,4 @@
-# Working on Cut Craft
+# Working on PowerWhittle
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [BUILDING.md](BUILDING.md) first. In short: tests
 first (`cargo nextest`), `cargo fmt` and `cargo clippy -D warnings` clean, a branch named for

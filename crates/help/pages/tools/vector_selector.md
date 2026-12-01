@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-01
 see-also: select_vectors_inside, select_all_vectors, unselect_all
 ---
 

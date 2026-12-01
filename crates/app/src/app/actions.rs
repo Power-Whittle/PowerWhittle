@@ -156,8 +156,8 @@ impl CutCraftApp {
                 );
                 // tests never reach the live service: each names its own stand-in
                 reporter.crash_service = (!cfg!(test)).then(|| {
-                    std::env::var(super::CRASH_SERVICE_VARIABLE)
-                        .unwrap_or_else(|_| super::CRASH_SERVICE.to_owned())
+                    cut_craft_env::var(super::CRASH_SERVICE_VARIABLE)
+                        .unwrap_or_else(|| super::CRASH_SERVICE.to_owned())
                 });
                 reporter.retry_dir = files::config_dir();
                 reporter

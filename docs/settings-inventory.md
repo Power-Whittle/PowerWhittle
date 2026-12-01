@@ -1,6 +1,6 @@
 # Settings inventory: hard-coded values
 
-An audit (2026-11-02) of the constants and magic numbers in the code that change how Cut Craft
+An audit (2026-11-02) of the constants and magic numbers in the code that change how PowerWhittle
 behaves, what each one does, and where it should live. Trivial values (UI spacing shares,
 picture sizes in dialogs, file-format magic numbers, ids) are left out or grouped.
 
@@ -117,7 +117,7 @@ Grouped, with the reason.
   Support/powerwhittle` on macOS (`core/src/file.rs`).
 - The Advanced section carries a checksum (keyed hash). If the file was edited outside Cut
   Craft and the checksum no longer matches, the Advanced values go back to their safe defaults
-  and Cut Craft says why. Normal settings stay hand-editable.
+  and PowerWhittle says why. Normal settings stay hand-editable.
 - Both sections get **Reset to defaults**.
 
 ## Plan, one area per PR

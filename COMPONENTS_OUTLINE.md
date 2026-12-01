@@ -1,4 +1,4 @@
-# Cut Craft - Component Outline
+# PowerWhittle - Component Outline
 
 **Status 2026-11-01 (version 0.4.2):** everything below is built except the items marked
 *(not built)* or *(out of scope)*. The current list of work is `docs/ROADMAP.md`; the

@@ -1,6 +1,6 @@
-# Cut Craft
+# PowerWhittle
 
-The words Cut Craft uses for its own ideas, so code, help, docs and conversations mean the same thing.
+The words PowerWhittle uses for its own ideas, so code, help, docs and conversations mean the same thing.
 
 ## Rotary (4th axis)
 

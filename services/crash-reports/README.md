@@ -1,6 +1,6 @@
-# CutCraft crash reports
+# PowerWhittle crash reports
 
-A Cloudflare Worker with a D1 database that takes crash reports from CutCraft installs whose
+A Cloudflare Worker with a D1 database that takes crash reports from PowerWhittle installs whose
 owners agreed to send them, groups them by crash, and shows the maintainer a private dashboard.
 
 - **Grouped by crash.** Reports with the same `signature` (a hash of the panic location) are one
@@ -13,7 +13,7 @@ owners agreed to send them, groups them by crash, and shows the maintainer a pri
   keeping example logs again. Reports for a crash that is a GitHub issue are only counted.
 - **No personal data kept.** The `install_id` is stored only as a salted SHA-256 hash (salt made
   once, kept in D1). No IP addresses are stored.
-- **Junk is refused.** A report must carry CutCraft's own crash-log layout and a small proof of work
+- **Junk is refused.** A report must carry PowerWhittle's own crash-log layout and a small proof of work
   (see `APP-HOOKUP.md`), and one network (IP) may send 2 reports of a crash and 10 in all a day. IPs
   are never stored: only a hash with a random salt made each day and deleted after it. Refused
   reports are counted by reason on the dashboard.
@@ -28,13 +28,13 @@ owners agreed to send them, groups them by crash, and shows the maintainer a pri
   until the first key is registered; it is how that first key gets added. Search engines are told
   not to index it.
 
-## What CutCraft sends
+## What PowerWhittle sends
 
 `POST /v1/crash`, `Content-Type: application/json`:
 
 | Field | Rule |
 | --- | --- |
-| `version` | CutCraft version, 1–40 printable characters, e.g. `0.6.4` |
+| `version` | PowerWhittle version, 1–40 printable characters, e.g. `0.6.4` |
 | `os` | 1–40 printable characters, e.g. `Windows 11 23H2 x86_64`, `macOS 14 Sonoma aarch64`, `Debian GNU/Linux 12 x86_64`; just `windows` / `macos` / `linux` when the person switched the computer's details off |
 | `title` | plain-language crash title, 1–200 characters |
 | `signature` | 8–64 of `A-Z a-z 0-9 _ -` (a hex hash is fine) |
@@ -96,7 +96,7 @@ npx wrangler deploy
 ```
 
 `wrangler deploy` prints the address, e.g. `https://cutcraft-crash-reports.<you>.workers.dev`.
-CutCraft sends to `<address>/v1/crash`. Open `<address>/`, paste the token, and add your security
+PowerWhittle sends to `<address>/v1/crash`. Open `<address>/`, paste the token, and add your security
 keys (at least two, so one is a backup). From then on only the keys sign in.
 
 When a new version adds tables, run the `schema.sql` line again before deploying: it only creates
@@ -118,7 +118,7 @@ To change how long logs are kept, edit `RETAIN_DAYS` in `wrangler.toml` and depl
 
 Optional extra lock: put the dashboard behind Cloudflare Access (Zero Trust ▸ Access ▸
 Applications, path `/` and `/admin/*`, allow only your email). Leave `/v1/crash` outside it, or
-CutCraft can't send.
+PowerWhittle can't send.
 
 ## Dashboard
 

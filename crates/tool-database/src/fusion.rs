@@ -439,11 +439,11 @@ mod tests {
         assert_eq!(db.tools[1].shape, ToolShape::BallNose);
     }
 
-    /// Reads the Fusion libraries in the folder `CUT_CRAFT_VENDOR_FILES` names (they are not
+    /// Reads the Fusion libraries in the folder `POWERWHITTLE_VENDOR_FILES` names (they are not
     /// part of the repo).
     #[test]
     fn vendor_libraries_read_when_given() {
-        let Some(dir) = std::env::var_os("CUT_CRAFT_VENDOR_FILES") else {
+        let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
             return;
         };
         let Ok(entries) = std::fs::read_dir(dir) else {

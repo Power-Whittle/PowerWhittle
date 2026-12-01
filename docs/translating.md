@@ -1,9 +1,9 @@
-# Translating Cut Craft
+# Translating PowerWhittle
 
-Cut Craft's words live in [Fluent](https://projectfluent.org) files (`.ftl`), not in its
+PowerWhittle's words live in [Fluent](https://projectfluent.org) files (`.ftl`), not in its
 code. English is built in (`crates/i18n/locales/en/`). Every other language is a
 **language pack**: a separate download that someone installs from Gadgets ▸ Add-ons ▸
-Languages and picks in Edit ▸ Options ▸ Language. A pack never ships inside Cut Craft.
+Languages and picks in Edit ▸ Options ▸ Language. A pack never ships inside PowerWhittle.
 
 Anything a pack doesn't translate shows in English, so a pack can be published while it is
 still partway done.
@@ -44,7 +44,7 @@ still partway done.
    - **Keys** (left of `=`) never change. A key English doesn't have is never shown.
    - **`.tooltip`, `.disabled` and other attribute lines** must be indented, as above, or
      the file won't read.
-   - **`{ $name }`** is a value Cut Craft puts in, such as a number or a file name. Keep it,
+   - **`{ $name }`** is a value PowerWhittle puts in, such as a number or a file name. Keep it,
      with the same name, anywhere in your sentence.
    - You may leave a key out. English shows in its place.
 
@@ -91,12 +91,12 @@ Keep tool names short. A Ribbon or Rail button has room for about as much as the
 
 `status.ftl` holds what the status line along the window's foot says a tool or a command
 did, or why it did not. A value put in, such as `{ $tool }`, `{ $path }` or `{ $error }`, is
-filled in by Cut Craft: keep it, and move it to wherever your language puts it. An error
-put in may still show in English until the part of Cut Craft it comes from is translated.
+filled in by PowerWhittle: keep it, and move it to wherever your language puts it. An error
+put in may still show in English until the part of PowerWhittle it comes from is translated.
 
 ## Words in the windows
 
-`text.ftl` holds the rest of the words in Cut Craft's windows that have no name of their
+`text.ftl` holds the rest of the words in PowerWhittle's windows that have no name of their
 own: hints over the 2D view, tooltips on the layer and view buttons, headings and choices in
 the tool panels, and the Machine Configuration, Post-Processor, Tool Database and Report a
 Bug windows. Each key is its English words plus a short check, such as
@@ -111,7 +111,7 @@ Keep each `{ $value }`, and move it to wherever your language puts it.
 
 `errors.ftl` holds every message a tool shows when it cannot run, such as "select vectors to
 copy". Keys work the same way, starting `error-`, and a `## file` comment says which tool says
-it. Cut Craft starts each message with a capital and ends it with a full stop, so write it as
+it. PowerWhittle starts each message with a capital and ends it with a full stop, so write it as
 the English is. A message with a number or name put in (such as a setting's value) shows in
 English for now.
 
@@ -134,15 +134,15 @@ start of a line, is written in Fluent.
 ## Words to keep in English
 
 - **G-code, GRBL, Mach, FluidNC, DXF, SVG, STL** and other file and machine names.
-- **Cut Craft** itself.
-- Never name other CAD/CAM programs. Cut Craft's checks refuse them.
+- **PowerWhittle** itself.
+- Never name other CAD/CAM programs. PowerWhittle's checks refuse them.
 
 ## Test a pack
 
 - `cargo nextest run -p cut-craft-i18n --profile languages` reads every pack in
   `language-packs/`. It fails on any line Fluent can't read, a key given twice, a key English
   doesn't have, or a missing `addon.toml` field.
-- To see it in Cut Craft without publishing it, copy your pack's files into the add-ons
+- To see it in PowerWhittle without publishing it, copy your pack's files into the add-ons
   folder, in a folder named as its `id` (such as `language-de`). The add-ons folder is
   `~/.config/powerwhittle/addons/` on Linux, `%APPDATA%\powerwhittle\addons\` on Windows and
   `~/Library/Application Support/powerwhittle/addons/` on a Mac. Beside the `.ftl` files, add an
@@ -153,9 +153,9 @@ start of a line, is written in Fluent.
    "tag": "v0.0.0", "version": "0.1.0", "signed": false}
   ```
 
-  Start Cut Craft and pick it in Edit ▸ Options ▸ Language. It shows as not official, which
+  Start PowerWhittle and pick it in Edit ▸ Options ▸ Language. It shows as not official, which
   is right for a pack you made yourself. Words that are too long for their place show
-  cut off. Shorten them, as nothing in Cut Craft moves to make room.
+  cut off. Shorten them, as nothing in PowerWhittle moves to make room.
 - Edit ▸ Options ▸ Language ▸ **Test language** (with Show advanced settings ticked) shows
   English stretched by 40%. It's a quick way to see where long words won't fit.
 - The **Igpay Atinlay (test)** pack, installed from Gadgets ▸ Add-ons ▸ Languages like any
@@ -169,17 +169,17 @@ start of a line, is written in Fluent.
 
 Open a pull request with your folder. Once it's merged, the **Language packs** workflow
 (`.github/workflows/language-packs.yml`) zips each pack as `language-<code>.zip`, signs it
-with Cut Craft's release key (so it shows as official), and publishes it on
+with PowerWhittle's release key (so it shows as official), and publishes it on
 [NoobyNull/CutCraft-Translations](https://github.com/NoobyNull/CutCraft-Translations).
-Cut Craft offers an update to anyone who has the pack installed.
+PowerWhittle offers an update to anyone who has the pack installed.
 
 ### Official, community supported
 
 Every pack that passes the checks (`cargo nextest run --profile languages`) is signed and
-published automatically: nobody reads it by hand first. Cut Craft shows such a pack as
+published automatically: nobody reads it by hand first. PowerWhittle shows such a pack as
 **Official, community supported**. "Official" means it was checked and signed, holds only
 words and can't run anything. "Community supported" means its wording is written and kept
-up by its translators, not by Cut Craft's author. When someone reports a wrong or missing
+up by its translators, not by PowerWhittle's author. When someone reports a wrong or missing
 word (from Edit ▸ Options ▸ Language, or the report form while a pack is in use), it goes to
 the Translations repository's Issues, for the translators to answer.
 

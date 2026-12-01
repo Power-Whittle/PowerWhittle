@@ -1,0 +1,10 @@
+[package]
+publish.workspace = true
+name = "cut-craft-env"
+description = "Reads PowerWhittle's environment variables, falling back to the names they had when it was called CutCraft"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+
+[lints]
+workspace = true

@@ -11,6 +11,7 @@ cut-craft-core.workspace = true
 dxf.workspace = true
 
 [dev-dependencies]
+cut-craft-env.workspace = true
 cut-craft-core = { workspace = true, features = ["testing"] }
 
 [lints]

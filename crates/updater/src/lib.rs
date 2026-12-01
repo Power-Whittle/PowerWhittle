@@ -149,7 +149,7 @@ fn gather(
 pub const ANNOUNCEMENT_HOMES: [&str; 1] = ["Power-Whittle/PowerWhittle"];
 
 /// Points the announcements elsewhere, such as a file served locally for a test.
-pub const ANNOUNCEMENTS_VARIABLE: &str = "CUTCRAFT_ANNOUNCEMENTS_URL";
+pub const ANNOUNCEMENTS_VARIABLE: &str = "POWERWHITTLE_ANNOUNCEMENTS_URL";
 
 /// The address of `announcements.md` on `home`'s `main`.
 pub fn announcements_url(home: &str) -> String {
@@ -158,8 +158,8 @@ pub fn announcements_url(home: &str) -> String {
 
 /// The team's `announcements.md`, from the first of [`ANNOUNCEMENT_HOMES`] that has it.
 pub fn announcements() -> Result<String, String> {
-    let urls: Vec<String> = match std::env::var(ANNOUNCEMENTS_VARIABLE) {
-        Ok(url) if !url.is_empty() => vec![url],
+    let urls: Vec<String> = match cut_craft_env::var(ANNOUNCEMENTS_VARIABLE) {
+        Some(url) => vec![url],
         _ => ANNOUNCEMENT_HOMES
             .iter()
             .map(|h| announcements_url(h))

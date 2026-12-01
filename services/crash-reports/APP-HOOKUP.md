@@ -1,7 +1,7 @@
-# Hook CutCraft up to the crash reporter
+# Hook PowerWhittle up to the crash reporter
 
-For the CutCraft project. The crash-report relay from PR #268 (`services/crash-reports/`) is
-**deployed and live** (2026-11-12). What's left is the app side: CutCraft sending its crash logs to it.
+For the PowerWhittle project. The crash-report relay from PR #268 (`services/crash-reports/`) is
+**deployed and live** (2026-11-12). What's left is the app side: PowerWhittle sending its crash logs to it.
 
 - Relay: https://cutcraft-crash-reports.mattyax.workers.dev
 - App endpoint: `POST https://cutcraft-crash-reports.mattyax.workers.dev/v1/crash`
@@ -30,12 +30,12 @@ For the CutCraft project. The crash-report relay from PR #268 (`services/crash-r
    names of the user's project files. Backtrace paths from the build machine are fine.
 5. **signature**: the relay now works out the crash ID itself (see below), so any stable value is fine,
    e.g. a hash of the panic location.
-6. Endpoint as a constant that can be overridden (an env var, e.g. `CUTCRAFT_CRASH_URL`) for testing.
+6. Endpoint as a constant that can be overridden (an env var, e.g. `POWERWHITTLE_CRASH_URL`) for testing.
 
 ## What the relay checks (so junk is refused)
 
 - **The log must be the one `crash_text` writes**, unchanged in layout: it starts
-  `Cut Craft <version> on <os> crashed: panicked at <file>:<line>:<col>:` followed by the panic
+  `PowerWhittle <version> on <os> crashed: panicked at <file>:<line>:<col>:` followed by the panic
   message, then a blank line and `Backtrace:`. `<version>` must equal the `version` field and look
   like a release (`0.6.4`, `0.7.0-beta.1`). Scrub paths *inside* the message and log lines, but keep
   this layout.
@@ -84,4 +84,4 @@ the first line and the backtrace) rather than letting the server refuse it.
 Unit-test the report builder against the rules above (lengths, character sets, the 64 KB trim,
 scrubbing, a stable signature). **Don't send test reports to the live relay**, because they show up on
 the real dashboard. For an end-to-end check, run the Worker locally: in `services/crash-reports`,
-`npm run dev` serves http://localhost:8787. Point `CUTCRAFT_CRASH_URL` there.
+`npm run dev` serves http://localhost:8787. Point `POWERWHITTLE_CRASH_URL` there.

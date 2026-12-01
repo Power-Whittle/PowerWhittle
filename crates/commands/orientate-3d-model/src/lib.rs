@@ -1073,9 +1073,9 @@ mod rotary;
 
 #[cfg(test)]
 #[test]
-#[ignore = "by hand: CUT_CRAFT_MODEL names an STL to measure"]
+#[ignore = "by hand: POWERWHITTLE_MODEL names an STL to measure"]
 fn measure_an_import() {
-    let Ok(file) = std::env::var("CUT_CRAFT_MODEL") else {
+    let Some(file) = cut_craft_env::var("POWERWHITTLE_MODEL") else {
         return;
     };
     let doc = Document::default();
