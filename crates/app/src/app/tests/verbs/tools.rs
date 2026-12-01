@@ -25,6 +25,11 @@ impl Harness {
         self.app.form.as_ref().map(|f| f.id)
     }
 
+    /// The shapes the open form's tool works against (drawn magenta), in order.
+    pub(in super::super) fn form_references(&self) -> Vec<powerwhittle_core::document::EntityId> {
+        self.app.form_references()
+    }
+
     /// The Bit Library's bit `name`, with its data for the library's material, if it has one.
     pub(in super::super) fn library_bit(&self, name: &str) -> Option<Tool> {
         let tools = &self.app.tools;

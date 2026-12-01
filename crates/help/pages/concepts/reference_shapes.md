@@ -5,33 +5,37 @@ see-also: trim_objects, mirror, distort_object, two_rail_sweep, extrude_and_weav
 
 # Reference shapes
 
-Some tools give one or more of the selected shapes a job of their own: the boundary that
-[Trim Objects](help:trim_objects) cuts against, the line [Mirror](help:mirror) flips about, the
-curve [Distort Object](help:distort_object) bends along, the rails of a sweep. These are the
-**reference shapes**.
+Some tools work **against** one or more of the selected shapes rather than on them: the
+boundary that [Trim Objects](help:trim_objects) cuts against, the line [Mirror](help:mirror)
+flips about, the curve [Distort Object](help:distort_object) bends along, the rails of a sweep.
+These are the **reference shapes**.
 
-## Choosing them
+While the tool's form is open, its reference shapes are drawn in **magenta**, each with a
+number at its start, so you can see which one it will use before you press Apply.
 
-1. Select everything the tool should work on, the reference shapes too. **Ctrl+A** is fine.
-2. **Ctrl+click** a reference shape. It turns magenta, with a **1** at its start. A shape
-   that isn't selected yet is selected and marked in one click.
-3. If the tool needs more than one (two rails, say), **Ctrl+click** the next: it gets a **2**.
-4. Run the tool. The shapes marked 1, 2, 3 are its references, in that order, and the rest
-   of the selection is what it works on.
+## Which shape it uses
 
-**Ctrl+click** a marked shape again to take its mark off; the others move up one. Taking a
-shape out of the selection (**Shift+click**) takes its mark off too.
+Unless you choose one, it is the shape you picked **last** (the boundary, the mirror line, the
+curve, the profile, the frame), or for the sweeps the shapes you picked **first** (the rails).
+The form says which, beside **Choose**.
 
-## With nothing marked
+After **Ctrl+A**, "picked last" is the shape drawn last, which may not be the one you want.
+The magenta shows you; if it is wrong, choose another.
 
-The tools work as they always have: the reference is the shape you picked **last** (the
-boundary, the mirror line, the curve, the profile, the frame), or for the sweeps the rails
-are the shapes you picked **first**. After **Ctrl+A** that order is the order the shapes
-were drawn, not one you chose, so mark the reference instead.
+## Choosing another
+
+1. Open the tool with everything selected that it should work on.
+2. Press **Choose** in the form.
+3. Click the shape it should work against. It turns magenta. A shape that wasn't selected is
+   added to the selection.
+4. For a tool that needs more than one (two rails), click the next: it gets a **2**.
+
+The shape it replaces stays selected and is worked on like the rest: with Trim Objects, the old
+boundary is trimmed too. Press **Choose** again or **Esc** to stop choosing. Closing the form
+forgets the choice, so the next tool starts from the shape picked last again.
 
 ## Good to know
 
-- Each tool checks its own references. Trim Objects needs a closed boundary; Mirror needs a
-  line whose ends are apart; Moulding needs an open profile. The message says which.
-- A mark is kept while its shape stays selected, and is saved with the job.
+- Each tool checks its own reference shapes. Trim Objects needs a closed boundary; Mirror needs
+  a line whose ends are apart; Moulding needs an open profile. The message says which.
 - Pictures are picked the old way: the picture tools use the picture you picked last.

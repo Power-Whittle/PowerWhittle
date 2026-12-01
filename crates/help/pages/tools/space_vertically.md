@@ -28,4 +28,4 @@ See [Space Horizontally](help:space_horizontally) for spacing across.
 
 ## Good to know
 
-- **Inside Last Vector** spreads them inside the vector marked **1** with **Ctrl+click**, else the last picked. See [Reference shapes](help:reference_shapes).
+- **Inside Last Vector** spreads them inside the vector picked last, drawn magenta while the form is open; press **Choose** to pick another. See [Reference shapes](help:reference_shapes).

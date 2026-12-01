@@ -288,7 +288,7 @@ error-there-is-no-other-visible-5259f7 = нет другого видимого 
 error-show-the-toolpaths-to-merge-ed1e3d = покажите в списке траекторий те траектории, которые нужно объединить
 
 ## commands/mirror/src/lib.rs
-error-the-mirror-line-the-vector-b896c8 = у линии отражения (вектора с меткой 1, иначе последнего выбранного) оба конца совпадают. Выберите прямую линию, относительно которой отражать
+error-the-mirror-line-the-vector-c8e64c = у линии отражения (последнего выбранного вектора или выбранного кнопкой «Выбрать») оба конца совпадают. Выберите прямую линию, относительно которой отражать
 error-pick-the-objects-then-last-d63646 = выберите объекты, а последней — линию, относительно которой их отразить
 
 ## commands/moulding-toolpath/src/lib.rs
@@ -482,7 +482,7 @@ error-nothing-to-trace-set-another-f93ed0 = нечего трассироват�
 error-this-picture-has-no-colours-fd9e95 = в этом изображении нет цветов. Переключите трассировку на чёрно-белую
 
 ## commands/trim-objects/src/lib.rs
-error-the-boundary-the-shape-marked-050349 = граница (фигура с меткой 1, иначе последняя выбранная) должна быть замкнутой. Отметьте замкнутый вектор щелчком с Ctrl
+error-the-boundary-the-shape-picked-c73145 = граница (последняя выбранная фигура или выбранная кнопкой «Выбрать») должна быть замкнутой. Нажмите «Выбрать» и щёлкните замкнутый вектор
 error-pick-the-objects-to-trim-06a68c = выберите объекты для обрезки, а последней — границу
 
 ## commands/turn-and-spin/src/lib.rs

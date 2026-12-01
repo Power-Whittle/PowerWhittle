@@ -81,7 +81,7 @@ How air removal gets the bit across air: **Lift and rapid** (the usual, only whe
 ## Selecting
 
 **Reference shape**:
-A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a moulding's profile, the frame shapes are spaced inside. The user marks them with Ctrl+click (magenta, numbered 1, 2, 3); with none marked, the tool falls back to pick order (picked last, or for rails picked first). Every tool asks `Selection::references` for them. See ADR 0003.
+A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a moulding's profile, the frame shapes are spaced inside. By default it is the shape picked last (rails: picked first); while the tool's form is open it is drawn magenta, numbered, and **Choose** in the form picks another with a click. Every tool gives them through `Command::references`. See ADR 0003.
 _Avoid_: last selected, key object, cutter (a cutter is a bit)
 
 ## Relationships

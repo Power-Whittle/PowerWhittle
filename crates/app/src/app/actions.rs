@@ -209,6 +209,7 @@ impl CutCraftApp {
             polyline: crate::polyline::Draft::default(),
             placed: Vec::new(),
             picked_constraint: None,
+            choosing_reference: None,
             model_tall: std::cell::Cell::new(None),
             notes_ui: super::notes_panel::NotesUi::default(),
             note_vars: std::cell::RefCell::new(None),

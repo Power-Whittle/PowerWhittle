@@ -329,28 +329,4 @@ impl CutCraftApp {
             .apply(&c.finish())
             .expect("picked ids come from the document");
     }
-
-    /// A Ctrl+click (Cmd+click on a Mac) in the 2D view: marks the vector under `at` as the
-    /// next reference shape (selecting it with its group first if it is not selected), or
-    /// takes its mark off.
-    pub(super) fn mark_click(&mut self, at: powerwhittle_core::geometry::Point, tolerance: f64) {
-        let pick = |p| self.doc.pick(p, tolerance);
-        let Some(id) = self.wrap().map_or_else(|| pick(at), |w| w.pick(at, pick)) else {
-            return;
-        };
-        let mut c = Change::builder(&self.doc);
-        if !self.doc.selection.contains(&id) {
-            let members = self.picked_with(id);
-            c.select(self.doc.selection.iter().copied().chain(members));
-        }
-        c.toggle_mark(id);
-        self.doc
-            .apply(&c.finish())
-            .expect("picked ids come from the document");
-        let message = match self.doc.selection.mark_number(id) {
-            Some(number) => powerwhittle_i18n::tr!("status-reference-marked", number = number),
-            None => powerwhittle_i18n::tr!("status-reference-unmarked"),
-        };
-        self.status.set_message(&message);
-    }
 }

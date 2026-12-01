@@ -5,7 +5,7 @@
 //! pairs (corners meet corners), and closed rails can have the inner one's centre filled.
 
 use powerwhittle_core::component::{Combine, Component};
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Path, Point};
 use powerwhittle_core::selection::End;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
@@ -87,9 +87,14 @@ impl Command for TwoRailSweep {
         }
     }
 
+    /// The two rails: picked first, or chosen with Choose.
+    fn references(doc: &Document, _p: &Params) -> Vec<EntityId> {
+        doc.selection.references(2, End::First)
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // the rails: the vectors marked 1 and 2, else the first two picked
-        let rails = doc.selection.references(2, End::First);
+        let rails = Self::references(doc, p);
         let picked: Vec<&Path> = rails
             .iter()
             .chain(&doc.selection.others(&rails))
@@ -662,5 +667,12 @@ mod tests {
             format!("{:?}", expected.height_at(Point::new(50.0, 50.0)))
         );
         assert!(got.height_at(Point::new(50.0, 50.0)).is_some());
+    }
+
+    #[test]
+    fn its_references_are_the_two_rails() {
+        let doc = rails();
+        let ids: Vec<_> = doc.selection.iter().copied().collect();
+        assert_eq!(TwoRailSweep::references(&doc, &Params::default()), ids[..2]);
     }
 }

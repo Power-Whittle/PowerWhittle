@@ -78,10 +78,19 @@ impl Command for Mirror {
         }
     }
 
+    /// About a line: the line, picked last or chosen with Choose.
+    fn references(doc: &Document, p: &Params) -> Vec<EntityId> {
+        if p.about == About::Line {
+            doc.selection.references(1, End::Last)
+        } else {
+            Vec::new()
+        }
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // about a line: the vector picked last is the mirror, the rest are mirrored
         let (mirrored, t): (Vec<EntityId>, DAffine2) = if p.about == About::Line {
-            let [line] = doc.selection.references(1, End::Last)[..] else {
+            let [line] = Self::references(doc, p)[..] else {
                 return Err(CommandError::NothingSelected);
             };
             let path = &doc.vectors[&line];
@@ -90,7 +99,7 @@ impl Command for Mirror {
                 .last()
                 .map_or(path.start, powerwhittle_core::geometry::Segment::end);
             let t = reflection(path.start, end).ok_or_else(|| {
-                CommandError::Failed("the mirror line (the vector marked 1, else the one picked last) has its two ends together. Pick a straight line to mirror about".into())
+                CommandError::Failed("the mirror line (the vector picked last, or the one chosen with Choose) has its two ends together. Pick a straight line to mirror about".into())
             })?;
             let rest: Vec<EntityId> = doc
                 .selection
@@ -250,5 +259,27 @@ mod tests {
             (flipped.min.x - square.min.y).abs() < 1e-9
                 && (flipped.min.y - square.min.x).abs() < 1e-9
         );
+    }
+
+    #[test]
+    fn only_about_a_line_has_a_reference_the_line() {
+        let mut doc = sample_document();
+        let mut c = Change::builder(&doc);
+        let line = c.add(Path::polyline(
+            &[Point::new(0.0, 0.0), Point::new(9.0, 9.0)],
+            false,
+        ));
+        doc.apply(&c.finish()).unwrap();
+        doc.selection = [EntityId(1), line].into();
+        let about_line = Params {
+            about: About::Line,
+            ..Params::default()
+        };
+        assert_eq!(Mirror::references(&doc, &about_line), [line]);
+        let centre = Params {
+            about: About::JobCentre,
+            ..Params::default()
+        };
+        assert_eq!(Mirror::references(&doc, &centre), Vec::<EntityId>::new());
     }
 }

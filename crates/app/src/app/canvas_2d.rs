@@ -33,6 +33,7 @@ impl CutCraftApp {
             (self.job_epoch, self.history.revision()),
             &look.lines(dark),
         );
+        canvas.paint_references(ui, &self.doc, &self.form_references());
         if self.options.snapping.snap_to_grid {
             canvas.paint_grid(
                 ui,
@@ -52,9 +53,15 @@ impl CutCraftApp {
         }
     }
 
+    /// A group stepped into that has gone, and a tool's chosen shapes once its form closed.
+    fn forget_stale_picks(&mut self) {
+        self.forget_gone_group();
+        self.forget_chosen_references();
+    }
+
     pub(super) fn view_2d(&mut self, ui: &mut egui::Ui) {
         powerwhittle_bug_report::mark(ui, "2D view");
-        self.forget_gone_group();
+        self.forget_stale_picks();
         let job = self.shown_job();
         self.follow_view_2d(ui);
         let mut canvas = Canvas::new(ui, &job, self.camera, self.wrap());
@@ -342,9 +349,9 @@ impl CutCraftApp {
             (Some(Gesture::Click { at, .. }), None, None) if joining_ends => {
                 self.join_ends_click(at, reach);
             }
-            // Ctrl+click (Cmd+click on a Mac): marks a reference shape, or takes its mark off
-            (Some(Gesture::Click { at, .. }), None, None) if ui.input(|i| i.modifiers.command) => {
-                self.mark_click(at, canvas.pick_tolerance(ui));
+            // Choose pressed in a tool's form: the click picks the shape it works against
+            (Some(Gesture::Click { at, .. }), None, None) if self.choosing_reference.is_some() => {
+                self.choose_click(at, canvas.pick_tolerance(ui));
             }
             // the one vector selected, clicked again: its nodes, to edit
             (Some(Gesture::Click { at, shift: false }), None, None)

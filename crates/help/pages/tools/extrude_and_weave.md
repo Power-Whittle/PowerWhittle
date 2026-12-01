@@ -23,4 +23,4 @@ see-also: two_rail_sweep, celtic_weave, cross_section, reference_shapes
 
 ## Good to know
 
-- The drive rails are the shapes marked **1**, **2**... with **Ctrl+click**, else the first ones picked. See [Reference shapes](help:reference_shapes).
+- The drive rails are the shapes picked first, drawn magenta while the form is open; press **Choose** to pick others. See [Reference shapes](help:reference_shapes).
