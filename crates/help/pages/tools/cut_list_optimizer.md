@@ -1,11 +1,12 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 see-also: nest_parts, import_cut_list, cut_list, addons, create_job_sheet
 ---
 
 The Cut List Optimizer plans how the pieces of a project come out of the sheets and boards you
 have: which go to the table saw, which go to the CNC, and where each one sits. It is a free
-add-on; the first time, press **Install Cut List Optimizer Add-on** in its window.
+add-on that does the planning; until it is installed, the window shows **Install Cut List Optimizer
+Add-on** where the plan goes. You can add pieces and stock before it is installed.
 
 ## Steps
 
