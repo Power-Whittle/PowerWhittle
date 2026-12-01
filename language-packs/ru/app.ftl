@@ -165,7 +165,7 @@ credits-more = { $names } и ещё { $count }
 
 # Help ▸ About.
 about-name = PowerWhittle
-about-version = Версия { $version }
+about-commit = Собрано из коммита { $commit }
 about-what = 2D- и 3D-дизайн и траектории для ЧПУ.
 about-license = Лицензия
 about-read-license = Прочитать лицензию полностью

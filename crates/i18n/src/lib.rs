@@ -5,7 +5,7 @@
 //! ```text
 //! commit-calculate = Calculate
 //!     .tooltip = Work out the toolpath from these settings
-//! start-whats-new = What's new in v{ $version }
+//! start-whats-new = What's new in { $version }
 //! ```
 //!
 //! The code asks for the key ([`tr!`]), never the words, so a language pack can swap them.
@@ -383,7 +383,7 @@ pub fn ftl_value(text: &str) -> String {
 }
 
 /// The words for a key, in the language in use: `tr!("start-recent")`, or with values
-/// `tr!("start-whats-new", version = env!("CARGO_PKG_VERSION"))`. A length or other measured
+/// `tr!("start-whats-new", version = "Release 1")`. A length or other measured
 /// number goes in already written in the job's units; a count that picks a plural goes in as
 /// a number.
 #[macro_export]
@@ -734,8 +734,8 @@ start-whats-new = Neu in v{ $version }
         // nobody has: the key, which the tests catch
         assert_eq!(tr("no-such-key"), "no-such-key");
         assert_eq!(
-            tr!("start-whats-new", version = "1.2.3"),
-            "What's new in v1.2.3"
+            tr!("start-whats-new", version = "Release 1"),
+            "What's new in Release 1"
         );
         // German's words will not write (a misspelt value): English
         use_language(Some(
@@ -746,8 +746,8 @@ start-whats-new = Neu in v{ $version }
             .0,
         ));
         assert_eq!(
-            tr!("start-whats-new", version = "1.2.3"),
-            "What's new in v1.2.3"
+            tr!("start-whats-new", version = "Release 1"),
+            "What's new in Release 1"
         );
         // words found by what they say, which may have no key: the words themselves
         assert_eq!(tr_or("no-such-key", "Hole Pattern"), "Hole Pattern");

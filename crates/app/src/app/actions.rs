@@ -826,7 +826,10 @@ impl CutCraftApp {
 /// Credits was clicked.
 fn about(ui: &mut egui::Ui) -> bool {
     ui.heading(tr!("about-name"));
-    ui.label(tr!("about-version", version = env!("CARGO_PKG_VERSION")));
+    ui.label(powerwhittle_build_name::this_name());
+    if let Some(commit) = option_env!("POWERWHITTLE_COMMIT") {
+        ui.weak(tr!("about-commit", commit = commit));
+    }
     ui.label(tr!("about-what"));
     ui.separator();
     ui.strong(tr!("about-license"));

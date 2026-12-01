@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 fn main() {
     let commit = std::process::Command::new("git")
-        .args(["rev-parse", "--short", "HEAD"])
+        .args(["rev-parse", "--short=12", "HEAD"])
         .output()
         .ok()
         .filter(|o| o.status.success())

@@ -1,6 +1,6 @@
 # Tags each version as it lands on main, so no one has to push a tag by hand.
-# Each version on main's line since the last tag that has no vX.Y.Z tag yet (a "chore: version
-# X.Y.Z" pull request just merged, or a tag was never pushed) is tagged on the commit it arrived
+# Each version on main's line since the last tag that has no vX.Y.Z tag yet (a "chore: release
+# N" pull request just merged, Release N being N.0.0, or a tag was never pushed) is tagged on the commit it arrived
 # in (scripts/release-commit untagged), and the three Builds workflows (Linux, Windows, macOS)
 # are started on that tag; each builds, signs and adds its own files to the release. A version that already has its tag is left alone: v* tags are never moved or deleted.
 #
@@ -8,7 +8,7 @@
 # v* tag; it only stops one being moved or deleted, so no key or secret is needed. A tag pushed
 # with that token starts no workflows by itself, so the Builds are started for it explicitly,
 # with main's copies of them (the newest fixes) building the tag's code.
-# Versions arrive only through "chore: version X.Y.Z" pull requests (scripts/release-version);
+# Versions arrive only through "chore: release N" pull requests (scripts/release-version);
 # nothing bumps the version on its own.
 name: Release tag
 

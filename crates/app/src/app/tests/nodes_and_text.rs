@@ -962,7 +962,8 @@ fn the_status_bar_stays_one_line_however_long_its_text() {
     h.given_status("Ready");
     h.frame(vec![]);
     h.frame(vec![]);
-    let version = concat!("v", env!("CARGO_PKG_VERSION"));
+    let version = powerwhittle_build_name::this_name();
+    let version = version.as_str();
     let short = h.text_at(version).expect("the version");
     // a Library tile's hint: its name, then on a new line what can be done with it
     let long = format!(

@@ -158,16 +158,23 @@ To cut a release:
 1. Get the latest code and make sure the gate passes (see above), with `git status --short`
    printing nothing. Run `git fetch --tags` so the last release's tag is there.
 
-2. Move the version one step:
+2. Move to the next release. Releases are numbered 1, 2, 3 with no dots, and that number is
+   all people see ("Release 2"). Cargo needs a semver version inside, so Release N is stored
+   as `N.0.0` and tagged `vN.0.0`; only the first number ever moves. Copies from before
+   release numbers (0.7.10 and older) read that tag to find the new release.
 
    ```bash
-   scripts/release-version          # 0.6.0 -> 0.6.1
-   scripts/release-version minor    # 0.6.0 -> 0.7.0, for a milestone
+   scripts/release-version          # 1.0.0 -> 2.0.0: Release 1 -> Release 2
    ```
+
+   A copy that is not a release names itself after the release it is heading toward, with the
+   start of its commit: the nightly is "Release 2 - Nightly a1b2" and a copy built by hand
+   "Release 2 - Test build a1b2" (`crates/build-name`; the Builds and nightly workflows set
+   `POWERWHITTLE_BUILD_KIND`).
 
    It updates `Cargo.toml` and `Cargo.lock`, and prints the pull requests merged since the last
    release, sorted into New and Fixed by their titles. It refuses if the current version was
-   never released, since a version pull request is then already waiting.
+   never released, since a release pull request is then already waiting.
 
 3. Replace the bullets in `crates/app/whats-new.md` with this release's changes, using that
    list. The start page shows them under "What's new". Keep it to about four short lines, or
@@ -190,20 +197,20 @@ To cut a release:
    window layouts.
 
 5. `main` is protected, so the version goes in through a pull request like any other change.
-   Commit the files on a branch and open a pull request titled `chore: version 0.6.1`:
+   Commit the files on a branch and open a pull request titled `chore: release 2`:
 
    ```bash
-   git switch -c version-0.6.1
+   git switch -c release-2
    git add Cargo.toml Cargo.lock crates/app/whats-new.md docs/screenshots  # if retaken
-   git commit -m "Version 0.6.1"
-   git push -u origin version-0.6.1
-   gh pr create --title "chore: version 0.6.1" --body "Version 0.6.1"
+   git commit -m "Release 2"
+   git push -u origin release-2
+   gh pr create --title "chore: release 2" --body "Release 2"
    ```
 
-6. When CI is green, merge it. **Release tag** tags v0.6.1 on the merge and starts
+6. When CI is green, merge it. **Release tag** tags v2.0.0 on the merge and starts
    **Builds (Linux)** (`.tar.gz`, AppImage, Flatpak, `.deb`, `.rpm`), **Builds (Windows)**
    (`.zip`) and **Builds (macOS)** (DMG). Each signs its files and adds them to the release on
-   GitHub's Releases page as soon as it is done. Watch with `gh run list --limit 6`.
+   GitHub's Releases page, titled "PowerWhittle Release 2", as soon as it is done. Watch with `gh run list --limit 6`.
 
    Installed copies are offered the new version only once their own computer's signed file is
    on the release (the updater reads the newest few releases and takes the newest that has
@@ -237,7 +244,7 @@ Two rulesets (Settings → Rules → Rulesets) guard the GitHub repository:
 - **GitHub says "This repository moved".** Point `origin` at the new address:
   `git remote set-url origin git@github.com:Power-Whittle/PowerWhittle.git`.
 - **A release came out wrong.** Its tag can't be moved or deleted. Fix it on `main` and cut the
-  next version (`scripts/release-version`, above).
+  next release (`scripts/release-version`, above).
 - **A version merged but no release appeared.** Open Actions → **Release tag** and read the run
   for that merge; **Run workflow** there tries again. If the tag exists but one computer's
   build failed (or GitHub never started it), open Actions → that **Builds (…)** workflow →

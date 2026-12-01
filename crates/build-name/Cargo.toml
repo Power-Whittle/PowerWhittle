@@ -1,0 +1,13 @@
+[package]
+publish.workspace = true
+name = "powerwhittle-build-name"
+description = "The name a copy of PowerWhittle shows people: Release 1, Release 2 - Nightly a1b2, or Release 2 - Test build a1b2"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+
+[dependencies]
+powerwhittle-i18n.workspace = true
+
+[lints]
+workspace = true

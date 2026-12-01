@@ -12,6 +12,8 @@
 #                                                   fails with a hint for any other title
 #   scripts/next-version highest patch minor none   prints minor (the biggest of them)
 #   scripts/next-version bump 0.5.1 minor           prints 0.6.0
+#   scripts/next-version bump 1.0.0 release         prints 2.0.0 (Release 1 -> Release 2;
+#                                                   0.7.10 -> 1.0.0, Release 1)
 # .github/workflows/pr-title.yml checks each pull request's title with "kind".
 set -euo pipefail
 
@@ -52,7 +54,7 @@ highest() {
       patch) [[ $best == none ]] && best=patch ;;
       none) ;;
       *)
-        echo "\"$kind\" isn't minor, patch or none" >&2
+        echo "\"$kind\" isn't release, minor, patch or none" >&2
         return 1
         ;;
     esac
@@ -68,6 +70,7 @@ bump() {
   fi
   major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
   case $kind in
+    release) echo "$((major + 1)).0.0" ;;
     minor) echo "$major.$((minor + 1)).0" ;;
     patch) echo "$major.$minor.$((patch + 1))" ;;
     none) echo "$version" ;;

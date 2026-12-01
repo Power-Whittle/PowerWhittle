@@ -214,7 +214,10 @@ impl CutCraftApp {
             }
         }
         ui.separator();
-        ui.strong(tr!("start-whats-new", version = env!("CARGO_PKG_VERSION")));
+        ui.strong(tr!(
+            "start-whats-new",
+            version = powerwhittle_build_name::this_name()
+        ));
         for change in WHATS_NEW.lines().filter(|l| !l.trim().is_empty()) {
             // a bullet, with the change wrapping beside it
             ui.horizontal_top(|ui| {

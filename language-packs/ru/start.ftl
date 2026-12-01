@@ -5,6 +5,6 @@ start-task-new-from-template = Новый файл из шаблона
 start-task-open = Открыть существующий файл
 start-recent = Недавно открытые файлы
 start-recent-none = Пока нет
-start-whats-new = Что нового в v{ $version }
+start-whats-new = Что нового в { $version }
 start-questions = Вопросы или идеи?
 start-empty-sheet-sample-tip = Открыть готовую вывеску с траекториями, чтобы осмотреться

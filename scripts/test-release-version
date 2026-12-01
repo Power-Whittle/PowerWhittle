@@ -32,11 +32,11 @@ g switch -q main
 g merge -q --no-ff -m "Merge pull request #203 from NoobyNull/snaps" -m "feat: CAD-style snaps while drawing" snaps
 work "plain commit with no kind"
 
-# no step given: one patch step
+# from a version before release numbers, the next release is Release 1 (1.0.0)
 out=$(run)
-[[ $(version_now) == 0.6.1 ]] || fail "no step: version is $(version_now), want 0.6.1"
-[[ $out == *"0.6.0 -> 0.6.1"* ]] || fail "no step: doesn't say 0.6.0 -> 0.6.1: $out"
-[[ $out == *"chore: version 0.6.1"* ]] || fail "no step: doesn't name the pull request title: $out"
+[[ $(version_now) == 1.0.0 ]] || fail "first release: version is $(version_now), want 1.0.0"
+[[ $out == *"0.6.0 -> 1.0.0 (Release 1)"* ]] || fail "doesn't say 0.6.0 -> 1.0.0 (Release 1): $out"
+[[ $out == *"chore: release 1"* ]] || fail "doesn't name the pull request title: $out"
 new=$(printf '%s\n' "$out" | sed -n '/^New$/,/^$/p')
 fixed=$(printf '%s\n' "$out" | sed -n '/^Fixed$/,/^$/p')
 [[ $new == *"- Properties in the Library's right-click menu"* ]] || fail "feat: isn't listed under New: $out"
@@ -47,21 +47,23 @@ fixed=$(printf '%s\n' "$out" | sed -n '/^Fixed$/,/^$/p')
 [[ $out != *"work in progress"* ]] || fail "a merged branch's own commits are listed: $out"
 grep -q 'foo = { version = "1.0" }' "$repo/Cargo.toml" || fail "a dependency's version was changed"
 
-# the new version has no tag yet: a version pull request is already waiting, so refuse
-out=$(run patch) && fail "bumped 0.6.1 again before it was released: $out"
-[[ $(version_now) == 0.6.1 ]] || fail "an untagged version was moved to $(version_now)"
-[[ $out == *"v0.6.1"* ]] || fail "the refusal doesn't name the missing tag: $out"
+# the new version has no tag yet: a release pull request is already waiting, so refuse
+out=$(run) && fail "moved 1.0.0 again before it was released: $out"
+[[ $(version_now) == 1.0.0 ]] || fail "an untagged version was moved to $(version_now)"
+[[ $out == *"v1.0.0"* ]] || fail "the refusal doesn't name the missing tag: $out"
+[[ $out == *"chore: release 1"* ]] || fail "the refusal doesn't name the waiting pull request: $out"
 
-# once 0.6.1 is released, minor moves the middle number
-g commit -qam "chore: version 0.6.1 (#300)" && g tag -a v0.6.1 -m "Cut Craft 0.6.1"
-out=$(run minor)
-[[ $(version_now) == 0.7.0 ]] || fail "minor: version is $(version_now), want 0.7.0"
-[[ $out == *"Nothing"* ]] || fail "minor with no changes since v0.6.1 doesn't say so: $out"
+# once Release 1 is out, the next is Release 2: only the first number moves
+g commit -qam "chore: release 1 (#300)" && g tag -a v1.0.0 -m "PowerWhittle 1.0.0"
+out=$(run)
+[[ $(version_now) == 2.0.0 ]] || fail "second release: version is $(version_now), want 2.0.0"
+[[ $out == *"Nothing"* ]] || fail "no changes since v1.0.0 isn't said: $out"
 g checkout -q Cargo.toml
 
-for bad in major 2 --minor; do
-  out=$(run "$bad") && fail "\"$bad\" was accepted as a step: $out"
-  [[ $(version_now) == 0.6.1 ]] || fail "\"$bad\" changed the version to $(version_now)"
+# there are no dotted steps any more
+for bad in patch minor major 2; do
+  out=$(run "$bad") && fail "\"$bad\" was accepted: $out"
+  [[ $(version_now) == 1.0.0 ]] || fail "\"$bad\" changed the version to $(version_now)"
 done
 
 # The README's pictures: stale when something the app shows changed since they were taken
@@ -71,11 +73,11 @@ g add docs && g commit -qm "chore: retake the README pictures"
 echo "fn panel() {}" >"$repo/crates/app/src/panel.rs"
 g add crates && g commit -qm "feat: a new panel (#310)"
 out=$(run)
-[[ $(version_now) == 0.6.2 ]] || fail "pictures: version is $(version_now), want 0.6.2"
+[[ $(version_now) == 2.0.0 ]] || fail "pictures: version is $(version_now), want 2.0.0"
 [[ $out == *"README pictures are out of date"* ]] || fail "a changed screen doesn't mark the pictures stale: $out"
 [[ $out == *"crates/app/src/panel.rs"* ]] || fail "the stale note doesn't name the changed file: $out"
 [[ $out == *"docs/screenshots"* ]] || fail "the steps don't say to commit the retaken pictures: $out"
-g commit -qam "chore: version 0.6.2 (#311)" && g tag -a v0.6.2 -m "Cut Craft 0.6.2"
+g commit -qam "chore: release 2 (#311)" && g tag -a v2.0.0 -m "PowerWhittle 2.0.0"
 
 # retaken, then only tests and help changed: nothing a picture shows, so the step is skipped
 echo png2 >"$repo/docs/screenshots/01-start-page.png"

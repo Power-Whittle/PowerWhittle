@@ -7,6 +7,7 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
+powerwhittle-build-name.workspace = true
 powerwhittle-env.workspace = true
 flate2.workspace = true
 log = "0.4"

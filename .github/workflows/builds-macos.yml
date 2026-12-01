@@ -38,6 +38,11 @@ concurrency:
   group: builds-macos-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: ${{ !inputs.tag && !startsWith(github.ref, 'refs/tags/') }}
 
+env:
+  # what the program calls itself (crates/build-name): a v* tag's build is "Release N"; a
+  # branch's build is a test build, "Release N - Test build a1b2"
+  POWERWHITTLE_BUILD_KIND: ${{ (inputs.tag || startsWith(github.ref, 'refs/tags/v')) && 'release' || 'test' }}
+
 jobs:
   macos:
     # macos-14 is retired: GitHub cancels its jobs at once ("configuration not supported")

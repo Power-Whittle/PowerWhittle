@@ -91,7 +91,7 @@ fn main() {
         powerwhittle_updater::clean_up(program);
     }
     app::run(
-        concat!("PowerWhittle v", env!("CARGO_PKG_VERSION")),
+        &format!("PowerWhittle {}", powerwhittle_build_name::this_name()),
         shots,
         open.as_deref(),
     );

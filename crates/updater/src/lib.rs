@@ -88,24 +88,23 @@ pub enum Found {
 impl Found {
     /// What a newer release can do here: install itself, or why the user must update by hand.
     pub fn for_release(install: &Install, release: Release) -> Self {
+        let name =
+            powerwhittle_build_name::BuildName::of_version(&release.version.to_string()).text();
         let ready = match install {
             Install::Packaged { why } | Install::Elsewhere { why } => Err(why.clone()),
             Install::Flatpak => Err(Install::flatpak_steps(&release.version)),
             _ => match install.asset_suffix().and_then(|s| release.asset(s)) {
                 None => Err(format!(
-                    "Version {} has no download for this kind of install. Download it from \
-                     the release page instead.",
-                    release.version
+                    "{name} has no download for this kind of install. Download it from \
+                     the release page instead."
                 )),
                 Some(a) if release.signature_of(a).is_none() => Err(format!(
-                    "Version {}'s download is not signed, so PowerWhittle cannot check it is a \
-                     real release. Download it from the release page instead.",
-                    release.version
+                    "{name}'s download is not signed, so PowerWhittle cannot check it is a \
+                     real release. Download it from the release page instead."
                 )),
                 Some(a) if a.digest.is_none() => Err(format!(
-                    "GitHub has no checksum for version {}'s download, so PowerWhittle cannot \
-                     check it arrives whole. Download it from the release page instead.",
-                    release.version
+                    "GitHub has no checksum for {name}'s download, so PowerWhittle cannot \
+                     check it arrives whole. Download it from the release page instead."
                 )),
                 Some(_) => Ok(()),
             },

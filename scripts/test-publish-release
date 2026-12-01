@@ -55,6 +55,14 @@ touch "$work/dist/cut-craft-1.2.3-windows-x86_64.zip.minisig"
 # the first build to finish publishes the release
 run || fail "first: failed: $(cat "$work/out")"
 log | grep -q "^release create v1.2.3 -R o/r --verify-tag" || fail "first: no create: $(log)"
+# an old dotted tag keeps its name as the title
+log | grep -q -- "--title PowerWhittle v1.2.3 " || fail "first: title isn't the tag: $(log)"
+
+# Release N is tagged vN.0.0, and its title says "Release N"
+rm -rf "$work/state" "$work/log"; mkdir -p "$work/state"
+PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
+  "$here/publish-release" v2.0.0 "$work/dist" >"$work/out" 2>&1 || fail "release 2: failed: $(cat "$work/out")"
+log | grep -q -- "--title PowerWhittle Release 2 " || fail "release 2: title isn't Release 2: $(log)"
 
 # a later build adds to it and makes nothing
 run exists || fail "later: failed: $(cat "$work/out")"

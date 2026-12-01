@@ -28,10 +28,10 @@ update-what-s-new = What's new
 update-you-can-close-this-window = You can close this window and keep working. When the new version is installed, PowerWhittle closes and opens it on the same job, asking you to save any changes first.
 update-installed = PowerWhittle is installed
 update-version-installed = PowerWhittle { $version } is installed
-update-newest = Version { $version } is the newest version.
-update-you-have = You have version { $version }.
+update-newest = { $version } is the newest release.
+update-you-have = You have { $version }.
 
-update-new-version = A new version ({ $version }) is available
+update-new-version = { $version } is available
 # How far an update has got.
 update-downloading-of = Downloading… { $done } of { $total } MB
 update-downloading = Downloading…

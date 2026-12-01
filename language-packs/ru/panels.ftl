@@ -50,7 +50,6 @@ panels-toolpath-list = Список траекторий
 panels-vectors = Векторы
 panels-by-rule = по правилу
 panels-every-toolpath-matches-what-it = ✔ Все траектории соответствуют тому, из чего созданы
-panels-version = v{ $version }
 toolpaths-move-up = Вверх
     .tooltip = Резать выбранную траекторию или выбранную группу со всем содержимым раньше
 toolpaths-move-down = Вниз
