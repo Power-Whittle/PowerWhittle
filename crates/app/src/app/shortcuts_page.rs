@@ -259,9 +259,7 @@ impl CutCraftApp {
 
     /// What the list shows now: the rows the Find box and Show leave, each group's actions
     /// and shortcuts in all, and the shortcut typed when nothing runs it.
-    pub(super) fn shortcut_list_state(
-        &self,
-    ) -> (Vec<Row>, Vec<GroupTotal>, Option<String>) {
+    pub(super) fn shortcut_list_state(&self) -> (Vec<Row>, Vec<GroupTotal>, Option<String>) {
         let find = &self.shortcut_find;
         let rows = self.shortcut_rows_showing(&find.search, find.show);
         let every = self.shortcut_rows("");
