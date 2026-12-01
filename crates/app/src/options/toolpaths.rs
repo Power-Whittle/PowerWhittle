@@ -429,6 +429,12 @@ pub struct General {
     #[serde(default)]
     #[schemars(title = "Canvas tool lists open")]
     pub canvas_flyouts: CanvasFlyouts,
+    /// Show a box beside a Canvas tool list with the hint of the tool you point at (or the
+    /// tool in hand's). Off keeps the list as small as its tools: pointing at a tool still
+    /// shows its hint beside it
+    #[serde(default)]
+    #[schemars(title = "Hint box in pop-out lists")]
+    pub canvas_hint_box: bool,
     /// Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
     /// floating on the left. Off leaves Find a Tool, your favourites and your own toolbars
     #[serde(default = "on")]

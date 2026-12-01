@@ -179,6 +179,7 @@ any taller.
 **Options ▸ Appearance ▸ Menu groups** sets how a menu's groups of items are set apart.
 **Lines**, the setting it starts with, draws a thin line between groups, so every menu and
 right-click menu is as short as it can be. **Boxes** puts each group in a box of its own.
+Either way a menu is only as wide as its longest item and that item's shortcut.
 
 **Options ▸ Appearance ▸ Tabs in the menu bar** puts the [Ribbon](help:layout_ribbon)'s
 Design, Model and Toolpaths tabs, and the [Canvas](help:layout_canvas) layout's **Find a
@@ -217,7 +218,9 @@ gives [Draw Rectangle from Center](help:draw_rectangle_from_center) and
 
 In the Canvas layout a group on the Modeling or Toolpaths bar lists its tools as soon as you
 point at it. Set **General ▸ Canvas tool lists open** to **On Click** to open a list only
-when you click its group. **General ▸ Canvas modeling bar** and **Canvas toolpaths bar**
+when you click its group. **General ▸ Hint box in pop-out lists** adds a box beside each
+list with the hint of the tool you point at (off to begin with: the hint shows beside the
+tool instead). **General ▸ Canvas modeling bar** and **Canvas toolpaths bar**
 (both ticked to begin with) show or hide each bar.
 
 Bars of tools (the Canvas Modeling and Toolpaths bars and [your own toolbars](help:toolbars)) can be snapped to a

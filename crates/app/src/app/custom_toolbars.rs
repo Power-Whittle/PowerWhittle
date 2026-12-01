@@ -592,9 +592,10 @@ impl CutCraftApp {
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     powerwhittle_bug_report::mark(ui, "Toolbar group");
-                    ui.strong(group_name(group.name));
-                    ui.separator();
-                    picked = self.tool_rows(ui, &tools);
+                    let title = |ui: &mut egui::Ui| {
+                        ui.strong(group_name(group.name));
+                    };
+                    picked = super::chrome::titled(ui, title, |ui| self.tool_rows(ui, &tools));
                 });
             });
         let hover = self.options.general.canvas_flyouts == CanvasFlyouts::OnHover;

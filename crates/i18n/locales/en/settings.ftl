@@ -269,6 +269,11 @@ setting-on-hover-b0e222 = On hover
 setting-as-soon-as-the-pointer-a3646c = As soon as the pointer is over the group
 setting-on-click-9d4b08 = On click
 setting-when-the-group-is-clicked-3b431a = When the group is clicked
+setting-hint-box-in-pop-out-f0d4f3 = Hint box in pop-out lists
+setting-show-a-box-beside-a-76bb8c =
+    Show a box beside a Canvas tool list with the hint of the tool you point at (or the
+    tool in hand's). Off keeps the list as small as its tools: pointing at a tool still
+    shows its hint beside it
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
 setting-show-the-canvas-layout-s-f8564b =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,

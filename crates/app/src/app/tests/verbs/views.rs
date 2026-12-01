@@ -129,6 +129,11 @@ impl Harness {
         self.app.canvas.group = Some(name);
     }
 
+    /// Closes the open Canvas palette group's list, as moving away from it does.
+    pub(in super::super) fn close_canvas_group_list(&mut self) {
+        self.app.canvas.group = None;
+    }
+
     /// The Canvas chip (Layers, Library, ...) whose list is open, as its tab's place.
     pub(in super::super) fn open_canvas_chip(&self) -> Option<usize> {
         self.app.canvas.chip
