@@ -247,3 +247,67 @@ fn every_measurement_of_a_pictured_group_is_lettered_on_its_picture() {
     }
     assert_eq!(missing, Vec::<String>::new());
 }
+
+/// The rect `show` paints `bytes` (at `uri`) into, given a `size` room.
+fn drawn_at(uri: &str, bytes: Vec<u8>, size: egui::Vec2) -> egui::Rect {
+    let ctx = egui::Context::default();
+    egui_extras::install_image_loaders(&ctx);
+    ctx.include_bytes(uri.to_owned(), bytes);
+    let mut drawn = egui::Rect::NOTHING;
+    // the picture is read in the background: a few frames until it is drawn
+    for _ in 0..50 {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            show(ui, &egui::Image::new(uri.to_owned()), size, Fit::Whole);
+        });
+        drawn = out
+            .shapes
+            .iter()
+            .filter_map(|c| match &c.shape {
+                egui::Shape::Mesh(m) => Some(m.calc_bounds()),
+                egui::Shape::Rect(r) if r.brush.is_some() => Some(r.rect),
+                _ => None,
+            })
+            .fold(egui::Rect::NOTHING, egui::Rect::union);
+        out.textures_delta.clear();
+        if drawn.is_positive() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    drawn
+}
+
+#[test]
+fn a_square_icon_in_a_wide_room_stays_square_and_centred() {
+    let png = std::fs::read(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons/common/add.png"),
+    )
+    .unwrap();
+    let room = egui::vec2(400.0, 200.0);
+    let at = drawn_at("bytes://test/add.png", png, room);
+    assert!(
+        (at.width() - at.height()).abs() < 1.0,
+        "stretched to {at:?}"
+    );
+    assert!(
+        (at.height() - 200.0).abs() < 1.0,
+        "not as tall as the room: {at:?}"
+    );
+    assert!((at.center().x - 200.0).abs() < 1.0, "not centred: {at:?}");
+}
+
+#[test]
+fn a_picture_without_letters_keeps_its_shape_in_any_room() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect width="100" height="100" fill="#B0187E"/></svg>"##;
+    for room in [egui::vec2(400.0, 200.0), egui::vec2(100.0, 300.0)] {
+        let at = drawn_at("bytes://test/square.svg", svg.as_bytes().to_vec(), room);
+        assert!(
+            (at.width() - at.height()).abs() < 1.0,
+            "{room:?}: stretched to {at:?}"
+        );
+        assert!(
+            (at.width() - room.min_elem()).abs() < 1.0,
+            "{room:?}: not as big as fits: {at:?}"
+        );
+    }
+}

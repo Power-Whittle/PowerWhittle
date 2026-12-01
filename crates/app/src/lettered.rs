@@ -177,8 +177,8 @@ pub enum Fit {
 
 /// Draws `image` in a rect of `size`: an SVG with labels (see [`read`]) without its own
 /// letters, with them written over it in the theme's body text, on its card; anything else
-/// as it is, fitted to `size`. The picture's width over height, as it will be drawn, is
-/// [`aspect`].
+/// as it is, as big as fits in `size` with its own shape kept, in the middle. The picture's
+/// width over height, as it will be drawn, is [`aspect`].
 pub fn show(
     ui: &mut egui::Ui,
     image: &egui::Image<'static>,
@@ -196,7 +196,13 @@ pub fn paint(ui: &egui::Ui, image: &egui::Image<'static>, rect: egui::Rect, fit:
         return;
     }
     let Some(lettering) = lettering(ui.ctx(), image) else {
-        image.paint_at(ui, rect);
+        // as big as fits, in the middle, its own shape kept (a square icon in a 2:1 tip space)
+        let size = image
+            .clone()
+            .maintain_aspect_ratio(true)
+            .load_and_calc_size(ui, rect.size())
+            .unwrap_or(rect.size());
+        image.paint_at(ui, egui::Rect::from_center_size(rect.center(), size));
         return;
     };
     let font = egui::TextStyle::Body.resolve(ui.style());
