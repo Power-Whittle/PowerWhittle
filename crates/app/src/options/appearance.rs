@@ -64,6 +64,12 @@ pub struct Appearance {
     #[serde(default)]
     #[schemars(title = "Menu groups")]
     pub menu_groups: MenuGroups,
+    /// How a form's settings are set apart, so a setting's choices are not read as the next
+    /// one's. Lines: a thin line between settings. Bands: every other setting shaded. Both:
+    /// lines and bands. None: no split. None of them makes a form taller
+    #[serde(default)]
+    #[schemars(title = "Setting rows")]
+    pub setting_rows: SettingRows,
     /// Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
     /// row, after the menus, so the drawing has a row more. Off: a row of their own under
     /// the menus
@@ -108,6 +114,34 @@ pub enum MenuGroups {
     Lines,
     /// Each group in a box of its own
     Boxes,
+}
+
+/// How a form's settings are set apart (Options ▸ Appearance ▸ Setting rows).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SettingRows {
+    /// A thin line between settings
+    #[default]
+    Lines,
+    /// Every other setting shaded
+    Bands,
+    /// Lines and bands together
+    Both,
+    /// No split between settings
+    #[schemars(title = "None")]
+    Off,
+}
+
+impl SettingRows {
+    /// Whether a line goes between settings.
+    pub fn lines(self) -> bool {
+        matches!(self, Self::Lines | Self::Both)
+    }
+
+    /// Whether every other setting is shaded.
+    pub fn bands(self) -> bool {
+        matches!(self, Self::Bands | Self::Both)
+    }
 }
 
 /// How a tool form's settings are laid out (Options ▸ Appearance ▸ Tool forms).
@@ -194,6 +228,7 @@ impl Default for Appearance {
             tool_forms: ToolForms::default(),
             calculate_button: CalculateButton::default(),
             menu_groups: MenuGroups::default(),
+            setting_rows: SettingRows::default(),
             tabs_in_menu_bar: true,
             view_3d_buttons: View3dButtons::Floating,
             screen_transitions: true,

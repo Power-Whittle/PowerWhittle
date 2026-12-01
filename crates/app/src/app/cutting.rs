@@ -506,9 +506,11 @@ fn way_back_picture(ui: &mut egui::Ui, way_back: WayBack) {
 fn choices(ui: &mut egui::Ui, params: &mut Value) {
     // adaptive clearing steers its own way: only the direction is the user's
     let adaptive = params["strategy"] == "adaptive";
-    egui::Grid::new("cutting").num_columns(2).show(ui, |ui| {
+    let grid = egui::Grid::new("cutting").num_columns(2);
+    crate::form::row_split::grid(ui, grid, 4, |ui, split| {
         choose(
             ui,
+            split,
             params,
             "direction",
             &tr!("cutting-choice-direction"),
@@ -522,6 +524,7 @@ fn choices(ui: &mut egui::Ui, params: &mut Value) {
         }
         choose(
             ui,
+            split,
             params,
             "ways",
             &tr!("cutting-choice-passes"),
@@ -533,6 +536,7 @@ fn choices(ui: &mut egui::Ui, params: &mut Value) {
         if params["strategy"] == "offset" {
             choose(
                 ui,
+                split,
                 params,
                 "rings",
                 &tr!("cutting-choice-rings"),
@@ -548,6 +552,7 @@ fn choices(ui: &mut egui::Ui, params: &mut Value) {
         if params.get("side").is_some() || params["motion"] == "trochoidal" {
             choose(
                 ui,
+                split,
                 params,
                 "motion",
                 &tr!("cutting-choice-motion"),
@@ -566,11 +571,13 @@ fn choices(ui: &mut egui::Ui, params: &mut Value) {
 /// A row of radio buttons for `params[key]`. Each option is the value kept and the key of its words (with its `.tooltip`).
 pub(super) fn choose(
     ui: &mut egui::Ui,
+    split: &mut crate::form::row_split::Split,
     params: &mut Value,
     key: &str,
     label: &str,
     options: &[(&str, &str)],
 ) {
+    split.setting(ui);
     ui.label(label);
     ui.horizontal(|ui| {
         for &(value, words) in options {

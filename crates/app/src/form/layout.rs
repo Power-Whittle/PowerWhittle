@@ -47,7 +47,26 @@ pub(super) fn show_within(
             })
             .inner
         } else {
-            with_diagram(ui, block, params, look, top)
+            // settings in no group keep a block each, sized to itself, set apart from the
+            // next as a grid's settings are ([`grid`])
+            let loose = rest
+                .iter()
+                .take_while(|f| f.tab.is_none() && f.group.is_none())
+                .count();
+            let (block, after) = rest.split_at(loose);
+            rest = after;
+            let mut split = super::row_split::Split::begin(ui, loose);
+            let drawn = ui.vertical(|ui| {
+                let mut changed = false;
+                for f in block {
+                    split.setting(ui);
+                    changed |= with_diagram(ui, std::slice::from_ref(f), params, look, top);
+                }
+                changed
+            });
+            split.end(ui, drawn.response.rect);
+            changed |= drawn.inner;
+            continue;
         };
         rest = after;
     }
@@ -291,108 +310,109 @@ pub(super) fn grid(
     let mut changed = false;
     // a long name wraps rather than pushing the settings beside it past the form's edge
     let names_width = ui.available_width() * NAMES_SHARE;
-    egui::Grid::new(ui.next_auto_id())
-        .num_columns(2)
-        .show(ui, |ui| {
-            for f in fields {
-                // the faces and icons widgets draw their pictures themselves
-                let own = !matches!(
-                    f.kind,
-                    Kind::Choice(_, Widget::Faces { .. } | Widget::Icons { .. })
-                );
-                let picture = f
-                    .icon
-                    .as_ref()
-                    .filter(|_| own)
-                    .and_then(|template| (look.picture)(&icon_path(template, &params[&f.key])));
-                let enabled = f.enabled.as_ref().is_none_or(|w| w.judged(params, top));
-                // a cut depth reaching the material's bottom, or going past it
-                let said = super::past_material::judged(&f.key, params, look);
-                let red = said.as_ref().is_some_and(|(_, past)| *past);
-                let label_rect = ui
-                    .add_enabled_ui(enabled, |ui| {
-                        ui.horizontal(|ui| {
-                            if let Some(picture) = picture {
-                                let edge = ui.spacing().interact_size.y * FIELD_PICTURE_ROWS;
-                                ui.add(picture.fit_to_exact_size(egui::vec2(edge, edge)));
-                            }
-                            if let Some(dim) = &f.dim {
-                                let dark = ui.visuals().dark_mode;
-                                let colour = if red {
-                                    ui.visuals().error_fg_color
-                                } else {
-                                    super::dim_colour(dark)
-                                };
-                                dim_letter(ui, dim, colour);
-                            }
-                            let name = f.label_for(params, top);
-                            let text: egui::WidgetText = match f.axis {
-                                Some(axis) => crate::axes::label(name, axis).into(),
-                                None => name.into(),
+    // each setting set apart from the next (Options ▸ Appearance ▸ Setting rows)
+    let grid = egui::Grid::new(ui.next_auto_id()).num_columns(2);
+    super::row_split::grid(ui, grid, fields.len(), |ui, split| {
+        for f in fields {
+            split.setting(ui);
+            // the faces and icons widgets draw their pictures themselves
+            let own = !matches!(
+                f.kind,
+                Kind::Choice(_, Widget::Faces { .. } | Widget::Icons { .. })
+            );
+            let picture = f
+                .icon
+                .as_ref()
+                .filter(|_| own)
+                .and_then(|template| (look.picture)(&icon_path(template, &params[&f.key])));
+            let enabled = f.enabled.as_ref().is_none_or(|w| w.judged(params, top));
+            // a cut depth reaching the material's bottom, or going past it
+            let said = super::past_material::judged(&f.key, params, look);
+            let red = said.as_ref().is_some_and(|(_, past)| *past);
+            let label_rect = ui
+                .add_enabled_ui(enabled, |ui| {
+                    ui.horizontal(|ui| {
+                        if let Some(picture) = picture {
+                            let edge = ui.spacing().interact_size.y * FIELD_PICTURE_ROWS;
+                            ui.add(picture.fit_to_exact_size(egui::vec2(edge, edge)));
+                        }
+                        if let Some(dim) = &f.dim {
+                            let dark = ui.visuals().dark_mode;
+                            let colour = if red {
+                                ui.visuals().error_fg_color
+                            } else {
+                                super::dim_colour(dark)
                             };
-                            // what is left of the names' share after the picture and letter
-                            let used = ui.cursor().min.x - ui.max_rect().min.x;
-                            let wrap = (names_width - used).max(ui.spacing().interact_size.x);
-                            let text = text.into_galley(
-                                ui,
-                                Some(egui::TextWrapMode::Wrap),
-                                wrap,
-                                egui::TextStyle::Body,
-                            );
-                            hover(ui.label(text), f.help.as_ref());
-                        });
-                    })
-                    .response
-                    .rect;
-                // changed from what a new form opens with: a thin blue bar at its left
-                if super::form_tabs::changed_now(ui.ctx()).contains(&f.key) {
-                    let x = label_rect.left() - ui.spacing().item_spacing.x * 0.5;
-                    let bar = egui::Rect::from_x_y_ranges(x - 1.5..=x + 1.5, label_rect.y_range());
-                    let colour = super::form_tabs::changed_colour(ui.visuals().dark_mode);
-                    ui.painter().rect_filled(bar, 1.0, colour);
-                }
-                // a picture named by the fields beside it reads them as they were this frame
-                let around = match &f.kind {
-                    Kind::Choice(
-                        _,
-                        Widget::Icons {
-                            picture: Some(t), ..
-                        },
-                    ) if t.replace("{}", "").contains('{') => params.clone(),
-                    // the pattern maker draws its samples with the form's settings
-                    Kind::Sequence => params.clone(),
-                    // a length that turns into a percentage reads the tick beside it
-                    Kind::Number {
-                        percent_when: Some(w),
-                        ..
-                    } => serde_json::json!({ &w.key: params[&w.key] }),
-                    // a choice offered only while another says so reads the form's settings,
-                    // its own section's first
-                    Kind::Choice(options, _) if options.iter().any(|o| o.when.is_some()) => {
-                        within(params, top)
-                    }
-                    _ => Value::Null,
-                };
-                let edited = ui.add_enabled_ui(enabled, |ui| {
-                    edit(ui, &f.label, &f.kind, &mut params[&f.key], &around, look)
-                });
-                if let Some(help) = &f.help
-                    && edited.response.contains_pointer()
-                {
-                    note_help(ui.ctx(), help);
-                }
-                changed |= edited.inner;
-                let place = label_rect.union(edited.response.rect);
-                crate::marks::note(ui, &format!("field:{}", f.key), place);
-                if red {
-                    super::past_material::mark(ui, edited.response.rect);
-                }
-                ui.end_row();
-                if let Some((words, past)) = said {
-                    super::past_material::say(ui, &words, past);
-                }
+                            dim_letter(ui, dim, colour);
+                        }
+                        let name = f.label_for(params, top);
+                        let text: egui::WidgetText = match f.axis {
+                            Some(axis) => crate::axes::label(name, axis).into(),
+                            None => name.into(),
+                        };
+                        // what is left of the names' share after the picture and letter
+                        let used = ui.cursor().min.x - ui.max_rect().min.x;
+                        let wrap = (names_width - used).max(ui.spacing().interact_size.x);
+                        let text = text.into_galley(
+                            ui,
+                            Some(egui::TextWrapMode::Wrap),
+                            wrap,
+                            egui::TextStyle::Body,
+                        );
+                        hover(ui.label(text), f.help.as_ref());
+                    });
+                })
+                .response
+                .rect;
+            // changed from what a new form opens with: a thin blue bar at its left
+            if super::form_tabs::changed_now(ui.ctx()).contains(&f.key) {
+                let x = label_rect.left() - ui.spacing().item_spacing.x * 0.5;
+                let bar = egui::Rect::from_x_y_ranges(x - 1.5..=x + 1.5, label_rect.y_range());
+                let colour = super::form_tabs::changed_colour(ui.visuals().dark_mode);
+                ui.painter().rect_filled(bar, 1.0, colour);
             }
-        });
+            // a picture named by the fields beside it reads them as they were this frame
+            let around = match &f.kind {
+                Kind::Choice(
+                    _,
+                    Widget::Icons {
+                        picture: Some(t), ..
+                    },
+                ) if t.replace("{}", "").contains('{') => params.clone(),
+                // the pattern maker draws its samples with the form's settings
+                Kind::Sequence => params.clone(),
+                // a length that turns into a percentage reads the tick beside it
+                Kind::Number {
+                    percent_when: Some(w),
+                    ..
+                } => serde_json::json!({ &w.key: params[&w.key] }),
+                // a choice offered only while another says so reads the form's settings,
+                // its own section's first
+                Kind::Choice(options, _) if options.iter().any(|o| o.when.is_some()) => {
+                    within(params, top)
+                }
+                _ => Value::Null,
+            };
+            let edited = ui.add_enabled_ui(enabled, |ui| {
+                edit(ui, &f.label, &f.kind, &mut params[&f.key], &around, look)
+            });
+            if let Some(help) = &f.help
+                && edited.response.contains_pointer()
+            {
+                note_help(ui.ctx(), help);
+            }
+            changed |= edited.inner;
+            let place = label_rect.union(edited.response.rect);
+            crate::marks::note(ui, &format!("field:{}", f.key), place);
+            if red {
+                super::past_material::mark(ui, edited.response.rect);
+            }
+            ui.end_row();
+            if let Some((words, past)) = said {
+                super::past_material::say(ui, &words, past);
+            }
+        }
+    });
     changed
 }
 

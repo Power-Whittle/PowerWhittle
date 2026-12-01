@@ -56,6 +56,11 @@ form's text, so they stay easy to read however small the drawing is. On a narrow
 drawing sits above the settings instead. For bigger drawings across the form, set
 **Options ▸ Appearance ▸ Form pictures** to **Full width** (see
 [Changing settings](help:settings)).
+
+A thin line runs between one setting and the next, so a setting's stacked choices (such as
+3D Roughing's **Profile**: First, Last, None) read as one. **Options ▸ Appearance ▸ Setting
+rows** can shade every other setting instead, do both, or turn the split off.
+
 ## The tabs across a toolpath's form
 
 A toolpath's form is split into tabs across its top, the same on every toolpath, so its

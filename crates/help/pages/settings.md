@@ -166,6 +166,12 @@ setting in one long list, as before.
 change on any tab can be calculated at once. **Last tab only** puts **Next** there instead
 until the last tab, to go through every tab before calculating.
 
+**Options ▸ Appearance ▸ Setting rows** sets how a form's settings are set apart, so the
+choices stacked under one setting are not read as the next one's. **Lines**, the setting it
+starts with, draws a thin line between settings. **Bands** shades every other setting.
+**Both** does the two together, and **None** leaves them unsplit. None of them makes a form
+any taller.
+
 **Options ▸ Appearance ▸ Menu groups** sets how a menu's groups of items are set apart.
 **Lines**, the setting it starts with, draws a thin line between groups, so every menu and
 right-click menu is as short as it can be. **Boxes** puts each group in a box of its own.

@@ -1377,3 +1377,59 @@ fn job_setup_s_rotary_size_is_named_for_the_material_s_shape() {
     assert_eq!(named("square"), "Side (D)");
     assert_eq!(named("board"), "Thickness (D)");
 }
+
+/// The full-width lines a form of two stacked choices draws, with `rows` set.
+fn split_lines(rows: crate::options::SettingRows) -> usize {
+    let schema = serde_json::json!({
+        "type": "object",
+        "properties": {
+            "strategy": { "type": "string", "enum": ["z_level", "raster", "offset"] },
+            "profile": { "type": "string", "enum": ["first", "last", "none"] },
+        }
+    });
+    let fields = fields(&schema);
+    let mut params = serde_json::json!({ "strategy": "z_level", "profile": "none" });
+    let ctx = egui::Context::default();
+    row_split::set_rows(&ctx, rows);
+    let picture = |_: &str| None;
+    let look = Look {
+        units: Units::Mm,
+        picture: &picture,
+        material: cut_craft_core::calc::Values::default(),
+        tool: None,
+        group_end: None,
+        materials: None,
+        pattern: None,
+        cuts: false,
+    };
+    // a grid sizes itself on its first frame and draws on the next
+    let mut out = egui::FullOutput::default();
+    for _ in 0..2 {
+        out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| show(ui, &fields, &mut params, &look));
+        });
+        out.textures_delta.clear();
+    }
+    out.shapes
+        .iter()
+        .filter(|c| match &c.shape {
+            egui::Shape::LineSegment { points, .. } => {
+                points[0].y == points[1].y && (points[1].x - points[0].x).abs() > 60.0
+            }
+            _ => false,
+        })
+        .count()
+}
+
+#[test]
+fn settings_have_a_line_between_them_unless_switched_off() {
+    use crate::options::SettingRows;
+    assert_eq!(
+        split_lines(SettingRows::Lines),
+        1,
+        "one line between two settings"
+    );
+    assert_eq!(split_lines(SettingRows::Both), 1);
+    assert_eq!(split_lines(SettingRows::Bands), 0);
+    assert_eq!(split_lines(SettingRows::Off), 0);
+}

@@ -13,6 +13,7 @@ pub use layout::*;
 mod columns;
 pub mod form_tabs;
 pub mod past_material;
+pub mod row_split;
 
 /// Choices with this many options or fewer are radio buttons; more make a drop-down.
 const MOST_RADIOS: usize = 5;
