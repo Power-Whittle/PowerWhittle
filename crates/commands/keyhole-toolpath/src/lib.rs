@@ -2,11 +2,11 @@
 //! centre of each selected vector and runs along the slot. Single entry comes back and lifts out
 //! where it went in; double entry lifts out at the far end, leaving a hole at both ends.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::polygon;
-use cut_craft_core::toolpath::{Tool, contour_moves, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::polygon;
+use powerwhittle_core::toolpath::{Tool, contour_moves, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -191,10 +191,10 @@ impl Command for KeyholeToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, made_toolpath};
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::testing::{document_with, made_toolpath};
+    use powerwhittle_core::toolpath::MoveKind;
 
-    cut_craft_core::contract_tests!(KeyholeToolpath);
+    powerwhittle_core::contract_tests!(KeyholeToolpath);
 
     #[test]
     fn plunges_at_the_centre_runs_the_slot_and_comes_back_out() {
@@ -207,7 +207,7 @@ mod tests {
             made_toolpath::<KeyholeToolpath>(vec![Path::circle(Point::new(50.0, 40.0), 5.0)], &p)
                 .unwrap();
         let kinds: Vec<_> = t.moves.iter().map(|m| (m.kind, m.to)).collect();
-        let at = |x: f64, z: f64| cut_craft_core::glam::DVec3::new(x, 40.0, z);
+        let at = |x: f64, z: f64| powerwhittle_core::glam::DVec3::new(x, 40.0, z);
         let d = -p.slot_depth;
         assert!(kinds[1].0 == MoveKind::Plunge && kinds[1].1.distance(at(50.0, d)) < 1e-9);
         assert!(kinds[2].1.distance(at(50.0 + p.slot_length, d)) < 1e-9);
@@ -258,7 +258,7 @@ mod tests {
             made_toolpath::<KeyholeToolpath>(vec![Path::circle(Point::new(50.0, 40.0), 5.0)], &p)
                 .unwrap();
         let kinds: Vec<_> = t.moves.iter().map(|m| (m.kind, m.to)).collect();
-        let at = |x: f64, z: f64| cut_craft_core::glam::DVec3::new(x, 40.0, z);
+        let at = |x: f64, z: f64| powerwhittle_core::glam::DVec3::new(x, 40.0, z);
         let d = -p.slot_depth;
         let end = 50.0 + p.slot_length;
         assert!(kinds[1].0 == MoveKind::Plunge && kinds[1].1.distance(at(50.0, d)) < 1e-9);

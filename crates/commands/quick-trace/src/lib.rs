@@ -3,8 +3,8 @@
 //! and white or grey one is split into dark and light at the level that best tells them
 //! apart. Trace Bitmap's window shows and changes the same settings, with a preview.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -42,9 +42,9 @@ impl Command for QuickTrace {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{rejection, run_on};
 
     /// A grey picture: a dark grey disc (90) on light grey (210), no black or white in it.
     fn picture() -> Document {
@@ -75,7 +75,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(QuickTrace, picture);
+    powerwhittle_core::contract_tests!(QuickTrace, picture);
 
     #[test]
     fn a_grey_picture_is_split_where_its_greys_part() {

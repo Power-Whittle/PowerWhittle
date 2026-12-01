@@ -139,7 +139,7 @@ start of a line, is written in Fluent.
 
 ## Test a pack
 
-- `cargo nextest run -p cut-craft-i18n --profile languages` reads every pack in
+- `cargo nextest run -p powerwhittle-i18n --profile languages` reads every pack in
   `language-packs/`. It fails on any line Fluent can't read, a key given twice, a key English
   doesn't have, or a missing `addon.toml` field.
 - To see it in PowerWhittle without publishing it, copy your pack's files into the add-ons
@@ -163,7 +163,7 @@ start of a line, is written in Fluent.
   code and needs a key. Its words are made from English by the Language packs workflow
   (`crates/i18n/src/pig_latin.rs`), so it always has every key; its folder,
   `language-packs/en-piglatin/`, holds only its `addon.toml`. To make its files yourself:
-  `cargo test -p cut-craft-i18n write_pig_latin_pack -- --ignored`.
+  `cargo test -p powerwhittle-i18n write_pig_latin_pack -- --ignored`.
 
 ## Publish
 

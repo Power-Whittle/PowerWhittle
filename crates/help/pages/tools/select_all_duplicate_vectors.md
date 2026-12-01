@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: select_all_vectors, vector_validator, delete
 ---
 

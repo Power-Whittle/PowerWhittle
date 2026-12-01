@@ -8,12 +8,12 @@ license-file.workspace = true
 
 [dependencies]
 cmd-drilling-toolpath = { path = "../drilling-toolpath" }
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 schemars.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

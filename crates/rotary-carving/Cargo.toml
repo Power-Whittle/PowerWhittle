@@ -1,19 +1,19 @@
 [package]
 publish.workspace = true
-name = "cut-craft-rotary-carving"
+name = "powerwhittle-rotary-carving"
 description = "The shared engine of the rotary carving toolpaths: the model round the axis, passes over it, and what is left of the material"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
-cut-craft-rotary.workspace = true
+powerwhittle-core.workspace = true
+powerwhittle-rotary.workspace = true
 schemars.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

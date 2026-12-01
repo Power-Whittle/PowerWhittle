@@ -1,7 +1,7 @@
 //! The tool tree: groups are `/`-separated paths, named by tools ([`Tool::group`]) and listed
 //! with their notes ([`ToolDatabase::groups`]).
 
-use cut_craft_core::toolpath::{CATALOGUES, Tool, ToolDatabase, ToolGroup};
+use powerwhittle_core::toolpath::{CATALOGUES, Tool, ToolDatabase, ToolGroup};
 
 /// The group a path sits in; `""` at the top.
 pub fn parent(path: &str) -> &str {
@@ -99,7 +99,7 @@ pub fn add_tool(db: &mut ToolDatabase, group: &str) -> usize {
         ..Tool::default()
     };
     // named by its type's default name format, if it has one
-    let key = cut_craft_core::tool_names::type_key(tool.shape);
+    let key = powerwhittle_core::tool_names::type_key(tool.shape);
     if let Some(format) = db.name_formats.get(&key) {
         tool.name_format.clone_from(format);
         tool.renamed(&db.material);
@@ -333,7 +333,7 @@ mod tests {
                 Tool {
                     name: "V 60".into(),
                     manufacturer: "Whiteside".into(),
-                    shape: cut_craft_core::toolpath::ToolShape::VBit,
+                    shape: powerwhittle_core::toolpath::ToolShape::VBit,
                     number: 4,
                     ..Tool::default()
                 },

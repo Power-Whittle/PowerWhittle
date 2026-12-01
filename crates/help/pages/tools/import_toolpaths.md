@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-01
 see-also: import_toolpaths_file, load_template, save_toolpaths
 ---
 

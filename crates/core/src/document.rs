@@ -1084,7 +1084,7 @@ impl VectorCount {
     /// "42 vectors selected: 40 closed, 2 open", or `None` with none selected, in the
     /// language in use.
     pub fn text(self) -> Option<String> {
-        use cut_craft_i18n::tr;
+        use powerwhittle_i18n::tr;
         let count = self.total();
         Some(match (self.closed, self.open) {
             (0, 0) => return None,
@@ -1103,7 +1103,7 @@ impl VectorCount {
     /// in the language in use.
     pub fn left_out(self, tool: &str) -> Option<String> {
         (self.open > 0).then(|| {
-            cut_craft_i18n::tr!(
+            powerwhittle_i18n::tr!(
                 "panels-open-vectors-left-out",
                 count = self.open,
                 tool = tool

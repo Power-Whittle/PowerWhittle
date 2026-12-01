@@ -10,13 +10,13 @@
 //! collet nut and spindle clear of the material beside the cut and of the chuck and
 //! tailstock: where they would not let the bit down it stops short, and says so in red.
 
-use cut_craft_core::component::MachiningBoundary;
-use cut_craft_core::document::Document;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::toolpath::{Tool, ToolDatabase, ToolShape, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
-use cut_craft_rotary::{Head, Stock};
-use cut_craft_rotary_carving::{
+use powerwhittle_core::component::MachiningBoundary;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::toolpath::{Tool, ToolDatabase, ToolShape, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
+use powerwhittle_rotary::{Head, Stock};
+use powerwhittle_rotary_carving::{
     Carving, CutDirection, Levels, Limit, Reach, Way, joined, limit_vectors, too_near,
 };
 use schemars::JsonSchema;
@@ -124,7 +124,7 @@ impl Command for RotaryRoughingToolpath {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // a limit with nothing in it makes an empty toolpath and says why, never refuses
-        let empty = cut_craft_rotary_carving::nothing_in(
+        let empty = powerwhittle_rotary_carving::nothing_in(
             doc,
             p.machining_boundary,
             p.machining_boundary_offset,
@@ -132,11 +132,11 @@ impl Command for RotaryRoughingToolpath {
         );
         let (toolpath, notes) = match empty {
             Some(why) => (
-                cut_craft_core::toolpath::made_by::<Self>(
+                powerwhittle_core::toolpath::made_by::<Self>(
                     p,
                     p.name.clone(),
                     p.tool.clone(),
-                    cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary),
+                    powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary),
                     vec![],
                 ),
                 vec![why],
@@ -251,7 +251,7 @@ fn made(doc: &Document, p: &Params) -> Result<(Toolpath, Vec<String>), CommandEr
 fn short_note(
     around: &Surroundings,
     short: &[(f64, f64)],
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> String {
     let (from, to, most) = short.iter().fold(
         (f64::INFINITY, f64::NEG_INFINITY, 0.0f64),

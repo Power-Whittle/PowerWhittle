@@ -34,7 +34,7 @@ impl CutCraftApp {
         let Some(bounds) = self.doc.selection_bounds() else {
             self.handle_drag.let_go();
             if ui.rect_contains_pointer(area) {
-                cut_craft_bug_report::hint::hint(
+                powerwhittle_bug_report::hint::hint(
                     ui.ctx(),
                     "Transform: click a component or vector to select it, then drag its \
                      handles to move, scale or rotate it",
@@ -140,7 +140,7 @@ impl CutCraftApp {
         ui: &egui::Ui,
         painter: &egui::Painter,
         plane: &Plane3d,
-        bounds: cut_craft_core::geometry::Rect,
+        bounds: powerwhittle_core::geometry::Rect,
     ) {
         let visuals = ui.visuals();
         let (stroke, dark) = (visuals.selection.stroke, visuals.text_color());
@@ -211,7 +211,7 @@ impl CutCraftApp {
             );
             // the status bar says what it does and the keys that change it
             if response.hovered() || response.dragged() {
-                cut_craft_bug_report::hint::hint(
+                powerwhittle_bug_report::hint::hint(
                     ui.ctx(),
                     &handle.hint(self.options.snapping.steps()),
                 );
@@ -233,7 +233,7 @@ impl CutCraftApp {
         ui: &egui::Ui,
         painter: &egui::Painter,
         plane: &Plane3d,
-        bounds: cut_craft_core::geometry::Rect,
+        bounds: powerwhittle_core::geometry::Rect,
     ) {
         let Some((Handle3d::Transform(handle), from)) = self.handle_drag.held() else {
             return;
@@ -257,10 +257,10 @@ impl CutCraftApp {
             if released {
                 self.handle_drag.let_go();
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-let-go-off-material"));
+                    .set_message(&powerwhittle_i18n::tr!("status-let-go-off-material"));
             } else {
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-pointer-off-material"));
+                    .set_message(&powerwhittle_i18n::tr!("status-pointer-off-material"));
             }
             return;
         };
@@ -286,7 +286,7 @@ impl CutCraftApp {
             self.history.undo(&mut self.doc);
         }
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-cancelled-nothing-done"));
+            .set_message(&powerwhittle_i18n::tr!("status-cancelled-nothing-done"));
     }
 
     /// A height handle's drag: the component follows the pointer (made again at most every
@@ -558,7 +558,7 @@ impl CutCraftApp {
         if response.drag_stopped_by(egui::PointerButton::Primary)
             && let (Some(&start), Some(&end)) = (self.stroke.first(), self.stroke.last())
         {
-            let drag = cut_craft_core::Drag {
+            let drag = powerwhittle_core::Drag {
                 start,
                 end,
                 from_center: false,
@@ -573,7 +573,7 @@ impl CutCraftApp {
         &mut self,
         fit: egui::Rect,
         at: egui::Pos2,
-    ) -> Option<cut_craft_core::geometry::Point> {
+    ) -> Option<powerwhittle_core::geometry::Point> {
         let job = self.shown_job();
         let (orbit, framing, on) = (self.orbit, self.framing, self.display.auto_wrapping);
         let surface = self.surface_3d().map(Cow::into_owned)?;
@@ -627,7 +627,7 @@ impl CutCraftApp {
             self.preview.before = Some(super::super::BeforePreview(before, self.preview.side));
             self.preview_changed();
             self.status
-                .set_message(&cut_craft_i18n::tr!("status-removed-piece-cut-free"));
+                .set_message(&powerwhittle_i18n::tr!("status-removed-piece-cut-free"));
         }
         removed > 0
     }

@@ -1,15 +1,15 @@
 //! Part of the rotary carving engine.
 
 use crate::{APPROACH, Outcome, Pass, Solid, Work, takes_solid};
-use cut_craft_core::CommandError;
-use cut_craft_core::component::placed_model;
-use cut_craft_core::document::{Along, Document, Joined};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, follow};
-use cut_craft_rotary::{Cutter, Head, Stock};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::component::placed_model;
+use powerwhittle_core::document::{Along, Document, Joined};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, follow};
+use powerwhittle_rotary::{Cutter, Head, Stock};
 
 /// The model in two parts: the rest as heights placed in the material where Material
 /// Setup puts them (`None` when there is none), and the full 3D models cut round exactly
@@ -290,7 +290,7 @@ pub fn left_note(
     outcome: &Outcome,
     tool: &Tool,
     around: &Surroundings,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Option<String> {
     if outcome.left.is_empty() {
         return None;
@@ -308,7 +308,7 @@ pub fn left_note(
         format!(" (A locked at {} for the details)", list.join(", "))
     };
     // the reach was taken, not given: the likeliest thing to put right
-    let (stickout, guessed) = cut_craft_core::collision::stickout(tool);
+    let (stickout, guessed) = powerwhittle_core::collision::stickout(tool);
     let guess = if guessed {
         format!(
             " The Bit Library doesn't say how far this bit sticks out of the collet, so {} \

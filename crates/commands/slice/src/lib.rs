@@ -4,11 +4,11 @@
 //! one slice's level at a time (eye in the component tree) to make its toolpaths. The
 //! components it came from are hidden.
 
-use cut_craft_core::component::{
+use powerwhittle_core::component::{
     Combine, Component, Level, model_at_resolution, shown_components, silhouette,
 };
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -221,10 +221,10 @@ mod tests {
             "stops at the top"
         );
     }
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(Slice, domed);
+    powerwhittle_core::contract_tests!(Slice, domed);
 
     #[test]
     fn bands_put_the_thin_slice_at_the_far_end() {
@@ -296,7 +296,7 @@ mod tests {
         assert!(!doc.levels[&slices[1].level].visible);
         assert_eq!(doc.levels[&slices[1].level].name, "Slice 2");
         // the model is the first slice alone, not the dome and both slices stacked
-        let top = |m: &cut_craft_core::simulation::Material| {
+        let top = |m: &powerwhittle_core::simulation::Material| {
             m.heights.iter().copied().fold(0.0, f64::max)
         };
         let whole = top(&model_at_resolution(&domed()));
@@ -306,6 +306,8 @@ mod tests {
 
     #[test]
     fn needs_a_model() {
-        assert!(cut_craft_core::testing::rejection::<Slice>(&Params::default()).contains("model"));
+        assert!(
+            powerwhittle_core::testing::rejection::<Slice>(&Params::default()).contains("model")
+        );
     }
 }

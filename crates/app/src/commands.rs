@@ -1,7 +1,7 @@
 //! Every command the app offers. To add one: make its crate under `crates/commands/`, add it
 //! to `crates/app/Cargo.toml`, and add one `.add::<…>()` line here.
 
-use cut_craft_core::Registry;
+use powerwhittle_core::Registry;
 
 #[expect(clippy::too_many_lines, reason = "one line per command")]
 pub fn registry() -> Registry {
@@ -367,7 +367,7 @@ mod tests {
             ),
             (
                 "Snapping",
-                schemars::schema_for!(cut_craft_core::snap::SnapOptions),
+                schemars::schema_for!(powerwhittle_core::snap::SnapOptions),
             ),
         ];
         for (name, schema) in schemas {
@@ -394,7 +394,7 @@ mod tests {
     /// comments, the thanks in Help ▸ About, and the tests.
     #[test]
     fn english_words_do_not_name_other_programs() {
-        let english = cut_craft_i18n::english();
+        let english = powerwhittle_i18n::english();
         let named: Vec<String> = english
             .keys()
             .iter()

@@ -575,7 +575,7 @@ pub(super) fn feel(
     integer: bool,
     range: std::ops::RangeInclusive<f64>,
 ) -> (f64, f64) {
-    let mut step = cut_craft_bug_report::number::step_for(unit.unwrap_or_default(), integer);
+    let mut step = powerwhittle_bug_report::number::step_for(unit.unwrap_or_default(), integer);
     let span = range.end() - range.start();
     if !integer && span.is_finite() && span > 0.0 && step > span / 5.0 {
         step = 10f64.powf((span / 5.0).log10().floor());

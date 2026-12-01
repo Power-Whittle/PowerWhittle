@@ -1,8 +1,8 @@
-use cut_craft_core::document::Job;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, ToolShape, Toolpath};
+use powerwhittle_core::document::Job;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, ToolShape, Toolpath};
 
 /// A 100 x 100 x 20 mm job in half-millimetre cells.
 fn material() -> Material {
@@ -224,7 +224,7 @@ fn overcut_is_how_far_a_move_would_cut_below_the_surface() {
 
 #[test]
 fn zigzag_lines_alternate_merge_level_runs_and_never_overcut() {
-    use cut_craft_core::toolpath::zigzag;
+    use powerwhittle_core::toolpath::zigzag;
     let tool = Tool::default();
     let flat = zigzag(&material(), &tool, 10.0, 0.01, f64::NEG_INFINITY);
     // 10 lines, each reduced to its two ends
@@ -329,7 +329,7 @@ fn a_tool_leaves_what_its_cutting_edge_cannot_reach() {
 
 #[test]
 fn rest_areas_ignore_small_spots_and_grow_by_the_boundary_offset() {
-    use cut_craft_core::simulation::rest_areas;
+    use powerwhittle_core::simulation::rest_areas;
     let model = material(); // half-millimetre cells
     let mut left = material();
     // material left over a 10 mm square and a 1.5 mm spot
@@ -356,7 +356,7 @@ fn rest_areas_ignore_small_spots_and_grow_by_the_boundary_offset() {
 
 #[test]
 fn a_zigzag_within_areas_cuts_only_inside_them() {
-    use cut_craft_core::toolpath::zigzag_within;
+    use powerwhittle_core::toolpath::zigzag_within;
     let flat = material();
     let tool = Tool::default();
     // two strips: x under 30, and x from 60 to 70
@@ -379,8 +379,8 @@ fn a_zigzag_within_areas_cuts_only_inside_them() {
 
 #[test]
 fn hatch_lines_cross_the_regions_leaving_holes_out() {
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::toolpath::hatch_lines;
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::toolpath::hatch_lines;
     let square = |x: f64, s: f64| {
         Path::polyline(
             &[
@@ -392,7 +392,7 @@ fn hatch_lines_cross_the_regions_leaving_holes_out() {
             true,
         )
     };
-    let regions = cut_craft_core::polygon::regions(&[square(0.0, 10.0), square(4.0, 2.0)]);
+    let regions = powerwhittle_core::polygon::regions(&[square(0.0, 10.0), square(4.0, 2.0)]);
     let rows = hatch_lines(&regions, 1.0, 0.0);
     assert_eq!(rows.len(), 10);
     assert_eq!(rows[0].len(), 1, "below the hole: one piece");
@@ -442,7 +442,7 @@ fn cutting_in_bands_leaves_exactly_what_sweeping_move_by_move_does() {
 
 #[test]
 fn dropping_along_lines_makes_a_run_per_line_inside_split_at_the_ceiling() {
-    use cut_craft_core::toolpath::Drop;
+    use powerwhittle_core::toolpath::Drop;
     let model = grooved(10.0);
     let tool = shaped(ToolShape::BallNose);
     let drop = Drop {
@@ -641,7 +641,7 @@ fn a_tool_over_a_slope_leaves_the_slope_wherever_it_can_rest_on_it() {
 
 #[test]
 fn a_form_tool_cuts_the_shape_of_its_vector() {
-    use cut_craft_core::geometry::Path;
+    use powerwhittle_core::geometry::Path;
     // half a section: flat 4 out from the axis, then rising 3 over the next 2
     let profile = Path::polyline(
         &[
@@ -695,7 +695,7 @@ fn zigzag(count: u32) -> Vec<(f64, f64, f64)> {
 
 #[test]
 fn a_long_path_is_cut_in_stretches_that_join_up() {
-    use cut_craft_core::simulation::stretches;
+    use powerwhittle_core::simulation::stretches;
     assert_eq!(stretches(0), vec![0..0]);
     assert_eq!(stretches(10), vec![0..10], "a short path in one go");
     let long = stretches(10_000);
@@ -713,12 +713,12 @@ fn a_long_path_is_cut_in_stretches_that_join_up() {
 
 #[test]
 fn a_long_path_cut_in_stretches_cuts_what_it_would_in_one_go() {
-    use cut_craft_core::compute::{Compute, Cpu};
+    use powerwhittle_core::compute::{Compute, Cpu};
     let path = toolpath(&zigzag(5_000));
     let mut whole = material();
     Cpu.cut_along(&mut whole, &path.tool, &path.moves);
     let mut stretched = material();
-    let progress = cut_craft_core::progress::Progress::new();
+    let progress = powerwhittle_core::progress::Progress::new();
     progress.track(|| stretched.cut(&path));
     assert_eq!(stretched.heights, whole.heights);
     assert_eq!(progress.fraction(), Some(1.0), "it said how far it got");
@@ -728,7 +728,7 @@ fn a_long_path_cut_in_stretches_cuts_what_it_would_in_one_go() {
 fn a_cancelled_preview_stops_cutting() {
     let path = toolpath(&zigzag(5_000));
     let mut m = material();
-    let progress = cut_craft_core::progress::Progress::new();
+    let progress = powerwhittle_core::progress::Progress::new();
     progress.cancel();
     progress.track(|| m.cut(&path));
     assert!(m.heights.iter().all(|&z| z == 0.0), "nothing was cut");
@@ -828,9 +828,9 @@ fn part_of(
     job: &Job,
     (x0, y0): (f64, f64),
     (x1, y1): (f64, f64),
-) -> cut_craft_core::geometry::Rect {
+) -> powerwhittle_core::geometry::Rect {
     let o = job.area().min;
-    cut_craft_core::geometry::Rect {
+    powerwhittle_core::geometry::Rect {
         min: o + Point::new(x0, y0),
         max: o + Point::new(x1, y1),
     }

@@ -5,7 +5,7 @@ use super::{HoverHint, INCH, Machine, Number, egui, measure};
 /// Drill Bank: whether the head has a bank of drills that drop down together, and if so
 /// its arms, pitch and each drill's number and size, with a picture of it.
 pub(super) fn drill_bank(ui: &mut egui::Ui, machine: &mut Machine) {
-    use cut_craft_core::drill_bank::DrillBank;
+    use powerwhittle_core::drill_bank::DrillBank;
     let (per, length) = if machine.inches {
         (INCH, "in")
     } else {
@@ -29,9 +29,9 @@ pub(super) fn drill_bank(ui: &mut egui::Ui, machine: &mut Machine) {
             if ui
                 .checkbox(
                     &mut has,
-                    cut_craft_i18n::t!("This machine has a drill bank"),
+                    powerwhittle_i18n::t!("This machine has a drill bank"),
                 )
-                .on_hover_hint(cut_craft_i18n::t!(
+                .on_hover_hint(powerwhittle_i18n::t!(
                     "A head with several drills side by side that drop down together, so a \
                      row of shelf-pin or dowel holes is drilled in one plunge. Most hobby \
                      machines have none"
@@ -53,7 +53,7 @@ pub(super) fn drill_bank(ui: &mut egui::Ui, machine: &mut Machine) {
 /// The bank's arms, pitch and drills, and a picture of it.
 pub(super) fn bank_layout(
     ui: &mut egui::Ui,
-    bank: &mut cut_craft_core::drill_bank::DrillBank,
+    bank: &mut powerwhittle_core::drill_bank::DrillBank,
     per: f64,
     length: &str,
 ) {
@@ -62,23 +62,23 @@ pub(super) fn bank_layout(
             .num_columns(2)
             .show(ui, |ui| {
                 let (mut across, mut along) = (bank.horizontal.len(), bank.vertical.len());
-                ui.label(cut_craft_i18n::t!("Drills along X"))
-                    .on_hover_hint(cut_craft_i18n::t!("How many drills are on the arm running left to right"));
+                ui.label(powerwhittle_i18n::t!("Drills along X"))
+                    .on_hover_hint(powerwhittle_i18n::t!("How many drills are on the arm running left to right"));
                 let a = ui.add(Number::new(&mut across).range(0..=32).name("Drills along X"));
                 ui.end_row();
-                ui.label(cut_craft_i18n::t!("Drills along Y"))
-                    .on_hover_hint(cut_craft_i18n::t!("How many drills are on the arm running front to back; 0 for a single row"));
+                ui.label(powerwhittle_i18n::t!("Drills along Y"))
+                    .on_hover_hint(powerwhittle_i18n::t!("How many drills are on the arm running front to back; 0 for a single row"));
                 let b = ui.add(Number::new(&mut along).range(0..=32).name("Drills along Y"));
                 ui.end_row();
                 if a.changed() || b.changed() {
                     bank.set_counts(across, along);
                 }
-                ui.label(cut_craft_i18n::t!("Pitch"))
-                    .on_hover_hint(cut_craft_i18n::t!("The distance between neighbouring drills, centre to centre"));
+                ui.label(powerwhittle_i18n::t!("Pitch"))
+                    .on_hover_hint(powerwhittle_i18n::t!("The distance between neighbouring drills, centre to centre"));
                 measure(ui, "Pitch", &mut bank.pitch, per, &format!(" {length}"));
                 ui.end_row();
                 if !bank.horizontal.is_empty() && !bank.vertical.is_empty() {
-                    ui.label(cut_craft_i18n::t!("Arms cross at")).on_hover_hint(cut_craft_i18n::t!("The drill both arms share: its place along X, then along Y, counted from 1"),
+                    ui.label(powerwhittle_i18n::t!("Arms cross at")).on_hover_hint(powerwhittle_i18n::t!("The drill both arms share: its place along X, then along Y, counted from 1"),
                     );
                     ui.horizontal(|ui| {
                         let limits = [bank.horizontal.len(), bank.vertical.len()];
@@ -106,15 +106,15 @@ pub(super) fn bank_layout(
 /// one the machine positions by.
 fn bank_drills(
     ui: &mut egui::Ui,
-    bank: &mut cut_craft_core::drill_bank::DrillBank,
+    bank: &mut powerwhittle_core::drill_bank::DrillBank,
     drills: &[(
-        cut_craft_core::drill_bank::DrillId,
-        cut_craft_core::drill_bank::BankDrill,
+        powerwhittle_core::drill_bank::DrillId,
+        powerwhittle_core::drill_bank::BankDrill,
     )],
     per: f64,
     length: &str,
 ) {
-    use cut_craft_core::drill_bank::Arm;
+    use powerwhittle_core::drill_bank::Arm;
     egui::Grid::new("drill_bank_drills")
         .num_columns(4)
         .striped(true)
@@ -130,7 +130,7 @@ fn bank_drills(
                 };
                 let crossing = bank.is_crossing(*id);
                 ui.label(if crossing {
-                    cut_craft_i18n::tr!("machines-both-arms", name = name.clone())
+                    powerwhittle_i18n::tr!("machines-both-arms", name = name.clone())
                 } else {
                     name.clone()
                 });
@@ -140,7 +140,7 @@ fn bank_drills(
                         Arm::Vertical => &mut bank.vertical[id.index],
                     };
                     ui.add(Number::new(&mut drill.number).name(format!("Drill {name} number")))
-                        .on_hover_hint(cut_craft_i18n::t!(
+                        .on_hover_hint(powerwhittle_i18n::t!(
                             "The number the controller picks this drill by; controllers that \
                              take a bitmask expect 1, 2, 4, 8..."
                         ));
@@ -151,7 +151,7 @@ fn bank_drills(
                                 .prefix("Y ")
                                 .name(format!("Drill {name} Y arm number")),
                         )
-                        .on_hover_hint(cut_craft_i18n::t!(
+                        .on_hover_hint(powerwhittle_i18n::t!(
                             "Its number on the Y arm, for controllers that number the \
                                  arms apart"
                         ));
@@ -171,7 +171,7 @@ fn bank_drills(
                 let is_reference = bank.same(bank.reference, *id);
                 if ui
                     .radio(is_reference, "")
-                    .on_hover_hint(cut_craft_i18n::t!(
+                    .on_hover_hint(powerwhittle_i18n::t!(
                         "The drill the machine positions by: the G-code's X and Y are where \
                      this drill is"
                     ))
@@ -187,10 +187,10 @@ fn bank_drills(
 /// The bank from above: each drill as a circle its size, the reference drill crossed.
 fn bank_picture(
     ui: &mut egui::Ui,
-    bank: &cut_craft_core::drill_bank::DrillBank,
+    bank: &powerwhittle_core::drill_bank::DrillBank,
     drills: &[(
-        cut_craft_core::drill_bank::DrillId,
-        cut_craft_core::drill_bank::BankDrill,
+        powerwhittle_core::drill_bank::DrillId,
+        powerwhittle_core::drill_bank::BankDrill,
     )],
 ) {
     if drills.is_empty() || bank.pitch <= 0.0 {

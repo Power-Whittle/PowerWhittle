@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: reset_inside_selected_vectors, create_shape, sculpt
 ---
 

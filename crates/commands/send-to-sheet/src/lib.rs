@@ -1,8 +1,8 @@
 //! Copy / Move to Sheet: the selected vectors onto another sheet, each keeping its layer and
 //! group; moving takes them off this one.
 
-use cut_craft_core::document::{Document, EntityId, StoredVector};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId, StoredVector};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -41,7 +41,7 @@ impl Command for SendToSheet {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         if p.sheet >= doc.sheets.len() {
-            return Err(cut_craft_core::gone("sheet"));
+            return Err(powerwhittle_core::gone("sheet"));
         }
         if p.sheet == doc.active_sheet {
             return Err(CommandError::Failed(
@@ -77,11 +77,11 @@ impl Command for SendToSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Sheet;
+    use powerwhittle_core::document::Sheet;
 
     /// The sample document on its second sheet, the first empty.
     fn two_sheets() -> Document {
-        let mut doc = cut_craft_core::testing::sample_document();
+        let mut doc = powerwhittle_core::testing::sample_document();
         let mut sheets = vec![Sheet::new("Empty", doc.job)];
         sheets.extend(doc.sheets.clone());
         let mut c = Change::builder(&doc);
@@ -103,7 +103,7 @@ mod tests {
         (before, after)
     }
 
-    cut_craft_core::contract_tests!(SendToSheet, two_sheets);
+    powerwhittle_core::contract_tests!(SendToSheet, two_sheets);
 
     #[test]
     fn copies_arrive_on_the_sheet_and_the_originals_stay() {

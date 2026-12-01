@@ -2,8 +2,8 @@
 //! `{name}`. A name starts with a letter and then has
 //! letters, digits and underscores.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -82,7 +82,7 @@ impl Command for DocumentVariables {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, rejection};
+    use powerwhittle_core::testing::{after, rejection};
 
     fn var(name: &str, value: f64) -> Variable {
         Variable {
@@ -97,7 +97,7 @@ mod tests {
         })
     }
 
-    cut_craft_core::contract_tests!(DocumentVariables, with_depth);
+    powerwhittle_core::contract_tests!(DocumentVariables, with_depth);
 
     #[test]
     fn keeps_the_variables_with_the_job() {

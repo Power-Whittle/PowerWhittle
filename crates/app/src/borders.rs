@@ -3,10 +3,10 @@
 //! report), where generated borders are saved, and Generate Border's Generate, which runs
 //! the add-on in the background and saves what comes back to the Library under
 //! Generated ▸ Borders as a depth map, its photo and its recipe
-//! (`cut_craft_border_tile`).
+//! (`powerwhittle_border_tile`).
 
 use cmd_generate_border::{DepthFrom, Params};
-use cut_craft_border_tile as tile;
+use powerwhittle_border_tile as tile;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use std::sync::mpsc;
 pub const ADDON_ID: &str = "borders";
 /// The environment variable the add-on reads the key from (never its command line, where
 /// other programs could read it). Add-ons made before the rename read it under its old names
-/// (`cut_craft_env::names`), so it is handed over under every one.
+/// (`powerwhittle_env::names`), so it is handed over under every one.
 pub const KEY_VARIABLE: &str = "POWERWHITTLE_GOOGLE_API_KEY";
 /// Where people get a key of their own.
 pub const KEY_PAGE: &str = "https://aistudio.google.com/apikey";
@@ -314,7 +314,7 @@ impl Drop for Scratch {
 /// Puts the key in `command`'s environment under every name an add-on may read it by, or,
 /// with no key, takes away any it would have inherited.
 fn pass_key(command: &mut std::process::Command, key: Option<&str>) {
-    for name in cut_craft_env::names(KEY_VARIABLE) {
+    for name in powerwhittle_env::names(KEY_VARIABLE) {
         match key {
             Some(key) => command.env(name, key),
             None => command.env_remove(name),
@@ -364,10 +364,10 @@ impl Generating {
         let stage = Arc::new(AtomicU8::new(0));
         let (send, answer) = mpsc::channel();
         let (shared, ctx) = (stage.clone(), ctx.clone());
-        cut_craft_core::work::background("generate border", move || {
+        powerwhittle_core::work::background("generate border", move || {
             // the add-on's own program does the calculating; this thread only waits on it
             let waited = |program: &Path, args: &[OsString], key: Option<&str>| {
-                cut_craft_core::work::waiting(|| run_program(program, args, key))
+                powerwhittle_core::work::waiting(|| run_program(program, args, key))
             };
             let made = make(&job, &waited, &|s| {
                 shared.store(s as u8, Ordering::Relaxed);

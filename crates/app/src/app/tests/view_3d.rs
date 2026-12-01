@@ -37,7 +37,7 @@ fn the_3d_views_menu_offers_convert_to_vectors_once_under_text() {
 #[test]
 fn typing_f_in_a_text_field_does_not_fit_the_3d_view_but_f6_still_does() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.show_view(View::ThreeD);
     h.frame(vec![]);
     h.frame(vec![]);
@@ -75,7 +75,7 @@ fn the_3d_view_tells_how_to_draw_and_turn_while_a_drawing_tool_is_open() {
     let (mut h, on_model, _) = drawing_on_the_dome("draw_circle");
     h.frame(vec![Event::PointerMoved(on_model(20.0, 20.0))]);
     h.frame(vec![]);
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.starts_with("Draw Circle: drag from the centre"),
         "{hint}"
@@ -85,7 +85,7 @@ fn the_3d_view_tells_how_to_draw_and_turn_while_a_drawing_tool_is_open() {
 
 #[test]
 fn the_3d_views_transform_handles_move_scale_and_turn_the_selection() {
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::handles::Handle;
     let mut h = transform_3d(view3d::Orbit::TOP, false);
     let at = |h: &Harness, which: Handle| handle_3d_at(h, Handle3d::Transform(which));
     let extent = |h: &Harness| h.doc().components[&EntityId(1)].extent();
@@ -134,7 +134,7 @@ fn the_3d_views_transform_handles_move_scale_and_turn_the_selection() {
 
 #[test]
 fn a_3d_transform_drag_let_go_above_the_horizon_changes_nothing_and_ends() {
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::handles::Handle;
     // nearly side on in perspective: the top of the view is sky, not material
     let side_on = view3d::Orbit {
         pitch: 80f64.to_radians(),
@@ -158,7 +158,7 @@ fn a_3d_transform_drag_let_go_above_the_horizon_changes_nothing_and_ends() {
 
 #[test]
 fn escape_cancels_a_3d_handle_drag_and_stays_in_transform_mode() {
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::handles::Handle;
     let mut h = transform_3d(view3d::Orbit::TOP, false);
     let extent = |h: &Harness| h.doc().components[&EntityId(1)].extent();
     let before = extent(&h);
@@ -200,7 +200,7 @@ fn escape_cancels_a_3d_handle_drag_and_stays_in_transform_mode() {
 
 #[test]
 fn the_3d_views_transform_handles_move_a_selection_of_vectors_only() {
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::handles::Handle;
     let mut h = transform_3d(view3d::Orbit::TOP, false);
     h.select_components([]);
     h.rectangle(2.0, 2.0, 6.0, 6.0);
@@ -238,7 +238,7 @@ fn with_nothing_selected_the_3d_transform_mode_says_how_to_start() {
         &[] as &[(Handle3d, Pos2)],
         "no selection, no handles"
     );
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(hint.contains("select it"), "{hint}");
 }
 
@@ -273,7 +273,7 @@ fn set_in_the_3d_settings_places_the_fade_anchors_by_two_clicks() {
     let screen = view3d::screen_of(&surface, h.orbit(), h.framing_3d(), fit, None);
     let on_dome = |x: f64| {
         let z = surface.at(Point::new(x, 20.0)).unwrap();
-        screen(cut_craft_core::glam::DVec3::new(
+        screen(powerwhittle_core::glam::DVec3::new(
             x - surface.origin.x,
             20.0 - surface.origin.y,
             z,
@@ -336,7 +336,7 @@ fn shape_in_3d() -> Harness {
 
 #[test]
 fn the_view_cube_looks_from_the_face_edge_or_corner_clicked() {
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::glam::DVec3;
     let mut h = shape_in_3d();
     let looks_from = |h: &Harness, from: DVec3| {
         let towards = h.orbit().towards_viewer();
@@ -376,7 +376,7 @@ fn the_view_cube_looks_from_the_face_edge_or_corner_clicked() {
 
 #[test]
 fn the_view_cubes_buttons_turn_nudge_and_go_home() {
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::glam::DVec3;
     use view3d::{CubeButton, Nudge, Orbit};
     let mut h = shape_in_3d();
     let looks_from = |h: &Harness, from: DVec3| {
@@ -430,7 +430,7 @@ fn the_home_buttons_menu_makes_this_view_home_and_resets_it() {
 
 #[test]
 fn the_view_turns_smoothly_to_a_clicked_face_and_a_turntable_stands_it_upright() {
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::glam::DVec3;
     use view3d::{CubeButton, Rotation};
     let mut h = shape_in_3d();
     h.given_options(|o| o.view_3d.smooth_turns = true);
@@ -568,7 +568,7 @@ fn a_moving_3d_view_keeps_full_detail_unless_simplifying_is_on() {
 /// Whether the 3D view draws the model at full detail `ago` seconds after it last turned,
 /// simplifying while moving or not, and waiting `settle` seconds when given.
 fn moved_ago(simplify: bool, ago: f64, settle: Option<f64>) -> bool {
-    use cut_craft_core::component::{Combine, Component};
+    use powerwhittle_core::component::{Combine, Component};
     {
         let mut h = Harness::new();
         h.given_options(|o| {
@@ -578,7 +578,7 @@ fn moved_ago(simplify: bool, ago: f64, settle: Option<f64>) -> bool {
             }
         });
         let o = h.doc().job.area().min;
-        let rect = cut_craft_core::geometry::Rect::new(
+        let rect = powerwhittle_core::geometry::Rect::new(
             o + Point::new(150.0, 100.0),
             o + Point::new(450.0, 250.0),
         );
@@ -658,7 +658,7 @@ fn a_space_typed_between_a_polylines_angle_and_length_does_not_finish_it() {
 #[test]
 fn save_shaded_image_saves_the_3d_view_s_part_of_the_window() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     assert!(h.available("save_shaded_image"));
     let path = std::env::temp_dir().join(format!("cut-craft-shaded-{}.png", std::process::id()));
     h.save_shaded_image(path.clone());
@@ -730,7 +730,7 @@ fn the_detail_while_moving_is_two_steps_below_the_detail_when_still_unless_picke
 #[test]
 fn the_surface_drawn_on_is_made_again_when_the_detail_when_still_changes() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     let first = h.drawing_surface().expect("a model to draw on");
     let again = h.drawing_surface().unwrap();
     assert!(std::sync::Arc::ptr_eq(&first, &again), "kept");
@@ -775,8 +775,8 @@ fn the_status_bar_shows_the_3d_detail_and_frame_rate_when_asked() {
 
 #[test]
 fn coarser_surfaces_are_made_from_the_fine_one_on_another_thread_and_kept() {
-    use cut_craft_core::simulation::Material;
-    let job = cut_craft_core::document::Job::default();
+    use powerwhittle_core::simulation::Material;
+    let job = powerwhittle_core::document::Job::default();
     let fine = Material::new(&job, 120);
     let key = super::GeometryKey {
         revision: 1,
@@ -813,7 +813,7 @@ fn coarser_surfaces_are_made_from_the_fine_one_on_another_thread_and_kept() {
 /// its bottom (the bed) once Job Setup says Machine Bed.
 #[test]
 fn the_3d_origin_moves_to_the_bed_with_the_z_zero() {
-    use cut_craft_core::document::{Job, ZZero};
+    use powerwhittle_core::document::{Job, ZZero};
     let mut job = Job {
         thickness: 24.5,
         ..Job::default()
@@ -828,10 +828,10 @@ fn the_3d_origin_moves_to_the_bed_with_the_z_zero() {
 
 #[test]
 fn a_still_3d_view_draws_the_model_at_its_own_detail() {
-    use cut_craft_core::component::{Combine, Component};
+    use powerwhittle_core::component::{Combine, Component};
     let mut h = Harness::new();
     let o = h.doc().job.area().min;
-    let rect = cut_craft_core::geometry::Rect::new(
+    let rect = powerwhittle_core::geometry::Rect::new(
         o + Point::new(150.0, 100.0),
         o + Point::new(450.0, 250.0),
     );
@@ -853,7 +853,7 @@ fn a_still_3d_view_draws_the_model_at_its_own_detail() {
     let fine = h.fine_triangles();
     let key = h.fine_made_for().unwrap();
     let quick = view3d::mesh(
-        &cut_craft_core::component::model_shape(h.doc(), MESH_CELLS),
+        &powerwhittle_core::component::model_shape(h.doc(), MESH_CELLS),
         key.orbit,
         key.framing,
         &key.look,
@@ -883,7 +883,7 @@ fn a_still_3d_view_draws_the_model_at_its_own_detail() {
 #[test]
 fn the_3d_views_quick_surface_is_kept_until_the_model_changes() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.show_view(View::ThreeD);
     h.frame(vec![]);
     h.frame(vec![]);
@@ -893,7 +893,7 @@ fn the_3d_views_quick_surface_is_kept_until_the_model_changes() {
     assert_eq!(h.quick_made_for(), kept, "kept");
     h.select_components([EntityId(1)]);
     let change = Change::transform_selected(h.doc(), |_| {
-        cut_craft_core::glam::DAffine2::from_translation(cut_craft_core::glam::DVec2::X)
+        powerwhittle_core::glam::DAffine2::from_translation(powerwhittle_core::glam::DVec2::X)
     });
     h.make(change.expect("the move applies"), "moved");
     h.frame(vec![]);

@@ -1,8 +1,8 @@
 //! Space Vertically: evenly spaces the selected objects along y, the outermost staying put.
 
-use cut_craft_core::Sequence;
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::Sequence;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -57,12 +57,12 @@ impl Command for SpaceVertically {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(SpaceVertically);
+    powerwhittle_core::contract_tests!(SpaceVertically);
 
-    fn at(x: f64) -> cut_craft_core::geometry::Path {
+    fn at(x: f64) -> powerwhittle_core::geometry::Path {
         let p = if true {
             Point::new(0.0, x)
         } else {

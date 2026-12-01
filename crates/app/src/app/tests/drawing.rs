@@ -56,7 +56,7 @@ fn a_rail_rows_menu_adds_a_favourite_and_the_star_lists_them() {
 
 #[test]
 fn a_drawn_shape_changes_with_its_form_until_it_is_let_go() {
-    use cut_craft_core::geometry::Segment;
+    use powerwhittle_core::geometry::Segment;
     let arcs = |h: &Harness| {
         let only: Vec<_> = h.doc().vectors.values().collect();
         assert_eq!(only.len(), 1, "one shape, not a second on top");
@@ -318,7 +318,7 @@ fn a_tools_form_takes_the_place_of_the_page() {
 #[test]
 fn crossing_vectors_go_to_the_vector_validator_or_on_as_options_say() {
     use crate::options::IntersectionCheck;
-    use cut_craft_core::geometry::{Path, Point};
+    use powerwhittle_core::geometry::{Path, Point};
     let mut h = Harness::new();
     let bow_tie = Path::polyline(
         &[
@@ -520,7 +520,7 @@ fn embellishs_style_names_have_a_fixed_place_and_none_says_border() {
 
 #[test]
 fn a_form_tool_reads_in_one_line_in_the_jobs_units() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     let tool = Tool {
         diameter: 6.35,
         pass_depth: 3.0,
@@ -535,7 +535,7 @@ fn a_form_tool_reads_in_one_line_in_the_jobs_units() {
         "6.35 mm end mill, 3 mm a pass, 1 pass"
     );
     let v = Tool {
-        shape: cut_craft_core::toolpath::ToolShape::VBit,
+        shape: powerwhittle_core::toolpath::ToolShape::VBit,
         angle: 60.0,
         diameter: 12.7,
         pass_depth: 2.0,
@@ -619,7 +619,7 @@ fn a_drawing_tools_form_creates_until_its_shape_is_drawn() {
     assert!(h.text_at("Apply").is_none());
     assert!(h.button_at("Close").is_some() && h.button_at("Cancel").is_some());
     assert!(
-        h.text_at(&commit::live_note(cut_craft_core::Form::Apply, true))
+        h.text_at(&commit::live_note(powerwhittle_core::Form::Apply, true))
             .is_some(),
         "says why there is no button"
     );

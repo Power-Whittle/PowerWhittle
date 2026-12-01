@@ -1,7 +1,7 @@
 //! Add Layer: a new layer on top, made current so new vectors go on it.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -53,9 +53,9 @@ impl Command for AddLayer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, rejection, sample_document};
+    use powerwhittle_core::testing::{after, rejection, sample_document};
 
-    cut_craft_core::contract_tests!(AddLayer);
+    powerwhittle_core::contract_tests!(AddLayer);
 
     #[test]
     fn adds_a_layer_on_top_and_makes_it_current() {

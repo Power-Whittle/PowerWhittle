@@ -1,8 +1,8 @@
 //! Ungroup Components: the group of the chosen component taken apart, its members left as
 //! lone components where they are.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -52,7 +52,7 @@ impl Command for UngroupComponents {
             .filter(|(_, k)| k.group.as_ref().is_some_and(|g| g.id == p.group))
             .collect();
         if members.is_empty() {
-            return Err(cut_craft_core::gone("group"));
+            return Err(powerwhittle_core::gone("group"));
         }
         let mut c = Change::builder(doc);
         for (&id, k) in members {
@@ -67,9 +67,9 @@ impl Command for UngroupComponents {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::{Combine, Group};
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{run_on, two_components};
+    use powerwhittle_core::component::{Combine, Group};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{run_on, two_components};
 
     fn grouped() -> Document {
         let mut doc = two_components();
@@ -87,7 +87,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(UngroupComponents, grouped);
+    powerwhittle_core::contract_tests!(UngroupComponents, grouped);
 
     #[test]
     fn every_member_is_let_go() {

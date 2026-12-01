@@ -3,9 +3,9 @@
 //! bit runs, back and forth or one way).
 
 use super::tabs::Stock;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 use cmd_surfacing_toolpath::AREA_GROUP;
@@ -23,8 +23,11 @@ pub(super) const NOT_A_SURFACING_BIT: &str = "Not a surfacing bit: it works, but
     surfacing bit (Bit Type Surfacing Bit) flattens in fewer rows";
 
 /// Whether a form's `params` flatten with `tool` that isn't a surfacing bit.
-pub(super) fn wants_surfacing_bit(params: &Value, tool: &cut_craft_core::toolpath::Tool) -> bool {
-    is_surfacing(params) && tool.shape != cut_craft_core::toolpath::ToolShape::SurfacingBit
+pub(super) fn wants_surfacing_bit(
+    params: &Value,
+    tool: &powerwhittle_core::toolpath::Tool,
+) -> bool {
+    is_surfacing(params) && tool.shape != powerwhittle_core::toolpath::ToolShape::SurfacingBit
 }
 
 /// Whether `params` are a Surfacing Toolpath form's.

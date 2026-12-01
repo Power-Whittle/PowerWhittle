@@ -1,7 +1,7 @@
 //! Flat on a locked face: a flat toolpath on a rotary job cut flat with A held still.
 
 use super::*;
-use cut_craft_core::document::{Along, Job};
+use powerwhittle_core::document::{Along, Job};
 
 /// A harness on a rotary job 300 mm along X, 50 across, with a 20 mm square drawn from 30
 /// to 50 mm round the part selected and the Profile form open.
@@ -40,14 +40,14 @@ fn a_profile_on_a_rotary_job_can_be_cut_flat_on_a_locked_face() {
         "offered on the form"
     );
     let mut params = h.form_settings().clone();
-    params[cut_craft_core::locked_face::KEY] = serde_json::json!({ "angle": null });
+    params[powerwhittle_core::locked_face::KEY] = serde_json::json!({ "angle": null });
     h.run("profile_toolpath", &params).unwrap();
     let (&id, made) = h.doc().toolpaths.iter().last().unwrap();
     assert_eq!(made.across.len(), made.moves.len(), "held across the face");
     // A stays where the square is drawn round the part: its middle, 40 mm round
     let radius = 25.0;
     let rounds: Vec<f64> = (made.moves.iter().zip(&made.across))
-        .map(|(m, &a)| cut_craft_core::rotary_axis::held_at(radius, m.to.y, m.to.z, a).0)
+        .map(|(m, &a)| powerwhittle_core::rotary_axis::held_at(radius, m.to.y, m.to.z, a).0)
         .collect();
     assert!(
         rounds.iter().all(|r| (r - 40.0).abs() < 1e-6),

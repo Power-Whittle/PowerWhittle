@@ -1,9 +1,9 @@
 //! Draw Star: alternating outer and inner vertices, first point straight up (before rotation).
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, polar};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, polar};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -133,9 +133,9 @@ impl Interactive for DrawStar {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{drawn_path, rejection, vertices};
+    use powerwhittle_core::testing::{drawn_path, rejection, vertices};
 
-    cut_craft_core::contract_tests!(DrawStar);
+    powerwhittle_core::contract_tests!(DrawStar);
 
     #[test]
     fn a_drawn_star_reads_back_and_a_polygon_does_not() {
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn a_drag_sets_the_outer_radius_and_keeps_the_point_depth() {
-        let drag = cut_craft_core::Drag {
+        let drag = powerwhittle_core::Drag {
             start: Point::new(0.0, 0.0),
             end: Point::new(0.0, 60.0),
             from_center: false,

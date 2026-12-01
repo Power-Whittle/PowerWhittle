@@ -2,9 +2,9 @@
 //! relief into them so a round cutter can clear the corner fully, or loops a plasma or drag
 //! knife round the outside of them.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Segment, polyline_distance, winding};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Segment, polyline_distance, winding};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -462,10 +462,10 @@ fn ccw_through(from: Point, through: Point, to: Point, center: Point) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point, Segment, polyline_distance, winding};
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::{Path, Point, Segment, polyline_distance, winding};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(CreateFillets);
+    powerwhittle_core::contract_tests!(CreateFillets);
 
     const EPS: f64 = 1e-9;
 

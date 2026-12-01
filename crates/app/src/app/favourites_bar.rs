@@ -11,7 +11,7 @@ use crate::bars::{self, Place};
 use crate::custom_toolbars::{self as toolbars, Item};
 use crate::pages::Page;
 use crate::tool_model::Place as MenuPlace;
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 /// A whole group as Favourites keep it, among the tools' ids.
 const GROUP: &str = "group:";

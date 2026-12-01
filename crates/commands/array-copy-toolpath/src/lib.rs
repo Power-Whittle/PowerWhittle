@@ -2,10 +2,10 @@
 //! Apply is pressed (tick the ones to copy there), above and to the right of them, kept up to
 //! date with them: recalculating copies them again.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::toolpath::{Move, MoveKind, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::toolpath::{Move, MoveKind, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -202,7 +202,7 @@ impl Command for ArrayCopyToolpath {
         let mut c = Change::builder(doc);
         let slack = sources
             .iter()
-            .map(|(_, t)| cut_craft_core::checks::edge_allowance(t))
+            .map(|(_, t)| powerwhittle_core::checks::edge_allowance(t))
             .fold(0.0, f64::max);
         if let Some(note) = past_edge(doc, p, (bounds, step), slack) {
             c.note(note);
@@ -259,15 +259,15 @@ impl Command for ArrayCopyToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::with_toolpath;
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::testing::with_toolpath;
+    use powerwhittle_core::toolpath::Tool;
 
     /// A document with a profile cut round a 10 mm square at the origin.
     fn with_profile() -> Document {
         let mut doc = with_toolpath();
         let at = |kind, x: f64, y: f64, z: f64| Move {
             kind,
-            to: cut_craft_core::glam::DVec3::new(x, y, z),
+            to: powerwhittle_core::glam::DVec3::new(x, y, z),
         };
         let mut t = doc.toolpaths[&EntityId(1)].clone();
         t.moves = vec![
@@ -299,11 +299,11 @@ mod tests {
         with_profile()
     }
 
-    cut_craft_core::contract_tests!(ArrayCopyToolpath, with_sources);
+    powerwhittle_core::contract_tests!(ArrayCopyToolpath, with_sources);
 
     #[test]
     fn a_drill_banks_plunges_are_copied_with_its_moves() {
-        use cut_craft_core::drill_bank::{BankHit, BankToolpath, DrillBank};
+        use powerwhittle_core::drill_bank::{BankHit, BankToolpath, DrillBank};
         let mut doc = with_profile();
         let mut t = doc.toolpaths[&EntityId(1)].clone();
         t.drill_bank = Some(BankToolpath {
@@ -488,7 +488,7 @@ mod tests {
             .values()
             .find(|t| t.strategy == ArrayCopyToolpath::ID)
             .unwrap();
-        let why = cut_craft_core::checks::problems(&after, made).join(" ");
+        let why = powerwhittle_core::checks::problems(&after, made).join(" ");
         assert!(
             why.contains("edge of the material"),
             "checked on save: {why}"

@@ -1,6 +1,6 @@
 use super::*;
 use crate::clo::plan::{Blank, Sheet as PlanSheet, Size};
-use cut_craft_core::cut_list::{CutPiece, CutStock};
+use powerwhittle_core::cut_list::{CutPiece, CutStock};
 
 fn list() -> CutList {
     CutList {

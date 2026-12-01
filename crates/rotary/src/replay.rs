@@ -243,7 +243,7 @@ impl Replay {
 mod tests {
     use super::*;
     use crate::stock::{Section, Stock};
-    use cut_craft_core::toolpath::{Tool, ToolShape};
+    use powerwhittle_core::toolpath::{Tool, ToolShape};
 
     fn cutter(diameter: f64) -> Cutter {
         Cutter::new(&Tool {

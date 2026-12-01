@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: delete_items, show_hide, select_vectors_inside
 ---
 

@@ -1,10 +1,10 @@
 //! What every rotary carving toolpath sets up before it works out a pass: the model round
 //! the axis, the stretch along the part it cuts, and what Job Setup leaves to hold the part.
 
-use cut_craft_core::CommandError;
-use cut_craft_core::document::{Along, Document, Rotary, Units};
-use cut_craft_core::toolpath::Tool;
-use cut_craft_rotary::{Stock, Voxels};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::document::{Along, Document, Rotary, Units};
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_rotary::{Stock, Voxels};
 
 use crate::{Limit, Solid, Turned, Work, model_along, parts, supporting};
 
@@ -65,7 +65,7 @@ impl Carving {
             (doc.job.height, doc.job.width)
         };
         let radius = rotary.diameter / 2.0;
-        cut_craft_core::progress::stage("Placing the model");
+        powerwhittle_core::progress::stage("Placing the model");
         let (rest, solid) = parts(doc, tool, reach.allowance)?;
         // as fine as the model's own cells (as placing the model makes them), or the bit's
         let cell = (tool.diameter / 16.0).max(
@@ -173,7 +173,7 @@ impl Carving {
 /// # Errors
 /// When the stepover is not more than 0% and at most 100%.
 pub fn finishing_step(tool: &Tool) -> Result<f64, CommandError> {
-    cut_craft_core::ensure_positive("bit diameter", tool.diameter)?;
+    powerwhittle_core::ensure_positive("bit diameter", tool.diameter)?;
     let stepover = tool.finishing_stepover();
     if !(stepover > 0.0 && stepover <= 1.0) {
         return Err(CommandError::InvalidParams(format!(
@@ -197,7 +197,7 @@ impl Carving {
             Voxels::cell_for(stock, crate::CELLS).max(self.tool.diameter / 12.0),
         );
         if !whole_blank {
-            cut_craft_core::progress::stage("Working out what the toolpaths above leave");
+            powerwhittle_core::progress::stage("Working out what the toolpaths above leave");
             crate::cut_by(
                 &mut material,
                 &doc.toolpaths_before_made(),
@@ -211,8 +211,8 @@ impl Carving {
 
     /// Where the material's corner is in the job: the passes are worked out from it.
     #[must_use]
-    pub fn corner(&self, doc: &Document) -> cut_craft_core::glam::DVec3 {
+    pub fn corner(&self, doc: &Document) -> powerwhittle_core::glam::DVec3 {
         let corner = doc.job.area().min;
-        cut_craft_core::glam::DVec3::new(corner.x, corner.y, 0.0)
+        powerwhittle_core::glam::DVec3::new(corner.x, corner.y, 0.0)
     }
 }

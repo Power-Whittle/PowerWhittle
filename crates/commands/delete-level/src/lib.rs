@@ -1,7 +1,7 @@
 //! Delete Level: a level and the components on it; a job keeps at least one level.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -30,7 +30,7 @@ impl Command for DeleteLevel {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         if !doc.levels.contains_key(&p.level) {
-            return Err(cut_craft_core::gone("level"));
+            return Err(powerwhittle_core::gone("level"));
         }
         if doc.levels.len() == 1 {
             return Err(CommandError::Failed(
@@ -49,9 +49,9 @@ impl Command for DeleteLevel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Level;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::component::Level;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{domed, run_on};
 
     fn two_levels() -> Document {
         let mut doc = domed();
@@ -64,7 +64,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(DeleteLevel, two_levels);
+    powerwhittle_core::contract_tests!(DeleteLevel, two_levels);
 
     #[test]
     fn removes_the_level_and_its_components_only() {

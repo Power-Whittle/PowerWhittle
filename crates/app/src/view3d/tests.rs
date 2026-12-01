@@ -43,12 +43,12 @@ fn spinning_turns_the_job_about_its_vertical_and_keeps_the_tilt() {
 
 #[test]
 fn a_lithophane_is_white_where_nothing_is_left_and_the_material_where_it_is_whole() {
-    use cut_craft_core::document::Job;
+    use powerwhittle_core::document::Job;
     let job = Job {
         thickness: 10.0,
         ..Job::default()
     };
-    let mut m = cut_craft_core::simulation::Material::new(&job, 4);
+    let mut m = powerwhittle_core::simulation::Material::new(&job, 4);
     m.heights[0] = 0.0;
     m.heights[1] = m.bottom;
     m.heights[2] = m.bottom / 2.0;
@@ -69,10 +69,10 @@ fn a_lithophane_is_white_where_nothing_is_left_and_the_material_where_it_is_whol
 #[test]
 fn a_preview_is_painted_by_who_cut_each_cell_and_coarse_keeps_the_deepest_cells_paint() {
     let mut m = Material::new(
-        &cut_craft_core::document::Job {
+        &powerwhittle_core::document::Job {
             width: 4.0,
             height: 4.0,
-            ..cut_craft_core::document::Job::default()
+            ..powerwhittle_core::document::Job::default()
         },
         4,
     );
@@ -95,9 +95,9 @@ fn a_preview_is_painted_by_who_cut_each_cell_and_coarse_keeps_the_deepest_cells_
         "the deepest cell's"
     );
 }
-use cut_craft_core::document::Job;
-use cut_craft_core::geometry::Point;
 use eframe::egui::pos2;
+use powerwhittle_core::document::Job;
+use powerwhittle_core::geometry::Point;
 
 fn plain() -> Look {
     Look {
@@ -137,7 +137,7 @@ fn a_see_through_look_draws_see_through_faces() {
 
 #[test]
 fn a_model_is_split_at_the_material_edges_into_what_is_over_it_and_what_is_past() {
-    use cut_craft_core::geometry::Rect;
+    use powerwhittle_core::geometry::Rect;
     let area = Rect::new(Point::new(0.0, 0.0), Point::new(10.0, 10.0));
     let inside = [
         DVec3::new(1.0, 1.0, 0.0),
@@ -327,24 +327,24 @@ fn side_size(parts: &[Vec<[f64; 2]>]) -> Vec<(f32, f32)> {
 }
 
 fn bit(
-    shape: cut_craft_core::toolpath::ToolShape,
+    shape: powerwhittle_core::toolpath::ToolShape,
     diameter: f64,
-) -> cut_craft_core::toolpath::Tool {
-    cut_craft_core::toolpath::Tool {
+) -> powerwhittle_core::toolpath::Tool {
+    powerwhittle_core::toolpath::Tool {
         shape,
         diameter,
-        ..cut_craft_core::toolpath::Tool::default()
+        ..powerwhittle_core::toolpath::Tool::default()
     }
 }
 
 #[test]
 fn the_previewed_tool_is_as_wide_as_the_bit_not_bigger() {
     // a 1/4" end mill on a 1/4" shank: 6.35 mm across all the way up
-    let tool = cut_craft_core::toolpath::Tool {
+    let tool = powerwhittle_core::toolpath::Tool {
         shank_diameter: 6.35,
         flute_length: 19.05,
         shank_length: 25.4,
-        ..bit(cut_craft_core::toolpath::ToolShape::EndMill, 6.35)
+        ..bit(powerwhittle_core::toolpath::ToolShape::EndMill, 6.35)
     };
     let sizes = side_size(&tool_parts(&tool));
     assert_eq!(sizes.len(), 2, "cutting end and shank");
@@ -359,10 +359,10 @@ fn the_previewed_tool_is_as_wide_as_the_bit_not_bigger() {
 #[expect(clippy::cast_possible_truncation, reason = "small test coordinates")]
 fn a_v_bit_is_drawn_as_a_point_under_a_narrower_shank() {
     // 3/4" across its cone, 90°, on a 1/4" shank
-    let tool = cut_craft_core::toolpath::Tool {
+    let tool = powerwhittle_core::toolpath::Tool {
         angle: 90.0,
         shank_diameter: 6.35,
-        ..bit(cut_craft_core::toolpath::ToolShape::VBit, 19.05)
+        ..bit(powerwhittle_core::toolpath::ToolShape::VBit, 19.05)
     };
     let parts = tool_parts(&tool);
     let sizes = side_size(&parts);
@@ -382,7 +382,7 @@ fn a_v_bit_is_drawn_as_a_point_under_a_narrower_shank() {
 #[test]
 fn a_tool_with_no_size_draws_nothing() {
     assert_eq!(
-        tool_parts(&bit(cut_craft_core::toolpath::ToolShape::EndMill, 0.0)),
+        tool_parts(&bit(powerwhittle_core::toolpath::ToolShape::EndMill, 0.0)),
         Vec::<Vec<[f64; 2]>>::new()
     );
 }
@@ -610,14 +610,14 @@ fn walls_facing_the_light_are_brighter_than_flat_and_the_far_ones_darker() {
 #[test]
 #[ignore = "timing only: cargo test --release -- --ignored mesh_timing --nocapture"]
 fn mesh_timing() {
-    use cut_craft_core::component::{Combine, Component};
-    let mut doc = cut_craft_core::document::Document::default();
+    use powerwhittle_core::component::{Combine, Component};
+    let mut doc = powerwhittle_core::document::Document::default();
     let o = doc.job.area().min;
-    let rect = cut_craft_core::geometry::Rect::new(
-        o + cut_craft_core::geometry::Point::new(150.0, 100.0),
-        o + cut_craft_core::geometry::Point::new(450.0, 250.0),
+    let rect = powerwhittle_core::geometry::Rect::new(
+        o + powerwhittle_core::geometry::Point::new(150.0, 100.0),
+        o + powerwhittle_core::geometry::Point::new(450.0, 250.0),
     );
-    let mut c = cut_craft_core::Change::builder(&doc);
+    let mut c = powerwhittle_core::Change::builder(&doc);
     c.add_component(Component::from_fn(
         "m",
         Combine::Add,
@@ -637,7 +637,7 @@ fn mesh_timing() {
     };
     for cells in [250, 500, 1000, 1500] {
         let t = std::time::Instant::now();
-        let m = cut_craft_core::component::model_shape(&doc, cells);
+        let m = powerwhittle_core::component::model_shape(&doc, cells);
         let built = t.elapsed();
         let t = std::time::Instant::now();
         let mesh = mesh(&m, Orbit::default(), Framing::default(), &look, area);
@@ -687,7 +687,7 @@ fn coarse_cells_keep_the_deepest_point() {
 fn part_of_sheet() -> (Job, Material) {
     let job = Job::default();
     let o = job.area().min;
-    let area = cut_craft_core::geometry::Rect {
+    let area = powerwhittle_core::geometry::Rect {
         min: o + Point::new(100.0, 50.0),
         max: o + Point::new(120.0, 60.0),
     };

@@ -1,7 +1,7 @@
 use super::Drawn3d;
 use crate::app::Handle3d;
-use cut_craft_core::document::EntityId;
 use egui::{Rect, pos2};
+use powerwhittle_core::document::EntityId;
 
 #[test]
 fn nothing_is_drawn_until_the_view_is() {

@@ -151,17 +151,17 @@ use crate::icons::Icons;
 use crate::pages::{Page, Pages, Shown};
 use crate::view2d::{self, Canvas, Gesture, Overlay, ViewTransform};
 use crate::{commands, shortcut, view3d};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::{Document, EntityId, LayerId, Units};
-use cut_craft_core::file::JOB_EXTENSION;
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::handles::{self, Handle};
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Tool, ToolDatabase};
-use cut_craft_core::{Change, Drag, History, Registry};
-use cut_craft_i18n::tr;
 use eframe::egui::{self, Align, Key, KeyboardShortcut, Layout, Modifiers};
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::{Document, EntityId, LayerId, Units};
+use powerwhittle_core::file::JOB_EXTENSION;
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::handles::{self, Handle};
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Tool, ToolDatabase};
+use powerwhittle_core::{Change, Drag, History, Registry};
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 use std::borrow::Cow;
 
@@ -196,7 +196,7 @@ struct FineKey {
     revision: u64,
     /// The still detail's mesh cells.
     cells: usize,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     orbit: view3d::Orbit,
     framing: view3d::Framing,
     fit: egui::Rect,
@@ -227,7 +227,7 @@ struct Copied {
 pub(crate) struct Collided {
     /// What hits, where, and how to put it right.
     pub sentence: String,
-    pub hits: Vec<cut_craft_core::collision::Hit>,
+    pub hits: Vec<powerwhittle_core::collision::Hit>,
     /// A stamp of the toolpath when checked ([`background::fingerprint`]): once it is
     /// recalculated or its bit edited, what was found no longer holds.
     pub moves: u64,
@@ -239,7 +239,7 @@ fn preview_mark(id: EntityId) -> u32 {
 
 /// What a preview grid was worked out for: the job opened, the history's revision and the
 /// toolpaths' moves, the detail slider and the block.
-type GridKey = ((u64, u64, usize), u8, cut_craft_core::document::Job);
+type GridKey = ((u64, u64, usize), u8, powerwhittle_core::document::Job);
 
 /// What the 3D view's surface on the GPU was built from: the model as at this revision,
 /// wrapped and sided so (light is the shader's, so not these), at most this many cells (the
@@ -247,7 +247,7 @@ type GridKey = ((u64, u64, usize), u8, cut_craft_core::document::Job);
 #[derive(Clone, Debug, PartialEq)]
 struct GeometryKey {
     revision: u64,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     wrap: Option<view3d::Wrap>,
     sides: bool,
     importing: (bool, bool),
@@ -324,7 +324,7 @@ impl SurfaceGpu {
             return;
         }
         let (wrap, sides, ctx) = (self.key.wrap, self.key.sides, ctx.clone());
-        let job = cut_craft_core::work::background("3d view detail", move || {
+        let job = powerwhittle_core::work::background("3d view detail", move || {
             let level = level_of(&view3d::coarse(&fine, cells), cells, wrap, sides, solid);
             ctx.request_repaint();
             level
@@ -362,7 +362,7 @@ fn level_of(
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RoughKey {
     revision: u64,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     cells: usize,
     /// Whether Import 3D Model shows a model (on its modeling plane, not seated), and
     /// whether whole, in place of its component.
@@ -381,7 +381,7 @@ struct ModelGpu {
 #[derive(Clone, PartialEq)]
 struct ModelKey {
     model: usize,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     orbit: view3d::Orbit,
     framing: view3d::Framing,
     fit: egui::Rect,
@@ -416,8 +416,8 @@ enum Screen {
 /// selection, the tool or the job changes, it is no longer picked.
 #[derive(Clone, Debug)]
 struct PickedSnap {
-    snap: cut_craft_core::constraint::Constraint,
-    selection: cut_craft_core::selection::Selection,
+    snap: powerwhittle_core::constraint::Constraint,
+    selection: powerwhittle_core::selection::Selection,
     tool: Option<ViewTool>,
     /// The undo history's revision, which never repeats: an edit, undo or redo since lets
     /// it go, even one that leaves the history as deep as it was
@@ -471,7 +471,7 @@ enum Split {
 /// The picked components' outlines, with the components and revision they were traced for.
 type PickedOutline = (
     (Vec<EntityId>, u64),
-    Vec<Vec<cut_craft_core::geometry::Point>>,
+    Vec<Vec<powerwhittle_core::geometry::Point>>,
 );
 
 /// The component editing icons in the 3D view (help: Editing in the 3D View):
@@ -535,7 +535,7 @@ struct OpenForm {
     icon: &'static str,
     /// How it behaves, as its command says: what its button says, and whether what it made
     /// follows it.
-    kind: cut_craft_core::Form,
+    kind: powerwhittle_core::Form,
     fields: Vec<Field>,
     params: Value,
     error: Option<String>,
@@ -576,11 +576,11 @@ struct OpenForm {
     beyond: Option<std::sync::Arc<Vec<cmd_orientate_3d_model::Seen>>>,
     /// The settings the shape it made was last made with.
     applied: Option<Value>,
-    /// A form that remakes what it made ([`Form::Remake`](cut_craft_core::Form::Remake)): the history's revision and the selection
+    /// A form that remakes what it made ([`Form::Remake`](powerwhittle_core::Form::Remake)): the history's revision and the selection
     /// just after its pieces were made, and the settings it was made with. While nothing else
     /// has been done or picked since, a change of settings takes them back and makes them
     /// again.
-    remade: Option<(u64, cut_craft_core::selection::Selection, Value)>,
+    remade: Option<(u64, powerwhittle_core::selection::Selection, Value)>,
     /// While a value is dragged, the history's revision after its last step and the shape
     /// and settings from before that step: the next step takes it back first, if nothing
     /// (an Undo, another edit) has changed the history since.
@@ -612,17 +612,17 @@ struct OpenForm {
 struct SketchAreas {
     params: serde_json::Value,
     revision: u64,
-    selection: cut_craft_core::selection::Selection,
-    areas: Vec<cut_craft_core::geometry::Rect>,
+    selection: powerwhittle_core::selection::Selection,
+    areas: Vec<powerwhittle_core::geometry::Rect>,
 }
 
 /// See [`CutCraftApp::carve_area`].
 struct CarveArea {
     params: serde_json::Value,
     revision: u64,
-    selection: cut_craft_core::selection::Selection,
+    selection: powerwhittle_core::selection::Selection,
     /// The area V-Carve would carve, cut into triangles to fill on the 2D view.
-    triangles: Vec<[cut_craft_core::geometry::Point; 3]>,
+    triangles: Vec<[powerwhittle_core::geometry::Point; 3]>,
 }
 
 #[expect(
@@ -703,10 +703,10 @@ pub(crate) struct CutCraftApp {
     customize: customize_toolbars::Customize,
     /// Where the options are saved; `None` keeps them in memory (tests).
     options_path: Option<std::path::PathBuf>,
-    /// Help ▸ Back Up Settings and the automatic backups ([`cut_craft_backup`]).
+    /// Help ▸ Back Up Settings and the automatic backups ([`powerwhittle_backup`]).
     backups: backups::Backups,
     /// Where how long each kind of slow job took is kept between runs
-    /// ([`cut_craft_core::eta`]); `None` in tests.
+    /// ([`powerwhittle_core::eta`]); `None` in tests.
     job_times_path: Option<std::path::PathBuf>,
     /// Draw Text's dictionary and the user's own words.
     spelling: spelling::Spelling,
@@ -737,31 +737,31 @@ pub(crate) struct CutCraftApp {
     icon_sets: Option<Vec<crate::icon_themes::IconSet>>,
     /// The machines (Machine Configuration), the active one's default post saving
     /// toolpaths; without one, PowerWhittle's own `FluidNC` post for the job does.
-    machines: cut_craft_machines::Machines,
+    machines: powerwhittle_machines::Machines,
     /// Where `machines` is kept; `None` keeps them in memory (tests).
     machines_path: Option<std::path::PathBuf>,
     /// The machines file could not be read at start: it is never saved over this run.
     machines_unsaved: bool,
     /// PowerWhittle's posts and the user's custom ones.
-    posts: cut_craft_machines::Library,
+    posts: powerwhittle_machines::Library,
     /// The open Machine Configuration Management and Post-Processor Management windows.
-    machine_window: Option<cut_craft_machines::MachineManager>,
+    machine_window: Option<powerwhittle_machines::MachineManager>,
     /// First-time setup's questions, while they are shown.
     first_run: Option<first_run::Setup>,
     /// The window layout question, while it is open.
     layout_question: Option<layout_choice::LayoutQuestion>,
-    post_window: Option<cut_craft_machines::PostManager>,
+    post_window: Option<powerwhittle_machines::PostManager>,
     tools: ToolDatabase,
     /// Where `tools` is saved, and whether its file could not be read at start.
     tools_file: library_file::LibraryFile,
     /// The open Bit Library window.
-    tool_manager: Option<cut_craft_tool_database::Manager>,
+    tool_manager: Option<powerwhittle_tool_database::Manager>,
     /// The Materials Library: materials by class and hardness.
-    materials: cut_craft_core::material_library::MaterialLibrary,
+    materials: powerwhittle_core::material_library::MaterialLibrary,
     /// Where `materials` is saved, and whether its file could not be read at start.
     materials_file: library_file::LibraryFile,
     /// The open Materials Library window.
-    materials_window: Option<cut_craft_tool_database::materials::MaterialsWindow>,
+    materials_window: Option<powerwhittle_tool_database::materials::MaterialsWindow>,
     /// What the open Select Bit picks for: a tool in one of the form's lists, or a tool
     /// changer holder; `None` picks the form's own tool.
     picking: Option<PickFor>,
@@ -788,7 +788,7 @@ pub(crate) struct CutCraftApp {
     /// and Send to Machine wait until each one found is ticked.
     acknowledged: std::collections::BTreeSet<String>,
     /// Right-click ▸ Report a Bug Here…
-    reporter: cut_craft_bug_report::Reporter,
+    reporter: powerwhittle_bug_report::Reporter,
     /// Help ▸ Check for Updates, and the check at startup.
     updates: crate::update::Updates,
     /// Install Now or Relaunch Now: the new version, started once the window has closed.
@@ -810,10 +810,10 @@ pub(crate) struct CutCraftApp {
     /// `--help-pictures`: the help pages' step pictures being taken.
     help_shots: Option<help_pictures::HelpShots>,
     /// What Cut and Copy last took, pasted back in place.
-    clipboard: Vec<cut_craft_core::geometry::Path>,
+    clipboard: Vec<powerwhittle_core::geometry::Path>,
     /// What the copied vectors were part of: groups, layers, text and part names.
     clipboard_from: Copied,
-    clipboard_components: Vec<cut_craft_core::component::Component>,
+    clipboard_components: Vec<powerwhittle_core::component::Component>,
     /// What the 3D view drew last frame, for picking: its fit, handles and right-click.
     drawn_3d: drawn_3d::Drawn3d,
     /// A drag on one of the 3D view's edit handles.
@@ -846,7 +846,7 @@ pub(crate) struct CutCraftApp {
     /// Where the pointer has been during this drag, for stroke tools such as Freehand.
     stroke: Vec<Point>,
     /// Node editing: the nodes picked with a box, which a drag of one moves together.
-    picked_nodes: Vec<cut_craft_core::nodes::NodeAt>,
+    picked_nodes: Vec<powerwhittle_core::nodes::NodeAt>,
     /// Node editing's mirror lines, H and V: with the first, nodes either side of the
     /// selection's middle move opposite ways across; with the second, up and down.
     node_mirror: [bool; 2],
@@ -869,7 +869,7 @@ pub(crate) struct CutCraftApp {
     save_checks: Vec<SaveChecks>,
     /// Snapping Options (F4): whether it is open, and its changes not applied yet. The
     /// options themselves are kept in `options.snapping`.
-    snap: unapplied::Unapplied<cut_craft_core::snap::SnapOptions>,
+    snap: unapplied::Unapplied<powerwhittle_core::snap::SnapOptions>,
     /// Gadgets ▸ Job Setup Sheet Editor is open.
     job_sheet_window: bool,
     /// Gadgets ▸ Cut List Optimizer: its window and settings window.
@@ -880,7 +880,7 @@ pub(crate) struct CutCraftApp {
     /// window): the job's own, kept in `doc.job.clearing`.
     clearing_window: bool,
     /// The job's Clearing Settings before a slider in them began to be dragged.
-    clearing_before: Option<cut_craft_core::entry::ClearingSettings>,
+    clearing_before: Option<powerwhittle_core::entry::ClearingSettings>,
     /// Export as STL's form is open.
     stl_window: bool,
     /// The triangle count and largest error of its last Triangulate.
@@ -904,7 +904,7 @@ pub(crate) struct CutCraftApp {
     /// The notes' variables and what they were worked out from (the job's revision, the
     /// machine, the minute…): worked out again only when one of those changes.
     note_vars:
-        std::cell::RefCell<Option<(String, std::rc::Rc<Vec<cut_craft_core::notes::Variable>>)>>,
+        std::cell::RefCell<Option<(String, std::rc::Rc<Vec<powerwhittle_core::notes::Variable>>)>>,
     /// The cutting times and what they were worked out from (the job's revision, the
     /// machine, the Toolpath Summary's settings): worked out again only when one changes.
     cut_times: std::cell::RefCell<Option<(String, std::rc::Rc<CutTimes>)>>,
@@ -934,8 +934,8 @@ pub(crate) struct CutCraftApp {
     /// Points the drawing being made was placed on snaps at, and what they snapped to: kept
     /// there once it is made.
     placed: Vec<(
-        cut_craft_core::geometry::Point,
-        cut_craft_core::constraint::Anchor,
+        powerwhittle_core::geometry::Point,
+        powerwhittle_core::constraint::Anchor,
     )>,
     /// The snap mark picked in the 2D view: Delete lets that point go.
     picked_constraint: Option<PickedSnap>,
@@ -950,7 +950,7 @@ pub(crate) struct CutCraftApp {
     /// with what they were traced for: the components and the document's revision.
     picked_outline: Option<PickedOutline>,
     /// How briskly a calculation is going, for the status bar's Crawl / Walk / Run / Sprint.
-    gauge: cut_craft_core::work::Gauge,
+    gauge: powerwhittle_core::work::Gauge,
     orbit: view3d::Orbit,
     framing: view3d::Framing,
     /// Where the 3D view last drew its view cube.
@@ -1016,7 +1016,7 @@ pub(crate) struct CutCraftApp {
     title_bar_at_start: bool,
 }
 
-use cut_craft_core::file::TEMPLATE_EXTENSION as TEMPLATE;
+use powerwhittle_core::file::TEMPLATE_EXTENSION as TEMPLATE;
 
 /// What drawing the menus needs from the app.
 struct Menus<'a> {
@@ -1109,7 +1109,7 @@ fn readable(ctx: &egui::Context, text_scale: f32) {
     } else {
         &UI_FONTS
     };
-    let fonts = ui_fonts(cut_craft_core::font::system_face(families));
+    let fonts = ui_fonts(powerwhittle_core::font::system_face(families));
     ctx.set_fonts(fonts);
     ctx.all_styles_mut(|style| {
         for font in style.text_styles.values_mut() {
@@ -1192,7 +1192,7 @@ fn menu_item(ui: &mut egui::Ui, item: &gui::MenuItem, menus: &Menus, clicked: &m
         if response.hovered()
             && let Some(about) = gui::about(&item.action)
         {
-            cut_craft_bug_report::hint::hint(ui.ctx(), &about);
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &about);
         }
         if !available {
             response = response.on_disabled_hover_text((menus.why)(&item.action));
@@ -1252,13 +1252,13 @@ fn file_name(path: &std::path::Path) -> String {
 /// preview's surface is at 0, its uncut material out to a square's or board's own faces;
 /// the model placed as Material Setup says.
 fn wrap_for(
-    job: &cut_craft_core::document::Job,
+    job: &powerwhittle_core::document::Job,
     on: bool,
     previewing: bool,
     surface: &Material,
 ) -> Option<view3d::Wrap> {
     job.rotary.filter(|_| on).map(|r| view3d::Wrap {
-        along_x: r.along == cut_craft_core::document::Along::X,
+        along_x: r.along == powerwhittle_core::document::Along::X,
         radius: r.diameter / 2.0,
         outline: view3d::outline_of(&r).filter(|_| previewing),
         surface: if previewing {
@@ -1275,12 +1275,12 @@ fn wrap_for(
 
 /// Whether one vector is selected, for a drawing to be imported into (the 2D view's
 /// right-click Import Into This Shape…) or, an open one, bent along.
-pub fn shape_to_import_into(doc: &cut_craft_core::document::Document) -> bool {
+pub fn shape_to_import_into(doc: &powerwhittle_core::document::Document) -> bool {
     fit_import::chosen_shape(doc).is_ok()
 }
 
 /// Whether the one vector selected is an open line, for the right-click item to read
 /// Import Along This Line….
-pub fn line_to_import_along(doc: &cut_craft_core::document::Document) -> bool {
+pub fn line_to_import_along(doc: &powerwhittle_core::document::Document) -> bool {
     fit_import::chosen_is_line(doc)
 }

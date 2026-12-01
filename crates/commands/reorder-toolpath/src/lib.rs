@@ -3,9 +3,9 @@
 //! trading ids, and Merged and Array Copy toolpaths naming either by id in their `sources`
 //! (or an Array Copy's `only`) are told of the trade, so they keep the toolpaths they were made from.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::toolpath::Toolpath;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::toolpath::Toolpath;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -265,7 +265,7 @@ impl Command for ArrangeToolpaths {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, three_toolpaths};
+    use powerwhittle_core::testing::{run_on, three_toolpaths};
 
     /// Toolpaths named A, B and C (ids 1, 2, 3) and a Merged one (4) made from A and B.
     fn listed() -> Document {
@@ -289,7 +289,7 @@ mod tests {
         doc.toolpaths.values().map(|t| t.name.as_str()).collect()
     }
 
-    cut_craft_core::contract_tests!(ReorderToolpath, listed);
+    powerwhittle_core::contract_tests!(ReorderToolpath, listed);
 
     #[test]
     fn moving_trades_places_with_the_neighbour_and_keeps_merged_sources() {
@@ -340,7 +340,7 @@ mod tests {
     mod arrange {
         use super::*;
 
-        cut_craft_core::contract_tests!(ArrangeToolpaths, listed);
+        powerwhittle_core::contract_tests!(ArrangeToolpaths, listed);
 
         #[test]
         fn a_new_order_moves_every_toolpath_at_once_and_keeps_merged_sources() {
@@ -409,9 +409,9 @@ mod tests {
         for (id, name) in [(1u32, "A"), (2, "B"), (3, "Rough")] {
             let mut t = doc.toolpaths[&EntityId(id.into())].clone();
             t.name = name.into();
-            t.moves = vec![cut_craft_core::toolpath::Move {
-                kind: cut_craft_core::toolpath::MoveKind::Cut,
-                to: cut_craft_core::glam::DVec3::new(0.0, 0.0, -f64::from(id)),
+            t.moves = vec![powerwhittle_core::toolpath::Move {
+                kind: powerwhittle_core::toolpath::MoveKind::Cut,
+                to: powerwhittle_core::glam::DVec3::new(0.0, 0.0, -f64::from(id)),
             }];
             if name == "Rough" {
                 t.strategy = "rotary_roughing_toolpath".into();

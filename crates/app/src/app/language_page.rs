@@ -5,9 +5,9 @@
 //! Like every Options page, the choice is used once Apply is pressed.
 
 use crate::languages::{Pack, TEST_LANGUAGE};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The page: `chosen` is the pack picked (its id; empty for English). The pack picked now,
 /// when another was clicked; `get_more` turns true when Get Language Packs… is pressed. The

@@ -12,10 +12,10 @@ use super::{
     AMBIENT, Camera, DEPTH_SHADE, GRAIN_BUNCHES, GRAIN_DEPTH_SHIFT, GRAIN_DRIFTS, GRAIN_SHARPNESS,
     Look,
 };
-use cut_craft_core::glam::{DMat4, DVec3};
-use cut_craft_core::simulation::Material;
 use eframe::egui::{Color32, Rect, Rgba, Shape};
 use eframe::egui_wgpu::{self, CallbackResources, CallbackTrait, RenderState, wgpu};
+use powerwhittle_core::glam::{DMat4, DVec3};
+use powerwhittle_core::simulation::Material;
 use std::sync::Arc;
 
 /// The window's depth buffer: the view's faces are sorted by it.
@@ -861,7 +861,7 @@ mod tests {
             columns: 3,
             rows: 2,
             heights: vec![0.0; 6],
-            ..Material::new(&cut_craft_core::document::Job::default(), 3)
+            ..Material::new(&powerwhittle_core::document::Job::default(), 3)
         };
         let (whole, bare) = (surface(&m, None, false), heights(&m, None, false));
         assert_eq!(whole.data, bare.data);
@@ -901,9 +901,9 @@ mod tests {
         assert_eq!(spare.len(), SPARE);
         assert!(Arc::ptr_eq(&spare[0], &held[3]), "the oldest let go first");
     }
-    use cut_craft_core::document::Job;
-    use cut_craft_core::glam::DVec4;
     use eframe::egui::pos2;
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::glam::DVec4;
 
     fn look() -> Look {
         Look {
@@ -1326,7 +1326,7 @@ mod tests {
             along_x: true,
             radius: 20.0,
             surface: 0.0,
-            outline: Some(cut_craft_core::glam::DVec2::new(60.0, 20.0)),
+            outline: Some(powerwhittle_core::glam::DVec2::new(60.0, 20.0)),
         };
         let camera = Camera::new(&m, Orbit::default(), Framing::default(), area, Some(wrap));
         let look = Look {
@@ -1345,22 +1345,22 @@ mod tests {
         assert_eq!(&f32s(&draw.uniform)[56..58], &[60.0, 20.0]);
     }
 
-    /// `cargo test --release -p cut-craft -- --ignored gpu_timing --nocapture`: what a frame
+    /// `cargo test --release -p powerwhittle -- --ignored gpu_timing --nocapture`: what a frame
     /// of the CPU meshes costs against building the GPU's geometry once and its uniform each
     /// frame, for a job at 1200 cells and a two-million-face model.
     #[test]
     #[ignore = "timing, by hand"]
     #[expect(clippy::cast_precision_loss, reason = "a test grid")]
     fn gpu_timing() {
-        use cut_craft_core::component::{Combine, Component};
+        use powerwhittle_core::component::{Combine, Component};
         use std::time::Instant;
-        let mut doc = cut_craft_core::document::Document::default();
+        let mut doc = powerwhittle_core::document::Document::default();
         let origin = doc.job.area().min;
-        let rect = cut_craft_core::geometry::Rect::new(
-            origin + cut_craft_core::geometry::Point::new(150.0, 100.0),
-            origin + cut_craft_core::geometry::Point::new(450.0, 250.0),
+        let rect = powerwhittle_core::geometry::Rect::new(
+            origin + powerwhittle_core::geometry::Point::new(150.0, 100.0),
+            origin + powerwhittle_core::geometry::Point::new(450.0, 250.0),
         );
-        let mut change = cut_craft_core::Change::builder(&doc);
+        let mut change = powerwhittle_core::Change::builder(&doc);
         change.add_component(Component::from_fn(
             "m",
             Combine::Add,
@@ -1374,7 +1374,7 @@ mod tests {
             colour: Color32::GRAY,
             ..look()
         };
-        let shape = cut_craft_core::component::model_shape(&doc, 1200);
+        let shape = powerwhittle_core::component::model_shape(&doc, 1200);
         let camera = Camera::new(&shape, Orbit::default(), Framing::default(), area, None);
         let started = Instant::now();
         let mesh = super::super::mesh(&shape, Orbit::default(), Framing::default(), &look, area);

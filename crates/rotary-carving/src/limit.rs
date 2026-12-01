@@ -3,13 +3,13 @@
 //! level's components or selected closed vectors keep it within their outline, as on a flat
 //! job, wrapped round the part as the sheet is.
 
-use cut_craft_core::CommandError;
-use cut_craft_core::component::{MachiningBoundary, machining_boundary};
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, inside};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis::tip_of;
-use cut_craft_core::toolpath::cut_points;
+use powerwhittle_core::CommandError;
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, inside};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis::tip_of;
+use powerwhittle_core::toolpath::cut_points;
 
 use crate::Pass;
 
@@ -56,7 +56,7 @@ impl Limit {
         let Some(rotary) = doc.job.rotary else {
             return Ok(None);
         };
-        let along_x = rotary.along == cut_craft_core::document::Along::X;
+        let along_x = rotary.along == powerwhittle_core::document::Along::X;
         let corner = doc.job.area().min;
         let circumference = if along_x {
             doc.job.height
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn a_limit_with_nothing_in_it_says_so_instead_of_refusing() {
-        use cut_craft_core::document::{Along, Job};
+        use powerwhittle_core::document::{Along, Job};
         let doc = Document {
             job: Job::rotary(60.0, 40.0, Along::X),
             ..Document::default()

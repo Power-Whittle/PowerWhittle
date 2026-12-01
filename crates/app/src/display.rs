@@ -145,7 +145,7 @@ impl Display {
 /// at all, though the toolpath is right. It names the slider setting that draws them, or
 /// says this is the finest there is. A tiny pencil or detail bit is where this comes up.
 pub fn fine_bit_note<'a>(
-    tools: impl IntoIterator<Item = &'a cut_craft_core::toolpath::Tool>,
+    tools: impl IntoIterator<Item = &'a powerwhittle_core::toolpath::Tool>,
     cell: f64,
     percent: u8,
 ) -> Option<String> {
@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn a_bit_under_two_cells_wide_gets_a_note_and_a_wider_one_none() {
-        use cut_craft_core::toolpath::Tool;
+        use powerwhittle_core::toolpath::Tool;
         let fine = Tool {
             name: "1/16 End Mill".into(),
             diameter: 1.6,
@@ -201,7 +201,7 @@ mod tests {
 
     #[test]
     fn a_fine_bit_note_names_the_slider_setting_that_draws_the_bit() {
-        use cut_craft_core::toolpath::Tool;
+        use powerwhittle_core::toolpath::Tool;
         // a 1/64 in pencil bit with 0.6 mm squares at 20%
         let pencil = Tool {
             name: "1/64 TBN".into(),

@@ -255,7 +255,7 @@ network = ["daily3d-relay.example.workers.dev", "drive.usercontent.google.com"]
 Bare host names only: no `https://`, port, path or user name, and only `kind = "gadget"`.
 The list is meant to be shown to the person before installing.
 
-Such gadgets run through `cut_craft_scripting::run_outside_gadget` with an `Outside` naming
+Such gadgets run through `powerwhittle_scripting::run_outside_gadget` with an `Outside` naming
 the hosts and the add-on's folder. They never change the job, so they are not commands and
 are never run for a preview. Beside the usual libraries they get:
 

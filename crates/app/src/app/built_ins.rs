@@ -8,7 +8,7 @@
 //! (a test checks): what is shown comes from there, in the language in use.
 
 use super::{CutCraftApp, Dialog, Info, Pages, Screen, Split, View, ViewTool, egui};
-use cut_craft_machines::{MachineManager, PostManager};
+use powerwhittle_machines::{MachineManager, PostManager};
 
 /// When an action can run.
 pub(crate) type When = fn(&CutCraftApp) -> bool;
@@ -23,7 +23,7 @@ pub(crate) struct BuiltIn {
     pub name: &'static str,
     /// What it does in English: its tooltip and the status line.
     pub about: &'static str,
-    /// Its default shortcut, as `cut_craft_core::shortcut` reads it; empty for none.
+    /// Its default shortcut, as `powerwhittle_core::shortcut` reads it; empty for none.
     pub keys: &'static str,
     /// It opens a window, so its menu item ends in "…".
     pub window: bool,

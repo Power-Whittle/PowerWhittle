@@ -7,14 +7,14 @@
 //! the form with it picked edits it, and moving or resizing it tiles its new box inside that
 //! shape, moved and sized with it.
 
-use cut_craft_core::component::Combine;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::texture_area::{Texture, Tiling, tiled};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::Combine;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::texture_area::{Texture, Tiling, tiled};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-pub use cut_craft_core::texture_area::Reflection;
+pub use powerwhittle_core::texture_area::Reflection;
 
 pub struct TextureArea;
 
@@ -141,12 +141,12 @@ impl Command for TextureArea {
             let (_, boundary) = doc.selected_paths(|path| path.closed);
             let rings: Vec<_> = boundary
                 .iter()
-                .map(|b| b.flatten(cut_craft_core::polygon::TOLERANCE))
+                .map(|b| b.flatten(powerwhittle_core::polygon::TOLERANCE))
                 .collect();
             let area = boundary
                 .iter()
-                .map(cut_craft_core::geometry::Path::bounds)
-                .reduce(cut_craft_core::geometry::Rect::union)
+                .map(powerwhittle_core::geometry::Path::bounds)
+                .reduce(powerwhittle_core::geometry::Rect::union)
                 .unwrap_or_else(|| doc.job.area());
             (id, area, rings)
         };
@@ -199,14 +199,14 @@ fn picked(doc: &Document) -> Option<EntityId> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Component;
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{run_on, square};
+    use powerwhittle_core::component::Component;
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{run_on, square};
 
     /// A 10 x 10 mm tile on a 40 x 40 job, its height rising from 0 on the left to 10 on
     /// the right, so reflections show.
     fn ramp() -> Document {
-        let mut doc = cut_craft_core::testing::domed();
+        let mut doc = powerwhittle_core::testing::domed();
         doc.components.clear();
         let k = Component::from_fn(
             "ramp",
@@ -233,7 +233,7 @@ mod tests {
         doc.components.values().last().unwrap().clone()
     }
 
-    cut_craft_core::contract_tests!(TextureArea, ramp);
+    powerwhittle_core::contract_tests!(TextureArea, ramp);
 
     #[test]
     fn tiles_repeat_over_the_job_and_reflect() {
@@ -341,8 +341,8 @@ mod tests {
 
     #[test]
     fn a_vector_shaped_area_keeps_its_shape_when_edited_and_moved() {
-        use cut_craft_core::geometry::Path;
-        use cut_craft_core::glam::{DAffine2, DVec2};
+        use powerwhittle_core::geometry::Path;
+        use powerwhittle_core::glam::{DAffine2, DVec2};
         let mut doc = ramp();
         let mut c = Change::builder(&doc);
         // a triangle: its box's upper left corner is outside it
@@ -389,7 +389,7 @@ mod tests {
 
     #[test]
     fn a_texture_area_is_edited_in_place_and_tiled_again_when_scaled() {
-        use cut_craft_core::glam::{DAffine2, DVec2};
+        use powerwhittle_core::glam::{DAffine2, DVec2};
         let mut doc = ramp();
         let k = textured(&mut doc, &Params::default());
         let id = *doc.components.keys().last().unwrap();

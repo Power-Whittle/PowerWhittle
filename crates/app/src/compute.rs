@@ -1,6 +1,6 @@
 //! The grid kernels on the GPU: the tool dropped onto a height grid, swept along moves and
 //! checked for gouging, as WGSL compute shaders (`compute.wgsl`) on the window's device,
-//! registered with core's [`cut_craft_core::compute`] when the window has a card. Every call
+//! registered with core's [`powerwhittle_core::compute`] when the window has a card. Every call
 //! uploads its grid and items and reads its answers back: the kernels' callers want them on
 //! the CPU (toolpath moves for G-code, a preview's heights for the view's picking).
 // ponytail: a grid is uploaded per call (4 MB at 1200 cells, under a millisecond); keep it
@@ -8,12 +8,12 @@
 // long moves (a roughing preview, 2.7k of them) give a dispatch little to run in parallel,
 // so it comes out behind the CPU's 6 ms; a thread a row of each move if that ever matters.
 
-use cut_craft_core::compute::{Compute, Cpu};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Move, Tool, ToolShape};
 use eframe::egui_wgpu::wgpu;
+use powerwhittle_core::compute::{Compute, Cpu};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Move, Tool, ToolShape};
 use wgpu::util::DeviceExt;
 
 /// How far the card's answers (f32) may stray from the CPU's (f64): a micrometre, a
@@ -49,7 +49,7 @@ pub struct GpuCompute {
     /// The most cell visits one dispatch is given: [`MOST_WORK`], less in the tests.
     most_work: f64,
     /// When the card is free for the next share, kept from one call to the next.
-    rests: std::sync::Mutex<cut_craft_core::work::Rests>,
+    rests: std::sync::Mutex<powerwhittle_core::work::Rests>,
     /// The tests' smaller limits than the card's.
     #[cfg(test)]
     limits: Option<wgpu::Limits>,
@@ -102,7 +102,7 @@ impl GpuCompute {
     /// items go to the card a share at a time ([`shares`]), each share waited for before
     /// the next, so no one dispatch keeps the card (which also draws the desktop) busy for
     /// long, with a rest after each while calculations are limited
-    /// ([`cut_craft_core::work::Rests`]), owed on into the next call.
+    /// ([`powerwhittle_core::work::Rests`]), owed on into the next call.
     fn run(
         &self,
         pipeline: &wgpu::ComputePipeline,
@@ -461,12 +461,12 @@ impl Compute for GpuCompute {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::compute::Compute;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::toolpath::{Move, MoveKind, Tool, ToolShape};
     use eframe::egui_wgpu::wgpu;
+    use powerwhittle_core::compute::Compute;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::toolpath::{Move, MoveKind, Tool, ToolShape};
 
     /// Waits for a wgpu future: on native they are ready as soon as they are polled.
     fn block_on<F: Future>(f: F) -> F::Output {
@@ -841,18 +841,18 @@ mod tests {
         }
     }
 
-    /// `cargo test --release -p cut-craft -- --ignored compute_timing --nocapture`: a 6 mm
+    /// `cargo test --release -p powerwhittle -- --ignored compute_timing --nocapture`: a 6 mm
     /// ball nose finishing pass, a roughing pass and their previews over a 360 x 240 x 20 mm
     /// relief with three domes and a slot, 1200 cells across, on the CPU and on the card.
     #[test]
     #[ignore = "timing, by hand"]
     fn compute_timing() {
-        use cut_craft_core::Command;
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::compute::use_compute;
-        use cut_craft_core::document::{Document, Job};
-        use cut_craft_core::geometry::Rect;
-        use cut_craft_core::toolpath::ToolDatabase;
+        use powerwhittle_core::Command;
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::compute::use_compute;
+        use powerwhittle_core::document::{Document, Job};
+        use powerwhittle_core::geometry::Rect;
+        use powerwhittle_core::toolpath::ToolDatabase;
         use std::sync::Arc;
         use std::time::Instant;
         let Some(gpu) = gpu() else {
@@ -871,7 +871,7 @@ mod tests {
         };
         let origin = doc.job.area().min;
         let cell = doc.job.model_cell();
-        let mut change = cut_craft_core::Change::builder(&doc);
+        let mut change = powerwhittle_core::Change::builder(&doc);
         for x in [70.0, 180.0, 290.0] {
             let centre = origin + Point::new(x, 120.0);
             let area = Rect::new(centre - Point::splat(55.0), centre + Point::splat(55.0));
@@ -909,7 +909,7 @@ mod tests {
         let roughing = cmd_3d_roughing_toolpath::Params::default();
         for (name, on) in [("CPU", None), ("GPU", Some(gpu))] {
             use_compute(on);
-            let time = |label: &str, make: &dyn Fn() -> cut_craft_core::Change| {
+            let time = |label: &str, make: &dyn Fn() -> powerwhittle_core::Change| {
                 let started = Instant::now();
                 let change = make();
                 let took = started.elapsed();

@@ -6,7 +6,7 @@ impl Harness {
     // ---- snapping ----
 
     /// The snap the pointer at `at` finds with no button held, as the crosshair shows it.
-    pub(in super::super) fn snap_at(&mut self, at: Point) -> Option<cut_craft_core::snap::Snap> {
+    pub(in super::super) fn snap_at(&mut self, at: Point) -> Option<powerwhittle_core::snap::Snap> {
         let scale = self.zoom_2d();
         let ctx = self.ctx.clone();
         let mut found = None;
@@ -51,7 +51,7 @@ impl Harness {
     /// it).
     pub(in super::super) fn edit_snap_options(
         &mut self,
-        edit: impl FnOnce(&mut cut_craft_core::snap::SnapOptions),
+        edit: impl FnOnce(&mut powerwhittle_core::snap::SnapOptions),
     ) {
         let applied = &self.app.options.snapping;
         let mut edited = self.app.snap.shown(applied).clone();

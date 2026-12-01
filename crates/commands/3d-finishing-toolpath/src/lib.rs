@@ -3,16 +3,16 @@
 //! bits it makes a toolpath for each (rest machining): each later one cuts only what the
 //! bits before it left.
 
-use cut_craft_core::component::{MachiningBoundary, machining_boundary, placed_model};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::polygon;
-use cut_craft_core::progress;
-use cut_craft_core::simulation::rest_areas;
-use cut_craft_core::toolpath::{
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::polygon;
+use powerwhittle_core::progress;
+use powerwhittle_core::simulation::rest_areas;
+use powerwhittle_core::toolpath::{
     Drop, Tool, ToolDatabase, ToolShape, Toolpath, cut_points, follow_linked, made_by, raster_lines,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -182,7 +182,12 @@ impl Command for FinishingToolpath3d {
 /// The toolpath for `tool`, cutting only what `p.after` left, as exactly as Options ▸
 /// Advanced says.
 fn finish(doc: &Document, tool: &Tool, p: &Params) -> Result<Toolpath, CommandError> {
-    finish_within(doc, tool, p, cut_craft_core::accuracy::get().finishing_3d)
+    finish_within(
+        doc,
+        tool,
+        p,
+        powerwhittle_core::accuracy::get().finishing_3d,
+    )
 }
 
 /// [`finish`] with moves split wherever they would pass more than `gouge` mm under the model.
@@ -281,7 +286,7 @@ fn finish_within(
 fn boundary_vectors(
     doc: &Document,
     limit: MachiningBoundary,
-) -> Vec<cut_craft_core::document::EntityId> {
+) -> Vec<powerwhittle_core::document::EntityId> {
     match limit {
         MachiningBoundary::SelectedVectors => doc.selected_paths(|path| path.closed).0,
         _ => vec![],
@@ -291,14 +296,14 @@ fn boundary_vectors(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::simulation::Material;
-    use cut_craft_core::testing::domed;
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::component::model;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::simulation::Material;
+    use powerwhittle_core::testing::domed;
+    use powerwhittle_core::toolpath::MoveKind;
 
-    cut_craft_core::contract_tests!(FinishingToolpath3d, domed);
+    powerwhittle_core::contract_tests!(FinishingToolpath3d, domed);
 
     fn finish(doc: &Document, params: &Params) -> Toolpath {
         finished(doc, params)
@@ -333,9 +338,9 @@ mod tests {
 
     #[test]
     fn a_selected_vectors_boundary_is_kept_so_the_toolpath_recalculates() {
-        let mut doc = cut_craft_core::testing::domed();
-        let mut c = cut_craft_core::Change::builder(&doc);
-        let id = c.add(cut_craft_core::testing::square(0.0, 0.0, 10.0));
+        let mut doc = powerwhittle_core::testing::domed();
+        let mut c = powerwhittle_core::Change::builder(&doc);
+        let id = c.add(powerwhittle_core::testing::square(0.0, 0.0, 10.0));
         c.select([id]);
         doc.apply(&c.finish()).unwrap();
         let p = Params {
@@ -347,10 +352,10 @@ mod tests {
         let (&tp, made) = doc.toolpaths.iter().next().unwrap();
         assert_eq!(made.vectors, [id], "the boundary is what it was made from");
         // nothing selected now: recalculating still uses the boundary it was made with
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         c.select([]);
         doc.apply(&c.finish()).unwrap();
-        let mut r = cut_craft_core::Registry::default();
+        let mut r = powerwhittle_core::Registry::default();
         r.add::<FinishingToolpath3d>();
         let again = r.recalculate(&doc, tp);
         assert!(again.is_ok(), "{:?}", again.err());
@@ -394,7 +399,7 @@ mod tests {
 
     #[test]
     fn a_coarser_finishing_accuracy_splits_fewer_moves() {
-        use cut_craft_core::accuracy;
+        use powerwhittle_core::accuracy;
         let doc = domed();
         let params = Params {
             tools: vec![ball("6 mm Ball Nose")],
@@ -420,13 +425,13 @@ mod tests {
 
     #[test]
     fn vertical_walls_are_not_gouged() {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::Rect;
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::Rect;
         let mut doc = domed();
         doc.components.clear();
         let area = Rect::new(Point::new(15.0, 15.0), Point::new(25.0, 25.0));
         let block = Component::from_fn("block", Combine::Add, area, 0.2, |_| Some(6.0));
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         c.add_component(block);
         let change = c.finish();
         doc.apply(&change).unwrap();
@@ -450,14 +455,14 @@ mod tests {
 
     #[test]
     fn a_tapered_ball_nose_keeps_its_taper_off_a_tall_wall() {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::Rect;
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::Rect;
         let mut doc = domed();
         doc.components.clear();
         // a block 15 mm tall: a 1 mm ball fits beside it, its 8° taper leans into it
         let area = Rect::new(Point::new(15.0, 15.0), Point::new(25.0, 25.0));
         let block = Component::from_fn("block", Combine::Add, area, 0.2, |_| Some(15.0));
-        let mut c = cut_craft_core::Change::builder(&doc);
+        let mut c = powerwhittle_core::Change::builder(&doc);
         c.add_component(block);
         doc.apply(&c.finish()).unwrap();
         doc.job.thickness = 20.0;
@@ -552,7 +557,7 @@ mod tests {
 
     #[test]
     fn edit_shows_a_toolpaths_bit_under_tools_and_uses_the_one_picked_there() {
-        let mut registry = cut_craft_core::Registry::default();
+        let mut registry = powerwhittle_core::Registry::default();
         registry.add::<FinishingToolpath3d>();
         let set = Params {
             tools: vec![ball("6 mm Ball Nose"), ball("3 mm Ball Nose")],
@@ -594,7 +599,7 @@ mod tests {
             ..Params::default()
         };
         let (doc, ids) = finished(&domed(), &params);
-        let mut registry = cut_craft_core::Registry::default();
+        let mut registry = powerwhittle_core::Registry::default();
         registry.add::<FinishingToolpath3d>();
         for id in ids {
             let change = registry.recalculate(&doc, id).unwrap();

@@ -11,8 +11,8 @@ use crate::custom_toolbars::Item;
 use crate::options::WindowLayout;
 use crate::tool_model::{Place, ToolModel};
 use crate::tool_names::{group_name, page_tab_name};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// View ▸ Window Layout's items and the layouts they pick.
 const LAYOUTS: [(&str, WindowLayout); 4] = [
@@ -38,7 +38,7 @@ impl CutCraftApp {
             return;
         };
         if layout != self.options.general.layout {
-            self.back_up_before(cut_craft_backup::Reason::BeforeLayoutChange);
+            self.back_up_before(powerwhittle_backup::Reason::BeforeLayoutChange);
         }
         self.options.general.layout = layout;
         self.save_options();
@@ -113,7 +113,7 @@ impl CutCraftApp {
             .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 2.0 * row))
             .open(&mut open)
             .show(ctx, |ui| {
-                cut_craft_bug_report::mark(ui, "Find Tool");
+                powerwhittle_bug_report::mark(ui, "Find Tool");
                 let edit = ui.add(
                     egui::TextEdit::singleline(&mut text)
                         .hint_text(tr!("layouts-part-of-a-tool-s")),
@@ -151,7 +151,7 @@ impl CutCraftApp {
     /// The right panel of the Rail and Ribbon layouts: the open form with its buttons,
     /// else the browser.
     pub(super) fn inspector(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Inspector");
+        powerwhittle_bug_report::mark(ui, "Inspector");
         if self.form.is_some() {
             // the form draws its own Apply and Close, pinned at the foot
             self.form_panel(ui);
@@ -163,7 +163,7 @@ impl CutCraftApp {
 
     /// Sheets, layers, components, clipart and the toolpath list under a row of tabs.
     pub(super) fn browser(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Browser");
+        powerwhittle_bug_report::mark(ui, "Browser");
         ui.horizontal_wrapped(|ui| {
             for (i, tab) in INSPECTOR_TABS.iter().enumerate() {
                 let head = ui.selectable_value(&mut self.inspector_tab, i, page_tab_name(tab));
@@ -256,7 +256,7 @@ impl CutCraftApp {
             .exact_size(edge + 2.0 * (spacing.button_padding.x + margin))
             .frame(egui::Frame::side_top_panel(&style).inner_margin(margin))
             .show(ui, |ui| {
-                cut_craft_bug_report::mark(ui, "Rail");
+                powerwhittle_bug_report::mark(ui, "Rail");
                 egui::ScrollArea::vertical()
                     .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                     .show(ui, |ui| {
@@ -343,7 +343,7 @@ impl CutCraftApp {
         tools: &[&'static str],
     ) {
         side_panel(egui::Panel::left("rail_flyout"), ui.ctx()).show(ui, |ui| {
-            cut_craft_bug_report::mark(ui, "Rail flyout");
+            powerwhittle_bug_report::mark(ui, "Rail flyout");
             ui.horizontal(|ui| {
                 match toolbar {
                     Some(n) => self.toolbar_title(ui, n),
@@ -434,7 +434,7 @@ impl CutCraftApp {
         let spacing = ui.spacing().clone();
         let edge = TOOL_ICON_ROWS * spacing.interact_size.y;
         egui::Panel::top("ribbon").show(ui, |ui| {
-            cut_craft_bug_report::mark(ui, "Ribbon");
+            powerwhittle_bug_report::mark(ui, "Ribbon");
             let gadgets = self.gadget_tools();
             if self.header_in_menu_bar(ui.ctx()).is_none() {
                 ui.horizontal(|ui| self.tab_row(ui, false));

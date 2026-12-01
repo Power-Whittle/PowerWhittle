@@ -342,7 +342,7 @@ pub fn triangles(
 /// along it, its pieces keeping its winding.
 pub fn split_at_edges(
     faces: &[cmd_orientate_3d_model::Seen],
-    area: cut_craft_core::geometry::Rect,
+    area: powerwhittle_core::geometry::Rect,
 ) -> (Vec<cmd_orientate_3d_model::Seen>, Vec<[DVec3; 3]>) {
     let (mut over, mut past) = (Vec::with_capacity(faces.len()), vec![]);
     // each edge as an axis (0 x, 1 y), where it is, and which side is the material's

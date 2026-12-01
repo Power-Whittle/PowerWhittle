@@ -1,8 +1,8 @@
 //! Reverse Direction: the vector under the point runs the other way.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::NodeAt;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::NodeAt;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct ReverseDirection;
 
@@ -31,15 +31,15 @@ impl Command for ReverseDirection {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(ReverseDirection);
+    powerwhittle_core::contract_tests!(ReverseDirection);
 
     #[test]
     fn the_open_polyline_now_starts_at_its_end() {
         let mut doc = sample_document();
-        let id = cut_craft_core::document::EntityId(3);
+        let id = powerwhittle_core::document::EntityId(3);
         let p = NodeAt {
             vector: id,
             ..NodeAt::default()

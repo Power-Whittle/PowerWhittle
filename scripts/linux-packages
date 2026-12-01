@@ -1,6 +1,6 @@
 #!/bin/bash
 # Packs the Linux program as an AppImage and a Flatpak bundle, in dist/.
-#   scripts/linux-packages [PROGRAM [LIBS]]  (default: target/release/cut-craft)
+#   scripts/linux-packages [PROGRAM [LIBS]]  (default: target/release/powerwhittle)
 # LIBS is a folder holding the libraries the AppImage carries (see AppRun) and, in
 # LIBS/licenses, their licence files; without it they are taken from this system.
 # .github/workflows/builds-linux.yml runs it on GitHub. Needs rsvg-convert, and for the Flatpak
@@ -8,7 +8,7 @@
 # appimagetool is fetched when it is not installed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-program=${1:-target/release/cut-craft}
+program=${1:-target/release/powerwhittle}
 libs=${2:-}
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 mkdir -p dist

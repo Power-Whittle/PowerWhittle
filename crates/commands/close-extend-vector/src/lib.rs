@@ -1,9 +1,9 @@
 //! Close / Extend Vector: closes the selected open vectors, with a straight line from end to
 //! start or by extending their end lines until they meet.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment, arc_to_cubics};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment, arc_to_cubics};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -229,9 +229,9 @@ fn extended(path: &Path) -> Option<Path> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(CloseExtendVector);
+    powerwhittle_core::contract_tests!(CloseExtendVector);
 
     fn p(x: f64, y: f64) -> Point {
         Point::new(x, y)

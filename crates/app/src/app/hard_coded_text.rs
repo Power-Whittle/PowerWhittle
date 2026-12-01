@@ -371,7 +371,7 @@ fn written(found: &BTreeMap<String, usize>) -> String {
 #[test]
 fn warns_of_new_text_written_into_the_code() {
     let found = hard_coded();
-    if cut_craft_env::var_os("POWERWHITTLE_WRITE_TEXT_BASELINE").is_some() {
+    if powerwhittle_env::var_os("POWERWHITTLE_WRITE_TEXT_BASELINE").is_some() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n/hard-coded-baseline.txt");
         std::fs::write(path, written(&found)).unwrap();
         return;
@@ -450,7 +450,7 @@ fn keys_asked_for() -> Vec<(String, String)> {
 
 #[test]
 fn every_key_the_code_asks_for_has_english_words() {
-    let english = cut_craft_i18n::english();
+    let english = powerwhittle_i18n::english();
     let keys = keys_asked_for();
     assert_ne!(keys.len(), 0);
     let missing: Vec<String> = keys
@@ -467,7 +467,7 @@ fn every_key_the_code_asks_for_has_english_words() {
 
 #[test]
 fn every_menu_and_startup_task_has_english_words() {
-    let english = cut_craft_i18n::english();
+    let english = powerwhittle_i18n::english();
     let all = crate::gui::MenuSystem::new();
     let menus = [all.without_job(), all];
     for menu in menus.iter().flat_map(|m| &m.menus) {

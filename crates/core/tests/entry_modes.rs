@@ -1,9 +1,9 @@
 //! Entry modes: helix, zig-zag, ramp and straight plunge, each fitting itself to the room
 //! at every place the tool goes down into the material.
 
-use cut_craft_core::entry::{Entry, EntryMode, EntrySettings, Fallback, Room, path_moves};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::toolpath::{Move, MoveKind};
+use powerwhittle_core::entry::{Entry, EntryMode, EntrySettings, Fallback, Room, path_moves};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::toolpath::{Move, MoveKind};
 
 const SAFE: f64 = 5.0;
 /// A 1/4" bit.
@@ -310,7 +310,7 @@ fn an_outside_profile_helixes_outside_the_part() {
 
 #[test]
 fn old_ramp_settings_read_as_the_nearest_entry() {
-    use cut_craft_core::entry::{Ramp, RampBy, Ramping};
+    use powerwhittle_core::entry::{Ramp, RampBy, Ramping};
     let by_distance = Ramping {
         by: RampBy::Distance,
         distance: 20.0,
@@ -331,9 +331,9 @@ fn old_ramp_settings_read_as_the_nearest_entry() {
 
 #[test]
 fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
-    use cut_craft_core::checks::problems;
-    use cut_craft_core::testing::{document_with, square};
-    use cut_craft_core::toolpath::{Tool, Toolpath};
+    use powerwhittle_core::checks::problems;
+    use powerwhittle_core::testing::{document_with, square};
+    use powerwhittle_core::toolpath::{Tool, Toolpath};
     let doc = document_with(vec![square(0.0, 0.0, 10.0)]);
     let fallback = |used| Fallback {
         at: Point::new(5.0, 5.0),
@@ -432,7 +432,7 @@ fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
 
 #[test]
 fn surfacing_bits_fly_cutters_and_form_tools_cannot_plunge() {
-    use cut_craft_core::toolpath::{Tool, ToolShape};
+    use powerwhittle_core::toolpath::{Tool, ToolShape};
     let named = |name: &str| Tool {
         name: name.into(),
         ..Tool::default()

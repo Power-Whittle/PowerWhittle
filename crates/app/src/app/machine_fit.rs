@@ -4,8 +4,8 @@
 //! with a red warning at the foot of its form saying how to fit the machine for it.
 
 use super::CutCraftApp;
-use cut_craft_core::Needs;
-use cut_craft_machines::Machine;
+use powerwhittle_core::Needs;
+use powerwhittle_machines::Machine;
 
 /// Whether `machine` (none set up: none) has what a toolpath `needs`.
 pub(super) fn fits(machine: Option<&Machine>, needs: Needs) -> bool {

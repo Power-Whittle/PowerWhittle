@@ -9,8 +9,8 @@ use super::{CutCraftApp, INSPECTOR_TABS, RIBBON_TABS, TOOL_ICON_ROWS, egui, gui}
 use crate::bars::Place;
 use crate::options::{CanvasFlyouts, WindowLayout};
 use crate::tool_names::{group_name, page_tab_name};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// How much of the view's height a floating form opens at, the frame before it is
 /// measured to fit what it shows.
@@ -167,7 +167,7 @@ impl CutCraftApp {
                 .constrain(true)
                 .show(ui.ctx(), |ui| {
                     floating(ui).show(ui, |ui| {
-                        cut_craft_bug_report::mark(ui, "Canvas form");
+                        powerwhittle_bug_report::mark(ui, "Canvas form");
                         ui.set_width(width);
                         ui.set_height(height);
                         self.form_panel(ui);
@@ -232,7 +232,7 @@ impl CutCraftApp {
 
     /// The header: the tabs, then on the right the Find a Tool box.
     fn canvas_header(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Canvas header");
+        powerwhittle_bug_report::mark(ui, "Canvas header");
         ui.horizontal(|ui| {
             if self.tab_row(ui, true) {
                 self.canvas.group = None;
@@ -283,7 +283,7 @@ impl CutCraftApp {
             .fixed_pos(below)
             .show(ui.ctx(), |ui| {
                 floating(ui).show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Canvas find results");
+                    powerwhittle_bug_report::mark(ui, "Canvas find results");
                     ui.set_width(edit.rect.width());
                     if ids.is_empty() {
                         ui.weak(tr!("layouts-no-tool-has-that-in"));
@@ -513,7 +513,7 @@ impl CutCraftApp {
             .fixed_pos(at)
             .show(ui.ctx(), |ui| {
                 floating(ui).show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Canvas flyout");
+                    powerwhittle_bug_report::mark(ui, "Canvas flyout");
                     ui.strong(group_name(name));
                     ui.separator();
                     if tools.is_empty() {
@@ -571,7 +571,7 @@ impl CutCraftApp {
             .fixed_pos(foot)
             .show(ui.ctx(), |ui| {
                 ui.horizontal(|ui| {
-                    cut_craft_bug_report::mark(ui, "Canvas chips");
+                    powerwhittle_bug_report::mark(ui, "Canvas chips");
                     for (i, tab) in INSPECTOR_TABS.iter().enumerate() {
                         let open = self.canvas.chip == Some(i);
                         let chip = egui::Button::new(page_tab_name(tab))
@@ -598,7 +598,7 @@ impl CutCraftApp {
             .fixed_pos(above)
             .show(ui.ctx(), |ui| {
                 floating(ui).show(ui, |ui| {
-                    cut_craft_bug_report::mark(ui, "Canvas list");
+                    powerwhittle_bug_report::mark(ui, "Canvas list");
                     ui.set_width(width);
                     // as tall as its list, up to its share; the toolpath list fills it
                     if INSPECTOR_TABS[i] == "Toolpaths" {

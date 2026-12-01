@@ -9,11 +9,11 @@ license-file.workspace = true
 [dependencies]
 schemars.workspace = true
 serde.workspace = true
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 cmd-trace-bitmap = { path = "../trace-bitmap" }
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

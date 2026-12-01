@@ -25,11 +25,11 @@ fn about_lists_the_github_contributors() {
     assert!(h.text_at("NoobyNull").is_some());
     // a count takes its plural form only as a number
     assert_eq!(
-        cut_craft_i18n::tr!("about-commits", count = 1_u64),
+        powerwhittle_i18n::tr!("about-commits", count = 1_u64),
         "1 commit"
     );
     assert_eq!(
-        cut_craft_i18n::tr!("about-commits", count = 2_u64),
+        powerwhittle_i18n::tr!("about-commits", count = 2_u64),
         "2 commits"
     );
 }
@@ -388,7 +388,7 @@ fn the_design_page_shows_the_hovered_tools_guidance_under_its_icons() {
         "{hovered:?}"
     );
     assert!(h.text_at("Draw Circle").is_some(), "the box shows its name");
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.starts_with("Draw Circle: Drag from the centre"),
         "{hint}"
@@ -416,7 +416,7 @@ fn the_rails_tool_rows_and_a_flyouts_list_carry_the_guidance_too() {
             .starts_with("Drag from one corner"),
         "{hovered:?}"
     );
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.starts_with("Draw Rectangle: Drag from one corner"),
         "{hint}"
@@ -435,7 +435,7 @@ fn the_3d_views_help_shows_auto_rotate_with_its_moving_picture() {
     assert!(page.contains("Auto-rotate") && page.contains("Speed"));
     assert!(page.contains("pictures/auto-rotate.gif"));
     assert!(
-        cut_craft_help::PICTURES
+        powerwhittle_help::PICTURES
             .iter()
             .any(|(name, bytes)| *name == "auto-rotate.gif" && bytes.starts_with(b"GIF8")),
         "its picture goes with the app"
@@ -467,7 +467,7 @@ fn the_3d_views_help_says_how_to_bring_up_a_models_height_buttons() {
     ] {
         assert!(page.contains(&format!("pictures/{picture}")), "{picture}");
         assert!(
-            cut_craft_help::PICTURES
+            powerwhittle_help::PICTURES
                 .iter()
                 .any(|(name, bytes)| *name == picture && bytes.starts_with(magic)),
             "{picture} goes with the app"
@@ -510,9 +510,9 @@ fn the_progress_help_explains_the_time_left_with_a_picture() {
     }
     // and the words it explains are the ones the window uses
     for estimate in [
-        cut_craft_core::eta::Estimate::Estimating,
-        cut_craft_core::eta::Estimate::AlmostDone,
-        cut_craft_core::eta::Estimate::LongerThanUsual,
+        powerwhittle_core::eta::Estimate::Estimating,
+        powerwhittle_core::eta::Estimate::AlmostDone,
+        powerwhittle_core::eta::Estimate::LongerThanUsual,
     ] {
         let said = estimate.words().unwrap();
         let said = said.trim_end_matches('…');
@@ -562,7 +562,7 @@ fn the_settings_help_says_changes_wait_for_apply_with_pictures() {
     ] {
         assert!(page.contains(&format!("pictures/{picture}")), "{picture}");
         assert!(
-            cut_craft_help::PICTURES
+            powerwhittle_help::PICTURES
                 .iter()
                 .any(|(name, bytes)| *name == picture && bytes.starts_with(b"\x89PNG")),
             "{picture} goes with the app"
@@ -597,7 +597,7 @@ fn the_updates_help_shows_one_click_install_and_relaunch_with_pictures() {
     ] {
         assert!(page.contains(&format!("pictures/{picture}")), "{picture}");
         assert!(
-            cut_craft_help::PICTURES
+            powerwhittle_help::PICTURES
                 .iter()
                 .any(|(name, bytes)| *name == picture && bytes.starts_with(magic)),
             "{picture} goes with the app"
@@ -674,7 +674,7 @@ fn help_contents_links_to_the_pages_and_their_tools() {
 fn every_help_link_goes_to_a_help_page() {
     let h = Harness::new();
     let topics = h.all_help_topics();
-    let problems = cut_craft_help::problems(|id| topics.contains(&id));
+    let problems = powerwhittle_help::problems(|id| topics.contains(&id));
     assert!(problems.is_empty(), "{problems:#?}");
 }
 
@@ -684,7 +684,7 @@ fn every_tool_on_the_pages_has_a_help_page() {
     let missing: Vec<&str> = h
         .help_topics()
         .into_iter()
-        .filter(|id| cut_craft_help::page(id).is_none() && *id != "tips")
+        .filter(|id| powerwhittle_help::page(id).is_none() && *id != "tips")
         .collect();
     assert!(
         missing.is_empty(),
@@ -697,7 +697,7 @@ fn every_tool_on_the_pages_has_a_help_page() {
 fn every_command_has_a_help_page_to_update() {
     // scripts/help-touched asks a pull request changing a command to change this page
     let missing: Vec<&str> = crate::gui::command_ids()
-        .filter(|id| cut_craft_help::page(id).is_none())
+        .filter(|id| powerwhittle_help::page(id).is_none())
         .collect();
     assert!(
         missing.is_empty(),
@@ -754,7 +754,7 @@ fn every_help_page_has_related_pages_beside_it() {
         .filter(|t| {
             let bar = h.help_sidebar(t);
             // see-also naming tools of its own group lists them under Other tools like this
-            let own = cut_craft_help::page(t).map_or_default(|p| cut_craft_help::links(&p));
+            let own = powerwhittle_help::page(t).map_or_default(|p| powerwhittle_help::links(&p));
             bar.related.is_empty() && own.iter().all(|l| *l == "contents")
         })
         .collect();
@@ -961,7 +961,7 @@ fn the_status_bar_keeps_its_hint_while_the_pointer_is_on_it() {
     h.given_status("Ready");
     h.frame(vec![]);
     let hint = "0331. Flowers.STL\nDouble-click to add it to the project";
-    cut_craft_bug_report::hint::hint(&h.ctx, hint);
+    powerwhittle_bug_report::hint::hint(&h.ctx, hint);
     h.frame(vec![]);
     let (at, _) = status_text(&h, "Flowers.STL").expect("the hint is shown");
     // moving onto the bar to read it: nothing sets a hint now, yet it stays
@@ -1142,7 +1142,7 @@ fn saving_warns_about_a_tool_changer_the_machine_does_not_have() {
 #[test]
 fn save_toolpaths_lists_every_check_with_how_it_came_out_and_its_help() {
     // Matthew: "what is it actually checking ... what is it doing for me"
-    use cut_craft_core::preflight::{Check, Finding};
+    use powerwhittle_core::preflight::{Check, Finding};
     let mut h = ready_for_output();
     h.invoke("save_toolpaths");
     let form = h.save_form();
@@ -1197,10 +1197,10 @@ fn the_collet_hitting_the_wood_is_always_asked_about_before_saving() {
     let post = h.form_post(&form).unwrap();
     let message = "Profile 1: the collet nut would hit the material".to_owned();
     let found = |severity| {
-        vec![cut_craft_core::preflight::Finding {
+        vec![powerwhittle_core::preflight::Finding {
             severity,
             message: message.clone(),
-            check: cut_craft_core::preflight::Check::Collisions,
+            check: powerwhittle_core::preflight::Check::Collisions,
         }]
     };
     // an ordinary warning, ticked as read, saves without asking again
@@ -1208,14 +1208,14 @@ fn the_collet_hitting_the_wood_is_always_asked_about_before_saving() {
     h.given_checks_found(
         &form,
         &post,
-        found(cut_craft_core::preflight::Severity::Warning),
+        found(powerwhittle_core::preflight::Severity::Warning),
     );
     assert!(h.ready_to_save(&form, false).is_some());
     // a collision, ticked too, still asks
     h.given_checks_found(
         &form,
         &post,
-        found(cut_craft_core::preflight::Severity::MustAsk),
+        found(powerwhittle_core::preflight::Severity::MustAsk),
     );
     assert!(h.ready_to_save(&form, false).is_none());
     assert!(h.asking_save_anyway());
@@ -1245,7 +1245,7 @@ fn the_collision_help_explains_the_sizes_with_a_picture() {
         assert!(page.contains(words), "{words}");
     }
     assert!(
-        cut_craft_help::PICTURES
+        powerwhittle_help::PICTURES
             .iter()
             .any(|(name, bytes)| *name == "collet-hits.svg" && bytes.starts_with(b"<svg")),
         "its picture goes with the app"
@@ -1266,7 +1266,7 @@ fn model_position_help_is_on_both_forms_with_pictures_and_links_that_go_somewher
         ] {
             assert!(page.contains(&format!("pictures/{picture}")), "{picture}");
             assert!(
-                cut_craft_help::PICTURES
+                powerwhittle_help::PICTURES
                     .iter()
                     .any(|(name, _)| *name == picture),
                 "{picture} is loaded"
@@ -1300,7 +1300,7 @@ fn help_pages_live_in_the_help_crate_not_the_app() {
 #[test]
 fn the_help_pictures_drawn_as_svg_go_with_the_app_and_draw() {
     // diagrams in the help are sharp SVGs, drawn by the same reader as the forms' pictures
-    let svgs: Vec<_> = cut_craft_help::PICTURES
+    let svgs: Vec<_> = powerwhittle_help::PICTURES
         .iter()
         .filter(|(name, _)| crate::icons::is_svg(name))
         .collect();

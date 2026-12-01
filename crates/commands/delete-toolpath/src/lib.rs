@@ -1,8 +1,8 @@
 //! Delete Toolpath: removes a toolpath from the toolpath list. The vectors it was made from
 //! stay; Undo brings it back.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -47,9 +47,9 @@ impl Command for DeleteToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{rejection, run_on, with_toolpath};
+    use powerwhittle_core::testing::{rejection, run_on, with_toolpath};
 
-    cut_craft_core::contract_tests!(DeleteToolpath, with_toolpath);
+    powerwhittle_core::contract_tests!(DeleteToolpath, with_toolpath);
 
     #[test]
     fn removes_the_toolpath() {

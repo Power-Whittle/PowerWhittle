@@ -6,14 +6,14 @@
 //! else on them (toolpaths), and the whole send is one Undo step.
 
 use super::plan::{Placement, Plan, Rect};
-use cut_craft_core::Change;
-use cut_craft_core::cut_list::CutList;
-use cut_craft_core::document::{
+use powerwhittle_core::Change;
+use powerwhittle_core::cut_list::CutList;
+use powerwhittle_core::document::{
     Document, EntityId, Layer, LayerId, Sheet, SheetObjects, StoredVector,
 };
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_i18n::tr;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_i18n::tr;
 use std::collections::BTreeMap;
 
 /// The two layers Send to Job draws on, told apart by what made them, not by their names.
@@ -130,7 +130,7 @@ pub fn send(doc: &Document, list: &CutList, plan: &Plan) -> Result<Change, Strin
 }
 
 /// The layer `kind` draws on: the one made before, else a new one (the Saw layer locked).
-fn layer(c: &mut cut_craft_core::ChangeBuilder<'_>, kind: Kind) -> LayerId {
+fn layer(c: &mut powerwhittle_core::ChangeBuilder<'_>, kind: Kind) -> LayerId {
     if let Some(l) = c.layers().iter().find(|l| kind.is(l)) {
         return l.id;
     }
@@ -149,7 +149,7 @@ fn layer(c: &mut cut_craft_core::ChangeBuilder<'_>, kind: Kind) -> LayerId {
 
 /// Each part's outlines stored on the sheet, moved by `to`, grouped and named.
 fn draw(
-    c: &mut cut_craft_core::ChangeBuilder<'_>,
+    c: &mut powerwhittle_core::ChangeBuilder<'_>,
     objects: &mut SheetObjects,
     parts: &[Part],
     to: DAffine2,
@@ -257,7 +257,7 @@ fn cnc_part(p: &Placement, shape: Option<&Vec<Path>>) -> Vec<Path> {
     let bounds = paths
         .iter()
         .map(Path::bounds)
-        .reduce(cut_craft_core::geometry::Rect::union)
+        .reduce(powerwhittle_core::geometry::Rect::union)
         .expect("not empty");
     let size = bounds.size();
     // a piece's length is its longer side; along X unless the plan turned it

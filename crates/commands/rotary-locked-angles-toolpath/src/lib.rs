@@ -10,13 +10,13 @@
 //! spindle can't get down to some of the model at any angle, or more is left than the angles
 //! allowed reach, it says so in red.
 
-use cut_craft_core::component::MachiningBoundary;
-use cut_craft_core::document::Document;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::toolpath::{MADE_NOTES, Tool, ToolDatabase, ToolShape, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs};
-use cut_craft_rotary::{Head, Stock};
-use cut_craft_rotary_carving::{
+use powerwhittle_core::component::MachiningBoundary;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::toolpath::{MADE_NOTES, Tool, ToolDatabase, ToolShape, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs};
+use powerwhittle_rotary::{Head, Stock};
+use powerwhittle_rotary_carving::{
     Carving, Limit, Reach, finishing_step, joined, left_note, limit_vectors, too_near,
 };
 use schemars::JsonSchema;
@@ -111,7 +111,7 @@ impl Command for RotaryLockedAnglesToolpath {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // a limit with nothing in it makes an empty toolpath and says why, never refuses
-        let empty = cut_craft_rotary_carving::nothing_in(
+        let empty = powerwhittle_rotary_carving::nothing_in(
             doc,
             p.machining_boundary,
             p.machining_boundary_offset,
@@ -119,11 +119,11 @@ impl Command for RotaryLockedAnglesToolpath {
         );
         let (toolpath, notes) = match empty {
             Some(why) => (
-                cut_craft_core::toolpath::made_by::<Self>(
+                powerwhittle_core::toolpath::made_by::<Self>(
                     p,
                     p.name.clone(),
                     p.tool.clone(),
-                    cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary),
+                    powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary),
                     vec![],
                 ),
                 vec![why],
@@ -183,7 +183,7 @@ fn made(doc: &Document, p: &Params) -> Result<(Toolpath, Vec<String>), CommandEr
         carving.rotary.support.joined,
     );
     let mut notes = vec![];
-    let cut_craft_rotary_carving::Locked {
+    let powerwhittle_rotary_carving::Locked {
         passes,
         outcome,
         more,

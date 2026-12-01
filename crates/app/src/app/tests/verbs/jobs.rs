@@ -44,7 +44,7 @@ impl Harness {
     }
 
     /// The job the 2D view shows: the one being set up while Job Setup is open.
-    pub(in super::super) fn shown_job(&self) -> cut_craft_core::document::Job {
+    pub(in super::super) fn shown_job(&self) -> powerwhittle_core::document::Job {
         self.app.shown_job()
     }
 
@@ -143,7 +143,7 @@ impl Harness {
     pub(in super::super) fn given_crash_service(
         &mut self,
         url: &str,
-        post: fn(&str, &str) -> Result<(), cut_craft_bug_report::relay::Failure>,
+        post: fn(&str, &str) -> Result<(), powerwhittle_bug_report::relay::Failure>,
         retry_dir: std::path::PathBuf,
     ) {
         let reporter = &mut self.app.reporter;

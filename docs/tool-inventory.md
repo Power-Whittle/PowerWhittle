@@ -350,7 +350,7 @@ say "not implemented yet".
   Run / Pause, Single Step, Run to Retract, Stop (keeps what is cut), a slider to scrub
   along the path and a speed slider over the 3D view; the tool drawn as an upright
   cylinder. Not done: the tool's real shape, Preview All Sides.
-- Air removal (PowerWhittle's own, `cut_craft_core::air_removal`): when toolpaths are saved
+- Air removal (PowerWhittle's own, `powerwhittle_core::air_removal`): when toolpaths are saved
   (and in the checks before cutting and the Web API), the saved toolpaths are cut in order on
   the height-grid simulation and cutting moves clear of what earlier ones in that save left
   are lifted over (Lift and rapid) or crossed at the machine's top feed (Stay down at a fast
@@ -401,7 +401,7 @@ say "not implemented yet".
   allowance above the model, all the way round at each level. Direction: Along the part (lines
   along the axis, A stepping the stepover at the outside) or Round the part (rings, stepping
   along); Cut direction Climb / Conventional / Both. Cuts only what the toolpaths above it in
-  the list leave (their moves cut from a voxel blank in order; `cut_craft_rotary_carving::cut_by`)
+  the list leave (their moves cut from a voxel blank in order; `powerwhittle_rotary_carving::cut_by`)
   unless Options ▸ Toolpath Settings ▸ Advanced rotary mode is on (the app fills in
   `whole_blank`). The holder is kept clear of the material left round each point along and of
   the chuck and tailstock (stops short, in red). Shares the carving engine
@@ -434,13 +434,13 @@ say "not implemented yet".
   it leave (Advanced rotary mode starts from the whole blank; the bits before still count).
 - Rotary machining limit: every rotary toolpath (Roughing, Finishing, Locked Angles, Details,
   4-Axis Rotary Machining, Lathe) has Machining limit Material (the usual) / Model / Selected
-  Level / Selected Vector(s), with Boundary Offset (`cut_craft_rotary_carving::Limit`). The
+  Level / Selected Vector(s), with Boundary Offset (`powerwhittle_rotary_carving::Limit`). The
   outlines are read on the unrolled sheet, so vectors drawn on the job wrap round the part; the
   carving keeps the bit out wherever its tip would land outside them (`Work::cutting`), and
   4-Axis Rotary Machining splits its passes there (`Limit::keep`). The Lathe turns all the way
   round, so it uses only how far along the outlines reach (Part off ignores it). Selected
   vectors are kept with the toolpath by id.
-- Flat on a locked face (`cut_craft_core::locked_face`): on a rotary job, any flat toolpath's
+- Flat on a locked face (`powerwhittle_core::locked_face`): on a rotary job, any flat toolpath's
   form (not lasers, not the rotary toolpaths) can tick Flat on a locked face. A locks at the
   middle of the cuts round the part (snapped to the nearest flat face of a square or a board),
   or at an angle typed in; round the sheet becomes the bit held across the face

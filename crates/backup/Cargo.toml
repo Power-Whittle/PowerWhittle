@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-backup"
+name = "powerwhittle-backup"
 description = "Help > Back Up Settings: the user's settings, machines, bits and own files in one .ccbackup file, made by hand or automatically before big changes"
 version.workspace = true
 edition.workspace = true

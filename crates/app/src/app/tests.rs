@@ -462,7 +462,7 @@ fn select_in_tool_database(h: &mut Harness, name: &str) {
         .iter()
         .position(|t| t.name == name)
         .unwrap();
-    manager.pick = Some(cut_craft_tool_database::Pick::Tool(at));
+    manager.pick = Some(powerwhittle_tool_database::Pick::Tool(at));
     h.frame(vec![]);
     h.frame(vec![]);
     let select = *h.texts_at("Select").last().expect("Select, in place of OK");
@@ -475,7 +475,7 @@ fn select_in_tool_database(h: &mut Harness, name: &str) {
 /// where a point on the model's surface shows on screen.
 fn drawing_on_the_dome(tool: &str) -> (Harness, impl Fn(f64, f64) -> Pos2, f64) {
     let mut h = Harness::new();
-    h.app.doc = cut_craft_core::testing::domed();
+    h.app.doc = powerwhittle_core::testing::domed();
     h.app.view = View::ThreeD;
     h.app.invoke(&h.ctx, tool);
     h.frame(vec![]);
@@ -486,7 +486,7 @@ fn drawing_on_the_dome(tool: &str) -> (Harness, impl Fn(f64, f64) -> Pos2, f64) 
     let cell = surface.cell;
     let on_model = move |x: f64, y: f64| {
         let z = surface.at(Point::new(x, y)).unwrap();
-        camera.screen(cut_craft_core::glam::DVec3::new(
+        camera.screen(powerwhittle_core::glam::DVec3::new(
             x - surface.origin.x,
             y - surface.origin.y,
             z,
@@ -498,7 +498,7 @@ fn drawing_on_the_dome(tool: &str) -> (Harness, impl Fn(f64, f64) -> Pos2, f64) 
 /// The 3D view in Transform mode over the domed fixture, its component selected.
 fn transform_3d(orbit: view3d::Orbit, perspective: bool) -> Harness {
     let mut h = Harness::new();
-    h.app.doc = cut_craft_core::testing::domed();
+    h.app.doc = powerwhittle_core::testing::domed();
     h.app.doc.selected_components = [EntityId(1)].into();
     h.app.orbit = orbit;
     h.app.framing.perspective = perspective;
@@ -531,7 +531,7 @@ fn escape() -> Event {
 /// screen the dome's middle is.
 fn dome_from_above() -> (Harness, Pos2) {
     let mut h = Harness::new();
-    h.app.doc = cut_craft_core::testing::domed();
+    h.app.doc = powerwhittle_core::testing::domed();
     h.app.orbit = view3d::Orbit::TOP;
     h.app.view = View::ThreeD;
     h.frame(vec![]);
@@ -540,7 +540,7 @@ fn dome_from_above() -> (Harness, Pos2) {
     let surface = h.app.surface_3d().unwrap().into_owned();
     let screen = view3d::screen_of(&surface, h.app.orbit, h.app.framing, fit, None);
     let z = surface.at(Point::new(20.0, 20.0)).unwrap();
-    let middle = screen(cut_craft_core::glam::DVec3::new(
+    let middle = screen(powerwhittle_core::glam::DVec3::new(
         20.0 - surface.origin.x,
         20.0 - surface.origin.y,
         z,
@@ -741,10 +741,10 @@ fn textured_meshes(h: &Harness) -> Vec<Rect> {
 }
 
 /// A 60 × 40 mm model at (100, 100) on a new job, picked and drawn.
-fn picked_model(h: &mut Harness) -> cut_craft_core::geometry::Rect {
-    use cut_craft_core::component::{Combine, Component};
+fn picked_model(h: &mut Harness) -> powerwhittle_core::geometry::Rect {
+    use powerwhittle_core::component::{Combine, Component};
     let o = h.app.doc.job.area().min;
-    let rect = cut_craft_core::geometry::Rect::new(
+    let rect = powerwhittle_core::geometry::Rect::new(
         o + Point::new(100.0, 100.0),
         o + Point::new(160.0, 140.0),
     );
@@ -773,7 +773,7 @@ fn status_text(h: &Harness, part: &str) -> Option<(Pos2, usize)> {
 fn turned_slowly(adjust: bool, frames: usize) -> Harness {
     let mut h = Harness::new();
     h.app.options.performance.adjust_to_frame_rate = adjust;
-    h.app.doc = cut_craft_core::testing::domed();
+    h.app.doc = powerwhittle_core::testing::domed();
     h.app.view = View::ThreeD;
     for _ in 0..frames {
         h.app.motion_3d.moved(h.time + 0.1);
@@ -813,9 +813,9 @@ fn pocketed() -> Harness {
 fn move_first_vector(h: &mut Harness) {
     let id = *h.app.doc.vectors.keys().next().unwrap();
     let moved = h.app.doc.vectors[&id].transformed(
-        &cut_craft_core::glam::DAffine2::from_translation(Point::new(5.0, 0.0)),
+        &powerwhittle_core::glam::DAffine2::from_translation(Point::new(5.0, 0.0)),
     );
-    let mut c = cut_craft_core::Change::builder(&h.app.doc);
+    let mut c = powerwhittle_core::Change::builder(&h.app.doc);
     c.replace(id, moved);
     let change = c.finish();
     h.app.history.apply(&mut h.app.doc, change).unwrap();
@@ -846,12 +846,12 @@ fn drawn_width(h: &Harness) -> f64 {
         .doc
         .vectors
         .values()
-        .map(cut_craft_core::geometry::Path::bounds)
-        .reduce(cut_craft_core::geometry::Rect::union)
+        .map(powerwhittle_core::geometry::Path::bounds)
+        .reduce(powerwhittle_core::geometry::Rect::union)
         .map_or(0.0, |b| b.size().x)
 }
 
-fn job_corner(h: &Harness) -> cut_craft_core::geometry::Point {
+fn job_corner(h: &Harness) -> powerwhittle_core::geometry::Point {
     h.app.doc.job.area().min
 }
 
@@ -859,7 +859,7 @@ fn job_corner(h: &Harness) -> cut_craft_core::geometry::Point {
 /// Toolpaths page.
 fn named_toolpaths() -> Harness {
     let mut h = Harness::new();
-    h.app.doc = cut_craft_core::testing::three_toolpaths();
+    h.app.doc = powerwhittle_core::testing::three_toolpaths();
     let mut c = Change::builder(&h.app.doc);
     for (id, name) in [(1, "Pocket"), (2, "Drill"), (3, "Cut Out")] {
         let mut t = h.app.doc.toolpaths[&EntityId(id)].clone();
@@ -1001,7 +1001,7 @@ pub(crate) fn document_menus() -> (Vec<gui::MenuItem>, Vec<String>) {
         names.push(component.name.clone());
         // an imported model, which can be imported again from its file
         let mut imported = component.clone();
-        imported.source = Some(cut_craft_core::component::Source::new(
+        imported.source = Some(powerwhittle_core::component::Source::new(
             std::path::Path::new("model.stl"),
             b"",
             serde_json::Value::Null,
@@ -1051,9 +1051,9 @@ fn node_menus() -> Vec<gui::MenuItem> {
     });
     h.run("draw_polyline", &line).unwrap();
     let id = *h.doc().vectors.keys().next().unwrap();
-    let at = cut_craft_core::nodes::NodeAt {
+    let at = powerwhittle_core::nodes::NodeAt {
         vector: id,
-        at: cut_craft_core::params::Xy::new(50.0, 10.0),
+        at: powerwhittle_core::params::Xy::new(50.0, 10.0),
         reach: 1.0,
     };
     let mut menus = gui::node_menu(h.doc(), &at);

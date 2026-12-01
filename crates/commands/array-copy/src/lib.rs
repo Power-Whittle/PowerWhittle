@@ -2,10 +2,10 @@
 //! each mirrored or turned in a repeating block (symmetry), every other row or column moved
 //! along (displacement), and if asked all grouped.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
 use glam::DAffine2;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -161,13 +161,13 @@ impl Command for ArrayCopy {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square, two_layers};
+    use powerwhittle_core::testing::{document_with, square, two_layers};
 
-    cut_craft_core::contract_tests!(ArrayCopy);
+    powerwhittle_core::contract_tests!(ArrayCopy);
 
     /// An L shape, so a mirror shows: its foot points to +X.
-    fn ell() -> cut_craft_core::geometry::Path {
-        cut_craft_core::geometry::Path::polyline(
+    fn ell() -> powerwhittle_core::geometry::Path {
+        powerwhittle_core::geometry::Path::polyline(
             &[
                 Point::new(0.0, 0.0),
                 Point::new(10.0, 0.0),

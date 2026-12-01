@@ -9,7 +9,7 @@ use crate::motif::{
     Item, Level, Profile, Track, band, circ, curl_path, dir, dot_trio, fan_burst, flower_ring,
     koru_items, move_items, normal, place, polar, pt, rosette, sh, spiral_s, sunburst,
 };
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::f64::consts::{PI, TAU};

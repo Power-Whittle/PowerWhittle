@@ -1,12 +1,12 @@
 //! Checks before cutting for a job's bit changes (Bit changes you can make): Z zero set
 //! again with each bit changed by hand, a pause the controller can be zeroed at, and the
 //! cutting order Group by bit makes. Worked out from the job, the machine and the plan,
-//! beside the checks [`cut_craft_core::preflight`] makes of the cutting itself.
+//! beside the checks [`powerwhittle_core::preflight`] makes of the cutting itself.
 
 use super::{EntityId, files};
-use cut_craft_core::document::{Document, ZZero};
-use cut_craft_core::preflight::{Check, Finding};
-use cut_craft_machines::Machine;
+use powerwhittle_core::document::{Document, ZZero};
+use powerwhittle_core::preflight::{Check, Finding};
+use powerwhittle_machines::Machine;
 
 /// What the bit changes of `plan` (file by file, in cutting order) need looking at, saved
 /// with `changes` for `machine`.

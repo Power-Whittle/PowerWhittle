@@ -94,7 +94,7 @@ fn hiding_a_layer_from_the_panel_is_undoable_and_stops_picking() {
 #[test]
 fn a_layer_used_on_another_sheet_is_never_deleted_from_under_it() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::two_sheets());
+    h.open_document(powerwhittle_core::testing::two_sheets());
     h.run("add_layer", &serde_json::json!({ "name": "Engraving" }))
         .unwrap();
     let engraving = h.doc().layers.last().unwrap().id;
@@ -184,11 +184,11 @@ fn the_layer_menu_acts_on_the_layer_clicked() {
 
 #[test]
 fn the_sheets_tab_lists_each_sheets_size_and_activates_one() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     let mut h = Harness::new();
     h.pin(Page::Design);
     h.show_design_tab(DESIGN_TABS[1]);
-    h.open_document(cut_craft_core::testing::two_sheets());
+    h.open_document(powerwhittle_core::testing::two_sheets());
     // the list's grid measures its columns on the first frame
     h.frame(vec![]);
     h.frame(vec![]);
@@ -237,7 +237,7 @@ fn appearance_sets_the_2d_sheet_and_grid_colours_for_each_theme() {
 #[test]
 fn clipart_dropped_on_a_view_goes_there_and_import_to_level_puts_it_on_a_level() {
     use crate::clipart::ToLevel;
-    use cut_craft_core::geometry::Point;
+    use powerwhittle_core::geometry::Point;
     let mut h = Harness::new();
     // a 20 mm square drawn as SVG, dropped on the 2D view at (100, 80)
     let svg = std::env::temp_dir().join(format!("cut-craft-drop-{}.svg", std::process::id()));
@@ -251,8 +251,8 @@ fn clipart_dropped_on_a_view_goes_there_and_import_to_level_puts_it_on_a_level()
         .doc()
         .vectors
         .values()
-        .map(cut_craft_core::geometry::Path::bounds)
-        .reduce(cut_craft_core::geometry::Rect::union)
+        .map(powerwhittle_core::geometry::Path::bounds)
+        .reduce(powerwhittle_core::geometry::Rect::union)
         .expect("the square came in");
     assert!(
         bounds.center().distance(Point::new(100.0, 80.0)) < 1e-6,
@@ -297,7 +297,7 @@ fn clipart_dropped_on_a_view_goes_there_and_import_to_level_puts_it_on_a_level()
 
 #[test]
 fn the_sheet_menu_offers_no_show_or_hide_that_would_do_nothing() {
-    let doc = cut_craft_core::testing::two_sheets();
+    let doc = powerwhittle_core::testing::two_sheets();
     let menu = gui::sheet_menu(&doc, 1);
     let names: Vec<&str> = menu.iter().map(|m| m.name.as_str()).collect();
     assert!(!names.contains(&"Show"), "{names:?}");

@@ -46,7 +46,7 @@ impl LibraryFile {
 /// What a save says when `what`'s file, at `path`, could not be read when PowerWhittle started:
 /// the changes are kept until it closes, but not written over that file.
 fn not_saved(what: &str, path: &Path) -> String {
-    cut_craft_i18n::tr!(
+    powerwhittle_i18n::tr!(
         "status-library-not-saved",
         library = what.to_owned(),
         path = path.display().to_string()

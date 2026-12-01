@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-i18n"
+name = "powerwhittle-i18n"
 description = "PowerWhittle's words in every language: English built in, language packs over it, and English wherever a pack has no word yet"
 version.workspace = true
 edition.workspace = true

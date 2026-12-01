@@ -2,7 +2,7 @@
 //! group, move or drag together, and whether a list row was the last thing clicked (so Del
 //! deletes the picked toolpath rather than the drawing's selection).
 
-use cut_craft_core::document::EntityId;
+use powerwhittle_core::document::EntityId;
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

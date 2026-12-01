@@ -1,5 +1,5 @@
-use cut_craft_core::Drag;
-use cut_craft_core::geometry::{Point, Rect};
+use powerwhittle_core::Drag;
+use powerwhittle_core::geometry::{Point, Rect};
 
 fn drag(sx: f64, sy: f64, ex: f64, ey: f64) -> Drag {
     Drag {

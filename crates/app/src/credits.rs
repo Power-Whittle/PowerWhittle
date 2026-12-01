@@ -3,7 +3,7 @@
 //! `libraries.md` is made by cargo-about from Cargo.lock (CI fails when it is stale) and
 //! `other.md`, for what Cargo.lock does not list, is kept by hand.
 
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 /// Every library's licence, made from Cargo.lock by `cargo about generate`.
 pub const LIBRARIES: &str = include_str!("../../../credits/libraries.md");

@@ -1,7 +1,7 @@
 //! A rotary job's material drawn round its axis: where the flat material's points go, and
 //! how far out a round, square or board blank reaches.
 
-use cut_craft_core::glam::{DVec2, DVec3};
+use powerwhittle_core::glam::{DVec2, DVec3};
 
 /// A rotary job's material drawn round its axis instead of flat (View ▸ Auto-Wrapping View).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,8 +65,8 @@ impl Wrap {
 
 /// A square or board rotary job's half width across and half thickness up at A=0, as
 /// [`Wrap::outline`] takes them; `None` for round material.
-pub fn outline_of(rotary: &cut_craft_core::document::Rotary) -> Option<DVec2> {
-    use cut_craft_core::document::Blank;
+pub fn outline_of(rotary: &powerwhittle_core::document::Rotary) -> Option<DVec2> {
+    use powerwhittle_core::document::Blank;
     let half = rotary.diameter / 2.0;
     match rotary.blank {
         Blank::Round => None,
@@ -81,10 +81,10 @@ mod tests {
         Framing, LIGHT, Look, Orbit, cylinder_edges, extent, mesh, stock_edges, wrapped_quads,
     };
     use super::*;
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::simulation::Material;
     use eframe::egui::pos2;
     use eframe::egui::{Color32, Rect};
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::simulation::Material;
 
     fn wrap() -> Wrap {
         Wrap {
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn a_square_or_board_job_has_its_outline_and_a_round_one_none() {
-        use cut_craft_core::document::{Blank, Rotary};
+        use powerwhittle_core::document::{Blank, Rotary};
         let rotary = |blank| Rotary {
             blank,
             ..Rotary::round(20.0, Along::X)

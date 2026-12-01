@@ -2,11 +2,11 @@
 //! GitHub for any other, each from its repository's newest release. Installs and updates
 //! run on a thread of their own so the window keeps drawing; an add-on that is not signed
 //! with PowerWhittle's release key is installed only after a warning. The work is
-//! [`cut_craft_updater::addon`]'s.
+//! [`powerwhittle_updater::addon`]'s.
 
-use cut_craft_i18n::tr;
-use cut_craft_updater::addon::{self, Manifest, OFFICIAL, Offer, Record, Repo};
 use eframe::egui;
+use powerwhittle_i18n::tr;
+use powerwhittle_updater::addon::{self, Manifest, OFFICIAL, Offer, Record, Repo};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -273,7 +273,7 @@ impl Addons {
         }
         let mut open = true;
         let id = egui::Id::unique("addons_window");
-        let pressed = cut_craft_bug_report::dialog(
+        let pressed = powerwhittle_bug_report::dialog(
             ctx,
             id,
             &t!("Add-ons"),
@@ -742,7 +742,7 @@ pub const NOT_RESPONSIBLE: &str = "PowerWhittle and its author are not responsib
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_updater::{Asset, Release, Version};
+    use powerwhittle_updater::{Asset, Release, Version};
 
     fn offer(repo: &Repo, signed: bool) -> Offer {
         Offer {

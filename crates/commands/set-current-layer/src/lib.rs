@@ -1,8 +1,8 @@
 //! Set Current Layer: picks the layer you are working on. New vectors, text and imports go onto
 //! it.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -46,9 +46,9 @@ impl Command for SetCurrentLayer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after_err, run_on, two_layers};
+    use powerwhittle_core::testing::{after_err, run_on, two_layers};
 
-    cut_craft_core::contract_tests!(SetCurrentLayer);
+    powerwhittle_core::contract_tests!(SetCurrentLayer);
 
     #[test]
     fn makes_the_layer_current() {

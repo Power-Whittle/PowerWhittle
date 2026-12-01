@@ -13,7 +13,7 @@ impl CutCraftApp {
     /// in its own bottom part, a strip over it dragging it taller or shorter; or any form
     /// opened from them.
     pub(in super::super) fn toolpaths_page(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Toolpaths page");
+        powerwhittle_bug_report::mark(ui, "Toolpaths page");
         self.page_header(ui, Page::Toolpaths, "Toolpaths");
         if self
             .form
@@ -45,7 +45,7 @@ impl CutCraftApp {
         let width = ui.available_width();
         ui.allocate_ui(egui::vec2(width, room - list - strip), |ui| {
             ui.set_min_height(room - list - strip);
-            cut_craft_bug_report::mark(ui, "Toolpaths sub-tabs");
+            powerwhittle_bug_report::mark(ui, "Toolpaths sub-tabs");
             let open = self.subtab_head(ui, Page::Toolpaths);
             egui::ScrollArea::vertical()
                 .id_salt("toolpaths page")
@@ -105,7 +105,7 @@ impl CutCraftApp {
         } else {
             ui.colored_label(
                 ui.visuals().warn_fg_color,
-                cut_craft_i18n::tr!("panels-toolpaths-changed", count = stale),
+                powerwhittle_i18n::tr!("panels-toolpaths-changed", count = stale),
             );
             let id = "recalculate_all_toolpaths";
             if ui
@@ -351,7 +351,7 @@ impl CutCraftApp {
                 .collect::<serde_json::Map<_, _>>(),
         });
         let moved = self.toolpath_pick.moved(place);
-        let behind = |doc: &cut_craft_core::document::Document| -> Vec<String> {
+        let behind = |doc: &powerwhittle_core::document::Document| -> Vec<String> {
             doc.toolpaths
                 .values()
                 .filter(|t| t.stale && t.cuts_what_is_left())
@@ -523,7 +523,7 @@ impl CutCraftApp {
     pub(super) fn toolpath_list_rows(&mut self, ui: &mut egui::Ui, templates: bool) {
         use super::toolpath_tree::{LEVEL, drop_mark, grip, guide_lines, tree_room};
         use crate::toolpath_order::{Item, Listing, Moving, Target};
-        cut_craft_bug_report::mark(ui, "Toolpath list");
+        powerwhittle_bug_report::mark(ui, "Toolpath list");
         ui.strong(tr!("panels-toolpath-list"));
         self.toolpath_list_buttons(ui, templates);
         self.toolpath_arrange_buttons(ui);
@@ -837,14 +837,14 @@ impl CutCraftApp {
     /// One fixed-height row: the hint (or last message) on the left, cut short with … when
     /// it does not fit, its whole text on hover; the tool, units and version on the right.
     pub(in super::super) fn status_bar(&mut self, ui: &mut egui::Ui) {
-        cut_craft_bug_report::mark(ui, "Status bar");
+        powerwhittle_bug_report::mark(ui, "Status bar");
         let mut swap = false;
         // what the pointer is over or the next step, else the last message; while the
         // pointer is on the bar, to read it, what it said last stays
         let kept = egui::Id::unique("status_bar_shown");
         // with keys held, what they do here comes first
-        let fresh = cut_craft_bug_report::hint::held(ui.ctx())
-            .or_else(|| cut_craft_bug_report::hint::current(ui.ctx()))
+        let fresh = powerwhittle_bug_report::hint::held(ui.ctx())
+            .or_else(|| powerwhittle_bug_report::hint::current(ui.ctx()))
             .unwrap_or_else(|| self.status.message.clone());
         let on_bar = ui.rect_contains_pointer(ui.max_rect());
         let full = match ui.data(|d| d.get_temp::<String>(kept)) {

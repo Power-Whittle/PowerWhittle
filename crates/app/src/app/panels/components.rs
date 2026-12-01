@@ -36,7 +36,7 @@ impl CutCraftApp {
         &self,
         ui: &mut egui::Ui,
         id: EntityId,
-        component: &cut_craft_core::component::Component,
+        component: &powerwhittle_core::component::Component,
     ) -> (Option<(EntityId, bool)>, Option<String>) {
         let text = format!("{} ({:?})", component.name, component.combine);
         let on = self.doc.selected_components.contains(&id);
@@ -61,7 +61,7 @@ impl CutCraftApp {
     pub(in super::super) fn level_header(
         &self,
         ui: &mut egui::Ui,
-        level: &cut_craft_core::component::Level,
+        level: &powerwhittle_core::component::Level,
         collapsed: bool,
     ) -> (egui::Response, bool) {
         let shown = if level.visible { "" } else { " (hidden)" };
@@ -99,7 +99,7 @@ impl CutCraftApp {
             .selected_components
             .retain(|id| components.contains_key(id));
         let first = self.doc.levels.keys().next().copied().unwrap_or(0);
-        let on_level = |k: &cut_craft_core::component::Component, level: u64| {
+        let on_level = |k: &powerwhittle_core::component::Component, level: u64| {
             let at = if self.doc.levels.contains_key(&k.level) {
                 k.level
             } else {
@@ -126,7 +126,7 @@ impl CutCraftApp {
                 continue;
             }
             ui.indent(("level", level_id), |ui| {
-                let on_this: Vec<(EntityId, &cut_craft_core::component::Component)> = self
+                let on_this: Vec<(EntityId, &powerwhittle_core::component::Component)> = self
                     .doc
                     .components
                     .iter()

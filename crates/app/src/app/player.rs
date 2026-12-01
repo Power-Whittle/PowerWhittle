@@ -5,8 +5,8 @@
 //! surfaces made again).
 
 use super::{Material, view3d};
-use cut_craft_core::document::EntityId;
-use cut_craft_core::playback::Playback;
+use powerwhittle_core::document::EntityId;
+use powerwhittle_core::playback::Playback;
 use std::time::{Duration, Instant};
 
 /// What a playing preview's GPU surface was made from: the playback's revision, the detail,

@@ -1,6 +1,6 @@
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::{ApplyError, Change, History};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::{ApplyError, Change, History};
 
 fn square(x: f64) -> Path {
     Path::polyline(
@@ -179,8 +179,8 @@ fn every_applied_undone_or_redone_change_bumps_the_revision() {
 
 #[test]
 fn a_failed_change_puts_back_the_models_it_added_and_replaced() {
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::geometry::Rect;
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::geometry::Rect;
     let shape = |name: &str, z: f64| {
         let area = Rect::new(Point::ZERO, Point::splat(10.0));
         Component::from_fn(name, Combine::Add, area, 1.0, move |_| Some(z))

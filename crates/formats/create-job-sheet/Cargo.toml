@@ -8,16 +8,16 @@ license-file.workspace = true
 
 [dependencies]
 base64.workspace = true
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 schemars.workspace = true
 serde.workspace = true
 fmt-export-svg = { path = "../export-svg" }
-cut-craft-post = { path = "../../post" }
+powerwhittle-post = { path = "../../post" }
 cmd-scale-model-z-height = { path = "../../commands/scale-model-z-height" }
 
 [dev-dependencies]
 serde_json.workspace = true
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

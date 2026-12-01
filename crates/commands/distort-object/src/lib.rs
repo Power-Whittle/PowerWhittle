@@ -2,12 +2,12 @@
 //! their bounding box with its corners moved, the band above an open curve, or the band
 //! between two open curves (the last one or two vectors picked).
 
-use cut_craft_core::component::Component;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::params::Xy;
-use cut_craft_core::trace::{self, Fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::Component;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::trace::{self, Fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -203,7 +203,7 @@ fn sides_of(path: &Path) -> Result<Envelope, CommandError> {
         .chain(
             path.segments
                 .iter()
-                .map(cut_craft_core::geometry::Segment::end),
+                .map(powerwhittle_core::geometry::Segment::end),
         )
         .collect();
     let count = path.segments.len();
@@ -523,7 +523,7 @@ fn distort_component(k: &Component, env: &Envelope, area: Rect) -> Component {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, rejection, run_on};
+    use powerwhittle_core::testing::{domed, rejection, run_on};
 
     fn rectangle(doc: &mut Document, a: Point, b: Point) -> EntityId {
         let mut c = Change::builder(doc);
@@ -553,7 +553,7 @@ mod tests {
         a.distance(b) < 0.05
     }
 
-    cut_craft_core::contract_tests!(DistortObject, || square().0);
+    powerwhittle_core::contract_tests!(DistortObject, || square().0);
 
     #[test]
     fn moving_a_corner_pulls_the_shape_with_it() {
@@ -675,8 +675,8 @@ mod tests {
 #[cfg(test)]
 mod envelope_tests {
     use super::*;
-    use cut_craft_core::nodes::{insert_node, move_node, span_to_bezier};
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::nodes::{insert_node, move_node, span_to_bezier};
+    use powerwhittle_core::testing::{domed, run_on};
 
     /// A 10 x 10 square at the origin, selected, and an envelope made round it.
     fn enveloped() -> (Document, EntityId, EntityId) {
@@ -751,9 +751,12 @@ mod envelope_tests {
         edit(&mut doc, envelope, |p| {
             insert_node(p, Point::new(5.0, 10.0), 0.5).unwrap()
         });
-        let middle =
-            cut_craft_core::nodes::node_near(&doc.vectors[&envelope], Point::new(5.0, 10.0), 0.5)
-                .unwrap();
+        let middle = powerwhittle_core::nodes::node_near(
+            &doc.vectors[&envelope],
+            Point::new(5.0, 10.0),
+            0.5,
+        )
+        .unwrap();
         edit(&mut doc, envelope, |p| {
             move_node(p, middle, Point::new(5.0, 14.0))
         });

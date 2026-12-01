@@ -1,9 +1,9 @@
 //! Level Properties: a level's name, how it combines with the levels below, whether it is
 //! part of the model, its base height, mirror mode and (rotary jobs) wrapping.
 
-use cut_craft_core::component::{Combine, Level, Mirror};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::component::{Combine, Level, Mirror};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -78,7 +78,7 @@ impl Command for LevelProperties {
         let before = doc
             .levels
             .get(&p.level)
-            .ok_or_else(|| cut_craft_core::gone("level"))?;
+            .ok_or_else(|| powerwhittle_core::gone("level"))?;
         if p.wrapping && doc.job.rotary.is_none() {
             return Err(CommandError::InvalidParams(
                 "wrapping is for rotary jobs only. Set the job to rotary in Job Setup first".into(),
@@ -102,10 +102,10 @@ impl Command for LevelProperties {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(LevelProperties, domed);
+    powerwhittle_core::contract_tests!(LevelProperties, domed);
 
     #[test]
     fn renames_recombines_and_mirrors_a_level() {

@@ -8,8 +8,8 @@
 //! sees what the choices are (`re/SPEC.md`, Toolbox tool groups). Find Tool, the Rail layout's
 //! lists and Favourites name every tool on its own either way.
 
-use cut_craft_core::Drag;
 use eframe::egui;
+use powerwhittle_core::Drag;
 use std::collections::BTreeMap;
 
 /// How long a press on a flyout's button opens it instead of running the tool shown, in
@@ -408,7 +408,7 @@ pub fn has_button(id: &str, ways: crate::options::OtherWays) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
+    use powerwhittle_core::geometry::Point;
 
     #[test]
     fn a_row_sized_for_six_buttons_holds_six() {
@@ -699,7 +699,7 @@ mod tests {
         for (_, ways) in WAYS {
             for way in *ways {
                 for key in [way.name, way.hint] {
-                    assert_ne!(cut_craft_i18n::tr(key), key, "{key} has no English");
+                    assert_ne!(powerwhittle_i18n::tr(key), key, "{key} has no English");
                 }
             }
         }

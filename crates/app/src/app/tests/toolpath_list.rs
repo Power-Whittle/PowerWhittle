@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn a_dragged_value_in_the_3d_settings_changes_the_component_as_it_goes() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.given_document(|doc| doc.selected_components = [EntityId(1)].into());
     h.given_orbit(view3d::Orbit::TOP);
     h.show_view(View::ThreeD);
@@ -51,7 +51,7 @@ fn the_components_tab_is_the_component_list() {
 #[test]
 fn the_toolpath_list_shows_hides_edits_and_reorders_its_rows() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::three_toolpaths());
+    h.open_document(powerwhittle_core::testing::three_toolpaths());
     let mut c = Change::builder(h.doc());
     for (id, name) in [(1, "Pocket"), (2, "Drill"), (3, "Cut Out")] {
         let mut t = h.doc().toolpaths[&EntityId(id)].clone();
@@ -112,7 +112,7 @@ fn a_cut_list_imports_as_parts_and_nest_parts_opens_to_move_them() {
 #[test]
 fn the_layers_list_arrows_move_the_active_layer_and_merge_visible_is_offered() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::two_layers());
+    h.open_document(powerwhittle_core::testing::two_layers());
     let first = h.doc().layers[0].id;
     h.given_document(|doc| doc.current_layer = first);
     h.pin(Page::Design);
@@ -157,7 +157,7 @@ fn favourites_list_each_tool_on_its_own_even_from_one_flyout() {
     for arrow in flyout_arrows(&h) {
         h.frame(vec![Event::PointerMoved(arrow - vec2(12.0, 12.0))]);
         h.frame(vec![]);
-        let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+        let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
         assert!(
             !hint.contains("corner arrow"),
             "a flyout among favourites: {hint}"
@@ -633,10 +633,10 @@ fn roughing_last() -> Harness {
     let mut c = Change::builder(h.doc());
     for id in 1..=3u64 {
         let mut t = h.doc().toolpaths[&EntityId(id)].clone();
-        t.moves = vec![cut_craft_core::toolpath::Move {
-            kind: cut_craft_core::toolpath::MoveKind::Cut,
+        t.moves = vec![powerwhittle_core::toolpath::Move {
+            kind: powerwhittle_core::toolpath::MoveKind::Cut,
             #[expect(clippy::cast_precision_loss, reason = "a small id")]
-            to: cut_craft_core::glam::DVec3::new(0.0, 0.0, -(id as f64)),
+            to: powerwhittle_core::glam::DVec3::new(0.0, 0.0, -(id as f64)),
         }];
         if id == 3 {
             t.strategy = "rotary_roughing_toolpath".into();

@@ -1,7 +1,7 @@
 //! Pages, panels, the menu bar and Find a Tool.
 
 use super::super::*;
-use cut_craft_core::document::Layer;
+use powerwhittle_core::document::Layer;
 
 impl Harness {
     // ---- pages and panels ----

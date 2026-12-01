@@ -81,7 +81,11 @@ impl CutCraftApp {
         &self,
         ui: &egui::Ui,
         painter: &egui::Painter,
-        (cube, hovered, font): (ViewCube, Option<cut_craft_core::glam::DVec3>, &egui::FontId),
+        (cube, hovered, font): (
+            ViewCube,
+            Option<powerwhittle_core::glam::DVec3>,
+            &egui::FontId,
+        ),
         buttons: &[(CubeButton, bool, bool)],
     ) {
         let look = self.options.view_3d.cube_style.look();
@@ -175,7 +179,7 @@ impl CutCraftApp {
 
     /// Home's right-click menu: this view becomes Home, or Home goes back to the starting view.
     fn home_menu(&mut self, response: &egui::Response) {
-        cut_craft_bug_report::context_menu(response, |ui| {
+        powerwhittle_bug_report::context_menu(response, |ui| {
             if ui.button(tr!("view-cube-make-home")).clicked() {
                 let Orbit { yaw, pitch, roll } = self.orbit_goal();
                 self.options.view_3d.home_view = Some([yaw, pitch, roll]);

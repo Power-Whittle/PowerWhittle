@@ -3,7 +3,7 @@
 
 use super::super::*;
 
-type Post = cut_craft_post::Post;
+type Post = powerwhittle_post::Post;
 type Plan = Vec<Vec<EntityId>>;
 
 impl Harness {
@@ -64,7 +64,7 @@ impl Harness {
     /// The notes' variables as the job stands.
     pub(in super::super) fn note_variables(
         &self,
-    ) -> std::rc::Rc<Vec<cut_craft_core::notes::Variable>> {
+    ) -> std::rc::Rc<Vec<powerwhittle_core::notes::Variable>> {
         self.app.note_variables()
     }
 
@@ -127,7 +127,7 @@ impl Harness {
     /// let through by Options ▸ Toolpaths.
     pub(in super::super) fn nothing_holds_up_saving(
         &self,
-        found: &[cut_craft_core::preflight::Finding],
+        found: &[powerwhittle_core::preflight::Finding],
     ) -> bool {
         self.app.all_acknowledged(found)
     }
@@ -160,7 +160,7 @@ impl Harness {
     /// The minutes the summary gives toolpath `t`.
     pub(in super::super) fn estimated_minutes(
         &self,
-        t: &cut_craft_core::toolpath::Toolpath,
+        t: &powerwhittle_core::toolpath::Toolpath,
     ) -> f64 {
         self.app.estimated_minutes(t)
     }
@@ -171,7 +171,7 @@ impl Harness {
     }
 
     /// How the machine in use moves, as job times go by.
-    pub(in super::super) fn motion(&self) -> cut_craft_core::cut_time::Motion {
+    pub(in super::super) fn motion(&self) -> powerwhittle_core::cut_time::Motion {
         self.app.motion()
     }
 

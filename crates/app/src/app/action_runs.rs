@@ -6,7 +6,7 @@ use super::{
     Change, CutCraftApp, DESIGN_TABS, Dialog, EntityId, Info, Page, Screen, Value, ViewTool, egui,
     filtered_dialog, setup_material,
 };
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     pub(super) fn undo(&mut self) {
@@ -130,7 +130,7 @@ impl CutCraftApp {
             .doc
             .guides
             .iter()
-            .map(|g| cut_craft_core::document::Guide { locked, ..*g })
+            .map(|g| powerwhittle_core::document::Guide { locked, ..*g })
             .collect();
         self.set_guides(guides);
     }
@@ -160,7 +160,7 @@ impl CutCraftApp {
     }
 
     pub(super) fn open_tool_database(&mut self, _: &egui::Context) {
-        let manager = cut_craft_tool_database::Manager::new(&self.tools);
+        let manager = powerwhittle_tool_database::Manager::new(&self.tools);
         self.open_tool_manager(manager);
     }
 

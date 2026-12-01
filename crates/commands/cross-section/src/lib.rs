@@ -2,11 +2,11 @@
 //! dragged across it, drawn from the line's start with distance along the line across and
 //! the model's height up (1:1).
 
-use cut_craft_core::component::model_at_resolution;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
+use powerwhittle_core::component::model_at_resolution;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -89,9 +89,9 @@ impl Interactive for CrossSection {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(CrossSection, domed);
+    powerwhittle_core::contract_tests!(CrossSection, domed);
 
     #[test]
     fn a_line_through_the_dome_gives_its_round_profile() {

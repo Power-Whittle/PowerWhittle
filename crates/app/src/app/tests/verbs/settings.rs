@@ -176,7 +176,7 @@ impl Harness {
     }
 
     /// The automatic backups, if the settings have somewhere to go.
-    pub(in super::super) fn automatic_backups(&self) -> Option<cut_craft_backup::Automatic> {
+    pub(in super::super) fn automatic_backups(&self) -> Option<powerwhittle_backup::Automatic> {
         self.app.automatic_backups()
     }
 }

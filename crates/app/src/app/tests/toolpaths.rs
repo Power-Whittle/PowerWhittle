@@ -40,7 +40,7 @@ fn a_template_opens_as_a_new_unsaved_job() {
     let path = dir.join("plate.ccjobt");
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 10.0);
-    std::fs::write(&path, cut_craft_core::file::save_job(h.doc())).unwrap();
+    std::fs::write(&path, powerwhittle_core::file::save_job(h.doc())).unwrap();
     let mut fresh = Harness::new();
     assert!(fresh.open(&path));
     assert_eq!(fresh.doc().vectors.len(), h.doc().vectors.len());
@@ -99,7 +99,7 @@ fn the_toolpath_menu_acts_on_the_toolpath_clicked() {
     let min_x = |h: &Harness| -> Vec<f64> {
         let bounds = h.doc().toolpaths.values();
         bounds
-            .map(|t| cut_craft_core::testing::cut_bounds(t).min.x)
+            .map(|t| powerwhittle_core::testing::cut_bounds(t).min.x)
             .collect()
     };
     h.choose_on_toolpath(0, &["Hide", "This"]);
@@ -256,7 +256,7 @@ fn tabs_are_placed_and_removed_by_clicking_the_vector() {
     // over the tab, the status bar says how big it is, sized from the bit as it is here
     h.frame(vec![Event::PointerMoved(h.at(60.0, 30.0))]);
     h.frame(vec![]);
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.contains("long") && hint.contains("thick") && hint.contains("from the bit"),
         "{hint}"
@@ -292,9 +292,9 @@ fn a_side_bar_entry_opens_its_page() {
 
 #[test]
 fn set_as_default_in_job_setup_keeps_the_clearing_default() {
-    use cut_craft_core::entry::WayBack;
+    use powerwhittle_core::entry::WayBack;
     let mut h = Harness::at_classic_start();
-    let mut mine = cut_craft_core::document::Job::default();
+    let mut mine = powerwhittle_core::document::Job::default();
     mine.clearing.way_back = WayBack::Alternate;
     h.given_options(|o| o.default_job = Some(mine));
     h.invoke("new");
@@ -318,7 +318,7 @@ fn set_as_default_in_job_setup_keeps_the_clearing_default() {
 #[test]
 fn sheets_take_selected_vectors_and_toolpaths_from_their_menus() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::two_sheets());
+    h.open_document(powerwhittle_core::testing::two_sheets());
     let menu = gui::sheet_menu(h.doc(), 1);
     let item = |name: &str| menu.iter().find(|m| m.name == name).unwrap();
     assert!(item("Copy Selected Vectors Here").is_enabled);
@@ -335,8 +335,8 @@ fn sheets_take_selected_vectors_and_toolpaths_from_their_menus() {
             .is_enabled
     );
     // a toolpath's menu offers the other sheet
-    let mut doc = cut_craft_core::testing::with_toolpath();
-    doc.sheets = cut_craft_core::testing::two_sheets().sheets;
+    let mut doc = powerwhittle_core::testing::with_toolpath();
+    doc.sheets = powerwhittle_core::testing::two_sheets().sheets;
     let (&id, t) = doc.toolpaths.iter().next().unwrap();
     let menu = gui::toolpath_menu(&doc, id, t);
     let copy = menu.iter().find(|m| m.name == "Copy to Sheet").unwrap();
@@ -658,7 +658,7 @@ fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
     }
     assert_eq!(
         h.doc().job.clearing.loops.turn,
-        cut_craft_core::entry::Turn::Clockwise
+        powerwhittle_core::entry::Turn::Clockwise
     );
 }
 
@@ -878,7 +878,7 @@ fn scroll_above_foot(h: &mut Harness, over: Pos2, text: &str) -> Pos2 {
 
 #[test]
 fn the_tabs_read_in_one_line_on_the_form() {
-    use cut_craft_core::entry::{TabPlacement, TabSettings, TabSpacing, Tabs};
+    use powerwhittle_core::entry::{TabPlacement, TabSettings, TabSpacing, Tabs};
     let tab = TabSettings::default();
     let mm = Units::Mm;
     assert_eq!(tabs::summary(Tabs::None, tab, true, 0, mm), None);
@@ -947,7 +947,7 @@ fn the_profile_form_keeps_tab_and_tool_settings_in_their_windows() {
             .iter()
             .position(|t| t.name == "6 mm Ball Nose")
             .unwrap();
-        manager.pick = Some(cut_craft_tool_database::Pick::Tool(other));
+        manager.pick = Some(powerwhittle_tool_database::Pick::Tool(other));
     });
     h.frame(vec![]);
     h.frame(vec![]);
@@ -993,8 +993,8 @@ fn the_profile_form_keeps_tab_and_tool_settings_in_their_windows() {
     reason = "small counts"
 )]
 fn a_toolpath_of_millions_of_cuts_is_drawn_in_a_frame_the_graphics_card_takes() {
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::toolpath::{Move, MoveKind};
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::toolpath::{Move, MoveKind};
     let mut h = Harness::new();
     h.given_2d_previews(true);
     let (width, height) = (h.doc().job.width, h.doc().job.height);
@@ -1020,7 +1020,7 @@ fn a_toolpath_of_millions_of_cuts_is_drawn_in_a_frame_the_graphics_card_takes() 
     }
     assert!(moves.len() > 2_000_000, "{} cuts", moves.len());
     let mut c = Change::builder(h.doc());
-    c.add_toolpath(cut_craft_core::toolpath::Toolpath {
+    c.add_toolpath(powerwhittle_core::toolpath::Toolpath {
         name: "3D Finishing".into(),
         strategy: "3d_finishing_toolpath".into(),
         params: serde_json::Value::Null,
@@ -1232,7 +1232,7 @@ fn on_a_mac_quick_engrave_has_no_cmd_q() {
 
 #[test]
 fn a_laser_reads_as_its_kerf_and_speed_in_the_jobs_units() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     assert_eq!(
         tool_line(&Tool::laser(), Some(2.0), Units::Mm),
         "Laser, 0.15 mm kerf, 1500 mm/min"

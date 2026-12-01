@@ -2,11 +2,11 @@
 //! size, as a blank job needs; the rest of a job's settings come from Options ▸ Job
 //! Defaults, and "More settings for this job…" shows them on the same form.
 
-use cut_craft_core::document::{Datum, Job, ZZero};
+use powerwhittle_core::document::{Datum, Job, ZZero};
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::document::Document;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::document::Document;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 use super::CutCraftApp;
@@ -20,7 +20,7 @@ pub(super) fn job_defaults_section(
     params: &mut Value,
     error: Option<&str>,
     icons: &crate::icons::Icons,
-    materials: &cut_craft_core::material_library::MaterialLibrary,
+    materials: &powerwhittle_core::material_library::MaterialLibrary,
 ) -> bool {
     let edge = super::SECTION_PICTURE_ROWS * ui.spacing().interact_size.y;
     let picture = |path: &str| {
@@ -66,7 +66,7 @@ pub(super) fn summary(job: &Job) -> String {
     let length = |mm: f64| super::trimmed(mm / units.per());
     let (size, kind) = match job.rotary {
         Some(r) => {
-            use cut_craft_core::document::Blank;
+            use powerwhittle_core::document::Blank;
             let u = units.suffix();
             let across = match r.blank {
                 Blank::Round => format!("{} {u} across", length(r.diameter)),
@@ -79,8 +79,8 @@ pub(super) fn summary(job: &Job) -> String {
                 format!(
                     "{} {u} long, {across}",
                     length(match r.along {
-                        cut_craft_core::document::Along::X => job.width,
-                        cut_craft_core::document::Along::Y => job.height,
+                        powerwhittle_core::document::Along::X => job.width,
+                        powerwhittle_core::document::Along::Y => job.height,
                     }),
                 ),
                 "rotary",
@@ -234,7 +234,7 @@ impl CutCraftApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{Along, DoubleSided, Units};
+    use powerwhittle_core::document::{Along, DoubleSided, Units};
 
     #[test]
     fn the_summary_names_the_size_kind_and_both_zeros() {
@@ -264,16 +264,16 @@ mod tests {
             let mut job = Job::rotary(300.0, 50.0, Along::X);
             job.rotary = job
                 .rotary
-                .map(|r| cut_craft_core::document::Rotary { blank, ..r });
+                .map(|r| powerwhittle_core::document::Rotary { blank, ..r });
             job.z_zero = ZZero::MachineBed;
             summary(&job)
         };
         assert_eq!(
-            shaped(cut_craft_core::document::Blank::Square),
+            shaped(powerwhittle_core::document::Blank::Square),
             "300 mm long, 50 mm square, rotary, Z zero on the turning axis, X0 Y0 bottom left"
         );
         assert_eq!(
-            shaped(cut_craft_core::document::Blank::Board { width: 150.0 }),
+            shaped(powerwhittle_core::document::Blank::Board { width: 150.0 }),
             "300 mm long, 150 × 50 mm board, rotary, Z zero on the turning axis, X0 Y0 bottom \
              left"
         );

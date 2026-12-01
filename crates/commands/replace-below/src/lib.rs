@@ -2,9 +2,9 @@
 //! flattened to it, and the component can be lowered by that height. Several selected
 //! components are baked into one first.
 
-use cut_craft_core::component::chosen_or_baked;
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::chosen_or_baked;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -92,11 +92,11 @@ impl Command for ReplaceBelow {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Component;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on, two_components};
+    use powerwhittle_core::component::Component;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on, two_components};
 
-    cut_craft_core::contract_tests!(ReplaceBelow, domed);
+    powerwhittle_core::contract_tests!(ReplaceBelow, domed);
 
     fn only(doc: &Document) -> &Component {
         assert_eq!(doc.components.len(), 1);
@@ -160,7 +160,7 @@ mod tests {
         let err = ReplaceBelow::run(&doc, &p).unwrap_err().to_string();
         assert!(err.contains("whole component"), "{err}");
         assert!(
-            cut_craft_core::testing::rejection::<ReplaceBelow>(&Params::default())
+            powerwhittle_core::testing::rejection::<ReplaceBelow>(&Params::default())
                 .contains("Select")
         );
     }

@@ -1,9 +1,9 @@
 //! Export as Grayscale Bitmap: the model as a PNG height map, its highest point white and
 //! lowest black, one pixel per model cell.
 
-use cut_craft_core::component::model_at_resolution;
-use cut_craft_core::document::Document;
-use cut_craft_core::{CommandError, Exporter, FileFormat};
+use powerwhittle_core::component::model_at_resolution;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{CommandError, Exporter, FileFormat};
 
 pub struct ExportGrayscaleBitmap;
 
@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn the_dome_is_white_in_the_middle_and_black_at_the_edge() {
-        let doc = cut_craft_core::testing::domed();
+        let doc = powerwhittle_core::testing::domed();
         let png = ExportGrayscaleBitmap::export(&doc).unwrap();
         let picture = image::load_from_memory(&png).unwrap().into_luma8();
         let (w, h) = picture.dimensions();

@@ -1,8 +1,8 @@
 //! Move to Layer: puts the selected vectors on another layer, to show, hide or machine them
 //! with that layer's other vectors.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -54,9 +54,9 @@ impl Command for MoveToLayer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{edit_layer, rejection, run_on, two_layers};
+    use powerwhittle_core::testing::{edit_layer, rejection, run_on, two_layers};
 
-    cut_craft_core::contract_tests!(MoveToLayer);
+    powerwhittle_core::contract_tests!(MoveToLayer);
 
     #[test]
     fn moves_the_selection() {

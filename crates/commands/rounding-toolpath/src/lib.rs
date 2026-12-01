@@ -1,11 +1,11 @@
 //! Rounding Toolpath: on a rotary job, turns a square or round blank down to the job's
 //! diameter in levels, either round the cylinder or along it.
 
-use cut_craft_core::document::{Along, Document};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, Tool, follow, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Along, Document};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, Tool, follow, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -218,8 +218,8 @@ impl Command for RoundingToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::toolpath::{MoveKind, Toolpath};
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
     /// A 100 mm long, 50 mm diameter rotary job along X.
     fn rotary_job() -> Document {
@@ -229,7 +229,7 @@ mod tests {
         }
     }
 
-    cut_craft_core::contract_tests!(RoundingToolpath, rotary_job);
+    powerwhittle_core::contract_tests!(RoundingToolpath, rotary_job);
 
     fn round(p: &Params) -> Toolpath {
         let mut doc = rotary_job();

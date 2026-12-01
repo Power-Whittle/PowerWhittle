@@ -1,10 +1,10 @@
 //! Draw Line / Polyline: lines through a list of points, each span straight or (drawn with
 //! a drag in the 2D view) a smooth curve.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -101,9 +101,9 @@ impl Interactive for DrawPolyline {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{drawn_path, rejection, vertices};
+    use powerwhittle_core::testing::{drawn_path, rejection, vertices};
 
-    cut_craft_core::contract_tests!(DrawPolyline);
+    powerwhittle_core::contract_tests!(DrawPolyline);
 
     fn points(xy: &[(f64, f64)]) -> Vec<Xy> {
         xy.iter().map(|&(x, y)| Xy::new(x, y)).collect()

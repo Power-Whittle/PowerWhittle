@@ -37,7 +37,7 @@ fn an_answer_sets_the_layout_and_closing_keeps_it_and_neither_asks_again() {
 fn every_layout_has_its_picture_in_the_help() {
     for layout in WindowLayout::ALL {
         assert!(
-            cut_craft_help::picture(picture(layout)).is_some(),
+            powerwhittle_help::picture(picture(layout)).is_some(),
             "{layout:?}"
         );
     }

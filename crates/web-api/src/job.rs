@@ -2,9 +2,9 @@
 //! here (not in the app) so they are tested without a window.
 
 use crate::{ApiError, ComponentRef, Pick};
-use cut_craft_core::Registry;
-use cut_craft_core::document::{Document, EntityId, Units};
-use cut_craft_core::geometry::{Point, Rect};
+use powerwhittle_core::Registry;
+use powerwhittle_core::document::{Document, EntityId, Units};
+use powerwhittle_core::geometry::{Point, Rect};
 use serde_json::{Value, json};
 
 const MM_PER_INCH: f64 = 25.4;
@@ -363,8 +363,8 @@ fn snake(name: &str) -> String {
 /// `GET notes`: the notes as typed (`text`, the open mark left off), whether they open with
 /// the job and go at the top of the G-code, the notes with `variables` filled in as plain
 /// text and as HTML, and every variable with its value now.
-pub fn notes(doc: &Document, variables: &[cut_craft_core::notes::Variable]) -> Value {
-    use cut_craft_core::notes;
+pub fn notes(doc: &Document, variables: &[powerwhittle_core::notes::Variable]) -> Value {
+    use powerwhittle_core::notes;
     json!({
         "text": notes::strip_open_mark(&doc.notes),
         "opens_with_job": notes::opens_with_job(&doc.notes),
@@ -379,7 +379,7 @@ pub fn notes(doc: &Document, variables: &[cut_craft_core::notes::Variable]) -> V
 /// has it now. Notes kept with a "." first open with the job, so text starting with one
 /// cannot be kept without opening: that is refused, saying so.
 pub fn notes_params(doc: &Document, body: &crate::call::NotesBody) -> Result<Value, ApiError> {
-    use cut_craft_core::notes;
+    use powerwhittle_core::notes;
     let text = body
         .text
         .clone()
@@ -488,11 +488,11 @@ pub fn time_said(minutes: f64) -> String {
 /// back home included) when given, else the shown ones' times added up.
 pub fn toolpaths(
     doc: &Document,
-    minutes: &dyn Fn(&cut_craft_core::toolpath::Toolpath) -> f64,
+    minutes: &dyn Fn(&powerwhittle_core::toolpath::Toolpath) -> f64,
     job: Option<f64>,
-    checks: &std::collections::BTreeMap<EntityId, Vec<cut_craft_core::preflight::Finding>>,
+    checks: &std::collections::BTreeMap<EntityId, Vec<powerwhittle_core::preflight::Finding>>,
 ) -> Value {
-    use cut_craft_core::preflight::Severity;
+    use powerwhittle_core::preflight::Severity;
     let mut total = 0.0;
     let rows: Vec<Value> = doc
         .toolpaths
@@ -548,7 +548,7 @@ pub fn toolpaths(
 
 /// Where a toolpath's entries went down another way than asked, there being no room: one
 /// line for each change ("3 entries went down by zig-zag, not helix: no room for it").
-fn fallbacks_said(fallbacks: &[cut_craft_core::entry::Fallback]) -> Vec<String> {
+fn fallbacks_said(fallbacks: &[powerwhittle_core::entry::Fallback]) -> Vec<String> {
     let mut counted: Vec<(&str, &str, usize)> = vec![];
     for f in fallbacks {
         let (wanted, used) = (f.wanted.said(), f.used.said());

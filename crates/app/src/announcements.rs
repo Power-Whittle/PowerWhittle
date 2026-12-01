@@ -85,8 +85,8 @@ pub fn bundled() -> Vec<Note> {
         .iter()
         .map(|b| Note {
             id: b.id.to_owned(),
-            title: cut_craft_i18n::tr(b.title),
-            body: cut_craft_i18n::tr(b.body),
+            title: powerwhittle_i18n::tr(b.title),
+            body: powerwhittle_i18n::tr(b.body),
             from: None,
             until: date(b.until),
             lang: None,
@@ -389,7 +389,7 @@ mod tests {
     #[test]
     fn the_bundled_announcements_have_words_and_dates() {
         for b in BUNDLED {
-            let english = cut_craft_i18n::english();
+            let english = powerwhittle_i18n::english();
             assert!(english.has(b.title) && english.has(b.body), "{}", b.id);
             assert!(date(b.until).is_some(), "{}: {}", b.id, b.until);
         }

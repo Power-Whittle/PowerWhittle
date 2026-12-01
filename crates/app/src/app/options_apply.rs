@@ -7,8 +7,8 @@ use crate::options::Options;
 use eframe::egui;
 
 #[cfg(test)]
-pub(super) use cut_craft_bug_report::unapplied::{ALL_APPLIED, ASK, NOT_APPLIED};
-pub(super) use cut_craft_bug_report::unapplied::{Answer, Button};
+pub(super) use powerwhittle_bug_report::unapplied::{ALL_APPLIED, ASK, NOT_APPLIED};
+pub(super) use powerwhittle_bug_report::unapplied::{Answer, Button};
 
 impl CutCraftApp {
     /// The options as the Options window shows them: with any changes not applied yet.
@@ -66,10 +66,10 @@ impl CutCraftApp {
 /// The foot of the Options window: whether there are changes waiting, then Close, Cancel
 /// and Apply, always in the same places. What was pressed, if anything.
 pub(super) fn footer(ui: &mut egui::Ui, dirty: bool) -> Option<Button> {
-    cut_craft_bug_report::unapplied::footer(ui, dirty)
+    powerwhittle_bug_report::unapplied::footer(ui, dirty)
 }
 
 /// Close's question, over the Options window. The answer, once given.
 pub(super) fn question(ctx: &egui::Context) -> Option<Answer> {
-    cut_craft_bug_report::unapplied::question(ctx, "options_apply_question")
+    powerwhittle_bug_report::unapplied::question(ctx, "options_apply_question")
 }

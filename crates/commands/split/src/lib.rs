@@ -1,10 +1,10 @@
 //! Split Component: the selected component cut in two by a selected closed vector, as a cookie
 //! cutter would: "- A" inside, "- B" outside. Several selected components are baked first.
 
-use cut_craft_core::component::chosen_or_baked;
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::inside;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::component::chosen_or_baked;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::inside;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct Split;
 
@@ -39,7 +39,7 @@ impl Command for Split {
         let Some((ids, part)) = chosen_or_baked(doc) else {
             return Err(CommandError::Failed("select a component to split".into()));
         };
-        let ring = [cutter.flatten(cut_craft_core::polygon::TOLERANCE)];
+        let ring = [cutter.flatten(powerwhittle_core::polygon::TOLERANCE)];
         let (mut a, mut b) = (part.clone(), part.clone());
         for (i, h) in part.heights.iter().enumerate() {
             if !h.is_nan() {
@@ -71,8 +71,8 @@ impl Command for Split {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on, square};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on, square};
 
     /// The dome with a 10 mm square over its middle selected.
     fn with_square() -> Document {
@@ -85,7 +85,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(Split, with_square);
+    powerwhittle_core::contract_tests!(Split, with_square);
 
     #[test]
     fn the_square_cuts_the_dome_into_a_middle_and_a_ring() {

@@ -7,11 +7,11 @@
 //! ([`super::CutCraftApp::output`]); everything here is worked out from that.
 
 use super::{EntityId, SaveForm, files};
-use cut_craft_core::document::Document;
-use cut_craft_core::preflight::{Check, Finding, Severity};
-use cut_craft_i18n::tr;
-use cut_craft_machines::{Library, Machine};
-use cut_craft_post::Post;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::preflight::{Check, Finding, Severity};
+use powerwhittle_i18n::tr;
+use powerwhittle_machines::{Library, Machine};
+use powerwhittle_post::Post;
 use std::path::{Path, PathBuf};
 
 /// The files a plan makes: each toolpath's id, file by file, in the order they are run.
@@ -73,7 +73,7 @@ impl Output<'_> {
     /// its bit changes made pauses when the form says to pause, or tools are changed by
     /// hand between files on a machine without a tool changer.
     pub(super) fn post(&self, form: &SaveForm) -> Result<Post, String> {
-        let post = cut_craft_machines::post_for(
+        let post = powerwhittle_machines::post_for(
             self.machine,
             &self.doc.job,
             self.posts,
@@ -137,7 +137,7 @@ impl Output<'_> {
 
     /// The form's file name, made safe to save under and with the post's extension.
     pub(super) fn file_name(&self, form: &SaveForm, post: &Post) -> String {
-        let named = cut_craft_machines::send::safe_name(&self.output_name(form), false);
+        let named = powerwhittle_machines::send::safe_name(&self.output_name(form), false);
         format!("{named}.{}", post.extension)
     }
 
@@ -179,7 +179,7 @@ impl Output<'_> {
         post: &Post,
         path: &Path,
         made: chrono::NaiveDateTime,
-        note_variables: &[cut_craft_core::notes::Variable],
+        note_variables: &[powerwhittle_core::notes::Variable],
     ) -> Result<Vec<(PathBuf, String)>, String> {
         // a toolpath with no moves has nothing to write: left out (saving says so)
         let plan: Plan = (self.plan(form, post)?.into_iter())
@@ -232,7 +232,7 @@ impl Output<'_> {
         if let Some(v) = vars.iter_mut().find(|v| v.key == "machine.post") {
             v.value.clone_from(&post.name);
         }
-        let notes = cut_craft_core::notes::gcode_lines(&self.doc.notes, &vars);
+        let notes = powerwhittle_core::notes::gcode_lines(&self.doc.notes, &vars);
         let job = self.job_path;
         let mut texts = vec![];
         for (path, part) in &parts {
@@ -309,10 +309,10 @@ pub(super) fn split_for(form: &SaveForm, post: &Post) -> bool {
 /// reaching one) or rapids over.
 pub(super) fn zones_entered(
     doc: &Document,
-    toolpath: &cut_craft_core::toolpath::Toolpath,
+    toolpath: &powerwhittle_core::toolpath::Toolpath,
 ) -> Vec<String> {
     let radius = toolpath.tool.diameter / 2.0;
-    cut_craft_core::keep_out::entered(doc.named_keep_out(), &toolpath.moves, radius)
+    powerwhittle_core::keep_out::entered(doc.named_keep_out(), &toolpath.moves, radius)
         .into_iter()
         .map(|z| format!("\"{}\"", z.name))
         .collect()
@@ -449,7 +449,10 @@ pub(super) fn marked(
              chosen"
                 .to_owned(),
         );
-        lines.extend(cut_craft_core::notes::gcode_lines(&errors.join("\n"), &[]));
+        lines.extend(powerwhittle_core::notes::gcode_lines(
+            &errors.join("\n"),
+            &[],
+        ));
     }
     if lines.is_empty() {
         return texts;

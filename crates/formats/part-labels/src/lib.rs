@@ -5,9 +5,9 @@
 //! reads. Label printers get one label a page at the label's size; plain paper gets the
 //! labels in a grid with lines to cut along.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{CommandError, Exporter, FileFormat};
 use fmt_cut_list::{Part, number, parts, unit};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{CommandError, Exporter, FileFormat};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
@@ -221,7 +221,7 @@ impl Exporter for PartLabels {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::Importer;
+    use powerwhittle_core::Importer;
 
     fn kitchen() -> Document {
         let mut doc = Document::default();

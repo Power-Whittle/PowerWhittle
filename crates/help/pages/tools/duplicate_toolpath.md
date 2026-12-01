@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: toolpath_properties, delete_toolpath, copy_toolpath_to_sheet
 ---
 

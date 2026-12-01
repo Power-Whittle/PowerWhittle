@@ -2,8 +2,8 @@
 //! stroke a carvable gap from the others and from the edge, and a walker that grows strokes
 //! through it.
 
-use cut_craft_core::geometry::{Path, Point, Rect, inside};
-use cut_craft_core::random::Random;
+use powerwhittle_core::geometry::{Path, Point, Rect, inside};
+use powerwhittle_core::random::Random;
 
 /// The most points a fill may lay down before it is judged too fine for the area.
 pub const MOST_POINTS: usize = 3_000_000;

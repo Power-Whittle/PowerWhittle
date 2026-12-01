@@ -3,7 +3,7 @@
 //! height for the carving) or a carved line, in millimetres.
 
 use crate::rng::Rng;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// How a piece rises from its outline to its height.

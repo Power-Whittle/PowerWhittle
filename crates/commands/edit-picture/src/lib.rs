@@ -3,9 +3,9 @@
 //! colour trace sees the edit too. Tracing in black and white uses the picture's grey, so
 //! there is no separate Grayscale step.
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -200,7 +200,7 @@ fn edited(picture: &Bitmap, params: &Params) -> Bitmap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::geometry::{Point, Rect};
 
     /// A 20 × 10 picture in middle grey, apart from a black left half.
     fn picture() -> Document {
@@ -222,11 +222,11 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(EditPicture, picture);
+    powerwhittle_core::contract_tests!(EditPicture, picture);
 
     fn after(p: &Params) -> Vec<u8> {
         let mut doc = picture();
-        cut_craft_core::testing::run_on::<EditPicture>(&mut doc, p);
+        powerwhittle_core::testing::run_on::<EditPicture>(&mut doc, p);
         doc.bitmaps[&EntityId(1)].grey.clone()
     }
 
@@ -297,7 +297,7 @@ mod tests {
     fn a_colour_picture_has_its_colours_edited_too() {
         let mut doc = picture();
         doc.bitmaps.get_mut(&EntityId(1)).unwrap().rgb = [0, 128, 255].repeat(200);
-        cut_craft_core::testing::run_on::<EditPicture>(
+        powerwhittle_core::testing::run_on::<EditPicture>(
             &mut doc,
             &with(Tones {
                 invert: true,
@@ -322,7 +322,7 @@ mod tests {
     #[test]
     fn needs_the_picture() {
         assert!(
-            cut_craft_core::testing::rejection::<EditPicture>(&Params::default())
+            powerwhittle_core::testing::rejection::<EditPicture>(&Params::default())
                 .contains("That picture is not in the job any more")
         );
     }

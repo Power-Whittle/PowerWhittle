@@ -1,17 +1,17 @@
 //! Profile Toolpath: cuts along the selected vectors, outside, inside or on the line.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::{
     Direction, Entry, EntrySettings, Fallbacks, Lead, Leads, Loops, Motion, Ramp, Ramping, Room,
     TabSettings, TabSpacing, Tabs, Ways, directed_moves, trochoid,
 };
-use cut_craft_core::geometry::{
+use powerwhittle_core::geometry::{
     Path, Point, Rect, inside, polyline_closest, polyline_distance, winding,
 };
-use cut_craft_core::params::Anchor;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Tool, cut_points, made_by, project_onto_model};
-use cut_craft_core::{
+use powerwhittle_core::params::Anchor;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Tool, cut_points, made_by, project_onto_model};
+use powerwhittle_core::{
     Change, Command, CommandError, Form, Meta, ensure_positive, tool_does_not_fit,
 };
 use schemars::JsonSchema;
@@ -299,7 +299,7 @@ impl Command for ProfileToolpath {
         }
         let depths = p.tool.pass_depths(depth);
         // tabs stand on the material's bottom, even when the cut goes on into the spoilboard
-        let held = cut_craft_core::entry::tab_depth(depth, doc.job.thickness);
+        let held = powerwhittle_core::entry::tab_depth(depth, doc.job.thickness);
         let mut tab = p.tab.sized(p.tool.pass_depth, held);
         // tabs placed (by Add Tabs or clicks) are the ones cut, however they were spread
         if !p.tab_points.is_empty() {
@@ -419,8 +419,8 @@ fn trochoidal(
     entry: &Entry,
     safe: f64,
     p: &Params,
-    clearing: &cut_craft_core::entry::ClearingSettings,
-) -> Vec<cut_craft_core::toolpath::Move> {
+    clearing: &powerwhittle_core::entry::ClearingSettings,
+) -> Vec<powerwhittle_core::toolpath::Move> {
     let (radius, advance) = clearing.loops.sized(p.tool.diameter);
     let anticlockwise = clearing.loops.anticlockwise();
     let rings: Vec<(Vec<Point>, bool)> = if cut.closed && p.side != Side::On {
@@ -459,7 +459,7 @@ fn trochoidal(
             let mut moves = vec![];
             for (pass, &z) in loop_depths.iter().enumerate() {
                 let way = if pass % 2 == 0 { &loops } else { &back };
-                moves.extend(cut_craft_core::entry::path_moves(
+                moves.extend(powerwhittle_core::entry::path_moves(
                     way,
                     false,
                     &[z],

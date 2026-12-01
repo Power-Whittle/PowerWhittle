@@ -4,10 +4,10 @@
 //! bit moves along, across and up and down. It keeps pace with the Preview Control, so Run,
 //! Pause, the steps and dragging the position move it too.
 
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::Toolpath;
-use cut_craft_rotary::gcode::{Reading, read};
-use cut_craft_rotary::{Cutter, Replay, Speeds, Stock, Voxels};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::Toolpath;
+use powerwhittle_rotary::gcode::{Reading, read};
+use powerwhittle_rotary::{Cutter, Replay, Speeds, Stock, Voxels};
 
 /// About how many cells of material the turning preview cuts at the Detail slider's
 /// `percent`: eight times the points a flat preview takes there, the material being solid
@@ -19,8 +19,8 @@ fn cells(percent: u8) -> usize {
 
 /// What is needed to make a turning preview, taken from the window's thread.
 pub(super) struct Making {
-    post: cut_craft_post::Post,
-    job: cut_craft_core::document::Job,
+    post: powerwhittle_post::Post,
+    job: powerwhittle_core::document::Job,
     reading: Reading,
     stock: Stock,
     speeds: Speeds,
@@ -53,9 +53,9 @@ impl Making {
     /// whose rotary is `axis` (the default without one), its rapids at `rapid` mm/min.
     /// `None` for a flat job or a post that does not wrap onto A.
     pub(super) fn new(
-        job: &cut_craft_core::document::Job,
-        post: cut_craft_post::Post,
-        axis: &cut_craft_core::rotary_axis::RotaryAxis,
+        job: &powerwhittle_core::document::Job,
+        post: powerwhittle_post::Post,
+        axis: &powerwhittle_core::rotary_axis::RotaryAxis,
         rapid: f64,
         earlier: Vec<Toolpath>,
         toolpaths: Vec<Toolpath>,
@@ -89,13 +89,13 @@ impl Making {
             Voxels::cell_for(&self.stock, cells(self.detail)),
         );
         let read_back = |toolpath: &Toolpath| {
-            let mut doc = cut_craft_core::document::Document {
+            let mut doc = powerwhittle_core::document::Document {
                 job: self.job,
-                ..cut_craft_core::document::Document::default()
+                ..powerwhittle_core::document::Document::default()
             };
             doc.toolpaths
-                .insert(cut_craft_core::document::EntityId(1), toolpath.clone());
-            let file = cut_craft_post::File {
+                .insert(powerwhittle_core::document::EntityId(1), toolpath.clone());
+            let file = powerwhittle_post::File {
                 path: std::path::Path::new("preview.nc"),
                 job: None,
                 made: chrono::NaiveDateTime::default(),
@@ -116,7 +116,7 @@ impl Making {
             along_x: self
                 .job
                 .rotary
-                .is_none_or(|r| r.along == cut_craft_core::document::Along::X),
+                .is_none_or(|r| r.along == powerwhittle_core::document::Along::X),
             surface: None,
         }
     }
@@ -203,7 +203,7 @@ impl Turning {
         };
         let placed: Vec<DVec3> = points
             .iter()
-            .map(|&p| self.in_view(cut_craft_rotary::to_machine(p, turn)))
+            .map(|&p| self.in_view(powerwhittle_rotary::to_machine(p, turn)))
             .collect();
         triangles
             .iter()
@@ -212,7 +212,7 @@ impl Turning {
     }
 
     /// Where the bit's tip is in the view, and the bit.
-    pub(super) fn bit(&self) -> Option<(DVec3, &cut_craft_core::toolpath::Tool)> {
+    pub(super) fn bit(&self) -> Option<(DVec3, &powerwhittle_core::toolpath::Tool)> {
         let (pose, cutter) = self.replay.bit()?;
         let tip = self.in_view(DVec3::new(pose.along, pose.across, pose.height));
         Some((tip, cutter.tool()))
@@ -238,7 +238,7 @@ impl super::CutCraftApp {
         let settings = &self.options.toolpaths;
         let thin = |t: Vec<Toolpath>| -> Vec<Toolpath> {
             t.iter()
-                .map(|t| t.thinned(settings.tolerance(cut_craft_core::simplify::family(t))))
+                .map(|t| t.thinned(settings.tolerance(powerwhittle_core::simplify::family(t))))
                 .collect()
         };
         Making::new(
@@ -325,8 +325,8 @@ impl super::CutCraftApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::toolpath::{Move, MoveKind, Tool, ToolShape};
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::toolpath::{Move, MoveKind, Tool, ToolShape};
 
     /// A ring cut round a 40 mm dowel, 5 mm deep, from 20 to 30 along.
     fn ring(along: Along) -> (Job, Toolpath) {
@@ -378,8 +378,8 @@ mod tests {
     fn the_material_is_cut_as_finely_as_the_detail_slider_says() {
         let (job, toolpath) = ring(Along::X);
         let cell = |detail| {
-            let post = cut_craft_post::Post::default_for(&job);
-            let axis = cut_craft_core::rotary_axis::RotaryAxis::default();
+            let post = powerwhittle_post::Post::default_for(&job);
+            let axis = powerwhittle_core::rotary_axis::RotaryAxis::default();
             Making::new(
                 &job,
                 post,
@@ -405,8 +405,8 @@ mod tests {
 
     fn turning(along: Along) -> Turning {
         let (job, toolpath) = ring(along);
-        let post = cut_craft_post::Post::default_for(&job);
-        let axis = cut_craft_core::rotary_axis::RotaryAxis::default();
+        let post = powerwhittle_post::Post::default_for(&job);
+        let axis = powerwhittle_core::rotary_axis::RotaryAxis::default();
         Making::new(&job, post, &axis, 5000.0, vec![], vec![toolpath], 50)
             .expect("a rotary job and a wrapping post")
             .make()
@@ -464,8 +464,8 @@ mod tests {
     #[test]
     fn a_flat_job_or_a_flat_post_has_no_turning_preview() {
         let (job, toolpath) = ring(Along::X);
-        let axis = cut_craft_core::rotary_axis::RotaryAxis::default();
-        let flat = cut_craft_post::Post::default_for(&Job::default());
+        let axis = powerwhittle_core::rotary_axis::RotaryAxis::default();
+        let flat = powerwhittle_post::Post::default_for(&Job::default());
         assert!(
             Making::new(
                 &job,
@@ -478,7 +478,7 @@ mod tests {
             )
             .is_none()
         );
-        let post = cut_craft_post::Post::default_for(&job);
+        let post = powerwhittle_post::Post::default_for(&job);
         assert!(
             Making::new(
                 &Job::default(),

@@ -1,8 +1,8 @@
 //! Move to Level: moves the selected 3D components onto another level of the model, which
 //! changes how they combine with the rest.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -31,7 +31,7 @@ impl Command for MoveToLevel {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         if !doc.levels.contains_key(&p.level) {
-            return Err(cut_craft_core::gone("level"));
+            return Err(powerwhittle_core::gone("level"));
         }
         let picked: Vec<_> = doc
             .selected_components
@@ -54,9 +54,9 @@ impl Command for MoveToLevel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Level;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::component::Level;
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{domed, run_on};
 
     fn dome_picked_two_levels() -> Document {
         let mut doc = domed();
@@ -67,7 +67,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(MoveToLevel, dome_picked_two_levels);
+    powerwhittle_core::contract_tests!(MoveToLevel, dome_picked_two_levels);
 
     #[test]
     fn moves_the_selected_component() {

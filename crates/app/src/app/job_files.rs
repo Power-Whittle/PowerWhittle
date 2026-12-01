@@ -17,7 +17,7 @@ impl CutCraftApp {
         }
         if !self.options.job_defaults.classic_startup {
             self.start_blank_job();
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-new-job",
                 material = self.material_summary()
             ));
@@ -114,13 +114,13 @@ impl CutCraftApp {
         if let Some(path) = template_dialog()
             .set_file_name(format!("template.{TEMPLATE}"))
             .save_file()
-            && let Some(path) = saving_path(&path, &cut_craft_core::file::TEMPLATE_EXTENSIONS)
+            && let Some(path) = saving_path(&path, &powerwhittle_core::file::TEMPLATE_EXTENSIONS)
         {
-            match cut_craft_core::file::write_atomic(
+            match powerwhittle_core::file::write_atomic(
                 &path,
-                &cut_craft_core::file::save_job(&self.doc),
+                &powerwhittle_core::file::save_job(&self.doc),
             ) {
-                Ok(()) => self.status.set_message(&cut_craft_i18n::tr!(
+                Ok(()) => self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-saved-template",
                     path = path.display().to_string()
                 )),
@@ -150,7 +150,7 @@ impl CutCraftApp {
             && let Some(path) = saving_path(&path, &[files::TOOLPATH_TEMPLATE_EXTENSION])
         {
             let template = files::toolpath_template(&self.doc, &ids);
-            let message = match cut_craft_core::file::write_atomic(&path, &template) {
+            let message = match powerwhittle_core::file::write_atomic(&path, &template) {
                 Ok(()) => format!("Saved toolpath template {}", path.display()),
                 Err(e) => crate::messages::could_not_save(&path, &e),
             };
@@ -164,7 +164,7 @@ impl CutCraftApp {
             let change = std::fs::read(&path)
                 .map_err(|e| e.to_string())
                 .and_then(|bytes| files::load_toolpath_template(&self.doc, &bytes))
-                .map_err(cut_craft_core::CommandError::Failed);
+                .map_err(powerwhittle_core::CommandError::Failed);
             self.record(change, &format!("Loaded {}", path.display()));
         }
     }
@@ -195,7 +195,7 @@ impl CutCraftApp {
             }
         }
         let Some(cmd) = self.registry.get(id) else {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-not-made-yet",
                 tool = crate::tool_names::name_of(&self.registry, id)
             ));
@@ -371,7 +371,7 @@ impl CutCraftApp {
         match opened {
             Ok((mut session, doc, history)) => {
                 self.reset_job();
-                let template = cut_craft_core::file::is_template(path);
+                let template = powerwhittle_core::file::is_template(path);
                 if template {
                     // a template opens as a new file: saving asks where, the template stays
                     session.path = None;
@@ -494,7 +494,7 @@ impl CutCraftApp {
                 after_update: false,
             };
             let writing = std::thread::spawn(move || {
-                files::write_recovery(&path, &cut_craft_core::file::save_job(&doc), &note)
+                files::write_recovery(&path, &powerwhittle_core::file::save_job(&doc), &note)
                     .map_err(|e| format!("could not keep a recovery copy: {e}"))
             });
             self.autosave = Some((self.history.revision(), writing));
@@ -532,7 +532,7 @@ impl CutCraftApp {
             path: self.session.path.clone(),
             after_update: true,
         };
-        match files::write_recovery(&path, &cut_craft_core::file::save_job(&self.doc), &note) {
+        match files::write_recovery(&path, &powerwhittle_core::file::save_job(&self.doc), &note) {
             Ok(()) => {
                 self.work_kept_for_update = true;
                 // let go now: the new version may start before this one has closed
@@ -576,7 +576,7 @@ impl CutCraftApp {
         self.new_job();
         if self.screen == Screen::NewJob {
             self.import_after_setup = Some(path.to_owned());
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-set-up-then-import",
                 file = file_name(path).clone()
             ));
@@ -591,7 +591,7 @@ impl CutCraftApp {
             (self.recovery_path, self.recovery_lock) = (Some(own), lock);
         } else {
             (self.recovery_path, self.recovery_lock) = (None, None);
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-no-recovery-copies",
                 path = dir.display().to_string()
             ));
@@ -613,7 +613,7 @@ impl CutCraftApp {
         };
         let note = files::recovery_note(&left);
         let Some((bytes, doc)) = std::fs::read(&left).ok().and_then(|bytes| {
-            let doc = cut_craft_core::file::load_job(&bytes).ok()?;
+            let doc = powerwhittle_core::file::load_job(&bytes).ok()?;
             Some((bytes, doc))
         }) else {
             return false;
@@ -627,7 +627,7 @@ impl CutCraftApp {
         };
         match files::write_recovery(&own, &bytes, &kept_note) {
             Ok(()) => files::remove_recovery(&left, true),
-            Err(e) => self.status.set_message(&cut_craft_i18n::tr!(
+            Err(e) => self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-recovery-copy-not-kept",
                 error = e.to_string()
             )),
@@ -641,7 +641,7 @@ impl CutCraftApp {
         } else {
             // Save goes back to the job's own file when it had one
             self.status
-                .set_message(&cut_craft_i18n::tr!(if self.session.path.is_some() {
+                .set_message(&powerwhittle_i18n::tr!(if self.session.path.is_some() {
                     "status-recovered-save"
                 } else {
                     "status-recovered-save-as"
@@ -737,7 +737,7 @@ impl CutCraftApp {
                 self.options.default_job = Some(job);
                 self.save_options();
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-new-jobs-start-so"));
+                    .set_message(&powerwhittle_i18n::tr!("status-new-jobs-start-so"));
             }
             Err(e) => form.error = Some(e),
         }
@@ -762,7 +762,7 @@ impl CutCraftApp {
                 self.picked_constraint = None;
                 self.screen = Screen::Job;
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-new-job-created"));
+                    .set_message(&powerwhittle_i18n::tr!("status-new-job-created"));
                 self.status.current_tool = self.tool_label("select");
                 if let Some(path) = self.import_after_setup.take() {
                     self.import_file(&path);
@@ -793,7 +793,7 @@ impl CutCraftApp {
             let result = files::export(&self.registry, id, &self.doc, &path);
             self.status.set_message(&result.map_or_else(
                 |e| e,
-                |()| cut_craft_i18n::tr!("status-exported", path = path.display().to_string()),
+                |()| powerwhittle_i18n::tr!("status-exported", path = path.display().to_string()),
             ));
         }
     }
@@ -825,7 +825,7 @@ impl CutCraftApp {
             None => dialog,
         };
         if let Some(path) = dialog.save_file()
-            && let Some(path) = saving_path(&path, &cut_craft_core::file::JOB_EXTENSIONS)
+            && let Some(path) = saving_path(&path, &powerwhittle_core::file::JOB_EXTENSIONS)
         {
             self.save_to(&path);
         }
@@ -878,7 +878,9 @@ impl CutCraftApp {
                 let path = self.session.path.clone().or_else(|| {
                     filtered_dialog(Dialog::SaveJob, &self.registry)
                         .save_file()
-                        .and_then(|path| saving_path(&path, &cut_craft_core::file::JOB_EXTENSIONS))
+                        .and_then(|path| {
+                            saving_path(&path, &powerwhittle_core::file::JOB_EXTENSIONS)
+                        })
                 });
                 match path {
                     Some(path) => self.save_to(&path),
@@ -895,7 +897,7 @@ impl CutCraftApp {
 /// A form's starting bit, when it is the bare default ([`Tool::default`]), made the
 /// starter bit ([`Tool::starter`]): the same 6 mm end mill with its flute length and shank.
 pub(super) fn starter_tool(params: &mut Value) {
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::toolpath::Tool;
     let bare = serde_json::to_value(Tool::default()).expect("tools serialize");
     if let Some(tool) = params.get_mut("tool").filter(|t| **t == bare) {
         *tool = serde_json::to_value(Tool::starter()).expect("tools serialize");

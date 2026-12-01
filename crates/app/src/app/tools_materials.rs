@@ -17,7 +17,7 @@ impl CutCraftApp {
             match files::load_materials(path) {
                 Ok(lib) => self.materials = lib,
                 Err(e) => {
-                    self.status.set_message(&cut_craft_i18n::tr!(
+                    self.status.set_message(&powerwhittle_i18n::tr!(
                         "status-materials-not-saved",
                         error = e.clone()
                     ));
@@ -83,7 +83,7 @@ impl CutCraftApp {
                         for line in &report {
                             log::warn!("joining a bit's per-material copies: {line}");
                         }
-                        self.status.set_message(&cut_craft_i18n::tr!(
+                        self.status.set_message(&powerwhittle_i18n::tr!(
                             "status-bits-joined",
                             first = first.clone(),
                             more = report.len() - 1
@@ -91,7 +91,7 @@ impl CutCraftApp {
                     }
                 }
                 Err(e) => {
-                    self.status.set_message(&cut_craft_i18n::tr!(
+                    self.status.set_message(&powerwhittle_i18n::tr!(
                         "status-tools-not-saved",
                         error = e.clone()
                     ));
@@ -103,7 +103,7 @@ impl CutCraftApp {
 
     /// A database tool as a toolpath over the selected vectors cuts with it: for the hardest
     /// material they are on (their layers', else Job Setup's), else the active material.
-    pub(super) fn pick_tool(&self, name: &str) -> Option<cut_craft_core::toolpath::Tool> {
+    pub(super) fn pick_tool(&self, name: &str) -> Option<powerwhittle_core::toolpath::Tool> {
         let material = self
             .doc
             .cutting_material(self.doc.selection.iter().copied(), &self.materials);
@@ -115,14 +115,14 @@ impl CutCraftApp {
     pub(super) fn choose_tool(&mut self, name: &str) {
         let picked = self.pick_tool(name);
         if let (Some(form), Some(mut tool)) = (&mut self.form, picked) {
-            let before = serde_json::from_value::<cut_craft_core::toolpath::Tool>(
+            let before = serde_json::from_value::<powerwhittle_core::toolpath::Tool>(
                 form.params["tool"].clone(),
             )
             .ok();
             if let Some(before) = before
                 && !super::passes::keep_step(&before, &mut tool)
             {
-                self.status.set_message(&cut_craft_i18n::tr!(
+                self.status.set_message(&powerwhittle_i18n::tr!(
                     "passes-step-dropped",
                     name = tool.name.clone()
                 ));
@@ -133,13 +133,13 @@ impl CutCraftApp {
 
     /// The Bit Library window, `manager`, with the active machine's tool changer, its
     /// tools loaded with the tools.
-    pub(super) fn open_tool_manager(&mut self, mut manager: cut_craft_tool_database::Manager) {
+    pub(super) fn open_tool_manager(&mut self, mut manager: powerwhittle_tool_database::Manager) {
         manager.library = self.materials.clone();
         manager.changer = self
             .machines
             .active()
             .filter(|m| !m.slots.is_empty())
-            .map(|m| cut_craft_tool_database::Changer {
+            .map(|m| powerwhittle_tool_database::Changer {
                 machine: m.name.clone(),
                 slots: m.slots.clone(),
             });
@@ -156,12 +156,12 @@ impl CutCraftApp {
     /// gives the form the tool shown, with its own feeds, speeds and pass depth. A toolpath
     /// form's offers only lasers for a laser toolpath, and only bits for any other.
     pub(super) fn select_tool(&mut self, current: &str) {
-        let mut manager = cut_craft_tool_database::Manager::selecting(&self.tools, current);
+        let mut manager = powerwhittle_tool_database::Manager::selecting(&self.tools, current);
         manager.lasers = self
             .form
             .as_ref()
             .filter(|f| f.kind.is_toolpath())
-            .map(|f| f.kind.needs() == cut_craft_core::Needs::Laser);
+            .map(|f| f.kind.needs() == powerwhittle_core::Needs::Laser);
         self.open_tool_manager(manager);
         self.picking = None;
     }
@@ -194,7 +194,7 @@ impl CutCraftApp {
         if let Some(manager) = &mut self.tool_manager {
             manager.pick = name
                 .and_then(|n| manager.draft.index_of(&n))
-                .map(cut_craft_tool_database::Pick::Tool);
+                .map(powerwhittle_tool_database::Pick::Tool);
         }
     }
 

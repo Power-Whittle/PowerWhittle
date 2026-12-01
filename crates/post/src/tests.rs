@@ -35,9 +35,9 @@ fn every_old_rotary_name_is_renamed_to_a_post_cut_craft_has() {
 }
 
 use super::*;
-use cut_craft_core::Change;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, Toolpath};
+use powerwhittle_core::Change;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 
 mod arcs;
 mod rotary;
@@ -138,12 +138,12 @@ fn toolpath(name: &str, tool: &str) -> Toolpath {
 }
 
 fn render(post: &str, toolpaths: Vec<Toolpath>) -> Vec<String> {
-    render_for(post, cut_craft_core::document::Job::default(), toolpaths)
+    render_for(post, powerwhittle_core::document::Job::default(), toolpaths)
 }
 
 fn render_for(
     post: &str,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     toolpaths: Vec<Toolpath>,
 ) -> Vec<String> {
     let post = Post::parse(post).unwrap();
@@ -153,7 +153,7 @@ fn render_for(
 
 fn render_with(
     post: &Post,
-    job: cut_craft_core::document::Job,
+    job: powerwhittle_core::document::Job,
     toolpaths: Vec<Toolpath>,
 ) -> Vec<String> {
     let mut doc = Document {
@@ -233,7 +233,7 @@ fn a_post_without_laser_support_refuses_laser_toolpaths() {
 
 #[test]
 fn z_zero_on_the_machine_bed_raises_every_z_by_the_thickness() {
-    use cut_craft_core::document::{Job, ZZero};
+    use powerwhittle_core::document::{Job, ZZero};
     let job = Job {
         z_zero: ZZero::MachineBed,
         thickness: 20.0,
@@ -322,7 +322,7 @@ fn a_new_tool_uses_the_toolchange_block() {
 fn the_first_rapid_after_a_tool_change_always_says_its_height() {
     // the bit is set to a new Z zero during the change, so the machine must not be
     // left to move sideways at whatever height it was zeroed at
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let posts: Vec<Post> = BUILT_IN
         .iter()
@@ -354,7 +354,7 @@ fn the_first_rapid_after_a_tool_change_always_says_its_height() {
 
 #[test]
 fn pausing_for_tools_swaps_a_tool_changer_for_a_stop_to_change_by_hand() {
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let atc = Post::parse(include_str!("../posts/fluidnc_atc_mm.pp")).unwrap();
     assert!(!atc.pauses_for_tools(), "an ATC post changes tools itself");
@@ -388,7 +388,7 @@ fn pausing_for_tools_swaps_a_tool_changer_for_a_stop_to_change_by_hand() {
 
 #[test]
 fn a_pause_can_take_the_head_to_the_change_position_and_wait_as_long_as_asked() {
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let pause = Pause {
         spin_up: Some(7.5),
@@ -447,7 +447,7 @@ fn a_pause_can_take_the_head_to_the_change_position_and_wait_as_long_as_asked() 
 fn the_spin_up_after_a_pause_is_in_the_units_the_post_gives_its_dwells() {
     // a controller that reads G4 P in milliseconds (Mach3's "dwell in ms", Fanuc style):
     // its post says so with a multiplier, and the spin-up follows it, never 3 ms for 3 s
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let ms = Post::parse(&format!(
         "{BASIC}\nVAR DWELL_TIME = [DWELL|A|P|1.0|1000]\nbegin DWELL_MOVE\n\"G4 [DWELL]\"\n"
@@ -482,7 +482,7 @@ fn the_spin_up_after_a_pause_is_in_the_units_the_post_gives_its_dwells() {
 fn after_the_change_position_the_next_move_says_both_x_and_y() {
     // the last toolpath ends at X25.4 Y25.4 and the next starts at X0 Y0; a post that only
     // prints what changed must not leave out X or Y the head is no longer at
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let grbl = Post::parse(include_str!("../posts/grbl_arcs_mm.pp")).unwrap();
     let pause = Pause {
@@ -504,7 +504,7 @@ fn after_the_change_position_the_next_move_says_both_x_and_y() {
 #[test]
 fn a_post_writing_its_own_letters_still_gets_them_at_a_pause() {
     // `X[X]` and `G4 P[DWELL]` posts give their formats no letter
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let bare = Post::parse(
         "POST_NAME = \"Bare (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
@@ -526,7 +526,7 @@ fn a_post_writing_its_own_letters_still_gets_them_at_a_pause() {
 
 #[test]
 fn the_spin_up_waits_after_spindle_on_when_the_tool_change_does_not_start_it() {
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
     let post = Post::parse(
         "POST_NAME = \"Own pause (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
@@ -613,8 +613,8 @@ fn unsupported_variables_are_named_not_ignored() {
 }
 
 /// A rotary job 100 mm round (so 1 mm is 3.6 degrees), zeroed on its axis.
-fn hundred_round() -> cut_craft_core::document::Job {
-    use cut_craft_core::document::{Along, Job, ZZero};
+fn hundred_round() -> powerwhittle_core::document::Job {
+    use powerwhittle_core::document::{Along, Job, ZZero};
     Job {
         z_zero: ZZero::MachineBed,
         ..Job::rotary(300.0, 100.0 / std::f64::consts::PI, Along::X)
@@ -622,7 +622,7 @@ fn hundred_round() -> cut_craft_core::document::Job {
 }
 
 /// Renders through the default post for `job`.
-fn render_default(job: cut_craft_core::document::Job, toolpaths: Vec<Toolpath>) -> String {
+fn render_default(job: powerwhittle_core::document::Job, toolpaths: Vec<Toolpath>) -> String {
     let mut doc = Document {
         job,
         ..Document::default()
@@ -646,7 +646,7 @@ fn render_default(job: cut_craft_core::document::Job, toolpaths: Vec<Toolpath>) 
 #[test]
 fn the_default_post_is_fluidnc_with_a_tool_changer() {
     let g = render_default(
-        cut_craft_core::document::Job::default(),
+        powerwhittle_core::document::Job::default(),
         vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")],
     );
     assert!(g.contains("M6 T1") && g.contains("M6 T2"), "{g}");
@@ -658,7 +658,7 @@ fn a_post_changes_tools_only_with_a_toolchange_block() {
     assert!(Post::parse(BASIC).unwrap().changes_tools());
     let without = BASIC.replace("begin TOOLCHANGE", "begin UNUSED_BLOCK");
     assert!(!Post::parse(&without).unwrap().changes_tools());
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     assert!(Post::default_for(&job).changes_tools());
 }
 
@@ -696,9 +696,9 @@ fn a_dwelling_drill_waits_after_each_plunge_where_the_post_can() {
 
 #[test]
 fn rotary_jobs_get_the_default_post_wrapped_onto_a() {
-    use cut_craft_core::document::Along;
+    use powerwhittle_core::document::Along;
     let round = |along| {
-        let job = cut_craft_core::document::Job::rotary(300.0, 50.0, along);
+        let job = powerwhittle_core::document::Job::rotary(300.0, 50.0, along);
         render_default(job, vec![toolpath("P", "T")])
     };
     // 25.4 mm round a 50 mm cylinder is 58.213 degrees
@@ -859,7 +859,7 @@ fn a_tool_changer_numbers_tools_by_their_slot_and_a_manual_bit_0() {
 
 #[test]
 fn every_made_variant_writes_its_units_tool_changes_arcs_and_wrapping() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut names: Vec<String> = BUILT_IN
         .iter()
         .map(|(_, text)| Post::parse(text).unwrap().name)
@@ -942,7 +942,7 @@ fn posts_without_moves_are_rejected() {
 /// A five-drill bank toolpath of two plunges: holes 0..5 at x = 0, 32... 128, then
 /// holes 5 and 6 at x = 160 and 192, each drilled straight down 10 mm.
 fn bank_toolpath() -> Toolpath {
-    use cut_craft_core::drill_bank::{Arm, BankHit, BankToolpath, DrillBank, DrillId};
+    use powerwhittle_core::drill_bank::{Arm, BankHit, BankToolpath, DrillBank, DrillId};
     let bank = DrillBank::new(5, 0, 32.0, 5.0);
     let mut moves = vec![];
     for i in 0..7_i32 {
@@ -959,14 +959,14 @@ fn bank_toolpath() -> Toolpath {
         BankHit {
             start: 0,
             end: 15,
-            head: cut_craft_core::geometry::Point::new(64.0, 0.0),
+            head: powerwhittle_core::geometry::Point::new(64.0, 0.0),
             drills: (0..5).map(h).collect(),
         },
         BankHit {
             start: 15,
             end: 21,
             // the reference (middle) drill two pitches before the first hole
-            head: cut_craft_core::geometry::Point::new(224.0, 0.0),
+            head: powerwhittle_core::geometry::Point::new(224.0, 0.0),
             drills: vec![h(0), h(1)],
         },
     ];

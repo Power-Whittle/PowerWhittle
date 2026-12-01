@@ -5,8 +5,8 @@
 //! (`crate::addons`). The High detail model (Depth Anything V2 Large) is an optional
 //! extra download, offered in Relief from Photo's form.
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::EntityId;
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::EntityId;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -87,7 +87,7 @@ impl FetchingDetail {
         std::thread::Builder::new()
             .name("depth high detail".into())
             .spawn(move || {
-                let done = cut_craft_updater::addon::fetch_optional(
+                let done = powerwhittle_updater::addon::fetch_optional(
                     &addons,
                     ADDON_ID,
                     WEIGHTS_DETAILED,
@@ -199,9 +199,9 @@ impl Estimating {
         let (send, answer) = mpsc::channel();
         let photo = bitmap.clone();
         let (installed, bitmap, ctx) = (installed.clone(), bitmap.clone(), ctx.clone());
-        cut_craft_core::work::background("depth estimate", move || {
+        powerwhittle_core::work::background("depth estimate", move || {
             // the add-on's own program does the calculating; this thread only waits on it
-            let made = cut_craft_core::work::waiting(|| run(&installed, &png, &bitmap));
+            let made = powerwhittle_core::work::waiting(|| run(&installed, &png, &bitmap));
             let _ = send.send(made);
             ctx.request_repaint();
         })
@@ -271,7 +271,7 @@ fn run(installed: &Installed, png: &[u8], bitmap: &Bitmap) -> Result<Vec<f32>, S
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::geometry::{Point, Rect};
 
     fn picture(rgb: Vec<u8>) -> Bitmap {
         Bitmap {

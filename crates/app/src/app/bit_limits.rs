@@ -4,8 +4,8 @@
 //! asks for on its own copy of the bit.
 
 use super::{HoverHint, Tool, ToolDatabase, Value, egui, tr, trimmed};
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::document::Units;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::document::Units;
 
 /// Which of a bit's two stepovers a toolpath steps by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

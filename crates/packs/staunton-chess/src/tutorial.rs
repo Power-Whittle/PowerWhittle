@@ -8,12 +8,12 @@
 
 use crate::profile::Piece;
 use crate::shape::Shape;
-use cut_craft_core::Change;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Document, DoubleSided, Flip, GapFrom, Job, ModelPosition};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::toolpath::{Tool, ToolShape};
-use cut_craft_core::{Command as _, CommandError};
+use powerwhittle_core::Change;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Document, DoubleSided, Flip, GapFrom, Job, ModelPosition};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::toolpath::{Tool, ToolShape};
+use powerwhittle_core::{Command as _, CommandError};
 
 /// The wood: 1½″ thick, just big enough for the knight, its tabs and the frame.
 pub const THICKNESS: f64 = 38.1;
@@ -268,7 +268,7 @@ pub fn job() -> Result<Document, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::file;
+    use powerwhittle_core::file;
 
     fn deepest(doc: &Document, name_starts: &str) -> f64 {
         let tp = (doc.toolpaths.values())

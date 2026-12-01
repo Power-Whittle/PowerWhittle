@@ -2,9 +2,9 @@
 //! offset's radius in 3D; the components it came from are hidden. Only the shape grows: the
 //! empty job round it stays empty.
 
-use cut_craft_core::component::{model_component, model_shape_at_resolution, shown_components};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::{model_component, model_shape_at_resolution, shown_components};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -134,10 +134,10 @@ impl Command for OffsetModel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(OffsetModel, domed);
+    powerwhittle_core::contract_tests!(OffsetModel, domed);
 
     fn offset(distance: f64, clip: bool) -> Document {
         let mut doc = domed();
@@ -196,7 +196,8 @@ mod tests {
     #[test]
     fn needs_a_distance_and_a_model() {
         assert!(
-            cut_craft_core::testing::rejection::<OffsetModel>(&Params::default()).contains("model")
+            powerwhittle_core::testing::rejection::<OffsetModel>(&Params::default())
+                .contains("model")
         );
         let p = Params {
             distance: 0.0,

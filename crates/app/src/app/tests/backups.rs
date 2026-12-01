@@ -21,8 +21,8 @@ fn back_up_settings_lists_every_part_ticked_and_cancel_closes_it() {
     h.choose_on_menu_bar("Help", &["Back Up Settings…"]);
     h.frame(vec![]);
     h.frame(vec![]);
-    for part in cut_craft_backup::Part::ALL {
-        let name = cut_craft_i18n::tr(part.key());
+    for part in powerwhittle_backup::Part::ALL {
+        let name = powerwhittle_i18n::tr(part.key());
         assert!(h.text_at(&name).is_some(), "{name}: {:?}", h.texts());
     }
     assert!(h.text_at("Include the Web API access token").is_some());
@@ -50,7 +50,7 @@ fn changing_the_window_layout_backs_up_first_and_options_lists_it() {
     assert_eq!(kept.len(), 1);
     assert_eq!(
         kept[0].manifest.reason,
-        cut_craft_backup::Reason::BeforeLayoutChange
+        powerwhittle_backup::Reason::BeforeLayoutChange
     );
     // picking the layout already in use changes nothing, so backs up nothing
     h.set_layout(other);

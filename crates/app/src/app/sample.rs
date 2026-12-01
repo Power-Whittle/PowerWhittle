@@ -3,7 +3,7 @@
 //! first minute. PowerWhittle's own (see `re/SPEC.md`, Start page).
 
 use super::{CutCraftApp, Screen, View};
-use cut_craft_core::document::Document;
+use powerwhittle_core::document::Document;
 use serde_json::{Value, json};
 
 /// The sign's drawing: the job, the word (as Draw Text made it, so Edit Text can change it)
@@ -32,7 +32,7 @@ const TABS: u32 = 4;
 
 /// The sign's drawing.
 pub(super) fn sign() -> Document {
-    cut_craft_core::file::load_job(SIGN).expect("the sample sign opens")
+    powerwhittle_core::file::load_job(SIGN).expect("the sample sign opens")
 }
 
 impl CutCraftApp {
@@ -51,13 +51,13 @@ impl CutCraftApp {
         match self.sample_toolpaths() {
             Ok(()) => self
                 .status
-                .set_message(&cut_craft_i18n::tr!("status-sample-opened")),
-            Err(e) => self.status.set_message(&cut_craft_i18n::tr!(
+                .set_message(&powerwhittle_i18n::tr!("status-sample-opened")),
+            Err(e) => self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-sample-toolpaths-not-made",
                 error = e.clone()
             )),
         }
-        self.doc.selection = cut_craft_core::selection::Selection::new();
+        self.doc.selection = powerwhittle_core::selection::Selection::new();
         self.form = None;
         // opened, not edited: closing it asks nothing
         (self.history, self.session) = Default::default();
@@ -115,18 +115,18 @@ impl CutCraftApp {
 }
 
 /// Writes `assets/sample-sign.ccjob` again, from Draw Text in `WORD_FONT` (installed where it
-/// runs) and Draw Rectangle: `cargo test -p cut-craft make_sample_sign -- --ignored`.
+/// runs) and Draw Rectangle: `cargo test -p powerwhittle make_sample_sign -- --ignored`.
 #[test]
 #[ignore = "rewrites the sample's drawing; needs the DejaVu Sans font"]
 fn make_sample_sign() {
-    use cut_craft_core::geometry::{Path, Rect};
+    use powerwhittle_core::geometry::{Path, Rect};
     let mut app = CutCraftApp::new();
     let [width, height, thickness] = SIZE;
-    app.doc.job = cut_craft_core::document::Job {
+    app.doc.job = powerwhittle_core::document::Job {
         width,
         height,
         thickness,
-        ..cut_craft_core::document::Job::default()
+        ..powerwhittle_core::document::Job::default()
     };
     let rectangle = json!({
         "x": BORDER_INSET, "y": BORDER_INSET,
@@ -153,10 +153,10 @@ fn make_sample_sign() {
         (height - b.size().y) / 2.0 - b.min.y,
     ];
     app.apply("draw_text", &text(at)).unwrap();
-    app.doc.selection = cut_craft_core::selection::Selection::new();
+    app.doc.selection = powerwhittle_core::selection::Selection::new();
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/sample-sign.ccjob");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, cut_craft_core::file::save_job(&app.doc)).unwrap();
+    std::fs::write(&path, powerwhittle_core::file::save_job(&app.doc)).unwrap();
 }
 
 #[test]
@@ -165,9 +165,9 @@ fn the_word_sits_inside_the_border_clear_of_its_cut() {
     let bounds: Vec<_> = doc
         .vectors
         .values()
-        .map(cut_craft_core::geometry::Path::bounds)
+        .map(powerwhittle_core::geometry::Path::bounds)
         .collect();
-    let area = |b: &cut_craft_core::geometry::Rect| b.size().x * b.size().y;
+    let area = |b: &powerwhittle_core::geometry::Rect| b.size().x * b.size().y;
     let border = *bounds
         .iter()
         .max_by(|a, b| area(a).total_cmp(&area(b)))

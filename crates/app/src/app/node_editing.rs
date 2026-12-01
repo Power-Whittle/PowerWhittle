@@ -26,8 +26,8 @@ impl CutCraftApp {
                 .node_target(drag.start, reach)
                 .and_then(|t| {
                     let path = &self.doc.vectors[&t.vector];
-                    let k = cut_craft_core::nodes::node_near(path, drag.start, reach)?;
-                    Some(cut_craft_core::nodes::move_node(path, k, drag.end))
+                    let k = powerwhittle_core::nodes::node_near(path, drag.start, reach)?;
+                    Some(powerwhittle_core::nodes::move_node(path, k, drag.end))
                 })
                 .into_iter()
                 .collect(),
@@ -37,7 +37,7 @@ impl CutCraftApp {
             .doc
             .selection
             .iter()
-            .flat_map(|id| cut_craft_core::nodes::nodes(&self.doc.vectors[id]))
+            .flat_map(|id| powerwhittle_core::nodes::nodes(&self.doc.vectors[id]))
             .collect();
         // the mirror lines, through the selection's middle and past its box
         if let Some(b) = self.doc.selection_bounds() {
@@ -63,7 +63,7 @@ impl CutCraftApp {
             .selection
             .iter()
             .filter(|id| self.doc.editable(**id))
-            .flat_map(|id| cut_craft_core::nodes::handles(&self.doc.vectors[id]))
+            .flat_map(|id| powerwhittle_core::nodes::handles(&self.doc.vectors[id]))
             .map(|h| (h.node, h.at))
             .collect();
         Overlay::Nodes {
@@ -85,11 +85,11 @@ impl CutCraftApp {
                 .map(|id| &self.doc.vectors[id])
         };
         let d = editable()
-            .flat_map(cut_craft_core::nodes::handles)
+            .flat_map(powerwhittle_core::nodes::handles)
             .map(|h| h.at.distance(at))
             .min_by(f64::total_cmp)?;
         let node_nearer = editable()
-            .flat_map(cut_craft_core::nodes::nodes)
+            .flat_map(powerwhittle_core::nodes::nodes)
             .any(|q| q.distance(at) <= d);
         (!node_nearer).then_some(d)
     }
@@ -97,7 +97,7 @@ impl CutCraftApp {
     /// Move Handle's params when `drag` starts on a selected vector's Bézier handle (nearer
     /// it than to any node: a tie goes to the node, so a handle lying on its node leaves the node draggable).
     pub(super) fn handle_move(&self, drag: Drag, reach: f64) -> Option<Value> {
-        use cut_craft_core::nodes::{handle_near, nodes};
+        use powerwhittle_core::nodes::{handle_near, nodes};
         let (vector, d) = self
             .doc
             .selection
@@ -116,12 +116,12 @@ impl CutCraftApp {
         if node_nearer {
             return None;
         }
-        let from = cut_craft_core::nodes::NodeAt {
+        let from = powerwhittle_core::nodes::NodeAt {
             vector,
-            at: cut_craft_core::params::Xy::new(drag.start.x, drag.start.y),
+            at: powerwhittle_core::params::Xy::new(drag.start.x, drag.start.y),
             reach,
         };
-        let to = cut_craft_core::params::Xy::new(drag.end.x, drag.end.y);
+        let to = powerwhittle_core::params::Xy::new(drag.end.x, drag.end.y);
         Some(serde_json::json!({ "from": from, "to": to }))
     }
 
@@ -135,24 +135,24 @@ impl CutCraftApp {
             let by = drag.end - drag.start;
             serde_json::json!({
                 "nodes": self.picked_nodes,
-                "by": cut_craft_core::params::Xy::new(by.x, by.y),
+                "by": powerwhittle_core::params::Xy::new(by.x, by.y),
             })
         })
     }
 
     /// The nodes of the selected, editable vectors inside the box `rect`, for Move Nodes.
-    pub(super) fn nodes_in(&self, rect: Rect) -> Vec<cut_craft_core::nodes::NodeAt> {
+    pub(super) fn nodes_in(&self, rect: Rect) -> Vec<powerwhittle_core::nodes::NodeAt> {
         self.doc
             .selection
             .iter()
             .filter(|id| self.doc.editable(**id))
             .flat_map(|&vector| {
-                cut_craft_core::nodes::nodes(&self.doc.vectors[&vector])
+                powerwhittle_core::nodes::nodes(&self.doc.vectors[&vector])
                     .into_iter()
                     .filter(|p| rect.contains(*p))
-                    .map(move |p| cut_craft_core::nodes::NodeAt {
+                    .map(move |p| powerwhittle_core::nodes::NodeAt {
                         vector,
-                        at: cut_craft_core::params::Xy::new(p.x, p.y),
+                        at: powerwhittle_core::params::Xy::new(p.x, p.y),
                         reach: 1e-6,
                     })
             })
@@ -173,7 +173,7 @@ impl CutCraftApp {
             match self.apply("move_nodes", &params) {
                 Ok(()) => {
                     for n in &mut self.picked_nodes {
-                        n.at = cut_craft_core::params::Xy::new(n.at.x + by.x, n.at.y + by.y);
+                        n.at = powerwhittle_core::params::Xy::new(n.at.x + by.x, n.at.y + by.y);
                     }
                 }
                 Err(e) => self.status.set_message(&e),
@@ -202,19 +202,19 @@ impl CutCraftApp {
         &self,
         at: Point,
         reach: f64,
-    ) -> Option<cut_craft_core::nodes::NodeAt> {
+    ) -> Option<powerwhittle_core::nodes::NodeAt> {
         self.doc
             .selection
             .iter()
             .find(|id| {
                 let path = &self.doc.vectors[id];
                 self.doc.editable(**id)
-                    && (cut_craft_core::nodes::node_near(path, at, reach).is_some()
-                        || cut_craft_core::nodes::span_near(path, at, reach).is_some())
+                    && (powerwhittle_core::nodes::node_near(path, at, reach).is_some()
+                        || powerwhittle_core::nodes::span_near(path, at, reach).is_some())
             })
-            .map(|&vector| cut_craft_core::nodes::NodeAt {
+            .map(|&vector| powerwhittle_core::nodes::NodeAt {
                 vector,
-                at: cut_craft_core::params::Xy::new(at.x, at.y),
+                at: powerwhittle_core::params::Xy::new(at.x, at.y),
                 reach,
             })
     }
@@ -222,8 +222,8 @@ impl CutCraftApp {
     /// Move Node's params when `drag` starts on a selected vector's node.
     pub(super) fn node_move(&self, drag: Drag, reach: f64) -> Option<Value> {
         let target = self.node_target(drag.start, reach)?;
-        cut_craft_core::nodes::node_near(&self.doc.vectors[&target.vector], drag.start, reach)?;
-        let to = cut_craft_core::params::Xy::new(drag.end.x, drag.end.y);
+        powerwhittle_core::nodes::node_near(&self.doc.vectors[&target.vector], drag.start, reach)?;
+        let to = powerwhittle_core::params::Xy::new(drag.end.x, drag.end.y);
         Some(serde_json::json!({ "from": target, "to": to }))
     }
 }

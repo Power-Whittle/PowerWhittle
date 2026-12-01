@@ -13,7 +13,7 @@ pub mod window;
 pub use csv::plan_csv;
 mod csv;
 
-use cut_craft_core::cut_list::{CutList, CutSettings};
+use powerwhittle_core::cut_list::{CutList, CutSettings};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -128,8 +128,8 @@ impl Running {
     ) -> Result<Self, String> {
         let (send, answer) = mpsc::channel();
         let ctx = ctx.clone();
-        cut_craft_core::work::background("cut list optimizer", move || {
-            let plan = cut_craft_core::work::waiting(|| run(&program, &request));
+        powerwhittle_core::work::background("cut list optimizer", move || {
+            let plan = powerwhittle_core::work::waiting(|| run(&program, &request));
             let _ = send.send(plan);
             ctx.request_repaint();
         })
@@ -152,7 +152,7 @@ impl Running {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::cut_list::{CutPiece, CutStock};
+    use powerwhittle_core::cut_list::{CutPiece, CutStock};
 
     fn list() -> CutList {
         CutList {
@@ -193,15 +193,15 @@ mod tests {
     #[test]
     fn a_sheet_s_areas_go_to_the_add_on_but_never_its_photo() {
         let mut l = list();
-        l.stock[0].areas.push(cut_craft_core::cut_list::Area {
+        l.stock[0].areas.push(powerwhittle_core::cut_list::Area {
             x: 100.0,
             y: 100.0,
             length: 50.0,
             width: 30.0,
-            kind: cut_craft_core::cut_list::AreaKind::Keep,
+            kind: powerwhittle_core::cut_list::AreaKind::Keep,
             ..Default::default()
         });
-        l.stock[0].photo = Some(cut_craft_core::cut_list::SheetPhoto {
+        l.stock[0].photo = Some(powerwhittle_core::cut_list::SheetPhoto {
             jpeg: "AAAA".into(),
             ..Default::default()
         });

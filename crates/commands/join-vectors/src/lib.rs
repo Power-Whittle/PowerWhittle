@@ -1,9 +1,9 @@
 //! Join Vectors: joins selected open vectors whose ends lie close together into one longer
 //! vector, closing it when its ends meet.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -113,7 +113,7 @@ fn try_join(a: &Path, b: &Path, tol: f64) -> Option<Path> {
 mod tests {
     use super::*;
 
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
 
     fn line(a: (f64, f64), b: (f64, f64)) -> Path {
         Path::polyline(&[Point::new(a.0, a.1), Point::new(b.0, b.1)], false)
@@ -180,5 +180,5 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(JoinVectors, touching_lines);
+    powerwhittle_core::contract_tests!(JoinVectors, touching_lines);
 }

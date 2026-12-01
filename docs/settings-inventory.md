@@ -149,14 +149,14 @@ Grouped, with the reason.
    (Done: Advanced ▸ *Curve accuracy for toolpaths* 10 µm (also the post's arc fitting),
    *3D roughing accuracy* 10 µm, *3D finishing accuracy* 2 µm (warned: raising it can gouge),
    *Rest machining threshold* 50 µm, *Nesting: most sheets added* 50 and *most filler parts*
-   2000, handed to the toolpath code through `cut_craft_core::accuracy`. Shown in whole
+   2000, handed to the toolpath code through `powerwhittle_core::accuracy`. Shown in whole
    micrometres so inch users don't see 0.0000787 in. `toolpath::HALVINGS` stays a constant.
    Drawing on screen keeps `polygon::TOLERANCE`. Toolpaths already made keep the accuracy
    they were made with until recalculated.)
 9. Gadgets (Advanced): Lua limits.
    (Done: Advanced ▸ *Gadgets: most work* 200 million steps (10 to 5000), *most memory*
    64 MB (8 to 1024) and *most commands in one run* 10,000 (100 to 1,000,000), handed to
-   gadget runs through `cut_craft_scripting::set_gadget_limits`. Reading a gadget's name and
+   gadget runs through `powerwhittle_scripting::set_gadget_limits`. Reading a gadget's name and
    settings when the list loads keeps the standard limits.)
 10. Tool form fields: sculpt brush feel, merged grid rows, PDF line width.
     (Done: Sculpt ▸ Brush Feel *Dab spacing* 12.5%, *Build-up rate* 5% and *Custom brush depth*

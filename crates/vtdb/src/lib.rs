@@ -10,7 +10,7 @@
 //! makes a thread mill (none seen); each geometry has a placeholder entry with no material
 //! and no feed, and one with data for the file's one material and machine. All [inf].
 
-use cut_craft_core::toolpath::{RateUnits, Tool, ToolDatabase, ToolGroup, ToolShape};
+use powerwhittle_core::toolpath::{RateUnits, Tool, ToolDatabase, ToolGroup, ToolShape};
 use rusqlite::{Connection, OpenFlags};
 use std::collections::HashMap;
 use std::path::Path;
@@ -231,9 +231,9 @@ impl Row {
             drill_only: self.tool_type == 6,
             rate_units: per,
             units: if self.units == 1 {
-                cut_craft_core::document::Units::Inch
+                powerwhittle_core::document::Units::Inch
             } else {
-                cut_craft_core::document::Units::Mm
+                powerwhittle_core::document::Units::Mm
             },
             tooth_size: tooth.map_or(base.tooth_size, |s| s * scale),
             tooth_offset: self
@@ -492,7 +492,7 @@ mod tests {
     /// part of the repo).
     #[test]
     fn vendor_databases_read_when_given() {
-        let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
+        let Some(dir) = powerwhittle_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
             return;
         };
         let Ok(entries) = std::fs::read_dir(dir) else {

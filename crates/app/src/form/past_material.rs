@@ -2,9 +2,9 @@
 //! line saying how far into the spoilboard the bit goes, and amber at exactly the thickness
 //! (a clean cut right through, where the part comes loose without tabs).
 
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// The toolpath settings that say how far below the material's surface a cut goes, each with

@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::Change;
-use cut_craft_core::toolpath::{Tool, Toolpath};
-use cut_craft_machines::Firmware;
 use files::ToolChanges;
+use powerwhittle_core::Change;
+use powerwhittle_core::toolpath::{Tool, Toolpath};
+use powerwhittle_machines::Firmware;
 
 /// A job with toolpaths of these names and bits, listed in this order.
 fn job(toolpaths: &[(&str, &str)]) -> (Document, Vec<EntityId>) {

@@ -1,12 +1,12 @@
 //! The status bar's word for how briskly a calculation is going, while one runs: Crawl, Walk,
-//! Run or Sprint ([`cut_craft_core::work::Pace`]), each with its own picture and colour, so
+//! Run or Sprint ([`powerwhittle_core::work::Pace`]), each with its own picture and colour, so
 //! the reason a calculation is slow is never a mystery. Click it for Options ▸ Performance.
 
 use super::CutCraftApp;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::work::{self, Gauge, Pace};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::work::{self, Gauge, Pace};
+use powerwhittle_i18n::tr;
 
 /// A pace's picture (drawn white, tinted with [`colour`]) and its words' key.
 fn look(pace: Pace) -> (&'static str, &'static str) {

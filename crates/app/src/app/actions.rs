@@ -10,7 +10,7 @@ use super::{
     Page, Pages, SELECT_LEVEL, SaveForm, Screen, Session, Shown, ToolDatabase, Value, View,
     brush_dialog, commands, dialog_size, egui, files, gui, saving_path, summary_table, view3d,
 };
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 /// A startup task's words' key (`locales/en/start.ftl`): `start-task-` and its id.
 pub(super) fn start_task_key(id: &str) -> String {
@@ -51,7 +51,7 @@ impl CutCraftApp {
         menus.add_gadgets(&gadgets.built_in, &items);
         let mut status = gui::StatusBar::new();
         if !gadgets.problems.is_empty() {
-            status.set_message(&cut_craft_i18n::tr!(
+            status.set_message(&powerwhittle_i18n::tr!(
                 "status-gadgets-not-loaded",
                 problems = gadgets.problems.join("; ")
             ));
@@ -117,10 +117,10 @@ impl CutCraftApp {
             addons: crate::addons::Addons::new(None),
             language_packs: None,
             icon_sets: None,
-            machines: cut_craft_machines::Machines::default(),
+            machines: powerwhittle_machines::Machines::default(),
             machines_path: None,
             machines_unsaved: false,
-            posts: cut_craft_machines::Library::new(None),
+            posts: powerwhittle_machines::Library::new(None),
             machine_window: None,
             first_run: None,
             layout_question: None,
@@ -128,7 +128,7 @@ impl CutCraftApp {
             tools: ToolDatabase::starter(),
             tools_file: super::library_file::LibraryFile::default(),
             tool_manager: None,
-            materials: cut_craft_core::material_library::MaterialLibrary::starter(),
+            materials: powerwhittle_core::material_library::MaterialLibrary::starter(),
             materials_file: super::library_file::LibraryFile::default(),
             materials_window: None,
             picking: None,
@@ -150,13 +150,13 @@ impl CutCraftApp {
             unsigned_gadgets: gadgets.unsigned,
             trust,
             reporter: {
-                let mut reporter = cut_craft_bug_report::Reporter::new(
+                let mut reporter = powerwhittle_bug_report::Reporter::new(
                     super::BUG_REPO,
                     files::config_dir().map(|d| d.join("bug-reports")),
                 );
                 // tests never reach the live service: each names its own stand-in
                 reporter.crash_service = (!cfg!(test)).then(|| {
-                    cut_craft_env::var(super::CRASH_SERVICE_VARIABLE)
+                    powerwhittle_env::var(super::CRASH_SERVICE_VARIABLE)
                         .unwrap_or_else(|| super::CRASH_SERVICE.to_owned())
                 });
                 reporter.retry_dir = files::config_dir();
@@ -224,7 +224,7 @@ impl CutCraftApp {
             trace_view: None,
             motion_3d: super::motion_3d::Motion3d::default(),
             picked_outline: None,
-            gauge: cut_craft_core::work::Gauge::default(),
+            gauge: powerwhittle_core::work::Gauge::default(),
             orbit: view3d::Orbit::default(),
             framing: view3d::Framing::default(),
             view_cube: None,
@@ -326,7 +326,7 @@ impl CutCraftApp {
             }
             _ => return tr!("actions-why-not-made", tool = self.tool_label(id)),
         };
-        cut_craft_i18n::tr(key)
+        powerwhittle_i18n::tr(key)
     }
 
     /// Menu items, tool buttons and shortcuts all end up here: a few special cases, then the
@@ -334,7 +334,7 @@ impl CutCraftApp {
     /// file, a layout, a display switch...) and last the command registry.
     pub(super) fn invoke(&mut self, ctx: &egui::Context, id: &str) {
         // the log says which tool was used, so a crash's log shows what led up to it
-        cut_craft_bug_report::logs::step(&format!("Tool: {} ({id})", self.tool_label(id)));
+        powerwhittle_bug_report::logs::step(&format!("Tool: {} ({id})", self.tool_label(id)));
         self.show_subtab_of(id);
         // Delete with a snap mark picked lets that point go, rather than deleting vectors
         if id == "delete" && self.release_picked_snap() {
@@ -489,7 +489,7 @@ impl CutCraftApp {
     }
 
     /// Draw Text's dictionary: see [`super::spelling::Spelling::speller`].
-    fn speller(&mut self) -> Option<&mut cut_craft_core::spell::Speller> {
+    fn speller(&mut self) -> Option<&mut powerwhittle_core::spell::Speller> {
         self.spelling.speller()
     }
 
@@ -558,7 +558,7 @@ impl CutCraftApp {
             return;
         };
         let text = form.params["text"].as_str().unwrap_or_default();
-        form.params["text"] = cut_craft_core::spell::replace_word(text, from, to).into();
+        form.params["text"] = powerwhittle_core::spell::replace_word(text, from, to).into();
         form.dirty = true;
         let params = form.params.clone();
         if params.get("replaces").is_some_and(|r| !r.is_null())
@@ -607,7 +607,7 @@ impl CutCraftApp {
         let k = self.doc.components.get(&id).ok_or("no such component")?;
         let bytes = fmt_export_as_3d_clipart::clip_bytes(k).map_err(|e| e.to_string())?;
         std::fs::write(path, bytes).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-saved-brush",
             path = path.display().to_string()
         ));
@@ -618,7 +618,7 @@ impl CutCraftApp {
     /// where the 2D view's menu opened (an angled one at 45°, its properties opened to set
     /// the angle).
     pub(super) fn guide_action(&mut self, id: &str) {
-        use cut_craft_core::document::Guide;
+        use powerwhittle_core::document::Guide;
         let rest = &id[gui::GUIDE.len()..];
         let (what, arg) = rest.split_once(':').unwrap_or((rest, ""));
         let index = arg
@@ -665,7 +665,7 @@ impl CutCraftApp {
     }
 
     /// The component a Re-import Model action names, and where it came from.
-    fn model_source(&self, action: &str) -> Option<&cut_craft_core::component::Source> {
+    fn model_source(&self, action: &str) -> Option<&powerwhittle_core::component::Source> {
         let id = action.strip_prefix(gui::REIMPORT_MODEL)?.parse().ok()?;
         self.doc.components.get(&EntityId(id))?.source.as_ref()
     }
@@ -700,7 +700,7 @@ impl CutCraftApp {
             self.apply_live();
         }
         if changed {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-import-changed",
                 path = path.display().to_string()
             ));
@@ -716,9 +716,9 @@ impl CutCraftApp {
             for h in &mut block.heights {
                 *h -= preview.bottom;
             }
-            let component = cut_craft_core::component::Component::from_material(
+            let component = powerwhittle_core::component::Component::from_material(
                 "Toolpath Preview",
-                cut_craft_core::component::Combine::Add,
+                powerwhittle_core::component::Combine::Add,
                 &block,
             );
             let mut c = Change::builder(&self.doc);
@@ -765,7 +765,7 @@ impl CutCraftApp {
         let mut open_credits = false;
         let units = self.doc.job.units;
         let (id, size) = (egui::Id::unique(("info", &title)), dialog_size(ctx));
-        cut_craft_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| match info {
+        powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| match info {
             Info::Help(_) => unreachable!("returned above"),
             Info::Summary => {
                 noted = summary_table(ui, &rows, total, summary, units, machine.clone());
@@ -802,7 +802,7 @@ impl CutCraftApp {
                 "toolpath": id, "name": name, "visible": t.visible, "notes": notes
             });
             match self.apply("toolpath_properties", &params) {
-                Ok(()) => self.status.set_message(&cut_craft_i18n::tr!(
+                Ok(()) => self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-notes-kept",
                     name = name.clone()
                 )),

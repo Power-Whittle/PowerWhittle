@@ -11,7 +11,7 @@ impl CutCraftApp {
     /// The Materials Library window; its edits (to the library and the bits' feeds) are
     /// kept on Apply or OK.
     pub(in super::super) fn materials_library_window(&mut self, ctx: &egui::Context) {
-        use cut_craft_tool_database::materials::MaterialsOutcome;
+        use powerwhittle_tool_database::materials::MaterialsOutcome;
         let Some(window) = &mut self.materials_window else {
             return;
         };
@@ -30,7 +30,7 @@ impl CutCraftApp {
             MaterialsOutcome::AddTool => {
                 // on the database as kept: its own edits are kept as the Bit Library's
                 // Select keeps them, the library's stay unkept until its OK
-                let mut manager = cut_craft_tool_database::Manager::selecting(&self.tools, "");
+                let mut manager = powerwhittle_tool_database::Manager::selecting(&self.tools, "");
                 manager.library = self.materials.clone();
                 self.open_tool_manager(manager);
                 self.picking = Some(super::super::PickFor::Material);
@@ -71,9 +71,9 @@ impl CutCraftApp {
     /// the outcome was handled here.
     pub(in super::super) fn library_outcome(
         &mut self,
-        outcome: &cut_craft_tool_database::Outcome,
+        outcome: &powerwhittle_tool_database::Outcome,
     ) -> bool {
-        use cut_craft_tool_database::Outcome;
+        use powerwhittle_tool_database::Outcome;
         let Some(manager) = &mut self.tool_manager else {
             return false;
         };
@@ -102,7 +102,7 @@ impl CutCraftApp {
                 self.tools = manager.draft.clone();
                 self.tools_changed(&t!("Bit library saved"));
                 self.materials_window =
-                    Some(cut_craft_tool_database::materials::MaterialsWindow::new(
+                    Some(powerwhittle_tool_database::materials::MaterialsWindow::new(
                         &self.materials,
                         &self.tools,
                     ));
@@ -126,7 +126,7 @@ impl CutCraftApp {
     /// The Bit Library manager; its edits are kept on Apply or OK.
     pub(in super::super) fn tool_database_window(&mut self, ctx: &egui::Context) {
         use super::super::{Dialog, PickFor, filtered_dialog};
-        use cut_craft_tool_database::Outcome;
+        use powerwhittle_tool_database::Outcome;
         self.materials_library_window(ctx);
         self.tool_manager_sees_the_job();
         let Some(manager) = &mut self.tool_manager else {
@@ -139,7 +139,7 @@ impl CutCraftApp {
             [id] => self.doc.vectors.get(id).filter(|p| !p.closed),
             _ => None,
         };
-        let look = cut_craft_tool_database::Look {
+        let look = powerwhittle_tool_database::Look {
             picture: &picture,
             profile,
         };
@@ -194,7 +194,7 @@ impl CutCraftApp {
                     machine.slots = changer.slots;
                     // the checks made so far used the slots just changed
                     self.forget_save_checks();
-                    self.machines_changed(&cut_craft_i18n::tr!(
+                    self.machines_changed(&powerwhittle_i18n::tr!(
                         "status-bit-library-saved-loaded",
                         machine = changer.machine
                     ));
@@ -215,7 +215,7 @@ impl CutCraftApp {
                 if let Some(path) =
                     filtered_dialog(Dialog::SaveToolDatabase, &self.registry).save_file()
                 {
-                    let done = cut_craft_i18n::tr!(
+                    let done = powerwhittle_i18n::tr!(
                         "status-exported-bits",
                         count = tools.tools.len(),
                         file = file_name(&path)
@@ -238,12 +238,15 @@ impl CutCraftApp {
         match files::read_tool_file(path) {
             Ok(tools) => {
                 let n = tools.tools.len();
-                let done =
-                    cut_craft_i18n::tr!("status-imported-bits", count = n, file = file_name(path));
+                let done = powerwhittle_i18n::tr!(
+                    "status-imported-bits",
+                    count = n,
+                    file = file_name(path)
+                );
                 // a bit listed once per material becomes one bit: what was not kept is said
                 let said = |done: String, report: Vec<String>| match report.first() {
                     Some(first) => {
-                        cut_craft_i18n::tr!(
+                        powerwhittle_i18n::tr!(
                             "status-done-and-note",
                             done = done,
                             note = first.clone()
@@ -253,10 +256,10 @@ impl CutCraftApp {
                 };
                 if let Some(manager) = &mut self.tool_manager {
                     let report = manager.import(tools, &name);
-                    let kept = cut_craft_i18n::tr!("status-ok-keeps-them", done = done);
+                    let kept = powerwhittle_i18n::tr!("status-ok-keeps-them", done = done);
                     self.status.set_message(&said(kept, report));
                 } else {
-                    cut_craft_tool_database::tree::import(&mut self.tools, tools, &name);
+                    powerwhittle_tool_database::tree::import(&mut self.tools, tools, &name);
                     let report = self.tools.join_material_copies();
                     self.tools_changed(&said(done, report));
                 }
@@ -659,7 +662,7 @@ impl CutCraftApp {
         edge: f32,
         opened: bool,
     ) -> Option<&'static str> {
-        cut_craft_bug_report::mark(ui, "Flyout");
+        powerwhittle_bug_report::mark(ui, "Flyout");
         let mut picked = None;
         for &member in &button.members {
             let name = self.tool_label(member);

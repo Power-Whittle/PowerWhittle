@@ -1,9 +1,9 @@
 //! Offset Vectors: draws a copy of each selected vector a set distance outside or inside it,
 //! for a border, an inlay or a frame.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -75,7 +75,7 @@ impl Command for OffsetVectors {
 mod tests {
     use super::*;
 
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
     fn offset(p: &Params) -> Result<Document, String> {
         let mut doc = document_with(vec![square(0.0, 0.0, 10.0)]);
@@ -94,7 +94,7 @@ mod tests {
         .unwrap();
         assert_eq!(doc.vectors.len(), 2);
         let selected = &doc.vectors[doc.selection.iter().next().unwrap()];
-        assert!((cut_craft_core::polygon::area(selected) - 144.0).abs() < 1e-3);
+        assert!((powerwhittle_core::polygon::area(selected) - 144.0).abs() < 1e-3);
     }
 
     #[test]
@@ -132,5 +132,5 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(OffsetVectors);
+    powerwhittle_core::contract_tests!(OffsetVectors);
 }

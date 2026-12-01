@@ -2,9 +2,9 @@
 //! layers, toolpaths or components, built from each kind's delete command. A job needs a
 //! layer, so when every layer would go the current one is kept, and the form says so.
 
-use cut_craft_core::document::{Document, EntityId, LayerId};
-use cut_craft_core::params::Items;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId, LayerId};
+use powerwhittle_core::params::Items;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -66,7 +66,7 @@ impl Command for DeleteItems {
         let mut targets = match p.which {
             Which::This if items.iter().any(|&(id, _)| id == p.item) => vec![p.item],
             Which::This => {
-                return Err(cut_craft_core::gone(p.items.one()));
+                return Err(powerwhittle_core::gone(p.items.one()));
             }
             Which::Visible => pick(true),
             Which::Invisible => pick(false),
@@ -141,9 +141,11 @@ impl Command for DeleteItems {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after_err, run_on, three_toolpaths, two_components, two_layers};
+    use powerwhittle_core::testing::{
+        after_err, run_on, three_toolpaths, two_components, two_layers,
+    };
 
-    cut_craft_core::contract_tests!(DeleteItems);
+    powerwhittle_core::contract_tests!(DeleteItems);
 
     fn delete(doc: &mut Document, items: Items, item: u64, which: Which) {
         run_on::<DeleteItems>(doc, &Params { items, item, which });
@@ -198,7 +200,7 @@ mod tests {
         // a new job with nothing drawn: every layer is empty
         let mut doc = two_layers();
         doc.vectors.clear();
-        doc.selection = cut_craft_core::selection::Selection::new();
+        doc.selection = powerwhittle_core::selection::Selection::new();
         delete(&mut doc, Items::Layers, 0, Which::Empty);
         assert_eq!(ids(&doc, Items::Layers), [1]);
     }

@@ -338,7 +338,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "builds the 1.3 GB Large network: cargo nextest run -p cut-craft-depth --run-ignored all"]
+    #[ignore = "builds the 1.3 GB Large network: cargo nextest run -p powerwhittle-depth --run-ignored all"]
     fn the_untrained_large_network_runs_too() {
         let large = Estimator::with(VarBuilder::zeros(DType::F32, &Device::Cpu), Size::Large);
         let depth = large.unwrap().estimate(&[128; 3 * 2 * 2], 2, 2).unwrap();

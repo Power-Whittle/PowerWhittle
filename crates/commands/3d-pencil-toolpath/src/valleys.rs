@@ -2,7 +2,7 @@
 //! surface the bit's tip can reach bends up on both sides (a crease), thinned to lines one
 //! cell wide and traced into polylines. PowerWhittle's own method.
 
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 
 /// A grid of values, row by row from the bottom, cells `cell` across, the first one's centre
 /// half a cell in from `origin`.

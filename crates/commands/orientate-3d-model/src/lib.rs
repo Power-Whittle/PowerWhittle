@@ -3,12 +3,12 @@
 //! face is up, a turn about Z, the model's size and units, centring, how high above the bed
 //! it sits, and whether anything below the zero plane is kept.
 
-use cut_craft_core::component::{Combine, Component, Source};
-use cut_craft_core::document::{Along, Document, Job, ModelPosition, Rotary};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::glam::{DMat3, DVec3};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, EMPTY_MODEL, Form, Meta};
+use powerwhittle_core::component::{Combine, Component, Source};
+use powerwhittle_core::document::{Along, Document, Job, ModelPosition, Rotary};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::glam::{DMat3, DVec3};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, EMPTY_MODEL, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
@@ -54,8 +54,8 @@ fn read_file(path: &str) -> Result<Read, CommandError> {
     let bytes = std::fs::read(path).map_err(|e| CommandError::Failed(format!("{path}: {e}")))?;
     // a generated border from the Library: its depth map, at the size its recipe says
     let tile = std::path::Path::new(path);
-    let triangles = if cut_craft_border_tile::of_depth_map(tile).is_some() {
-        cut_craft_border_tile::triangles(tile).map_err(CommandError::Failed)?
+    let triangles = if powerwhittle_border_tile::of_depth_map(tile).is_some() {
+        powerwhittle_border_tile::triangles(tile).map_err(CommandError::Failed)?
     } else {
         fmt_import_stl::triangles(&bytes).map_err(CommandError::Failed)?
     };
@@ -1075,7 +1075,7 @@ mod rotary;
 #[test]
 #[ignore = "by hand: POWERWHITTLE_MODEL names an STL to measure"]
 fn measure_an_import() {
-    let Some(file) = cut_craft_env::var("POWERWHITTLE_MODEL") else {
+    let Some(file) = powerwhittle_env::var("POWERWHITTLE_MODEL") else {
         return;
     };
     let doc = Document::default();

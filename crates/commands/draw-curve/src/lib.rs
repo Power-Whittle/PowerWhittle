@@ -1,10 +1,10 @@
 //! Draw Curve: a smooth curve through a list of points, as Béziers whose tangent at each
 //! point runs parallel to its neighbours (a Catmull-Rom spline).
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -86,9 +86,9 @@ impl Command for DrawCurve {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawCurve);
+    powerwhittle_core::contract_tests!(DrawCurve);
 
     #[test]
     fn the_curve_passes_through_every_point() {

@@ -42,4 +42,4 @@ jobs:
           tool: cargo-nextest
 
       - name: Languages
-        run: cargo nextest run -p cut-craft -p cut-craft-i18n --profile languages
+        run: cargo nextest run -p powerwhittle -p powerwhittle-i18n --profile languages

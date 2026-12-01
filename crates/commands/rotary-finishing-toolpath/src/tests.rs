@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::MoveKind;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::MoveKind;
 
 /// A rotary job 40 mm across, 60 mm long along X, holding a part `radius(x)` from the
 /// axis all the way round (its top at the material's surface).
@@ -30,7 +30,7 @@ fn beaded() -> Document {
     turned(bead)
 }
 
-cut_craft_core::contract_tests!(RotaryFinishingToolpath, beaded);
+powerwhittle_core::contract_tests!(RotaryFinishingToolpath, beaded);
 
 fn ball(diameter: f64) -> Tool {
     Tool {
@@ -185,7 +185,7 @@ fn the_registration_mark_goes_past_the_end_at_a_zero() {
     let mark = *plunges.last().unwrap();
     assert_eq!(
         (mark.x, mark.y, mark.z),
-        (46.0, 0.0, -cut_craft_rotary_carving::MARK_DEPTH),
+        (46.0, 0.0, -powerwhittle_rotary_carving::MARK_DEPTH),
         "{notes:?}"
     );
 }
@@ -227,8 +227,8 @@ fn after_a_roughing_it_still_takes_the_allowance_left_down_to_the_model() {
 /// round, selected.
 fn with_selected_box(mut doc: Document, (x0, x1): (f64, f64), (y0, y1): (f64, f64)) -> Document {
     let mut c = Change::builder(&doc);
-    let at = cut_craft_core::geometry::Point::new;
-    let id = c.add(cut_craft_core::geometry::Path::polyline(
+    let at = powerwhittle_core::geometry::Point::new;
+    let id = c.add(powerwhittle_core::geometry::Path::polyline(
         &[at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)],
         true,
     ));
@@ -241,7 +241,7 @@ fn with_selected_box(mut doc: Document, (x0, x1): (f64, f64), (y0, y1): (f64, f6
 fn a_machining_limit_of_selected_vectors_keeps_the_finish_inside_them_wrapped_round() {
     let doc = with_selected_box(beaded(), (20.0, 40.0), (10.0, 50.0));
     let p = Params {
-        machining_boundary: cut_craft_core::component::MachiningBoundary::SelectedVectors,
+        machining_boundary: powerwhittle_core::component::MachiningBoundary::SelectedVectors,
         ..coarse()
     };
     let (toolpath, notes) = finish(&doc, &p);
@@ -256,14 +256,14 @@ fn a_machining_limit_of_selected_vectors_keeps_the_finish_inside_them_wrapped_ro
     // and the whole material is the usual
     assert_eq!(
         Params::default().machining_boundary,
-        cut_craft_core::component::MachiningBoundary::Material
+        powerwhittle_core::component::MachiningBoundary::Material
     );
 }
 
 #[test]
 fn a_machining_limit_with_nothing_selected_says_what_to_do() {
     let p = Params {
-        machining_boundary: cut_craft_core::component::MachiningBoundary::SelectedVectors,
+        machining_boundary: powerwhittle_core::component::MachiningBoundary::SelectedVectors,
         ..coarse()
     };
     // never refused: an empty toolpath, and in red what to select
@@ -313,7 +313,7 @@ fn turns(t: &Toolpath) -> Vec<f64> {
         .zip(&across)
         .filter(|(m, _)| m.kind == MoveKind::Cut)
         .map(|(m, &across)| {
-            let (round, _) = cut_craft_core::rotary_axis::held_at(20.0, m.to.y, m.to.z, across);
+            let (round, _) = powerwhittle_core::rotary_axis::held_at(20.0, m.to.y, m.to.z, across);
             (round / 20.0).to_degrees().rem_euclid(360.0)
         })
         .collect()

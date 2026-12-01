@@ -5,8 +5,8 @@
 use super::help_pictures::{Mark, Step, Tour};
 use super::{CutCraftApp, View};
 use crate::pages::Page;
-use cut_craft_core::geometry::Point;
 use eframe::egui;
+use powerwhittle_core::geometry::Point;
 use std::fmt::Write as _;
 
 #[path = "help_tours/arranging.rs"]
@@ -90,7 +90,7 @@ fn two_shapes(app: &mut CutCraftApp) {
 fn with(app: &CutCraftApp, id: &str, overrides: &serde_json::Value) -> serde_json::Value {
     let mut params = app.registry.get(id).map_or(
         serde_json::Value::Null,
-        cut_craft_core::DynCommand::default_params,
+        powerwhittle_core::DynCommand::default_params,
     );
     if let (Some(base), Some(over)) = (params.as_object_mut(), overrides.as_object()) {
         for (k, v) in over {
@@ -121,7 +121,7 @@ fn preview_3d(app: &mut CutCraftApp, ctx: &egui::Context) {
 /// A new job, nothing drawn, the 2D view.
 /// The active machine (one made if none is set up) fitted with what a toolpath `needs`: a
 /// laser, or a 4th axis on firmware that drives one, so its tool shows on the Toolpaths page.
-fn fitted(app: &mut CutCraftApp, needs: cut_craft_core::Needs) {
+fn fitted(app: &mut CutCraftApp, needs: powerwhittle_core::Needs) {
     if app.machines.active().is_none() {
         app.machines.add();
     }
@@ -129,12 +129,12 @@ fn fitted(app: &mut CutCraftApp, needs: cut_craft_core::Needs) {
         return;
     };
     match needs {
-        cut_craft_core::Needs::Laser => machine.laser = true,
-        cut_craft_core::Needs::Rotary => {
+        powerwhittle_core::Needs::Laser => machine.laser = true,
+        powerwhittle_core::Needs::Rotary => {
             machine.rotary = true;
-            machine.firmware = Some(cut_craft_machines::machine::Firmware::GrblHal);
+            machine.firmware = Some(powerwhittle_machines::machine::Firmware::GrblHal);
         }
-        cut_craft_core::Needs::Nothing => {}
+        powerwhittle_core::Needs::Nothing => {}
     }
 }
 
@@ -269,21 +269,21 @@ fn dome(app: &mut CutCraftApp, ctx: &egui::Context) {
 /// A rotary job 60 mm across and 160 mm long along X, holding a turned bead: round, fatter
 /// in the middle, all the way round the axis.
 fn turned_bead(app: &mut CutCraftApp, ctx: &egui::Context) {
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::document::{Along, Job};
     fresh_job(app, ctx);
     let job = Job {
         clearance: 5.0,
         ..Job::rotary(160.0, 60.0, Along::X)
     };
-    let mut change = cut_craft_core::Change::builder(&app.doc);
+    let mut change = powerwhittle_core::Change::builder(&app.doc);
     change.set_job(job);
     app.record(Ok(change.finish()), "Rotary job");
     let bead = Component::from_fn("Bead", Combine::Add, app.doc.job.area(), 0.5, |p| {
         let t = p.x / 160.0;
         Some(18.0 + 12.0 * (std::f64::consts::PI * t).sin().powi(2))
     });
-    let mut change = cut_craft_core::Change::builder(&app.doc);
+    let mut change = powerwhittle_core::Change::builder(&app.doc);
     change.add_new_component(bead);
     app.record(Ok(change.finish()), "Bead added");
     app.view = View::ThreeD;
@@ -302,7 +302,7 @@ fn small_profile(app: &mut CutCraftApp, ctx: &egui::Context) {
 
 /// A made-up picture, selected: a sun over hills under a sky that darkens upwards.
 fn picture(app: &mut CutCraftApp) {
-    use cut_craft_core::bitmap::Bitmap;
+    use powerwhittle_core::bitmap::Bitmap;
     let (columns, rows) = (240_u32, 150_u32);
     let grey = (0..rows)
         .flat_map(|r| {
@@ -314,9 +314,9 @@ fn picture(app: &mut CutCraftApp) {
             })
         })
         .collect();
-    let mut change = cut_craft_core::Change::builder(&app.doc);
+    let mut change = powerwhittle_core::Change::builder(&app.doc);
     let rect =
-        cut_craft_core::geometry::Rect::new(Point::new(40.0, 50.0), Point::new(360.0, 250.0));
+        powerwhittle_core::geometry::Rect::new(Point::new(40.0, 50.0), Point::new(360.0, 250.0));
     let id = change.add_bitmap(Bitmap {
         name: "Hills".into(),
         columns: columns as usize,
@@ -394,11 +394,12 @@ fn borders_installed(app: &mut CutCraftApp) {
 fn sample_border(app: &mut CutCraftApp) {
     let root = std::env::temp_dir().join("cut-craft-help-pictures-library");
     let folder = crate::borders::folder(&root);
-    let files = cut_craft_border_tile::files(&folder, "Classical Baroque");
+    let files = powerwhittle_border_tile::files(&folder, "Classical Baroque");
     let _ = std::fs::create_dir_all(&folder);
     let _ = std::fs::write(&files.depth, include_bytes!("../samples/border-depth.png"));
     let _ = std::fs::write(&files.picture, include_bytes!("../samples/border.jpg"));
-    let recipe = cut_craft_border_tile::Recipe::new("classical_baroque", "16:9", 160.0, 90.0, 6.0);
+    let recipe =
+        powerwhittle_border_tile::Recipe::new("classical_baroque", "16:9", 160.0, 90.0, 6.0);
     if let Ok(json) = serde_json::to_string_pretty(&recipe) {
         let _ = std::fs::write(&files.recipe, json);
     }
@@ -785,7 +786,7 @@ fn two_toolpaths(app: &mut CutCraftApp, ctx: &egui::Context) {
 }
 
 /// Every toolpath, in the list's order.
-fn toolpath_ids(app: &CutCraftApp) -> Vec<cut_craft_core::document::EntityId> {
+fn toolpath_ids(app: &CutCraftApp) -> Vec<powerwhittle_core::document::EntityId> {
     app.doc.toolpaths.keys().copied().collect()
 }
 
@@ -824,24 +825,24 @@ fn component_group(app: &CutCraftApp) -> u64 {
 /// A new double-sided job.
 fn double_sided(app: &mut CutCraftApp, ctx: &egui::Context) {
     fresh_job(app, ctx);
-    let job = cut_craft_core::document::Job {
-        double_sided: Some(cut_craft_core::document::DoubleSided::default()),
+    let job = powerwhittle_core::document::Job {
+        double_sided: Some(powerwhittle_core::document::DoubleSided::default()),
         ..app.doc.job
     };
-    let mut change = cut_craft_core::Change::builder(&app.doc);
+    let mut change = powerwhittle_core::Change::builder(&app.doc);
     change.set_job(job);
     app.record(Ok(change.finish()), "Double-sided job");
 }
 
 /// A new rotary job 60 mm across and 160 mm long along X, unrolled in the 2D view.
 fn rotary_job(app: &mut CutCraftApp, ctx: &egui::Context) {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     fresh_job(app, ctx);
     let job = Job {
         clearance: 5.0,
         ..Job::rotary(160.0, 60.0, Along::X)
     };
-    let mut change = cut_craft_core::Change::builder(&app.doc);
+    let mut change = powerwhittle_core::Change::builder(&app.doc);
     change.set_job(job);
     app.record(Ok(change.finish()), "Rotary job");
 }
@@ -903,7 +904,7 @@ fn stacked_three(app: &mut CutCraftApp) {
 
 /// A small G-code file cutting a square, written for Import Toolpaths to read.
 fn gcode_file() -> String {
-    let dir = std::env::temp_dir().join("cut-craft-help");
+    let dir = std::env::temp_dir().join("powerwhittle-help");
     let path = dir.join("sign.nc");
     let gcode = "G21 G90\nT1 M6\nS18000 M3\nG0 Z5\nG0 X20 Y20\nG1 Z-3 F300\n\
                  G1 X120 F1200\nG1 Y120\nG1 X20\nG1 Y20\nG0 Z5\nM5\nM30\n";
@@ -913,7 +914,7 @@ fn gcode_file() -> String {
 
 /// A small STL of two pyramids base to base (undercut all round), for Segment 3D Model.
 fn stl_file() -> String {
-    let dir = std::env::temp_dir().join("cut-craft-help");
+    let dir = std::env::temp_dir().join("powerwhittle-help");
     let path = dir.join("gem.stl");
     let corners = [(40.0, 0.0), (0.0, 40.0), (-40.0, 0.0), (0.0, -40.0)];
     let mut stl = String::from("solid gem\n");

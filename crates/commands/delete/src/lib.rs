@@ -1,7 +1,7 @@
 //! Delete: removes the selected vectors, text and pictures from the job. Undo brings them back.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct Delete;
 
@@ -51,13 +51,13 @@ impl Command for Delete {
 mod tests {
     use super::*;
 
-    cut_craft_core::contract_tests!(Delete);
+    powerwhittle_core::contract_tests!(Delete);
 
     #[test]
     fn removes_selected_bitmaps_too() {
-        use cut_craft_core::bitmap::Bitmap;
-        use cut_craft_core::geometry::{Point, Rect};
-        let mut doc = cut_craft_core::document::Document::default();
+        use powerwhittle_core::bitmap::Bitmap;
+        use powerwhittle_core::geometry::{Point, Rect};
+        let mut doc = powerwhittle_core::document::Document::default();
         let mut c = Change::builder(&doc);
         let id = c.add_bitmap(Bitmap {
             name: "b".into(),
@@ -80,9 +80,9 @@ mod tests {
 
     #[test]
     fn removes_selected_components_too() {
-        use cut_craft_core::component::{Combine, Component};
-        use cut_craft_core::geometry::{Point, Rect};
-        let mut doc = cut_craft_core::document::Document::default();
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::{Point, Rect};
+        let mut doc = powerwhittle_core::document::Document::default();
         let mut c = Change::builder(&doc);
         let rect = Rect::new(Point::ZERO, Point::splat(10.0));
         let id = c.add_component(Component::from_fn("k", Combine::Add, rect, 1.0, |_| {
@@ -101,7 +101,7 @@ mod tests {
     #[test]
     fn removes_the_selected_vectors() {
         assert!(
-            cut_craft_core::testing::after::<Delete>(&NoParams {})
+            powerwhittle_core::testing::after::<Delete>(&NoParams {})
                 .vectors
                 .is_empty()
         );

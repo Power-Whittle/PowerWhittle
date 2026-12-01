@@ -5,11 +5,11 @@
 //! when the area is done.
 
 use crate::Order;
-use cut_craft_core::entry::{Entry, path_moves};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::toolpath::{Move, MoveKind, follow};
 use glam::DVec3;
+use powerwhittle_core::entry::{Entry, path_moves};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::toolpath::{Move, MoveKind, follow};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
 
@@ -465,7 +465,7 @@ pub(crate) fn offset_rings(
     spacing: f64,
     past_edge: bool,
 ) -> Vec<Vec<Point>> {
-    use cut_craft_core::trace::{self, Grid};
+    use powerwhittle_core::trace::{self, Grid};
     let at = Grid {
         columns: grid.columns,
         rows: grid.rows,

@@ -2,9 +2,9 @@
 //! This, Show All, Hide This, Hide All) for layers, toolpaths or components, built from each
 //! kind's properties command.
 
-use cut_craft_core::document::{Document, EntityId, LayerId};
-use cut_craft_core::params::Items;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing, existing_layer};
+use powerwhittle_core::document::{Document, EntityId, LayerId};
+use powerwhittle_core::params::Items;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -61,7 +61,7 @@ impl Command for ShowHide {
         let items = doc.items(p.items);
         let names_one = !matches!(p.action, Action::ShowAll | Action::HideAll);
         if names_one && !items.iter().any(|&(id, _)| id == p.item) {
-            return Err(cut_craft_core::gone(p.items.one()));
+            return Err(powerwhittle_core::gone(p.items.one()));
         }
         let wanted = |id: u64, shown: bool| match p.action {
             Action::ShowThis => shown || id == p.item,
@@ -132,7 +132,7 @@ fn set_visible(
             let l = doc
                 .levels
                 .get(&id)
-                .ok_or_else(|| cut_craft_core::gone("level"))?;
+                .ok_or_else(|| powerwhittle_core::gone("level"))?;
             cmd_level_properties::LevelProperties::run(
                 doc,
                 &cmd_level_properties::Params {
@@ -147,9 +147,11 @@ fn set_visible(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after_err, run_on, three_toolpaths, two_components, two_layers};
+    use powerwhittle_core::testing::{
+        after_err, run_on, three_toolpaths, two_components, two_layers,
+    };
 
-    cut_craft_core::contract_tests!(ShowHide);
+    powerwhittle_core::contract_tests!(ShowHide);
 
     fn visible(doc: &Document, kind: Items) -> Vec<bool> {
         doc.items(kind).into_iter().map(|(_, v)| v).collect()

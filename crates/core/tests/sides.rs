@@ -1,12 +1,12 @@
-use cut_craft_core::Change;
-use cut_craft_core::document::{Document, DoubleSided, Flip, Sheet};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::testing::{sample_document, square};
+use powerwhittle_core::Change;
+use powerwhittle_core::document::{Document, DoubleSided, Flip, Sheet};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::testing::{sample_document, square};
 
 fn double_sided() -> Document {
     let mut doc = sample_document();
     let mut c = Change::builder(&doc);
-    c.set_job(cut_craft_core::document::Job {
+    c.set_job(powerwhittle_core::document::Job {
         double_sided: Some(DoubleSided::default()),
         ..doc.job
     });

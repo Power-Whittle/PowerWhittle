@@ -1,8 +1,8 @@
 //! Select Vectors on Layer: selects every vector on one layer, to move, edit or machine them
 //! together.
 
-use cut_craft_core::document::{Document, LayerId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing_layer};
+use powerwhittle_core::document::{Document, LayerId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing_layer};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -51,10 +51,10 @@ impl Command for SelectLayerVectors {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{after_err, edit_layer, run_on, two_layers};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{after_err, edit_layer, run_on, two_layers};
 
-    cut_craft_core::contract_tests!(SelectLayerVectors);
+    powerwhittle_core::contract_tests!(SelectLayerVectors);
 
     #[test]
     fn selects_only_the_vectors_on_the_layer() {

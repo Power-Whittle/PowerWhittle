@@ -3,13 +3,13 @@
 //! is cut in passes, each running the whole pattern a step deeper; Edit Passes under the bit
 //! sets them, as on the other toolpaths.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::polygon;
-use cut_craft_core::toolpath::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::polygon;
+use powerwhittle_core::toolpath::{
     Move, Tool, contour_moves, cut_points, hatch_lines, made_by, pass_depths,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -197,11 +197,11 @@ impl Command for QuickEngraveToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{made_toolpath, square};
-    use cut_craft_core::toolpath::{MoveKind, Toolpath};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{made_toolpath, square};
+    use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
-    cut_craft_core::contract_tests!(QuickEngraveToolpath);
+    powerwhittle_core::contract_tests!(QuickEngraveToolpath);
 
     fn engrave(paths: Vec<Path>, p: &Params) -> Toolpath {
         made_toolpath::<QuickEngraveToolpath>(paths, p).unwrap()

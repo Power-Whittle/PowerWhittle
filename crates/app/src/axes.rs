@@ -50,8 +50,8 @@ impl Axis {
 
     /// Its unit direction in the job: X right, Y away from you, Z up.
     #[must_use]
-    pub fn direction(self) -> cut_craft_core::glam::DVec3 {
-        use cut_craft_core::glam::DVec3;
+    pub fn direction(self) -> powerwhittle_core::glam::DVec3 {
+        use powerwhittle_core::glam::DVec3;
         match self {
             Self::X => DVec3::X,
             Self::Y => DVec3::Y,
@@ -160,8 +160,8 @@ pub fn rings_marks(rings: &[&[Pos2]], centre: Pos2, gap: f32) -> Vec<Option<(usi
 /// is drawn round the axis its own box turns the model about: dragging it changes only
 /// that box, and the model turns the way the ring's + arrow shows.
 #[must_use]
-pub fn ring_frame(turns: [f64; 3], axis: Axis) -> cut_craft_core::glam::DMat3 {
-    use cut_craft_core::glam::DMat3;
+pub fn ring_frame(turns: [f64; 3], axis: Axis) -> powerwhittle_core::glam::DMat3 {
+    use powerwhittle_core::glam::DMat3;
     let [_, y, z] = turns.map(f64::to_radians);
     match axis {
         Axis::Z => DMat3::IDENTITY,
@@ -223,7 +223,7 @@ mod tests {
 
     #[test]
     fn each_ring_is_drawn_round_the_axis_its_own_box_turns_the_model_about() {
-        use cut_craft_core::glam::{DMat3, DVec3};
+        use powerwhittle_core::glam::{DMat3, DVec3};
         let fine = |[x, y, z]: [f64; 3]| {
             DMat3::from_rotation_z(z.to_radians())
                 * DMat3::from_rotation_y(y.to_radians())

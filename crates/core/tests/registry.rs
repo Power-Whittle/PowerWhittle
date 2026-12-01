@@ -1,6 +1,6 @@
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta, Registry};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta, Registry};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -52,7 +52,7 @@ impl Command for AddSquare {
     }
 }
 
-cut_craft_core::contract_tests!(AddSquare);
+powerwhittle_core::contract_tests!(AddSquare);
 
 #[test]
 fn registry_runs_a_command_from_json_params() {
@@ -111,9 +111,9 @@ fn registering_the_same_id_twice_is_a_bug() {
 
 #[test]
 fn ensure_positive_names_the_parameter() {
-    assert_eq!(cut_craft_core::ensure_positive("width", 3.0), Ok(()));
+    assert_eq!(powerwhittle_core::ensure_positive("width", 3.0), Ok(()));
     assert_eq!(
-        cut_craft_core::ensure_positive("width", 0.0)
+        powerwhittle_core::ensure_positive("width", 0.0)
             .unwrap_err()
             .to_string(),
         "Set width to more than 0."
@@ -122,7 +122,7 @@ fn ensure_positive_names_the_parameter() {
 
 #[test]
 fn every_error_reads_as_a_sentence() {
-    use cut_craft_core::CommandError;
+    use powerwhittle_core::CommandError;
     for (error, shown) in [
         (
             CommandError::Failed("select a closed vector".into()),
@@ -145,22 +145,22 @@ fn every_error_reads_as_a_sentence() {
 
 #[test]
 fn nothing_selected_says_how_to_select() {
-    let shown = cut_craft_core::CommandError::NothingSelected.to_string();
-    assert_eq!(shown, format!("{}.", cut_craft_core::SELECT_FIRST));
+    let shown = powerwhittle_core::CommandError::NothingSelected.to_string();
+    assert_eq!(shown, format!("{}.", powerwhittle_core::SELECT_FIRST));
     assert!(shown.starts_with("Select what to work on"), "{shown}");
 }
 
 #[test]
 fn a_tool_that_does_not_fit_is_named_with_a_way_out() {
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::toolpath::Tool;
     let tool = Tool::default();
     assert_eq!(
-        cut_craft_core::tool_does_not_fit(&tool, Some("cut Outside instead")).to_string(),
+        powerwhittle_core::tool_does_not_fit(&tool, Some("cut Outside instead")).to_string(),
         "The 6 mm End Mill does not fit inside the selected shapes. Pick a smaller bit, or \
          cut Outside instead."
     );
     assert_eq!(
-        cut_craft_core::tool_does_not_fit(&tool, None).to_string(),
+        powerwhittle_core::tool_does_not_fit(&tool, None).to_string(),
         "The 6 mm End Mill does not fit inside the selected shapes. Pick a smaller bit, or \
          make the shapes bigger."
     );
@@ -170,7 +170,7 @@ fn a_tool_that_does_not_fit_is_named_with_a_way_out() {
         ..Tool::default()
     };
     assert!(
-        cut_craft_core::tool_does_not_fit(&unnamed, None)
+        powerwhittle_core::tool_does_not_fit(&unnamed, None)
             .to_string()
             .starts_with("The 3.175 mm bit does not fit"),
         "a tool with no name is named by its size"
@@ -179,14 +179,14 @@ fn a_tool_that_does_not_fit_is_named_with_a_way_out() {
 
 #[test]
 fn an_item_that_is_gone_says_to_pick_another() {
-    use cut_craft_core::document::{Document, EntityId, LayerId};
+    use powerwhittle_core::document::{Document, EntityId, LayerId};
     let doc = Document::default();
-    let gone = cut_craft_core::existing(&doc.toolpaths, EntityId(7), "toolpath").unwrap_err();
+    let gone = powerwhittle_core::existing(&doc.toolpaths, EntityId(7), "toolpath").unwrap_err();
     assert_eq!(
         gone.to_string(),
         "That toolpath is not in the job any more. Pick another toolpath."
     );
-    let layer = cut_craft_core::existing_layer(&doc, LayerId(9)).unwrap_err();
+    let layer = powerwhittle_core::existing_layer(&doc, LayerId(9)).unwrap_err();
     assert_eq!(
         layer.to_string(),
         "That layer is not in the job any more. Pick another layer."
@@ -196,7 +196,9 @@ fn an_item_that_is_gone_says_to_pick_another() {
 #[test]
 fn an_empty_name_says_to_type_one() {
     assert_eq!(
-        cut_craft_core::ensure_named("  ").unwrap_err().to_string(),
+        powerwhittle_core::ensure_named("  ")
+            .unwrap_err()
+            .to_string(),
         "Type a name."
     );
 }
@@ -278,7 +280,7 @@ impl Command for CountVectors {
 fn forms_can_start_from_the_document() {
     let mut registry = Registry::default();
     registry.add::<CountVectors>().add::<AddSquare>();
-    let doc = cut_craft_core::testing::sample_document();
+    let doc = powerwhittle_core::testing::sample_document();
     assert_eq!(
         registry.get("count_vectors").unwrap().initial_params(&doc),
         serde_json::json!({ "count": 4 })

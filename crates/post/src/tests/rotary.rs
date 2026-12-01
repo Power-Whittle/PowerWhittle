@@ -19,7 +19,7 @@ fn wrapping_y_prints_it_as_degrees_round_the_cylinder() {
 
 #[test]
 fn a_rotary_job_zeroed_on_its_surface_or_its_axis_gets_the_right_z() {
-    use cut_craft_core::document::ZZero;
+    use powerwhittle_core::document::ZZero;
     let post = BASIC.replace(
         "begin HEADER\n",
         "ROTARY_WRAP_Y = \"A\"\nbegin HEADER\n\"([Z_ORIGIN])\"\n",
@@ -27,7 +27,7 @@ fn a_rotary_job_zeroed_on_its_surface_or_its_axis_gets_the_right_z() {
     let axis = render_for(&post, hundred_round(), vec![toolpath("P", "T")]);
     let surface = render_for(
         &post,
-        cut_craft_core::document::Job {
+        powerwhittle_core::document::Job {
             z_zero: ZZero::MaterialSurface,
             ..hundred_round()
         },
@@ -69,7 +69,7 @@ fn inverse_time_feeds_are_the_rate_over_the_move_length() {
 }
 
 /// A post wrapping Y onto A for `hundred_round`, told the machine's rotary.
-fn winding_post(axis: cut_craft_core::rotary_axis::RotaryAxis) -> Post {
+fn winding_post(axis: powerwhittle_core::rotary_axis::RotaryAxis) -> Post {
     let post = BASIC
             .replace(
                 "begin HEADER\n",
@@ -116,7 +116,7 @@ fn a_words(lines: &[String]) -> Vec<f64> {
 
 #[test]
 fn a_free_rotary_keeps_turning_the_same_way_ring_after_ring() {
-    let axis = cut_craft_core::rotary_axis::RotaryAxis::default();
+    let axis = powerwhittle_core::rotary_axis::RotaryAxis::default();
     let lines = render_with(&winding_post(axis), hundred_round(), vec![two_rings()]);
     // the second ring starts where the first ended (360) and carries on to 720
     assert!(has(&lines, "G1 X10.000 A720.000 Z14.915"), "{lines:#?}");
@@ -140,7 +140,7 @@ fn a_free_rotary_keeps_turning_the_same_way_ring_after_ring() {
 
 #[test]
 fn at_its_limit_a_rotary_cuts_the_next_pass_backwards_or_spins_back() {
-    use cut_craft_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
+    use powerwhittle_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
     let limited = |at_limit| RotaryAxis {
         turning: Turning::Unwind,
         turns: 1.0,
@@ -190,7 +190,7 @@ fn at_its_limit_a_rotary_cuts_the_next_pass_backwards_or_spins_back() {
 
 #[test]
 fn a_machine_saved_before_a_can_turn_writes_a_within_one_turn_as_before() {
-    let axis = cut_craft_core::rotary_axis::RotaryAxis::saved_before();
+    let axis = powerwhittle_core::rotary_axis::RotaryAxis::saved_before();
     let lines = render_with(&winding_post(axis), hundred_round(), vec![two_rings()]);
     assert!(
         a_words(&lines).iter().all(|a| (0.0..=360.0).contains(a)),
@@ -201,7 +201,7 @@ fn a_machine_saved_before_a_can_turn_writes_a_within_one_turn_as_before() {
 
 #[test]
 fn a_turns_only_as_high_as_the_file_lifts_even_when_a_pass_is_reached_quickly() {
-    use cut_craft_core::rotary_axis::RotaryAxis;
+    use powerwhittle_core::rotary_axis::RotaryAxis;
     // a ring, then lifted 30 above the top (clear of a board's edges as it swings), over to
     // half way round, and down at the rapid rate to just above the next pass before plunging
     let quick = Toolpath {
@@ -231,7 +231,7 @@ fn a_turns_only_as_high_as_the_file_lifts_even_when_a_pass_is_reached_quickly() 
 
 #[test]
 fn backlash_is_taken_up_each_time_a_turns_the_other_way() {
-    use cut_craft_core::rotary_axis::{RotaryAxis, Turning};
+    use powerwhittle_core::rotary_axis::{RotaryAxis, Turning};
     let axis = RotaryAxis {
         turning: Turning::Unwind,
         turns: 1.0,
@@ -249,7 +249,7 @@ fn backlash_is_taken_up_each_time_a_turns_the_other_way() {
 /// Its moves are where the tip cuts, as a toolpath keeps them.
 #[test]
 fn a_rotary_toolpath_whose_across_list_does_not_match_its_moves_is_refused() {
-    use cut_craft_core::rotary_axis::RotaryAxis;
+    use powerwhittle_core::rotary_axis::RotaryAxis;
     // something shortened the moves and left the list of how far the bit is held off the
     // axis as it was: every move after the first dropped one would be written with
     // another move's place, so the post must not write it at all
@@ -275,7 +275,7 @@ fn a_rotary_toolpath_whose_across_list_does_not_match_its_moves_is_refused() {
 }
 
 fn one_face() -> Toolpath {
-    use cut_craft_core::rotary_axis::tip_of;
+    use powerwhittle_core::rotary_axis::tip_of;
     let radius = 50.0 / std::f64::consts::PI;
     let held = [
         (MoveKind::Rapid, 0.0, 5.0, -4.0),
@@ -301,7 +301,7 @@ fn one_face() -> Toolpath {
 
 #[test]
 fn a_bit_held_off_the_axis_is_written_as_a_held_still_and_the_across_axis_moving() {
-    use cut_craft_core::rotary_axis::RotaryAxis;
+    use powerwhittle_core::rotary_axis::RotaryAxis;
     let job = hundred_round();
     let axis = RotaryAxis {
         centre_across: 5.0,
@@ -377,7 +377,7 @@ fn a_bit_held_off_the_axis_is_written_as_a_held_still_and_the_across_axis_moving
 
 #[test]
 fn inverse_time_on_a_rotary_is_timed_where_the_bit_cuts_and_within_a_top_speed() {
-    use cut_craft_core::rotary_axis::RotaryAxis;
+    use powerwhittle_core::rotary_axis::RotaryAxis;
     let radius = 50.0 / std::f64::consts::PI;
     let half_way = Toolpath {
         moves: vec![
@@ -408,7 +408,7 @@ fn inverse_time_on_a_rotary_is_timed_where_the_bit_cuts_and_within_a_top_speed()
 
 #[test]
 fn a_pass_at_several_depths_is_never_cut_backwards_deepest_first() {
-    use cut_craft_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
+    use powerwhittle_core::rotary_axis::{AtLimit, RotaryAxis, Turning};
     // a ring at X0, then at X10 a pass 1 mm down one turn round and 2 mm down the next,
     // with no lift between
     let mut moves = two_rings().moves[..5].to_vec();
@@ -445,7 +445,7 @@ fn a_pass_at_several_depths_is_never_cut_backwards_deepest_first() {
 
 #[test]
 fn a_pass_longer_than_a_can_turn_is_still_written_as_near_the_middle_as_it_goes() {
-    use cut_craft_core::rotary_axis::{RotaryAxis, Turning};
+    use powerwhittle_core::rotary_axis::{RotaryAxis, Turning};
     // half a turn each way, but each ring is a whole turn: the checks before cutting warn
     // and ask; the file cuts each ring as little past the limit as it can
     let half = RotaryAxis {
@@ -514,7 +514,7 @@ fn inverse_time_needs_wrapping() {
 
 #[test]
 fn a_rapid_turning_a_under_the_bit_lifts_clear_of_square_corners_first() {
-    use cut_craft_core::document::Blank;
+    use powerwhittle_core::document::Blank;
     // a 31.8 mm square on its axis: its corners swing 22.5 mm out, 6.6 past its top, so the
     // job's 5 mm clearance isn't enough for A to turn under the bit
     let mut job = hundred_round();
@@ -566,7 +566,7 @@ fn a_rapid_turning_a_under_the_bit_lifts_clear_of_square_corners_first() {
 
 #[test]
 fn the_lift_clear_of_square_corners_keeps_the_bit_held_where_it_was_until_it_is_up() {
-    use cut_craft_core::document::Blank;
+    use powerwhittle_core::document::Blank;
     let mut job = hundred_round();
     if let Some(r) = job.rotary.as_mut() {
         r.blank = Blank::Square;

@@ -5,11 +5,11 @@
 //! (`re/SPEC.md`, Drill Bank Toolpath).
 
 use cmd_drilling_toolpath::Retract;
-use cut_craft_core::document::Document;
-use cut_craft_core::drill_bank::{BankHit, BankToolpath, DrillBank, Hole, Tolerances};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::drill_bank::{BankHit, BankToolpath, DrillBank, Hole, Tolerances};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -208,10 +208,10 @@ impl Command for DrillBankToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Path, Point};
-    use cut_craft_core::testing::made_toolpath;
+    use powerwhittle_core::geometry::{Path, Point};
+    use powerwhittle_core::testing::made_toolpath;
 
-    use cut_craft_core::testing;
+    use powerwhittle_core::testing;
 
     // the shared contract, but run with a bank: without one there is nothing to drill with
     #[test]

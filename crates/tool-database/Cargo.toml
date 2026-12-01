@@ -1,15 +1,15 @@
 [package]
 publish.workspace = true
-name = "cut-craft-tool-database"
+name = "powerwhittle-tool-database"
 description = "The Tool Database manager: tools in groups, edited in a window and kept on OK"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
-cut-craft-i18n.workspace = true
-cut-craft-bug-report = { path = "../bug-report" }
+powerwhittle-core.workspace = true
+powerwhittle-i18n.workspace = true
+powerwhittle-bug-report = { path = "../bug-report" }
 eframe.workspace = true
 flate2.workspace = true
 serde_json.workspace = true
@@ -18,4 +18,4 @@ serde_json.workspace = true
 workspace = true
 
 [dev-dependencies]
-cut-craft-env.workspace = true
+powerwhittle-env.workspace = true

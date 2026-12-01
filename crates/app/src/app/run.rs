@@ -10,9 +10,9 @@ impl eframe::App for CutCraftApp {
         if let (Some(window), Ok(mut parent)) = (frame.winit_window(), DIALOG_PARENT.lock()) {
             *parent = Some(window.clone());
         }
-        // dialog windows are kept above this one ([`cut_craft_window_owner`])
+        // dialog windows are kept above this one ([`powerwhittle_window_owner`])
         let pass = ui.ctx().cumulative_pass_nr_for(egui::ViewportId::ROOT);
-        cut_craft_window_owner::set_main_window(frame.winit_window(), pass);
+        powerwhittle_window_owner::set_main_window(frame.winit_window(), pass);
         let job_folder = (self.options.general.file_dialog_default
             == crate::options::FileDialogDefault::Job)
             .then(|| self.session.path.as_deref()?.parent().map(Into::into))
@@ -67,7 +67,7 @@ impl CutCraftApp {
 pub(super) fn graphics_for_bug_reports(
     info: eframe::wgpu::AdapterInfo,
 ) -> eframe::wgpu::AdapterInfo {
-    cut_craft_bug_report::system::set_graphics(
+    powerwhittle_bug_report::system::set_graphics(
         &info.name,
         &format!("{:?}", info.backend),
         &info.driver,
@@ -162,7 +162,7 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
                 if view3d::gpu::fits(flags, &rs.device.limits()) {
                     app.gpu_3d = Some(view3d::gpu::Gpu::new(rs, samples));
                     // the grid kernels (preview, 3D toolpaths) on the same card
-                    cut_craft_core::compute::use_compute(Some(std::sync::Arc::new(
+                    powerwhittle_core::compute::use_compute(Some(std::sync::Arc::new(
                         crate::compute::GpuCompute::new(rs.device.clone(), rs.queue.clone()),
                     )));
                 } else {
@@ -191,7 +191,7 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
             app.open_at_start(open);
             // a crash last time: offer its crash log as a report
             if let Some(crash) =
-                files::config_dir().and_then(|d| cut_craft_bug_report::logs::take_crash(&d))
+                files::config_dir().and_then(|d| powerwhittle_bug_report::logs::take_crash(&d))
             {
                 app.offer_crash(&cc.egui_ctx, crash);
             }

@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-bug-report"
+name = "powerwhittle-bug-report"
 description = "Right-click > Report a Bug Here: a GitHub issue with where in the code it was, the state and a screenshot"
 version.workspace = true
 edition.workspace = true
@@ -10,9 +10,9 @@ license-file.workspace = true
 base64.workspace = true
 chrono.workspace = true
 # keeps each dialog window above the main window
-cut-craft-window-owner.workspace = true
+powerwhittle-window-owner.workspace = true
 # the names a screen reader reads for a number box and its arrows
-cut-craft-i18n.workspace = true
+powerwhittle-i18n.workspace = true
 eframe.workspace = true
 image.workspace = true
 log = "0.4"

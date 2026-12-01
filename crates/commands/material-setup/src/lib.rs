@@ -7,8 +7,8 @@
 
 use cmd_job_setup::{DatumPosition, JobSetup, RapidGaps, RotaryZZero};
 use cmd_scale_model_z_height::{ScaleModelZHeight, model_height};
-use cut_craft_core::document::{Document, Home, Job, ModelPosition, ZZero};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, Home, Job, ModelPosition, ZZero};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -171,13 +171,13 @@ impl Command for MaterialSetup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::placed_model;
-    use cut_craft_core::document::GapFrom;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{domed, run_on};
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::component::placed_model;
+    use powerwhittle_core::document::GapFrom;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{domed, run_on};
+    use powerwhittle_core::toolpath::Tool;
 
-    cut_craft_core::contract_tests!(MaterialSetup, domed);
+    powerwhittle_core::contract_tests!(MaterialSetup, domed);
 
     fn placed_top(doc: &Document) -> f64 {
         let tool = Tool::default();
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn a_rotary_job_s_z_zero_reads_as_the_cylinder_s_axis_or_surface() {
         use cmd_job_setup::RotaryZZero;
-        use cut_craft_core::document::Along;
+        use powerwhittle_core::document::Along;
         let mut doc = domed();
         doc.job = Job::rotary(300.0, 50.0, Along::X);
         let p = Params::of(&doc);

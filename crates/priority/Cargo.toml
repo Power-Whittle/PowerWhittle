@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-priority"
+name = "powerwhittle-priority"
 description = "Lowers a calculation thread's priority, so other programs come first, and reads the processor time PowerWhittle has used"
 version.workspace = true
 edition.workspace = true

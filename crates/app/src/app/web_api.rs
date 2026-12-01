@@ -2,11 +2,11 @@
 //! call it hands over run here, on the window's own thread, as the matching click would be.
 
 use super::{CutCraftApp, Screen, egui};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::Change;
-use cut_craft_i18n::tr;
-use cut_craft_web_api::{Answer, ApiError, Call, Pending, Pick, Server, State};
-use cut_craft_web_api::{job, openapi};
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::Change;
+use powerwhittle_i18n::tr;
+use powerwhittle_web_api::{Answer, ApiError, Call, Pending, Pick, Server, State};
+use powerwhittle_web_api::{job, openapi};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -23,7 +23,7 @@ const NOT_FROM_THE_API: &[&str] = &["exit"];
 pub(super) struct WebApi {
     server: Option<Server>,
     /// The settings it was last started with, `None` while switched off.
-    started_with: Option<cut_craft_web_api::Settings>,
+    started_with: Option<powerwhittle_web_api::Settings>,
     /// What the status bar shows.
     pub state: Option<State>,
     /// Calls waiting for the app to be free (a slow job running), oldest first.
@@ -33,8 +33,8 @@ pub(super) struct WebApi {
     /// What the Web API's checks before cutting found, by each plan's first toolpath.
     pub(super) checks: Option<
         std::collections::BTreeMap<
-            cut_craft_core::document::EntityId,
-            Vec<cut_craft_core::preflight::Finding>,
+            powerwhittle_core::document::EntityId,
+            Vec<powerwhittle_core::preflight::Finding>,
         >,
     >,
 }
@@ -54,7 +54,7 @@ impl CutCraftApp {
 
     /// Options ▸ Web API ▸ Make New Token: calls with the old one are turned away from now.
     pub(super) fn new_web_api_token(&mut self) {
-        let token = cut_craft_web_api::new_token();
+        let token = powerwhittle_web_api::new_token();
         // changes waiting in the Options window keep the new token too
         if let Some(edited) = self.options_editor.window.changes_mut() {
             edited.web_api.token.clone_from(&token);
@@ -62,7 +62,7 @@ impl CutCraftApp {
         self.options.web_api.token = token;
         self.save_options();
         self.status
-            .set_message(&cut_craft_i18n::tr!("status-new-web-api-token"));
+            .set_message(&powerwhittle_i18n::tr!("status-new-web-api-token"));
     }
 
     /// Options ▸ Web API ▸ Try Again: starts it afresh with the same settings.
@@ -75,7 +75,7 @@ impl CutCraftApp {
     fn sync_web_api(&mut self, ctx: &egui::Context) {
         let o = &mut self.options.web_api;
         if o.enabled && o.token.is_empty() {
-            o.token = cut_craft_web_api::new_token();
+            o.token = powerwhittle_web_api::new_token();
             self.save_options();
         }
         let wanted = self.options.web_api.server_settings();
@@ -162,7 +162,7 @@ impl CutCraftApp {
                 self.job_needed()?;
                 let params = job::notes_params(&self.doc, body)?;
                 self.notes_draft_can_follow(body)?;
-                cut_craft_bug_report::logs::step("Web API changed the notes");
+                powerwhittle_bug_report::logs::step("Web API changed the notes");
                 self.apply("notes", &params).map_err(ApiError::refused)?;
                 // an open Notes form takes what was sent and keeps the rest of its draft;
                 // Cancel there no longer takes back this change
@@ -328,7 +328,7 @@ impl CutCraftApp {
         if !known {
             return Err(ApiError::not_found(format!(
                 "There is no button or menu item \"{action}\". GET {}actions lists them.",
-                cut_craft_web_api::PREFIX
+                powerwhittle_web_api::PREFIX
             )));
         }
         if !self.available(action) {
@@ -337,7 +337,7 @@ impl CutCraftApp {
                 self.tool_label(action)
             )));
         }
-        cut_craft_bug_report::logs::step(&format!("Web API pressed {action}"));
+        powerwhittle_bug_report::logs::step(&format!("Web API pressed {action}"));
         self.invoke(ctx, action);
         Ok(json!({
             "message": self.status.message,
@@ -355,17 +355,17 @@ impl CutCraftApp {
         // a call naming a component works on it as if it were picked in the window, so the
         // settings it leaves out are that component's own, not those of the one picked
         if let Some(id) = given.get("component").and_then(Value::as_u64) {
-            let id = cut_craft_core::document::EntityId(id);
+            let id = powerwhittle_core::document::EntityId(id);
             if self.doc.components.contains_key(&id) {
                 self.doc.selected_components = [id].into();
             }
         }
         let params = job::run_params(&self.registry, &self.doc, command, given)?;
-        cut_craft_bug_report::logs::step(&format!("Web API ran {command}"));
+        powerwhittle_bug_report::logs::step(&format!("Web API ran {command}"));
         let vectors: BTreeSet<_> = self.doc.vectors.keys().copied().collect();
         let toolpaths: BTreeSet<_> = self.doc.toolpaths.keys().copied().collect();
         self.apply(command, &params).map_err(ApiError::refused)?;
-        let added = |now: &mut dyn Iterator<Item = &cut_craft_core::document::EntityId>,
+        let added = |now: &mut dyn Iterator<Item = &powerwhittle_core::document::EntityId>,
                      before: &BTreeSet<_>| {
             now.filter(|id| !before.contains(*id))
                 .map(|id| id.0)
@@ -430,7 +430,7 @@ impl CutCraftApp {
                 format!(
                     "Programs can drive PowerWhittle at http://{at}{}. Click here for its settings \
                      and access token.",
-                    cut_craft_web_api::PREFIX
+                    powerwhittle_web_api::PREFIX
                 ),
             ),
             State::Failed(why) => (
@@ -472,7 +472,7 @@ impl CutCraftApp {
         match pressed {
             Pressed::Copied => self
                 .status
-                .set_message(&cut_craft_i18n::tr!("status-copied")),
+                .set_message(&powerwhittle_i18n::tr!("status-copied")),
             Pressed::NewToken => self.new_web_api_token(),
             Pressed::TryAgain => self.retry_web_api(),
         }
@@ -503,7 +503,7 @@ pub(super) fn options_section(
         State::Running(at) => {
             ui.colored_label(
                 super::settings::ok_colour(ui.visuals()),
-                cut_craft_i18n::tr!(
+                powerwhittle_i18n::tr!(
                     "web-api-running-at",
                     running = t!(RUNNING),
                     at = at.to_string()
@@ -595,7 +595,7 @@ pub(super) fn example_call(port: u16, token: bool) -> String {
     };
     format!(
         "curl {auth}http://localhost:{port}{}status",
-        cut_craft_web_api::PREFIX
+        powerwhittle_web_api::PREFIX
     )
 }
 
@@ -604,8 +604,11 @@ pub(super) fn example_call(port: u16, token: bool) -> String {
 impl CutCraftApp {
     /// Refuses turning off "Open with the job" while the open Notes form keeps unapplied
     /// words starting with the open mark: those words would turn it on again when applied.
-    fn notes_draft_can_follow(&self, body: &cut_craft_web_api::NotesBody) -> Result<(), ApiError> {
-        use cut_craft_core::notes;
+    fn notes_draft_can_follow(
+        &self,
+        body: &powerwhittle_web_api::NotesBody,
+    ) -> Result<(), ApiError> {
+        use powerwhittle_core::notes;
         let draft = self
             .form
             .as_ref()
@@ -629,10 +632,10 @@ impl CutCraftApp {
 
 fn form_takes_notes(
     draft: &mut serde_json::Value,
-    body: &cut_craft_web_api::NotesBody,
+    body: &powerwhittle_web_api::NotesBody,
     sent: &serde_json::Value,
 ) {
-    use cut_craft_core::notes;
+    use powerwhittle_core::notes;
     if body.text.is_some() {
         draft["notes"] = sent["notes"].clone();
     } else if let Some(opens) = body.opens_with_job {

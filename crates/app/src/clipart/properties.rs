@@ -4,9 +4,9 @@
 //! background, so a big one on a network folder doesn't hold the tab up.
 
 use super::Kind;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::SystemTime;
@@ -156,8 +156,8 @@ pub fn measure(file: &Path) -> Result<Measured, String> {
         let low = corners
             .clone()
             .copied()
-            .reduce(cut_craft_core::glam::DVec3::min);
-        let high = corners.copied().reduce(cut_craft_core::glam::DVec3::max);
+            .reduce(powerwhittle_core::glam::DVec3::min);
+        let high = corners.copied().reduce(powerwhittle_core::glam::DVec3::max);
         let size = match (low, high) {
             (Some(low), Some(high)) => (high - low).to_array(),
             _ => [0.0; 3],

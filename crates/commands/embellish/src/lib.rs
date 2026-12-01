@@ -42,14 +42,14 @@ mod seq;
 mod sym;
 mod vine;
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Document, EntityId, LayerId};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::trace::{Fit, fit};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use design::{Motifs, Settings, Where};
 use field::Field;
 use motif::Item;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Document, EntityId, LayerId};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::trace::{Fit, fit};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -433,9 +433,9 @@ fn regions(rings: &[Vec<Point>]) -> Vec<Region> {
 
 /// The rings of the band within `half` of the open line `line`, with round ends.
 fn band_rings(line: &Path, half: f64) -> Vec<Vec<Point>> {
-    cut_craft_core::polygon::stroke(std::slice::from_ref(line), half)
+    powerwhittle_core::polygon::stroke(std::slice::from_ref(line), half)
         .iter()
-        .map(|b| b.flatten(cut_craft_core::polygon::TOLERANCE))
+        .map(|b| b.flatten(powerwhittle_core::polygon::TOLERANCE))
         .filter(|r| r.len() >= 3)
         .collect()
 }
@@ -447,7 +447,7 @@ fn line_regions(lines: &[Path], p: &Params) -> Vec<Region> {
     for line in lines {
         match p.pattern() {
             Some(spec) => {
-                let points = line.flatten(cut_craft_core::polygon::TOLERANCE);
+                let points = line.flatten(powerwhittle_core::polygon::TOLERANCE);
                 if points.len() < 2 {
                     continue;
                 }
@@ -868,7 +868,7 @@ impl Command for Embellish {
         let rings: Vec<Vec<Point>> = shapes
             .iter()
             .filter(|s| s.closed)
-            .map(|s| s.flatten(cut_craft_core::polygon::TOLERANCE))
+            .map(|s| s.flatten(powerwhittle_core::polygon::TOLERANCE))
             .filter(|r| r.len() >= 3)
             .collect();
         let lines: Vec<Path> = shapes.iter().filter(|s| !s.closed).cloned().collect();

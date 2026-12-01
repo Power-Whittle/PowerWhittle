@@ -1,10 +1,10 @@
 //! Notes: rich text kept with the job (headings, lists, check boxes, links, bold and italic,
-//! never HTML) with live variables. The text and variables are [`cut_craft_core::notes`]. Posts
+//! never HTML) with live variables. The text and variables are [`powerwhittle_core::notes`]. Posts
 //! print it as `[FILE_NOTES]`; notes starting with "." open by themselves when the job is opened, and
 //! `in_gcode` puts them at the top of the G-code.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -58,9 +58,9 @@ impl Command for Notes {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, sample_document};
+    use powerwhittle_core::testing::{after, sample_document};
 
-    cut_craft_core::contract_tests!(Notes);
+    powerwhittle_core::contract_tests!(Notes);
 
     #[test]
     fn notes_are_kept_with_the_job_and_shown_again() {
@@ -86,7 +86,7 @@ mod tests {
     fn old_jobs_load_their_notes_and_save_them_as_before() {
         let mut doc = sample_document();
         doc.notes = "Plain old notes".into();
-        let saved = cut_craft_core::file::save_job(&doc);
+        let saved = powerwhittle_core::file::save_job(&doc);
         let text = String::from_utf8_lossy(&saved);
         assert!(!text.contains("notes_in_gcode"), "left out while off");
         let mut c = Change::builder(&doc);

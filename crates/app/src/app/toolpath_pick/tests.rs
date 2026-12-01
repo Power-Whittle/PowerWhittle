@@ -1,5 +1,5 @@
 use super::ToolpathPick;
-use cut_craft_core::document::EntityId;
+use powerwhittle_core::document::EntityId;
 
 const A: EntityId = EntityId(1);
 const B: EntityId = EntityId(2);

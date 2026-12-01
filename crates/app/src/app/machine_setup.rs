@@ -2,7 +2,7 @@
 //! windows.
 
 use super::{CutCraftApp, Dialog, egui, file_dialog, files, filtered_dialog, on_the_desktop};
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The active machine's tool changer slots (empty without one), for `[T]`.
@@ -16,14 +16,14 @@ impl CutCraftApp {
         if let Some(path) = dir.as_ref().map(|d| d.join("machines.json")) {
             self.load_machines_at(&path);
         }
-        self.posts = cut_craft_machines::Library::new(dir.map(|d| d.join("posts")));
+        self.posts = powerwhittle_machines::Library::new(dir.map(|d| d.join("posts")));
     }
 
     /// Reads the machines kept at `path`. One that cannot be read is said, copied aside to
     /// `machines.json.bad`, and never saved over this run: machine changes are not saved
     /// until it is put right or moved away and PowerWhittle is started again.
     pub(super) fn load_machines_at(&mut self, path: &std::path::Path) {
-        match cut_craft_machines::Machines::load(path) {
+        match powerwhittle_machines::Machines::load(path) {
             Ok(machines) => {
                 self.machines = machines;
                 self.machines_path = Some(path.to_owned());
@@ -41,7 +41,7 @@ impl CutCraftApp {
                     tr!("status-machines-not-read", error = e.clone())
                 };
                 self.status.set_message(&said);
-                self.machines = cut_craft_machines::Machines::default();
+                self.machines = powerwhittle_machines::Machines::default();
                 self.machines_path = None;
                 self.machines_unsaved = true;
             }
@@ -103,7 +103,7 @@ impl CutCraftApp {
     }
 
     /// The machine package at `path`, read; `None` with the status bar saying why not.
-    fn read_package(&mut self, path: &std::path::Path) -> Option<cut_craft_machines::Machines> {
+    fn read_package(&mut self, path: &std::path::Path) -> Option<powerwhittle_machines::Machines> {
         let package = std::fs::read(path)
             .map_err(|e| crate::messages::could_not_read(path, &e))
             .and_then(|bytes| {
@@ -155,7 +155,7 @@ impl CutCraftApp {
     pub(super) fn machine_windows(&mut self, ctx: &egui::Context) {
         let icons = &self.icons;
         let picture = |path: &str| icons.find(path, "").map(|p| icons.image(p));
-        let look = cut_craft_machines::Look { picture: &picture };
+        let look = powerwhittle_machines::Look { picture: &picture };
         let machine = self.machine_window.as_mut().and_then(|w| {
             w.show(ctx, &self.posts, &look)
                 .map(|o| (o, w.draft.clone()))
@@ -165,7 +165,7 @@ impl CutCraftApp {
             .as_mut()
             .and_then(|w| w.show(ctx, &self.posts, &look));
         if let Some((outcome, draft)) = machine {
-            use cut_craft_machines::MachineOutcome;
+            use powerwhittle_machines::MachineOutcome;
             match outcome {
                 MachineOutcome::Apply | MachineOutcome::Ok => {
                     self.machines = draft;
@@ -184,8 +184,9 @@ impl CutCraftApp {
                 MachineOutcome::Cancel => self.machine_window = None,
                 MachineOutcome::ManagePosts => {
                     // the machine as edited, not yet applied: the one Select changes
-                    self.post_window =
-                        Some(cut_craft_machines::PostManager::for_machine(draft.active()));
+                    self.post_window = Some(powerwhittle_machines::PostManager::for_machine(
+                        draft.active(),
+                    ));
                 }
                 MachineOutcome::PickFolder(which) => {
                     if let Some(folder) = file_dialog().pick_folder()
@@ -194,10 +195,12 @@ impl CutCraftApp {
                     {
                         let kept = crate::clipart::network::kept(&folder).display().to_string();
                         match which {
-                            cut_craft_machines::FolderFor::Programs => {
+                            powerwhittle_machines::FolderFor::Programs => {
                                 machine.send_to.programs = kept;
                             }
-                            cut_craft_machines::FolderFor::Machine => machine.send_to.folder = kept,
+                            powerwhittle_machines::FolderFor::Machine => {
+                                machine.send_to.folder = kept;
+                            }
                         }
                     }
                 }
@@ -220,8 +223,8 @@ impl CutCraftApp {
         }
     }
 
-    pub(super) fn post_outcome(&mut self, outcome: cut_craft_machines::PostOutcome) {
-        use cut_craft_machines::PostOutcome;
+    pub(super) fn post_outcome(&mut self, outcome: powerwhittle_machines::PostOutcome) {
+        use powerwhittle_machines::PostOutcome;
         match outcome {
             PostOutcome::Install => {
                 if let Some(path) =
@@ -231,7 +234,7 @@ impl CutCraftApp {
                 }
             }
             PostOutcome::Select(name) => {
-                let wraps = cut_craft_machines::wraps_for(&self.doc.job);
+                let wraps = powerwhittle_machines::wraps_for(&self.doc.job);
                 let picked = self
                     .posts
                     .load(&name)
@@ -305,7 +308,7 @@ impl CutCraftApp {
 }
 
 /// The active machine's bed, width and height (none without a machine).
-pub(super) fn bed(machines: &cut_craft_machines::Machines) -> [f64; 2] {
+pub(super) fn bed(machines: &powerwhittle_machines::Machines) -> [f64; 2] {
     machines.active().map_or_default(|m| [m.width, m.height])
 }
 

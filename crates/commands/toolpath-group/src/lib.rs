@@ -2,9 +2,9 @@
 //! toolpaths put in a group, a group renamed, and a group taken apart one level, its
 //! toolpaths kept or deleted with it.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::toolpath::Toolpath;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::toolpath::Toolpath;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -306,7 +306,7 @@ impl Command for ShowToolpathGroup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after_err, run_on, three_toolpaths};
+    use powerwhittle_core::testing::{after_err, run_on, three_toolpaths};
 
     /// Three toolpaths, the first two in Group 1.
     fn grouped() -> Document {
@@ -326,22 +326,22 @@ mod tests {
 
     mod group {
         use super::*;
-        cut_craft_core::contract_tests!(GroupToolpaths, three_toolpaths);
+        powerwhittle_core::contract_tests!(GroupToolpaths, three_toolpaths);
     }
 
     mod rename {
         use super::*;
-        cut_craft_core::contract_tests!(RenameToolpathGroup, grouped);
+        powerwhittle_core::contract_tests!(RenameToolpathGroup, grouped);
     }
 
     mod ungroup {
         use super::*;
-        cut_craft_core::contract_tests!(UngroupToolpaths, grouped);
+        powerwhittle_core::contract_tests!(UngroupToolpaths, grouped);
     }
 
     mod show {
         use super::*;
-        cut_craft_core::contract_tests!(ShowToolpathGroup, grouped);
+        powerwhittle_core::contract_tests!(ShowToolpathGroup, grouped);
     }
 
     #[test]

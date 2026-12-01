@@ -2,11 +2,11 @@
 //! by a tolerance or a triangle limit, and its back left open or closed by the material's
 //! flat bottom, the front mirrored, or a double-sided job's other side.
 
-use cut_craft_core::component::model;
-use cut_craft_core::document::Document;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::simulation::Material;
-use cut_craft_core::{CommandError, Exporter, FileFormat};
+use powerwhittle_core::component::model;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::simulation::Material;
+use powerwhittle_core::{CommandError, Exporter, FileFormat};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -298,10 +298,10 @@ pub fn binary_stl(triangles: &[[DVec3; 3]]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::Change;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::document::Job;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::Change;
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::geometry::{Point, Rect};
     use std::collections::HashMap;
 
     type Triangle = [[f32; 3]; 3];
@@ -387,10 +387,10 @@ mod tests {
         );
         assert!(refused.is_err());
         let mut two = doc.clone();
-        two.job.double_sided = Some(cut_craft_core::document::DoubleSided::default());
+        two.job.double_sided = Some(powerwhittle_core::document::DoubleSided::default());
         let area = Rect::new(Point::new(25.0, 5.0), Point::new(35.0, 15.0));
         two.other_side.components.insert(
-            cut_craft_core::document::EntityId(99),
+            powerwhittle_core::document::EntityId(99),
             Component::from_fn("under", Combine::Add, area, 0.5, |_| Some(3.0)),
         );
         let (other, _) = by(

@@ -145,15 +145,15 @@ fn settings_added_inside_a_group_since_the_file_was_saved_keep_their_defaults() 
 
 #[test]
 fn toolpath_templates_keep_settings_and_drop_moves() {
-    let mut doc = cut_craft_core::testing::with_toolpath();
+    let mut doc = powerwhittle_core::testing::with_toolpath();
     let id = *doc.toolpaths.keys().next().unwrap();
     doc.toolpaths
         .get_mut(&id)
         .unwrap()
         .moves
-        .push(cut_craft_core::toolpath::Move {
-            kind: cut_craft_core::toolpath::MoveKind::Cut,
-            to: cut_craft_core::glam::DVec3::ZERO,
+        .push(powerwhittle_core::toolpath::Move {
+            kind: powerwhittle_core::toolpath::MoveKind::Cut,
+            to: powerwhittle_core::glam::DVec3::ZERO,
         });
     let bytes = super::toolpath_template(&doc, &[id]);
     let change = super::load_toolpath_template(&doc, &bytes).unwrap();
@@ -167,12 +167,12 @@ fn toolpath_templates_keep_settings_and_drop_moves() {
 
 #[test]
 fn a_template_s_merged_toolpath_merges_the_template_s_own_toolpaths() {
-    use cut_craft_core::document::EntityId;
+    use powerwhittle_core::document::EntityId;
     let last = |doc: &Document, n: usize| -> Vec<EntityId> {
         let ids: Vec<EntityId> = doc.toolpaths.keys().copied().collect();
         ids[ids.len() - n..].to_vec()
     };
-    let mut doc = cut_craft_core::testing::three_toolpaths();
+    let mut doc = powerwhittle_core::testing::three_toolpaths();
     for t in doc.toolpaths.values_mut() {
         t.params = serde_json::json!({ "name": t.name });
     }
@@ -205,7 +205,7 @@ fn a_template_s_merged_toolpath_merges_the_template_s_own_toolpaths() {
     let loaded = doc.toolpaths.values().last().unwrap();
     assert_eq!(loaded.params["sources"], serde_json::json!([]));
     // an Array Copy's one source likewise
-    let mut doc = cut_craft_core::testing::three_toolpaths();
+    let mut doc = powerwhittle_core::testing::three_toolpaths();
     for t in doc.toolpaths.values_mut() {
         t.params = serde_json::json!({ "name": t.name });
     }
@@ -224,9 +224,9 @@ fn a_template_s_merged_toolpath_merges_the_template_s_own_toolpaths() {
 
 #[test]
 fn a_template_keeps_groups_inside_groups_but_never_moves_the_jobs_own_groups() {
-    use cut_craft_core::document::EntityId;
+    use powerwhittle_core::document::EntityId;
     // 1 in Outside, 2 in Tabs inside Outside, 3 in none
-    let mut saved = cut_craft_core::testing::three_toolpaths();
+    let mut saved = powerwhittle_core::testing::three_toolpaths();
     for t in saved.toolpaths.values_mut() {
         t.params = serde_json::json!({ "name": t.name });
     }
@@ -239,7 +239,7 @@ fn a_template_keeps_groups_inside_groups_but_never_moves_the_jobs_own_groups() {
     let ids: Vec<EntityId> = saved.toolpaths.keys().copied().collect();
     let bytes = super::toolpath_template(&saved, &ids);
     // an older version reads the same list of toolpaths
-    let plain: Vec<cut_craft_core::toolpath::Toolpath> = serde_json::from_slice(&bytes).unwrap();
+    let plain: Vec<powerwhittle_core::toolpath::Toolpath> = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(plain.len(), 3);
 
     // a job without those groups: they come back nested
@@ -285,7 +285,7 @@ fn a_template_keeps_groups_inside_groups_but_never_moves_the_jobs_own_groups() {
 #[test]
 fn templates_and_saved_settings_leave_out_the_picture_a_toolpath_was_made_from() {
     // a Photo V-Carve made from picture 7 of its job
-    let mut doc = cut_craft_core::testing::with_toolpath();
+    let mut doc = powerwhittle_core::testing::with_toolpath();
     let id = *doc.toolpaths.keys().next().unwrap();
     doc.toolpaths.get_mut(&id).unwrap().params["bitmap"] = serde_json::json!(7);
     let bytes = super::toolpath_template(&doc, &[id]);
@@ -331,11 +331,11 @@ fn four_toolpaths() -> (Document, Vec<EntityId>) {
         ("Hidden", "V-Bit"),
     ]
     .map(|(name, tool)| {
-        c.add_toolpath(cut_craft_core::toolpath::Toolpath {
+        c.add_toolpath(powerwhittle_core::toolpath::Toolpath {
             name: name.into(),
             strategy: "profile_toolpath".into(),
             params: serde_json::json!({}),
-            tool: cut_craft_core::toolpath::Tool {
+            tool: powerwhittle_core::toolpath::Tool {
                 name: tool.into(),
                 ..Default::default()
             },
@@ -392,7 +392,7 @@ fn a_post_without_tool_changes_gets_a_file_for_each_tool_in_turn() {
         vec![vec![ids[0], ids[1]], vec![ids[2]], vec![ids[3]]]
     );
     let path = Path::new("/out/sign.nc");
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let plan = vec![vec![ids[0], ids[1]], vec![ids[2]]];
     let names = FileNames::default();
     let files = save_files(
@@ -417,7 +417,7 @@ fn a_post_without_tool_changes_gets_a_file_for_each_tool_in_turn() {
 #[test]
 fn saved_files_are_named_per_toolpath_and_need_a_tool_changing_post_for_two_tools() {
     let (doc, ids) = four_toolpaths();
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let changer = Post::default_for(&job);
     let path = Path::new("/out/widget.nc");
     let plan = vec![vec![ids[0], ids[1]], vec![ids[2]]];
@@ -486,7 +486,7 @@ fn names_of(
     per_tool: bool,
     names: FileNames,
 ) -> Vec<String> {
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     save_files(
         &Post::default_for(&job),
         doc,
@@ -597,8 +597,8 @@ fn an_earlier_save_with_underscores_for_spaces_is_still_found() {
 }
 
 use super::*;
-use cut_craft_core::testing::sample_document;
-use cut_craft_core::toolpath::ToolDatabase;
+use powerwhittle_core::testing::sample_document;
+use powerwhittle_core::toolpath::ToolDatabase;
 use std::fs;
 
 /// `name` in a temporary folder of its own, removed when this is dropped.
@@ -664,7 +664,7 @@ fn changes_make_the_session_dirty_until_saved() {
     assert!(!session.is_dirty(&history));
     let change = Change::add_and_select(
         &doc,
-        cut_craft_core::geometry::Path::circle(cut_craft_core::geometry::Point::ZERO, 1.0),
+        powerwhittle_core::geometry::Path::circle(powerwhittle_core::geometry::Point::ZERO, 1.0),
     );
     history.apply(&mut doc, change).unwrap();
     assert!(session.is_dirty(&history));
@@ -787,7 +787,7 @@ fn saved_tools_load_back_into_a_new_folder() {
 
 #[test]
 fn a_bit_listed_per_material_is_joined_on_loading_after_a_backup() {
-    use cut_craft_core::toolpath::{Tool, ToolShape};
+    use powerwhittle_core::toolpath::{Tool, ToolShape};
     let path = temp("joined/tools.json");
     let copy = |name: &str, folder: &str, shank: f64| Tool {
         name: name.into(),

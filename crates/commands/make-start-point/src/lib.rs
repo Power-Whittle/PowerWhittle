@@ -1,8 +1,8 @@
 //! Make Start Point: the closed vector starts at the node under the point.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::nodes::{self, NodeAt};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::nodes::{self, NodeAt};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 
 pub struct MakeStartPoint;
 
@@ -33,16 +33,16 @@ impl Command for MakeStartPoint {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(MakeStartPoint);
+    powerwhittle_core::contract_tests!(MakeStartPoint);
 
     #[test]
     fn the_square_starts_at_its_second_corner() {
         let mut doc = sample_document();
         let p = NodeAt {
-            at: cut_craft_core::params::Xy::new(30.0, 10.0),
+            at: powerwhittle_core::params::Xy::new(30.0, 10.0),
             ..NodeAt::default()
         };
         run_on::<MakeStartPoint>(&mut doc, &p);

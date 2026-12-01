@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::testing::{document_with, made_toolpath, square};
-use cut_craft_core::toolpath::{ToolShape, Toolpath};
+use powerwhittle_core::testing::{document_with, made_toolpath, square};
+use powerwhittle_core::toolpath::{ToolShape, Toolpath};
 
-cut_craft_core::contract_tests!(SurfacingToolpath);
+powerwhittle_core::contract_tests!(SurfacingToolpath);
 
 /// The toolpath `p` makes on a default job (600 × 400 mm material, 20 mm thick) with
 /// `paths` selected.
@@ -334,7 +334,7 @@ fn an_l_shaped_slab_is_never_plunged_into_whatever_the_pattern() {
                 if m.kind == MoveKind::Plunge && m.to.z < -1e-9 {
                     let q = m.to.truncate();
                     assert!(
-                        !cut_craft_core::geometry::inside(&rings, q)
+                        !powerwhittle_core::geometry::inside(&rings, q)
                             && polyline_distance(&closed(&rings[0]), q) >= radius - 1e-3,
                         "{pattern:?} {rows:?} plunged into the slab at {q:?}"
                     );

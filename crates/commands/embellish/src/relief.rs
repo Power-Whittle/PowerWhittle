@@ -3,7 +3,7 @@
 
 use crate::field::{edt2, fill_rings};
 use crate::motif::{Item, Profile};
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 
 /// A grid of heights: `columns` by `rows` cells of `cell` mm from `origin` (in the pieces'
 /// frame), NaN outside the shape.

@@ -3,7 +3,7 @@
 use super::{
     Canvas, Change, CutCraftApp, Drag, Gesture, Point, STROKE_TOOLS, ViewTool, dialog_size, egui,
 };
-use cut_craft_core::snap::Snap;
+use powerwhittle_core::snap::Snap;
 
 impl CutCraftApp {
     /// Drawing and node drags snap to the snap points (Shift holds snapping off).
@@ -120,11 +120,11 @@ impl CutCraftApp {
     fn snap_mark(
         painter: &egui::Painter,
         at: egui::Pos2,
-        kind: cut_craft_core::snap::SnapKind,
+        kind: powerwhittle_core::snap::SnapKind,
         size: f32,
         stroke: egui::Stroke,
     ) {
-        use cut_craft_core::snap::SnapKind;
+        use powerwhittle_core::snap::SnapKind;
         let v = egui::vec2;
         match kind {
             SnapKind::End | SnapKind::JobPoint => {
@@ -200,7 +200,7 @@ impl CutCraftApp {
                 );
             }
             if hovered && !picked {
-                cut_craft_bug_report::hint::hint(
+                powerwhittle_bug_report::hint::hint(
                     ui.ctx(),
                     &format!(
                         "This point stays on the {} it was snapped to, even when that moves. \
@@ -293,10 +293,11 @@ impl CutCraftApp {
 
     /// Snapping Options: what drawing and node drags snap to.
     pub(super) fn snap_options_window(&mut self, ctx: &egui::Context) {
-        use cut_craft_bug_report::unapplied::{self, Answer, Button};
+        use powerwhittle_bug_report::unapplied::{self, Answer, Button};
         let mut open = self.snap.open;
-        let schema = serde_json::to_value(schemars::schema_for!(cut_craft_core::snap::SnapOptions))
-            .expect("a schema serialises");
+        let schema =
+            serde_json::to_value(schemars::schema_for!(powerwhittle_core::snap::SnapOptions))
+                .expect("a schema serialises");
         let fields = crate::form::fields(&schema);
         let shown = self.snap.shown(&self.options.snapping);
         let mut values = serde_json::to_value(shown).expect("options serialise");
@@ -305,7 +306,7 @@ impl CutCraftApp {
         let (mut edited, mut button, mut answer) = (None, None, None);
         let units = self.doc.job.units;
         let (id, size) = (egui::Id::unique("snapping_options"), dialog_size(ctx));
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             id,
             &t!("Snapping Options"),
@@ -336,8 +337,10 @@ impl CutCraftApp {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         if crate::form::show(ui, &fields, &mut values, &look) {
                             edited =
-                                serde_json::from_value::<cut_craft_core::snap::SnapOptions>(values)
-                                    .ok();
+                                serde_json::from_value::<powerwhittle_core::snap::SnapOptions>(
+                                    values,
+                                )
+                                .ok();
                         }
                     });
                 });

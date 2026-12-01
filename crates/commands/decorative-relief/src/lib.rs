@@ -7,10 +7,10 @@
 pub mod relief;
 
 use cmd_vector_texture::{Ornament, ornament_pieces};
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::geometry::{Path, Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::geometry::{Path, Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -98,7 +98,7 @@ impl Command for DecorativeRelief {
         let (_, boundary) = doc.selected_paths(|path| path.closed);
         let mut rings: Vec<_> = boundary
             .iter()
-            .map(|b| b.flatten(cut_craft_core::polygon::TOLERANCE))
+            .map(|b| b.flatten(powerwhittle_core::polygon::TOLERANCE))
             .collect();
         let area = boundary
             .iter()
@@ -168,9 +168,9 @@ pub fn carve(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(DecorativeRelief, framed);
+    powerwhittle_core::contract_tests!(DecorativeRelief, framed);
 
     /// A 150 mm square, selected.
     fn framed() -> Document {
@@ -210,11 +210,11 @@ mod tests {
             seed: 2,
             ..Params::default()
         });
-        assert!(!cut_craft_core::component::same_heights(
+        assert!(!powerwhittle_core::component::same_heights(
             &a.heights, &b.heights
         ));
         let again = relief(&Params::default());
-        assert!(cut_craft_core::component::same_heights(
+        assert!(powerwhittle_core::component::same_heights(
             &a.heights,
             &again.heights
         ));
@@ -252,7 +252,7 @@ mod tests {
         let plain = relief(&fine);
         let p = Params { lines: 2, ..fine };
         let lined = relief(&p);
-        assert!(!cut_craft_core::component::same_heights(
+        assert!(!powerwhittle_core::component::same_heights(
             &plain.heights,
             &lined.heights
         ));

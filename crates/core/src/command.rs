@@ -118,7 +118,7 @@ impl fmt::Display for CommandError {
 /// words (`error-`, its first words and a check of the whole text). A message put together
 /// from values (`format!`) has no key and shows in English.
 pub fn error_words(english: &str) -> String {
-    cut_craft_i18n::tr_or(&cut_craft_i18n::text_key("error", english), english)
+    powerwhittle_i18n::tr_or(&powerwhittle_i18n::text_key("error", english), english)
 }
 
 impl std::error::Error for CommandError {}

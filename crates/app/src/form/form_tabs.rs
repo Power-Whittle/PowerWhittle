@@ -492,12 +492,12 @@ pub fn name(tab: FormTab, own: &str) -> String {
 /// The name of toolpath `id`'s own tab, short (Pocket, Profile, V-Carve); `fallback`, the
 /// form's name, for a tool with none (an add-on's).
 pub fn own_name(id: &str, fallback: &str) -> String {
-    cut_craft_i18n::tr_or(&own_key(id), fallback)
+    powerwhittle_i18n::tr_or(&own_key(id), fallback)
 }
 
 /// The key of toolpath `id`'s own tab name: `form-tab-own-` and its id, hyphenated.
 pub fn own_key(id: &str) -> String {
-    cut_craft_i18n::key_of("form-tab-own", id)
+    powerwhittle_i18n::key_of("form-tab-own", id)
 }
 
 /// What a tab holds, on hover.

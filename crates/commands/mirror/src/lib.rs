@@ -2,10 +2,10 @@
 //! or beside itself (to the left, right, top or bottom), or about the line between the ends
 //! of the vector picked last; or leaves the selection and adds mirrored copies.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::{DAffine2, DMat2};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::{DAffine2, DMat2};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -85,7 +85,7 @@ impl Command for Mirror {
             let end = path
                 .segments
                 .last()
-                .map_or(path.start, cut_craft_core::geometry::Segment::end);
+                .map_or(path.start, powerwhittle_core::geometry::Segment::end);
             let t = reflection(path.start, end).ok_or_else(|| {
                 CommandError::Failed("the vector picked last has its two ends together. Pick a straight line to mirror about".into())
             })?;
@@ -148,10 +148,10 @@ impl Command for Mirror {
 mod tests {
     use super::*;
 
-    cut_craft_core::contract_tests!(Mirror);
+    powerwhittle_core::contract_tests!(Mirror);
 
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{after, sample_document};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{after, sample_document};
 
     #[test]
     fn horizontal_flip_keeps_the_bounds_and_swaps_sides() {
@@ -163,7 +163,7 @@ mod tests {
         assert!((doc.vectors[&EntityId(1)].bounds().min.x - 205.0).abs() < 1e-9);
     }
 
-    fn bounds_of(doc: &Document, id: u64) -> cut_craft_core::geometry::Rect {
+    fn bounds_of(doc: &Document, id: u64) -> powerwhittle_core::geometry::Rect {
         doc.vectors[&EntityId(id)].bounds()
     }
 

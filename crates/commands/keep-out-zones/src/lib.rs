@@ -3,10 +3,10 @@
 //! follow the vectors. Each is named ("Clamp 1"), its label in the views saying so. A
 //! toolpath that would cut into one is not made, unless Options allow clipping it.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::keep_out::{KeepOutZone, names};
-use cut_craft_core::polygon::{Corners, offset};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::keep_out::{KeepOutZone, names};
+use powerwhittle_core::polygon::{Corners, offset};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -51,7 +51,7 @@ pub struct Params {
 }
 
 fn clamp_stands() -> f64 {
-    cut_craft_core::keep_out::CLAMP_STANDS
+    powerwhittle_core::keep_out::CLAMP_STANDS
 }
 
 fn clamp() -> String {
@@ -156,9 +156,9 @@ impl Command for KeepOutZones {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{run_on, sample_document};
+    use powerwhittle_core::testing::{run_on, sample_document};
 
-    cut_craft_core::contract_tests!(KeepOutZones);
+    powerwhittle_core::contract_tests!(KeepOutZones);
 
     #[test]
     fn zones_grow_by_the_clearance_and_stay_when_the_vectors_go() {

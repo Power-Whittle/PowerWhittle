@@ -3,17 +3,17 @@
 //! lines and a profile pass round the edge, or adaptively, the bit keeping a thin, steady
 //! bite everywhere so it never cuts with more than a sliver of its edge.
 
-use cut_craft_core::adaptive::{self, Clearing, Piece};
-use cut_craft_core::document::Document;
-use cut_craft_core::entry::{
+use powerwhittle_core::adaptive::{self, Clearing, Piece};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::entry::{
     Direction, Entry, EntrySettings, Loops, Motion, Ramp, Ramping, Room, Ways, path_moves, trochoid,
 };
-use cut_craft_core::geometry::{Path, Point, winding};
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{
+use powerwhittle_core::geometry::{Path, Point, winding};
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{
     Move, MoveKind, Tool, cut_points, hatch_lines, made_by, project_onto_model,
 };
-use cut_craft_core::{
+use powerwhittle_core::{
     Change, Command, CommandError, Form, Meta, ensure_positive, tool_does_not_fit,
 };
 use schemars::JsonSchema;
@@ -247,7 +247,7 @@ impl Command for PocketToolpath {
             c.add_toolpath(pocket(doc, p)?);
             return Ok(c.finish());
         }
-        cut_craft_core::rest::check_clearing(&p.tool, &p.clearance_tools, true)?;
+        powerwhittle_core::rest::check_clearing(&p.tool, &p.clearance_tools, true)?;
         // each tool, largest first, then the pocket's own; a raster only for the first
         let mut clearing: Vec<&Tool> = p.clearance_tools.iter().collect();
         clearing.sort_by(|a, b| b.diameter.total_cmp(&a.diameter));
@@ -261,17 +261,17 @@ impl Command for PocketToolpath {
                 ..p.clone()
             };
             // each bit its share of the progress bar, its rest machining included
-            let toolpath = cut_craft_core::progress::part(i, tools.len(), || {
+            let toolpath = powerwhittle_core::progress::part(i, tools.len(), || {
                 let mut toolpath = pocket(doc, &own)?;
                 if i > 0 {
-                    let rest = cut_craft_core::rest::Rest {
+                    let rest = powerwhittle_core::rest::Rest {
                         after: tools[..i].iter().map(|&t| t.clone()).collect(),
                         ..Default::default()
                     };
                     toolpath.params["rest"] =
                         serde_json::to_value(&rest).expect("rest settings serialise");
                     let params = toolpath.params.clone();
-                    cut_craft_core::rest::apply(&doc.job, &mut toolpath, &params)?;
+                    powerwhittle_core::rest::apply(&doc.job, &mut toolpath, &params)?;
                 }
                 Ok::<_, CommandError>(toolpath)
             })?;
@@ -299,7 +299,7 @@ fn check(p: &Params) -> Result<(), CommandError> {
 fn pocket_edge(
     doc: &Document,
     p: &Params,
-) -> Result<(Vec<cut_craft_core::document::EntityId>, Vec<Path>), CommandError> {
+) -> Result<(Vec<powerwhittle_core::document::EntityId>, Vec<Path>), CommandError> {
     let (ids, paths) = doc.selected_paths(|path| path.closed);
     if ids.is_empty() {
         return Err(CommandError::Failed(
@@ -322,7 +322,10 @@ fn pocket_edge(
 
 /// The pocket for `p`'s own bit: each pocket on its own, nearest next, or all of them a pass
 /// at a time, as its cut order says.
-fn pocket(doc: &Document, p: &Params) -> Result<cut_craft_core::toolpath::Toolpath, CommandError> {
+fn pocket(
+    doc: &Document,
+    p: &Params,
+) -> Result<powerwhittle_core::toolpath::Toolpath, CommandError> {
     check(p)?;
     let (ids, edge) = pocket_edge(doc, p)?;
     let areas = match p.cut_order {
@@ -393,7 +396,7 @@ fn clear(
     }
     let plan = adaptive_plan(p, &walls_at.inner, &clearing);
     // a long adaptive clearing stops where it got to: nothing more to make
-    cut_craft_core::progress::stop_if_cancelled()?;
+    powerwhittle_core::progress::stop_if_cancelled()?;
     let safe = doc.job.clearance;
     // each path at depth `z`, entering from the level above; `back` runs it the other
     // way (Both directions' every other pass)
@@ -645,7 +648,7 @@ fn nearest_vertex(points: &[Point], at: Point) -> Option<(usize, f64)> {
 fn adaptive_plan(
     p: &Params,
     edge: &[Path],
-    clearing: &cut_craft_core::entry::ClearingSettings,
+    clearing: &powerwhittle_core::entry::ClearingSettings,
 ) -> Vec<Piece> {
     if p.strategy != Strategy::Adaptive {
         return vec![];
@@ -688,7 +691,7 @@ fn adaptive_pass(
 
 /// How wide a bite adaptive clearing takes with `tool`: the job's light step (Clearing
 /// Settings), a share of the bit's diameter, so every bit takes the same gentle bite.
-fn adaptive_bite(tool: &Tool, clearing: &cut_craft_core::entry::ClearingSettings) -> f64 {
+fn adaptive_bite(tool: &Tool, clearing: &powerwhittle_core::entry::ClearingSettings) -> f64 {
     clearing.light_bite(tool.diameter)
 }
 
@@ -758,7 +761,7 @@ fn adaptive_moves(plan: &[Piece], z: f64, above: f64, safe: f64, entry: &Entry) 
 /// over. Ends lifted to `safe`.
 fn walls(
     rings: &[Vec<Point>],
-    from: Option<cut_craft_core::glam::DVec3>,
+    from: Option<powerwhittle_core::glam::DVec3>,
     z: f64,
     safe: f64,
     entry: &Entry,
@@ -982,7 +985,7 @@ pub fn suggest(
     rapid: f64,
     changes: Changes,
 ) -> Result<Suggestion, CommandError> {
-    use cut_craft_core::toolpath::ToolShape;
+    use powerwhittle_core::toolpath::ToolShape;
     let usable = |t: &Tool| {
         t.shape == ToolShape::EndMill
             && t.diameter > p.tool.diameter + 1e-6
@@ -1029,7 +1032,7 @@ pub fn suggest(
             .edits
             .iter()
             .filter_map(|e| match e {
-                cut_craft_core::Edit::AddToolpath { toolpath, .. } => {
+                powerwhittle_core::Edit::AddToolpath { toolpath, .. } => {
                     Some(toolpath.machining_minutes(rapid))
                 }
                 _ => None,

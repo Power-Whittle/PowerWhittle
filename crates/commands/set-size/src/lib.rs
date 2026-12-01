@@ -1,12 +1,12 @@
 //! Set Size: the selection, or each selected item on its own, sized to a width and height
 //! (in millimetres, or as a percentage of the size it has), about an anchor point.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::ensure_positive;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Anchor;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::ensure_positive;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Anchor;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -126,7 +126,7 @@ impl Command for SetSize {
                 (false, _) => Point::new(sx, sy),
             })
         };
-        let about = |b: cut_craft_core::geometry::Rect, by: Point| {
+        let about = |b: powerwhittle_core::geometry::Rect, by: Point| {
             let a = p.anchor.point(b);
             DAffine2::from_translation(a)
                 * DAffine2::from_scale(by)
@@ -154,17 +154,17 @@ impl Command for SetSize {
 mod tests {
     use super::*;
 
-    cut_craft_core::contract_tests!(SetSize);
+    powerwhittle_core::contract_tests!(SetSize);
 
-    use cut_craft_core::testing::{after, sample_document};
+    use powerwhittle_core::testing::{after, sample_document};
 
-    fn bounds(p: &Params) -> cut_craft_core::geometry::Rect {
+    fn bounds(p: &Params) -> powerwhittle_core::geometry::Rect {
         after::<SetSize>(p).selection_bounds().unwrap()
     }
 
     #[test]
     fn percentages_and_items_one_by_one() {
-        use cut_craft_core::testing::{document_with, square};
+        use powerwhittle_core::testing::{document_with, square};
         let mut doc = document_with(vec![square(0.0, 0.0, 10.0), square(50.0, 0.0, 20.0)]);
         doc.selection = doc.vectors.keys().copied().collect();
         let p = Params {
@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     fn items_one_by_one_keep_their_holes_and_groups_whole() {
-        use cut_craft_core::testing::{document_with, square};
+        use powerwhittle_core::testing::{document_with, square};
         // a 20 mm square with a 10 mm hole, and a grouped two-letter word 25 mm wide
         let mut doc = document_with(vec![
             square(0.0, 0.0, 20.0),
@@ -232,8 +232,8 @@ mod tests {
 
     #[test]
     fn items_one_by_one_by_a_typed_height_each_take_that_height() {
-        use cut_craft_core::geometry::Path;
-        use cut_craft_core::testing::document_with;
+        use powerwhittle_core::geometry::Path;
+        use powerwhittle_core::testing::document_with;
         let rect = |x: f64, w: f64, h: f64| {
             let corners = [(x, 0.0), (x + w, 0.0), (x + w, h), (x, h)];
             Path::polyline(&corners.map(|(x, y)| Point::new(x, y)), true)
@@ -300,7 +300,7 @@ mod tests {
     #[test]
     fn rejects_a_zero_width() {
         assert_eq!(
-            cut_craft_core::testing::after_err::<SetSize>(&Params {
+            powerwhittle_core::testing::after_err::<SetSize>(&Params {
                 width: 0.0,
                 ..Params::default()
             }),
@@ -321,8 +321,8 @@ mod tests {
 #[cfg(test)]
 mod component_tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{domed, run_on};
 
     #[test]
     fn sizes_a_selected_component_keeping_its_height() {

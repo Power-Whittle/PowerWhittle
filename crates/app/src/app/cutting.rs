@@ -3,12 +3,12 @@
 //! straight or trochoidal and its loops. A picture of what the choices make together is in the
 //! window and, smaller, in the form beside the Cutting… button.
 
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_bug_report::number::Number;
-use cut_craft_core::entry::{ClearingSettings, Loops, Turn, WayBack, trochoid};
-use cut_craft_core::geometry::Point;
-use cut_craft_i18n::tr;
 use eframe::egui::{self, Pos2, Vec2, pos2, vec2};
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_bug_report::number::Number;
+use powerwhittle_core::entry::{ClearingSettings, Loops, Turn, WayBack, trochoid};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 
 /// How many loops the loops strip shows at the least, and at the most.
@@ -182,7 +182,7 @@ pub(super) fn group_end(
     ui: &mut egui::Ui,
     group: &str,
     params: &mut Value,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
     clearing: &ClearingSettings,
 ) -> bool {
     if group == crate::form::WHICH_SIDE {
@@ -247,7 +247,7 @@ fn window(
     ui: &mut egui::Ui,
     params: &mut Value,
     diameter: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
     clearing: &ClearingSettings,
 ) {
     choices(ui, params);
@@ -283,7 +283,7 @@ pub(super) fn clearing_window_id() -> egui::Id {
 fn clearing_said(
     clearing: &ClearingSettings,
     diameter: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> String {
     let (step, bite) = (
         clearing.loops.step,
@@ -311,7 +311,7 @@ pub(super) fn clearing_settings(
     ui: &mut egui::Ui,
     clearing: &mut ClearingSettings,
     diameter: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) {
     let row = ui.spacing().interact_size.y;
     let explain = |ui: &mut egui::Ui, text: String| {
@@ -774,7 +774,7 @@ fn loops_said(
     radius: f64,
     advance: f64,
     diameter: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> String {
     tr!(
         "cutting-loops-said",
@@ -868,7 +868,7 @@ mod tests {
 
     #[test]
     fn the_loops_sizes_read_in_the_jobs_units() {
-        use cut_craft_core::document::Units;
+        use powerwhittle_core::document::Units;
         assert_eq!(
             loops_said(3.175, 1.27, 6.35, Units::Mm),
             "Loops 6.35 mm across, each 1.27 mm on; the cutter 6.35 mm"

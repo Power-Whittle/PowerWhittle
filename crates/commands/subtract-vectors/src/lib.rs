@@ -1,9 +1,9 @@
 //! Subtract Vectors: cuts the other selected closed shapes out of the largest one, like a
 //! cookie cutter.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::polygon;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::polygon;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct SubtractVectors;
 
@@ -45,8 +45,8 @@ impl Command for SubtractVectors {
 mod tests {
     use super::*;
 
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{document_with, square};
 
     fn subtract(paths: Vec<Path>) -> Document {
         let mut doc = document_with(paths);
@@ -62,7 +62,7 @@ mod tests {
         let area: f64 = doc
             .vectors
             .values()
-            .map(cut_craft_core::polygon::area)
+            .map(powerwhittle_core::polygon::area)
             .sum();
         assert!(
             (area - 375.0).abs() < 1e-6,
@@ -80,5 +80,5 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(SubtractVectors);
+    powerwhittle_core::contract_tests!(SubtractVectors);
 }

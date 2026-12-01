@@ -1,9 +1,9 @@
 //! Bitmap Properties: a picture's name, position and size on the job.
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -126,7 +126,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(BitmapProperties, with_picture);
+    powerwhittle_core::contract_tests!(BitmapProperties, with_picture);
 
     #[test]
     fn moves_and_resizes_the_picture() {

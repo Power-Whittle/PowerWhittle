@@ -14,17 +14,17 @@
 //! beside the cut. Where they would not let the bit down as far as it should go it stops
 //! short, and says so in red.
 
-use cut_craft_core::component::{
+use powerwhittle_core::component::{
     Combine, MachiningBoundary, model_shape_at_resolution, placed_model,
 };
-use cut_craft_core::document::{Along, Document, Units};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::progress;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::toolpath::{Move, Tool, follow, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
-use cut_craft_rotary::{Cutter, Head, Stock};
+use powerwhittle_core::document::{Along, Document, Units};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::progress;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::toolpath::{Move, Tool, follow, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
+use powerwhittle_rotary::{Cutter, Head, Stock};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -133,7 +133,7 @@ impl Command for RotaryLatheToolpath {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // a limit with nothing in it makes an empty toolpath and says why, never refuses
-        let empty = cut_craft_rotary_carving::nothing_in(
+        let empty = powerwhittle_rotary_carving::nothing_in(
             doc,
             p.machining_boundary,
             p.machining_boundary_offset,
@@ -141,11 +141,11 @@ impl Command for RotaryLatheToolpath {
         );
         let (toolpath, notes) = match empty {
             Some(why) => (
-                cut_craft_core::toolpath::made_by::<Self>(
+                powerwhittle_core::toolpath::made_by::<Self>(
                     p,
                     p.name.clone(),
                     p.tool.clone(),
-                    cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary),
+                    powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary),
                     vec![],
                 ),
                 vec![why],
@@ -216,7 +216,7 @@ impl Profile {
 fn turned(
     doc: &Document,
     p: &Params,
-) -> Result<(cut_craft_core::toolpath::Toolpath, Vec<String>), CommandError> {
+) -> Result<(powerwhittle_core::toolpath::Toolpath, Vec<String>), CommandError> {
     let Some(rotary) = doc.job.rotary else {
         return Err(CommandError::Failed(
             "the lathe spins the material: set the job up as rotary in Job Setup".into(),
@@ -298,14 +298,14 @@ fn turned(
         let origin = doc.job.area().min;
         // full 3D models as they really are in space; the rest from their heights, placed
         // in the material where Material Setup puts them
-        let real = |k: &cut_craft_core::component::Component| {
+        let real = |k: &powerwhittle_core::component::Component| {
             !k.solid.is_empty() && matches!(k.combine, Combine::Add | Combine::Merge)
         };
         let solids: Vec<[DVec3; 3]> = doc
             .components
             .values()
             .filter(|k| k.visible && real(k))
-            .flat_map(cut_craft_core::component::Component::solid_triangles)
+            .flat_map(powerwhittle_core::component::Component::solid_triangles)
             .collect();
         let rest = Document {
             components: doc
@@ -502,7 +502,7 @@ fn span_along(
     length: f64,
     reach: f64,
 ) -> Result<(f64, f64), CommandError> {
-    let limit = cut_craft_rotary_carving::Limit::of(
+    let limit = powerwhittle_rotary_carving::Limit::of(
         doc,
         p.machining_boundary,
         p.machining_boundary_offset,
@@ -537,8 +537,8 @@ fn made(
     p: &Params,
     tool: &Tool,
     moves: Vec<Move>,
-) -> cut_craft_core::toolpath::Toolpath {
-    let vectors = cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary);
+) -> powerwhittle_core::toolpath::Toolpath {
+    let vectors = powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary);
     made_by::<RotaryLatheToolpath>(p, p.name.clone(), tool.clone(), vectors, moves)
 }
 
@@ -617,8 +617,8 @@ fn stretches(ring: &[(DVec3, bool)], reach: f64) -> Vec<Vec<DVec3>> {
     reason = "cell counts are small"
 )]
 fn outline(
-    model: &cut_craft_core::simulation::Material,
-    shape: &cut_craft_core::simulation::Material,
+    model: &powerwhittle_core::simulation::Material,
+    shape: &powerwhittle_core::simulation::Material,
     radius: f64,
     along_x: bool,
     (length, circumference): (f64, f64),
@@ -700,9 +700,9 @@ fn solid_outline(triangles: &[[DVec3; 3]], from: f64, count: usize, cell: f64) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::Component;
-    use cut_craft_core::document::{Blank, Job};
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::component::Component;
+    use powerwhittle_core::document::{Blank, Job};
+    use powerwhittle_core::toolpath::MoveKind;
 
     fn round_job(length: f64, diameter: f64) -> Document {
         Document {
@@ -753,9 +753,9 @@ mod tests {
 
     #[test]
     fn facing_and_turning_leave_the_centre_stock_and_part_off_cuts_through_it() {
-        use cut_craft_core::document::{Joined, Support};
+        use powerwhittle_core::document::{Joined, Support};
         let mut doc = round_job(100.0, 40.0);
-        doc.job.rotary = doc.job.rotary.map(|r| cut_craft_core::document::Rotary {
+        doc.job.rotary = doc.job.rotary.map(|r| powerwhittle_core::document::Rotary {
             support: Support {
                 joined: Joined::Neither,
                 beam: 12.0,
@@ -927,7 +927,7 @@ mod tests {
 
     #[test]
     fn a_job_zeroed_on_its_centre_turns_the_same_part_where_the_material_is() {
-        use cut_craft_core::document::Datum;
+        use powerwhittle_core::document::Datum;
         // a bead between 20 and 80 along a 100 bar, on a job zeroed at `datum`
         let on = |datum| {
             let mut doc = Document {
@@ -1064,7 +1064,7 @@ mod tests {
         let mut c = Change::builder(&doc);
         let at = Point::new;
         // a box from 30 to 60 along, only part of the way round: the lathe goes all the way
-        let id = c.add(cut_craft_core::geometry::Path::polyline(
+        let id = c.add(powerwhittle_core::geometry::Path::polyline(
             &[
                 at(30.0, 10.0),
                 at(60.0, 10.0),

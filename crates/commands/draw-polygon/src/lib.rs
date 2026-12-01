@@ -1,10 +1,10 @@
 //! Draw Polygon: a regular polygon with its first vertex straight up (before rotation).
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, polar};
-use cut_craft_core::glam::DVec2;
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, polar};
+use powerwhittle_core::glam::DVec2;
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -123,10 +123,10 @@ impl Interactive for DrawPolygon {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{drawn_path, rejection, vertices};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{drawn_path, rejection, vertices};
 
-    cut_craft_core::contract_tests!(DrawPolygon);
+    powerwhittle_core::contract_tests!(DrawPolygon);
 
     #[test]
     fn every_vertex_is_on_the_radius_and_the_first_points_up() {
@@ -168,7 +168,7 @@ mod tests {
         assert!((back.rotation - 33.0).abs() < 1e-9, "{}", back.rotation);
         assert!((back.center.x - 12.5).abs() < 1e-9 && (back.center.y + 3.0).abs() < 1e-9);
         // moved elsewhere, it still reads back
-        let moved = path.transformed(&cut_craft_core::glam::DAffine2::from_translation(
+        let moved = path.transformed(&powerwhittle_core::glam::DAffine2::from_translation(
             DVec2::new(100.0, 40.0),
         ));
         let back = DrawPolygon::params_from(&moved, &Params::default()).expect("moved");
@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn a_drag_sets_the_centre_and_radius_and_keeps_the_sides() {
-        let drag = cut_craft_core::Drag {
+        let drag = powerwhittle_core::Drag {
             start: Point::new(5.0, 5.0),
             end: Point::new(8.0, 9.0),
             from_center: false,

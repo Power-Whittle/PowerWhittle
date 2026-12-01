@@ -141,12 +141,12 @@ fn a_dialog_window_is_marked_as_the_main_windows_own() {
     let tips = window(&conn, screen, pid, "Did You Know?");
     // not before the window manager has the main window
     assert_eq!(
-        cut_craft_window_owner::x11::own_on(&conn, screen, pid, "Did You Know?", main),
+        powerwhittle_window_owner::x11::own_on(&conn, screen, pid, "Did You Know?", main),
         None
     );
     assert_eq!(transient_for(&conn, tips), None);
     managed(&conn, main);
-    let owned = cut_craft_window_owner::x11::own_on(&conn, screen, pid, "Did You Know?", main);
+    let owned = powerwhittle_window_owner::x11::own_on(&conn, screen, pid, "Did You Know?", main);
     assert_eq!(owned, Some(tips));
     assert_eq!(transient_for(&conn, tips), Some(main));
     assert_eq!(transient_for(&conn, other), None);
@@ -164,11 +164,11 @@ fn a_window_that_is_not_there_is_not_found() {
     managed(&conn, main);
     // the main window is never its own owner, even with the title asked for
     assert_eq!(
-        cut_craft_window_owner::x11::own_on(&conn, screen, pid, "Options", main),
+        powerwhittle_window_owner::x11::own_on(&conn, screen, pid, "Options", main),
         None
     );
     assert_eq!(
-        cut_craft_window_owner::x11::own_on(&conn, screen, pid, "Snapping Options", main),
+        powerwhittle_window_owner::x11::own_on(&conn, screen, pid, "Snapping Options", main),
         None
     );
 }

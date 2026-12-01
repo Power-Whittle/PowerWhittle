@@ -16,8 +16,8 @@
 
 use crate::gui::{MenuItem, SubTab};
 use crate::pages::Page;
-use cut_craft_core::Registry;
-use cut_craft_i18n::{english, key_of, tr, tr_or};
+use powerwhittle_core::Registry;
+use powerwhittle_i18n::{english, key_of, tr, tr_or};
 
 /// A tool's key: `tools-` and its id, hyphenated (`draw_circle` is `tools-draw-circle`).
 pub fn tool_key(id: &str) -> String {

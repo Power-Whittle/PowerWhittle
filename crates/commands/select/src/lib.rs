@@ -2,9 +2,9 @@
 //! Duplicate Vectors, Select Vectors Inside and Unselect All. Each picks from the vectors on
 //! visible, unlocked layers.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::geometry::Path;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 fn meta(label: &'static str, shortcut: &'static str) -> Meta {
     Meta {
@@ -143,13 +143,13 @@ impl Command for UnselectAll {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{
+    use powerwhittle_core::testing::{
         after, document_with, edit_layer, run_on, sample_document, square,
     };
 
     mod select_all_vectors {
         use super::*;
-        cut_craft_core::contract_tests!(SelectAllVectors);
+        powerwhittle_core::contract_tests!(SelectAllVectors);
 
         #[test]
         fn selects_every_vector() {
@@ -171,7 +171,7 @@ mod tests {
 
     mod select_all_open_vectors {
         use super::*;
-        cut_craft_core::contract_tests!(SelectAllOpenVectors);
+        powerwhittle_core::contract_tests!(SelectAllOpenVectors);
 
         #[test]
         fn selects_only_the_open_ones() {
@@ -183,7 +183,7 @@ mod tests {
 
     mod select_all_duplicate_vectors {
         use super::*;
-        cut_craft_core::contract_tests!(SelectAllDuplicateVectors);
+        powerwhittle_core::contract_tests!(SelectAllDuplicateVectors);
 
         #[test]
         fn selects_every_copy_but_the_first() {
@@ -196,7 +196,7 @@ mod tests {
 
     mod select_vectors_inside {
         use super::*;
-        use cut_craft_core::geometry::Point;
+        use powerwhittle_core::geometry::Point;
 
         fn select(doc: &mut Document, ids: &[EntityId]) {
             let mut c = Change::builder(doc);
@@ -237,7 +237,7 @@ mod tests {
 
     mod unselect_all {
         use super::*;
-        cut_craft_core::contract_tests!(UnselectAll);
+        powerwhittle_core::contract_tests!(UnselectAll);
 
         #[test]
         fn clears_the_selection() {

@@ -1,9 +1,9 @@
 //! Weld Vectors: merges overlapping closed shapes into one outline, the lines inside them taken
 //! away.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::polygon;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::polygon;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct WeldVectors;
 
@@ -36,7 +36,7 @@ impl Command for WeldVectors {
 mod tests {
     use super::*;
 
-    use cut_craft_core::testing::{after, document_with, square};
+    use powerwhittle_core::testing::{after, document_with, square};
 
     #[test]
     fn overlapping_shapes_become_one_outline() {
@@ -47,7 +47,8 @@ mod tests {
             .unwrap();
         assert_eq!(after.vectors.len(), 1);
         assert!(
-            (cut_craft_core::polygon::area(after.vectors.values().next().unwrap()) - 175.0).abs()
+            (powerwhittle_core::polygon::area(after.vectors.values().next().unwrap()) - 175.0)
+                .abs()
                 < 1e-6
         );
     }
@@ -73,5 +74,5 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(WeldVectors);
+    powerwhittle_core::contract_tests!(WeldVectors);
 }

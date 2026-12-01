@@ -5,12 +5,12 @@
 //! a copy moved elsewhere (Array Copy, Copy Along Vectors) is plain grouped curves, since it
 //! no longer sits on what was measured.
 
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::font::{self, Align};
-use cut_craft_core::geometry::{Path, Point, Segment, polyline_distance};
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::font::{self, Align};
+use powerwhittle_core::geometry::{Path, Point, Segment, polyline_distance};
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -395,10 +395,10 @@ impl Interactive for Dimensions {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Rect;
-    use cut_craft_core::testing::{after, document_with, rejection, run_on, square};
+    use powerwhittle_core::geometry::Rect;
+    use powerwhittle_core::testing::{after, document_with, rejection, run_on, square};
 
-    cut_craft_core::contract_tests!(Dimensions);
+    powerwhittle_core::contract_tests!(Dimensions);
 
     fn bounds(doc: &Document) -> Rect {
         doc.selection

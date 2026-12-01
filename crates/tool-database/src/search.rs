@@ -1,7 +1,7 @@
 //! Searching the Bit Library by tool name: each name's words are indexed, and a search
 //! finds the tools with a word starting with each word typed, in any order and case.
 
-use cut_craft_core::toolpath::ToolDatabase;
+use powerwhittle_core::toolpath::ToolDatabase;
 use std::collections::BTreeMap;
 
 /// The tools' names, word by word (lower case), each word to the tools it is in.
@@ -67,7 +67,7 @@ impl SearchIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::toolpath::Tool;
+    use powerwhittle_core::toolpath::Tool;
 
     fn db(names: &[&str]) -> ToolDatabase {
         ToolDatabase {

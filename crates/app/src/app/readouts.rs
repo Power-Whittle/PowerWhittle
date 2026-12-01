@@ -3,18 +3,18 @@
 use super::{EntityId, HoverHint, Path, Point, Summary, SummaryRow, egui, tr};
 
 /// A sheet's size in the Sheets List: one decimal in mm, three in inches.
-pub(super) fn sheet_length(mm: f64, units: cut_craft_core::document::Units) -> String {
+pub(super) fn sheet_length(mm: f64, units: powerwhittle_core::document::Units) -> String {
     match units {
-        cut_craft_core::document::Units::Mm => format!("{mm:.1}"),
-        cut_craft_core::document::Units::Inch => format!("{:.3}", mm / 25.4),
+        powerwhittle_core::document::Units::Mm => format!("{mm:.1}"),
+        powerwhittle_core::document::Units::Inch => format!("{:.3}", mm / 25.4),
     }
 }
 
 /// A length in the job's units.
-pub(super) fn length(mm: f64, units: cut_craft_core::document::Units) -> String {
+pub(super) fn length(mm: f64, units: powerwhittle_core::document::Units) -> String {
     match units {
-        cut_craft_core::document::Units::Mm => format!("{mm:.3} mm"),
-        cut_craft_core::document::Units::Inch => format!("{:.4} in", mm / 25.4),
+        powerwhittle_core::document::Units::Mm => format!("{mm:.3} mm"),
+        powerwhittle_core::document::Units::Inch => format!("{:.4} in", mm / 25.4),
     }
 }
 
@@ -23,7 +23,7 @@ pub(super) fn length(mm: f64, units: cut_craft_core::document::Units) -> String 
 pub(super) fn measured_rows(
     from: Point,
     to: Point,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Vec<(String, String)> {
     let d = to - from;
     let point = |p: Point| format!("{}, {}", length(p.x, units), length(p.y, units));
@@ -41,7 +41,11 @@ pub(super) fn measured_rows(
 }
 
 /// The first four rows of [`measured_rows`] on one line, for the status bar.
-pub(super) fn measured(from: Point, to: Point, units: cut_craft_core::document::Units) -> String {
+pub(super) fn measured(
+    from: Point,
+    to: Point,
+    units: powerwhittle_core::document::Units,
+) -> String {
     let rows = measured_rows(from, to, units);
     format!(
         "Distance {}, angle {}, X {}, Y {}",
@@ -55,9 +59,9 @@ pub(super) fn inspected_rows(
     path: &Path,
     at: Point,
     reach: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Vec<(String, String)> {
-    use cut_craft_core::geometry::Segment;
+    use powerwhittle_core::geometry::Segment;
     let point = |p: Point| format!("{}, {}", length(p.x, units), length(p.y, units));
     let span = |k: usize| {
         let from = if k == 0 {
@@ -72,13 +76,13 @@ pub(super) fn inspected_rows(
         }
     };
     let measure = |p: &Path| {
-        p.flatten(cut_craft_core::polygon::TOLERANCE)
+        p.flatten(powerwhittle_core::polygon::TOLERANCE)
             .windows(2)
             .map(|w| w[0].distance(w[1]))
             .sum::<f64>()
     };
     let mut rows = vec![];
-    if let Some(k) = cut_craft_core::nodes::span_near(path, at, reach) {
+    if let Some(k) = powerwhittle_core::nodes::span_near(path, at, reach) {
         let one = span(k);
         let kind = match path.segments[k] {
             Segment::Line { .. } => "Line",
@@ -96,12 +100,12 @@ pub(super) fn inspected_rows(
     }
     rows.push(("Vector perimeter".into(), length(measure(path), units)));
     if path.closed {
-        let area = cut_craft_core::polygon::area(path);
+        let area = powerwhittle_core::polygon::area(path);
         rows.push((
             "Vector area".into(),
             match units {
-                cut_craft_core::document::Units::Mm => format!("{area:.3} mm²"),
-                cut_craft_core::document::Units::Inch => format!("{:.4} in²", area / 645.16),
+                powerwhittle_core::document::Units::Mm => format!("{area:.3} mm²"),
+                powerwhittle_core::document::Units::Inch => format!("{:.4} in²", area / 645.16),
             },
         ));
     }
@@ -114,7 +118,7 @@ pub(super) fn inspected(
     path: &Path,
     at: Point,
     reach: f64,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> String {
     let rows = inspected_rows(path, at, reach, units);
     let get = |name: &str| rows.iter().find(|r| r.0 == name).map(|r| r.1.as_str());
@@ -232,7 +236,7 @@ pub(super) fn summary_table(
     rows: &[SummaryRow],
     total: f64,
     summary: &mut Summary,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
     machine: Option<(String, [f64; 3])>,
 ) -> Option<(EntityId, String)> {
     ui.strong(tr!("summary-total", time = hms(total)))
@@ -265,7 +269,7 @@ pub(super) fn summary_table(
     let look = crate::form::Look {
         units,
         picture: &picture,
-        material: cut_craft_core::calc::Values::default(),
+        material: powerwhittle_core::calc::Values::default(),
         tool: None,
         group_end: None,
         materials: None,
@@ -281,7 +285,7 @@ pub(super) fn summary_table(
     egui::ComboBox::from_label(t!("Rapid rate units"))
         .selected_text(summary.units.label())
         .show_ui(ui, |ui| {
-            for u in cut_craft_core::toolpath::RateUnits::ALL {
+            for u in powerwhittle_core::toolpath::RateUnits::ALL {
                 ui.selectable_value(&mut summary.units, u, u.label());
             }
         });

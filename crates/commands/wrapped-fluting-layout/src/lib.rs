@@ -2,9 +2,9 @@
 //! the axis evenly spaced round the cylinder, and coves round it at either end if asked. It
 //! lays out vectors for Profile or Fluting toolpaths; it makes no toolpaths itself.
 
-use cut_craft_core::document::{Along, Document};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Along, Document};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -155,8 +155,8 @@ impl Command for WrappedFlutingLayout {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
-    use cut_craft_core::testing::{rejection, run_on};
+    use powerwhittle_core::document::Job;
+    use powerwhittle_core::testing::{rejection, run_on};
 
     fn rotary() -> Document {
         Document {
@@ -165,7 +165,7 @@ mod tests {
         }
     }
 
-    cut_craft_core::contract_tests!(WrappedFlutingLayout, rotary);
+    powerwhittle_core::contract_tests!(WrappedFlutingLayout, rotary);
 
     #[test]
     fn flutes_run_along_evenly_spaced_round() {

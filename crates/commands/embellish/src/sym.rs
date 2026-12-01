@@ -11,7 +11,7 @@ use crate::motif::{
     items_area, koru_items, move_items, place, polar, pt, sh, spiral_s, sunburst, trace,
     willow_leaf,
 };
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// A shape's symmetry: `n` corners round `centre`, the first at `corner` radians, each

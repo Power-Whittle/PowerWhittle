@@ -4,9 +4,9 @@
 
 use super::{CutCraftApp, egui};
 use crate::clo::{self, area_editor, plan::Plan, window};
-use cut_craft_core::Change;
-use cut_craft_core::cut_list::{AddPieces, CutList, CutPiece, CutSettings};
-use cut_craft_i18n::tr;
+use powerwhittle_core::Change;
+use powerwhittle_core::cut_list::{AddPieces, CutList, CutPiece, CutSettings};
+use powerwhittle_i18n::tr;
 
 /// The window's state while PowerWhittle runs.
 #[derive(Default)]
@@ -67,7 +67,7 @@ impl CutCraftApp {
         let mut open = true;
         let mut asks = Vec::new();
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(70.0, 40.0));
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             egui::Id::unique("cut_list_optimizer"),
             &tr!("clo-window-title"),
@@ -125,7 +125,7 @@ impl CutCraftApp {
             window::Ask::AddSelected => self.clo_add_selected(),
             window::Ask::ImportCsv => self.clo_import_csv(),
             window::Ask::Install => {
-                if let Some(official) = cut_craft_updater::addon::OFFICIAL
+                if let Some(official) = powerwhittle_updater::addon::OFFICIAL
                     .iter()
                     .find(|a| a.id == clo::ADDON_ID)
                 {
@@ -141,7 +141,7 @@ impl CutCraftApp {
             // opened where the cut list being edited is at hand
             window::Ask::Areas(_) => {}
             window::Ask::ShowOnCanvas(id) => {
-                let id = cut_craft_core::document::EntityId(id);
+                let id = powerwhittle_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
                     self.select([id], false);
                 }
@@ -162,7 +162,7 @@ impl CutCraftApp {
             .map_or_else(String::new, |s| s.title(units));
         let mut open = true;
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(80.0, 50.0));
-        let asks = cut_craft_bug_report::dialog_with_panels(
+        let asks = powerwhittle_bug_report::dialog_with_panels(
             ctx,
             egui::Id::unique("clo-photo-and-areas"),
             &tr!("clo-areas-title", stock = title),
@@ -302,7 +302,7 @@ impl CutCraftApp {
         let html =
             fmt_create_job_sheet::cut_list_page(&list, self.doc.job.units, &self.options.job_sheet);
         let path = std::env::temp_dir().join("powerwhittle-cut-list.html");
-        let opened = cut_craft_core::file::write_atomic(&path, html.as_bytes())
+        let opened = powerwhittle_core::file::write_atomic(&path, html.as_bytes())
             .map_err(|e| format!("{}: {e}", path.display()))
             .and_then(|()| {
                 super::on_the_desktop();
@@ -330,7 +330,7 @@ impl CutCraftApp {
         else {
             return;
         };
-        match cut_craft_core::file::write_atomic(&path, csv.as_bytes()) {
+        match powerwhittle_core::file::write_atomic(&path, csv.as_bytes()) {
             Ok(()) => self
                 .status
                 .set_message(&tr!("clo-exported", file = path.display().to_string())),
@@ -430,7 +430,7 @@ impl CutCraftApp {
         let dirty = draft != self.options.cut_list_optimizer;
         let mut pressed = None;
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(32.0, 20.0));
-        cut_craft_bug_report::dialog(
+        powerwhittle_bug_report::dialog(
             ctx,
             egui::Id::unique("cut_list_optimizer_settings"),
             &tr!("clo-settings-title"),
@@ -469,7 +469,7 @@ impl CutCraftApp {
 }
 
 /// A closed path of four straight sides at right angles.
-fn is_rectangle(path: &cut_craft_core::geometry::Path) -> bool {
+fn is_rectangle(path: &powerwhittle_core::geometry::Path) -> bool {
     let Some(corners) = path.corners() else {
         return false;
     };
@@ -485,7 +485,7 @@ fn is_rectangle(path: &cut_craft_core::geometry::Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::is_rectangle;
-    use cut_craft_core::geometry::{Path, Point};
+    use powerwhittle_core::geometry::{Path, Point};
 
     #[test]
     fn a_rectangle_is_found_and_a_slanted_shape_is_not() {

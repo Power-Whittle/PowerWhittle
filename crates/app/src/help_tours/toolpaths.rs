@@ -5,7 +5,7 @@ use super::{
     circle, dome, draw, egui, fitted, fresh_job, holes, lines, moulding_shapes, picture,
     preview_3d, rect, select, set, small_profile, star, turned_bead, two_shapes, with,
 };
-use cut_craft_core::Needs;
+use powerwhittle_core::Needs;
 
 pub(super) const TOURS: &[Tour] = &[
     Tour {

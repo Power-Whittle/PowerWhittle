@@ -24,7 +24,7 @@ fn not_the_library_bit(
     ui: &mut egui::Ui,
     tool: &Tool,
     listed: &Tool,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> bool {
     let differences = tool.shape_differences(listed, units);
     if differences.is_empty() {
@@ -63,7 +63,7 @@ pub(super) fn tool_picker(
     top: &Value,
     tools: &ToolDatabase,
     slots: &[Option<String>],
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Option<ToolAsk> {
     let tool = &top["tool"];
     let current = tool["name"].as_str().unwrap_or_default();
@@ -79,7 +79,7 @@ pub(super) fn tool_picker(
                 .filter(|_| tool.pass_depth > 0.0)
                 .map(|depth| tool.pass_depths(depth).len() as f64);
             // the bit's own shape beside its name; a drag knife's blade has none to draw
-            let knife = id == cut_craft_core::drag_knife::STRATEGY;
+            let knife = id == powerwhittle_core::drag_knife::STRATEGY;
             // the name and sizes stand beside the picture, not under it
             ui.horizontal(|ui| {
                 if !knife {
@@ -92,7 +92,7 @@ pub(super) fn tool_picker(
                     } else if laser && tool.is_laser() {
                         // a laser from before lasers were a tool type reads as the laser it is
                         let laser = Tool {
-                            shape: cut_craft_core::toolpath::ToolShape::Laser,
+                            shape: powerwhittle_core::toolpath::ToolShape::Laser,
                             ..tool.clone()
                         };
                         ui.label(tool_line(&laser, None, units));
@@ -165,14 +165,14 @@ pub(super) fn bit_picture(
     ui: &mut egui::Ui,
     tool: &Tool,
     height: f32,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) {
-    let Some(shown) = cut_craft_tool_database::profile::picture(ui, tool, height) else {
+    let Some(shown) = powerwhittle_tool_database::profile::picture(ui, tool, height) else {
         return;
     };
     crate::marks::note(ui, "bit-picture", shown.rect);
     shown.on_hover_ui(|ui| {
-        cut_craft_tool_database::profile::picture(ui, tool, HOVERED_PICTURE_HEIGHT);
+        powerwhittle_tool_database::profile::picture(ui, tool, HOVERED_PICTURE_HEIGHT);
         ui.label(tool_line(tool, None, units));
         let length = |mm: f64| format!("{} {}", trimmed(mm / units.per()), units.suffix());
         if let Some(flutes) = tool.known_flute_length() {
@@ -204,7 +204,7 @@ pub(super) enum ListSlot {
 pub(super) fn shows_rest(params: &Value) -> bool {
     params.get("after").is_none()
         && (params.get("clearance_tools").is_none()
-            || cut_craft_core::rest::Rest::of(params).is_some())
+            || powerwhittle_core::rest::Rest::of(params).is_some())
 }
 
 /// What a form's list of tools asks for.
@@ -263,7 +263,7 @@ pub(super) fn clearing_section(
     slots: &[Option<String>],
     finishing_smallest: bool,
     suggested: Option<&str>,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> (bool, Option<ListAsk>) {
     if !params["clearance_tools"].is_array() {
         params["clearance_tools"] = Value::Array(vec![]);
@@ -346,7 +346,7 @@ pub(super) fn clearing_section(
         }
         if let Some(finishing) = &finishing
             && let Err(e) =
-                cut_craft_core::rest::check_clearing(finishing, &list, finishing_smallest)
+                powerwhittle_core::rest::check_clearing(finishing, &list, finishing_smallest)
         {
             ui.colored_label(ui.visuals().error_fg_color, e.to_string());
         }
@@ -371,7 +371,7 @@ pub(super) fn clearing_bit(
     tool: &Tool,
     slots: &[Option<String>],
     depth: Option<f64>,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Option<BitAsk> {
     ui.horizontal(|ui| {
         bit_picture(ui, tool, rows(ui, LISTED_PICTURE_ROWS), units);
@@ -379,7 +379,7 @@ pub(super) fn clearing_bit(
     });
     ui.label(tool_line(tool, None, units));
     // can this bit reach the depth? the same line the form's own Tool has
-    if let Some(line) = cut_craft_core::reach::form_line(tool, depth, None, units) {
+    if let Some(line) = powerwhittle_core::reach::form_line(tool, depth, None, units) {
         reach::show(ui, &line);
     }
     ui.horizontal(|ui| {
@@ -414,7 +414,7 @@ pub(super) fn put_listed(params: &mut Value, which: ToolList, at: ListSlot, tool
         ToolList::Before => &mut params["bits_before"],
         ToolList::Rest => {
             if !params["rest"].is_object() {
-                params["rest"] = serde_json::to_value(cut_craft_core::rest::Rest::default())
+                params["rest"] = serde_json::to_value(powerwhittle_core::rest::Rest::default())
                     .expect("rest settings serialise");
             }
             &mut params["rest"]["after"]
@@ -466,9 +466,9 @@ pub(super) fn held_name(name: &str, slots: &[Option<String>]) -> String {
 pub(super) fn tool_line(
     tool: &Tool,
     passes: Option<f64>,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> String {
-    use cut_craft_core::toolpath::ToolShape;
+    use powerwhittle_core::toolpath::ToolShape;
     let length = |mm: f64| format!("{} {}", trimmed(mm / units.per()), units.suffix());
     let across = length(tool.diameter);
     // a laser burns: its kerf and how fast it moves, no pass
@@ -518,7 +518,7 @@ pub(super) fn tool_list(
     tools: &ToolDatabase,
     slots: &[Option<String>],
     empty: &str,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> (bool, Option<ListAsk>) {
     let mut items: Vec<Tool> = serde_json::from_value(list.clone()).unwrap_or_default();
     let (mut ask, mut remove) = (None, None);
@@ -589,7 +589,7 @@ pub(super) fn tools_section(
     params: &mut Value,
     tools: &ToolDatabase,
     slots: &[Option<String>],
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> (bool, Option<ListAsk>) {
     ui.group(|ui| {
         ui.set_width(ui.available_width());
@@ -619,10 +619,10 @@ pub(super) fn shown_length(mm: f64, units: Units) -> String {
 /// size typed, each size with its tolerance.
 fn circles_choice(
     ui: &mut egui::Ui,
-    selector: &mut cut_craft_core::selector::Selector,
+    selector: &mut powerwhittle_core::selector::Selector,
     units: Units,
 ) {
-    use cut_craft_core::selector::Circles;
+    use powerwhittle_core::selector::Circles;
     ui.radio_value(
         &mut selector.circles,
         Circles::SelectAllCircles,
@@ -681,8 +681,8 @@ fn circles_choice(
 /// it gives (or, orange, that none of the vectors has a Z, so the depth typed stands).
 fn depth_from_z(
     ui: &mut egui::Ui,
-    selector: &mut cut_craft_core::selector::Selector,
-    doc: &cut_craft_core::document::Document,
+    selector: &mut powerwhittle_core::selector::Selector,
+    doc: &powerwhittle_core::document::Document,
     units: Units,
 ) {
     ui.checkbox(&mut selector.depth_from_z, tr!("selector-depth-from-z"))
@@ -698,7 +698,7 @@ fn depth_from_z(
             let mut shown = selector.z_offset / per;
             if ui
                 .add(
-                    cut_craft_bug_report::number::Number::new(&mut shown)
+                    powerwhittle_bug_report::number::Number::new(&mut shown)
                         .name(tr!("selector-z-offset"))
                         .range(-1000.0 / per..=1000.0 / per)
                         .speed(0.1 / per)
@@ -737,8 +737,8 @@ fn depth_from_z(
 /// with Select them, or orange when none do. Whether Select them was pressed.
 fn selector_count(
     ui: &mut egui::Ui,
-    selector: &cut_craft_core::selector::Selector,
-    doc: &cut_craft_core::document::Document,
+    selector: &powerwhittle_core::selector::Selector,
+    doc: &powerwhittle_core::document::Document,
 ) -> bool {
     let picked = selector.picked(doc);
     if picked.is_empty() {
@@ -776,10 +776,10 @@ pub(super) fn trimmed(value: f64) -> String {
 pub(super) fn selector_section(
     ui: &mut egui::Ui,
     params: &mut Value,
-    doc: &cut_craft_core::document::Document,
+    doc: &powerwhittle_core::document::Document,
     units: Units,
 ) -> bool {
-    use cut_craft_core::selector::{ClosedKind, Layers, Selector};
+    use powerwhittle_core::selector::{ClosedKind, Layers, Selector};
     let layer_names: Vec<String> = doc.layers.iter().map(|l| l.name.clone()).collect();
     let before = Selector::of(params);
     let mut on = before.is_some();
@@ -863,7 +863,7 @@ pub(super) fn selector_section(
 /// A flat toolpath's Flat on a locked face, on a rotary job: wrapped round the part (off,
 /// the usual) or cut flat with A locked, at the face the cut is drawn on or an angle typed.
 pub(super) fn locked_face_section(ui: &mut egui::Ui, params: &mut Value) {
-    use cut_craft_core::locked_face::{KEY, LockedFace};
+    use powerwhittle_core::locked_face::{KEY, LockedFace};
     let before = LockedFace::of(params);
     let mut on = before.is_some();
     let mut face = before.unwrap_or_default();
@@ -883,7 +883,7 @@ pub(super) fn locked_face_section(ui: &mut egui::Ui, params: &mut Value) {
                 ui.horizontal(|ui| {
                     ui.label(tr!("locked-face-angle"));
                     ui.add(
-                        cut_craft_bug_report::number::Number::new(angle)
+                        powerwhittle_bug_report::number::Number::new(angle)
                             .name(tr!("locked-face-angle"))
                             .range(-360.0..=360.0)
                             .suffix("°"),
@@ -912,9 +912,9 @@ pub(super) fn rest_section(
     params: &mut Value,
     tools: &ToolDatabase,
     slots: &[Option<String>],
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
 ) -> Option<ListAsk> {
-    use cut_craft_core::rest::Rest;
+    use powerwhittle_core::rest::Rest;
     let mut rest: Rest = params
         .get("rest")
         .and_then(|r| serde_json::from_value(r.clone()).ok())

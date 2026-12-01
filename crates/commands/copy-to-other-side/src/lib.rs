@@ -2,8 +2,8 @@
 //! mirrored as the material is turned over so they line up through it (right-click ▸ Copy to ▸
 //! Other Side).
 
-use cut_craft_core::document::{Document, StoredVector};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::{Document, StoredVector};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct CopyToOtherSide;
 
@@ -50,8 +50,8 @@ impl Command for CopyToOtherSide {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::{DoubleSided, Flip, Job};
-    use cut_craft_core::testing::{rejection, run_on, sample_document};
+    use powerwhittle_core::document::{DoubleSided, Flip, Job};
+    use powerwhittle_core::testing::{rejection, run_on, sample_document};
 
     fn double_sided() -> Document {
         let mut doc = sample_document();
@@ -65,7 +65,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(CopyToOtherSide, double_sided);
+    powerwhittle_core::contract_tests!(CopyToOtherSide, double_sided);
 
     #[test]
     fn the_copies_are_mirrored_onto_the_other_side() {

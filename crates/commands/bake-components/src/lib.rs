@@ -3,9 +3,11 @@
 //! is theirs, not the whole job). Each shown level's components are baked into one on that
 //! level, so the model looks the same; components on hidden levels are left as they are.
 
-use cut_craft_core::component::{Combine, Component, level_shape_at_resolution, shown_components};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::component::{
+    Combine, Component, level_shape_at_resolution, shown_components,
+};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct BakeComponents;
 
@@ -70,15 +72,15 @@ impl Command for BakeComponents {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::model_at_resolution;
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::two_components;
+    use powerwhittle_core::component::model_at_resolution;
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::two_components;
 
-    cut_craft_core::contract_tests!(BakeComponents, two_components);
+    powerwhittle_core::contract_tests!(BakeComponents, two_components);
 
     /// Two components on a first level 2 mm up, and one on a second level that is hidden.
     fn on_levels() -> Document {
-        use cut_craft_core::component::Level;
+        use powerwhittle_core::component::Level;
         let mut doc = two_components();
         let mut c = Change::builder(&doc);
         let mut first = doc.levels[&0].clone();

@@ -8,10 +8,10 @@
 //! wrongly would show holes where none are cut. Rotary axis words (A, B, C) are left out
 //! with a note, so a rotary file is read flat.
 
-use cut_craft_core::document::{Document, Job, ZZero};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::{Document, Job, ZZero};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -619,17 +619,17 @@ mod tests {
 
     #[test]
     fn id_is_a_slug_and_meta_is_labelled() {
-        cut_craft_core::testing::id_is_a_slug_and_meta_is_labelled::<ImportToolpaths>();
+        powerwhittle_core::testing::id_is_a_slug_and_meta_is_labelled::<ImportToolpaths>();
     }
 
     #[test]
     fn default_params_round_trip_through_json() {
-        cut_craft_core::testing::default_params_round_trip_through_json::<ImportToolpaths>();
+        powerwhittle_core::testing::default_params_round_trip_through_json::<ImportToolpaths>();
     }
 
     #[test]
     fn schema_describes_an_object() {
-        cut_craft_core::testing::schema_describes_an_object::<ImportToolpaths>();
+        powerwhittle_core::testing::schema_describes_an_object::<ImportToolpaths>();
     }
 
     fn job() -> Job {

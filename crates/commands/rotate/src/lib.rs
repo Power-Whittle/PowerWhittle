@@ -1,9 +1,9 @@
 //! Rotate: turns the selected objects by an angle, about a point of their box.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Anchor;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Anchor;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -57,10 +57,10 @@ impl Command for Rotate {
 mod tests {
     use super::*;
 
-    cut_craft_core::contract_tests!(Rotate);
+    powerwhittle_core::contract_tests!(Rotate);
 
-    use cut_craft_core::geometry::Point;
-    use cut_craft_core::testing::{after, sample_document};
+    use powerwhittle_core::geometry::Point;
+    use powerwhittle_core::testing::{after, sample_document};
 
     #[test]
     fn quarter_turn_about_the_centre_swaps_width_and_height() {

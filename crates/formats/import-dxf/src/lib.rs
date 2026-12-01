@@ -2,13 +2,13 @@
 //! splines, scaled from the drawing's units to millimetres, each on its own layer with the
 //! layer's name and colour. Everything else (text, hatches, dimensions, blocks) is skipped.
 
-use cut_craft_core::document::{Document, Job, Units as JobUnits};
-use cut_craft_core::geometry::{Path, Point, Rect, Segment, polar};
-use cut_craft_core::glam::{DAffine2, DVec2};
-use cut_craft_core::import_layers::{FileLayer, ImportLayers};
-use cut_craft_core::{Change, CommandError, FileFormat, Importer, UnitGuess};
 use dxf::entities::{Ellipse, EntityType, Spline};
 use dxf::enums::Units;
+use powerwhittle_core::document::{Document, Job, Units as JobUnits};
+use powerwhittle_core::geometry::{Path, Point, Rect, Segment, polar};
+use powerwhittle_core::glam::{DAffine2, DVec2};
+use powerwhittle_core::import_layers::{FileLayer, ImportLayers};
+use powerwhittle_core::{Change, CommandError, FileFormat, Importer, UnitGuess};
 use std::f64::consts::TAU;
 
 pub struct ImportDxf;
@@ -539,12 +539,12 @@ fn ellipse(e: &Ellipse) -> Path {
 /// points per knot span Options ▸ Advanced sets (32 unless changed).
 // ponytail: sampled; convert to exact Beziers by knot insertion if precision matters
 fn spline(s: &Spline) -> Option<Path> {
-    spline_sampled(s, cut_craft_core::import_settings::spline_samples())
+    spline_sampled(s, powerwhittle_core::import_settings::spline_samples())
 }
 
 /// [`spline`] with `samples` points per knot span.
 fn spline_sampled(s: &Spline, samples: u32) -> Option<Path> {
-    let samples = cut_craft_core::import_settings::samples_in_range(samples);
+    let samples = powerwhittle_core::import_settings::samples_in_range(samples);
     let p = usize::try_from(s.degree_of_curve)
         .ok()
         .filter(|&p| p >= 1)?;
@@ -604,11 +604,11 @@ fn de_boor(degree: usize, span: usize, knots: &[f64], ctrl: &[[f64; 3]], param: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Units as JobUnits;
-    use cut_craft_core::geometry::{Path, Point, Rect, Segment};
     use dxf::entities::{Arc, Circle, Ellipse, Entity, EntityType, Line, LwPolyline, Spline};
     use dxf::enums::{AcadVersion, Units};
     use dxf::{Drawing, LwPolylineVertex, Point as DxfPoint, Vector};
+    use powerwhittle_core::document::Units as JobUnits;
+    use powerwhittle_core::geometry::{Path, Point, Rect, Segment};
 
     fn dxf(units: Units, entities: Vec<EntityType>) -> Vec<u8> {
         let mut drawing = Drawing::new();
@@ -989,7 +989,7 @@ mod tests {
         // aztec6inch v2.dxf (11 MB, not kept here) when it was looked into: 2980 closed
         // POLYLINEs of 114,840 VERTEXes in all, nothing else, 6 x 6 with no units; the SVG
         // saved with it imports as 2980 closed vectors, 152.4 mm square
-        let Some(path) = cut_craft_env::var_os("POWERWHITTLE_AZTEC_DXF") else {
+        let Some(path) = powerwhittle_env::var_os("POWERWHITTLE_AZTEC_DXF") else {
             return;
         };
         let bytes = std::fs::read(path).unwrap();
@@ -1026,7 +1026,7 @@ mod tests {
         doc
     }
 
-    fn named<'a>(doc: &'a Document, name: &str) -> &'a cut_craft_core::document::Layer {
+    fn named<'a>(doc: &'a Document, name: &str) -> &'a powerwhittle_core::document::Layer {
         doc.layers
             .iter()
             .find(|l| l.name == name)

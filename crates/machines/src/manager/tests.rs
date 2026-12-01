@@ -84,8 +84,9 @@ fn the_windows_draw_with_and_without_machines() {
     let mut one = MachineManager::adding(&Machines::default());
     one.draft.machines[0].posts = vec![library.entries()[0].name.clone(), "Gone (*.nc)".into()];
     // a drill bank folds away to one line
-    one.draft.machines[0].drill_bank =
-        Some(cut_craft_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0));
+    one.draft.machines[0].drill_bank = Some(powerwhittle_core::drill_bank::DrillBank::new(
+        5, 3, 32.0, 5.0,
+    ));
     let mut posts = PostManager::default();
     for _ in 0..10 {
         frame(&ctx, |ctx| {
@@ -152,7 +153,7 @@ fn the_post_list_fills_the_window_down_to_its_buttons() {
 #[test]
 fn a_drill_banks_layout_draws_on_both_arms_and_in_inches() {
     let ctx = egui::Context::default();
-    let mut bank = cut_craft_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0);
+    let mut bank = powerwhittle_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0);
     for (per, length) in [(1.0, "mm"), (INCH, "in")] {
         frame(&ctx, |ctx| {
             egui::Window::new("bank").show(ctx, |ui| {
@@ -162,7 +163,7 @@ fn a_drill_banks_layout_draws_on_both_arms_and_in_inches() {
     }
     assert_eq!(
         bank,
-        cut_craft_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0)
+        powerwhittle_core::drill_bank::DrillBank::new(5, 3, 32.0, 5.0)
     );
 }
 

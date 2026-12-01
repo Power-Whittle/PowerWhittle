@@ -15,7 +15,7 @@ pub use mesh::{Cut, mesh};
 pub use profile::Piece;
 pub use shape::Shape;
 
-use cut_craft_content_pack::{Item, Licence, Pack};
+use powerwhittle_content_pack::{Item, Licence, Pack};
 
 /// The pack's id: the folder it installs into.
 pub const ID: &str = "staunton-chess";
@@ -72,7 +72,7 @@ fn model(piece: Piece, cut: Cut) -> File {
 
 /// The tutorial job, saved.
 fn tutorial_job() -> Result<File, String> {
-    let bytes = cut_craft_core::file::save_job(&tutorial::job()?);
+    let bytes = powerwhittle_core::file::save_job(&tutorial::job()?);
     let mut item = Item::new(
         "Tutorial - Two-sided knight.ccjob",
         "Tutorial: cut a knight from both sides",
@@ -114,9 +114,13 @@ pub fn write(dir: &std::path::Path) -> Result<Pack, String> {
         }
         std::fs::write(path, &file.bytes).map_err(io)?;
     }
-    std::fs::write(dir.join(cut_craft_content_pack::MANIFEST), pack.to_json()).map_err(io)?;
     std::fs::write(
-        dir.join(cut_craft_content_pack::ADDON_MANIFEST),
+        dir.join(powerwhittle_content_pack::MANIFEST),
+        pack.to_json(),
+    )
+    .map_err(io)?;
+    std::fs::write(
+        dir.join(powerwhittle_content_pack::ADDON_MANIFEST),
         pack.addon_toml(),
     )
     .map_err(io)?;
@@ -132,7 +136,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("cc-staunton-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let pack = write(&dir).unwrap();
-        let json = std::fs::read(dir.join(cut_craft_content_pack::MANIFEST)).unwrap();
+        let json = std::fs::read(dir.join(powerwhittle_content_pack::MANIFEST)).unwrap();
         assert_eq!(Pack::parse(&json).unwrap(), pack);
         assert_eq!(pack.verify(&dir), []);
         let addon = std::fs::read_to_string(dir.join("addon.toml")).unwrap();
@@ -150,7 +154,7 @@ mod tests {
                 .all(|i| i.tags.contains(&"chess".to_owned()))
         );
         let job = std::fs::read(dir.join("Tutorial - Two-sided knight.ccjob")).unwrap();
-        assert!(cut_craft_core::file::load_job(&job).is_ok());
+        assert!(powerwhittle_core::file::load_job(&job).is_ok());
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

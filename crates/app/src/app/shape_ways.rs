@@ -7,7 +7,7 @@
 
 use super::{CutCraftApp, HoverHint, egui};
 use crate::flyout;
-use cut_craft_i18n::tr;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// Whether tool `id` gets a button on the tool pages, the Rail's lists and the Ribbon:

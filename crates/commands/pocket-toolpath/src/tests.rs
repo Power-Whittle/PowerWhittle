@@ -1,10 +1,10 @@
 use super::*;
-use cut_craft_core::entry::EntryMode;
-use cut_craft_core::geometry::{Point, polyline_distance};
-use cut_craft_core::testing::{cut_bounds, made_toolpath, square};
-use cut_craft_core::toolpath::Toolpath;
+use powerwhittle_core::entry::EntryMode;
+use powerwhittle_core::geometry::{Point, polyline_distance};
+use powerwhittle_core::testing::{cut_bounds, made_toolpath, square};
+use powerwhittle_core::toolpath::Toolpath;
 
-cut_craft_core::contract_tests!(PocketToolpath);
+powerwhittle_core::contract_tests!(PocketToolpath);
 
 fn pocket(size: f64, p: &Params) -> Result<Toolpath, String> {
     made_toolpath::<PocketToolpath>(vec![square(0.0, 0.0, size)], p)
@@ -128,7 +128,7 @@ fn the_islands_wall_is_cut_the_chosen_direction_too() {
         }
         assert!(!ring.is_empty(), "{direction:?}: no ring round the island");
         // climb on an island's wall (waste outside it) runs clockwise
-        let clockwise = cut_craft_core::geometry::winding(&ring) < 0.0;
+        let clockwise = powerwhittle_core::geometry::winding(&ring) < 0.0;
         assert_eq!(clockwise, direction == Direction::Climb, "{direction:?}");
     }
 }
@@ -242,7 +242,7 @@ fn adaptive_cuts_less_than_trochoidal_loops() {
 fn adaptive_sweeps_a_narrow_channel_and_only_crosses_at_safe_height() {
     // two 15 mm wide channels off a 40 mm room: each swept, then the room cleared
     let p = Point::new;
-    let shape = cut_craft_core::geometry::Path::polyline(
+    let shape = powerwhittle_core::geometry::Path::polyline(
         &[
             p(0.0, 0.0),
             p(40.0, 0.0),
@@ -297,19 +297,19 @@ fn adaptive_is_saved_by_name() {
 
 /// The pocket `p` makes in a `size` square, with the job's Clearing Settings `clearing`.
 fn pocket_with(
-    clearing: cut_craft_core::entry::ClearingSettings,
+    clearing: powerwhittle_core::entry::ClearingSettings,
     size: f64,
     p: &Params,
 ) -> Toolpath {
-    let mut doc = cut_craft_core::testing::document_with(vec![square(0.0, 0.0, size)]);
+    let mut doc = powerwhittle_core::testing::document_with(vec![square(0.0, 0.0, size)]);
     doc.job.clearing = clearing;
     let change = PocketToolpath::run(&doc, p).unwrap();
     doc.apply(&change).unwrap();
     doc.toolpaths.into_values().next().unwrap()
 }
 
-fn stepping(step: f64) -> cut_craft_core::entry::ClearingSettings {
-    let mut clearing = cut_craft_core::entry::ClearingSettings::default();
+fn stepping(step: f64) -> powerwhittle_core::entry::ClearingSettings {
+    let mut clearing = powerwhittle_core::entry::ClearingSettings::default();
     clearing.loops.step = step;
     clearing
 }
@@ -346,7 +346,11 @@ fn keep_climb_raster_rows_all_cut_climb_and_come_back_through_the_row_just_cut()
         profile_pass: ProfilePass::None,
         ..Params::default()
     };
-    let tp = pocket_with(cut_craft_core::entry::ClearingSettings::default(), 40.0, &p);
+    let tp = pocket_with(
+        powerwhittle_core::entry::ClearingSettings::default(),
+        40.0,
+        &p,
+    );
     // rows step up the pocket (+y), the material above: climb keeps it on the bit's
     // right, so a row cuts right to left, and comes back left to right in it
     let rows = rows_heading_left(&tp);
@@ -370,7 +374,7 @@ fn keep_climb_raster_rows_all_cut_climb_and_come_back_through_the_row_just_cut()
         ..p
     };
     let tp = pocket_with(
-        cut_craft_core::entry::ClearingSettings::default(),
+        powerwhittle_core::entry::ClearingSettings::default(),
         40.0,
         &conventional,
     );
@@ -385,8 +389,8 @@ fn alternate_raster_rows_go_back_and_forth() {
         profile_pass: ProfilePass::None,
         ..Params::default()
     };
-    let clearing = cut_craft_core::entry::ClearingSettings {
-        way_back: cut_craft_core::entry::WayBack::Alternate,
+    let clearing = powerwhittle_core::entry::ClearingSettings {
+        way_back: powerwhittle_core::entry::WayBack::Alternate,
         ..Default::default()
     };
     let rows = rows_heading_left(&pocket_with(clearing, 40.0, &p));
@@ -396,8 +400,8 @@ fn alternate_raster_rows_go_back_and_forth() {
 
 #[test]
 fn changing_the_clearing_settings_marks_adaptive_and_raster_pockets_stale() {
-    let mut doc = cut_craft_core::testing::document_with(vec![square(0.0, 0.0, 30.0)]);
-    let mut history = cut_craft_core::History::default();
+    let mut doc = powerwhittle_core::testing::document_with(vec![square(0.0, 0.0, 30.0)]);
+    let mut history = powerwhittle_core::History::default();
     for strategy in [Strategy::Adaptive, Strategy::Raster, Strategy::Offset] {
         let p = Params {
             strategy,
@@ -406,7 +410,7 @@ fn changing_the_clearing_settings_marks_adaptive_and_raster_pockets_stale() {
         let change = PocketToolpath::run(&doc, &p).unwrap();
         history.apply(&mut doc, change).unwrap();
     }
-    let mut c = cut_craft_core::Change::builder(&doc);
+    let mut c = powerwhittle_core::Change::builder(&doc);
     let mut job = doc.job;
     job.clearing.loops.step = 15.0;
     c.set_job(job);
@@ -483,7 +487,11 @@ fn keep_climb_loops_still_turn_anticlockwise_on_the_pass_back() {
         ways: Ways::Both,
         ..Params::default()
     };
-    let tp = pocket_with(cut_craft_core::entry::ClearingSettings::default(), 30.0, &p);
+    let tp = pocket_with(
+        powerwhittle_core::entry::ClearingSettings::default(),
+        30.0,
+        &p,
+    );
     assert!(bending(&tp, -3.0) > 0.0 && bending(&tp, -6.0) > 0.0);
     // and the second pass does run back the other way round the pocket
     let first = tp
@@ -510,8 +518,8 @@ fn both_directions_take_turns_climb_then_conventional() {
     };
     // each pass goes back round the other way, rings and loops alike, when the job's
     // Clearing Settings alternate
-    let alternate = cut_craft_core::entry::ClearingSettings {
-        way_back: cut_craft_core::entry::WayBack::Alternate,
+    let alternate = powerwhittle_core::entry::ClearingSettings {
+        way_back: powerwhittle_core::entry::WayBack::Alternate,
         ..Default::default()
     };
     for motion in [Motion::Straight, Motion::Trochoidal] {
@@ -532,7 +540,7 @@ fn both_directions_take_turns_climb_then_conventional() {
 
 #[test]
 fn the_loops_turn_their_own_way_whichever_the_cut_direction() {
-    use cut_craft_core::entry::Turn;
+    use powerwhittle_core::entry::Turn;
     // twice the area the first pass's loops go round: positive anticlockwise
     let turning = |direction, turn| -> f64 {
         let p = Params {
@@ -540,7 +548,7 @@ fn the_loops_turn_their_own_way_whichever_the_cut_direction() {
             direction,
             ..Params::default()
         };
-        let mut clearing = cut_craft_core::entry::ClearingSettings::default();
+        let mut clearing = powerwhittle_core::entry::ClearingSettings::default();
         clearing.loops.turn = turn;
         let tp = pocket_with(clearing, 30.0, &p);
         tp.moves
@@ -838,7 +846,7 @@ fn clears_each_depth_before_going_deeper() {
 
 #[test]
 fn clearance_tools_clear_first_and_the_pocket_tool_cuts_only_what_they_left() {
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
     let mill = |d: f64| Tool {
         name: format!("{d} mm End Mill"),
         diameter: d,
@@ -873,12 +881,12 @@ fn clearance_tools_clear_first_and_the_pocket_tool_cuts_only_what_they_left() {
         alone.moves.len()
     );
     // and it keeps its rest settings, so recalculating it does the same
-    assert!(cut_craft_core::rest::Rest::of(&made[1].params).is_some());
+    assert!(powerwhittle_core::rest::Rest::of(&made[1].params).is_some());
 }
 
 #[test]
 fn a_clearing_bit_not_bigger_than_the_finishing_bit_is_refused() {
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
     let mill = |d: f64| Tool {
         name: format!("{d} mm End Mill"),
         diameter: d,
@@ -901,7 +909,7 @@ fn a_clearing_bit_not_bigger_than_the_finishing_bit_is_refused() {
 
 #[test]
 fn clearing_bits_cut_largest_first_whatever_order_they_were_picked_in() {
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
     let mill = |d: f64| Tool {
         name: format!("{d} mm End Mill"),
         diameter: d,
@@ -1158,14 +1166,14 @@ fn the_allowance_leaves_a_wall_and_rings_run_the_chosen_way() {
             .filter(|m| m.kind == MoveKind::Cut)
             .map(|m| m.to.truncate())
             .collect();
-        let turn = cut_craft_core::geometry::winding(&ring);
+        let turn = powerwhittle_core::geometry::winding(&ring);
         assert_eq!(turn > 0.0, anticlockwise, "{direction:?}");
     }
 }
 
 mod suggesting {
     use super::*;
-    use cut_craft_core::testing::document_with;
+    use powerwhittle_core::testing::document_with;
 
     fn mill(d: f64) -> Tool {
         Tool {
@@ -1228,7 +1236,7 @@ mod suggesting {
         let (doc, p) = big_pocket();
         let v = Tool {
             name: "V".into(),
-            shape: cut_craft_core::toolpath::ToolShape::VBit,
+            shape: powerwhittle_core::toolpath::ToolShape::VBit,
             diameter: 12.0,
             ..Tool::default()
         };
@@ -1283,8 +1291,8 @@ mod suggesting {
 
 #[test]
 fn a_pocket_inside_an_earlier_deeper_one_lifts_over_its_passes_through_air() {
-    use cut_craft_core::air_removal::{Across, AirRemoval, remove_air};
-    use cut_craft_core::toolpath::MoveKind;
+    use powerwhittle_core::air_removal::{Across, AirRemoval, remove_air};
+    use powerwhittle_core::toolpath::MoveKind;
     // 6 mm deep over 100 mm, then a 60 mm pocket in its middle to 12 mm, both 2 mm a pass
     let at = |size: f64, depth: f64| {
         let p = Params {
@@ -1299,7 +1307,7 @@ fn a_pocket_inside_an_earlier_deeper_one_lifts_over_its_passes_through_air() {
         made_toolpath::<PocketToolpath>(vec![square(corner, corner, size)], &p).unwrap()
     };
     let (first, second) = (at(100.0, 6.0), at(60.0, 12.0));
-    let job = cut_craft_core::document::Job::default();
+    let job = powerwhittle_core::document::Job::default();
     let deepest_passes = |t: &Toolpath| {
         let mut zs: Vec<String> = (t.moves.iter())
             .filter(|m| m.kind == MoveKind::Cut)
@@ -1325,20 +1333,20 @@ fn a_pocket_inside_an_earlier_deeper_one_lifts_over_its_passes_through_air() {
                 "{across:?}"
             );
         }
-        let doc = cut_craft_core::document::Document {
+        let doc = powerwhittle_core::document::Document {
             job,
             material_checked: true,
-            ..cut_craft_core::document::Document::default()
+            ..powerwhittle_core::document::Document::default()
         };
-        let found = cut_craft_core::preflight::check(
+        let found = powerwhittle_core::preflight::check(
             &doc,
             &[&paths[0], &paths[1]],
-            &cut_craft_core::preflight::Limits::default(),
+            &powerwhittle_core::preflight::Limits::default(),
         );
         assert!(
             !found
                 .iter()
-                .any(|f| f.check == cut_craft_core::preflight::Check::Rapids),
+                .any(|f| f.check == powerwhittle_core::preflight::Check::Rapids),
             "{across:?}: {found:?}"
         );
     }

@@ -8,14 +8,14 @@ cd "$(dirname "$0")/.."
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 for target in aarch64-apple-darwin x86_64-apple-darwin; do
-    cargo build --release -p cut-craft --target "$target"
+    cargo build --release -p powerwhittle --target "$target"
 done
 
 rm -rf dist
 app="dist/PowerWhittle.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 lipo -create -output "$app/Contents/MacOS/powerwhittle" \
-    target/aarch64-apple-darwin/release/cut-craft target/x86_64-apple-darwin/release/cut-craft
+    target/aarch64-apple-darwin/release/powerwhittle target/x86_64-apple-darwin/release/powerwhittle
 # the app's icon, from the logo, at each size macOS asks for. A Mac's icons sit on Apple's
 # grid: the rounded square 824 of 1024 wide, centred, with a soft shadow below, so the logo
 # (which fills its square edge to edge) is shrunk onto it to sit in line with the Dock's others

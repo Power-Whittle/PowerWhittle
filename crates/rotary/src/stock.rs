@@ -1,8 +1,8 @@
 //! The material as it is held on the turning axis.
 
 use crate::Cutter;
-use cut_craft_core::document::{Along, Blank, Job};
-use cut_craft_core::glam::{DVec2, DVec3};
+use powerwhittle_core::document::{Along, Blank, Job};
+use powerwhittle_core::glam::{DVec2, DVec3};
 
 /// The material's shape across the axis.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn a_rotary_job_is_set_up_with_the_material_job_setup_says() {
-        use cut_craft_core::document::Rotary;
+        use powerwhittle_core::document::Rotary;
         let mut job = Job::rotary(300.0, 40.0, Along::X);
         assert_eq!(
             Stock::of(&job),
@@ -261,17 +261,17 @@ mod tests {
         assert!(!board.holds(DVec3::new(51.0, 0.0, 0.0)));
     }
 
-    fn bit(diameter: f64, shape: cut_craft_core::toolpath::ToolShape) -> Cutter {
-        Cutter::new(&cut_craft_core::toolpath::Tool {
+    fn bit(diameter: f64, shape: powerwhittle_core::toolpath::ToolShape) -> Cutter {
+        Cutter::new(&powerwhittle_core::toolpath::Tool {
             diameter,
             shape,
-            ..cut_craft_core::toolpath::Tool::default()
+            ..powerwhittle_core::toolpath::Tool::default()
         })
     }
 
     #[test]
     fn a_bit_comes_down_onto_the_material_as_it_is_turned() {
-        use cut_craft_core::toolpath::ToolShape::{BallNose, EndMill};
+        use powerwhittle_core::toolpath::ToolShape::{BallNose, EndMill};
         use std::f64::consts::FRAC_PI_4;
         let ball = bit(6.0, BallNose);
         let flat = bit(6.0, EndMill);
@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn the_drop_on_the_material_agrees_with_looking_at_every_point_of_it() {
-        use cut_craft_core::toolpath::ToolShape::{BallNose, EndMill, VBit};
+        use powerwhittle_core::toolpath::ToolShape::{BallNose, EndMill, VBit};
         let stocks = [
             Stock::new(Section::Round { diameter: 30.0 }, 60.0),
             Stock::new(Section::Square { side: 24.0 }, 60.0),
@@ -332,10 +332,10 @@ mod tests {
             },
         ];
         let bits = [bit(6.0, BallNose), bit(8.0, EndMill), {
-            let mut v = cut_craft_core::toolpath::Tool {
+            let mut v = powerwhittle_core::toolpath::Tool {
                 diameter: 10.0,
                 shape: VBit,
-                ..cut_craft_core::toolpath::Tool::default()
+                ..powerwhittle_core::toolpath::Tool::default()
             };
             v.angle = 90.0;
             Cutter::new(&v)

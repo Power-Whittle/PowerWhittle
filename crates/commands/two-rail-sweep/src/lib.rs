@@ -4,10 +4,10 @@
 //! the shape blends from one to the next. Add to All Rail Nodes ties the rails' nodes in
 //! pairs (corners meet corners), and closed rails can have the inner one's centre filled.
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -261,9 +261,9 @@ pub fn height(
 /// The inner closed rail's inside filled to the height the cross-sections reach at it.
 #[expect(clippy::cast_precision_loss, reason = "cell indices are small")]
 fn fill_centre(made: &mut Component, (one, two): (&Path, &Path), placed: &[(f64, Section)]) {
-    let tolerance = cut_craft_core::polygon::TOLERANCE;
+    let tolerance = powerwhittle_core::polygon::TOLERANCE;
     let first_inner =
-        cut_craft_core::polygon::area(one).abs() < cut_craft_core::polygon::area(two).abs();
+        powerwhittle_core::polygon::area(one).abs() < powerwhittle_core::polygon::area(two).abs();
     let (inner, part) = if first_inner { (one, 0.0) } else { (two, 1.0) };
     // ponytail: the cross-sections' mean height at the inner rail; per station if they vary
     let level = placed
@@ -276,7 +276,7 @@ fn fill_centre(made: &mut Component, (one, two): (&Path, &Path), placed: &[(f64,
         for col in 0..made.columns {
             let centre = made.origin + Point::new(col as f64 + 0.5, row as f64 + 0.5) * made.cell;
             let h = &mut made.heights[row * made.columns + col];
-            if h.is_nan() && cut_craft_core::geometry::inside(&ring, centre) {
+            if h.is_nan() && powerwhittle_core::geometry::inside(&ring, centre) {
                 *h = level;
             }
         }
@@ -298,7 +298,7 @@ pub struct Section {
 
 impl Section {
     pub fn new(path: &Path) -> Option<Self> {
-        let pts = path.flatten(cut_craft_core::polygon::TOLERANCE);
+        let pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
         let (first, last) = (*pts.first()?, *pts.last()?);
         let chord = last - first;
         // across the way its ends are apart; up is Y for an upright one, else the side of X
@@ -322,7 +322,7 @@ impl Section {
             shape,
             width,
             middle: first.lerp(last, 0.5),
-            nodes: cut_craft_core::nodes::nodes(path)
+            nodes: powerwhittle_core::nodes::nodes(path)
                 .into_iter()
                 .map(part_of)
                 .collect(),
@@ -339,8 +339,8 @@ struct Rail {
 
 impl Rail {
     fn new(path: &Path, reverse: bool) -> Self {
-        let mut pts = path.flatten(cut_craft_core::polygon::TOLERANCE);
-        let mut nodes = cut_craft_core::nodes::nodes(path);
+        let mut pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
+        let mut nodes = powerwhittle_core::nodes::nodes(path);
         if reverse {
             pts.reverse();
             nodes.reverse();
@@ -457,7 +457,7 @@ fn lookup(table: &[(f64, f64)], x: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, run_on};
+    use powerwhittle_core::testing::{document_with, run_on};
 
     /// Rails 20 apart at the left, 40 apart at the right; a half-circle-ish cross-section.
     fn rails() -> Document {
@@ -478,7 +478,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(TwoRailSweep, rails);
+    powerwhittle_core::contract_tests!(TwoRailSweep, rails);
 
     #[test]
     fn the_section_stretches_between_the_rails() {

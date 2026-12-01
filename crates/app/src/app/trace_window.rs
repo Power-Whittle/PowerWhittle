@@ -8,11 +8,11 @@ use super::CutCraftApp;
 use crate::form;
 use cmd_trace_bitmap::colours::{Swatches, hex};
 use cmd_trace_bitmap::{Colours, Mode, Params, PictureType, Traced};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_i18n::tr;
 use serde_json::Value;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -235,7 +235,7 @@ fn start(picture: &Picture, params: Value, ctx: &egui::Context) -> Option<(Value
     let (asked, wake) = (params.clone(), ctx.clone());
     // the colours come from the copy traced: it only holds colours the picture has (its
     // pixels are picked, not blended), so its swatches are near the whole picture's
-    let spawned = cut_craft_core::work::background("trace preview", move || {
+    let spawned = powerwhittle_core::work::background("trace preview", move || {
         let made = preview(&traced, scale, swatches, asked);
         let _ = tx.send(made);
         wake.request_repaint();

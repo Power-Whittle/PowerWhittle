@@ -1,8 +1,8 @@
 use super::*;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::MoveKind;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::MoveKind;
 
 /// A rotary job 40 mm across, 60 mm long along X, holding a part `radius(x)` from the
 /// axis all the way round (its top at the material's surface).
@@ -30,7 +30,7 @@ fn beaded() -> Document {
     turned(bead)
 }
 
-cut_craft_core::contract_tests!(RotaryRoughingToolpath, beaded);
+powerwhittle_core::contract_tests!(RotaryRoughingToolpath, beaded);
 
 fn mill(diameter: f64) -> Tool {
     Tool {
@@ -222,15 +222,15 @@ fn under_a_machining_limit_the_holder_keeps_clear_of_the_stock_left_outside_it()
     // the collet nut, wider than the strip, can't come down past it
     let mut doc = turned(|x| if (2.0..58.0).contains(&x) { 5.0 } else { 20.0 });
     let mut c = Change::builder(&doc);
-    let at = cut_craft_core::geometry::Point::new;
-    let id = c.add(cut_craft_core::geometry::Path::polyline(
+    let at = powerwhittle_core::geometry::Point::new;
+    let id = c.add(powerwhittle_core::geometry::Path::polyline(
         &[at(5.0, 10.0), at(55.0, 10.0), at(55.0, 50.0), at(5.0, 50.0)],
         true,
     ));
     c.select([id]);
     doc.apply(&c.finish()).unwrap();
     let p = Params {
-        machining_boundary: cut_craft_core::component::MachiningBoundary::SelectedVectors,
+        machining_boundary: powerwhittle_core::component::MachiningBoundary::SelectedVectors,
         tool: Tool {
             flute_length: 8.0,
             stickout: 8.0,

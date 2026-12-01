@@ -198,14 +198,14 @@ pub fn padlock(ui: &mut egui::Ui, fields: &[Field], params: &mut Value) -> bool 
     let (icon, words, tip) = if open {
         (
             "🔓",
-            cut_craft_i18n::tr!("form-padlock-open", name = f.label.clone()),
-            cut_craft_i18n::tr!("form-padlock-open.tooltip"),
+            powerwhittle_i18n::tr!("form-padlock-open", name = f.label.clone()),
+            powerwhittle_i18n::tr!("form-padlock-open.tooltip"),
         )
     } else {
         (
             "🔒",
-            cut_craft_i18n::tr!("form-padlock-shut", name = f.label.clone()),
-            cut_craft_i18n::tr!("form-padlock-shut.tooltip"),
+            powerwhittle_i18n::tr!("form-padlock-shut", name = f.label.clone()),
+            powerwhittle_i18n::tr!("form-padlock-shut.tooltip"),
         )
     };
     let help = f.help.clone().unwrap_or_default();

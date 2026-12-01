@@ -5,9 +5,9 @@
 //! it is a window of another program, not kept above PowerWhittle's).
 
 use super::{CutCraftApp, SaveForm};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// The G-code window's contents, made when it opened (Refresh makes them again).
 pub(super) struct GcodeView {
@@ -85,13 +85,13 @@ enum Checks {
     None,
     Running,
     Cancelled,
-    Found(Vec<cut_craft_core::preflight::Finding>),
+    Found(Vec<powerwhittle_core::preflight::Finding>),
 }
 
 /// The checks' findings above the G-code: each error in red, each warning in amber, or a
 /// green line when they found nothing. Nothing is stopped: the operator decides.
 fn found_list(ui: &mut egui::Ui, checks: &Checks) {
-    use cut_craft_core::preflight::Severity;
+    use powerwhittle_core::preflight::Severity;
     let visuals = ui.visuals().clone();
     match checks {
         Checks::None => {}
@@ -229,7 +229,7 @@ impl CutCraftApp {
         let id = egui::Id::unique("view_gcode");
         let size = super::dialog_size(ctx);
         let title = tr!("tools-view-gcode");
-        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // which post-processor made it (or failed to), on its own row while there is
             // no file row to share
             let post = |ui: &mut egui::Ui| {
@@ -472,7 +472,7 @@ impl CutCraftApp {
         };
         if !go {
             self.status
-                .set_message(&cut_craft_i18n::tr!(if ask.sending {
+                .set_message(&powerwhittle_i18n::tr!(if ask.sending {
                     "status-toolpaths-not-sent"
                 } else {
                     "status-toolpaths-not-saved"

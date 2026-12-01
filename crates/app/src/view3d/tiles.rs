@@ -11,10 +11,10 @@
 //! tiles of different detail would meet.
 
 use super::gpu::{self, Geometry};
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::simulation::Material;
 use eframe::egui::{Pos2, Rect};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::simulation::Material;
 use std::sync::Arc;
 
 /// Quads along a tile's side, at every level.
@@ -426,7 +426,7 @@ impl Tiled {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Job;
+    use powerwhittle_core::document::Job;
 
     /// A flat grid `columns` × `rows`, 1 mm cells from (10, 20).
     fn grid(columns: usize, rows: usize) -> Material {

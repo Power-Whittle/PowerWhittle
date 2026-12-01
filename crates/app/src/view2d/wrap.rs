@@ -4,9 +4,9 @@
 //! reaches the real vector it copies.
 
 use crate::options::WrapBands;
-use cut_craft_core::document::{Along, Job};
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::snap::{Snap, SnapKind};
+use powerwhittle_core::document::{Along, Job};
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::snap::{Snap, SnapKind};
 
 /// How a rotary job's sheet wraps: where it is, which way is round, one turn's length and
 /// how far the bands reach past each seam, all in job millimetres.
@@ -160,7 +160,7 @@ fn on_drawing(kind: SnapKind) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::Datum;
+    use powerwhittle_core::document::Datum;
 
     /// A 50 mm round blank 300 mm long along X: the sheet is 300 by one turn (157.08 mm).
     fn along_x() -> Job {

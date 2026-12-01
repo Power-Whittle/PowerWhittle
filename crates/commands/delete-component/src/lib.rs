@@ -1,7 +1,7 @@
 //! Delete Component: removes a 3D component from the model. Undo brings it back.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, existing};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, existing};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -46,9 +46,9 @@ impl Command for DeleteComponent {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, rejection, run_on};
+    use powerwhittle_core::testing::{domed, rejection, run_on};
 
-    cut_craft_core::contract_tests!(DeleteComponent, domed);
+    powerwhittle_core::contract_tests!(DeleteComponent, domed);
 
     #[test]
     fn removes_the_component() {

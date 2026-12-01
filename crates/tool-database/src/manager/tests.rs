@@ -23,7 +23,7 @@ fn a_tool_number_another_bit_has_is_said_in_red_but_0_is_shared_freely() {
 
 #[test]
 fn renames_are_kept_from_the_first_name_to_the_last() {
-    let mut m = super::Manager::new(&cut_craft_core::toolpath::ToolDatabase::default());
+    let mut m = super::Manager::new(&powerwhittle_core::toolpath::ToolDatabase::default());
     // typed a letter at a time
     m.note_rename("6 mm", "6 mm A");
     m.note_rename("6 mm A", "6 mm AT");

@@ -3,10 +3,10 @@
 //! (overlapping ones as one, holes left out); a rubber band stretches round everything
 //! selected, open vectors too. Either can be offset outwards.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Point, winding};
-use cut_craft_core::polygon::{Corners, TOLERANCE, offset, union};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Point, winding};
+use powerwhittle_core::polygon::{Corners, TOLERANCE, offset, union};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -122,9 +122,9 @@ fn hull(mut points: Vec<Point>) -> Vec<Point> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{document_with, rejection, run_on, square};
+    use powerwhittle_core::testing::{document_with, rejection, run_on, square};
 
-    fn bounds_of_new(doc: &Document, before: usize) -> Vec<cut_craft_core::geometry::Rect> {
+    fn bounds_of_new(doc: &Document, before: usize) -> Vec<powerwhittle_core::geometry::Rect> {
         doc.vectors
             .values()
             .skip(before)
@@ -132,7 +132,7 @@ mod tests {
             .collect()
     }
 
-    cut_craft_core::contract_tests!(VectorBoundary);
+    powerwhittle_core::contract_tests!(VectorBoundary);
 
     #[test]
     fn overlapping_shapes_get_one_boundary_offset_outwards() {

@@ -2,9 +2,9 @@
 //! centred in the material. Ten commands that differ only in where each item moves to; a
 //! group (a word of text, say) moves as one piece.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 fn meta(label: &'static str, icon: &'static str, shortcut: &'static str) -> Meta {
     Meta {
@@ -212,11 +212,11 @@ impl Command for CenterInMaterial {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{after, run_on, sample_document};
+    use powerwhittle_core::testing::{after, run_on, sample_document};
 
     /// Whether every selected vector's bounds satisfy `holds` after `C` runs on the sample.
     fn every_bounds<C: Command<Params = NoParams>>(
-        holds: impl Fn(cut_craft_core::geometry::Rect) -> bool,
+        holds: impl Fn(powerwhittle_core::geometry::Rect) -> bool,
     ) -> bool {
         after::<C>(&NoParams {})
             .vectors
@@ -226,7 +226,7 @@ mod tests {
 
     mod align_left {
         use super::*;
-        cut_craft_core::contract_tests!(AlignLeft);
+        powerwhittle_core::contract_tests!(AlignLeft);
 
         #[test]
         fn every_left_edge_meets_the_selection_s() {
@@ -236,7 +236,7 @@ mod tests {
 
     mod align_right {
         use super::*;
-        cut_craft_core::contract_tests!(AlignRight);
+        powerwhittle_core::contract_tests!(AlignRight);
 
         #[test]
         fn every_right_edge_meets_the_selection_s() {
@@ -248,7 +248,7 @@ mod tests {
 
     mod align_top {
         use super::*;
-        cut_craft_core::contract_tests!(AlignTop);
+        powerwhittle_core::contract_tests!(AlignTop);
 
         #[test]
         fn every_top_edge_meets_the_selection_s() {
@@ -258,7 +258,7 @@ mod tests {
 
     mod align_bottom {
         use super::*;
-        cut_craft_core::contract_tests!(AlignBottom);
+        powerwhittle_core::contract_tests!(AlignBottom);
 
         #[test]
         fn every_bottom_edge_meets_the_selection_s() {
@@ -270,7 +270,7 @@ mod tests {
 
     mod center_horizontally {
         use super::*;
-        cut_craft_core::contract_tests!(CenterHorizontally);
+        powerwhittle_core::contract_tests!(CenterHorizontally);
 
         #[test]
         fn every_centre_lines_up_vertically() {
@@ -282,7 +282,7 @@ mod tests {
 
     mod center_vertically {
         use super::*;
-        cut_craft_core::contract_tests!(CenterVertically);
+        powerwhittle_core::contract_tests!(CenterVertically);
 
         #[test]
         fn every_centre_lines_up_horizontally() {
@@ -294,7 +294,7 @@ mod tests {
 
     mod center {
         use super::*;
-        cut_craft_core::contract_tests!(Center);
+        powerwhittle_core::contract_tests!(Center);
 
         #[test]
         fn every_centre_meets_the_selection_s() {
@@ -306,7 +306,7 @@ mod tests {
 
     mod center_horizontally_in_material {
         use super::*;
-        cut_craft_core::contract_tests!(CenterHorizontallyInMaterial);
+        powerwhittle_core::contract_tests!(CenterHorizontallyInMaterial);
 
         #[test]
         fn selection_centre_is_on_the_job_s_vertical_centre_line() {
@@ -326,7 +326,7 @@ mod tests {
 
     mod center_vertically_in_material {
         use super::*;
-        cut_craft_core::contract_tests!(CenterVerticallyInMaterial);
+        powerwhittle_core::contract_tests!(CenterVerticallyInMaterial);
 
         #[test]
         fn selection_centre_is_on_the_job_s_horizontal_centre_line() {
@@ -346,12 +346,12 @@ mod tests {
 
     mod center_in_material {
         use super::*;
-        cut_craft_core::contract_tests!(CenterInMaterial);
+        powerwhittle_core::contract_tests!(CenterInMaterial);
 
         #[test]
         fn the_material_centre_is_wherever_the_datum_puts_it() {
             let mut doc = sample_document();
-            doc.job.datum = cut_craft_core::document::Datum::TopRight;
+            doc.job.datum = powerwhittle_core::document::Datum::TopRight;
             run_on::<CenterInMaterial>(&mut doc, &NoParams {});
             let c = doc.selection_bounds().unwrap().center();
             assert!(c.distance(doc.job.area().center()) < 1e-9, "{c:?}");

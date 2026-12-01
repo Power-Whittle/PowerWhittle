@@ -3,11 +3,11 @@
 //! thread mill's tooth comes from the bit; jobs saved before thread mills were bits give
 //! its offset on the form.
 
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::geometry::{Path, Point};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, ToolDatabase, ToolShape, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, ToolDatabase, ToolShape, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -520,11 +520,11 @@ impl Command for ThreadMillingToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::made_toolpath;
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::made_toolpath;
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(ThreadMillingToolpath);
+    powerwhittle_core::contract_tests!(ThreadMillingToolpath);
 
     fn thread(p: &Params) -> Toolpath {
         made_toolpath::<ThreadMillingToolpath>(vec![Path::circle(Point::new(50.0, 50.0), 10.0)], p)
@@ -676,7 +676,7 @@ mod tests {
         let per_turn = h[0].z - h[TURN_STEPS as usize].z;
         assert!((per_turn - 2.5).abs() < 1e-6, "{per_turn}");
         // the circle to pocket first: the minor diameter, 1.0825 pitches under the major
-        let mut doc = cut_craft_core::testing::document_with(vec![Path::circle(
+        let mut doc = powerwhittle_core::testing::document_with(vec![Path::circle(
             Point::new(50.0, 50.0),
             10.0,
         )]);
@@ -738,7 +738,7 @@ mod tests {
     #[test]
     fn a_circle_far_from_the_threads_size_is_warned_of() {
         let notes = |p: &Params, radius: f64| {
-            let doc = cut_craft_core::testing::document_with(vec![Path::circle(
+            let doc = powerwhittle_core::testing::document_with(vec![Path::circle(
                 Point::new(50.0, 50.0),
                 radius,
             )]);

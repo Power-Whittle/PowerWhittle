@@ -151,7 +151,7 @@ fn holding_alt_over_close_says_what_it_does_when_close_and_keep_is_set_to_it() {
     let close = h.button_at("Close").expect("the form's Close");
     h.frame_holding(Modifiers::ALT, vec![Event::PointerMoved(close)]);
     h.frame_holding(Modifiers::ALT, vec![]);
-    let said = cut_craft_bug_report::hint::held(&h.ctx).unwrap_or_default();
+    let said = powerwhittle_bug_report::hint::held(&h.ctx).unwrap_or_default();
     assert!(said.contains("Alt+Click: close"), "{said}");
 }
 
@@ -163,17 +163,17 @@ fn holding_alt_while_drawing_a_rectangle_says_it_draws_from_the_centre() {
     h.frame(vec![Event::PointerMoved(over)]);
     h.frame_holding(Modifiers::ALT, vec![]);
     h.frame_holding(Modifiers::ALT, vec![]);
-    let said = cut_craft_bug_report::hint::held(&h.ctx).unwrap_or_default();
+    let said = powerwhittle_bug_report::hint::held(&h.ctx).unwrap_or_default();
     assert!(
         said.contains("Alt+drag: draw it out from its centre"),
         "{said}"
     );
     h.frame_holding(Modifiers::CTRL | Modifiers::COMMAND, vec![]);
-    let said = cut_craft_bug_report::hint::held(&h.ctx).unwrap_or_default();
+    let said = powerwhittle_bug_report::hint::held(&h.ctx).unwrap_or_default();
     assert!(said.contains("Ctrl+drag: keep its sides equal"), "{said}");
     h.frame(vec![]);
     assert_eq!(
-        cut_craft_bug_report::hint::held(&h.ctx),
+        powerwhittle_bug_report::hint::held(&h.ctx),
         None,
         "nothing held"
     );

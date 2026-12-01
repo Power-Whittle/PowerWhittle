@@ -1,13 +1,13 @@
 //! Job Setup: the material block, where the machine's zero is on it, how finely the model is
 //! worked out and how the material looks.
 
-use cut_craft_core::document::{
+use powerwhittle_core::document::{
     Along, Blank, Datum, Document, DoubleSided, Home, Job, Resolution, Rotary, Support, Units,
     ZZero,
 };
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -483,12 +483,12 @@ fn home_for(doc: &Document, p: &Params) -> Home {
 
 /// Everything placed on the material shifted by `by`: vectors, toolpaths, components,
 /// pictures, keep-out (clamp) zones and guides.
-fn move_everything(doc: &Document, c: &mut cut_craft_core::ChangeBuilder, by: Point) {
+fn move_everything(doc: &Document, c: &mut powerwhittle_core::ChangeBuilder, by: Point) {
     let shift = DAffine2::from_translation(by);
     let zones = doc
         .keep_out
         .iter()
-        .map(|z| cut_craft_core::keep_out::KeepOutZone {
+        .map(|z| powerwhittle_core::keep_out::KeepOutZone {
             path: z.path.transformed(&shift),
             ..z.clone()
         })
@@ -497,13 +497,13 @@ fn move_everything(doc: &Document, c: &mut cut_craft_core::ChangeBuilder, by: Po
     for (&id, bitmap) in &doc.bitmaps {
         let mut moved = bitmap.clone();
         moved.rect =
-            cut_craft_core::geometry::Rect::new(bitmap.rect.min + by, bitmap.rect.max + by);
+            powerwhittle_core::geometry::Rect::new(bitmap.rect.min + by, bitmap.rect.max + by);
         c.replace_bitmap(id, moved);
     }
     let guides = doc
         .guides
         .iter()
-        .map(|g| cut_craft_core::document::Guide {
+        .map(|g| powerwhittle_core::document::Guide {
             at: g.at + if g.vertical { by.x } else { by.y },
             ..*g
         })
@@ -529,12 +529,12 @@ fn move_everything(doc: &Document, c: &mut cut_craft_core::ChangeBuilder, by: Po
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::geometry::{Path, Rect};
-    use cut_craft_core::testing::{after, after_err, run_on, sample_document};
-    use cut_craft_core::toolpath::{Move, MoveKind, Tool, Toolpath};
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::geometry::{Path, Rect};
+    use powerwhittle_core::testing::{after, after_err, run_on, sample_document};
+    use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 
-    cut_craft_core::contract_tests!(JobSetup);
+    powerwhittle_core::contract_tests!(JobSetup);
 
     #[test]
     fn names_the_active_sheet_s_material_and_shows_it_again() {
@@ -570,7 +570,7 @@ mod tests {
 
     #[test]
     fn applying_it_keeps_the_preview_colours_set_elsewhere() {
-        use cut_craft_core::document::MachinedArea;
+        use powerwhittle_core::document::MachinedArea;
         let mut doc = sample_document();
         doc.job.machined_area = MachinedArea::Lithophane;
         doc.job.fill_colour = [1, 2, 3];
@@ -681,10 +681,10 @@ mod tests {
             &[Point::ZERO, Point::new(50.0, 0.0), Point::new(50.0, 50.0)],
             true,
         );
-        c.set_keep_out(vec![cut_craft_core::keep_out::KeepOutZone::new(
+        c.set_keep_out(vec![powerwhittle_core::keep_out::KeepOutZone::new(
             "Clamp", zone,
         )]);
-        let picture = c.add_bitmap(cut_craft_core::bitmap::Bitmap {
+        let picture = c.add_bitmap(powerwhittle_core::bitmap::Bitmap {
             name: "b".into(),
             columns: 2,
             rows: 1,
@@ -694,13 +694,13 @@ mod tests {
             rgb: Vec::new(),
         });
         c.set_guides(vec![
-            cut_craft_core::document::Guide {
+            powerwhittle_core::document::Guide {
                 vertical: true,
                 at: 100.0,
                 locked: false,
                 tilt: 0.0,
             },
-            cut_craft_core::document::Guide {
+            powerwhittle_core::document::Guide {
                 vertical: false,
                 at: 40.0,
                 locked: false,
@@ -780,7 +780,7 @@ mod tests {
 
     #[test]
     fn a_double_sided_job_keeps_its_flip_direction() {
-        use cut_craft_core::document::Flip;
+        use powerwhittle_core::document::Flip;
         let doc = after::<JobSetup>(&with(|p| {
             p.job_type = JobType::DoubleSided;
             p.sides.flip = Flip::Vertical;
@@ -796,7 +796,7 @@ mod tests {
 
     #[test]
     fn a_rotary_job_keeps_how_the_part_is_held_and_asks_for_a_beam_inside_the_material() {
-        use cut_craft_core::document::Joined;
+        use powerwhittle_core::document::Joined;
         let held = |joined, beam| {
             with(|p| {
                 p.job_type = JobType::Rotary;
@@ -827,7 +827,7 @@ mod tests {
 
     #[test]
     fn a_board_on_the_rotary_keeps_its_width_and_swings_by_half_its_diagonal() {
-        use cut_craft_core::document::Blank;
+        use powerwhittle_core::document::Blank;
         let doc = after::<JobSetup>(&with(|p| {
             p.job_type = JobType::Rotary;
             p.size.length = 300.0;
@@ -860,7 +860,7 @@ mod tests {
 
     #[test]
     fn a_rotary_job_unrolls_the_cylinder_round_the_axis_chosen() {
-        use cut_craft_core::document::{Along, Rotary};
+        use powerwhittle_core::document::{Along, Rotary};
         let doc = after::<JobSetup>(&with(|p| {
             p.job_type = JobType::Rotary;
             p.size.length = 300.0;

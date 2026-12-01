@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: add_sheet, sheet_properties, send_to_sheet, delete_sheet
 ---
 

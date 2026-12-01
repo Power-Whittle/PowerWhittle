@@ -14,8 +14,10 @@ impl CutCraftApp {
         let read = std::fs::read(path)
             .map_err(|e| format!("could not read {}: {e}", path.display()))
             .and_then(|bytes| {
-                <fmt_cut_list::ImportCutList as cut_craft_core::Importer>::import(&self.doc, &bytes)
-                    .map_err(|e| e.to_string())
+                <fmt_cut_list::ImportCutList as powerwhittle_core::Importer>::import(
+                    &self.doc, &bytes,
+                )
+                .map_err(|e| e.to_string())
             });
         match read {
             Ok(change) => {
@@ -47,7 +49,7 @@ impl CutCraftApp {
         let opened = fmt_part_labels::labels(&self.doc, &self.options.part_labels, &job)
             .map_err(|e| e.to_string())
             .and_then(|html| {
-                cut_craft_core::file::write_atomic(&path, html.as_bytes())
+                powerwhittle_core::file::write_atomic(&path, html.as_bytes())
                     .map_err(|e| format!("could not write {}: {e}", path.display()))?;
                 on_the_desktop();
                 files::show_folder(&path).map_err(|e| e.to_string())
@@ -75,7 +77,7 @@ impl CutCraftApp {
         let opened = fmt_create_job_sheet::sheet_for(&self.doc, &self.options.job_sheet, &setup)
             .map_err(|e| e.to_string())
             .and_then(|html| {
-                cut_craft_core::file::write_atomic(&path, html.as_bytes())
+                powerwhittle_core::file::write_atomic(&path, html.as_bytes())
                     .map_err(|e| format!("could not write {}: {e}", path.display()))?;
                 on_the_desktop();
                 files::show_folder(&path).map_err(|e| e.to_string())
@@ -98,10 +100,11 @@ impl CutCraftApp {
             .filter(|p| p.is_file())
             .map_or_default(|p| p.display().to_string());
         let job_copy = match (&self.recovery_path, job_file.is_empty()) {
-            (Some(path), true) => {
-                cut_craft_core::file::write_atomic(path, &cut_craft_core::file::save_job(&self.doc))
-                    .map_or_else(|_| String::new(), |()| path.display().to_string())
-            }
+            (Some(path), true) => powerwhittle_core::file::write_atomic(
+                path,
+                &powerwhittle_core::file::save_job(&self.doc),
+            )
+            .map_or_else(|_| String::new(), |()| path.display().to_string()),
             _ => String::new(),
         };
         let machine = self.machines.active();
@@ -135,14 +138,14 @@ impl CutCraftApp {
             .and_then(|pages| {
                 for (suffix, html) in &pages {
                     let file = path.with_file_name(format!("{stem}{suffix}.html"));
-                    cut_craft_core::file::write_atomic(&file, html.as_bytes())
+                    powerwhittle_core::file::write_atomic(&file, html.as_bytes())
                         .map_err(|e| format!("could not write {}: {e}", file.display()))?;
                 }
                 Ok(pages.len())
             });
         self.status.set_message(&result.map_or_else(
             |e| e,
-            |n| cut_craft_i18n::tr!("status-saved-job-sheets", count = n),
+            |n| powerwhittle_i18n::tr!("status-saved-job-sheets", count = n),
         ));
     }
 
@@ -159,7 +162,7 @@ impl CutCraftApp {
 
     /// Import Toolpaths' form, open on G-code file `path` and named after it.
     pub(super) fn import_toolpaths_from(&mut self, path: &std::path::Path) {
-        let id = <cmd_import_toolpaths::ImportToolpaths as cut_craft_core::Command>::ID;
+        let id = <cmd_import_toolpaths::ImportToolpaths as powerwhittle_core::Command>::ID;
         self.start_command(id);
         if let Some(form) = self.form.as_mut().filter(|f| f.id == id) {
             form.params["file"] = Value::from(path.display().to_string());
@@ -191,7 +194,7 @@ impl CutCraftApp {
     /// Embellish for an embellishment (its component, or any of its pieces), Create Shape
     /// for a component it made (and no vector picked).
     pub(super) fn made_to_edit(&self) -> Option<&'static str> {
-        use cut_craft_core::Command as _;
+        use powerwhittle_core::Command as _;
         if cmd_embellish::edits_selection(&self.doc) {
             return Some(cmd_embellish::Embellish::ID);
         }
@@ -236,7 +239,7 @@ impl CutCraftApp {
             form.applied = Some(params);
         }
         let label = self.registry.get(command).map_or("", |c| c.meta().label);
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-editing-the-shape",
             tool = crate::tool_names::tool_name(command, label)
         ));
@@ -342,8 +345,8 @@ impl CutCraftApp {
     /// points (a line's nodes stretch to stay, other shapes move whole), or a node dragged
     /// onto a snap. Only for the drawing tool in use, or Node Editing's Move Node.
     pub(super) fn kept_on_snaps(&mut self, id: &str, mut change: Change) -> Change {
-        use cut_craft_core::Edit;
-        use cut_craft_core::constraint::{merged, pins};
+        use powerwhittle_core::Edit;
+        use powerwhittle_core::constraint::{merged, pins};
         let placed = std::mem::take(&mut self.placed);
         let drawn = self.drawing_tool() == Some(id) && id != "draw_text";
         if placed.is_empty() || !(drawn || id == "move_node") {
@@ -373,7 +376,7 @@ impl CutCraftApp {
     /// itself (Slice Model, Bake: it says what it showed and hid), or replaces components
     /// by removing and adding them (Split, Emboss, Sculpt): there is no new component then.
     pub(super) fn new_components_level(change: &Change) -> Option<u64> {
-        use cut_craft_core::Edit;
+        use powerwhittle_core::Edit;
         let mut levels = change.edits.iter().filter_map(|e| match e {
             Edit::AddComponent { component, .. } => Some(component.level),
             _ => None,
@@ -390,7 +393,7 @@ impl CutCraftApp {
     /// hidden so a new shape that cannot be seen is not taken for lost.
     pub(super) fn placed_on(&self, level: u64) -> String {
         self.doc.levels.get(&level).map_or_else(String::new, |l| {
-            cut_craft_i18n::tr!(
+            powerwhittle_i18n::tr!(
                 if l.visible {
                     "status-placed-on-level"
                 } else {
@@ -451,7 +454,7 @@ impl CutCraftApp {
             form.params = fresh;
         }
         let placed = new_level.map_or_else(String::new, |l| self.placed_on(l));
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-applied",
             tool = crate::tool_names::name_of(&self.registry, id),
             placed = placed
@@ -465,7 +468,7 @@ impl CutCraftApp {
             && let Ok(p) = serde_json::from_value(params.clone())
             && let Some(turns) = cmd_wrapped_spiral_layout::revolutions(&self.doc, &p)
         {
-            self.status.set_message(&cut_craft_i18n::tr!(
+            self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-strand-revolutions",
                 turns = format!("{turns:.2}")
             ));
@@ -517,7 +520,7 @@ impl CutCraftApp {
     }
 
     /// A toolpath's time for the Toolpath Summary, minutes: see [`super::CutTimes`].
-    pub(super) fn estimated_minutes(&self, t: &cut_craft_core::toolpath::Toolpath) -> f64 {
+    pub(super) fn estimated_minutes(&self, t: &powerwhittle_core::toolpath::Toolpath) -> f64 {
         let times = self.cut_times();
         self.doc
             .toolpaths
@@ -525,7 +528,7 @@ impl CutCraftApp {
             .find(|(_, v)| std::ptr::eq(*v, t))
             .and_then(|(id, _)| times.each.get(id).copied())
             .unwrap_or_else(|| {
-                cut_craft_core::cut_time::toolpath(t, &self.motion()).total() / 60.0
+                powerwhittle_core::cut_time::toolpath(t, &self.motion()).total() / 60.0
                     * self.summary.scale
             })
     }
@@ -539,10 +542,10 @@ impl CutCraftApp {
     /// What the cutting times go by: the Toolpath Summary's rapid rate, the active
     /// machine's top speeds, cornering and (unless the Toolpath Summary is told not to)
     /// accelerations, its tool changer, and the bit change times in Options.
-    pub(super) fn motion(&self) -> cut_craft_core::cut_time::Motion {
+    pub(super) fn motion(&self) -> powerwhittle_core::cut_time::Motion {
         let machine = self.machines.active();
         let o = &self.options.toolpaths;
-        cut_craft_core::cut_time::Motion {
+        powerwhittle_core::cut_time::Motion {
             rapid: self.summary.rapid,
             max_rate: machine.map_or([0.0; 3], |m| m.max_rate),
             acceleration: machine
@@ -576,12 +579,12 @@ impl CutCraftApp {
         {
             return times.clone();
         }
-        let ctx = cut_craft_core::notes::Context {
+        let ctx = powerwhittle_core::notes::Context {
             motion,
             scale: self.summary.scale,
-            ..cut_craft_core::notes::Context::default()
+            ..powerwhittle_core::notes::Context::default()
         };
-        let (each, total) = cut_craft_core::notes::job_minutes(&self.doc, &ctx);
+        let (each, total) = powerwhittle_core::notes::job_minutes(&self.doc, &ctx);
         let times = std::rc::Rc::new(super::CutTimes { each, total });
         *self.cut_times.borrow_mut() = Some((key, times.clone()));
         times

@@ -55,7 +55,7 @@ fn node_editing_drags_a_corner_and_offers_its_menu() {
     h.given_options(|o| o.snapping.smart_snapping = false);
     let (from, to) = (h.at(30.0, 20.0), h.at(40.0, 25.0));
     h.drag(from, to);
-    let corners = cut_craft_core::nodes::nodes(&h.doc().vectors[&id]);
+    let corners = powerwhittle_core::nodes::nodes(&h.doc().vectors[&id]);
     assert!(
         corners
             .iter()
@@ -74,14 +74,17 @@ fn node_editing_drags_a_corner_and_offers_its_menu() {
     assert!(position.action.contains("move_node"), "{}", position.action);
     let delete = leaf(&menu, &["Delete Point"]);
     h.invoke(&delete.action);
-    assert_eq!(cut_craft_core::nodes::nodes(&h.doc().vectors[&id]).len(), 3);
+    assert_eq!(
+        powerwhittle_core::nodes::nodes(&h.doc().vectors[&id]).len(),
+        3
+    );
     h.invoke("node_edit");
     assert_eq!(h.view_tool(), None, "N toggles it off");
 }
 
 #[test]
 fn a_span_made_a_bezier_shows_handles_that_drag_to_bend_it() {
-    use cut_craft_core::geometry::Segment;
+    use powerwhittle_core::geometry::Segment;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 10.0);
     let id = *h.doc().selection.iter().next().unwrap();
@@ -113,12 +116,12 @@ fn a_span_made_a_bezier_shows_handles_that_drag_to_bend_it() {
         .copied()
         .min_by(|a, b| a.1.x.total_cmp(&b.1.x))
         .unwrap();
-    let corners = cut_craft_core::nodes::nodes(&h.doc().vectors[&id]);
+    let corners = powerwhittle_core::nodes::nodes(&h.doc().vectors[&id]);
     let (from, to) = (h.at(handle.x, handle.y), h.at(handle.x, handle.y - 6.0));
     h.drag(from, to);
     let path = &h.doc().vectors[&id];
     assert_eq!(
-        cut_craft_core::nodes::nodes(path),
+        powerwhittle_core::nodes::nodes(path),
         corners,
         "the corners stay"
     );
@@ -135,8 +138,8 @@ fn a_span_made_a_bezier_shows_handles_that_drag_to_bend_it() {
 
 #[test]
 fn sketch_carving_shows_the_areas_it_would_carve_while_its_form_is_open() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     // a white picture with a dark stripe down its middle column
@@ -275,7 +278,7 @@ fn a_recent_file_that_is_there_but_will_not_open_stays_listed() {
     let path =
         std::env::temp_dir().join(format!("cut-craft-cut-short-{}.ccjob", std::process::id()));
     // cut short, as by a cloud sync still going
-    let whole = cut_craft_core::file::save_job(&Document::default());
+    let whole = powerwhittle_core::file::save_job(&Document::default());
     std::fs::write(&path, &whole[..whole.len() / 2]).unwrap();
     let mut h = Harness::at_start();
     h.given_recent_files(vec![path.clone()]);
@@ -340,13 +343,13 @@ fn files_dropped_on_the_window_open_import_or_install() {
     // a post-processor is installed
     h.given_posts_folder(dir.join("posts"));
     let post = dir.join("router.pp");
-    std::fs::write(&post, cut_craft_post::BUILT_IN[0].1).unwrap();
+    std::fs::write(&post, powerwhittle_post::BUILT_IN[0].1).unwrap();
     h.drop_files(&[post], true);
     assert!(
         h.posts()
             .entries()
             .iter()
-            .any(cut_craft_machines::Entry::is_custom)
+            .any(powerwhittle_machines::Entry::is_custom)
     );
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -418,7 +421,7 @@ fn node_editing_picks_nodes_with_a_box_and_a_drag_moves_them_together() {
     assert_eq!(h.doc().selection.len(), 1, "the vector stays selected");
     // dragging one of them moves both 5 mm right
     h.drag(h.at(30.0, 10.0), h.at(35.0, 10.0));
-    let corners = cut_craft_core::nodes::nodes(&h.doc().vectors[&id]);
+    let corners = powerwhittle_core::nodes::nodes(&h.doc().vectors[&id]);
     for corner in [Point::new(35.0, 10.0), Point::new(35.0, 20.0)] {
         assert!(
             corners.iter().any(|q| q.distance(corner) < 0.5),
@@ -437,7 +440,7 @@ fn node_editing_picks_nodes_with_a_box_and_a_drag_moves_them_together() {
 
 #[test]
 fn a_polyline_is_drawn_point_by_point_with_curves_and_its_keys() {
-    use cut_craft_core::geometry::Segment;
+    use powerwhittle_core::geometry::Segment;
     let mut h = Harness::new();
     h.given_options(|o| o.snapping.smart_snapping = false);
     h.given_options(|o| o.snapping.geometry_snapping = false);
@@ -512,8 +515,8 @@ fn double_clicking_a_polylines_last_point_finishes_it_there() {
 
 #[test]
 fn edit_polyline_from_an_end_node_draws_on_and_extends_the_same_vector() {
-    use cut_craft_core::nodes::NodeAt;
-    use cut_craft_core::params::Xy;
+    use powerwhittle_core::nodes::NodeAt;
+    use powerwhittle_core::params::Xy;
     let mut h = Harness::new();
     h.given_options(|o| o.snapping.smart_snapping = false);
     h.given_options(|o| o.snapping.geometry_snapping = false);
@@ -562,7 +565,7 @@ fn with_create_fillets_open_a_click_rounds_a_corner_and_a_click_on_the_fillet_ta
         let arcs = path
             .segments
             .iter()
-            .filter(|s| matches!(s, cut_craft_core::geometry::Segment::Arc { .. }))
+            .filter(|s| matches!(s, powerwhittle_core::geometry::Segment::Arc { .. }))
             .count();
         (path.segments.len(), arcs)
     };
@@ -676,7 +679,7 @@ fn freehands_stabilizing_circle_is_drawn_round_the_paths_end_while_dragging() {
     h.invoke("draw_freehand");
     h.edit_form(|p| p["stabilize"] = Value::from(2.0));
     h.given_stroke(vec![Point::new(0.0, 0.0), Point::new(10.0, 0.0)]);
-    let drag = cut_craft_core::Drag {
+    let drag = powerwhittle_core::Drag {
         start: Point::new(0.0, 0.0),
         end: Point::new(10.0, 0.0),
         from_center: false,
@@ -704,8 +707,8 @@ fn a_click_between_two_letters_with_draw_text_open_pulls_them_together() {
         h.doc()
             .vectors
             .values()
-            .map(cut_craft_core::geometry::Path::bounds)
-            .reduce(cut_craft_core::geometry::Rect::union)
+            .map(powerwhittle_core::geometry::Path::bounds)
+            .reduce(powerwhittle_core::geometry::Rect::union)
             .unwrap()
             .size()
             .x
@@ -780,8 +783,8 @@ fn dragging_the_green_handle_over_edited_text_bends_it_into_an_arc() {
 
 #[test]
 fn h_and_v_make_mirror_lines_and_the_arrows_move_picked_nodes_mirrored() {
-    use cut_craft_core::geometry::Rect as JobRect;
-    use cut_craft_core::nodes::nodes;
+    use powerwhittle_core::geometry::Rect as JobRect;
+    use powerwhittle_core::nodes::nodes;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 20.0);
     h.invoke("node_edit");
@@ -840,7 +843,7 @@ fn h_and_v_make_mirror_lines_and_the_arrows_move_picked_nodes_mirrored() {
 
 #[test]
 fn picked_nodes_are_let_go_when_the_selection_changes_or_an_undo_moves_them() {
-    use cut_craft_core::geometry::Rect as JobRect;
+    use powerwhittle_core::geometry::Rect as JobRect;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 20.0);
     let first = *h.doc().vectors.keys().next().unwrap();
@@ -875,7 +878,7 @@ fn picked_nodes_are_let_go_when_the_selection_changes_or_an_undo_moves_them() {
 fn draw_text_lists_words_spelt_wrong_with_suggestions_and_keeps_added_words() {
     let mut h = Harness::new();
     let aff = "TRY esianrtolcdugmphbyfvkwz\nSFX S Y 1\nSFX S 0 s .\n";
-    h.given_speller(cut_craft_core::spell::Speller::from_hunspell(
+    h.given_speller(powerwhittle_core::spell::Speller::from_hunspell(
         aff,
         "2\nwood/S\nsign\n",
     ));
@@ -914,7 +917,7 @@ fn gadgets_ends_with_add_ons_which_opens_its_window() {
 #[test]
 fn a_height_handle_drag_applies_its_height_at_most_ten_times_a_second() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.select_components([EntityId(1)]);
     h.given_orbit(view3d::Orbit::TOP);
     h.show_view(View::ThreeD);
@@ -996,7 +999,7 @@ fn the_window_is_built_to_open_web_links() {
 
 #[test]
 fn a_drawing_imports_along_the_selected_open_line_and_its_window_moves_it_below() {
-    use cut_craft_core::geometry::{Path, Point, Rect};
+    use powerwhittle_core::geometry::{Path, Point, Rect};
     let mut h = Harness::new();
     // a straight open line 200 long, selected
     let mut c = Change::builder(h.doc());
@@ -1040,7 +1043,7 @@ fn a_drawing_imports_along_the_selected_open_line_and_its_window_moves_it_below(
         h.text_at("Import Along Line").is_some(),
         "its window is open"
     );
-    h.fit_import_side(cut_craft_core::bend::Side::Below);
+    h.fit_import_side(powerwhittle_core::bend::Side::Below);
     let b = drawn(&h);
     assert!(
         (b.max.y - 100.0).abs() < 1e-6 && (b.min.y).abs() < 1e-6,
@@ -1115,8 +1118,8 @@ fn polygons_stars_and_ellipses_open_in_their_drawing_tools() {
 
 #[test]
 fn del_in_node_edit_deletes_the_picked_nodes_not_the_shape() {
-    use cut_craft_core::geometry::Rect as JobRect;
-    use cut_craft_core::nodes::nodes;
+    use powerwhittle_core::geometry::Rect as JobRect;
+    use powerwhittle_core::nodes::nodes;
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 20.0);
     h.invoke("node_edit");

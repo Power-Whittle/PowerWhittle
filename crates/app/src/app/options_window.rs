@@ -2,8 +2,8 @@
 
 use super::{CutCraftApp, Value, dialog_size, egui};
 use crate::options::{WARNING, WARNING_MORE};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 /// Options ▸ Backups' key: its settings, then [`super::backups::list_ui`].
 const BACKUPS: &str = "backups";
@@ -125,12 +125,12 @@ impl CutCraftApp {
         let (id, size) = (egui::Id::unique("options"), dialog_size(ctx));
         // the categories down the left, the chosen one's settings beside them
         let title = tr!("tools-options");
-        cut_craft_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
+        powerwhittle_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
             // the window's own close box asks first too, while changes wait
-            cut_craft_bug_report::unapplied::hold_close(ui, dirty);
+            powerwhittle_bug_report::unapplied::hold_close(ui, dirty);
             // while a shortcut is being set, Esc and F1 are keys for it, not for the window
             if capture.is_some() || find.lookup {
-                cut_craft_bug_report::keep_keys(ui);
+                powerwhittle_bug_report::keep_keys(ui);
             }
             egui::Panel::bottom("options_buttons")
                 .frame(super::chrome::nested())
@@ -426,7 +426,7 @@ impl CutCraftApp {
             if super::mac::is_mac(ctx) {
                 // a Mac's window can't change its title bar while open
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-title-bar-next-start"));
+                    .set_message(&powerwhittle_i18n::tr!("status-title-bar-next-start"));
             } else {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(frame));
             }

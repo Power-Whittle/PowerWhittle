@@ -1,8 +1,8 @@
 //! Overlap: replaces the selected closed shapes with only the part where they all overlap.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::polygon;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::polygon;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct OverlapIntersect;
 
@@ -44,7 +44,7 @@ impl Command for OverlapIntersect {
 mod tests {
     use super::*;
 
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::testing::{document_with, square};
 
     fn overlapping() -> Document {
         document_with(vec![square(0.0, 0.0, 10.0), square(5.0, 5.0, 10.0)])
@@ -58,7 +58,7 @@ mod tests {
         let area: f64 = doc
             .vectors
             .values()
-            .map(cut_craft_core::polygon::area)
+            .map(powerwhittle_core::polygon::area)
             .sum();
         assert!((area - 25.0).abs() < 1e-6, "{area}");
     }
@@ -74,5 +74,5 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(OverlapIntersect, overlapping);
+    powerwhittle_core::contract_tests!(OverlapIntersect, overlapping);
 }

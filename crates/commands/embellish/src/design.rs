@@ -5,7 +5,7 @@ use crate::field::Field;
 use crate::motif::{Ctx, CurlSpec, Item, circ_n, poisson};
 use crate::occ::Occ;
 use crate::rng::Rng;
-use cut_craft_core::geometry::Point;
+use powerwhittle_core::geometry::Point;
 use std::f64::consts::TAU;
 
 /// Where the ornament goes.

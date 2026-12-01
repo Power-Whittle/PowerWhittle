@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-12-01
 see-also: vcarve_engrave_toolpath, laser_picture_toolpath, sketch_carving_toolpath
 ---
 

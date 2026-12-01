@@ -8,13 +8,13 @@
 //! left. Like the other carving toolpaths it also cuts only what the toolpaths above it in the
 //! list leave (unless Settings' advanced rotary mode is on), and never cuts air.
 
-use cut_craft_core::component::MachiningBoundary;
-use cut_craft_core::document::Document;
-use cut_craft_core::rotary_axis::Surroundings;
-use cut_craft_core::toolpath::{MADE_NOTES, Tool, ToolDatabase, ToolShape, Toolpath, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs};
-use cut_craft_rotary::{Head, Stock};
-use cut_craft_rotary_carving::{
+use powerwhittle_core::component::MachiningBoundary;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::rotary_axis::Surroundings;
+use powerwhittle_core::toolpath::{MADE_NOTES, Tool, ToolDatabase, ToolShape, Toolpath, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs};
+use powerwhittle_rotary::{Head, Stock};
+use powerwhittle_rotary_carving::{
     Carving, CutDirection, Finish, Limit, Locked, Reach, Way, finishing_step, joined, left_note,
     limit_vectors, too_near,
 };
@@ -116,7 +116,7 @@ impl Command for RotaryDetailsToolpath {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         // a limit with nothing in it makes an empty toolpath and says why, never refuses
-        let empty = cut_craft_rotary_carving::nothing_in(
+        let empty = powerwhittle_rotary_carving::nothing_in(
             doc,
             p.machining_boundary,
             p.machining_boundary_offset,
@@ -124,11 +124,11 @@ impl Command for RotaryDetailsToolpath {
         );
         let (toolpath, notes) = match empty {
             Some(why) => (
-                cut_craft_core::toolpath::made_by::<Self>(
+                powerwhittle_core::toolpath::made_by::<Self>(
                     p,
                     p.name.clone(),
                     p.tool.clone(),
-                    cut_craft_rotary_carving::limit_vectors(doc, p.machining_boundary),
+                    powerwhittle_rotary_carving::limit_vectors(doc, p.machining_boundary),
                     vec![],
                 ),
                 vec![why],
@@ -193,14 +193,14 @@ fn made(doc: &Document, p: &Params) -> Result<(Toolpath, Vec<String>), CommandEr
     let mut material = carving.left_of(doc, &stock, p.whole_blank);
     // what each bit before reached, taken off: its finish all the way round, in thought
     for (k, before) in p.bits_before.iter().enumerate() {
-        cut_craft_core::progress::stage("Working out what the bits before reached");
-        cut_craft_core::progress::stop_if_cancelled()?;
+        powerwhittle_core::progress::stage("Working out what the bits before reached");
+        powerwhittle_core::progress::stop_if_cancelled()?;
         let theirs = Carving::of(doc, before, reach(p, before)?)?;
         let head = Head::new(before, &around, theirs.length, stock.swing());
         theirs
             .work()
             .finishing(&mut material, &round_the_part(head))?;
-        cut_craft_core::progress::report_steps(k + 1, p.bits_before.len());
+        powerwhittle_core::progress::report_steps(k + 1, p.bits_before.len());
     }
     let head = Head::new(tool, &around, carving.length, stock.swing());
     // what of the model it can't cut: kept with the toolpath, for the checks before cutting

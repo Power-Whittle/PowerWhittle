@@ -6,7 +6,7 @@
 #   packages  workspace packages (globs) whose tests it runs. A package belongs to the first
 #             suite, in this file's order, with a pattern that matches it, so `cmd-*` in a later
 #             suite takes only the tools the earlier suites left.
-#   modules   modules of the app (crates/app, package cut-craft) whose tests it runs, and whose
+#   modules   modules of the app (crates/app, package powerwhittle) whose tests it runs, and whose
 #             source files wake it: `view3d` is src/view3d.rs and src/view3d/, `app::tabs` is
 #             src/app/tabs.rs and src/app/tabs/. The longest module that matches a test wins.
 #             The suite with `rest = true` takes every package and app module nobody else owns,
@@ -20,7 +20,7 @@
 #             not the suites it affects.
 #
 # Tests the default nextest profile leaves out (.config/nextest.toml: help coverage, and the
-# cut-craft-i18n package) are run by their own workflows, Help coverage and Languages, on every
+# powerwhittle-i18n package) are run by their own workflows, Help coverage and Languages, on every
 # pull request; a suite's run here leaves them out too.
 #
 # Adding a suite (Rotary, Languages, ...): give it a table here and move the packages and modules
@@ -59,14 +59,14 @@ nothing = [
 
 [suites.core]
 title = "Core geometry"
-packages = ["cut-craft-core", "cut-craft-priority", "cut-craft-env"]
+packages = ["powerwhittle-core", "powerwhittle-priority", "powerwhittle-env"]
 # everything is built on it
 affects = ["rotary", "toolpaths", "design", "model", "display", "files", "help", "how-to", "languages", "app", "workflows"]
 
 [suites.rotary]
 title = "Rotary machining"
 # before Toolpaths, so its toolpaths are its own; rotary needs its own robust suite
-packages = ["cut-craft-rotary", "cmd-rotary-*"]
+packages = ["powerwhittle-rotary", "cmd-rotary-*"]
 affects = ["toolpaths", "display", "help", "how-to", "workflows"]
 
 [suites.toolpaths]
@@ -76,10 +76,10 @@ packages = [
   "cmd-materials",
   "cmd-material-setup",
   "cmd-keep-out-zones",
-  "cut-craft-post",
-  "cut-craft-machines",
-  "cut-craft-tool-database",
-  "cut-craft-vtdb",
+  "powerwhittle-post",
+  "powerwhittle-machines",
+  "powerwhittle-tool-database",
+  "powerwhittle-vtdb",
 ]
 modules = [
   "toolpath_order",
@@ -135,7 +135,7 @@ packages = [
   "cmd-turn-and-spin",
   "cmd-two-rail-sweep",
   "cmd-ungroup-components",
-  "cut-craft-depth",
+  "powerwhittle-depth",
 ]
 modules = ["depth", "app::depth", "app::draw3d", "app::placement"]
 affects = ["display", "help", "how-to", "workflows"]
@@ -153,13 +153,13 @@ affects = ["how-to", "workflows"]
 
 [suites.files]
 title = "Files, import and export"
-packages = ["fmt-*", "pack-*", "cut-craft-content-pack", "cut-craft-backup"]
+packages = ["fmt-*", "pack-*", "powerwhittle-content-pack", "powerwhittle-backup"]
 modules = ["files", "file_filters", "clipart", "app::fit_import", "app::units_ask", "app::sample"]
 affects = ["workflows"]
 
 [suites.help]
 title = "Help"
-packages = ["cut-craft-help"]
+packages = ["powerwhittle-help"]
 modules = ["hints", "app::help", "app::guide", "app::tips", "app::help_coverage"]
 affects = ["how-to"]
 
@@ -179,7 +179,7 @@ paths = ["crates/app/src/app/tests.rs"]
 [suites.languages]
 title = "Languages"
 # the words the app shows: Fluent files, language packs, and the check for text written into the code
-packages = ["cut-craft-i18n"]
+packages = ["powerwhittle-i18n"]
 modules = ["app::hard_coded_text", "app::language_page"]
 paths = ["crates/app/i18n/**"]
 # the hard-coded text check reads every file of the app's code: a change there runs it, but

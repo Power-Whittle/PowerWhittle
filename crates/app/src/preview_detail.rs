@@ -7,9 +7,9 @@
 //! slider sets the finest spacing and the most points; the graphics card's own limits cap
 //! them too. The rest of the sheet is uncut and drawn flat around it.
 
-use cut_craft_core::document::Job;
-use cut_craft_core::geometry::{Point, Rect};
-use cut_craft_core::toolpath::{MoveKind, Toolpath};
+use powerwhittle_core::document::Job;
+use powerwhittle_core::geometry::{Point, Rect};
+use powerwhittle_core::toolpath::{MoveKind, Toolpath};
 
 /// Where the slider starts, until Options ▸ 3D View says otherwise.
 pub const DEFAULT_PERCENT: u8 = 50;
@@ -192,7 +192,7 @@ pub fn grid(job: &Job, cut: Option<Rect>, percent: u8, card: Option<usize>) -> G
 }
 
 /// The slider's hover text: what `grid` means for this job.
-pub fn about(grid: &Grid, units: cut_craft_core::document::Units) -> String {
+pub fn about(grid: &Grid, units: powerwhittle_core::document::Units) -> String {
     let (w, h) = (
         grid.area.max.x - grid.area.min.x,
         grid.area.max.y - grid.area.min.y,
@@ -210,14 +210,19 @@ pub fn about(grid: &Grid, units: cut_craft_core::document::Units) -> String {
 
 /// The red note under the slider when the preview is coarser than it asks: one short line,
 /// and why and what to do for its hover; `None` when it is as fine as asked.
-pub fn limit_note(grid: &Grid, units: cut_craft_core::document::Units) -> Option<(String, String)> {
+pub fn limit_note(
+    grid: &Grid,
+    units: powerwhittle_core::document::Units,
+) -> Option<(String, String)> {
     let spacing = units.length(grid.cell, 3);
     let why = match grid.limit? {
-        Limit::Slider => cut_craft_i18n::tr!("preview-coarse-big-area", spacing = spacing.clone()),
-        Limit::Card => cut_craft_i18n::tr!("preview-coarse-card", spacing = spacing.clone()),
+        Limit::Slider => {
+            powerwhittle_i18n::tr!("preview-coarse-big-area", spacing = spacing.clone())
+        }
+        Limit::Card => powerwhittle_i18n::tr!("preview-coarse-card", spacing = spacing.clone()),
     };
     Some((
-        cut_craft_i18n::tr!("preview-coarse", spacing = spacing),
+        powerwhittle_i18n::tr!("preview-coarse", spacing = spacing),
         why,
     ))
 }
@@ -225,8 +230,8 @@ pub fn limit_note(grid: &Grid, units: cut_craft_core::document::Units) -> Option
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::glam::DVec3;
-    use cut_craft_core::toolpath::{Move, Tool};
+    use powerwhittle_core::glam::DVec3;
+    use powerwhittle_core::toolpath::{Move, Tool};
 
     fn close(a: f64, b: f64) -> bool {
         (a - b).abs() < 1e-9 * b.abs().max(1.0)
@@ -370,21 +375,24 @@ mod tests {
         // never past the block
         assert!(g.area.max.x <= job.area().max.x + g.cell);
         assert!(
-            limit_note(&small, cut_craft_core::document::Units::Mm)
+            limit_note(&small, powerwhittle_core::document::Units::Mm)
                 .unwrap()
                 .1
                 .contains("graphics card")
         );
         let fine = grid(&job, Some(job.area()), 0, Some(10_000_000));
         assert!(close(fine.cell, 0.5), "600 x 400 at half a millimetre fits");
-        assert_eq!(limit_note(&fine, cut_craft_core::document::Units::Mm), None);
+        assert_eq!(
+            limit_note(&fine, powerwhittle_core::document::Units::Mm),
+            None
+        );
     }
 
     #[test]
     fn the_hover_text_says_the_spacing_area_and_memory() {
         let job = Job::default();
         let g = grid(&job, None, 0, None);
-        let text = about(&g, cut_craft_core::document::Units::Mm);
+        let text = about(&g, powerwhittle_core::document::Units::Mm);
         assert!(text.contains("0.500 mm"), "{text}");
         assert!(text.contains("600 mm × 400 mm"), "{text}");
         assert!(text.contains("MB"), "{text}");

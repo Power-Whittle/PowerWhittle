@@ -2,7 +2,7 @@
 
 use crate::cutter::Cutter;
 use crate::frame::to_machine;
-use cut_craft_core::glam::{DVec2, DVec3};
+use powerwhittle_core::glam::{DVec2, DVec3};
 
 /// A model: triangles in the part's frame, with a tree of boxes round them so the bit only
 /// looks at the few near it.
@@ -353,7 +353,7 @@ fn inside(q: DVec2, a: DVec2, b: DVec2, c: DVec2) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::toolpath::{Tool, ToolShape};
+    use powerwhittle_core::toolpath::{Tool, ToolShape};
 
     fn ball(diameter: f64) -> Cutter {
         Cutter::new(&Tool {

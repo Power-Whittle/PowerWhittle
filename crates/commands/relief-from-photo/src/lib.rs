@@ -4,11 +4,11 @@
 
 pub mod shape;
 
-use cut_craft_core::bitmap::Bitmap;
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::toolpath::Tool;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::bitmap::Bitmap;
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::toolpath::Tool;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use shape::{Grid, Shaping};
@@ -306,7 +306,7 @@ fn radius(long_side: usize) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::geometry::{Point, Rect};
 
     /// A 12 x 12 photo over 24 x 24 mm: a dark subject on a light background, its depth
     /// rising left to right.
@@ -336,7 +336,7 @@ mod tests {
         doc
     }
 
-    cut_craft_core::contract_tests!(ReliefFromPhoto, with_photo);
+    powerwhittle_core::contract_tests!(ReliefFromPhoto, with_photo);
 
     fn relief(doc: &mut Document, params: &Params) -> Component {
         doc.apply(&ReliefFromPhoto::run(doc, params).unwrap())
@@ -506,7 +506,7 @@ mod tests {
             // a 1/64 inch ball nose tapering 10 degrees a side to a 1/4 inch shank
             tool: Tool {
                 name: "1/64 Tapered Ball Nose".into(),
-                shape: cut_craft_core::toolpath::ToolShape::BallNose,
+                shape: powerwhittle_core::toolpath::ToolShape::BallNose,
                 diameter: 0.397,
                 taper: 10.0,
                 shank_diameter: 6.35,

@@ -9,7 +9,7 @@
     clippy::many_single_char_names,
     reason = "a picture's width and height are w and h, its pixels x and y"
 )]
-use cut_craft_core::glam::DVec3;
+use powerwhittle_core::glam::DVec3;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 pub const FOLDER: [&str; 2] = ["Generated", "Borders"];
 
 /// What a recipe file's `format` always says.
-const FORMAT_NAME: &str = "cut-craft-border-tile";
+const FORMAT_NAME: &str = "powerwhittle-border-tile";
 const VERSION: u32 = 1;
 /// The recipe's name ends with this, after the tile's name.
 pub const RECIPE_SUFFIX: &str = ".border.json";
@@ -28,7 +28,7 @@ const MOST_POINTS: usize = 600;
 /// What made a tile, and its size.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Recipe {
-    /// Always "cut-craft-border-tile": says what the file is.
+    /// Always "powerwhittle-border-tile": says what the file is.
     pub format: String,
     pub version: u32,
     /// The style picked (its id, as `classical_baroque`).

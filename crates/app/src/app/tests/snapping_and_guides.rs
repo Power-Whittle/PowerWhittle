@@ -80,7 +80,7 @@ fn a_star_drawn_from_a_snapped_circle_centre_follows_the_circle() {
     let star = *h.doc().vectors.keys().last().unwrap();
     assert_eq!(h.doc().constraints.len(), 1, "tied to the circle's centre");
     let middle = |h: &Harness| {
-        let points = cut_craft_core::nodes::nodes(&h.doc().vectors[&star]);
+        let points = powerwhittle_core::nodes::nodes(&h.doc().vectors[&star]);
         let sum = points.iter().fold(Point::new(0.0, 0.0), |a, &b| a + b);
         #[expect(clippy::cast_precision_loss, reason = "a star's ten nodes")]
         let count = points.len() as f64;
@@ -106,7 +106,7 @@ fn a_polyline_click_snaps_to_an_end_marked_and_named_under_a_crosshair() {
     let corner = h.at(30.0 + near, 20.0 - near);
     // hovering: the status bar names the snap, and the pointer is a crosshair
     assert_eq!(h.hover(corner), egui::CursorIcon::Crosshair);
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.starts_with("Draw Polyline: click the first point"),
         "{hint}"
@@ -125,7 +125,7 @@ fn a_polyline_click_snaps_to_an_end_marked_and_named_under_a_crosshair() {
 fn move_vector(h: &mut Harness, id: EntityId, by: Point) {
     h.select([id]);
     let change = Change::transform_selected(h.doc(), |_| {
-        cut_craft_core::glam::DAffine2::from_translation(by)
+        powerwhittle_core::glam::DAffine2::from_translation(by)
     });
     h.make(change.expect("it moves"), "Moved");
 }
@@ -277,7 +277,7 @@ fn a_polylines_next_point_snaps_tangent_to_a_circle() {
     h.frame(vec![]);
     h.polyline_click(Point::new(70.0, 70.0));
     let hit = h.snap_at(Point::new(55.3, 61.6)).expect("a snap");
-    assert_eq!(hit.kind, cut_craft_core::snap::SnapKind::Tangent);
+    assert_eq!(hit.kind, powerwhittle_core::snap::SnapKind::Tangent);
     let tangent = Point::new(55.0, 70.0 - 75.0_f64.sqrt());
     assert!(hit.at.distance(tangent) < 1e-6, "{hit:?}");
 }
@@ -309,8 +309,8 @@ fn a_freehand_stroke_does_not_snap_square_onto_a_side() {
 
 #[test]
 fn a_handle_beside_its_corner_drags_with_snapping_on_and_one_on_its_corner_moves_the_corner() {
-    use cut_craft_core::geometry::Segment;
-    use cut_craft_core::nodes::{handles, move_handle, nodes, span_to_bezier};
+    use powerwhittle_core::geometry::Segment;
+    use powerwhittle_core::nodes::{handles, move_handle, nodes, span_to_bezier};
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 10.0);
     let id = *h.doc().selection.iter().next().unwrap();
@@ -318,7 +318,7 @@ fn a_handle_beside_its_corner_drags_with_snapping_on_and_one_on_its_corner_moves
     // the bottom side a curve, the handle at its left pulled in close beside the corner,
     // well inside the snapping radius of the corner (snapping is on, as it is by default)
     let path = h.doc().vectors[&id].clone();
-    let k = cut_craft_core::nodes::span_near(&path, Point::new(20.0, 10.0), 1.0).unwrap();
+    let k = powerwhittle_core::nodes::span_near(&path, Point::new(20.0, 10.0), 1.0).unwrap();
     let curved = span_to_bezier(&path, k);
     let left = handles(&curved)
         .into_iter()
@@ -441,9 +441,12 @@ fn guides_come_out_of_the_rulers_move_and_go_back_in() {
     h.invoke("unlock_all_existing_guides");
     h.drag(h.at(150.0, 60.0), top_ruler);
     assert!(h.doc().guides.is_empty(), "back onto the ruler deletes it");
-    h.given_document(|d| d.guides = vec![cut_craft_core::document::Guide::vertical(5.0)]);
+    h.given_document(|d| d.guides = vec![powerwhittle_core::document::Guide::vertical(5.0)]);
     h.invoke("delete_all_guides");
-    assert_eq!(h.doc().guides, [] as [cut_craft_core::document::Guide; 0]);
+    assert_eq!(
+        h.doc().guides,
+        [] as [powerwhittle_core::document::Guide; 0]
+    );
 }
 
 #[test]
@@ -451,7 +454,7 @@ fn a_drag_from_a_vector_lying_on_a_guide_moves_the_vector_not_the_guide() {
     let mut h = Harness::new();
     h.rectangle(100.0, 10.0, 40.0, 40.0);
     h.select([]);
-    h.given_document(|d| d.guides = vec![cut_craft_core::document::Guide::vertical(100.0)]);
+    h.given_document(|d| d.guides = vec![powerwhittle_core::document::Guide::vertical(100.0)]);
     h.frame(vec![]);
     let id = *h.doc().vectors.keys().next().unwrap();
     // from the rectangle's left side, which lies on the guide
@@ -476,7 +479,7 @@ fn a_drag_from_a_vector_lying_on_a_guide_moves_the_vector_not_the_guide() {
 #[test]
 fn right_clicking_a_guide_or_a_node_opens_its_own_menu() {
     let mut h = Harness::new();
-    h.given_document(|d| d.guides = vec![cut_craft_core::document::Guide::vertical(150.0)]);
+    h.given_document(|d| d.guides = vec![powerwhittle_core::document::Guide::vertical(150.0)]);
     h.frame(vec![]);
     h.right_click(h.at(150.0, 120.0));
     assert!(
@@ -504,13 +507,13 @@ fn right_clicking_a_guide_or_a_node_opens_its_own_menu() {
 
 #[test]
 fn the_rotate_snap_angle_comes_from_snapping_options() {
-    use cut_craft_core::handles::Handle;
+    use powerwhittle_core::handles::Handle;
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::domed());
+    h.open_document(powerwhittle_core::testing::domed());
     h.select_components([EntityId(1)]);
     h.given_orbit(view3d::Orbit::TOP);
     h.show_view(View::ThreeD);
-    h.given_options(|o| o.snapping.rotate_step = cut_craft_core::snap::RotateSnap::Ten);
+    h.given_options(|o| o.snapping.rotate_step = powerwhittle_core::snap::RotateSnap::Ten);
     h.invoke("transform");
     h.frame(vec![]);
     h.frame(vec![]);
@@ -525,7 +528,7 @@ fn the_rotate_snap_angle_comes_from_snapping_options() {
     let (middle, from) = (at(&h, Handle::Move), at(&h, Handle::Rotate { x: 0, y: 1 }));
     // over the arrow, the status bar names the chosen angle
     h.frame(vec![Event::PointerMoved(from)]);
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.contains("Hold Shift to snap to 10°, or Ctrl to 1°"),
         "{hint}"
@@ -550,7 +553,7 @@ fn the_rotate_snap_angle_comes_from_snapping_options() {
 
 #[test]
 fn guide_positions_show_in_the_jobs_units() {
-    use cut_craft_core::document::{Guide, Units};
+    use powerwhittle_core::document::{Guide, Units};
     let mut h = Harness::new();
     h.given_document(|d| d.guides.push(Guide::vertical(50.8)));
     h.given_document(|d| d.job.units = Units::Inch);
@@ -577,7 +580,7 @@ fn guide_positions_show_in_the_jobs_units() {
 #[test]
 fn the_top_bar_splits_the_views_and_toggles_snapping() {
     let mut h = Harness::new();
-    h.open_document(cut_craft_core::testing::two_sheets());
+    h.open_document(powerwhittle_core::testing::two_sheets());
     h.frame(vec![]);
     for name in ["Sheet 1", "Layer 1", "Level 1"] {
         assert!(h.text_at(name).is_some(), "{name} in the top bar");

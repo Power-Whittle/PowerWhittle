@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-01
 see-also: vector_boundary, component_properties, create_component_from_visible_model
 ---
 

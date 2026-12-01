@@ -21,8 +21,8 @@ impl Harness {
         source: &str,
     ) -> &'static str {
         let commands = std::sync::Arc::new(crate::commands::registry());
-        let (gadget, waiting) = cut_craft_scripting::waiting_gadget(file, source, commands);
-        let id = cut_craft_core::DynCommand::id(&gadget);
+        let (gadget, waiting) = powerwhittle_scripting::waiting_gadget(file, source, commands);
+        let id = powerwhittle_core::DynCommand::id(&gadget);
         std::sync::Arc::get_mut(&mut self.app.registry)
             .expect("nothing else holds the commands between frames")
             .add_dyn(Box::new(gadget));

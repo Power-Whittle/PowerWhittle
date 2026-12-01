@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-01
-see-also: select_vectors_inside, select_all_vectors, unselect_all
+see-also: select_vectors_inside, select_all_vectors, select_all_open_vectors, select_layer_vectors, unselect_all
 ---
 
 **Vector Selector** (Edit ▸ Selection ▸ Vector Selector…) selects vectors by what they are, not

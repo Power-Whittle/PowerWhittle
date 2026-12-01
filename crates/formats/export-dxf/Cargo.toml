@@ -7,11 +7,11 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 dxf.workspace = true
 
 [dev-dependencies]
-cut-craft-core = { workspace = true, features = ["testing"] }
+powerwhittle-core = { workspace = true, features = ["testing"] }
 fmt-import-dxf = { path = "../import-dxf" }
 
 [lints]

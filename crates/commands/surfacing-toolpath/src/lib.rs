@@ -3,12 +3,12 @@
 //! beside the work and feeds in from the side: a surfacing bit or fly cutter must never
 //! plunge into the material.
 
-use cut_craft_core::document::{Document, ZZero};
-use cut_craft_core::geometry::{Path, Point, Rect, polyline_distance, winding};
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{Move, MoveKind, Tool, cut_points, made_by};
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+use powerwhittle_core::document::{Document, ZZero};
+use powerwhittle_core::geometry::{Path, Point, Rect, polyline_distance, winding};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{Move, MoveKind, Tool, cut_points, made_by};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -237,7 +237,7 @@ impl Command for SurfacingToolpath {
 fn area(
     doc: &Document,
     p: &Params,
-) -> Result<(Vec<cut_craft_core::document::EntityId>, Vec<Path>), CommandError> {
+) -> Result<(Vec<powerwhittle_core::document::EntityId>, Vec<Path>), CommandError> {
     let rect = |r: Rect| {
         Path::polyline(
             &[
@@ -461,7 +461,7 @@ impl Plan<'_> {
     /// Whether the bit at `q` is clear of the work, with a gap to spare.
     fn clear_at(&self, q: Point) -> bool {
         let rings: Vec<Vec<Point>> = self.area.iter().map(cut_points).collect();
-        !cut_craft_core::geometry::inside(&rings, q)
+        !powerwhittle_core::geometry::inside(&rings, q)
             && rings
                 .iter()
                 .all(|r| polyline_distance(&closed(r), q) >= self.radius + GAP - 1e-9)

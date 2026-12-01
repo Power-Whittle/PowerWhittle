@@ -1,4 +1,4 @@
-use cut_craft_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase, ToolShape};
+use powerwhittle_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase, ToolShape};
 
 fn tool(name: &str, diameter: f64) -> Tool {
     Tool {
@@ -84,7 +84,7 @@ fn tools_saved_before_units_read_in_millimetres() {
         .remove("units")
         .expect("units are saved");
     let tool: Tool = serde_json::from_value(json).unwrap();
-    assert_eq!(tool.units, cut_craft_core::document::Units::Mm);
+    assert_eq!(tool.units, powerwhittle_core::document::Units::Mm);
 }
 
 #[test]
@@ -640,7 +640,7 @@ fn the_starter_tools_have_a_surfacing_bit_that_cuts_flat_and_steps_over_wide() {
 
 #[test]
 fn a_material_without_data_of_its_own_cuts_with_its_class_s() {
-    use cut_craft_core::toolpath::{CuttingData, Tool};
+    use powerwhittle_core::toolpath::{CuttingData, Tool};
     let data = |material: &str, feed_rate| CuttingData {
         material: material.into(),
         pass_depth: 3.0,

@@ -838,7 +838,7 @@ dependencies = [
 name = "cmd-3d-finishing-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -848,7 +848,7 @@ dependencies = [
 name = "cmd-3d-pencil-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -857,8 +857,8 @@ dependencies = [
 name = "cmd-3d-roughing-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "glam",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -867,7 +867,7 @@ dependencies = [
 name = "cmd-activate-sheet"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -876,7 +876,7 @@ dependencies = [
 name = "cmd-add-draft"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -885,7 +885,7 @@ dependencies = [
 name = "cmd-add-layer"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -894,7 +894,7 @@ dependencies = [
 name = "cmd-add-sheet"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -903,22 +903,22 @@ dependencies = [
 name = "cmd-add-zero-plane"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-align"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-array-copy"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "glam",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -927,7 +927,7 @@ dependencies = [
 name = "cmd-array-copy-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -937,7 +937,7 @@ dependencies = [
 name = "cmd-auto-layout-text"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -946,14 +946,14 @@ dependencies = [
 name = "cmd-bake-components"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-bitmap-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -962,7 +962,7 @@ dependencies = [
 name = "cmd-celtic-weave"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -971,7 +971,7 @@ dependencies = [
 name = "cmd-chamfer-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -980,8 +980,8 @@ dependencies = [
 name = "cmd-circular-copy"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "glam",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -990,7 +990,7 @@ dependencies = [
 name = "cmd-close-extend-vector"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -999,21 +999,21 @@ dependencies = [
 name = "cmd-close-with-line"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-component-boundary"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-component-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1022,8 +1022,8 @@ dependencies = [
 name = "cmd-construction-lines"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "glam",
+ "powerwhittle-core",
  "serde_json",
 ]
 
@@ -1031,14 +1031,14 @@ dependencies = [
 name = "cmd-convert-span"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-convert-text-to-curves"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "serde_json",
 ]
 
@@ -1046,8 +1046,8 @@ dependencies = [
 name = "cmd-copy-along-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "glam",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1056,14 +1056,14 @@ dependencies = [
 name = "cmd-copy-to-other-side"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-copy-toolpath-to-sheet"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1073,7 +1073,7 @@ dependencies = [
 name = "cmd-create-component-from-bitmap"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1082,14 +1082,14 @@ dependencies = [
 name = "cmd-create-component-from-visible-model"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-create-fillets"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1099,7 +1099,7 @@ name = "cmd-create-shape"
 version = "0.7.10"
 dependencies = [
  "cmd-two-rail-sweep",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1109,14 +1109,14 @@ dependencies = [
 name = "cmd-crop-bitmap"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-cross-section"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1125,7 +1125,7 @@ dependencies = [
 name = "cmd-cut-vector"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
@@ -1133,8 +1133,8 @@ name = "cmd-decorative-relief"
 version = "0.7.10"
 dependencies = [
  "cmd-vector-texture",
- "cut-craft-core",
  "image",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1144,14 +1144,14 @@ dependencies = [
 name = "cmd-delete"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-delete-component"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1164,7 +1164,7 @@ dependencies = [
  "cmd-delete-layer",
  "cmd-delete-level",
  "cmd-delete-toolpath",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1173,7 +1173,7 @@ dependencies = [
 name = "cmd-delete-layer"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1182,7 +1182,7 @@ dependencies = [
 name = "cmd-delete-level"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1191,14 +1191,14 @@ dependencies = [
 name = "cmd-delete-point"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-delete-sheet"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1207,7 +1207,7 @@ dependencies = [
 name = "cmd-delete-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1216,7 +1216,7 @@ dependencies = [
 name = "cmd-dimensions"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1226,7 +1226,7 @@ dependencies = [
 name = "cmd-distort-object"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1235,7 +1235,7 @@ dependencies = [
 name = "cmd-document-variables"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1244,7 +1244,7 @@ dependencies = [
 name = "cmd-drag-knife-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1254,7 +1254,7 @@ dependencies = [
 name = "cmd-draw-arc"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1263,7 +1263,7 @@ dependencies = [
 name = "cmd-draw-circle"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1272,7 +1272,7 @@ dependencies = [
 name = "cmd-draw-curve"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1281,7 +1281,7 @@ dependencies = [
 name = "cmd-draw-ellipse"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1290,7 +1290,7 @@ dependencies = [
 name = "cmd-draw-freehand"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1299,7 +1299,7 @@ dependencies = [
 name = "cmd-draw-polygon"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1308,7 +1308,7 @@ dependencies = [
 name = "cmd-draw-polyline"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1317,7 +1317,7 @@ dependencies = [
 name = "cmd-draw-rectangle"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1326,7 +1326,7 @@ dependencies = [
 name = "cmd-draw-star"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1335,7 +1335,7 @@ dependencies = [
 name = "cmd-draw-text"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1346,7 +1346,7 @@ name = "cmd-drill-bank-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-drilling-toolpath",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1355,7 +1355,7 @@ dependencies = [
 name = "cmd-drilling-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1364,7 +1364,7 @@ dependencies = [
 name = "cmd-duplicate-component"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1373,7 +1373,7 @@ dependencies = [
 name = "cmd-duplicate-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1382,7 +1382,7 @@ dependencies = [
 name = "cmd-edit-picture"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1391,8 +1391,8 @@ dependencies = [
 name = "cmd-embellish"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "image",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1402,7 +1402,7 @@ dependencies = [
 name = "cmd-emboss"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1411,8 +1411,8 @@ dependencies = [
 name = "cmd-engrave-part-names"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-cut-list",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1423,7 +1423,7 @@ name = "cmd-extrude-and-weave"
 version = "0.7.10"
 dependencies = [
  "cmd-two-rail-sweep",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1432,7 +1432,7 @@ dependencies = [
 name = "cmd-fit-curves-to-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1441,7 +1441,7 @@ dependencies = [
 name = "cmd-fluting-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1450,7 +1450,7 @@ dependencies = [
 name = "cmd-generate-border"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1460,7 +1460,7 @@ dependencies = [
 name = "cmd-group"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "serde_json",
 ]
 
@@ -1468,7 +1468,7 @@ dependencies = [
 name = "cmd-group-components"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1477,7 +1477,7 @@ dependencies = [
 name = "cmd-group-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1486,7 +1486,7 @@ dependencies = [
 name = "cmd-import-toolpaths"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1496,7 +1496,7 @@ dependencies = [
 name = "cmd-inlay-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1505,7 +1505,7 @@ dependencies = [
 name = "cmd-insert-level"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1514,7 +1514,7 @@ dependencies = [
 name = "cmd-insert-point"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
@@ -1522,7 +1522,7 @@ name = "cmd-interactive-vector-trim"
 version = "0.7.10"
 dependencies = [
  "cmd-join-vectors",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1532,7 +1532,7 @@ name = "cmd-job-setup"
 version = "0.7.10"
 dependencies = [
  "cmd-materials",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1543,7 +1543,7 @@ name = "cmd-join-close-vectors"
 version = "0.7.10"
 dependencies = [
  "cmd-close-extend-vector",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1553,7 +1553,7 @@ name = "cmd-join-open-ends"
 version = "0.7.10"
 dependencies = [
  "cmd-join-close-vectors",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1563,7 +1563,7 @@ dependencies = [
 name = "cmd-join-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1572,7 +1572,7 @@ dependencies = [
 name = "cmd-keep-out-zones"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1581,7 +1581,7 @@ dependencies = [
 name = "cmd-keyhole-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1591,7 +1591,7 @@ dependencies = [
 name = "cmd-laser-cut-fill-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1601,7 +1601,7 @@ name = "cmd-laser-picture-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-laser-cut-fill-toolpath",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1610,7 +1610,7 @@ dependencies = [
 name = "cmd-layer-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1619,7 +1619,7 @@ dependencies = [
 name = "cmd-level-clipping"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1628,7 +1628,7 @@ dependencies = [
 name = "cmd-level-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1637,7 +1637,7 @@ dependencies = [
 name = "cmd-make-start-point"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
@@ -1646,7 +1646,7 @@ version = "0.7.10"
 dependencies = [
  "cmd-job-setup",
  "cmd-scale-model-z-height",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1656,7 +1656,7 @@ dependencies = [
 name = "cmd-materials"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1665,7 +1665,7 @@ dependencies = [
 name = "cmd-merge-visible-layers"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1674,7 +1674,7 @@ dependencies = [
 name = "cmd-merged-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1684,7 +1684,7 @@ dependencies = [
 name = "cmd-mirror"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1693,7 +1693,7 @@ dependencies = [
 name = "cmd-moulding-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1703,7 +1703,7 @@ dependencies = [
 name = "cmd-move"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1712,7 +1712,7 @@ dependencies = [
 name = "cmd-move-node"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1721,7 +1721,7 @@ dependencies = [
 name = "cmd-move-nodes"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1730,7 +1730,7 @@ dependencies = [
 name = "cmd-move-to-layer"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1739,7 +1739,7 @@ dependencies = [
 name = "cmd-move-to-level"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1748,8 +1748,8 @@ dependencies = [
 name = "cmd-name-part"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-cut-list",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1758,7 +1758,7 @@ dependencies = [
 name = "cmd-nest-parts"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1767,7 +1767,7 @@ dependencies = [
 name = "cmd-notes"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1777,7 +1777,7 @@ dependencies = [
 name = "cmd-offset-model"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1786,7 +1786,7 @@ dependencies = [
 name = "cmd-offset-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1795,11 +1795,11 @@ dependencies = [
 name = "cmd-orientate-3d-model"
 version = "0.7.10"
 dependencies = [
- "cut-craft-border-tile",
- "cut-craft-core",
- "cut-craft-env",
  "fmt-import-stl",
  "log",
+ "powerwhittle-border-tile",
+ "powerwhittle-core",
+ "powerwhittle-env",
  "schemars",
  "serde",
  "serde_json",
@@ -1809,14 +1809,14 @@ dependencies = [
 name = "cmd-overlap-intersect"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-photo-vcarve-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1826,7 +1826,7 @@ name = "cmd-plate-production"
 version = "0.7.10"
 dependencies = [
  "cmd-draw-text",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1836,7 +1836,7 @@ dependencies = [
 name = "cmd-pocket-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1846,7 +1846,7 @@ dependencies = [
 name = "cmd-prism-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1855,7 +1855,7 @@ dependencies = [
 name = "cmd-profile-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1864,7 +1864,7 @@ dependencies = [
 name = "cmd-quick-engrave-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1874,7 +1874,7 @@ name = "cmd-quick-trace"
 version = "0.7.10"
 dependencies = [
  "cmd-trace-bitmap",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1883,7 +1883,7 @@ dependencies = [
 name = "cmd-relief-from-photo"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1892,7 +1892,7 @@ dependencies = [
 name = "cmd-reorder-component"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1901,7 +1901,7 @@ dependencies = [
 name = "cmd-reorder-layer"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1910,7 +1910,7 @@ dependencies = [
 name = "cmd-reorder-level"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1919,7 +1919,7 @@ dependencies = [
 name = "cmd-reorder-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -1929,7 +1929,7 @@ dependencies = [
 name = "cmd-replace-below"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -1938,21 +1938,21 @@ dependencies = [
 name = "cmd-reset-inside-selected-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-reset-outside-selected-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-reverse-direction"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
@@ -1960,9 +1960,9 @@ name = "cmd-rotary-details-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-rotary-finishing-toolpath",
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -1972,9 +1972,9 @@ name = "cmd-rotary-finishing-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-rotary-roughing-toolpath",
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -1983,9 +1983,9 @@ dependencies = [
 name = "cmd-rotary-lathe-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -1995,9 +1995,9 @@ name = "cmd-rotary-locked-angles-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-rotary-roughing-toolpath",
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -2006,9 +2006,9 @@ dependencies = [
 name = "cmd-rotary-machining-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -2017,9 +2017,9 @@ dependencies = [
 name = "cmd-rotary-roughing-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
- "cut-craft-rotary",
- "cut-craft-rotary-carving",
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "powerwhittle-rotary-carving",
  "schemars",
  "serde",
 ]
@@ -2028,7 +2028,7 @@ dependencies = [
 name = "cmd-rotate"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2037,7 +2037,7 @@ dependencies = [
 name = "cmd-rounding-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2046,7 +2046,7 @@ dependencies = [
 name = "cmd-scale-model-z-height"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2055,8 +2055,8 @@ dependencies = [
 name = "cmd-sculpt"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-export-as-3d-clipart",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2066,8 +2066,8 @@ dependencies = [
 name = "cmd-segment-3d-model"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-import-stl",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2076,14 +2076,14 @@ dependencies = [
 name = "cmd-select"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-select-layer-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2092,7 +2092,7 @@ dependencies = [
 name = "cmd-send-to-sheet"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2101,7 +2101,7 @@ dependencies = [
 name = "cmd-set-current-layer"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2110,7 +2110,7 @@ dependencies = [
 name = "cmd-set-size"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2119,7 +2119,7 @@ dependencies = [
 name = "cmd-sheet-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2133,7 +2133,7 @@ dependencies = [
  "cmd-layer-properties",
  "cmd-level-properties",
  "cmd-toolpath-properties",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2142,7 +2142,7 @@ dependencies = [
 name = "cmd-sketch-carving-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2151,7 +2151,7 @@ dependencies = [
 name = "cmd-slice"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2160,14 +2160,14 @@ dependencies = [
 name = "cmd-smooth-point"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-smooth-selected-components"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2176,7 +2176,7 @@ dependencies = [
 name = "cmd-space-horizontally"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2185,7 +2185,7 @@ dependencies = [
 name = "cmd-space-vertically"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2194,21 +2194,21 @@ dependencies = [
 name = "cmd-split"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-subtract-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-surfacing-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2218,14 +2218,14 @@ dependencies = [
 name = "cmd-swap-sides"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-text-on-a-curve"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2235,7 +2235,7 @@ dependencies = [
 name = "cmd-texture-area"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2244,7 +2244,7 @@ dependencies = [
 name = "cmd-texture-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2253,7 +2253,7 @@ dependencies = [
 name = "cmd-thread-milling-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2262,7 +2262,7 @@ dependencies = [
 name = "cmd-toolpath-group"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2271,7 +2271,7 @@ dependencies = [
 name = "cmd-toolpath-properties"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2281,7 +2281,7 @@ dependencies = [
 name = "cmd-toolpath-tiling"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2290,7 +2290,7 @@ dependencies = [
 name = "cmd-trace-bitmap"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2299,7 +2299,7 @@ dependencies = [
 name = "cmd-trim-objects"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2308,7 +2308,7 @@ dependencies = [
 name = "cmd-turn-and-spin"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2317,7 +2317,7 @@ dependencies = [
 name = "cmd-two-rail-sweep"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2326,7 +2326,7 @@ dependencies = [
 name = "cmd-ungroup"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "serde_json",
 ]
 
@@ -2334,7 +2334,7 @@ dependencies = [
 name = "cmd-ungroup-components"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2343,7 +2343,7 @@ dependencies = [
 name = "cmd-vcarve-engrave-toolpath"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2354,7 +2354,7 @@ name = "cmd-vcarve-inlay-toolpath"
 version = "0.7.10"
 dependencies = [
  "cmd-vcarve-engrave-toolpath",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2363,7 +2363,7 @@ dependencies = [
 name = "cmd-vector-boundary"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2372,14 +2372,14 @@ dependencies = [
 name = "cmd-vector-selector"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-vector-texture"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2390,7 +2390,7 @@ name = "cmd-vector-unwrapper"
 version = "0.7.10"
 dependencies = [
  "cmd-two-rail-sweep",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2399,7 +2399,7 @@ dependencies = [
 name = "cmd-vector-validator"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
  "serde_json",
@@ -2409,14 +2409,14 @@ dependencies = [
 name = "cmd-weld-vectors"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-wrapped-fluting-layout"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2426,7 +2426,7 @@ name = "cmd-wrapped-spiral-layout"
 version = "0.7.10"
 dependencies = [
  "cmd-wrapped-fluting-layout",
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -2626,466 +2626,6 @@ name = "cursor-icon"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
-
-[[package]]
-name = "cut-craft"
-version = "0.7.10"
-dependencies = [
- "base64 0.21.7",
- "chrono",
- "cmd-3d-finishing-toolpath",
- "cmd-3d-pencil-toolpath",
- "cmd-3d-roughing-toolpath",
- "cmd-activate-sheet",
- "cmd-add-draft",
- "cmd-add-layer",
- "cmd-add-sheet",
- "cmd-add-zero-plane",
- "cmd-align",
- "cmd-array-copy",
- "cmd-array-copy-toolpath",
- "cmd-auto-layout-text",
- "cmd-bake-components",
- "cmd-bitmap-properties",
- "cmd-celtic-weave",
- "cmd-chamfer-toolpath",
- "cmd-circular-copy",
- "cmd-close-extend-vector",
- "cmd-close-with-line",
- "cmd-component-boundary",
- "cmd-component-properties",
- "cmd-construction-lines",
- "cmd-convert-span",
- "cmd-convert-text-to-curves",
- "cmd-copy-along-vectors",
- "cmd-copy-to-other-side",
- "cmd-copy-toolpath-to-sheet",
- "cmd-create-component-from-bitmap",
- "cmd-create-component-from-visible-model",
- "cmd-create-fillets",
- "cmd-create-shape",
- "cmd-crop-bitmap",
- "cmd-cross-section",
- "cmd-cut-vector",
- "cmd-decorative-relief",
- "cmd-delete",
- "cmd-delete-component",
- "cmd-delete-items",
- "cmd-delete-layer",
- "cmd-delete-level",
- "cmd-delete-point",
- "cmd-delete-sheet",
- "cmd-delete-toolpath",
- "cmd-dimensions",
- "cmd-distort-object",
- "cmd-document-variables",
- "cmd-drag-knife-toolpath",
- "cmd-draw-arc",
- "cmd-draw-circle",
- "cmd-draw-curve",
- "cmd-draw-ellipse",
- "cmd-draw-freehand",
- "cmd-draw-polygon",
- "cmd-draw-polyline",
- "cmd-draw-rectangle",
- "cmd-draw-star",
- "cmd-draw-text",
- "cmd-drill-bank-toolpath",
- "cmd-drilling-toolpath",
- "cmd-duplicate-component",
- "cmd-duplicate-toolpath",
- "cmd-edit-picture",
- "cmd-embellish",
- "cmd-emboss",
- "cmd-engrave-part-names",
- "cmd-extrude-and-weave",
- "cmd-fit-curves-to-vectors",
- "cmd-fluting-toolpath",
- "cmd-generate-border",
- "cmd-group",
- "cmd-group-components",
- "cmd-group-properties",
- "cmd-import-toolpaths",
- "cmd-inlay-toolpath",
- "cmd-insert-level",
- "cmd-insert-point",
- "cmd-interactive-vector-trim",
- "cmd-job-setup",
- "cmd-join-close-vectors",
- "cmd-join-open-ends",
- "cmd-join-vectors",
- "cmd-keep-out-zones",
- "cmd-keyhole-toolpath",
- "cmd-laser-cut-fill-toolpath",
- "cmd-laser-picture-toolpath",
- "cmd-layer-properties",
- "cmd-level-clipping",
- "cmd-level-properties",
- "cmd-make-start-point",
- "cmd-material-setup",
- "cmd-materials",
- "cmd-merge-visible-layers",
- "cmd-merged-toolpath",
- "cmd-mirror",
- "cmd-moulding-toolpath",
- "cmd-move",
- "cmd-move-node",
- "cmd-move-nodes",
- "cmd-move-to-layer",
- "cmd-move-to-level",
- "cmd-name-part",
- "cmd-nest-parts",
- "cmd-notes",
- "cmd-offset-model",
- "cmd-offset-vectors",
- "cmd-orientate-3d-model",
- "cmd-overlap-intersect",
- "cmd-photo-vcarve-toolpath",
- "cmd-plate-production",
- "cmd-pocket-toolpath",
- "cmd-prism-toolpath",
- "cmd-profile-toolpath",
- "cmd-quick-engrave-toolpath",
- "cmd-quick-trace",
- "cmd-relief-from-photo",
- "cmd-reorder-component",
- "cmd-reorder-layer",
- "cmd-reorder-level",
- "cmd-reorder-toolpath",
- "cmd-replace-below",
- "cmd-reset-inside-selected-vectors",
- "cmd-reset-outside-selected-vectors",
- "cmd-reverse-direction",
- "cmd-rotary-details-toolpath",
- "cmd-rotary-finishing-toolpath",
- "cmd-rotary-lathe-toolpath",
- "cmd-rotary-locked-angles-toolpath",
- "cmd-rotary-machining-toolpath",
- "cmd-rotary-roughing-toolpath",
- "cmd-rotate",
- "cmd-rounding-toolpath",
- "cmd-scale-model-z-height",
- "cmd-sculpt",
- "cmd-segment-3d-model",
- "cmd-select",
- "cmd-select-layer-vectors",
- "cmd-send-to-sheet",
- "cmd-set-current-layer",
- "cmd-set-size",
- "cmd-sheet-properties",
- "cmd-show-hide",
- "cmd-sketch-carving-toolpath",
- "cmd-slice",
- "cmd-smooth-point",
- "cmd-smooth-selected-components",
- "cmd-space-horizontally",
- "cmd-space-vertically",
- "cmd-split",
- "cmd-subtract-vectors",
- "cmd-surfacing-toolpath",
- "cmd-swap-sides",
- "cmd-text-on-a-curve",
- "cmd-texture-area",
- "cmd-texture-toolpath",
- "cmd-thread-milling-toolpath",
- "cmd-toolpath-group",
- "cmd-toolpath-properties",
- "cmd-toolpath-tiling",
- "cmd-trace-bitmap",
- "cmd-trim-objects",
- "cmd-turn-and-spin",
- "cmd-two-rail-sweep",
- "cmd-ungroup",
- "cmd-ungroup-components",
- "cmd-vcarve-engrave-toolpath",
- "cmd-vcarve-inlay-toolpath",
- "cmd-vector-boundary",
- "cmd-vector-selector",
- "cmd-vector-texture",
- "cmd-vector-unwrapper",
- "cmd-vector-validator",
- "cmd-weld-vectors",
- "cmd-wrapped-fluting-layout",
- "cmd-wrapped-spiral-layout",
- "color_quant",
- "cut-craft-backup",
- "cut-craft-border-tile",
- "cut-craft-bug-report",
- "cut-craft-core",
- "cut-craft-env",
- "cut-craft-help",
- "cut-craft-i18n",
- "cut-craft-machines",
- "cut-craft-post",
- "cut-craft-rotary",
- "cut-craft-scripting",
- "cut-craft-tool-database",
- "cut-craft-updater",
- "cut-craft-vtdb",
- "cut-craft-web-api",
- "cut-craft-window-owner",
- "eframe",
- "egui",
- "egui_commonmark",
- "egui_extras",
- "fmt-create-job-sheet",
- "fmt-cut-list",
- "fmt-export-as-3d-clipart",
- "fmt-export-as-grayscale-bitmap",
- "fmt-export-as-stl",
- "fmt-export-dxf",
- "fmt-export-pdf",
- "fmt-export-svg",
- "fmt-import-bitmap",
- "fmt-import-crv3d",
- "fmt-import-dxf",
- "fmt-import-stl",
- "fmt-import-svg",
- "fmt-part-labels",
- "hmac",
- "image",
- "keyring",
- "log",
- "naga",
- "png 0.18.1",
- "raw-window-handle",
- "resvg",
- "rfd",
- "roxmltree 0.20.0",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "winit",
- "winresource",
-]
-
-[[package]]
-name = "cut-craft-backup"
-version = "0.7.10"
-dependencies = [
- "chrono",
- "serde",
- "serde_json",
- "sha2",
- "zip",
-]
-
-[[package]]
-name = "cut-craft-border-tile"
-version = "0.7.10"
-dependencies = [
- "cut-craft-core",
- "image",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cut-craft-bug-report"
-version = "0.7.10"
-dependencies = [
- "base64 0.21.7",
- "chrono",
- "cut-craft-i18n",
- "cut-craft-window-owner",
- "eframe",
- "image",
- "log",
- "serde_json",
- "sha2",
- "ureq",
-]
-
-[[package]]
-name = "cut-craft-content-pack"
-version = "0.7.10"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "cut-craft-core"
-version = "0.7.10"
-dependencies = [
- "base64 0.21.7",
- "cut-craft-core",
- "cut-craft-i18n",
- "cut-craft-priority",
- "fontdb",
- "glam",
- "i_overlay",
- "log",
- "md-5",
- "schemars",
- "serde",
- "serde_ignored",
- "serde_json",
- "spade",
- "ttf-parser",
-]
-
-[[package]]
-name = "cut-craft-depth"
-version = "0.7.10"
-dependencies = [
- "candle-core",
- "candle-nn",
- "candle-transformers",
- "image",
-]
-
-[[package]]
-name = "cut-craft-env"
-version = "0.7.10"
-
-[[package]]
-name = "cut-craft-help"
-version = "0.7.10"
-dependencies = [
- "tantivy",
-]
-
-[[package]]
-name = "cut-craft-i18n"
-version = "0.7.10"
-dependencies = [
- "fluent-bundle",
- "fluent-syntax",
- "unic-langid",
-]
-
-[[package]]
-name = "cut-craft-machines"
-version = "0.7.10"
-dependencies = [
- "chrono",
- "cut-craft-bug-report",
- "cut-craft-core",
- "cut-craft-i18n",
- "cut-craft-post",
- "eframe",
- "roxmltree 0.20.0",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "cut-craft-post"
-version = "0.7.10"
-dependencies = [
- "chrono",
- "cut-craft-core",
- "serde_json",
-]
-
-[[package]]
-name = "cut-craft-priority"
-version = "0.7.10"
-dependencies = [
- "libc",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "cut-craft-rotary"
-version = "0.7.10"
-dependencies = [
- "chrono",
- "cmd-rotary-machining-toolpath",
- "cut-craft-core",
- "cut-craft-post",
-]
-
-[[package]]
-name = "cut-craft-rotary-carving"
-version = "0.7.10"
-dependencies = [
- "cut-craft-core",
- "cut-craft-rotary",
- "schemars",
- "serde",
-]
-
-[[package]]
-name = "cut-craft-scripting"
-version = "0.7.10"
-dependencies = [
- "cmd-draw-circle",
- "cut-craft-core",
- "mlua",
- "serde_json",
- "ureq",
- "url",
-]
-
-[[package]]
-name = "cut-craft-tool-database"
-version = "0.7.10"
-dependencies = [
- "cut-craft-bug-report",
- "cut-craft-core",
- "cut-craft-env",
- "cut-craft-i18n",
- "eframe",
- "flate2",
- "serde_json",
-]
-
-[[package]]
-name = "cut-craft-updater"
-version = "0.7.10"
-dependencies = [
- "cut-craft-env",
- "flate2",
- "log",
- "minisign",
- "minisign-verify",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "toml",
- "ureq",
- "zip",
-]
-
-[[package]]
-name = "cut-craft-vtdb"
-version = "0.7.10"
-dependencies = [
- "cut-craft-core",
- "cut-craft-env",
- "rusqlite",
-]
-
-[[package]]
-name = "cut-craft-web-api"
-version = "0.7.10"
-dependencies = [
- "cut-craft-core",
- "getrandom 0.3.4",
- "log",
- "schemars",
- "serde",
- "serde_json",
- "tiny_http",
- "utoipa-swagger-ui",
-]
-
-[[package]]
-name = "cut-craft-window-owner"
-version = "0.7.10"
-dependencies = [
- "log",
- "raw-window-handle",
- "windows-sys 0.61.2",
- "x11rb",
-]
 
 [[package]]
 name = "daachorse"
@@ -3907,9 +3447,9 @@ version = "0.7.10"
 dependencies = [
  "base64 0.21.7",
  "cmd-scale-model-z-height",
- "cut-craft-core",
- "cut-craft-post",
  "fmt-export-svg",
+ "powerwhittle-core",
+ "powerwhittle-post",
  "schemars",
  "serde",
  "serde_json",
@@ -3919,14 +3459,14 @@ dependencies = [
 name = "fmt-cut-list"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-as-3d-clipart"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "serde",
  "serde_json",
 ]
@@ -3935,15 +3475,15 @@ dependencies = [
 name = "fmt-export-as-grayscale-bitmap"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "image",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-as-stl"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
  "schemars",
  "serde",
 ]
@@ -3952,32 +3492,32 @@ dependencies = [
 name = "fmt-export-dxf"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "dxf",
  "fmt-import-dxf",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-pdf"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-svg"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-bitmap"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
- "cut-craft-env",
  "image",
+ "powerwhittle-core",
+ "powerwhittle-env",
  "tiff",
 ]
 
@@ -3985,31 +3525,31 @@ dependencies = [
 name = "fmt-import-crv3d"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-dxf"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
- "cut-craft-env",
  "dxf",
+ "powerwhittle-core",
+ "powerwhittle-env",
 ]
 
 [[package]]
 name = "fmt-import-stl"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
+ "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-svg"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-export-svg",
+ "powerwhittle-core",
  "roxmltree 0.19.0",
  "usvg 0.37.0",
 ]
@@ -4018,8 +3558,8 @@ dependencies = [
 name = "fmt-part-labels"
 version = "0.7.10"
 dependencies = [
- "cut-craft-core",
  "fmt-cut-list",
+ "powerwhittle-core",
  "qrcode",
  "schemars",
  "serde",
@@ -6034,10 +5574,10 @@ dependencies = [
  "cmd-3d-finishing-toolpath",
  "cmd-3d-roughing-toolpath",
  "cmd-drilling-toolpath",
- "cut-craft-content-pack",
- "cut-craft-core",
  "fmt-export-as-stl",
  "glam",
+ "powerwhittle-content-pack",
+ "powerwhittle-core",
 ]
 
 [[package]]
@@ -6353,6 +5893,466 @@ name = "powerfmt"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
+
+[[package]]
+name = "powerwhittle"
+version = "0.7.10"
+dependencies = [
+ "base64 0.21.7",
+ "chrono",
+ "cmd-3d-finishing-toolpath",
+ "cmd-3d-pencil-toolpath",
+ "cmd-3d-roughing-toolpath",
+ "cmd-activate-sheet",
+ "cmd-add-draft",
+ "cmd-add-layer",
+ "cmd-add-sheet",
+ "cmd-add-zero-plane",
+ "cmd-align",
+ "cmd-array-copy",
+ "cmd-array-copy-toolpath",
+ "cmd-auto-layout-text",
+ "cmd-bake-components",
+ "cmd-bitmap-properties",
+ "cmd-celtic-weave",
+ "cmd-chamfer-toolpath",
+ "cmd-circular-copy",
+ "cmd-close-extend-vector",
+ "cmd-close-with-line",
+ "cmd-component-boundary",
+ "cmd-component-properties",
+ "cmd-construction-lines",
+ "cmd-convert-span",
+ "cmd-convert-text-to-curves",
+ "cmd-copy-along-vectors",
+ "cmd-copy-to-other-side",
+ "cmd-copy-toolpath-to-sheet",
+ "cmd-create-component-from-bitmap",
+ "cmd-create-component-from-visible-model",
+ "cmd-create-fillets",
+ "cmd-create-shape",
+ "cmd-crop-bitmap",
+ "cmd-cross-section",
+ "cmd-cut-vector",
+ "cmd-decorative-relief",
+ "cmd-delete",
+ "cmd-delete-component",
+ "cmd-delete-items",
+ "cmd-delete-layer",
+ "cmd-delete-level",
+ "cmd-delete-point",
+ "cmd-delete-sheet",
+ "cmd-delete-toolpath",
+ "cmd-dimensions",
+ "cmd-distort-object",
+ "cmd-document-variables",
+ "cmd-drag-knife-toolpath",
+ "cmd-draw-arc",
+ "cmd-draw-circle",
+ "cmd-draw-curve",
+ "cmd-draw-ellipse",
+ "cmd-draw-freehand",
+ "cmd-draw-polygon",
+ "cmd-draw-polyline",
+ "cmd-draw-rectangle",
+ "cmd-draw-star",
+ "cmd-draw-text",
+ "cmd-drill-bank-toolpath",
+ "cmd-drilling-toolpath",
+ "cmd-duplicate-component",
+ "cmd-duplicate-toolpath",
+ "cmd-edit-picture",
+ "cmd-embellish",
+ "cmd-emboss",
+ "cmd-engrave-part-names",
+ "cmd-extrude-and-weave",
+ "cmd-fit-curves-to-vectors",
+ "cmd-fluting-toolpath",
+ "cmd-generate-border",
+ "cmd-group",
+ "cmd-group-components",
+ "cmd-group-properties",
+ "cmd-import-toolpaths",
+ "cmd-inlay-toolpath",
+ "cmd-insert-level",
+ "cmd-insert-point",
+ "cmd-interactive-vector-trim",
+ "cmd-job-setup",
+ "cmd-join-close-vectors",
+ "cmd-join-open-ends",
+ "cmd-join-vectors",
+ "cmd-keep-out-zones",
+ "cmd-keyhole-toolpath",
+ "cmd-laser-cut-fill-toolpath",
+ "cmd-laser-picture-toolpath",
+ "cmd-layer-properties",
+ "cmd-level-clipping",
+ "cmd-level-properties",
+ "cmd-make-start-point",
+ "cmd-material-setup",
+ "cmd-materials",
+ "cmd-merge-visible-layers",
+ "cmd-merged-toolpath",
+ "cmd-mirror",
+ "cmd-moulding-toolpath",
+ "cmd-move",
+ "cmd-move-node",
+ "cmd-move-nodes",
+ "cmd-move-to-layer",
+ "cmd-move-to-level",
+ "cmd-name-part",
+ "cmd-nest-parts",
+ "cmd-notes",
+ "cmd-offset-model",
+ "cmd-offset-vectors",
+ "cmd-orientate-3d-model",
+ "cmd-overlap-intersect",
+ "cmd-photo-vcarve-toolpath",
+ "cmd-plate-production",
+ "cmd-pocket-toolpath",
+ "cmd-prism-toolpath",
+ "cmd-profile-toolpath",
+ "cmd-quick-engrave-toolpath",
+ "cmd-quick-trace",
+ "cmd-relief-from-photo",
+ "cmd-reorder-component",
+ "cmd-reorder-layer",
+ "cmd-reorder-level",
+ "cmd-reorder-toolpath",
+ "cmd-replace-below",
+ "cmd-reset-inside-selected-vectors",
+ "cmd-reset-outside-selected-vectors",
+ "cmd-reverse-direction",
+ "cmd-rotary-details-toolpath",
+ "cmd-rotary-finishing-toolpath",
+ "cmd-rotary-lathe-toolpath",
+ "cmd-rotary-locked-angles-toolpath",
+ "cmd-rotary-machining-toolpath",
+ "cmd-rotary-roughing-toolpath",
+ "cmd-rotate",
+ "cmd-rounding-toolpath",
+ "cmd-scale-model-z-height",
+ "cmd-sculpt",
+ "cmd-segment-3d-model",
+ "cmd-select",
+ "cmd-select-layer-vectors",
+ "cmd-send-to-sheet",
+ "cmd-set-current-layer",
+ "cmd-set-size",
+ "cmd-sheet-properties",
+ "cmd-show-hide",
+ "cmd-sketch-carving-toolpath",
+ "cmd-slice",
+ "cmd-smooth-point",
+ "cmd-smooth-selected-components",
+ "cmd-space-horizontally",
+ "cmd-space-vertically",
+ "cmd-split",
+ "cmd-subtract-vectors",
+ "cmd-surfacing-toolpath",
+ "cmd-swap-sides",
+ "cmd-text-on-a-curve",
+ "cmd-texture-area",
+ "cmd-texture-toolpath",
+ "cmd-thread-milling-toolpath",
+ "cmd-toolpath-group",
+ "cmd-toolpath-properties",
+ "cmd-toolpath-tiling",
+ "cmd-trace-bitmap",
+ "cmd-trim-objects",
+ "cmd-turn-and-spin",
+ "cmd-two-rail-sweep",
+ "cmd-ungroup",
+ "cmd-ungroup-components",
+ "cmd-vcarve-engrave-toolpath",
+ "cmd-vcarve-inlay-toolpath",
+ "cmd-vector-boundary",
+ "cmd-vector-selector",
+ "cmd-vector-texture",
+ "cmd-vector-unwrapper",
+ "cmd-vector-validator",
+ "cmd-weld-vectors",
+ "cmd-wrapped-fluting-layout",
+ "cmd-wrapped-spiral-layout",
+ "color_quant",
+ "eframe",
+ "egui",
+ "egui_commonmark",
+ "egui_extras",
+ "fmt-create-job-sheet",
+ "fmt-cut-list",
+ "fmt-export-as-3d-clipart",
+ "fmt-export-as-grayscale-bitmap",
+ "fmt-export-as-stl",
+ "fmt-export-dxf",
+ "fmt-export-pdf",
+ "fmt-export-svg",
+ "fmt-import-bitmap",
+ "fmt-import-crv3d",
+ "fmt-import-dxf",
+ "fmt-import-stl",
+ "fmt-import-svg",
+ "fmt-part-labels",
+ "hmac",
+ "image",
+ "keyring",
+ "log",
+ "naga",
+ "png 0.18.1",
+ "powerwhittle-backup",
+ "powerwhittle-border-tile",
+ "powerwhittle-bug-report",
+ "powerwhittle-core",
+ "powerwhittle-env",
+ "powerwhittle-help",
+ "powerwhittle-i18n",
+ "powerwhittle-machines",
+ "powerwhittle-post",
+ "powerwhittle-rotary",
+ "powerwhittle-scripting",
+ "powerwhittle-tool-database",
+ "powerwhittle-updater",
+ "powerwhittle-vtdb",
+ "powerwhittle-web-api",
+ "powerwhittle-window-owner",
+ "raw-window-handle",
+ "resvg",
+ "rfd",
+ "roxmltree 0.20.0",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "winit",
+ "winresource",
+]
+
+[[package]]
+name = "powerwhittle-backup"
+version = "0.7.10"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "sha2",
+ "zip",
+]
+
+[[package]]
+name = "powerwhittle-border-tile"
+version = "0.7.10"
+dependencies = [
+ "image",
+ "powerwhittle-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "powerwhittle-bug-report"
+version = "0.7.10"
+dependencies = [
+ "base64 0.21.7",
+ "chrono",
+ "eframe",
+ "image",
+ "log",
+ "powerwhittle-i18n",
+ "powerwhittle-window-owner",
+ "serde_json",
+ "sha2",
+ "ureq",
+]
+
+[[package]]
+name = "powerwhittle-content-pack"
+version = "0.7.10"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "powerwhittle-core"
+version = "0.7.10"
+dependencies = [
+ "base64 0.21.7",
+ "fontdb",
+ "glam",
+ "i_overlay",
+ "log",
+ "md-5",
+ "powerwhittle-core",
+ "powerwhittle-i18n",
+ "powerwhittle-priority",
+ "schemars",
+ "serde",
+ "serde_ignored",
+ "serde_json",
+ "spade",
+ "ttf-parser",
+]
+
+[[package]]
+name = "powerwhittle-depth"
+version = "0.7.10"
+dependencies = [
+ "candle-core",
+ "candle-nn",
+ "candle-transformers",
+ "image",
+]
+
+[[package]]
+name = "powerwhittle-env"
+version = "0.7.10"
+
+[[package]]
+name = "powerwhittle-help"
+version = "0.7.10"
+dependencies = [
+ "tantivy",
+]
+
+[[package]]
+name = "powerwhittle-i18n"
+version = "0.7.10"
+dependencies = [
+ "fluent-bundle",
+ "fluent-syntax",
+ "unic-langid",
+]
+
+[[package]]
+name = "powerwhittle-machines"
+version = "0.7.10"
+dependencies = [
+ "chrono",
+ "eframe",
+ "powerwhittle-bug-report",
+ "powerwhittle-core",
+ "powerwhittle-i18n",
+ "powerwhittle-post",
+ "roxmltree 0.20.0",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "powerwhittle-post"
+version = "0.7.10"
+dependencies = [
+ "chrono",
+ "powerwhittle-core",
+ "serde_json",
+]
+
+[[package]]
+name = "powerwhittle-priority"
+version = "0.7.10"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "powerwhittle-rotary"
+version = "0.7.10"
+dependencies = [
+ "chrono",
+ "cmd-rotary-machining-toolpath",
+ "powerwhittle-core",
+ "powerwhittle-post",
+]
+
+[[package]]
+name = "powerwhittle-rotary-carving"
+version = "0.7.10"
+dependencies = [
+ "powerwhittle-core",
+ "powerwhittle-rotary",
+ "schemars",
+ "serde",
+]
+
+[[package]]
+name = "powerwhittle-scripting"
+version = "0.7.10"
+dependencies = [
+ "cmd-draw-circle",
+ "mlua",
+ "powerwhittle-core",
+ "serde_json",
+ "ureq",
+ "url",
+]
+
+[[package]]
+name = "powerwhittle-tool-database"
+version = "0.7.10"
+dependencies = [
+ "eframe",
+ "flate2",
+ "powerwhittle-bug-report",
+ "powerwhittle-core",
+ "powerwhittle-env",
+ "powerwhittle-i18n",
+ "serde_json",
+]
+
+[[package]]
+name = "powerwhittle-updater"
+version = "0.7.10"
+dependencies = [
+ "flate2",
+ "log",
+ "minisign",
+ "minisign-verify",
+ "powerwhittle-env",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "toml",
+ "ureq",
+ "zip",
+]
+
+[[package]]
+name = "powerwhittle-vtdb"
+version = "0.7.10"
+dependencies = [
+ "powerwhittle-core",
+ "powerwhittle-env",
+ "rusqlite",
+]
+
+[[package]]
+name = "powerwhittle-web-api"
+version = "0.7.10"
+dependencies = [
+ "getrandom 0.3.4",
+ "log",
+ "powerwhittle-core",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tiny_http",
+ "utoipa-swagger-ui",
+]
+
+[[package]]
+name = "powerwhittle-window-owner"
+version = "0.7.10"
+dependencies = [
+ "log",
+ "raw-window-handle",
+ "windows-sys 0.61.2",
+ "x11rb",
+]
 
 [[package]]
 name = "ppv-lite86"

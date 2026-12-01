@@ -1,10 +1,10 @@
 //! Draw Circle: drag from the centre out to the edge, or type the centre and radius. The circle
 //! is a closed vector, ready to cut round, pocket or V-carve.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::{Path, Segment};
-use cut_craft_core::params::Xy;
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::{Path, Segment};
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -92,10 +92,10 @@ mod tests {
         );
         assert!(DrawCircle::params_from(&square, &Params::default()).is_none());
     }
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawCircle);
+    powerwhittle_core::contract_tests!(DrawCircle);
 
     #[test]
     fn draws_a_closed_circle_of_the_given_radius() {
@@ -120,7 +120,7 @@ mod tests {
 
     #[test]
     fn a_drag_goes_from_the_centre_out_to_the_radius() {
-        let drag = cut_craft_core::Drag {
+        let drag = powerwhittle_core::Drag {
             start: Point::new(5.0, 5.0),
             end: Point::new(8.0, 9.0),
             from_center: false,

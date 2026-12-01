@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-12-01
 see-also: pocket_toolpath, drag_knife_toolpath, stepover
 ---
 

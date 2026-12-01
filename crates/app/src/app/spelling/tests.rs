@@ -1,5 +1,5 @@
 use super::Spelling;
-use cut_craft_core::spell::Speller;
+use powerwhittle_core::spell::Speller;
 
 fn dictionary() -> Speller {
     Speller::from_hunspell("TRY esianrtolcdugmphbyfvkwz\n", "2\nwood\nsign\n")

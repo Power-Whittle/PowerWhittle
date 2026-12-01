@@ -59,7 +59,7 @@ impl SavingChecks {
     pub(super) fn still_as_checked(&self, now: Checked) -> Result<(), String> {
         match self.checked {
             Some(checked) if checked != now => {
-                Err(cut_craft_i18n::tr!("status-nothing-saved-job-changed"))
+                Err(powerwhittle_i18n::tr!("status-nothing-saved-job-changed"))
             }
             _ => Ok(()),
         }

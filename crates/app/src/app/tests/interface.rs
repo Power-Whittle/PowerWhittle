@@ -72,10 +72,10 @@ fn the_ribbons_favourites_tab_shows_each_pages_favourites() {
 
 #[test]
 fn measuring_reports_distances_and_spans() {
-    use cut_craft_core::document::Units;
+    use powerwhittle_core::document::Units;
     let m = measured(Point::ZERO, Point::new(3.0, 4.0), Units::Mm);
     assert_eq!(m, "Distance 5.000 mm, angle 53.13°, X 3.000 mm, Y 4.000 mm");
-    let square = cut_craft_core::testing::square(0.0, 0.0, 10.0);
+    let square = powerwhittle_core::testing::square(0.0, 0.0, 10.0);
     let i = inspected(&square, Point::new(5.0, 0.0), 0.5, Units::Mm);
     assert_eq!(
         i,
@@ -106,8 +106,8 @@ fn times_read_as_hours_minutes_and_seconds() {
 
 #[test]
 fn trace_bitmap_takes_its_area_and_colours_from_the_2d_view() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     // a red left half and a blue right half on 100 x 50 mm
@@ -175,7 +175,7 @@ fn the_status_bar_says_what_the_tool_in_hand_does_next() {
     let hint = |h: &mut Harness, at: egui::Pos2| {
         h.frame(vec![Event::PointerMoved(at)]);
         h.frame(vec![]);
-        cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default()
+        powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default()
     };
     let somewhere = h.at(100.0, 100.0);
     // an empty sheet: where to start
@@ -215,7 +215,7 @@ fn the_status_bar_says_what_the_tool_in_hand_does_next() {
 fn every_command_has_a_line_saying_what_it_does() {
     let missing: Vec<&str> = crate::commands::registry()
         .iter()
-        .map(cut_craft_core::DynCommand::id)
+        .map(powerwhittle_core::DynCommand::id)
         .filter(|id| crate::gui::english_about(id).is_none_or(str::is_empty))
         .collect();
     assert!(missing.is_empty(), "no description for {missing:?}");
@@ -589,12 +589,12 @@ fn the_log_says_what_a_command_made() {
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 40.0, 30.0);
     let vector = *h.doc().vectors.keys().next().unwrap();
-    let step = cut_craft_core::toolpath::Move {
-        kind: cut_craft_core::toolpath::MoveKind::Cut,
-        to: cut_craft_core::glam::DVec3::ZERO,
+    let step = powerwhittle_core::toolpath::Move {
+        kind: powerwhittle_core::toolpath::MoveKind::Cut,
+        to: powerwhittle_core::glam::DVec3::ZERO,
     };
     let mut c = Change::builder(h.doc());
-    c.add_toolpath(cut_craft_core::toolpath::Toolpath {
+    c.add_toolpath(powerwhittle_core::toolpath::Toolpath {
         name: "Profile 1".into(),
         strategy: "test".into(),
         params: serde_json::Value::Null,
@@ -1113,7 +1113,7 @@ fn cancel_brings_nothing_in() {
 #[test]
 fn a_page_that_names_its_icon_shows_it_beside_its_title_and_in_lists() {
     let h = Harness::new();
-    let named: Vec<&str> = cut_craft_help::pages()
+    let named: Vec<&str> = powerwhittle_help::pages()
         .filter(|p| p.icon.is_some())
         .map(|p| p.id)
         .collect();
@@ -1148,7 +1148,7 @@ fn canvas_only_tools_have_no_commit_button() {
         }
         assert!(h.button_at("Close").is_some(), "{id}");
         assert!(
-            h.text_at(&commit::live_note(cut_craft_core::Form::Gesture, true))
+            h.text_at(&commit::live_note(powerwhittle_core::Form::Gesture, true))
                 .is_some(),
             "{id}"
         );
@@ -1275,13 +1275,13 @@ fn a_language_pack_picked_in_options_is_used_once_applied() {
     let ru = addons.join("language-ru");
     std::fs::create_dir_all(&ru).unwrap();
     std::fs::write(
-        ru.join(cut_craft_updater::addon::MANIFEST),
+        ru.join(powerwhittle_updater::addon::MANIFEST),
         "id = \"language-ru\"\nname = \"Русский\"\nkind = \"language\"\nversion = \"0.1.0\"\n\
          language = \"ru\"",
     )
     .unwrap();
     std::fs::write(
-        ru.join(cut_craft_updater::addon::RECORD),
+        ru.join(powerwhittle_updater::addon::RECORD),
         "{\"repo\":{\"owner\":\"NoobyNull\",\"name\":\"CutCraft-Translations\"},\"tag\":\
          \"v1.0.0\",\"version\":\"1.0.0\",\"signed\":false}",
     )
@@ -1298,22 +1298,22 @@ fn a_language_pack_picked_in_options_is_used_once_applied() {
     click_button(&mut h, "Русский");
     assert_eq!(h.edited_options().language.pack, "language-ru");
     assert_eq!(
-        cut_craft_i18n::tr("menu-file"),
+        powerwhittle_i18n::tr("menu-file"),
         "File",
         "not used before Apply"
     );
     h.apply_options();
     assert_eq!(h.options().language.pack, "language-ru");
-    assert_eq!(cut_craft_i18n::tr("menu-file"), "Файл");
+    assert_eq!(powerwhittle_i18n::tr("menu-file"), "Файл");
     // what the pack lacks stays English
-    assert_eq!(cut_craft_i18n::tr("menu-edit"), "Edit");
+    assert_eq!(powerwhittle_i18n::tr("menu-edit"), "Edit");
     // back to English, and a pack that has gone leaves English and says so
     h.use_language("");
-    assert_eq!(cut_craft_i18n::tr("menu-file"), "File");
+    assert_eq!(powerwhittle_i18n::tr("menu-file"), "File");
     std::fs::remove_dir_all(&addons).unwrap();
     h.given_options(|o| o.language.pack = "language-ru".to_owned());
     h.use_language("language-ru");
-    assert_eq!(cut_craft_i18n::tr("menu-file"), "File");
+    assert_eq!(powerwhittle_i18n::tr("menu-file"), "File");
     assert_eq!(h.options().language.pack, "", "Options says English too");
     assert!(
         h.status_message().contains("not installed"),
@@ -1333,18 +1333,20 @@ fn while_a_calculation_runs_the_status_bar_says_how_briskly_and_opens_performanc
     );
     let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let busy = std::sync::Arc::clone(&stop);
-    let job = cut_craft_core::work::background("a test calculation", move || {
+    let job = powerwhittle_core::work::background("a test calculation", move || {
         let mut x = 0u64;
         while !busy.load(std::sync::atomic::Ordering::Relaxed) {
             x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(7));
         }
     })
     .unwrap();
-    while cut_craft_core::work::running() == 0 {
+    while powerwhittle_core::work::running() == 0 {
         std::thread::yield_now();
     }
     h.frame(vec![]);
-    std::thread::sleep(cut_craft_core::work::Gauge::EVERY + std::time::Duration::from_millis(50));
+    std::thread::sleep(
+        powerwhittle_core::work::Gauge::EVERY + std::time::Duration::from_millis(50),
+    );
     h.frame(vec![]);
     let shown: Vec<_> = paces.iter().filter_map(|p| h.text_at(p)).collect();
     assert_eq!(

@@ -342,8 +342,9 @@ fn a_generated_border_is_one_model_with_its_own_picture() {
             image::ImageFormat::Png,
         )
         .unwrap();
-    let recipe = cut_craft_border_tile::Recipe::new("gothic_pewter", "2:1", 80.0, 40.0, 5.0);
-    let f = cut_craft_border_tile::save(&dir, "Gothic", &[0.5; 8], 4, 2, &photo, &recipe).unwrap();
+    let recipe = powerwhittle_border_tile::Recipe::new("gothic_pewter", "2:1", 80.0, 40.0, 5.0);
+    let f =
+        powerwhittle_border_tile::save(&dir, "Gothic", &[0.5; 8], 4, 2, &photo, &recipe).unwrap();
     let mut clipart = Clipart::default();
     let all = importable(&["stl", "png", "jpg"]);
     let listing = list(&dir, &all, &mut clipart.greys);

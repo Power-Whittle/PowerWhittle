@@ -3,9 +3,9 @@
 //! the part with A held still; no more than the angles asked for, and fewer when the angles
 //! already cut leave nothing worth another.
 
-use cut_craft_core::CommandError;
-use cut_craft_core::progress;
-use cut_craft_rotary::{Head, Pose, Voxels};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::progress;
+use powerwhittle_rotary::{Head, Pose, Voxels};
 
 use crate::{Check, DETAIL, Outcome, Pass, Work};
 

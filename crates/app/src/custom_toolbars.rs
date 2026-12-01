@@ -102,7 +102,7 @@ pub const ACTION: &str = "toolbar:";
 /// language in use).
 pub fn new_name(toolbars: &[Toolbar]) -> String {
     let taken = |name: &str| toolbars.iter().any(|t| t.name == name);
-    let base = cut_craft_i18n::tr("toolbars-new-name");
+    let base = powerwhittle_i18n::tr("toolbars-new-name");
     // one of these is free, as there are only so many toolbars
     (1..=toolbars.len() + 1)
         .map(|n| {
@@ -234,11 +234,11 @@ pub fn add_items(toolbars: &[Toolbar], item: &Item, folded: bool) -> Vec<MenuIte
             // called what you called it, in every language
             match t.items.iter().position(|i| i == item) {
                 Some(at) => MenuItem::with_action(
-                    &cut_craft_i18n::tr!("bars-remove-from", bar = bar),
+                    &powerwhittle_i18n::tr!("bars-remove-from", bar = bar),
                     &format!("{ACTION}remove:{n}:{at}"),
                 ),
                 None => MenuItem::with_action(
-                    &cut_craft_i18n::tr!("bars-add-to", bar = bar),
+                    &powerwhittle_i18n::tr!("bars-add-to", bar = bar),
                     &format!("{ACTION}add:{n}:{key}"),
                 ),
             }

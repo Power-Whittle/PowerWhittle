@@ -1,9 +1,9 @@
 //! Circular Copy: copies of the selected vectors spaced evenly round a centre.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
 use glam::DAffine2;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -143,10 +143,10 @@ impl Command for CircularCopy {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::geometry::Path;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::geometry::Path;
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(CircularCopy);
+    powerwhittle_core::contract_tests!(CircularCopy);
 
     /// A 20 wide, 10 high bar to the right of the origin, centred at (50, 0).
     fn bar() -> Path {

@@ -1,13 +1,13 @@
 [package]
 publish.workspace = true
-name = "cut-craft-updater"
+name = "powerwhittle-updater"
 description = "Help > Check for Updates: finds a newer release on GitHub, downloads and checks it, and swaps it in"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
-cut-craft-env.workspace = true
+powerwhittle-env.workspace = true
 flate2.workspace = true
 log = "0.4"
 # release signatures (minisign, Ed25519)

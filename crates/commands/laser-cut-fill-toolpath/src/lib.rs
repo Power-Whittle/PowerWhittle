@@ -1,13 +1,13 @@
 //! Laser Cut / Fill: a laser cuts round the selected shapes, allowing for its kerf, or marks
 //! them with a hatched fill.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Path;
-use cut_craft_core::polygon::{self, Corners};
-use cut_craft_core::toolpath::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Path;
+use powerwhittle_core::polygon::{self, Corners};
+use powerwhittle_core::toolpath::{
     Move, MoveKind, Tool, contour_moves, cut_points, hatch_lines, made_by,
 };
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, Needs, ensure_positive};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -202,10 +202,10 @@ impl Command for LaserCutFillToolpath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{cut_bounds, made_toolpath, square};
-    use cut_craft_core::toolpath::Toolpath;
+    use powerwhittle_core::testing::{cut_bounds, made_toolpath, square};
+    use powerwhittle_core::toolpath::Toolpath;
 
-    cut_craft_core::contract_tests!(LaserCutFillToolpath);
+    powerwhittle_core::contract_tests!(LaserCutFillToolpath);
 
     fn cut(p: &Params) -> Toolpath {
         made_toolpath::<LaserCutFillToolpath>(vec![square(0.0, 0.0, 10.0)], p).unwrap()

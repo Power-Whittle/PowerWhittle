@@ -1,11 +1,11 @@
 //! Move: the selection to a point (an anchor of its box there), or by an offset, which
 //! (relative rotated) can be turned by an angle to follow work laid out at that angle.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::glam::DAffine2;
-use cut_craft_core::params::Anchor;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::glam::DAffine2;
+use powerwhittle_core::params::Anchor;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn a_rotated_relative_move_runs_along_the_angle() {
-        let before = cut_craft_core::testing::sample_document()
+        let before = powerwhittle_core::testing::sample_document()
             .selection_bounds()
             .unwrap();
         let after = after::<Move>(&Params {
@@ -107,9 +107,9 @@ mod tests {
         );
     }
 
-    cut_craft_core::contract_tests!(Move);
+    powerwhittle_core::contract_tests!(Move);
 
-    use cut_craft_core::testing::after;
+    use powerwhittle_core::testing::after;
 
     #[test]
     fn relative_moves_by_the_offset() {
@@ -134,8 +134,8 @@ mod tests {
 
     #[test]
     fn moves_a_selected_component() {
-        use cut_craft_core::document::EntityId;
-        let mut doc = cut_craft_core::testing::domed();
+        use powerwhittle_core::document::EntityId;
+        let mut doc = powerwhittle_core::testing::domed();
         doc.selected_components = [EntityId(1)].into();
         let p = Params {
             relative: false,
@@ -144,7 +144,7 @@ mod tests {
             anchor: Anchor::BottomLeft,
             ..Params::default()
         };
-        cut_craft_core::testing::run_on::<Move>(&mut doc, &p);
+        powerwhittle_core::testing::run_on::<Move>(&mut doc, &p);
         let e = doc.components[&EntityId(1)].extent();
         assert!(e.min.length() < 1e-9, "{e:?}");
     }

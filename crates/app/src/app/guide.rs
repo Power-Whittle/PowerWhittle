@@ -7,9 +7,9 @@
 //! stale as tools are added.
 
 use super::{CutCraftApp, Layout, egui};
-use cut_craft_core::document::Document;
-use cut_craft_core::{CommandError, DynCommand};
-use cut_craft_i18n::tr;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{CommandError, DynCommand};
+use powerwhittle_i18n::tr;
 
 /// A tool's guidance: its name, what it does, and what to do next (nothing for a tool that
 /// just runs, such as Undo).
@@ -32,7 +32,7 @@ impl Tip {
 }
 
 /// The first step for a tool that wants a selection but says only that nothing is selected.
-pub(super) use cut_craft_core::SELECT_FIRST;
+pub(super) use powerwhittle_core::SELECT_FIRST;
 
 /// The least room under the icons worth showing the tip box in, in rows: below it the status
 /// bar alone carries the line.
@@ -54,7 +54,7 @@ pub(super) fn show(ctx: &egui::Context, tip: &Tip) {
 pub(super) fn hover(response: &egui::Response, tip: &Tip) {
     if response.hovered() {
         show(&response.ctx, tip);
-        cut_craft_bug_report::hint::hint(&response.ctx, &tip.status());
+        powerwhittle_bug_report::hint::hint(&response.ctx, &tip.status());
     }
 }
 
@@ -72,9 +72,9 @@ pub(super) fn hovered(ctx: &egui::Context) -> Option<Tip> {
 /// complaint (a missing toolpath, a bad setting) is no step at all.
 pub(super) fn step_from_error(error: &CommandError) -> Option<String> {
     match error {
-        CommandError::NothingSelected => Some(cut_craft_core::error_words(SELECT_FIRST)),
+        CommandError::NothingSelected => Some(powerwhittle_core::error_words(SELECT_FIRST)),
         CommandError::Failed(why) if why.to_lowercase().starts_with("select ") => {
-            Some(capitalised(&cut_craft_core::error_words(why)))
+            Some(capitalised(&powerwhittle_core::error_words(why)))
         }
         CommandError::Failed(_) | CommandError::InvalidParams(_) => None,
     }
@@ -207,7 +207,7 @@ impl CutCraftApp {
     /// tool in hand's.
     pub(super) fn tip_contents(&self, ui: &mut egui::Ui) {
         let tip = hovered(ui.ctx()).unwrap_or_else(|| self.in_hand_tip());
-        cut_craft_bug_report::mark(ui, "Tool tip box");
+        powerwhittle_bug_report::mark(ui, "Tool tip box");
         ui.group(|ui| {
             ui.set_width(ui.available_width());
             ui.with_layout(Layout::top_down(super::Align::Min), |ui| {

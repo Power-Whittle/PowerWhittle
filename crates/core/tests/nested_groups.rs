@@ -1,9 +1,9 @@
 //! Groups inside groups: grouping keeps the groups it takes in (text stays text, part names
 //! stay), and stepping inside a group picks single items in it.
 
-use cut_craft_core::document::{Document, EntityId};
-use cut_craft_core::testing::{document_with, square};
-use cut_craft_core::{Change, History};
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::testing::{document_with, square};
+use powerwhittle_core::{Change, History};
 
 /// Four squares: 1 and 2 are the text "AB" (group 7), 3 is a border, 4 stands alone.
 fn text_and_border() -> Document {
@@ -143,9 +143,9 @@ fn copies_made_one_group_keep_the_text_inside_as_text() {
     let mut c = Change::builder(&doc);
     c.select([EntityId(1), EntityId(2), EntityId(3)]);
     doc.apply(&c.finish()).unwrap();
-    let shift = cut_craft_core::glam::DAffine2::from_translation(cut_craft_core::glam::DVec2::new(
-        200.0, 0.0,
-    ));
+    let shift = powerwhittle_core::glam::DAffine2::from_translation(
+        powerwhittle_core::glam::DVec2::new(200.0, 0.0),
+    );
     doc.apply(&Change::copy_selected_grouped(&doc, &[shift]))
         .unwrap();
     // the original text is still text, inside the one new group with everything

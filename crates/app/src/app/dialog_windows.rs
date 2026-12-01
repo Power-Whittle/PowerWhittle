@@ -5,8 +5,8 @@ use super::panels::{VIEW_GCODE, VIEW_GCODE_ABOUT};
 use super::send::NO_MACHINE_FOLDER;
 use super::views::{TICK_TO_SAVE, files_section, post_combo, tool_changes_section};
 use super::{CutCraftApp, Drag, EntityId, Path, dialog_size, egui, saving_path};
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// Machine ▸ Tool Changer…: the active machine's tool changer, each holder loaded with a
@@ -28,13 +28,13 @@ impl CutCraftApp {
             .collapsible(false)
             .open(&mut open)
             .show(ctx, |ui| {
-                cut_craft_bug_report::mark(ui, "Tool Changer");
+                powerwhittle_bug_report::mark(ui, "Tool Changer");
                 let Some(machine) = self.machines.active_mut() else {
                     ui.weak(tr!("views-no-machine-yet-add-one"));
                     return;
                 };
                 ui.strong(&machine.name);
-                (changed, select) = cut_craft_machines::tool_changer(ui, machine, Some(&tools));
+                (changed, select) = powerwhittle_machines::tool_changer(ui, machine, Some(&tools));
             });
         self.tool_changer_window = open;
         if changed {
@@ -124,7 +124,7 @@ impl CutCraftApp {
             .map_or_else(|_| vec![], |p| self.not_checked(p, form.changes));
         let mut again = false;
         let (id, size) = (egui::Id::unique("save_toolpaths"), dialog_size(ctx));
-        cut_craft_bug_report::dialog_with_panels(
+        powerwhittle_bug_report::dialog_with_panels(
             ctx,
             id,
             &tr!("tools-save-toolpaths"),
@@ -253,7 +253,7 @@ impl CutCraftApp {
         (save, send, manage, view): (
             bool,
             bool,
-            Option<(String, cut_craft_machines::send::SendTo)>,
+            Option<(String, powerwhittle_machines::send::SendTo)>,
             bool,
         ),
     ) {
@@ -282,7 +282,7 @@ impl CutCraftApp {
     ) -> (
         bool,
         bool,
-        Option<(String, cut_craft_machines::send::SendTo)>,
+        Option<(String, powerwhittle_machines::send::SendTo)>,
         bool,
     ) {
         let (mut save, mut send, mut manage, mut view) = (false, false, None, false);
@@ -342,7 +342,7 @@ impl CutCraftApp {
         );
         let mut changed = None;
         let mut pick_logo = false;
-        cut_craft_bug_report::dialog(
+        powerwhittle_bug_report::dialog(
             ctx,
             id,
             &tr!("tools-job-sheet-editor"),
@@ -428,39 +428,46 @@ impl CutCraftApp {
             super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
         );
         let (mut changed, mut print) = (None, false);
-        cut_craft_bug_report::dialog(ctx, id, &tr!("tools-part-labels"), size, &mut open, |ui| {
-            ui.label(tr!("views-a-label-for-each-part"));
-            let picture = |_: &str| None;
-            let look = crate::form::Look {
-                units,
-                picture: &picture,
-                material: crate::form::material(&self.doc, units),
-                tool: None,
-                group_end: None,
-                materials: None,
-                pattern: None,
-                cuts: false,
-            };
-            if crate::form::show(ui, &fields, &mut values, &look)
-                && let Ok(style) = serde_json::from_value(values)
-            {
-                changed = Some(style);
-            }
-            ui.separator();
-            if count == 0 {
-                ui.label(tr!("views-the-job-has-no-parts"));
-            } else {
-                ui.label(tr!("views-labels-count", count = count));
-            }
-            print = ui
-                .add_enabled(
-                    count > 0,
-                    super::chrome::primary(ui, tr!("views-open-labels-to-print")),
-                )
-                .on_hover_text(tr!("views-opens-the-labels-in-your"))
-                .clicked();
-            ui.weak(tr!("views-on-a-label-printer-turn"));
-        });
+        powerwhittle_bug_report::dialog(
+            ctx,
+            id,
+            &tr!("tools-part-labels"),
+            size,
+            &mut open,
+            |ui| {
+                ui.label(tr!("views-a-label-for-each-part"));
+                let picture = |_: &str| None;
+                let look = crate::form::Look {
+                    units,
+                    picture: &picture,
+                    material: crate::form::material(&self.doc, units),
+                    tool: None,
+                    group_end: None,
+                    materials: None,
+                    pattern: None,
+                    cuts: false,
+                };
+                if crate::form::show(ui, &fields, &mut values, &look)
+                    && let Ok(style) = serde_json::from_value(values)
+                {
+                    changed = Some(style);
+                }
+                ui.separator();
+                if count == 0 {
+                    ui.label(tr!("views-the-job-has-no-parts"));
+                } else {
+                    ui.label(tr!("views-labels-count", count = count));
+                }
+                print = ui
+                    .add_enabled(
+                        count > 0,
+                        super::chrome::primary(ui, tr!("views-open-labels-to-print")),
+                    )
+                    .on_hover_text(tr!("views-opens-the-labels-in-your"))
+                    .clicked();
+                ui.weak(tr!("views-on-a-label-printer-turn"));
+            },
+        );
         if let Some(style) = changed {
             self.options.part_labels = style;
             self.save_options();
@@ -499,7 +506,7 @@ impl CutCraftApp {
         let mine = self.options.default_job.map_or_default(|j| j.clearing);
         let (mut keep, mut reset) = (false, false);
         let id = egui::Id::unique("clearing_settings");
-        cut_craft_bug_report::dialog(
+        powerwhittle_bug_report::dialog(
             ctx,
             id,
             &tr!("tools-clearing-settings"),
@@ -531,7 +538,7 @@ impl CutCraftApp {
         if keep {
             self.options
                 .default_job
-                .get_or_insert_with(cut_craft_core::document::Job::default)
+                .get_or_insert_with(powerwhittle_core::document::Job::default)
                 .clearing = clearing;
             self.save_options();
         }
@@ -556,13 +563,13 @@ impl CutCraftApp {
     }
 
     /// The job's Clearing Settings become `clearing`, as an edit that can be undone.
-    pub(super) fn set_clearing(&mut self, clearing: cut_craft_core::entry::ClearingSettings) {
+    pub(super) fn set_clearing(&mut self, clearing: powerwhittle_core::entry::ClearingSettings) {
         if clearing == self.doc.job.clearing {
             return;
         }
         let mut job = self.doc.job;
         job.clearing = clearing;
-        let mut c = cut_craft_core::Change::builder(&self.doc);
+        let mut c = powerwhittle_core::Change::builder(&self.doc);
         c.set_job(job);
         let change = c.finish();
         if let Err(e) = self.history.apply(&mut self.doc, change) {
@@ -588,7 +595,7 @@ impl CutCraftApp {
             super::settings::compact_dialog_size(ctx, super::settings::COMPACT_DIALOG_ROWS),
         );
         let (mut changed, mut triangulate, mut save) = (None, false, false);
-        cut_craft_bug_report::dialog(
+        powerwhittle_bug_report::dialog(
             ctx,
             id,
             &tr!("tools-export-as-stl"),
@@ -645,7 +652,7 @@ impl CutCraftApp {
         self.stl_window = open;
     }
 
-    fn save_stl(&mut self, triangles: &[[cut_craft_core::glam::DVec3; 3]]) {
+    fn save_stl(&mut self, triangles: &[[powerwhittle_core::glam::DVec3; 3]]) {
         let Some(path) = super::filtered_dialog(super::Dialog::SaveStl, &self.registry)
             .save_file()
             .and_then(|path| saving_path(&path, &["stl"]))
@@ -655,7 +662,7 @@ impl CutCraftApp {
         let result = std::fs::write(&path, fmt_export_as_stl::binary_stl(triangles));
         self.status.set_message(&result.map_or_else(
             |e| format!("{}: {e}", path.display()),
-            |()| cut_craft_i18n::tr!("status-exported", path = path.display().to_string()),
+            |()| powerwhittle_i18n::tr!("status-exported", path = path.display().to_string()),
         ));
     }
 }

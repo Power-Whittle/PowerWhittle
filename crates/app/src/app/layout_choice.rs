@@ -5,8 +5,8 @@
 
 use super::CutCraftApp;
 use crate::options::{Options, WindowLayout};
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_i18n::tr;
 
 /// The layout question while it is open: the layout picked so far, and whether it is the
 /// once-after-updating question (closing it keeps the layout in use).
@@ -99,7 +99,7 @@ pub(super) fn layout_choices(ui: &mut egui::Ui, chosen: &mut WindowLayout) {
                     ui.vertical(|ui| {
                         // sized before it loads, so nothing moves when it does
                         ui.add(
-                            egui::Image::new(cut_craft_help::picture_uri(picture(layout)))
+                            egui::Image::new(powerwhittle_help::picture_uri(picture(layout)))
                                 .fit_to_exact_size(egui::vec2(width, width * PICTURE_SHAPE))
                                 .alt_text(name(layout)),
                         );
@@ -138,7 +138,7 @@ impl CutCraftApp {
     pub(super) fn answer_layout(&mut self, chosen: Option<WindowLayout>) {
         self.layout_question = None;
         if chosen.is_some_and(|layout| layout != self.options.general.layout) {
-            self.back_up_before(cut_craft_backup::Reason::BeforeLayoutChange);
+            self.back_up_before(powerwhittle_backup::Reason::BeforeLayoutChange);
         }
         answer(&mut self.options, chosen);
         self.save_options();
@@ -152,7 +152,7 @@ impl CutCraftApp {
         super::help::load_pictures(ctx);
         let mut answered = None;
         let modal = egui::Modal::new(egui::Id::unique("layout_question")).show(ctx, |ui| {
-            cut_craft_bug_report::mark(ui, "Window layout");
+            powerwhittle_bug_report::mark(ui, "Window layout");
             if question.after_update {
                 ui.heading(tr!("layout-choice-pick-your-layout"));
                 ui.label(tr!("layout-choice-now-starts-in-ribbon"));

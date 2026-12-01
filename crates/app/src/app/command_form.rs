@@ -7,8 +7,8 @@ use super::{
     locked_face_section, rest_section, saving_path, selector_section, texture_dialog, tool_picker,
 };
 use crate::form::form_tabs::FormTab;
-use cut_craft_bug_report::hint::HoverHint;
-use cut_craft_i18n::tr;
+use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// The open form's heading and settings; [`Self::form_panel`] pins its buttons under it.
@@ -18,7 +18,7 @@ impl CutCraftApp {
     )]
     pub(super) fn command_form(&mut self, ui: &mut egui::Ui) {
         let form = self.form.as_ref().map_or("none", |f| f.label);
-        cut_craft_bug_report::mark(ui, &format!("Tool form: {form}"));
+        powerwhittle_bug_report::mark(ui, &format!("Tool form: {form}"));
         let slots = self.slots();
         // a tabbed form's heading and tabs stand above its scrolling settings
         let tab = self.form_tab();
@@ -70,7 +70,7 @@ impl CutCraftApp {
             .contains(&open.id);
         let suggested = open.suggested.clone();
         let form_id = open.id;
-        let laser = open.kind.needs() == cut_craft_core::Needs::Laser;
+        let laser = open.kind.needs() == powerwhittle_core::Needs::Laser;
         let rotary = self.doc.job.rotary.is_some();
         let even_steps = self.options.toolpaths.even_steps();
         let tool = |ui: &mut egui::Ui, key: &str, params: &mut Value| {
@@ -200,7 +200,7 @@ impl CutCraftApp {
             && let Some(form) = &self.form
         {
             let settings = serde_json::json!({ "selector": selector, "tool": form.params["tool"] });
-            if let Some(selector) = cut_craft_core::selector::Selector::of(&settings) {
+            if let Some(selector) = powerwhittle_core::selector::Selector::of(&settings) {
                 let picked = selector.picked(&self.doc);
                 self.select(picked, false);
             }
@@ -243,7 +243,7 @@ impl CutCraftApp {
         let slots = self.slots();
         self.tools
             .my_tools()
-            .filter(|tool| tool.shape != cut_craft_core::toolpath::ToolShape::Laser)
+            .filter(|tool| tool.shape != powerwhittle_core::toolpath::ToolShape::Laser)
             .map(|tool| cmd_pocket_toolpath::Candidate {
                 tool: self.pick_tool(&tool.name).unwrap_or_else(|| tool.clone()),
                 loaded: slots
@@ -262,7 +262,7 @@ impl CutCraftApp {
         {
             Ok(p) => p,
             Err(e) => {
-                self.status.set_message(&cut_craft_i18n::tr!(
+                self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-suggest-could-not-read",
                     error = e.to_string()
                 ));
@@ -344,7 +344,7 @@ impl CutCraftApp {
                 error = e.to_string()
             )
         })?;
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-saved-texture",
             path = path.display().to_string()
         ));
@@ -374,7 +374,7 @@ impl CutCraftApp {
         }
         form.params = loaded;
         form.dirty = true;
-        self.status.set_message(&cut_craft_i18n::tr!(
+        self.status.set_message(&powerwhittle_i18n::tr!(
             "status-loaded-texture",
             path = path.display().to_string()
         ));
@@ -397,7 +397,7 @@ impl CutCraftApp {
         let size = self
             .doc
             .selection_bounds()
-            .map(cut_craft_core::geometry::Rect::size);
+            .map(powerwhittle_core::geometry::Rect::size);
         let Some(form) = self.form.as_mut().filter(|f| f.id == "set_size") else {
             return;
         };
@@ -499,7 +499,7 @@ impl CutCraftApp {
     /// Relief from Photo, with Only What the Bit Can Carve ticked: says when the job's 3D
     /// model is too coarse to hold what the bit can cut, and what makes it finer.
     fn bit_note(&self, ui: &mut egui::Ui) {
-        use cut_craft_core::document::Resolution;
+        use powerwhittle_core::document::Resolution;
         let Some(form) = &self.form else { return };
         if form.params["only_what_the_bit_can_carve"] != true {
             return;
@@ -671,7 +671,7 @@ impl CutCraftApp {
 
     /// Starts installing the official Depth add-on.
     pub(super) fn install_depth(&mut self, ctx: &egui::Context) {
-        let depth = cut_craft_updater::addon::OFFICIAL
+        let depth = powerwhittle_updater::addon::OFFICIAL
             .iter()
             .find(|a| a.id == crate::depth::ADDON_ID)
             .expect("Depth is an official add-on");
@@ -696,7 +696,7 @@ impl CutCraftApp {
                 return Err("the photo changed while its depth was estimated; try again".into());
             }
             let after = crate::depth::with_depth(bitmap, depth);
-            let mut c = cut_craft_core::Change::builder(&self.doc);
+            let mut c = powerwhittle_core::Change::builder(&self.doc);
             c.replace_bitmap(id, after);
             let change = c.finish();
             self.history
@@ -706,7 +706,7 @@ impl CutCraftApp {
         match result {
             Ok(()) => {
                 self.status
-                    .set_message(&cut_craft_i18n::tr!("status-depth-estimated"));
+                    .set_message(&powerwhittle_i18n::tr!("status-depth-estimated"));
                 self.relief_after_estimate(id);
             }
             Err(e) => self.status.set_message(&e),
@@ -718,7 +718,7 @@ impl CutCraftApp {
     /// Once photo `estimated` has its depth: the relief Relief from Photo already made is
     /// made again from it, and with none made yet, one is made, as Estimate Depth is the
     /// step before it; but only while that photo is still the one the form works on.
-    fn relief_after_estimate(&mut self, estimated: cut_craft_core::document::EntityId) {
+    fn relief_after_estimate(&mut self, estimated: powerwhittle_core::document::EntityId) {
         let made = self.drawn_shape().is_some();
         let still_chosen = (self.doc.chosen_bitmap())
             .zip(self.doc.bitmaps.get(&estimated))
@@ -763,7 +763,7 @@ pub(super) fn show_form(
     open: &mut OpenForm,
     tab: Option<FormTab>,
     look: &form::Look,
-    job: &cut_craft_core::document::Job,
+    job: &powerwhittle_core::document::Job,
     icon: &dyn Fn(&str) -> Option<egui::Image<'static>>,
 ) -> bool {
     // what the pointer was on last frame; the fields note it again this frame
@@ -804,13 +804,13 @@ pub(super) fn scale_to_fit_button(ui: &mut egui::Ui, section: &str, params: &Val
 /// Import 3D Model's Scale to Fit Material, once its button is pressed: the model scaled
 /// once to be as big as the material allows, turned as it is now, and kept at that scale
 /// while it is turned after. True when the size changed.
-pub(super) fn scale_to_fit(open: &mut OpenForm, job: &cut_craft_core::document::Job) -> bool {
+pub(super) fn scale_to_fit(open: &mut OpenForm, job: &powerwhittle_core::document::Job) -> bool {
     if open.id != "orientate_3d_model" {
         return false;
     }
-    let doc = cut_craft_core::document::Document {
+    let doc = powerwhittle_core::document::Document {
         job: *job,
-        ..cut_craft_core::document::Document::default()
+        ..powerwhittle_core::document::Document::default()
     };
     let fits = serde_json::from_value(open.params.clone())
         .map_err(|e| e.to_string())
@@ -834,7 +834,7 @@ pub(super) fn scale_to_fit(open: &mut OpenForm, job: &cut_craft_core::document::
 pub(super) fn align_in_material(
     ui: &mut egui::Ui,
     open: &mut OpenForm,
-    job: &cut_craft_core::document::Job,
+    job: &powerwhittle_core::document::Job,
     icon: &dyn Fn(&str) -> Option<egui::Image<'static>>,
 ) -> bool {
     if open.id != "orientate_3d_model" {
@@ -977,9 +977,9 @@ pub(super) fn update_undercuts(ui: &mut egui::Ui, open: &OpenForm) -> bool {
 /// The material a profile's tabs are judged against: how thick, whether a closed shape
 /// is selected, and how many shapes the form's hand-placed tabs leave out.
 pub(super) fn form_stock(
-    doc: &cut_craft_core::document::Document,
+    doc: &powerwhittle_core::document::Document,
     params: &Value,
-    units: cut_craft_core::document::Units,
+    units: powerwhittle_core::document::Units,
     bed: [f64; 2],
 ) -> super::tabs::Stock {
     let selected: Vec<_> = doc.selection.iter().copied().collect();
@@ -992,7 +992,7 @@ pub(super) fn form_stock(
         units,
         bed,
         clearing: doc.job.clearing,
-        untabbed: cut_craft_core::checks::shapes_without_placed_tabs(doc, &selected, params),
+        untabbed: powerwhittle_core::checks::shapes_without_placed_tabs(doc, &selected, params),
     }
 }
 

@@ -3,10 +3,10 @@
 //! sized in pixels (or not sized) is read at 96 pixels per inch, and a note says the size it
 //! came in at, since programs that use 72 per inch make it come in 25% small.
 
-use cut_craft_core::document::{Document, Units};
-use cut_craft_core::geometry::{Path, Point, Segment};
-use cut_craft_core::import_layers::{FileLayer, ImportLayers};
-use cut_craft_core::{Change, CommandError, FileFormat, Importer};
+use powerwhittle_core::document::{Document, Units};
+use powerwhittle_core::geometry::{Path, Point, Segment};
+use powerwhittle_core::import_layers::{FileLayer, ImportLayers};
+use powerwhittle_core::{Change, CommandError, FileFormat, Importer};
 use std::collections::BTreeMap;
 use usvg::tiny_skia_path::{self as skia, PathSegment};
 use usvg::{NodeKind, TreeParsing};
@@ -398,9 +398,9 @@ fn subpaths(data: &skia::Path, to_mm: impl Fn(skia::Point) -> Point) -> Vec<Path
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::Exporter;
-    use cut_craft_core::geometry::{Point, Rect};
-    use cut_craft_core::testing::sample_document;
+    use powerwhittle_core::Exporter;
+    use powerwhittle_core::geometry::{Point, Rect};
+    use powerwhittle_core::testing::sample_document;
 
     fn import(svg: &str) -> Document {
         let mut doc = Document::default();
@@ -412,7 +412,7 @@ mod tests {
     fn all_bounds(doc: &Document) -> Rect {
         doc.vectors
             .values()
-            .map(cut_craft_core::geometry::Path::bounds)
+            .map(powerwhittle_core::geometry::Path::bounds)
             .reduce(Rect::union)
             .unwrap()
     }
@@ -538,7 +538,7 @@ mod tests {
       <circle cx="80" cy="80" r="2" stroke="black" fill="none"/>
     </svg>"##;
 
-    fn named<'a>(doc: &'a Document, name: &str) -> &'a cut_craft_core::document::Layer {
+    fn named<'a>(doc: &'a Document, name: &str) -> &'a powerwhittle_core::document::Layer {
         doc.layers
             .iter()
             .find(|l| l.name == name)

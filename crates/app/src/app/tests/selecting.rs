@@ -29,8 +29,8 @@ fn the_rail_layout_lists_a_groups_tools_by_name() {
 
 #[test]
 fn clicking_a_picture_selects_it_and_delete_removes_it() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     let rect = Rect::new(Point::new(20.0, 20.0), Point::new(120.0, 120.0));
@@ -224,7 +224,7 @@ fn a_selection_always_has_its_handles_to_scale_and_rotate_by() {
     let centre = h.at(b.center().x, b.center().y);
     // over it, the status bar says the keys
     h.frame(vec![Event::PointerMoved(handle)]);
-    let hint = cut_craft_bug_report::hint::current(&h.ctx).unwrap_or_default();
+    let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
         hint.contains("Hold Shift to snap to 22.5°, or Ctrl to 1°"),
         "{hint}"
@@ -304,8 +304,8 @@ fn right_clicking_a_vector_picks_it_unless_it_is_already_selected() {
 /// it with the mouse").
 #[test]
 fn dragging_a_picture_moves_it() {
-    use cut_craft_core::bitmap::Bitmap;
-    use cut_craft_core::geometry::{Point, Rect};
+    use powerwhittle_core::bitmap::Bitmap;
+    use powerwhittle_core::geometry::{Point, Rect};
     let mut h = Harness::new();
     let mut c = Change::builder(h.doc());
     let rect = Rect::new(Point::new(20.0, 20.0), Point::new(120.0, 120.0));
@@ -805,7 +805,7 @@ fn ctrl_shift_v_pastes_in_place() {
 
 #[test]
 fn the_vector_selector_offers_only_circles_and_their_size() {
-    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    use powerwhittle_core::selector::{Circles, ClosedKind, Selector};
     let texts = |section: &mut Value| -> Vec<String> {
         let ctx = egui::Context::default();
         let out = headless(ctx.run_ui(RawInput::default(), |ui| {
@@ -848,7 +848,7 @@ fn the_vector_selector_offers_only_circles_and_their_size() {
 
 #[test]
 fn the_vector_selector_counts_what_passes_and_offers_the_bits_size() {
-    use cut_craft_core::selector::{Circles, ClosedKind, Selector};
+    use powerwhittle_core::selector::{Circles, ClosedKind, Selector};
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     h.run(
@@ -918,13 +918,13 @@ fn the_vector_selector_counts_what_passes_and_offers_the_bits_size() {
 
 #[test]
 fn a_toolpaths_selector_sets_the_cut_depth_from_the_vectors_z() {
-    use cut_craft_core::selector::Selector;
-    let mut doc = cut_craft_core::testing::document_with(vec![
-        cut_craft_core::testing::square(0.0, 0.0, 10.0),
-        cut_craft_core::testing::square(20.0, 0.0, 10.0),
+    use powerwhittle_core::selector::Selector;
+    let mut doc = powerwhittle_core::testing::document_with(vec![
+        powerwhittle_core::testing::square(0.0, 0.0, 10.0),
+        powerwhittle_core::testing::square(20.0, 0.0, 10.0),
     ]);
     let ids: Vec<_> = doc.vectors.keys().copied().collect();
-    let draw = |section: &mut Value, doc: &cut_craft_core::document::Document| {
+    let draw = |section: &mut Value, doc: &powerwhittle_core::document::Document| {
         let ctx = egui::Context::default();
         let out = headless(ctx.run_ui(RawInput::default(), |ui| {
             egui::CentralPanel::default().show(ui, |ui| {
@@ -957,7 +957,7 @@ fn a_toolpaths_selector_sets_the_cut_depth_from_the_vectors_z() {
     );
     assert_eq!(section["depth"], 1.0);
     // imported with heights: the Cut Depth follows the deepest, the offset added
-    let mut c = cut_craft_core::Change::builder(&doc);
+    let mut c = powerwhittle_core::Change::builder(&doc);
     c.set_vector_z(ids[0], Some(-3.0));
     c.set_vector_z(ids[1], Some(-4.0));
     let change = c.finish();
@@ -983,14 +983,14 @@ fn a_form_tool_takes_its_shape_from_the_selected_vector() {
     h.given_bits(|bits| {
         *bits = ToolDatabase {
             tools: vec![Tool {
-                shape: cut_craft_core::toolpath::ToolShape::FormTool,
+                shape: powerwhittle_core::toolpath::ToolShape::FormTool,
                 ..Tool::default()
             }],
             ..ToolDatabase::default()
         };
     });
     h.invoke("tool_database");
-    h.in_bit_library(|m| m.pick = Some(cut_craft_tool_database::Pick::Tool(0)));
+    h.in_bit_library(|m| m.pick = Some(powerwhittle_tool_database::Pick::Tool(0)));
     h.frame(vec![]);
     h.frame(vec![]);
     let button = h
@@ -1143,7 +1143,7 @@ fn object_properties_opens_the_form_for_what_is_selected() {
 
 #[test]
 fn a_drawing_imports_into_the_selected_circle_and_its_window_redoes_it_in_one_undo_step() {
-    use cut_craft_core::geometry::{Path, Point, Rect};
+    use powerwhittle_core::geometry::{Path, Point, Rect};
     let mut h = Harness::new();
     // a circle of radius 50 at (100, 100), selected
     let mut c = Change::builder(h.doc());

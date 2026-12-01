@@ -4,7 +4,7 @@
 //! order; the list shows them in that order, so what is seen is what is cut. A group, with
 //! everything inside it, always cuts as one block.
 
-use cut_craft_core::document::{Document, EntityId};
+use powerwhittle_core::document::{Document, EntityId};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A toolpath and its group, in cut order.

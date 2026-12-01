@@ -4,8 +4,8 @@
 //! editable (double-click the group to step inside) and part names stay. Grouping inside a
 //! group (stepped into it) makes the new group there.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 use std::collections::BTreeSet;
 
 pub struct Group;
@@ -81,14 +81,14 @@ impl Command for Group {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::document::EntityId;
-    use cut_craft_core::testing::{document_with, square};
+    use powerwhittle_core::document::EntityId;
+    use powerwhittle_core::testing::{document_with, square};
 
-    cut_craft_core::contract_tests!(Group);
+    powerwhittle_core::contract_tests!(Group);
 
     #[test]
     fn the_selection_becomes_one_group() {
-        let doc = cut_craft_core::testing::after::<Group>(&NoParams {});
+        let doc = powerwhittle_core::testing::after::<Group>(&NoParams {});
         let members = doc.group_members(EntityId(1));
         assert_eq!(members.len(), doc.vectors.len());
     }
@@ -152,7 +152,7 @@ mod tests {
 
     #[test]
     fn grouping_plain_vectors_says_nothing() {
-        let doc = cut_craft_core::testing::sample_document();
+        let doc = powerwhittle_core::testing::sample_document();
         assert_eq!(
             Group::run(&doc, &NoParams {}).unwrap().notes,
             Vec::<String>::new()

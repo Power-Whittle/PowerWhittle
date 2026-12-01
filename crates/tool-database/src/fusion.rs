@@ -11,8 +11,8 @@
 //! Some `.tools` files are plain JSON instead: groups (`Bits`) of tools keyed by id, lengths
 //! in mm and rates in mm/s whatever `MetricTool` says. Also [inf], from one file (Amana's).
 
-use cut_craft_core::document::Units;
-use cut_craft_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase, ToolShape};
+use powerwhittle_core::document::Units;
+use powerwhittle_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase, ToolShape};
 use serde_json::Value;
 use std::io::Read;
 
@@ -443,7 +443,7 @@ mod tests {
     /// part of the repo).
     #[test]
     fn vendor_libraries_read_when_given() {
-        let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
+        let Some(dir) = powerwhittle_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
             return;
         };
         let Ok(entries) = std::fs::read_dir(dir) else {

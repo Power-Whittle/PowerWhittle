@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-01
 see-also: import_vectors_bitmap, crop_bitmap, trace_bitmap
 ---
 

@@ -112,7 +112,7 @@ fn dragging_out_a_polyline_curve_shows_its_handle() {
                 p.start,
                 p.segments
                     .last()
-                    .map(cut_craft_core::geometry::Segment::end),
+                    .map(powerwhittle_core::geometry::Segment::end),
             );
             ends == (mirrored, Some(handle))
         }),

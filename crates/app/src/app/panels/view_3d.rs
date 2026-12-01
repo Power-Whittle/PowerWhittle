@@ -28,7 +28,7 @@ impl CutCraftApp {
     }
 
     /// The playback's revision the 3D view is to show (`playback_shown`).
-    pub(super) fn shown_revision(&self, playback: &cut_craft_core::playback::Playback) -> u64 {
+    pub(super) fn shown_revision(&self, playback: &powerwhittle_core::playback::Playback) -> u64 {
         self.player
             .shown
             .map_or_else(|| playback.revision(), |(shown, _)| shown)
@@ -120,7 +120,7 @@ impl CutCraftApp {
         let Some(rotary) = self.doc.job.rotary else {
             return vec![];
         };
-        let along_x = rotary.along == cut_craft_core::document::Along::X;
+        let along_x = rotary.along == powerwhittle_core::document::Along::X;
         self.doc
             .components
             .iter()
@@ -132,7 +132,7 @@ impl CutCraftApp {
                     if along_x {
                         v
                     } else {
-                        cut_craft_core::glam::DVec3::new(v.y, v.x, v.z)
+                        powerwhittle_core::glam::DVec3::new(v.y, v.x, v.z)
                     }
                 });
                 (placed, false)
@@ -191,11 +191,11 @@ impl CutCraftApp {
         {
             return material;
         }
-        let hits: Vec<cut_craft_core::collision::Hit> = self
+        let hits: Vec<powerwhittle_core::collision::Hit> = self
             .current_collisions()
             .flat_map(|(_, c)| c.hits.iter().copied())
             .collect();
-        let struck = cut_craft_core::collision::struck_cells(&material, &hits);
+        let struck = powerwhittle_core::collision::struck_cells(&material, &hits);
         if struck.is_empty() {
             return material;
         }
@@ -269,7 +269,7 @@ impl CutCraftApp {
                 Some((id, std::mem::replace(&mut k.visible, false)))
             })
             .collect();
-        let mut shape = cut_craft_core::component::model_shape(&self.doc, cells);
+        let mut shape = powerwhittle_core::component::model_shape(&self.doc, cells);
         for (id, was) in left_out.into_iter().rev() {
             if let Some(k) = self.doc.components.get_mut(&id) {
                 k.visible = was;
@@ -278,7 +278,7 @@ impl CutCraftApp {
         // the model in the material where Material Setup's Model Position puts it, as the
         // 3D toolpaths will cut it: where no component is, the model's zero plane
         if self.model_on_material() {
-            cut_craft_core::component::seat_in_material(&self.doc.job, &mut shape);
+            powerwhittle_core::component::seat_in_material(&self.doc.job, &mut shape);
         }
         shape
     }
@@ -341,7 +341,7 @@ impl CutCraftApp {
                         }
                         self.framing = self.framing.fitted();
                     }
-                    None => self.status.set_message(&cut_craft_i18n::tr!(
+                    None => self.status.set_message(&powerwhittle_i18n::tr!(
                         "status-spacemouse-button-unused",
                         number = number
                     )),
@@ -426,11 +426,11 @@ impl CutCraftApp {
         };
         // a rotary job drawn wrapped turns round its cylinder's axis, a flat one on the spot
         let axis = match self.doc.job.rotary.filter(|_| self.display.auto_wrapping) {
-            Some(r) if r.along == cut_craft_core::document::Along::X => {
-                cut_craft_core::glam::DVec3::X
+            Some(r) if r.along == powerwhittle_core::document::Along::X => {
+                powerwhittle_core::glam::DVec3::X
             }
-            Some(_) => cut_craft_core::glam::DVec3::Y,
-            None => cut_craft_core::glam::DVec3::Z,
+            Some(_) => powerwhittle_core::glam::DVec3::Y,
+            None => powerwhittle_core::glam::DVec3::Z,
         };
         let speed = self.options.view_3d.spin_speed();
         self.orbit = self.orbit.spun_about(axis, turned, speed);
@@ -512,7 +512,7 @@ impl CutCraftApp {
 
     pub(in super::super) fn view_3d(&mut self, ui: &mut egui::Ui) {
         self.framing.field_of_view = self.options.view_3d.field_of_view();
-        cut_craft_bug_report::mark(ui, "3D view");
+        powerwhittle_bug_report::mark(ui, "3D view");
         // Options ▸ Appearance ▸ 3D view buttons: over the view, or a row of their own
         let floating =
             self.options.appearance.view_3d_buttons == crate::options::View3dButtons::Floating;
@@ -880,7 +880,7 @@ impl CutCraftApp {
             let paint: Vec<u32> = (0..surface.rows)
                 .flat_map(|r| (0..surface.columns).map(move |c| (c, r)))
                 .map(|(c, r)| {
-                    cut_craft_core::component::colour_at(doc, surface.centre(c, r))
+                    powerwhittle_core::component::colour_at(doc, surface.centre(c, r))
                         .map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b]))
                 })
                 .collect();
@@ -917,11 +917,11 @@ impl CutCraftApp {
         area: egui::Rect,
         look: &view3d::Look,
         mark: egui::Color32,
-        (sheet, pixels): (cut_craft_core::geometry::Point, f32),
+        (sheet, pixels): (powerwhittle_core::geometry::Point, f32),
     ) -> Option<view3d::gpu::Tiles> {
         self.preview_pair(look.wrap, look.sides)?;
         let (_, tiled) = self.meshes.surface_gpu.as_mut()?.preview.as_mut()?;
-        let screen = |p: cut_craft_core::glam::DVec3| camera.screen(p - sheet.extend(0.0));
+        let screen = |p: powerwhittle_core::glam::DVec3| camera.screen(p - sheet.extend(0.0));
         let frame = tiled.frame(screen, area, pixels)?;
         let at = (frame.origin - sheet).extend(0.0);
         Some(view3d::gpu::Tiles {

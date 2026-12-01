@@ -6,11 +6,11 @@
 //! clear of the material beside the cut and of the chuck and tailstock: where they would not
 //! let the bit down it stops short, and that is said.
 
-use cut_craft_core::CommandError;
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::progress;
-use cut_craft_core::work::parallel;
-use cut_craft_rotary::{Head, Voxels};
+use powerwhittle_core::CommandError;
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::progress;
+use powerwhittle_core::work::parallel;
+use powerwhittle_rotary::{Head, Voxels};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

@@ -1,8 +1,8 @@
 //! Insert New Level: an empty level on top of the component tree.
 
-use cut_craft_core::component::Level;
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, ensure_named};
+use powerwhittle_core::component::Level;
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -59,9 +59,9 @@ impl Command for InsertLevel {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{domed, run_on};
+    use powerwhittle_core::testing::{domed, run_on};
 
-    cut_craft_core::contract_tests!(InsertLevel, domed);
+    powerwhittle_core::contract_tests!(InsertLevel, domed);
 
     #[test]
     fn adds_a_named_level_on_top() {

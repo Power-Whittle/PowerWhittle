@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 see-also: add_layer, set_current_layer, select_layer_vectors
 ---
 

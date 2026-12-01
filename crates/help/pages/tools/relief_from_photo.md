@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-27
+reviewed: 2026-12-01
 see-also: create_component_from_bitmap, emboss, photo_vcarve_toolpath, addons, performance
 ---
 

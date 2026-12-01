@@ -2,10 +2,10 @@
 //! moves cut away from the blank as the machine would cut it, A, the across axis and Z
 //! moving together.
 
-use cut_craft_core::glam::DVec3;
-use cut_craft_core::rotary_axis;
-use cut_craft_core::toolpath::{MoveKind, Toolpath};
-use cut_craft_rotary::{Cutter, Pose, Voxels};
+use powerwhittle_core::glam::DVec3;
+use powerwhittle_core::rotary_axis;
+use powerwhittle_core::toolpath::{MoveKind, Toolpath};
+use powerwhittle_rotary::{Cutter, Pose, Voxels};
 
 /// Where a move of a rotary toolpath puts the bit: its moves are where the tip cuts on the
 /// unrolled material, from the material's corner `corner` in the job's X and Y, with how

@@ -1,8 +1,8 @@
 //! Add Zero Plane: a flat component at height 0 over the whole material, a base for others.
 
-use cut_craft_core::component::{Combine, Component};
-use cut_craft_core::document::Document;
-use cut_craft_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::component::{Combine, Component};
+use powerwhittle_core::document::Document;
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct AddZeroPlane;
 
@@ -38,16 +38,16 @@ impl Command for AddZeroPlane {
 mod tests {
     use super::*;
 
-    cut_craft_core::contract_tests!(AddZeroPlane);
+    powerwhittle_core::contract_tests!(AddZeroPlane);
 
     #[test]
     fn covers_the_material_at_zero() {
-        let doc = cut_craft_core::testing::after::<AddZeroPlane>(&NoParams {});
+        let doc = powerwhittle_core::testing::after::<AddZeroPlane>(&NoParams {});
         let plane = doc.components.values().next().unwrap();
         assert_eq!(plane.height_range(), Some((0.0, 0.0)));
         assert!(
             plane
-                .height_at(doc.job.area().min + cut_craft_core::geometry::Point::splat(1.0))
+                .height_at(doc.job.area().min + powerwhittle_core::geometry::Point::splat(1.0))
                 .is_some()
         );
     }

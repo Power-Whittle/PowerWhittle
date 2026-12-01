@@ -4,8 +4,8 @@ use super::*;
 
 #[test]
 fn auto_rotate_turns_a_rotary_job_round_its_own_axis() {
-    use cut_craft_core::document::{Along, Job};
-    use cut_craft_core::glam::DVec3;
+    use powerwhittle_core::document::{Along, Job};
+    use powerwhittle_core::glam::DVec3;
     for (along, axis) in [(Along::X, DVec3::X), (Along::Y, DVec3::Y)] {
         let mut h = Harness::new();
         h.given_document(|d| d.job = Job::rotary(300.0, 50.0, along));
@@ -109,7 +109,7 @@ fn an_imported_model_shows_whole_on_the_bed_sized_in_three_with_the_rotary_choic
 
 #[test]
 fn orientate_3d_models_drags_turn_the_model_or_move_it_off_the_rotary_axis_when_asked() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|d| d.job = Job::rotary(100.0, 30.0, Along::X));
     h.invoke("orientate_3d_model");
@@ -168,7 +168,7 @@ fn slow_frames_while_turning_draw_the_model_coarser_then_finely_once_still() {
 
 #[test]
 fn a_full_model_imported_into_a_rotary_job_is_drawn_as_it_really_is_not_wrapped_again() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|d| d.job = Job::rotary(100.0, 30.0, Along::X));
     let file = pyramid_stl("rotary-real");
@@ -201,7 +201,7 @@ fn a_full_model_imported_into_a_rotary_job_is_drawn_as_it_really_is_not_wrapped_
 
 #[test]
 fn a_rotary_model_along_y_is_drawn_with_its_axis_along_y() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|d| d.job = Job::rotary(100.0, 30.0, Along::Y));
     let file = pyramid_stl("rotary-real-y");
@@ -220,7 +220,7 @@ fn a_rotary_model_along_y_is_drawn_with_its_axis_along_y() {
 
 #[test]
 fn an_import_s_size_is_locked_and_set_once_whichever_way_it_is_turned() {
-    use cut_craft_core::document::{Along, Job};
+    use powerwhittle_core::document::{Along, Job};
     let mut h = Harness::new();
     h.given_document(|d| d.job = Job::rotary(100.0, 30.0, Along::X));
     let file = pyramid_stl("size-once");
@@ -257,7 +257,7 @@ fn an_import_s_size_is_locked_and_set_once_whichever_way_it_is_turned() {
 /// at the panel's edge), and the size is named for the shape chosen.
 #[test]
 fn setup_material_shows_every_shape_whole_and_names_the_size_for_it() {
-    use cut_craft_core::document::{Along, Blank, Job, Rotary};
+    use powerwhittle_core::document::{Along, Blank, Job, Rotary};
     for (blank, name) in [
         (Blank::Round, "Diameter (D)"),
         (Blank::Square, "Side (D)"),
@@ -300,9 +300,9 @@ fn setup_material_shows_every_shape_whole_and_names_the_size_for_it() {
 
 #[test]
 fn an_old_job_s_rotary_machining_opens_as_the_new_toolpaths_and_recalculates() {
-    use cut_craft_core::Command;
-    use cut_craft_core::component::{Combine, Component};
-    use cut_craft_core::document::{Along, Document, Job};
+    use powerwhittle_core::Command;
+    use powerwhittle_core::component::{Combine, Component};
+    use powerwhittle_core::document::{Along, Document, Job};
     let mut doc = Document {
         job: Job::rotary(60.0, 40.0, Along::X),
         ..Document::default()
@@ -321,7 +321,7 @@ fn an_old_job_s_rotary_machining_opens_as_the_new_toolpaths_and_recalculates() {
     ] {
         let p = cmd_rotary_machining_toolpath::Params {
             strategy,
-            tool: cut_craft_core::toolpath::Tool {
+            tool: powerwhittle_core::toolpath::Tool {
                 diameter: 6.0,
                 ..cmd_rotary_machining_toolpath::Params::default().tool
             },
@@ -330,7 +330,8 @@ fn an_old_job_s_rotary_machining_opens_as_the_new_toolpaths_and_recalculates() {
         let change = cmd_rotary_machining_toolpath::RotaryMachiningToolpath::run(&doc, &p).unwrap();
         doc.apply(&change).unwrap();
     }
-    let opened = cut_craft_core::file::load_job(&cut_craft_core::file::save_job(&doc)).unwrap();
+    let opened =
+        powerwhittle_core::file::load_job(&powerwhittle_core::file::save_job(&doc)).unwrap();
     let kinds: Vec<&str> = opened
         .toolpaths
         .values()

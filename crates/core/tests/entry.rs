@@ -1,11 +1,11 @@
 //! Ramps, leads and tabs on a path.
 
-use cut_craft_core::entry::{
+use powerwhittle_core::entry::{
     Entry, Lead, Leads, Ramp, RampBy, Ramping, TabPlacement, TabSettings, TabSpacing, Tabs, Ways,
     directed_moves, path_moves, spread_tabs,
 };
-use cut_craft_core::geometry::Point;
-use cut_craft_core::toolpath::{Move, MoveKind};
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::toolpath::{Move, MoveKind};
 
 const SAFE: f64 = 5.0;
 

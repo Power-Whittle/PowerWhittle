@@ -1,10 +1,10 @@
 //! Draw Freehand: the pointer's path while dragging, smoothed into Béziers.
 
-use cut_craft_core::document::Document;
-use cut_craft_core::geometry::Point;
-use cut_craft_core::params::Xy;
-use cut_craft_core::trace::{self, Fit};
-use cut_craft_core::{
+use powerwhittle_core::document::Document;
+use powerwhittle_core::geometry::Point;
+use powerwhittle_core::params::Xy;
+use powerwhittle_core::trace::{self, Fit};
+use powerwhittle_core::{
     Change, Command, CommandError, Drag, Form, Interactive, Meta, ensure_positive,
 };
 use schemars::JsonSchema;
@@ -123,9 +123,9 @@ impl Interactive for DrawFreehand {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cut_craft_core::testing::{drawn_path, rejection};
+    use powerwhittle_core::testing::{drawn_path, rejection};
 
-    cut_craft_core::contract_tests!(DrawFreehand);
+    powerwhittle_core::contract_tests!(DrawFreehand);
 
     #[test]
     fn a_wobbly_stroke_becomes_a_smooth_curve_near_it() {

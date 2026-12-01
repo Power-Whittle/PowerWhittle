@@ -1,6 +1,6 @@
 [package]
 publish.workspace = true
-name = "cut-craft-post"
+name = "powerwhittle-post"
 description = "Reads Vectric-style .pp post-processors and renders toolpaths through them"
 version.workspace = true
 edition.workspace = true
@@ -8,7 +8,7 @@ license-file.workspace = true
 
 [dependencies]
 chrono.workspace = true
-cut-craft-core.workspace = true
+powerwhittle-core.workspace = true
 serde_json.workspace = true
 
 [lints]

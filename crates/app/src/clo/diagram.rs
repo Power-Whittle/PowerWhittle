@@ -3,13 +3,13 @@
 //! shop tape does: inches to the nearest 1/16, millimetres to the tenth.
 
 use super::plan::{Blank, Grain, Placement, Rect, Sheet};
-use cut_craft_core::cut_list::CutStock;
-use cut_craft_core::document::Units;
-use cut_craft_i18n::tr;
 use eframe::egui;
+use powerwhittle_core::cut_list::CutStock;
+use powerwhittle_core::document::Units;
+use powerwhittle_i18n::tr;
 use std::collections::BTreeMap;
 
-pub use cut_craft_core::cut_list::shop_size;
+pub use powerwhittle_core::cut_list::shop_size;
 
 /// Millimetres as screen points: f32 holds any sheet size to far below a point.
 #[allow(clippy::cast_possible_truncation)]
@@ -157,7 +157,7 @@ pub fn sheet(
         label(&painter, r, &what.0, &what.1, &c);
     }
     grain(&painter, area, sheet.grain, &c);
-    let keep = super::photo::colour(cut_craft_core::cut_list::AreaKind::Keep);
+    let keep = super::photo::colour(powerwhittle_core::cut_list::AreaKind::Keep);
     for k in &sheet.kept {
         painter.rect_stroke(fit.rect(k), 0.0, (1.0, keep), egui::StrokeKind::Inside);
     }
