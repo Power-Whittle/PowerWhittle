@@ -1,0 +1,79 @@
+# Release day: every Thursday, the next release (Release N) is cut by itself. When anything
+# users run changed since the last release, this opens a "chore: release N" pull request with
+# Cargo.toml, Cargo.lock and a what's-new drafted from the merged pull requests' titles. CI
+# checks it like any other, auto-merge merges it, Release tag tags vN.0.0, and the Builds
+# publish it, signed, for Linux, Windows and Mac. A week with only docs:, chore:, ci: and the
+# like makes no release. Run workflow cuts one now (the same checks apply).
+#
+# The pull request is made with AUTO_MERGE_TOKEN (NoobyNull's; Contents and Pull requests
+# read/write), not the built-in token: GitHub starts no workflows for the built-in token's
+# pushes, so CI would never run on it and it could never merge.
+name: Release day
+
+on:
+  schedule:
+    - cron: '0 15 * * 4' # Thursday 07:00 Pacific (standard time) / 08:00 (daylight time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-day
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # the last release's tag and every pull request since
+          token: ${{ secrets.AUTO_MERGE_TOKEN }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cut the next release
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::AUTO_MERGE_TOKEN isn't set, so no release pull request can be made. CONTRIBUTING.md, Auto-merge, says how to add it."
+            exit 1
+          fi
+          git config user.name "PowerWhittle release day"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # a release pull request still waiting (its version untagged) makes release-version
+          # refuse; that is not an error here: last week's goes out first
+          if ! out=$(scripts/release-version 2>&1); then
+            echo "$out"
+            echo "::notice::A release is already waiting to merge; nothing new cut." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "$out"
+          if grep -q "^Nothing users run has changed" <<<"$out"; then
+            echo "Nothing users run changed since the last release: no release this week." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          number=${version%%.*}
+          scripts/release-whats-new <<<"$out" > crates/app/whats-new.md
+          branch="release-$number"
+          git switch -c "$branch"
+          git add Cargo.toml Cargo.lock crates/app/whats-new.md
+          git commit -m "Release $number"
+          git push -u origin "$branch"
+          {
+            echo "Release $number, cut by Release day. When this merges, Release tag tags v$version and the Builds publish it."
+            echo
+            echo "What's new (the start page):"
+            echo
+            cat crates/app/whats-new.md
+            echo
+            echo '```'
+            echo "$out"
+            echo '```'
+          } > body.md
+          url=$(gh pr create --base main --head "$branch" --title "chore: release $number" --body-file body.md)
+          echo "Opened $url for Release $number." >> "$GITHUB_STEP_SUMMARY"

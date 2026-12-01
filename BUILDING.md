@@ -153,7 +153,12 @@ each be on a different version for a while. Nobody pushes tags by hand, and a `v
 Afterwards, `git pull` and push `main` and the new tag to the Gitea mirror too
 (`git push gitea main --tags`), since the bots push only to GitHub.
 
-To cut a release:
+**Release day** (`.github/workflows/weekly-release.yml`) does all of this by itself every
+Thursday at 07:00 Pacific: when anything users run changed since the last release, it opens the
+`chore: release N` pull request with a what's-new drafted from the pull request titles
+(`scripts/release-whats-new`), and auto-merge takes it from there. It doesn't retake the README
+pictures. A merge to `main` only runs CI; the nightly is built each night (or from Actions →
+Release → Run workflow). By hand, to cut a release:
 
 1. Get the latest code and make sure the gate passes (see above), with `git status --short`
    printing nothing. Run `git fetch --tags` so the last release's tag is there.

@@ -1,0 +1,20 @@
+#!/bin/bash
+# The start page's "What's new" (crates/app/whats-new.md) for a release, from what
+# scripts/release-version prints (on stdin): up to four lines, new things first, then fixes.
+# The start page fits about four short lines (a test fails past that), so the rest are left to
+# the release page's full list. Used by .github/workflows/weekly-release.yml.
+# Tests: scripts/test-release-whats-new.
+set -euo pipefail
+max=${1:-4}
+awk -v max="$max" '
+  /^New$/ { section = "new"; next }
+  /^Fixed$/ { section = "fixed"; next }
+  /^$/ { section = ""; next }
+  section == "new" && /^- / { new[++n] = $0 }
+  section == "fixed" && /^- / { fixed[++f] = $0 }
+  END {
+    shown = 0
+    for (i = 1; i <= n && shown < max; i++) { print toupper(substr(new[i], 1, 3)) substr(new[i], 4); shown++ }
+    for (i = 1; i <= f && shown < max; i++) { print toupper(substr(fixed[i], 1, 3)) substr(fixed[i], 4); shown++ }
+  }
+'

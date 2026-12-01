@@ -1,12 +1,12 @@
-# The rolling "nightly" pre-release for Linux and Windows, from a push to main, the nightly
-# schedule, or "Run workflow". The schedule skips the build when nightly already points at the
-# latest commit. Versioned releases (v* tags) are built and published by Builds alone, so each
-# file is attached to a release once (Release tag starts it).
+# The rolling "nightly" pre-release for Linux and Windows, from the nightly schedule or "Run
+# workflow". A merge to main only runs CI: it builds no download (Matthew, 2026-12-01). The
+# schedule skips the build when nightly already points at the latest commit. Every Thursday
+# Release day (weekly-release.yml) cuts the full, signed release. Versioned releases (v* tags)
+# are built and published by Builds alone, so each file is attached to a release once
+# (Release tag starts it).
 name: Release
 
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '17 10 * * *' # 03:17 Pacific (daylight time) / 02:17 (standard time)
   workflow_dispatch:
