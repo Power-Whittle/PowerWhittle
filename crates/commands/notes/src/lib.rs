@@ -1,6 +1,6 @@
 //! Notes: rich text kept with the job (headings, lists, check boxes, links, bold and italic,
-//! never HTML) with live variables (see [`cut_craft_core::notes`]). Posts print it as
-//! `[FILE_NOTES]`; notes starting with "." open by themselves when the job is opened, and
+//! never HTML) with live variables. The text and variables are [`cut_craft_core::notes`]. Posts
+//! print it as `[FILE_NOTES]`; notes starting with "." open by themselves when the job is opened, and
 //! `in_gcode` puts them at the top of the G-code.
 
 use cut_craft_core::document::Document;

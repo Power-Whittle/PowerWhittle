@@ -1,6 +1,6 @@
 //! Vector Selector: selects the vectors that pass its filters (open, closed, circles,
 //! circles of a diameter) on every visible layer, the current one, or the layers named;
-//! the filters live in `cut_craft_core::selector`, where toolpaths use them too. Vectors on
+//! toolpaths use the same filters. They live in `cut_craft_core::selector`. Vectors on
 //! hidden or locked layers are never selected: the form says in red how many were left out.
 
 use cut_craft_core::document::Document;
