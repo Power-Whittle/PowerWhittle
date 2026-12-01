@@ -1,4 +1,4 @@
-# Updating, building and releasing Cut Craft
+# Updating, building and releasing PowerWhittle
 
 Every command below is run from the repository's root folder, the one with `Cargo.toml` in it:
 

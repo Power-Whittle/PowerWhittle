@@ -1,14 +1,14 @@
-# Add-ons: how they plug into Cut Craft
+# Add-ons: how they plug into PowerWhittle
 
-An add-on is something too big, too specialised or too new to ship inside Cut Craft: a
+An add-on is something too big, too specialised or too new to ship inside PowerWhittle: a
 helper program and its model weights (Depth), a set of Lua gadgets, or a content pack.
-This page is the contract between an add-on and Cut Craft.
+This page is the contract between an add-on and PowerWhittle.
 
-**The one rule:** an add-on never shows its own interface. Cut Craft does the talking.
-Users see ordinary Cut Craft tools: the same menus and toolbars, Cut Craft's forms and
+**The one rule:** an add-on never shows its own interface. PowerWhittle does the talking.
+Users see ordinary PowerWhittle tools: the same menus and toolbars, PowerWhittle's forms and
 wording, one Undo step per action, the shared progress display, and errors that say how
 to fix the problem. They never see an add-on's command line, Python UI, parameter names or
-file formats. An add-on describes itself to Cut Craft, and Cut Craft builds the UI and
+file formats. An add-on describes itself to PowerWhittle, and PowerWhittle builds the UI and
 translates. A design that needs the user to learn the add-on's own language is rejected.
 
 Code: the installer is `crates/updater/src/addon.rs`, the Add-ons window is
@@ -17,15 +17,15 @@ engine in `crates/scripting`.
 
 ## Kinds
 
-| `kind`    | What it is | How it appears in Cut Craft | Installs today? |
+| `kind`    | What it is | How it appears in PowerWhittle | Installs today? |
 |-----------|------------|-----------------------------|-----------------|
-| `tool`    | A helper program (and its data) that a Cut Craft tool runs behind the scenes | Through a Cut Craft tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons Cut Craft has a tool for (`addons::TOOLS`: `depth`, `borders` and `clo`) |
-| `gadget`  | One or more Lua gadgets | Items in the Gadgets menu, each with a Cut Craft settings form | Yes |
+| `tool`    | A helper program (and its data) that a PowerWhittle tool runs behind the scenes | Through a PowerWhittle tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons PowerWhittle has a tool for (`addons::TOOLS`: `depth`, `borders` and `clo`) |
+| `gadget`  | One or more Lua gadgets | Items in the Gadgets menu, each with a PowerWhittle settings form | Yes |
 | `content` | A content pack: clipart, models, textures and so on | Files in the Library | Not yet. See [content-packs.md](content-packs.md) (PR #200); `addons::usable` gains a `content` arm when the Library side lands |
 
-Before installing, Cut Craft reads the add-on's manifest and refuses anything it cannot
-use, saying why ("a tool this version of Cut Craft has no place for", "a kind of add-on
-this version does not know: update Cut Craft"). Nothing is installed half-usable.
+Before installing, PowerWhittle reads the add-on's manifest and refuses anything it cannot
+use, saying why ("a tool this version of PowerWhittle has no place for", "a kind of add-on
+this version does not know: update PowerWhittle"). Nothing is installed half-usable.
 
 ## `addon.toml`
 
@@ -36,7 +36,7 @@ id = "depth"                         # its folder name: a-z, 0-9, - and _ only
 name = "Depth (Relief from Photo)"   # shown to users
 kind = "tool"                        # tool, gadget or content
 version = "0.2.0"                    # the add-on's own version
-needs_cutcraft = ">=0.5.0"           # optional: semver range of Cut Craft versions it works with
+needs_cutcraft = ">=0.5.0"           # optional: semver range of PowerWhittle versions it works with
 program = "cutcraft-depth"           # tool only: its program; .exe is added on Windows
 downloads = ["depth_anything_v2_vits.safetensors"]  # optional: large files beside the zip
 optional = ["depth_anything_v2_vitl.safetensors"]   # optional: fetched only when asked for
@@ -53,11 +53,11 @@ license = "LicenseRef-CutCraft AND Apache-2.0"      # informational
   notes for people.
 - A manifest is read only up to 64 KB.
 - `needs_cutcraft` is checked before anything is unpacked. A failure tells the user to
-  update Cut Craft.
+  update PowerWhittle.
 
 ## Releases: how an add-on is published
 
-An add-on lives in its own GitHub repository, and Cut Craft installs that repository's
+An add-on lives in its own GitHub repository, and PowerWhittle installs that repository's
 **newest release** (GitHub's "latest": not a draft, not a pre-release, with a version tag
 such as `v0.2.0`). A release carries:
 
@@ -68,7 +68,7 @@ such as `v0.2.0`). A release carries:
 - **Downloads.** Each large file named in `downloads`, attached once beside the zips, so
   the same 100 MB of weights isn't repeated per platform.
 - **Signatures** (optional). `<file>.minisig` beside each file, made by
-  `scripts/sign-release` with Cut Craft's release key.
+  `scripts/sign-release` with PowerWhittle's release key.
 
 GitHub's SHA-256 checksum of every file must match, or the install is refused.
 
@@ -85,7 +85,7 @@ Publishing Depth the first time (until this is done, Install Depth Add-on says t
 2. Make a fine-grained token with **Contents: Read and write** on that repository only,
    and add it to this repository as the Actions secret `ADDON_RELEASE_TOKEN`.
 3. Actions ▸ Depth add-on ▸ Run workflow. Its release appears on `CutCraft-Depth`, and
-   every Cut Craft already installed finds it: no Cut Craft release is needed.
+   every PowerWhittle already installed finds it: no PowerWhittle release is needed.
 
 When GitHub has no release of an add-on, `addon::no_release` words the error: an
 official add-on is "not available to download yet"; any other repository is checked for
@@ -101,7 +101,7 @@ spelling.
 - **Install from GitHub** takes any repository, typed as `owner/name` or pasted as a link.
 - Opening the window checks each installed add-on's repository. When there is a newer
   release, it offers **Update to x.y.z**. **Remove** asks first, then deletes the add-on's folder;
-  a removed gadget leaves the Gadgets menu when Cut Craft restarts.
+  a removed gadget leaves the Gadgets menu when PowerWhittle restarts.
 
 Tools may also start an install themselves. Relief from Photo has **Install Depth
 Add-on**, which installs the official Depth entry and shows progress in its own form.
@@ -119,7 +119,7 @@ Install details:
 ## Signing
 
 Matthew's rule: signing is optional and nothing is blocked for lacking it. Unsigned
-add-ons install and run after a warning. A release can carry signatures, and Cut Craft
+add-ons install and run after a warning. A release can carry signatures, and PowerWhittle
 checks them when present.
 
 The official Power-Whittle add-ons are signed here, not in their own repositories
@@ -136,12 +136,12 @@ copy of the key, and a new official add-on needs only the `powerwhittle-addon` t
 entry in `addon::OFFICIAL` to be listed in the Add-ons window).
 
 - **Signed** means every file in the release has a `.minisig` that checks out against
-  the release key built into Cut Craft (`crates/updater/release-key.pub`, the updater's
+  the release key built into PowerWhittle (`crates/updater/release-key.pub`, the updater's
   key). The signature's trusted comment must name the file (`file:<name>`), so an old
   signed file can't be passed off as a new one. Signed add-ons install and run straight
   away.
 - **Unsigned** add-ons are allowed. Every warning about one says the same thing
-  (`addons::NOT_RESPONSIBLE`): nobody has checked what it does, and Cut Craft and its
+  (`addons::NOT_RESPONSIBLE`): nobody has checked what it does, and PowerWhittle and its
   author are not responsible for what it does or can do, including anything harmful or
   malicious. A tool add-on is a program that runs on the computer with the user's
   permissions. The warning appears:
@@ -158,11 +158,11 @@ entry in `addon::OFFICIAL` to be listed in the Add-ons window).
 
 ## Tool add-ons
 
-A tool add-on is a program Cut Craft runs, never something the user runs. For each tool
-add-on there is a Cut Craft tool that:
+A tool add-on is a program PowerWhittle runs, never something the user runs. For each tool
+add-on there is a PowerWhittle tool that:
 
 - has its own settings form, generated from its `Params` like every other command, and
-  so in Cut Craft's words;
+  so in PowerWhittle's words;
 - checks whether the add-on is installed, and if not offers an Install button rather than
   file paths;
 - runs the program on a background thread, with no console window on Windows, passing
@@ -173,26 +173,26 @@ add-on there is a Cut Craft tool that:
 The program's interface is therefore private to the pair. For Depth it is
 `cutcraft-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
 `crates/app/src/depth.rs` and `crates/depth-addon`). Errors go to standard error in plain
-words, and Cut Craft passes them on.
+words, and PowerWhittle passes them on.
 
 **Declaring tools from the manifest (not built yet).** Today each tool add-on needs a tool
-written into Cut Craft for it, which is why only ids in `addons::TOOLS` install. The
-intended next step is for `addon.toml` to declare its tools so Cut Craft can draw them
+written into PowerWhittle for it, which is why only ids in `addons::TOOLS` install. The
+intended next step is for `addon.toml` to declare its tools so PowerWhittle can draw them
 without new code. Each tool would give a label, a menu or page placement, an icon, a
 settings list (the same setting types gadgets use, below), and how to call the program:
 arguments built from the settings, plus which document input it takes (chosen picture,
 selected vectors, components) and what it returns (a depth map, vectors, a component).
-Cut Craft would build the form, run the program in the background, and apply the result
-as one Undo step. Until that exists, a new tool add-on starts with a Cut Craft PR that
+PowerWhittle would build the form, run the program in the background, and apply the result
+as one Undo step. Until that exists, a new tool add-on starts with a PowerWhittle PR that
 adds its tool.
 
 ## Gadget add-ons
 
 A gadget add-on's zip holds `addon.toml` (`kind = "gadget"`) and one or more `.lua`
 files at its top. Each file is one gadget, loaded at startup into the Gadgets menu. A
-newly installed gadget appears after Cut Craft restarts.
+newly installed gadget appears after PowerWhittle restarts.
 
-A gadget file declares itself and its settings, and does its work with Cut Craft's own
+A gadget file declares itself and its settings, and does its work with PowerWhittle's own
 commands:
 
 ```lua
@@ -225,13 +225,13 @@ end
   makes another, the button says **Create**) or `form = "toolpath"` (the button says
   **Calculate**, and construction lines are left out). Left out, it is `"apply"`: it
   changes what is there. A toolpath gadget may add `needs = "laser"` or `needs = "rotary"`,
-  so it shows only for a machine with a laser fitted or a 4th axis, as Cut Craft's own laser
+  so it shows only for a machine with a laser fitted or a 4th axis, as PowerWhittle's own laser
   and rotary toolpaths do. Anything else is a mistake, reported when the gadget loads.
 - **Setting types:** `integer`, `number`, `length` (in mm, shown in the job's units),
-  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`). Cut Craft draws the
+  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`). PowerWhittle draws the
   form, so a gadget never draws UI.
 - **The `cutcraft` table:**
-  - `cutcraft.run(id, params)` runs any Cut Craft command by its id with the same
+  - `cutcraft.run(id, params)` runs any PowerWhittle command by its id with the same
     parameters its form takes. The ids are the ones in `crates/app/src/commands.rs`.
   - `cutcraft.job()` gives the job's size, units, `area` and `centre`.
   - `cutcraft.selection()` gives the selected objects' ids.
@@ -289,11 +289,11 @@ broken.
 
 ## Moving an add-on's repository
 
-An installed add-on remembers the repository it came from (`installed.json`), and Cut Craft
+An installed add-on remembers the repository it came from (`installed.json`), and PowerWhittle
 trusts its own add-ons only from their own repositories. Before an official repository moves
 (as Depth and the language packs are moving from NoobyNull to Power-Whittle), list both
 addresses in `SAME_REPOSITORY` in `crates/updater/src/addon.rs`, put the new one in
-`OFFICIAL` (or `TRANSLATIONS`), and ship that release first. Every Cut Craft with the list
+`OFFICIAL` (or `TRANSLATIONS`), and ship that release first. Every PowerWhittle with the list
 treats both addresses as one repository, so copies installed from either keep updating.
 It asks the new address first and falls back to the old one while the new one has no
 release (`first_answer`), so it works before and after the move. Then transfer the

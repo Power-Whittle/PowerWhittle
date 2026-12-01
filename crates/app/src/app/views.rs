@@ -332,8 +332,8 @@ impl CutCraftApp {
             None
         } else {
             Some(
-                std::env::var(super::BUG_SERVICE_VARIABLE)
-                    .unwrap_or_else(|_| super::BUG_SERVICE.to_owned()),
+                cut_craft_env::var(super::BUG_SERVICE_VARIABLE)
+                    .unwrap_or_else(|| super::BUG_SERVICE.to_owned()),
             )
         };
         let reports = &self.options.bug_reports;
@@ -360,7 +360,7 @@ impl CutCraftApp {
             format!(
                 "PowerWhittle {} ({}), {}",
                 env!("CARGO_PKG_VERSION"),
-                option_env!("CUT_CRAFT_COMMIT").unwrap_or("unknown commit"),
+                option_env!("POWERWHITTLE_COMMIT").unwrap_or("unknown commit"),
                 std::env::consts::OS
             ),
             format!("Screen: {:?}; view: {:?}; split: {:?}", self.screen, self.view, self.split),

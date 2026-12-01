@@ -28,7 +28,7 @@ Actions ▸ Variables), so nothing is published by accident.
 
 Both run after **Builds (Linux)** finishes on a `v*` tag, and can be started by hand from the Actions
 tab. The AUR one runs `scripts/aur-update`, which points `packaging/aur/cut-craft-bin/PKGBUILD`
-at the release, refuses a download not signed with Cut Craft's release key, builds it on Arch
+at the release, refuses a download not signed with PowerWhittle's release key, builds it on Arch
 and pushes the PKGBUILD and `.SRCINFO`. The repository one takes the newest three releases'
 `.deb` and `.rpm` (each checked against the release key), signs them and the indexes with the
 repository key (`scripts/linux-repo`) and publishes the site, with setup instructions on
@@ -37,7 +37,7 @@ its front page.
 ### Not published, and why
 
 - **Debian, Ubuntu and Fedora's own archives, Copr, Launchpad PPAs:** free-software licences
-  only; Cut Craft's licence (PolyForm Strict with an extra permission) is not one.
+  only; PowerWhittle's licence (PolyForm Strict with an extra permission) is not one.
 - **Cloudsmith's free plan:** open-source projects only. **packagecloud:** from US$89 a month.
 - **Flathub:** builds everything from source on its own servers, and its rules for
   AI-assisted code and submissions would need a careful look first. The `.flatpak` on each

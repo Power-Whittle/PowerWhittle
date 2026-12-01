@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// Vendor bit libraries are not part of the repo: `CUT_CRAFT_VENDOR_FILES` names a
+/// Vendor bit libraries are not part of the repo: `POWERWHITTLE_VENDOR_FILES` names a
 /// folder holding some to try them.
 #[test]
 fn a_vendor_tool_database_imports_when_one_is_given() {
@@ -14,7 +14,7 @@ fn a_vendor_tool_database_imports_when_one_is_given() {
         before,
         "nothing added on failure"
     );
-    let Some(dir) = std::env::var_os("CUT_CRAFT_VENDOR_FILES") else {
+    let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
         return;
     };
     let Some(file) = std::fs::read_dir(dir).ok().and_then(|d| {

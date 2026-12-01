@@ -54,10 +54,10 @@ pub(super) const CRASH_SERVICE: &str =
 pub(super) const BUG_SERVICE: &str = "https://cutcraft-crash-reports.mattyax.workers.dev/v1/bug";
 /// Points bug reports elsewhere, such as the service run locally for a test
 /// (`http://localhost:8787/v1/bug`), never the live one.
-pub(super) const BUG_SERVICE_VARIABLE: &str = "CUTCRAFT_BUG_URL";
+pub(super) const BUG_SERVICE_VARIABLE: &str = "POWERWHITTLE_BUG_URL";
 /// Points crash reports elsewhere, such as the service run locally for a test
 /// (`http://localhost:8787/v1/crash`), never the live one.
-pub(super) const CRASH_SERVICE_VARIABLE: &str = "CUTCRAFT_CRASH_URL";
+pub(super) const CRASH_SERVICE_VARIABLE: &str = "POWERWHITTLE_CRASH_URL";
 /// A shortcut being set: for which action, and what the last press gave when it was not taken
 /// straight away.
 #[derive(Clone, Debug, PartialEq, Eq)]

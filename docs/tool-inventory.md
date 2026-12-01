@@ -49,7 +49,7 @@ Position and the start page's Create a new file are Job Setup.
 | Weld, Subtract, Overlap, Offset | polygon union / difference / intersection / offset |
 | Profile, Pocket, V-Carve | polygon offsets (V-Carve: regions with holes) + contour moves + pass depths |
 | 3D Roughing, 3D Finishing | placed model + machining boundary + raster or offset lines dropped along (each move checked with the simulation) + follow |
-| 3D Pencil (Cut Craft only, beyond Aspire) | placed model + rest areas of the bits before + the tip surface's valleys traced into lines + offsets dropped along + follow |
+| 3D Pencil (PowerWhittle only, beyond Aspire) | placed model + rest areas of the bits before + the tip surface's valleys traced into lines + offsets dropped along + follow |
 | Recalculate All Toolpaths | Recalculate, for each toolpath |
 | Preview All Toolpaths | Preview Toolpath, for each toolpath, on fresh material |
 | Delete Layer | removing its vectors (as Delete does) + removing the layer |
@@ -123,7 +123,7 @@ say "not implemented yet".
   Select Vectors Inside (Edit ▸ Selection and the 2D right-click menu) adds what lies inside
   the selected closed shapes. Not yet in the 3D view.
 - Model: Add Zero Plane, Create Component from Bitmap / Visible Model / Toolpath Preview, Relief
-  from Photo (Cut Craft's own: Estimate Depth runs the optional Depth add-on on the chosen
+  from Photo (PowerWhittle's own: Estimate Depth runs the optional Depth add-on on the chosen
   photo, or a depth map made elsewhere is used as it is; background cut by colour and by
   depth, invert, fine detail, sharpen, smoothing, lift, soft edge and base shape it into a relief
   that follows its settings live; Only What the Bit Can Carve leaves what the bit picked from the
@@ -134,18 +134,18 @@ say "not implemented yet".
   the triangle count and largest error), Export as Grayscale Bitmap.
 - Machine: Install Post-Processor (real grbl / FluidNC posts load, rotary G93 ones included).
   Install Offline Package adds the machines in a package (`machines/*.json`: Genmitsu,
-  FoxAlien, Sienci, Carbide 3D, Two Trees hobby routers, on Cut Craft GRBL (mm), whose tool
+  FoxAlien, Sienci, Carbide 3D, Two Trees hobby routers, on PowerWhittle GRBL (mm), whose tool
   change pauses with M0), skipping names already there; Search for Machine Online opens
-  `machines/` in the repository. Cut Craft's own posts: FluidNC ATC (flat and wrapped A),
+  `machines/` in the repository. PowerWhittle's own posts: FluidNC ATC (flat and wrapped A),
   and for FluidNC ATC, GRBL (tool changes pause with M0) and Mach3 (`.tap`; T M6, G91.1
   arcs), in mm and inches: Arcs, Straight, and Rotary A, cylinder along X / Y with or without
   G93 (GRBL's named grblHAL; machines' old "Wrap Y / X to A" names are renamed on loading); all
-  written for Cut Craft (the variants were made from three templates; edit them together).
+  written for PowerWhittle (the variants were made from three templates; edit them together).
   Package machines list GRBL Arcs and Straight in mm and inches, Arcs in their units first.
   A machine's Firmware (GRBL 1.1, grblHAL, FluidNC, Mach3 / Mach4, Other; not picked, read
   from its Controller text, unknown = standard GRBL) decides whether it can have a 4th axis:
   standard GRBL has no 4th axis row at all (a tick kept from before shows a red warning linking to the choice). The 4th axis
-  (A) tick adds the G93 Rotary A twins of its Cut Craft posts; a rotary job saves through
+  (A) tick adds the G93 Rotary A twins of its PowerWhittle posts; a rotary job saves through
   the machine's post wrapping its side (Y for a cylinder along X), and is refused on a
   machine without the 4th axis, on standard GRBL, or without such a post. Flat jobs
   skip rotary posts. Its Rotary (4th axis) section sets where the axis lies, its centre
@@ -163,7 +163,7 @@ say "not implemented yet".
   is read from its lines; Inspect ▸ Edit Capabilities corrects it in `capabilities.json`
   beside the custom posts, keyed by file name (a deliberate addition: the reference lists
   posts by name only). Aspire's Machine ▸ Update Post-Processor
-  Database is left out on purpose (#511): Cut Craft's own posts come with Cut Craft, so Help ▸
+  Database is left out on purpose (#511): PowerWhittle's own posts come with PowerWhittle, so Help ▸
   Check for Updates brings the newest, and custom posts are read from their folder each time.
 - Job Setup: single-sided and rotary jobs. The form changes with the job type as Aspire's
   does: Width / Height / Thickness for a flat job; Length (L), Diameter (D) and the
@@ -172,7 +172,7 @@ say "not implemented yet".
   pictures (Material Setup too), and the post's `[Z_ORIGIN]` and the job sheet name them
   the same; Flip design is not done.
 - Save Toolpaths (a form, as Aspire's): the machine and its posts suiting the job (the
-  machine's default first, else Cut Craft's own FluidNC posts: tool changer, rotary jobs
+  machine's default first, else PowerWhittle's own FluidNC posts: tool changer, rotary jobs
   wrapped onto A in inverse time); the selected toolpath, the shown ones to one file, or each
   shown one to a file of its own (`name_N_Toolpath`), Group Where Possible putting toolpaths
   in a row with one tool together (labelled Merge Toolpaths in a Row That Use the Same Tool;
@@ -180,9 +180,9 @@ say "not implemented yet".
   Separate File for Each Tool (`name_N_Tool`; the default without a tool changer, and the
   only way with a post that cannot change tools), Tool Changer (ATC; the default with one,
   greyed without), or One File, Pause to Change the Tool (M0, the post's own tool change if
-  it already stops, else Cut Craft's). The checks before cutting are listed in the form;
+  it already stops, else PowerWhittle's). The checks before cutting are listed in the form;
   Save is greyed while any must be fixed.
-- Checks before saving (Cut Craft's own, `core/preflight`): the toolpaths are simulated in
+- Checks before saving (PowerWhittle's own, `core/preflight`): the toolpaths are simulated in
   cutting order. Errors stop the save: a rapid move into material still there (crash), a
   toolpath with no moves, no feed or plunge rate, toolpaths wider than the machine's bed or
   deeper than its Z travel. Warnings ask first (or go to the status bar, per Options): air
@@ -336,7 +336,7 @@ say "not implemented yet".
   corner. Active Tile (or a double-click on a tile while the form is open, shaded in the
   2D view) makes the preview cut only that tile's moves, at the machine's corner or, with
   Draw Toolpaths in Original Position, where the tile sits in the finished piece.
-- Gadgets ▸ Add-ons (Cut Craft's own): installs and updates add-ons from a GitHub
+- Gadgets ▸ Add-ons (PowerWhittle's own): installs and updates add-ons from a GitHub
   repository's newest release, official ones (Depth) listed with their repositories built in,
   signed ones straight away and unsigned ones after a warning.
 - Gadgets ▸ Wrapped Fluting Layout and Wrapped Spiral Layout (rotary jobs): flutes or
@@ -376,7 +376,7 @@ say "not implemented yet".
   ball nose, end mill, radiused end mill, V-bit, engraving (as a V-bit), tapered ball nose
   (its tip, taper and shank), drill (as an end mill marked Drill only, a tick beside its Tool Type: a toolpath form other than Drilling warns in red when it is picked, and so do the checks before cutting); one tool per material it has cutting data for.
   Form tools and diamond drags are skipped.
-- Checks before cutting (Cut Craft's own; Aspire has none): a toolpath deeper than its tool's
+- Checks before cutting (PowerWhittle's own; Aspire has none): a toolpath deeper than its tool's
   flute length (or with none set), a 3D finish whose taper cannot reach part of the model, and
   an STL's undercuts; shown when made, and Save Toolpaths asks before writing them.
 - Every toolpath strategy in `re/SPEC.md` (backlog item 19): Profile, Pocket, Drilling,
@@ -385,7 +385,7 @@ say "not implemented yet".
   Sketch Carving, 3D Roughing, 3D Finishing (with rest machining), Rounding (rotary), Laser
   Cut / Fill and Laser Picture (need a post with LASER_SUPPORT), Array Copy, Merged. What
   each leaves out is in its `re/SPEC.md` section.
-- 4-Axis Rotary Machining (Cut Craft's own, `rotary_machining_toolpath`): on a rotary job,
+- 4-Axis Rotary Machining (PowerWhittle's own, `rotary_machining_toolpath`): on a rotary job,
   rings round the model from A=0, each point dropped round the true turning axis (ball or
   flat bottom, allowance), Start/End along the axis, optional registration-mark notch at A=0.
   Strategies: Radial (over the axis), Off centre (bit held Offset mm to one side while A
@@ -396,7 +396,7 @@ say "not implemented yet".
   across axis (`[ACROSS]`, centre line + side from "+A turns") and Z. Posts without
   `[ACROSS]` refuse such toolpaths. A spiral pattern (needs a preview that wraps at the
   seam) is still to come; the model is radii round the axis, so true undercuts are not.
-- Rotary Roughing (Cut Craft's own, `rotary_roughing_toolpath`): on a rotary job, the bulk
+- Rotary Roughing (PowerWhittle's own, `rotary_roughing_toolpath`): on a rotary job, the bulk
   taken off a level at a time (the bit's pass depth) from the blank's swing down to the
   allowance above the model, all the way round at each level. Direction: Along the part (lines
   along the axis, A stepping the stepover at the outside) or Round the part (rings, stepping
@@ -406,7 +406,7 @@ say "not implemented yet".
   `whole_blank`). The holder is kept clear of the material left round each point along and of
   the chuck and tailstock (stops short, in red). Shares the carving engine
   (`crates/rotary-carving`) with 4-Axis Rotary Machining.
-- Rotary Finishing (Cut Craft's own, `rotary_finishing_toolpath`): on a rotary job, the bit
+- Rotary Finishing (PowerWhittle's own, `rotary_finishing_toolpath`): on a rotary job, the bit
   kept on the model all the way round, as low as it goes without touching it. Direction: Round
   the part (rings a finishing stepover apart, the usual) or Along the part (lines along the
   axis, A stepping round); Cut direction Climb / Conventional / Both; Bit held Over the axis or
@@ -419,14 +419,14 @@ say "not implemented yet".
   over the ball's width, at most 60°), the bit held across to stay over it, so flat faces are
   cut with A still. Spiral (the calculator choosing it over rings when quicker) is still to
   come.
-- Rotary Locked Angles (Cut Craft's own, `rotary_locked_angles_toolpath`): on a rotary job, A
+- Rotary Locked Angles (PowerWhittle's own, `rotary_locked_angles_toolpath`): on a rotary job, A
   locked at one angle after another (of every 15°), each picked where it reaches the most of
   what is left, and the side facing the bit finished back and forth along the part with A held
   still (`Work::locked_angles`, over `best_tilt` and `locked`). Most angles is the limit; it
   stops sooner when no angle reaches enough to be worth it (a square bar takes four). Cuts
   only what the toolpaths above it leave; says in red where the holder kept it from the model
   at every angle, and when the angles allowed ran out with more left.
-- Rotary Details (Cut Craft's own, `rotary_details_toolpath`): on a rotary job, rest machining
+- Rotary Details (PowerWhittle's own, `rotary_details_toolpath`): on a rotary job, rest machining
   for carved parts. Each of the Bits that finished before is run as a finish all the way round
   over a voxel copy of what is left (in thought), then the smaller detail bit goes round the
   part ring by ring where some is still left, then up to Most angles locked angles
@@ -446,7 +446,7 @@ say "not implemented yet".
   or at an angle typed in; round the sheet becomes the bit held across the face
   (`Toolpath::across`), depth from the face. Applied after the strategy, like rest machining,
   on Calculate and on recalculating.
-- Surfacing Toolpath (Cut Craft's own; Aspire flattens with a Pocket and no edges):
+- Surfacing Toolpath (PowerWhittle's own; Aspire flattens with a Pocket and no edges):
   flattens the whole material, the spoilboard (its size from the machine's bed) or the
   inside of selected closed vectors with a Surfacing Bit (new Tool Type, for spoilboard bits
   and fly cutters). Rows along X or Y, or a spiral in; overhang past every edge; climb or
@@ -464,7 +464,7 @@ say "not implemented yet".
   `SETUP_DRILL_BANK` / `FINAL_DRILL_BANK_ACTION` and either `DRILL_BANK_PATTERN` or
   `DRILL_BANK_EXTEND_DRILL` + `DRILL_BANK_RETRACT_DRILL` write it (`[DB]`, `[DBX]`, `[DBY]`,
   `[DL]`, `[CD]`); others refuse it, saying what is missing. Array Copy and Plate
-  Production move its plunges with it; Merged refuses it. Not done: a Cut Craft post with
+  Production move its plunges with it; Merged refuses it. Not done: a PowerWhittle post with
   drill bank blocks (none of the hobby controllers has one), a toolpath icon of its own (it
   borrows Drilling's), the simulation and time estimate count every hole as its own plunge,
   vector selection templates, projection onto the 3D model, and the bank in the Tool
@@ -508,10 +508,10 @@ say "not implemented yet".
   slopes and only the smallest clearance radius into the flat bottom, so the corners a round
   end mill misses are still cut.
 - 3D Finishing takes a list of tools and makes a toolpath for each (rest machining).
-- 3D Pencil Toolpath (Cut Craft only, beyond Aspire): a small ball nose along the valleys
+- 3D Pencil Toolpath (PowerWhittle only, beyond Aspire): a small ball nose along the valleys
   and inside corners the finishing bit left, with extra passes either side; see
   `re/SPEC.md` "3D Pencil Toolpath".
-- Posts: G2/G3 arcs (and helices) fitted to curves when the post has arc blocks, Cut Craft's
+- Posts: G2/G3 arcs (and helices) fitted to curves when the post has arc blocks, PowerWhittle's
   own FluidNC posts included; Plunge (Z2) and the Home / Start Position in Job Setup.
 - Tool Database form tools: Form Tool is a tool type whose cutting edge is a profile;
   Use Selected Vector takes it from the job's selected open vector (half the section,
@@ -532,21 +532,21 @@ say "not implemented yet".
   behind the model.
 - Drawing tab:
   - Select, Job Setup, Pan, Zoom Box, Zoom to Job, Zoom to Selection, Switch Layout.
-  - Polyline, Rectangle, Circle, Ellipse, Polygon, Star, Arc; Cut Craft's own Rectangle
+  - Polyline, Rectangle, Circle, Ellipse, Polygon, Star, Arc; PowerWhittle's own Rectangle
     from Center and Circle from Edge (the drag is the diameter).
-  - Toolbox tool groups (Cut Craft's own; Aspire shows every tool as a loose icon): tools
+  - Toolbox tool groups (PowerWhittle's own; Aspire shows every tool as a loose icon): tools
     that do one job different ways sit together in a box captioned with what they are for,
     every tool its own button (`crates/app/src/flyout.rs`). Options ▸ General ▸ Fold tool
     groups into one button (or a toolbox button's right-click menu) folds each box into a
     flyout button with an arrow in its corner, showing the one picked last; click the arrow,
     hold the button, or press Down on it for the rest. Folded: Drawing tab 78 buttons to 44,
     Modeling 23 to 20.
-  - Design sub-tabs (Cut Craft's own; Aspire runs every group down one page): File
+  - Design sub-tabs (PowerWhittle's own; Aspire runs every group down one page): File
     Operations and 2D View Control stay at the top; Create, Edit, Arrange and Model across
     the page each show a few groups (`DESIGN_SUBTABS` in `crates/app/src/gui.rs`). A tool
     run from a menu, a shortcut or Find Tool opens its sub-tab. Edit splits Aspire's Edit
     Objects into Select and Edit, and Join, Combine and Trim.
-  - Next-step guidance (Cut Craft's own): a box in the room under a page's icons names the
+  - Next-step guidance (PowerWhittle's own): a box in the room under a page's icons names the
     hovered tool, what it does and what to do next ("Select the closed vectors to pocket",
     "Drag from the centre out to the radius"); with nothing hovered, the tool in hand's. The
     status bar carries the same line, each tooltip ends with it, and a form opens with it
@@ -578,7 +578,7 @@ say "not implemented yet".
   - Draw Freehand: the whole drag path, smoothed into Béziers within a tolerance.
   - Create Vector Texture: wavy lines at an angle over the selected closed vectors or the
     job, max spacing with variation, wavelength, amplitude, noise and a seed; on the
-    current layer, or (Place Vectors on Layer) on the layer named, made if needed. Cut Craft
+    current layer, or (Place Vectors on Layer) on the layer named, made if needed. PowerWhittle
     adds decorative fills as other styles (Floral, Baroque, Western leaf, Frost, Snowflakes, Fractal,
     Stones, Ripples, Hammered, Bandanna) with a pattern size, a smallest gap kept between every line
     and the edge, and New variation; the fill follows the form live once applied (see SPEC,
@@ -677,7 +677,7 @@ say "not implemented yet".
     or distance with force even spacing; align, reverse, copies on a new layer).
   - Close / Extend Vector (a closing line, a smooth curve, both ends moved to a common
     point, or the end lines run on until they meet; max gap).
-  - Join Open Ends (Cut Craft's own): a circle on each open end; click one end, then the
+  - Join Open Ends (PowerWhittle's own): a circle on each open end; click one end, then the
     end to join it to, by Straight Line, Extend to Meet (both ends run on to a corner) or
     Arc (two arcs carrying on smoothly from each end); both ends of one vector close it.
     View ▸ Show Open Vector Ends puts the circles on at any time.
@@ -742,7 +742,7 @@ say "not implemented yet".
   show a crosshair pointer. Fixed Nudge Distance moves the selection with Ctrl and an arrow key (the arrows alone,
   with Shift, or with Ctrl and Shift move by the grid, half or a tenth). Intersections and
   cursor text are not done; the options last for the session.
-- Snaps that stay (Cut Craft's own, not in Aspire): a point placed on an End, Middle,
+- Snaps that stay (PowerWhittle's own, not in Aspire): a point placed on an End, Middle,
   Center, Shape center, material corner, Tangent or Perpendicular snap is kept there, saved
   with the job. When what it snapped to moves or changes, it follows; a Draw Line/Polyline
   point (or a node dragged onto a snap) stretches its line, any other drawn shape moves
@@ -822,7 +822,7 @@ say "not implemented yet".
   from the axis out. Not done: the rotation handles, moving the rotation axis, Resize
   material block.
 - Model ▸ Export as 3D Clipart: the selected components (baked into one, shaping and all)
-  saved as Cut Craft's own `.ccclip` (JSON); Import Component / 3D Model reads them back,
+  saved as PowerWhittle's own `.ccclip` (JSON); Import Component / 3D Model reads them back,
   centred on the job, on the first level. Aspire's `.3dclip` is encrypted (`re/SPEC.md`),
   so it is neither read nor written; the Clipart tab lists folders of your own files instead
   (and says how many locked Vectric files a folder has, and why they aren't shown).
@@ -888,7 +888,7 @@ say "not implemented yet".
     with the mouse, the per-section Smooth switch.
   - Turn and Spin: an open profile turned round the line between its ends, or spun round
     its left end, optionally scaled to an exact height, with name and combine mode.
-  - Create Decorative Relief (Cut Craft only): the Baroque or Western leaf scrolls of
+  - Create Decorative Relief (PowerWhittle only): the Baroque or Western leaf scrolls of
     Create Vector Texture raised as one component inside the selected closed vectors or the
     job: rounded bands, raised eyes, lobed leaves over them, domed flowers; height, pattern
     size, finishing bit (nothing finer than it), live New variation.
@@ -992,7 +992,7 @@ implemented yet" listed.)
   move, size, node edit, delete or edit; the rest fades; Esc or a double-click on empty space
   steps out (#378). Grouping leaves each member on its own layer; the right-click
   Ungroup ▸ puts them back as they were (onto Original Object Layers) or all onto the
-  current layer (Aspire's onto Group's Layer, as Cut Craft's groups have no layer).
+  current layer (Aspire's onto Group's Layer, as PowerWhittle's groups have no layer).
 - The Toolpath Drawing toggles (rapids, plunges, retracts, joins) last only for the session;
   the 3D view's toggles are kept with Options.
 - The 3D view draws the model solid down to the modeling plane on the GPU only; the CPU

@@ -1,4 +1,4 @@
-# What the vendor's video courses teach, and whether Cut Craft can do it
+# What the vendor's video courses teach, and whether PowerWhittle can do it
 
 Generated once from the course captions and the hand-checked capability table
 `docs/courses-capabilities.tsv`. The scripts that made it were removed; edit by hand.
@@ -11,12 +11,12 @@ most. *Videos* counts every video whose captions match a capability's pattern.
 
 ## Gaps, most used first
 
-| Rank | Capability | Cut Craft | Videos | Issue |
+| Rank | Capability | PowerWhittle | Videos | Issue |
 |---|---|---|---|---|
 
 ## Every capability
 
-| Capability | Cut Craft | Evidence or what is missing | Videos |
+| Capability | PowerWhittle | Evidence or what is missing | Videos |
 |---|---|---|---|
 | Job Setup: single, double-sided or rotary job, size, Z zero, XY datum, resolution, material | yes | job-setup command (sides, rotary, datum offset, resolution, colour, gaps, home) | 117 |
 | Material Setup: thickness, datum, Z zero, Z1 / Z2, home, model position (gap above / below, slider, Set model thickness) | yes | Material Setup form: thickness, Z zero, XY datum and offset, model position (gap above / below), model thickness (scales the model), Z1 / Z2 gaps, home; toolpath forms show no summary panel of it | 159 |
@@ -48,7 +48,7 @@ most. *Videos* counts every video whose captions match a capability's pattern.
 | Job notes (Edit ▸ Notes) shown on the job sheet | yes | notes command | 24 |
 | Array Copy Toolpath with minimise tool changes | yes | array-copy-toolpath command | 16 |
 | Merged Toolpath: ordering, merge by part, ungroup | yes | Merged Toolpath: the visible toolpaths of one tool as one; Ordering ticks Left to Right, Bottom to Top, Grid and Shortest Path, the quickest of those ticked kept; Merge By Part cuts each outermost closed cut with the cuts inside it, in the toolpath list's order within the part; right-click Ungroup takes the merged toolpath away and shows its sources again | 7 |
-| Interface: start page, tabs, pin / auto-hide, F11 / F12, 2D / 3D views, tile, view toggles | yes | Cut Craft's own layout with side tabs, top bar, split 2D / 3D views | 47 |
+| Interface: start page, tabs, pin / auto-hide, F11 / F12, 2D / 3D views, tile, view toggles | yes | PowerWhittle's own layout with side tabs, top bar, split 2D / 3D views | 47 |
 | Layers: active layer, colour, visibility, rename, move / copy to layer, new layer dialog | yes | layer commands and Layers tab | 230 |
 | Layers: lock, show only this / all but this, delete empty / visible, merge visible, drag to reorder, show layers on active sheet | yes | Layers: Activate, Show ▸ This / Only This / All But This / All, Hide, Lock / Unlock, Insert, Delete This / Visible / Invisible / Empty, Rename, Merge Visible, arrows to reorder, Show only layers used on this sheet | 18 |
 | Sheets: add, edit size per sheet, activate, copy / move vectors to a sheet, toolpaths per sheet | yes | Sheets tab: add (sized as the sheet asked from), edit, activate, show / hide, rename, delete; copy / move selected vectors to a sheet; copy a toolpath to a sheet | 11 |
@@ -62,7 +62,7 @@ most. *Videos* counts every video whose captions match a capability's pattern.
 | Freehand drawing with smoothness and stabilise | yes | Draw Freehand: Smoothing, Stabilize (a dead zone round the path's end, drawn as a circle while dragging; the pointer pulls from its edge) and End vector at cursor. No Tab to close, Ctrl to extend or join open vectors, or bitmap fade | 10 |
 | Create Vector Texture (angle, spacing, variation, waves, noise, own layer) | yes | Create Vector Texture: angle, max spacing and its variation, wavelength, amplitude, noise, seed, inside selected closed vectors or the job; Place Vectors on Layer with a name | 22 |
 | Draw Text: TrueType and single-line fonts, bold / italic, alignment, height, rotate, editable text | yes | draw-text command (system and .vfont fonts, text stays editable) | 52 |
-| Text spell checker (add / remove words) | yes | Draw Text spelling: the text checked against a Hunspell dictionary (Cut Craft's dictionaries folder, else the system's English one) with its prefix and suffix rules; words spelt wrong are listed under the form with suggestions one edit away to click, Add Word, and Remove Word for words added (kept in words.txt). Listed, not underlined in the text box | 4 |
+| Text spell checker (add / remove words) | yes | Draw Text spelling: the text checked against a Hunspell dictionary (PowerWhittle's dictionaries folder, else the system's English one) with its prefix and suffix rules; words spelt wrong are listed under the form with suggestions one edit away to click, Add Word, and Remove Word for words added (kept in words.txt). Listed, not underlined in the text box | 4 |
 | Interactive kerning and line spacing on placed text; Break Block into Lines | yes | With Draw Text open, a click between two letters pulls them together (Shift pushes apart, Ctrl by four steps, Alt every pair of the block), a click between two lines brings the lines together (Shift apart, Ctrl by more), a click elsewhere places the anchor; the text keeps the spacing when edited. Right-click ▸ Text ▸ Break Block into Lines makes a text per line where each line was. No arrow cursors over the gaps | 8 |
 | Bend a text line into an arc with handles | yes | Draw Text: with text selected, two green handles above and below it; dragging one up or down bends the line into an arc (its middle rises or falls with the pointer), dragging back flattens it; Arc angle and Arc rotation (about the arc's centre) typed in the form. The letters stay whole. No red / blue / white handles for rotating, radius and moving, and no kerning clicks on arched text | 2 |
 | Text on a Curve (size, spacing, position, offset, alignment, editable) | yes | text-on-a-curve: size, spacing, position, offset, alignment; stays editable (keeps its curve and settings) | 15 |
@@ -153,14 +153,14 @@ most. *Videos* counts every video whose captions match a capability's pattern.
 | Rotary import: full / flat model, scale to fit, move the rotation axis, interactive rotation | yes | Orientate 3D Model in a rotary job: full / flat model, scale to fit; Interactive Rotation (Drag turns: XYZ view, XYZ model, X, Y or Z; a drag in the 3D view adds to the fine turn, typed in degrees too) and Rotation Axis Movement (Drag moves the axis: a pan drag moves the model off the axis; Across and Up typed too). The 3D view does not swing to look along the chosen axis | 10 |
 | Vector Unwrapper (rotary) | yes | vector-unwrapper command | 17 |
 | Celtic Weave Creator gadget | yes | celtic-weave command | 1 |
-| Gadgets: DXF Batch Processor, Setup Sheet Editor and other Lua gadgets | out of scope | the Lua gadget API is the vendor's; DXF batch import could be built as Cut Craft's own | 25 |
+| Gadgets: DXF Batch Processor, Setup Sheet Editor and other Lua gadgets | out of scope | the Lua gadget API is the vendor's; DXF batch import could be built as PowerWhittle's own | 25 |
 | Import toolpaths from Machinist / Cut3D / PhotoVCarve (.tp) | out of scope | vendor formats | 5 |
 | Application data folder | yes | File ▸ Open Application Data Folder | 8 |
 | What's-new overviews of a vendor release | out of scope | release notes, not a capability | 11 |
 
 ## Every course and video
 
-| Course | Video | Capability | Cut Craft |
+| Course | Video | Capability | PowerWhittle |
 |---|---|---|---|
 | Toolpath FAQ's \| V12 Tutorials | [How to set-up your material in Vectric software \| Toolpath FAQ's \| V12 Tutorials](https://www.youtube.com/watch?v=YNfSato4LvM) | Material Setup: thickness, datum, Z zero, Z1 / Z2, home, model position (gap above / below, slider, Set model thickness) | yes |
 | Toolpath FAQ's \| V12 Tutorials | [How to use the tool database in Vectric software \| Toolpath FAQ's \| V12 Tutorials](https://www.youtube.com/watch?v=0FkoKHrktJE) | Tool Database: tools by material and machine, cutting data, groups, import / export | yes |

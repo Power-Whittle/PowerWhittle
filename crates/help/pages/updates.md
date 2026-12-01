@@ -100,9 +100,9 @@ and that address still leads there, so older copies keep finding updates with no
 on your side. Every download is checked against PowerWhittle's own signature before anything is
 installed.
 
-## Settings from Cut Craft
+## Settings from CutCraft
 
-The first time PowerWhittle starts after the update from Cut Craft, it copies Cut Craft's
+The first time PowerWhittle starts after the update from CutCraft, it copies CutCraft's
 settings folder into its own (`cut-craft` into `powerwhittle`, in the places listed under
 [Backups](help:backups)). The old folder is left as it was. A link in it, such as a `fonts`
 link to a folder somewhere else, comes over as the same link, even if that folder has since
@@ -127,7 +127,7 @@ can paste it into a terminal:
 - **Flatpak**: download the new `.flatpak` file from the release page, then open it, or run
   `flatpak install --user` with its name in the folder you saved it to.
 - **Mac**: PowerWhittle tells you when a new version's `.dmg` is ready. Download it and drag
-  PowerWhittle to Applications again. If Applications still has **Cut Craft**, this app's old
+  PowerWhittle to Applications again. If Applications still has **CutCraft**, this app's old
   name, move that one to the Trash: your settings and jobs stay where they are.
 - **Built from the source code**: `git pull`, then `cargo build --release`.
 

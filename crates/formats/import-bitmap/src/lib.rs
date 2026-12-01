@@ -277,11 +277,11 @@ mod tests {
         assert!(b.depth[3] > b.depth[1], "finer than a grey level");
     }
 
-    /// A real 16-bit depth map, `depth.png` in the folder `CUT_CRAFT_VENDOR_FILES` names (not
+    /// A real 16-bit depth map, `depth.png` in the folder `POWERWHITTLE_VENDOR_FILES` names (not
     /// part of the repo).
     #[test]
     fn a_real_depth_map_keeps_its_levels_when_given() {
-        let Some(dir) = std::env::var_os("CUT_CRAFT_VENDOR_FILES") else {
+        let Some(dir) = cut_craft_env::var_os("POWERWHITTLE_VENDOR_FILES") else {
             return;
         };
         let Ok(bytes) = std::fs::read(std::path::Path::new(&dir).join("depth.png")) else {

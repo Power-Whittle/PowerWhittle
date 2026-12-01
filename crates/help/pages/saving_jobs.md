@@ -67,9 +67,9 @@ Open a file **with PowerWhittle** from your file manager (**Open With**, or drag
 icon) and PowerWhittle starts with it:
 
 - A job (`.pwjob`) opens. So does a job saved before the app was called PowerWhittle, when
-  it was Cut Craft (`.ccjob`): it is the very same file under its old name, and it stays
+  it was CutCraft (`.ccjob`): it is the very same file under its old name, and it stays
   that name if you save it again.
-- A job template (`.pwjobt`, or `.ccjobt` from Cut Craft) opens as a new, unsaved job, so
+- A job template (`.pwjobt`, or `.ccjobt` from CutCraft) opens as a new, unsaved job, so
   saving it asks where and never changes the template.
 - A drawing or picture (DXF, SVG, PNG, JPG and the rest) is brought into a new, blank job.
   Change the material's size to fit it with [Set Up Material](help:setup_material).

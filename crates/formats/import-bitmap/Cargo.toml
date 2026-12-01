@@ -12,6 +12,7 @@ image.workspace = true
 tiff = "0.11"
 
 [dev-dependencies]
+cut-craft-env.workspace = true
 cut-craft-core = { workspace = true, features = ["testing"] }
 
 [lints]

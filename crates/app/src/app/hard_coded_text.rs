@@ -348,7 +348,7 @@ fn baseline() -> BTreeMap<String, usize> {
     known
 }
 
-/// The baseline's text, for a fresh start: `CUT_CRAFT_WRITE_TEXT_BASELINE=1`.
+/// The baseline's text, for a fresh start: `POWERWHITTLE_WRITE_TEXT_BASELINE=1`.
 fn written(found: &BTreeMap<String, usize>) -> String {
     let mut out = String::from(
         "# Text written straight into the app's code, waiting to move into\n\
@@ -371,7 +371,7 @@ fn written(found: &BTreeMap<String, usize>) -> String {
 #[test]
 fn warns_of_new_text_written_into_the_code() {
     let found = hard_coded();
-    if std::env::var_os("CUT_CRAFT_WRITE_TEXT_BASELINE").is_some() {
+    if cut_craft_env::var_os("POWERWHITTLE_WRITE_TEXT_BASELINE").is_some() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n/hard-coded-baseline.txt");
         std::fs::write(path, written(&found)).unwrap();
         return;

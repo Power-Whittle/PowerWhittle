@@ -1,11 +1,12 @@
-# Cut Craft
+# PowerWhittle
 
 A desktop app for designing 2D and 3D work and turning it into CNC toolpaths and G-code.
 Draw vectors, build relief models, pick bits from a bit library, preview the cut in 3D and
 save G-code for your machine, all in one window. Written in Rust; runs on Linux, macOS and Windows.
 
-Cut Craft is free for people and one-person businesses, even to make things to sell (see [License](#license)). It is an early **alpha**: expect rough edges, and
-please report them (see [Reporting bugs](#reporting-bugs)).
+PowerWhittle is free for people and one-person businesses, even to make things to sell (see [License](#license)). It is an early **alpha**: expect rough edges, and
+please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCraft up to version
+0.7.9; jobs, settings and add-ons from then carry over by themselves.
 
 ![The 2D view with shapes drawn on a new job](docs/screenshots/02-design-2d.png)
 
@@ -105,12 +106,12 @@ please report them (see [Reporting bugs](#reporting-bugs)).
 - **Automatic tool changers**: give a machine its slots, load tools into them in Machine ▸
   Tool Changer (by hand, or by bit number), and the G-code calls each bit by its slot.
   Without a changer, a tool's own number is used. Saving refuses tools that aren't loaded.
-- **Post-Processor Management**: Cut Craft's own grbl / FluidNC posts (flat, and rotary on
+- **Post-Processor Management**: PowerWhittle's own grbl / FluidNC posts (flat, and rotary on
   A), plus any `.pp` post-processor you install or customise.
 
 ### Files
 
-- Jobs (`.ccjob`) and templates; Recent Files on the start page. Models, pictures and
+- Jobs (`.pwjob`; `.ccjob` from CutCraft and older `.ajob` still open) and templates; Recent Files on the start page. Models, pictures and
   toolpaths are stored packed, so a job with a dense 3D toolpath is a fraction of the size it
   was; jobs saved by earlier builds still open.
 - Every file is written whole: a save that fails (a full disk, a crash) leaves the old file as
@@ -236,7 +237,7 @@ can be opened again later from the File Operations group.
   Report a Bug, the Help windows) open in windows of their own, so they can sit beside the
   main window or on another screen.
 - **Ctrl + X / C / V** cut, copy and paste the selected vectors. Copy puts them on the system
-  clipboard, so a second Cut Craft window can paste them.
+  clipboard, so a second PowerWhittle window can paste them.
 - **Units:** the `mm` / `in` button at the right of the status bar, or **Edit ▸ Units**,
   switches the whole job between millimetres and inches: the material, depths, tab
   heights, every length reads in the new units and the part stays the same size. Each
@@ -246,14 +247,14 @@ can be opened again later from the File Operations group.
 
 | Dropped on the window | What happens |
 |---|---|
-| `.ccjob` or a template | Opens (asking first about unsaved work) |
+| `.pwjob` (or `.ccjob`) or a template | Opens (asking first about unsaved work) |
 | `.stl` | Opens the 3D model import, with the model already in the scene |
 | Pictures (PNG, JPG, GIF, BMP, TIFF; 16-bit and float depth maps too) | Imported as a picture |
 | DXF, SVG and other files Import reads | Imported |
 | `.pp` | Installed as a post-processor |
 | `.vtdb`, `.tools` | Bits added to the Bit Library |
 
-On Linux, Cut Craft opens through XWayland on a Wayland desktop, since that is where dropped
+On Linux, PowerWhittle opens through XWayland on a Wayland desktop, since that is where dropped
 files reach it. **Edit ▸ Options ▸ Use Wayland directly** turns this off (without drag and drop).
 
 ### Machines, tools and G-code
@@ -262,7 +263,7 @@ files reach it. **Edit ▸ Options ▸ Use Wayland directly** turns this off (wi
    changer** and set its slots if it has one.
 2. **Toolpaths ▸ Bit Library:** add or import your bits; load them into the tool changer's
    slots.
-3. **Machine ▸ Install Post-Processor** (or drop a `.pp` on the window) if Cut Craft's own
+3. **Machine ▸ Install Post-Processor** (or drop a `.pp` on the window) if PowerWhittle's own
    FluidNC post doesn't suit your controller; make it the machine's default.
 4. Make toolpaths, preview them, then **Save Toolpaths**. The G-code goes through the active
    machine's default post.
@@ -277,7 +278,7 @@ or `~/Library/Application Support/powerwhittle` (macOS).
 ## Reporting bugs
 
 Right-click anywhere and choose **Report a Bug Here…**. Give the report a title and say what
-went wrong. Cut Craft adds, without you doing anything:
+went wrong. PowerWhittle adds, without you doing anything:
 
 - the parts of the window under the pointer, each with the source file and line that draws it;
 - what the app was doing (the screen, view, open tool, job size and contents) and the build;
@@ -315,8 +316,9 @@ git config core.hooksPath .githooks
 ```
 
 The tests that try real vendor files (`.vtdb` and Fusion `.tools` libraries, a 16-bit
-`depth.png`) read them from the folder `CUT_CRAFT_VENDOR_FILES` names, and pass silently
-when it is unset.
+`depth.png`) read them from the folder `POWERWHITTLE_VENDOR_FILES` names, and pass silently
+when it is unset. Every `POWERWHITTLE_` variable is still read under its name from before the
+rename too (`CUT_CRAFT_…` or `CUTCRAFT_…`).
 
 ### Release builds
 
@@ -354,21 +356,21 @@ Help ▸ About lists the repository's contributors on GitHub, built in from
 
 ### Icons
 
-The icons are drawn for Cut Craft and kept in `assets/icons` as transparent PNGs, built into
+The icons are drawn for PowerWhittle and kept in `assets/icons` as transparent PNGs, built into
 the program so nothing has to travel beside it. A new icon is added to that folder as a PNG
 like the others.
 
-`CUT_CRAFT_ICON_DIR` points Cut Craft at a folder instead while icons are being worked on; an
+`POWERWHITTLE_ICON_DIR` points PowerWhittle at a folder instead while icons are being worked on; an
 icon that is missing leaves its button showing its name, and everything still works. The
 third-party icons and models are credited under **Help ▸ Credits** (the `credits` folder).
 
 ## Acknowledgements
 
-Cut Craft was inspired by **Vectric Aspire**, and our thanks go to Vectric for it. Cut Craft
+PowerWhittle was inspired by **Vectric Aspire**, and our thanks go to Vectric for it. PowerWhittle
 follows Aspire's workflow so Aspire users feel at home, but it is an independent program
 written from scratch in Rust: it is not affiliated with or endorsed by Vectric, and it uses none
 of Vectric's code. Versions 0.1.0 to 0.2.1 used icons traced from Aspire's as stand-ins; every
-icon since 0.2.2 is drawn for Cut Craft. Vectric and Aspire are trademarks of their respective owners. More in
+icon since 0.2.2 is drawn for PowerWhittle. Vectric and Aspire are trademarks of their respective owners. More in
 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 
 ## How the code is laid out
@@ -396,20 +398,20 @@ the same for every tool. What every tool is built from, and what is still to bui
 
 ## License
 
-Cut Craft is **source-available**, not open source or FOSS. It is licensed under the
+PowerWhittle is **source-available**, not open source or FOSS. It is licensed under the
 [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with one
 extra permission, the *Cut Craft Additional Permission*; the full terms are in
 [LICENSE](LICENSE).
 
-- **People and one-person businesses** (one owner, no employees) may use Cut Craft free of
+- **People and one-person businesses** (one owner, no employees) may use PowerWhittle free of
   charge for any purpose, including designing, making and selling things with it.
 - **Larger businesses** may use it for noncommercial purposes only. Charities, schools, public
   research bodies and government institutions may use it too.
-- **Nobody may** share, sell, rent or sublicense Cut Craft itself, or change it, except to offer
+- **Nobody may** share, sell, rent or sublicense PowerWhittle itself, or change it, except to offer
   changes back to the project (pull requests and translations are welcome). Download it from
   this repository's releases.
 
-What you make with Cut Craft (designs, G-code, the things you cut) is yours.
+What you make with PowerWhittle (designs, G-code, the things you cut) is yours.
 
 Third-party libraries, icons and models keep their own licenses. They are credited, with each
 license in full, under **Help ▸ Credits** and in the [`credits`](credits) folder that ships with

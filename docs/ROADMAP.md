@@ -1,4 +1,4 @@
-# Cut Craft: road to 1.0
+# PowerWhittle: road to 1.0
 
 Updated **2026-11-26**, at version **0.7.6**. The older feature-status roadmap (version 0.4.2)
 is kept in `docs/feature-status-2026-11-01.md`.
@@ -71,7 +71,7 @@ pictures.
 | 2.3d | Both views at once: a split with a divider to drag (past the edge to show one view) and ⇄ to swap places, plus picture in picture (the other view small in a corner, dragged to any corner, ⇄ to make it the big one) | Done (#705) |
 | 2.3e | Did You Know tips get weights and come up unseen first (which were seen is kept on each computer only); a Canvas tip with Try Canvas comes up more often, not for those already in Canvas | Done (#711) |
 | 2.3f | Toolbars of your own: right-click any tool or group ▸ Add to Toolbar (New Toolbar makes "My Tools"); each shows in every layout (a Ribbon and Canvas tab, a Rail button, a Classic section) or floats over the drawing where you leave it; drag or right-click to reorder, rename, delete. Favourites stay as they are | Done (#720) |
-| 2.3g | Settings backup before the layout switch: Help ▸ Back Up Settings saves one `.ccbackup` file, and Cut Craft backs up by itself before updates, layout changes, first-time setup again and library rewrites, plus weekly (keeps 10). Restore with a preview (Merge or Replace per part) is stage 2 | Stage 1 done (#721); restore 28 Nov to 3 Dec |
+| 2.3g | Settings backup before the layout switch: Help ▸ Back Up Settings saves one `.ccbackup` file, and PowerWhittle backs up by itself before updates, layout changes, first-time setup again and library rewrites, plus weekly (keeps 10). Restore with a preview (Merge or Replace per part) is stage 2 | Stage 1 done (#721); restore 28 Nov to 3 Dec |
 | 2.3h | One button per shape: Draw Rectangle (Corner or Center) and Draw Circle (Center or Edge) each have one button, with **Draw from** at the top of the form picking the way and the button opening the way picked last. A setting gives each way its own button again | PR open |
 | 2.3i | Bars you can move: every bar (your toolbars, the Canvas palette) gets a grip of dots, no words. Drag it to move a floating bar; right-click for Snap to Top/Bottom/Left/Right, Float, Lock Position, Turn, Detach/Attach to Header. Snapped bars push the drawing over or lie over it (a setting); new toolbars float (a setting). Then Favourites becomes the first toolbar (renamable, never deleted) with Add to each bar on every right-click, and a Customize Toolbars window. An empty Favourites bar is not shown until its first tool | Done (#784, #786, #787, #788; empty bar hidden: this PR) |
 | 2.3j | Announcements: a window at the first start of each day an announcement is meant for (in place of that start's tip), with Don't show this again per note and a switch in Settings; Help ▸ Announcements rereads them. Bundled ones ship in Fluent with a release (first: the PowerWhittle heads-up); hand-written notes with a date or range go in `announcements.md` on main and are read from GitHub at start | In review |
@@ -124,8 +124,8 @@ credits list is generated and checked by CI.
 | 5.1 | PolyForm Strict plus the any-use grant, generated credits folder, Help ▸ Credits window | Done (#684) |
 | 5.2 | Move off the one MPL dependency (usvg 0.37 to 0.45); add missing licence fields on two rotary crates | Not started (with 1.3); 2 to 5 Dec |
 | 5.3 | Update README, About text and landing page to the new terms and name | Not started; 12 to 16 Dec, after 5.4 |
-| 5.4 | Rename the app to PowerWhittle: Matthew decided on 2026-11-26 that 1.0 launches under that name | Waiting on Matthew (build go); 2 to 15 Dec |
-| 5.5 | PowerWhittle logo on the start page: an orange P and a teal W with the router bit between them, in the Cut Craft logo's hexagon (the app icon has no letters and stays) | In review |
+| 5.4 | Rename the app to PowerWhittle: Matthew decided on 2026-11-26 that 1.0 launches under that name. App, settings folder, `.pwjob`, updater and repo done in 0.7.10; docs, `POWERWHITTLE_` variables (old names still read) and help this PR; crate names next (own PR); LICENSE heading waiting on Matthew | In progress; 1 to 3 Dec |
+| 5.5 | PowerWhittle logo on the start page: an orange P and a teal W with the router bit between them, in the PowerWhittle logo's hexagon (the app icon has no letters and stays) | In review |
 
 ## After 1.0
 

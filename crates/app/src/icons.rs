@@ -1,6 +1,6 @@
 //! Tool icons, built into the program from `assets/icons` (original drawings, and a few
 //! credited PNGs; all in git), or read
-//! from the folder `CUT_CRAFT_ICON_DIR` names while icons are being worked on.
+//! from the folder `POWERWHITTLE_ICON_DIR` names while icons are being worked on.
 
 use eframe::egui;
 use std::collections::HashMap;
@@ -84,9 +84,9 @@ impl Icons {
         icons
     }
 
-    /// The built-in icons, unless `CUT_CRAFT_ICON_DIR` names a folder to read instead.
+    /// The built-in icons, unless `POWERWHITTLE_ICON_DIR` names a folder to read instead.
     pub fn default_set() -> Self {
-        match std::env::var_os("CUT_CRAFT_ICON_DIR") {
+        match cut_craft_env::var_os("POWERWHITTLE_ICON_DIR") {
             Some(dir) => Self::load(Path::new(&dir)),
             None => Self::built_in(),
         }

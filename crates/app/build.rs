@@ -1,4 +1,4 @@
-//! Puts the commit PowerWhittle is built from into bug reports (`CUT_CRAFT_COMMIT`), lists
+//! Puts the commit PowerWhittle is built from into bug reports (`POWERWHITTLE_COMMIT`), lists
 //! every icon under `assets/icons` for `include_bytes!`, so the program carries its icons, and
 //! gathers what each command does (the first sentence of its crate's docs) for the status
 //! bar. On Windows it also builds the app icon and name into `cut-craft.exe`.
@@ -14,7 +14,7 @@ fn main() {
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned());
     if let Some(commit) = commit {
-        println!("cargo:rustc-env=CUT_CRAFT_COMMIT={commit}");
+        println!("cargo:rustc-env=POWERWHITTLE_COMMIT={commit}");
     }
     println!("cargo:rerun-if-changed=../../.git/HEAD");
     println!("cargo:rerun-if-changed=../../.git/refs/heads");

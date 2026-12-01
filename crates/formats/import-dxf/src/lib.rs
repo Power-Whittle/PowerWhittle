@@ -989,7 +989,7 @@ mod tests {
         // aztec6inch v2.dxf (11 MB, not kept here) when it was looked into: 2980 closed
         // POLYLINEs of 114,840 VERTEXes in all, nothing else, 6 x 6 with no units; the SVG
         // saved with it imports as 2980 closed vectors, 152.4 mm square
-        let Ok(path) = std::env::var("CUT_CRAFT_AZTEC_DXF") else {
+        let Some(path) = cut_craft_env::var_os("POWERWHITTLE_AZTEC_DXF") else {
             return;
         };
         let bytes = std::fs::read(path).unwrap();

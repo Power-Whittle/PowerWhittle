@@ -16,8 +16,9 @@ use std::sync::mpsc;
 /// The add-on's id: its folder under the add-ons folder.
 pub const ADDON_ID: &str = "borders";
 /// The environment variable the add-on reads the key from (never its command line, where
-/// other programs could read it).
-pub const KEY_VARIABLE: &str = "CUTCRAFT_GOOGLE_API_KEY";
+/// other programs could read it). Add-ons made before the rename read it under its old names
+/// (`cut_craft_env::names`), so it is handed over under every one.
+pub const KEY_VARIABLE: &str = "POWERWHITTLE_GOOGLE_API_KEY";
 /// Where people get a key of their own.
 pub const KEY_PAGE: &str = "https://aistudio.google.com/apikey";
 
@@ -310,15 +311,23 @@ impl Drop for Scratch {
     }
 }
 
+/// Puts the key in `command`'s environment under every name an add-on may read it by, or,
+/// with no key, takes away any it would have inherited.
+fn pass_key(command: &mut std::process::Command, key: Option<&str>) {
+    for name in cut_craft_env::names(KEY_VARIABLE) {
+        match key {
+            Some(key) => command.env(name, key),
+            None => command.env_remove(name),
+        };
+    }
+}
+
 /// Runs `program` with `args`, the key (if any) in its environment only, with no console
 /// window flashing up; what it said on failure is the error.
 pub fn run_program(program: &Path, args: &[OsString], key: Option<&str>) -> Result<(), String> {
     let mut command = std::process::Command::new(program);
     command.args(args);
-    match key {
-        Some(key) => command.env(KEY_VARIABLE, key),
-        None => command.env_remove(KEY_VARIABLE),
-    };
+    pass_key(&mut command, key);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -392,6 +401,44 @@ impl Generating {
 mod tests {
     use super::*;
     use std::cell::RefCell;
+
+    fn environment(command: &std::process::Command) -> Vec<(String, Option<String>)> {
+        command
+            .get_envs()
+            .map(|(k, v)| {
+                (
+                    k.to_string_lossy().into_owned(),
+                    v.map(|v| v.to_string_lossy().into_owned()),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_key_goes_to_new_and_old_add_ons_alike() {
+        let mut command = std::process::Command::new("borders");
+        pass_key(&mut command, Some("abc"));
+        let env = environment(&command);
+        for name in [
+            "POWERWHITTLE_GOOGLE_API_KEY",
+            "CUT_CRAFT_GOOGLE_API_KEY",
+            "CUTCRAFT_GOOGLE_API_KEY",
+        ] {
+            assert!(
+                env.contains(&(name.into(), Some("abc".into()))),
+                "{name}: {env:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn with_no_key_none_is_inherited_under_any_name() {
+        let mut command = std::process::Command::new("borders");
+        pass_key(&mut command, None);
+        let env = environment(&command);
+        assert_eq!(env.len(), 3);
+        assert!(env.iter().all(|(_, v)| v.is_none()), "{env:?}");
+    }
 
     fn temp(name: &str) -> PathBuf {
         let dir =
