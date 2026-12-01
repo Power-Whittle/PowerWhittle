@@ -12,3 +12,6 @@ yagni-find-hint = Find a tool…
 yagni-all-on = All on
 yagni-all-off = All off
 yagni-none-found = No drawing tool's name holds that.
+yagni-close-up = Close up slider in toolpath previews
+    .tooltip = Adds a second slider under Progress while a preview plays
+yagni-close-up-about = A slider that moves the bit through just the 2 minutes of machine time either side of where it is, to go back and forth over one spot. Progress already moves it through the whole preview.

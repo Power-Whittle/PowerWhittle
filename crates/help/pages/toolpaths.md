@@ -174,8 +174,12 @@ the job; what happens to G-code files saved before is set when you save them
 ![The Profile form after Calculate was pressed again with nothing changed: Already up to date, and Calculate as New above Calculate](pictures/calculate-again.png)
 
 While a preview plays, its controls sit over the 2D and 3D views: Pause or Run, Single
-Step, Run to Retract, Stop, the speed, Progress to drag the bit along the whole job, and
-Close up to drag it back and forth over the few minutes either side of where it is. At
+Step, Run to Retract, Stop, the speed, and Progress to drag the bit along everything being
+previewed. When the job has more than one toolpath, the line under the controls also says
+which toolpath the bit is in and how far through the whole job that is, so previewing one
+toolpath still shows where it falls among the rest. A finer Close up slider, for going back
+and forth over the 2 minutes either side of the bit, can be switched on under YAGNI features
+([Settings](help:settings)). At
 Speed ×1 the preview plays as fast as the machine would cut: each move at its bit's feed
 or plunge rate, rapids at the Toolpath Summary's rapid rate. A preview starts at ×10, ten
 times faster than the machine; the slider goes from ×0.25 to ×1000, and Options sets where

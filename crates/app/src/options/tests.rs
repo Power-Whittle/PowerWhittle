@@ -1119,3 +1119,13 @@ fn yagni_switches_left_alone_are_not_written() {
     let text = serde_json::to_value(Options::default()).unwrap();
     assert_eq!(text["yagni"], serde_json::json!({}));
 }
+
+#[test]
+fn the_close_up_slider_shows_only_with_its_switch_and_the_master_on() {
+    let mut y = Yagni::default();
+    assert!(!y.close_up(), "off for a new user");
+    y.close_up = true;
+    assert!(!y.close_up(), "the master hides it");
+    y.on = true;
+    assert!(y.close_up());
+}

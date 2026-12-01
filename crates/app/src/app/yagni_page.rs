@@ -2,7 +2,7 @@
 //! kept but hidden until switched on ([`crate::options::Yagni`]). A master switch hides them
 //! all without forgetting each one's own; under it, Redundant editing tool save and recall:
 //! a switch for each drawing tool's saved settings, found by name and grouped as the
-//! shortcuts are.
+//! shortcuts are; and the preview's Close up slider.
 
 use super::CutCraftApp;
 use super::shortcut_groups::{Grouping, ShortcutGroup};
@@ -77,6 +77,12 @@ pub(super) fn section(
                 ui.weak(tr!("yagni-master-off"));
             }
             tool_switches(ui, &mut edited, tools, name);
+        });
+        ui.group(|ui| {
+            ui.set_width(ui.available_width());
+            ui.checkbox(&mut edited.close_up, tr!("yagni-close-up"))
+                .on_hover_text(tr!("yagni-close-up.tooltip"));
+            ui.label(tr!("yagni-close-up-about"));
         });
     });
     (edited != *yagni).then_some(edited)

@@ -344,6 +344,27 @@ impl Playback {
         self.ends.get(i).copied().unwrap_or(self.length())
     }
 
+    /// Which of its toolpaths (by its place in the list played) the tool is in, and how far
+    /// through that toolpath's time it is (0 to 1).
+    pub fn toolpath_at(&self) -> Option<(usize, f64)> {
+        let (i, _) = self.locate(self.at)?;
+        let k = self.steps[i].tool;
+        let first = self.steps.partition_point(|s| s.tool < k);
+        let last = self.steps.partition_point(|s| s.tool <= k);
+        let begin = if first == 0 {
+            0.0
+        } else {
+            self.ends[first - 1]
+        };
+        let end = self.ends[last - 1];
+        let into = if end > begin {
+            ((self.at - begin) / (end - begin)).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        Some((k, into))
+    }
+
     /// Where the tool next lifts out of the material (Run to Retract): the end of the next
     /// rapid or upward move that leaves the cut, else the end.
     pub fn next_retract(&self) -> f64 {
@@ -470,6 +491,20 @@ mod tests {
         let seconds = 7.0 / 2.0 + 80.0 / 20.0 + 7.0 / 100.0;
         assert!((p.length() - seconds).abs() < 1e-9, "{} s", p.length());
         assert!((p.next_step() - 3.5).abs() < 1e-9, "the plunge takes 3.5 s");
+    }
+
+    #[test]
+    fn it_says_which_toolpath_the_tool_is_in_and_how_far_through() {
+        let (start, toolpath) = line();
+        // two of the line, 94 s each
+        let mut p = Playback::new(start, &[&toolpath, &toolpath], 60.0);
+        assert_eq!(p.toolpath_at(), Some((0, 0.0)), "at the start");
+        p.seek(47.0);
+        assert_eq!(p.toolpath_at(), Some((0, 0.5)), "half through the first");
+        p.seek(94.0 + 47.0);
+        assert_eq!(p.toolpath_at(), Some((1, 0.5)), "half through the second");
+        p.seek(p.length());
+        assert_eq!(p.toolpath_at(), Some((1, 1.0)), "at the end");
     }
 
     #[test]

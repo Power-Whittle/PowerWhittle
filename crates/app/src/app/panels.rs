@@ -425,54 +425,50 @@ fn step_heading(ui: &mut egui::Ui, n: u8, text: &str) {
 }
 
 /// The line under a preview's controls: where the tool is being sent and how far it has
-/// got, else how long the rest takes at this speed, with how to stop.
+/// got, else how long the rest takes at this speed, with how to stop. `close_up` when the
+/// Close up slider shows too.
 fn playback_note(
     at: f64,
     length: f64,
     goal: Option<f64>,
-    playing: bool,
-    kept: bool,
+    (playing, kept, close_up): (bool, bool, bool),
     speed: f64,
 ) -> String {
     let percent = |d: f64| {
-        if length > 0.0 {
-            d / length * 100.0
-        } else {
-            100.0
-        }
+        format!(
+            "{:.0}",
+            if length > 0.0 {
+                d / length * 100.0
+            } else {
+                100.0
+            }
+        )
     };
     match goal {
-        Some(goal) => format!(
-            "Cutting up to {:.0}%: {:.0}% so far. Stop (Esc) stops it here",
-            percent(goal),
-            percent(at)
+        Some(goal) => tr!(
+            "panels-note-cutting-up-to",
+            goal = percent(goal),
+            done = percent(at)
         ),
         None if playing => {
             let left = (length - at).max(0.0);
-            let watch = if (speed - 1.0).abs() < 1e-9 {
-                String::new()
+            let left_text = crate::busy::seconds(left);
+            if (speed - 1.0).abs() < 1e-9 {
+                tr!("panels-note-time-left", left = left_text)
             } else {
-                format!(
-                    ", {} at ×{}",
-                    crate::busy::seconds(left / speed),
-                    times(speed)
+                tr!(
+                    "panels-note-time-left-watch",
+                    left = left_text,
+                    watch = crate::busy::seconds(left / speed),
+                    speed = times(speed)
                 )
-            };
-            format!(
-                "Machine time left: about {}{watch}. Speed it up, drag Progress on, or Stop \
-                 (Esc) to keep what is cut",
-                crate::busy::seconds(left)
-            )
+            }
         }
-        None if kept && at >= length => {
-            "Played through. Drag Progress or Close up to look back over it; Run plays it again"
-                .to_owned()
-        }
-        None if kept => format!(
-            "Stopped at {:.0}%. Drag Progress or Close up to look again; Run goes on",
-            percent(at)
-        ),
-        None => "Paused. Run goes on; Stop (Esc) keeps what is cut".to_owned(),
+        None if kept && at >= length && close_up => tr!("panels-note-played-through-close-up"),
+        None if kept && at >= length => tr!("panels-note-played-through"),
+        None if kept && close_up => tr!("panels-note-stopped-close-up", done = percent(at)),
+        None if kept => tr!("panels-note-stopped", done = percent(at)),
+        None => tr!("panels-note-paused"),
     }
 }
 

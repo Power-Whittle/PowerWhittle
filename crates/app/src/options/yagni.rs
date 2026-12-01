@@ -4,7 +4,8 @@
 //!
 //! The first is a drawing tool's saved settings (Saved settings, Set as Default and Reset at
 //! a form's foot or on its Defaults tab), switched on tool by tool. Toolpaths always have
-//! theirs.
+//! theirs. The second is a toolpath preview's Close up slider: the few minutes of machine
+//! time either side of the bit, under Progress.
 
 use super::{Deserialize, JsonSchema, Serialize};
 use std::collections::BTreeSet;
@@ -22,12 +23,20 @@ pub struct Yagni {
     /// this switch, and switched on ([`Self::first_look`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub form_saves_looked: bool,
+    /// A toolpath preview shows its Close up slider under Progress.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub close_up: bool,
 }
 
 impl Yagni {
     /// Whether drawing tool `id`'s form shows its saved settings.
     pub fn form_saves(&self, id: &str) -> bool {
         self.on && self.form_saves.contains(id)
+    }
+
+    /// Whether a toolpath preview shows its Close up slider.
+    pub fn close_up(&self) -> bool {
+        self.on && self.close_up
     }
 
     /// Switches drawing tool `id`'s saved settings on (it was just given some), and the

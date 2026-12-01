@@ -263,6 +263,7 @@ impl CutCraftApp {
             .copied()
             .filter(|id| source.toolpaths.contains_key(id))
             .collect();
+        let played = checked.clone();
         // the toolpaths cut before these clear material out of the parts' way, so they are
         // checked too (in cutting order), though only these are reported
         let earlier: Vec<(EntityId, cut_craft_core::toolpath::Toolpath)> = (source.toolpaths)
@@ -324,7 +325,7 @@ impl CutCraftApp {
                     app.status.set_message(&hit);
                 }
                 app.preview.collisions = collided;
-                app.player.start(playback, revision);
+                app.player.start(playback, played, revision);
                 app.turning = turning;
                 app.preview.material = None;
                 app.preview_changed();
@@ -465,17 +466,26 @@ impl CutCraftApp {
             )
             .on_hover_hint(tr!("panels-1-plays-at-the-machine"));
         });
-        if let Some(to) = self.scrub_sliders(ui, self.player.goal.unwrap_or(at), length) {
+        let close_up = self.options.yagni.close_up();
+        let in_job = playback.toolpath_at().and_then(|at| self.in_job(at));
+        if let Some(to) = self.scrub_sliders(ui, self.player.goal.unwrap_or(at), length, close_up) {
             goal = Some(to);
         }
         ui.weak(playback_note(
             at,
             length,
             self.player.goal,
-            self.player.playing,
-            kept,
+            (self.player.playing, kept, close_up),
             self.player.speed,
         ));
+        if let Some(place) = in_job {
+            ui.weak(tr!(
+                "panels-in-job",
+                number = place.number,
+                count = place.count,
+                percent = format!("{:.0}", place.percent)
+            ));
+        }
         if let Some(name) = guessed_shank {
             ui.weak(tr!("panels-shank-guessed", name = name.as_str()));
         }
@@ -506,14 +516,28 @@ impl CutCraftApp {
         ui.separator();
     }
 
-    /// The preview's Progress (the whole path) and Close up (the minutes either side of the
-    /// tool, kept where it was while dragged) sliders at `shown` of `length` seconds: where
-    /// the tool is sent, if either was dragged.
+    /// Where the bit is in the whole job, `at` being which of the previewed toolpaths it is
+    /// in and how far through: the job's toolpaths that count are those shown in the
+    /// Toolpath Summary, and the previewed ones, timed as it times them.
+    fn in_job(&self, at: (usize, f64)) -> Option<crate::app::player::InJob> {
+        let times = self.cut_times();
+        let previewed = &self.player.toolpaths;
+        let order: Vec<(EntityId, f64)> = (self.doc.toolpaths.iter())
+            .filter(|(id, t)| t.visible || previewed.contains(id))
+            .map(|(&id, _)| (id, times.each.get(&id).copied().unwrap_or(0.0)))
+            .collect();
+        crate::app::player::in_job(&order, previewed, at)
+    }
+
+    /// The preview's Progress (the whole path) and, when `close_up` (a YAGNI switch), Close
+    /// up (the minutes either side of the tool, kept where it was while dragged) sliders at
+    /// `shown` of `length` seconds: where the tool is sent, if either was dragged.
     pub(super) fn scrub_sliders(
         &mut self,
         ui: &mut egui::Ui,
         shown: f64,
         length: f64,
+        close_up: bool,
     ) -> Option<f64> {
         let mut sent = None;
         // the whole path: drag it to move the tool on through the toolpaths, or back
@@ -524,7 +548,7 @@ impl CutCraftApp {
                 100.0
             }
         };
-        let row = |ui: &mut egui::Ui, label: &str, slider: egui::Slider<'_>, hint: &str| {
+        let row = |ui: &mut egui::Ui, label: String, slider: egui::Slider<'_>, hint: String| {
             ui.horizontal(|ui| {
                 ui.label(label);
                 ui.spacing_mut().slider_width =
@@ -536,18 +560,22 @@ impl CutCraftApp {
         let mut whole = shown;
         if row(
             ui,
-            "Progress",
+            tr!("panels-progress"),
             egui::Slider::new(&mut whole, 0.0..=length)
                 .custom_formatter(move |d, _| format!("{:.1}%", percent(d)))
                 .custom_parser(move |text| {
                     let p: f64 = text.trim().trim_end_matches('%').trim().parse().ok()?;
                     Some(p / 100.0 * length)
                 }),
-            "Where the tool is along the toolpaths: drag to move it on or back",
+            tr!("panels-progress.tooltip"),
         )
         .changed()
         {
             sent = Some(whole);
+        }
+        if !close_up {
+            self.close_up = None;
+            return sent;
         }
         // close up: the minutes either side of the tool, kept where it was while dragged
         let centre = self.close_up.unwrap_or(shown);
@@ -558,12 +586,11 @@ impl CutCraftApp {
         let mut near = shown.clamp(from, to);
         let close = row(
             ui,
-            "Close up",
+            tr!("panels-close-up"),
             egui::Slider::new(&mut near, from..=to)
                 .custom_formatter(|d, _| super::super::hms(d / 60.0))
                 .custom_parser(|_| None),
-            "The few minutes of machine time either side of the tool: drag to go back and \
-             forth over one spot",
+            tr!("panels-close-up.tooltip"),
         );
         self.close_up = (close.is_pointer_button_down_on() || close.dragged()).then_some(centre);
         if close.changed() {
