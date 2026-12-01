@@ -5,8 +5,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 fn main() {
+    // watched by paths relative to this crate, never absolute ones: a build folder copied from
+    // another checkout would otherwise keep watching (and reading) that checkout's words
+    println!("cargo:rerun-if-changed=locales/en");
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales/en");
-    println!("cargo:rerun-if-changed={}", dir.display());
     let mut files: Vec<_> = std::fs::read_dir(&dir)
         .expect("locales/en is there")
         .map(|e| e.expect("a file in locales/en").path())
@@ -16,8 +18,8 @@ fn main() {
     let mut out = String::from("/// The English words, one `(file name, text)` per `.ftl` file.\n");
     out.push_str("pub const ENGLISH: &[(&str, &str)] = &[\n");
     for file in &files {
-        println!("cargo:rerun-if-changed={}", file.display());
         let name = file.file_name().unwrap().to_string_lossy();
+        println!("cargo:rerun-if-changed=locales/en/{name}");
         writeln!(
             out,
             "    ({name:?}, include_str!({:?})),",

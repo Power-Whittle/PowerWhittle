@@ -98,6 +98,10 @@ pub fn show(ui: &mut egui::Ui, view: &mut View, s: Shown<'_>) -> Vec<Ask> {
                 });
         });
     egui::CentralPanel::default().show(ui, |ui| {
+        if !installed {
+            install_box(ui, &mut asks);
+            return;
+        }
         let ready = plan.is_some_and(|p| !p.sheets.is_empty()) && !out_of_date && !busy;
         ui.horizontal(|ui| {
             for (ask, words, hint) in [
@@ -206,6 +210,29 @@ fn toolbar(
 }
 
 /// The Optimize for ticks, in priority order: ticking one adds it last.
+/// What to do before the first plan: install the add-on that does the planning, right here.
+fn install_box(ui: &mut egui::Ui, asks: &mut Vec<Ask>) {
+    egui::Frame::group(ui.style())
+        .inner_margin(egui::Margin::same(12))
+        .show(ui, |ui| {
+            ui.heading(tr!("clo-install-heading"));
+            ui.add_space(4.0);
+            ui.label(tr!("clo-install-why"));
+            ui.add_space(8.0);
+            let button = egui::Button::new(egui::RichText::new(tr!("clo-install")).strong())
+                .min_size(egui::vec2(0.0, 32.0));
+            if ui
+                .add(button)
+                .on_hover_text(tr!("clo-install-hint"))
+                .clicked()
+            {
+                asks.push(Ask::Install);
+            }
+            ui.add_space(4.0);
+            ui.weak(tr!("clo-install-meanwhile"));
+        });
+}
+
 fn goals(ui: &mut egui::Ui, settings: &mut CutSettings) {
     for g in [Goal::LeastWaste, Goal::FewestCuts, Goal::FewestSheets] {
         let at = settings.optimize_for.iter().position(|x| *x == g);
