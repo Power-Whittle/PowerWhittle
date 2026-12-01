@@ -496,8 +496,10 @@ impl CutCraftApp {
         }
     }
 
-    /// A list of tools by icon and name, floating at `at` under its name, with the pointed-at
-    /// tool's guidance beside it; picking one closes the list. Where it was drawn.
+    /// A list of tools by icon and name, floating at `at` under its name, as big as what it
+    /// lists; with General ▸ Hint box in pop-out lists, the pointed-at tool's guidance beside
+    /// them (pointing at a tool shows it anyway). Picking one closes the list. Where it was
+    /// drawn.
     fn canvas_flyout(
         &mut self,
         ui: &mut egui::Ui,
@@ -507,51 +509,69 @@ impl CutCraftApp {
         tools: &[&'static str],
     ) -> egui::Rect {
         let row = ui.spacing().interact_size.y;
-        let width = super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x * 0.6;
+        let hint_box = self.options.general.canvas_hint_box;
+        let width = if hint_box {
+            super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x * 0.6
+        } else {
+            0.0
+        };
         let shown = egui::Area::new(egui::Id::unique("canvas_flyout"))
             .pivot(pivot)
             .fixed_pos(at)
             .show(ui.ctx(), |ui| {
                 floating(ui).show(ui, |ui| {
                     powerwhittle_bug_report::mark(ui, "Canvas flyout");
-                    ui.strong(group_name(name));
-                    ui.separator();
-                    if tools.is_empty() {
-                        ui.weak(tr!("bars-favourites-empty"));
-                    }
-                    // every tool shows: down to the chips, then on to another column, with
-                    // the pointed-at tool's guidance beside them
-                    // opening upward (from a palette at the foot) it has the room above
-                    let room = if pivot.y() == egui::Align::Max {
-                        at.y - ui.ctx().content_rect().top() - 5.0 * row
-                    } else {
-                        ui.ctx().content_rect().bottom() - ui.cursor().top() - 3.0 * row
+                    let title = |ui: &mut egui::Ui| {
+                        ui.strong(group_name(name));
                     };
-                    let per_column = palette_rows(room, 1.7 * row + ui.spacing().item_spacing.y);
-                    let mut picked = false;
-                    // more columns than the window is wide scroll sideways
-                    let across = ui.ctx().content_rect().right()
-                        - ui.cursor().left()
-                        - width
-                        - 4.0 * ui.spacing().item_spacing.x
-                        - 2.0 * row;
-                    ui.horizontal_top(|ui| {
-                        egui::ScrollArea::horizontal()
-                            .max_width(across.max(row))
-                            .show(ui, |ui| {
-                                ui.horizontal_top(|ui| {
-                                    // names keep to one line, however far the columns go
-                                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-                                    for column in tools.chunks(per_column) {
-                                        ui.vertical(|ui| picked |= self.tool_rows(ui, column));
-                                    }
+                    let picked = super::chrome::titled(ui, title, |ui| {
+                        if tools.is_empty() {
+                            ui.weak(tr!("bars-favourites-empty"));
+                        }
+                        // every tool shows: down to the chips, then on to another column
+                        // opening upward (from a palette at the foot) it has the room above
+                        let room = if pivot.y() == egui::Align::Max {
+                            at.y - ui.ctx().content_rect().top() - 5.0 * row
+                        } else {
+                            ui.ctx().content_rect().bottom() - ui.cursor().top() - 3.0 * row
+                        };
+                        let per_column =
+                            palette_rows(room, 1.7 * row + ui.spacing().item_spacing.y);
+                        // more columns than the window is wide scroll sideways
+                        let across = ui.ctx().content_rect().right()
+                            - ui.cursor().left()
+                            - width
+                            - 4.0 * ui.spacing().item_spacing.x
+                            - 2.0 * row;
+                        let columns = |ui: &mut egui::Ui, app: &mut Self| {
+                            egui::ScrollArea::horizontal()
+                                .max_width(across.max(row))
+                                .show(ui, |ui| {
+                                    ui.horizontal_top(|ui| {
+                                        // names keep to one line, however far the columns go
+                                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                                        let mut picked = false;
+                                        for column in tools.chunks(per_column) {
+                                            ui.vertical(|ui| {
+                                                picked |= app.tool_rows(ui, column);
+                                            });
+                                        }
+                                        picked
+                                    })
+                                    .inner
+                                })
+                                .inner
+                        };
+                        if hint_box {
+                            super::chrome::beside(ui, self, columns, |ui, app| {
+                                ui.vertical(|ui| {
+                                    ui.set_width(width);
+                                    app.tip_contents(ui);
                                 });
-                            });
-                        ui.separator();
-                        ui.vertical(|ui| {
-                            ui.set_width(width);
-                            self.tip_contents(ui);
-                        });
+                            })
+                        } else {
+                            columns(ui, self)
+                        }
                     });
                     if picked {
                         self.canvas.group = None;

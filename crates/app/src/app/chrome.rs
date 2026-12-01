@@ -97,6 +97,47 @@ pub(super) fn menu_group(ui: &mut egui::Ui, n: usize, add: impl FnOnce(&mut egui
     }
 }
 
+/// The room a dividing line takes across, as egui's own separator leaves.
+const LINE_ROOM: f32 = 6.0;
+
+/// A floating list's `title`, a line under it and its `body`, the line only as wide as what
+/// the list shows. egui's separator is as long as the room it is given, and a list floating
+/// over the view is given the window, so it would stretch the list to the window's edge.
+pub(super) fn titled<R>(
+    ui: &mut egui::Ui,
+    title: impl FnOnce(&mut egui::Ui),
+    body: impl FnOnce(&mut egui::Ui) -> R,
+) -> R {
+    title(ui);
+    let (room, _) = ui.allocate_exact_size(egui::vec2(0.0, LINE_ROOM), egui::Sense::hover());
+    let shown = body(ui);
+    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+    ui.painter()
+        .hline(ui.min_rect().x_range(), room.center().y, stroke);
+    shown
+}
+
+/// `left` and `right` side by side with an upright line between them, only as tall as the
+/// taller of the two (see [`titled`] for why not egui's separator); both sides draw from
+/// `state`.
+pub(super) fn beside<S, R>(
+    ui: &mut egui::Ui,
+    state: &mut S,
+    left: impl FnOnce(&mut egui::Ui, &mut S) -> R,
+    right: impl FnOnce(&mut egui::Ui, &mut S),
+) -> R {
+    ui.horizontal_top(|ui| {
+        let shown = left(ui, state);
+        let (room, _) = ui.allocate_exact_size(egui::vec2(LINE_ROOM, 0.0), egui::Sense::hover());
+        right(ui, state);
+        let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+        ui.painter()
+            .vline(room.center().x, ui.min_rect().y_range(), stroke);
+        shown
+    })
+    .inner
+}
+
 /// The frame of a panel inside a page, form or window: no second margin at its sides (its
 /// parent has one) and no fill of its own, so its edges line up with what is above it.
 pub(super) fn nested() -> egui::Frame {

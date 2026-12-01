@@ -493,3 +493,47 @@ fn a_form_opens_under_or_over_a_toolpaths_bar_turned_across() {
         "left ends level: {form:?} {bar:?}"
     );
 }
+
+/// The open group list's place on screen, a few frames after `name` opened.
+fn group_list(h: &mut Harness, name: &'static str) -> egui::Rect {
+    h.open_canvas_group_list(name);
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    h.ctx
+        .memory(|m| m.area_rect(egui::Id::unique("canvas_flyout")))
+        .expect("the group's tools are listed")
+}
+
+#[test]
+fn a_group_list_is_only_as_big_as_its_tools() {
+    let mut h = canvas();
+    let list = group_list(&mut h, "File Operations");
+    let tool = h.text_at("Open").expect("Open is listed");
+    assert!(list.contains(tool), "{list:?} holds {tool:?}");
+    assert!(
+        list.height() < 0.5 * h.window.y && list.width() < 0.25 * h.window.x,
+        "no room left empty below or beside the tools: {list:?} in {:?}",
+        h.window
+    );
+    assert!(
+        h.text_at("Next:").is_none(),
+        "no hint box with Hint box in pop-out lists off"
+    );
+}
+
+#[test]
+fn the_hint_box_setting_puts_the_hint_beside_the_list_and_it_still_fits() {
+    let mut h = canvas();
+    assert!(!h.options().general.canvas_hint_box, "off to begin with");
+    let without = group_list(&mut h, "File Operations");
+    h.close_canvas_group_list();
+    h.frame(vec![]);
+    h.given_options(|o| o.general.canvas_hint_box = true);
+    let with = group_list(&mut h, "File Operations");
+    assert!(with.width() > without.width(), "{without:?} then {with:?}");
+    assert!(
+        with.height() < 0.5 * h.window.y,
+        "as tall as the tools or the hint: {with:?}"
+    );
+}

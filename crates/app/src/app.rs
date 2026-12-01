@@ -1055,12 +1055,21 @@ fn menu_items(
         .iter()
         .map(|i| {
             let shortcut = (menus.shortcut_of)(&i.action).unwrap_or_else(|| i.shortcut.clone());
+            let picture = if i.icon.is_some() {
+                spacing.interact_size.y + spacing.icon_spacing
+            } else {
+                0.0
+            };
             text(&crate::tool_names::menu_item_name(i))
                 + text(&shortcut_label(ui.ctx(), &shortcut))
+                + picture
                 + room
         })
         .fold(0.0, f32::max);
+    // as wide as the widest item, not the room a menu is given (egui gives every menu
+    // `Spacing::menu_width`), which each group would otherwise fill
     ui.set_min_width(widest);
+    ui.set_max_width(widest);
     for (n, category) in gui::categories(items).into_iter().enumerate() {
         chrome::menu_group(ui, n, |ui| {
             for item in category {

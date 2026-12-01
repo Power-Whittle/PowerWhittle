@@ -173,3 +173,29 @@ fn a_long_sheet_name_never_covers_the_snapping_toggles() {
     h.frame(vec![]);
     assert_ne!(h.options().snapping.geometry_snapping, before);
 }
+
+#[test]
+fn a_menu_is_as_wide_as_its_longest_item_not_the_room_it_is_given() {
+    let mut h = Harness::new();
+    h.frame(vec![]);
+    let file = h.text_at("File").expect("the File menu");
+    h.frame(vec![Event::PointerMoved(file)]);
+    h.press(file, true, Modifiers::NONE);
+    h.press(file, false, Modifiers::NONE);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let open = h.text_at("Open…").expect("the File menu is open");
+    let item = widgets(&mut h, egui::accesskit::Role::Button)
+        .into_iter()
+        .map(|(_, rect)| rect)
+        .find(|rect| rect.contains(open))
+        .expect("Open… is a button");
+    // egui gives a menu `menu_width` (400 points); the File menu's longest item and its
+    // shortcut need far less
+    let room = h.ctx.global_style().spacing.menu_width;
+    assert!(
+        item.width() < 0.6 * room,
+        "the menu is {} wide, of the {room} it is given",
+        item.width()
+    );
+}
