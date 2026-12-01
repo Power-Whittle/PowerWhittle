@@ -138,32 +138,33 @@ fn pattern_end(ui: &mut egui::Ui, params: &mut Value) -> bool {
 
 /// The window's inside: the choices, then what they make.
 fn window(ui: &mut egui::Ui, params: &mut Value) {
-    egui::Grid::new("surfacing_cutting")
-        .num_columns(2)
-        .show(ui, |ui| {
+    let grid = egui::Grid::new("surfacing_cutting").num_columns(2);
+    crate::form::row_split::grid(ui, grid, 2, |ui, split| {
+        super::cutting::choose(
+            ui,
+            split,
+            params,
+            "direction",
+            &tr!("surfacing-choice-direction"),
+            &[
+                ("climb", "surfacing-choice-climb"),
+                ("conventional", "surfacing-choice-conventional"),
+            ],
+        );
+        if params["pattern"] != "spiral" {
             super::cutting::choose(
                 ui,
+                split,
                 params,
-                "direction",
-                &tr!("surfacing-choice-direction"),
+                "rows",
+                &tr!("surfacing-choice-rows"),
                 &[
-                    ("climb", "surfacing-choice-climb"),
-                    ("conventional", "surfacing-choice-conventional"),
+                    ("back_and_forth", "surfacing-choice-back-and-forth"),
+                    ("one_way", "surfacing-choice-one-way"),
                 ],
             );
-            if params["pattern"] != "spiral" {
-                super::cutting::choose(
-                    ui,
-                    params,
-                    "rows",
-                    &tr!("surfacing-choice-rows"),
-                    &[
-                        ("back_and_forth", "surfacing-choice-back-and-forth"),
-                        ("one_way", "surfacing-choice-one-way"),
-                    ],
-                );
-            }
-        });
+        }
+    });
     ui.label(cutting_said(params));
 }
 

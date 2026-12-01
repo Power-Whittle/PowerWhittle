@@ -494,6 +494,7 @@ impl CutCraftApp {
     /// Options ▸ Appearance's settings that windows and forms read as they draw.
     fn share_appearance(&self, ctx: &egui::Context) {
         crate::form::set_pictures(ctx, self.options.appearance.form_pictures);
+        crate::form::row_split::set_rows(ctx, self.options.appearance.setting_rows);
         super::chrome::set_menu_groups(ctx, self.options.appearance.menu_groups);
         // pictures being taken show each screen as it settles, never half faded in
         let taking = self.shots.is_some() || self.help_shots.is_some();

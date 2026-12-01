@@ -535,6 +535,17 @@ setting-lines-1a00dc = Lines
 setting-a-thin-line-between-groups-ca8d30 = A thin line between groups: shorter menus
 setting-boxes-48ae92 = Boxes
 setting-each-group-in-a-box-aa049f = Each group in a box of its own
+setting-setting-rows-352db4 = Setting rows
+setting-how-a-form-s-settings-3296b6 =
+    How a form's settings are set apart, so a setting's choices are not read as the next
+    one's. Lines: a thin line between settings. Bands: every other setting shaded. Both:
+    lines and bands. None: no split. None of them makes a form taller
+setting-a-thin-line-between-settings-913960 = A thin line between settings
+setting-bands-b77d0f = Bands
+setting-every-other-setting-shaded-cd422d = Every other setting shaded
+setting-both-6318c2 = Both
+setting-lines-and-bands-together-9b3509 = Lines and bands together
+setting-no-split-between-settings-684fcb = No split between settings
 setting-tabs-in-the-menu-bar-c52c97 = Tabs in the menu bar
 setting-ribbon-and-canvas-their-tabs-824f0a =
     Ribbon and Canvas: their tabs, and Canvas's Find a Tool box, sit in the menu bar's
@@ -930,7 +941,6 @@ setting-horizontal-f39489 = Horizontal
 setting-left-to-right-8c072f = Left to right
 setting-vertical-fb2d5b = Vertical
 setting-top-to-bottom-509d98 = Top to bottom
-setting-both-6318c2 = Both
 setting-left-to-right-and-top-377b23 = Left to right and top to bottom at once
 setting-about-e096de = About
 setting-what-the-selection-is-mirrored-eef649 = What the selection is mirrored about.
