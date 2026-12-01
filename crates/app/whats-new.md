@@ -1,4 +1,4 @@
-- Cut Craft is now PowerWhittle: same app, same settings, new name
-- New jobs save as .pwjob; your .ccjob files open just as before
-- V-Carve carving styles that make far fewer G-code lines
-- Sharper measurement pictures in tool forms
+- Releases are numbered now: this is Release 1
+- Cut List Optimizer: plan sheets, with photos and scrap areas
+- Click a selected vector again to edit its nodes
+- Tabs, pockets and 3D Roughing cut cleaner and lift less
