@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 see-also: checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -102,6 +102,9 @@ their **Apply** button uses what you typed, as before.
 
 A shortcut you set or remove in **Mouse and Shortcuts** also waits for **Apply**. Until
 then the old shortcut still runs.
+
+The list of shortcuts is folded into groups, with **Find**, **Press a Key…** and **Show**
+above it to narrow it: see [Keyboard shortcuts](help:keyboard_shortcuts).
 
 **Mouse and Shortcuts** also holds **Trackpad mode** and an **Invert** box for each way of
 moving the views: see [Moving the views](help:view_controls).

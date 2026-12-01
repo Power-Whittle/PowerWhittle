@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-01
 see-also: find_tool, view_2d, settings, getting_started, screen_readers
 ---
 
@@ -55,10 +55,36 @@ deletes the selection.
 - Using PowerWhittle by keyboard alone, or with a screen reader (Narrator, NVDA, Orca,
   VoiceOver)? See [Screen readers](help:screen_readers).
 
+## Finding a shortcut
+
+**Edit ▸ Options ▸ Mouse and Shortcuts** lists every action, folded into groups:
+
+- **Mouse and view**: panning, zooming, the 2D and 3D views, the window layouts. It starts
+  open; the rest start folded.
+- **File**: New, Open, Save, importing and exporting.
+- **Edit and select**: Undo, Copy, Paste, Delete, picking and node editing.
+- **Drawing tools**, **Modeling tools** and **Toolpath tools**: the tools on each tab.
+- **Machine**: your machine, its bits and its post processors.
+- **Windows, settings and help**: everything else.
+
+Each group's name says how many actions and shortcuts it holds. Click a name to open or fold
+it, or use **Open All** and **Close All**. Prefer one long list by name? Set **Shortcut
+list** at the top of the page to **One list, A to Z**.
+
+Three ways to narrow the list, which work together:
+
+- **Find**: type part of an action's name (zoom) or a shortcut (Ctrl+Z). The groups with
+  matches open, and the words found are marked. A whole shortcut finds only the action that
+  has it: Ctrl+S finds Save, not Ctrl+Shift+V as well.
+- **Press a Key…**: then press any key or mouse button. It goes in Find, and the list shows
+  what it runs, or says the key is free to use. The key runs nothing while you look it up.
+- **Show**: **All**, **With a shortcut** (only the actions that have one), or **Changed by
+  me** (only the ones you changed).
+
 ## Changing a shortcut
 
 1. Open **Edit ▸ Options ▸ Mouse and Shortcuts**.
-2. Type part of an action's name (or a key, such as Ctrl+Z) in **Find** to find its row.
+2. Find the action's row, as above.
 3. Press **Add** beside it, then press the key you want, with Ctrl, Alt or Shift if you
    like. A mouse button works too: the wheel click, or a thumb button (Back and Forward).
 4. If that key already runs something else, PowerWhittle says so: **Move it here** takes it
@@ -66,6 +92,6 @@ deletes the selection.
 5. Press **Apply** at the foot of Options. Until then the old shortcut still runs.
 
 Press **×** on a shortcut to take it away, and **Reset** to go back to PowerWhittle's own.
-**Pan (hold and drag)**, at the top of the list, is the mouse button that moves the view
+**Pan (hold and drag)**, at the top of Mouse and view, is the mouse button that moves the view
 when held and dragged: the wheel to start with. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
 cut and paste. See [Changing settings](help:settings) for Apply, Cancel and Close.

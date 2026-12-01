@@ -33,11 +33,13 @@ impl CutCraftApp {
         let on_shortcuts = fields
             .get(self.options_editor.page)
             .is_some_and(|f| f.key == super::shortcuts_page::CATEGORY);
-        let rows = if on_shortcuts {
-            self.shortcut_rows(&self.shortcut_search)
+        let (rows, totals, free) = if on_shortcuts {
+            self.shortcut_list_state()
         } else {
-            vec![]
+            (vec![], vec![], None)
         };
+        let grouped =
+            self.edited_options().controls.shortcut_list == crate::options::ShortcutLayout::Groups;
         let names = self.shortcut_actions();
         let label_of = |id: &str| {
             names
@@ -101,7 +103,7 @@ impl CutCraftApp {
         let capture = self.capture.clone();
         let edited_web_api = self.edited_options().web_api.clone();
         let web_api_state = self.web_api_state().clone();
-        let search = &mut self.shortcut_search;
+        let find = &mut self.shortcut_find;
         let mut shortcut_edit = None;
         let mut web_api_pressed = None;
         let unsigned_remembered = self.trust.remembered();
@@ -121,7 +123,7 @@ impl CutCraftApp {
             // the window's own close box asks first too, while changes wait
             cut_craft_bug_report::unapplied::hold_close(ui, dirty);
             // while a shortcut is being set, Esc and F1 are keys for it, not for the window
-            if capture.is_some() {
+            if capture.is_some() || find.lookup {
                 cut_craft_bug_report::keep_keys(ui);
             }
             egui::Panel::bottom("options_buttons")
@@ -170,6 +172,12 @@ impl CutCraftApp {
                             reset = Some(category.key.clone());
                         }
                     });
+                // the Find box and Show stay in sight above the long list
+                if category.key == super::shortcuts_page::CATEGORY {
+                    egui::Panel::top("shortcut_find")
+                        .frame(super::chrome::nested())
+                        .show(ui, |ui| super::shortcuts_page::find_bar(ui, find, grouped));
+                }
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if category.key == "general" {
                         customize = customize_section(ui);
@@ -212,11 +220,17 @@ impl CutCraftApp {
                             super::web_api::options_section(ui, &web_api_state, &edited_web_api);
                     }
                     if category.key == super::shortcuts_page::CATEGORY {
+                        let list = super::shortcuts_page::List {
+                            rows: &rows,
+                            totals: &totals,
+                            free: free.as_deref(),
+                            grouped,
+                        };
                         shortcut_edit = super::shortcuts_page::show(
                             ui,
-                            &rows,
+                            &list,
                             capture.as_ref(),
-                            search,
+                            find,
                             &label_of,
                         );
                     }
@@ -232,6 +246,7 @@ impl CutCraftApp {
         // leaving the page stops waiting for a shortcut
         if !on_shortcuts {
             self.capture = None;
+            self.shortcut_find.lookup = false;
         }
         if let Some(pack) = language_picked {
             let mut options = changed

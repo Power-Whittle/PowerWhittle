@@ -338,6 +338,11 @@ pub struct Controls {
     #[serde(default)]
     #[schemars(title = "Invert two-finger pan", extend("x-enable-when" = {"trackpad": true}))]
     pub invert_pan: bool,
+    /// How the shortcut list below is laid out: folded into groups (moving the view, files,
+    /// editing, each tab's tools, ...), or every action in one list by name
+    #[serde(default)]
+    #[schemars(title = "Shortcut list")]
+    pub shortcut_list: ShortcutLayout,
     /// The shortcuts changed from PowerWhittle's own, by action, written as the menus write
     /// them (`Ctrl+K`, `Mouse Back`); an empty list takes an action's shortcuts away. Set on
     /// this page's shortcut list, below its settings.
@@ -395,6 +400,20 @@ impl Controls {
             flip(drag.y, self.invert_drag_y),
         )
     }
+}
+
+/// How Options ▸ Mouse and Shortcuts lists the actions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ShortcutLayout {
+    /// Folded into groups: Mouse and view, File, Edit and select, each tab's tools, Machine,
+    /// and Windows, settings and help
+    #[default]
+    #[schemars(title = "In groups")]
+    Groups,
+    /// Every action in one list, by name
+    #[schemars(title = "One list, A to Z")]
+    OneList,
 }
 
 /// What tilting the mouse wheel sideways does.

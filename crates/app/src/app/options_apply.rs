@@ -37,6 +37,7 @@ impl CutCraftApp {
     fn close_options(&mut self) {
         self.options_editor.close();
         self.capture = None;
+        self.shortcut_find.lookup = false;
     }
 
     /// One of the buttons at the foot of the Options window was pressed (or its own close
