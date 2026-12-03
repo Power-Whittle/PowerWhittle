@@ -547,10 +547,30 @@ pub(super) fn edit_list(
     };
     let mut changed = false;
     let mut remove = None;
+    // an item of a few numbers (a point's X and Y) is one entry: its numbers side by side on
+    // one row when they fit, else stacked, and set apart from the next entry, never inside
+    // one (Matthew, 2026-12-03)
+    let parts = match item {
+        Kind::Group(inner) if inner.iter().all(in_a_row) => Some(inner.as_slice()),
+        _ => None,
+    };
+    let across = parts.is_some_and(|p| parts_fit(ui, p, items.len()));
+    let mut split = parts.map(|_| super::row_split::Split::begin(ui, items.len()));
+    let mut block: Option<egui::Rect> = None;
     for (i, it) in items.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
-            let named = format!("{name} {}", i + 1);
-            changed |= edit(ui, &named, item, it, &Value::Null, look);
+        if let Some(split) = split.as_mut() {
+            split.setting(ui);
+        }
+        let named = format!("{name} {}", i + 1);
+        let row = ui.horizontal(|ui| {
+            match parts {
+                Some(parts) => {
+                    // the entry's number, so "point 2" can be found
+                    ui.weak(format!("{}", i + 1));
+                    changed |= edit_parts(ui, &named, parts, it, across, look);
+                }
+                None => changed |= edit(ui, &named, item, it, &Value::Null, look),
+            }
             if ui
                 .small_button("×")
                 .on_hover_hint(tr!("form-remove"))
@@ -559,6 +579,10 @@ pub(super) fn edit_list(
                 remove = Some(i);
             }
         });
+        block = Some(block.map_or(row.response.rect, |b| b.union(row.response.rect)));
+    }
+    if let (Some(split), Some(block)) = (split, block) {
+        split.end(ui, block);
     }
     if let Some(i) = remove {
         items.remove(i);
@@ -572,6 +596,91 @@ pub(super) fn edit_list(
     {
         items.push(items.last().cloned().unwrap_or_else(|| blank(item)));
         changed = true;
+    }
+    changed
+}
+
+/// A part of a list's entry shown in its row: a plain number or tick box, always there.
+fn in_a_row(f: &super::Field) -> bool {
+    f.when.is_none()
+        && match &f.kind {
+            Kind::Number { steps, slider, .. } => steps.is_empty() && !slider,
+            Kind::Bool => true,
+            _ => false,
+        }
+}
+
+/// Whether an entry's parts fit side by side in the room `ui` has: its number, each part's
+/// name and box, and the remove button.
+fn parts_fit(ui: &egui::Ui, parts: &[super::Field], count: usize) -> bool {
+    let spacing = ui.spacing();
+    let number = egui::WidgetText::from(format!("{count}"))
+        .into_galley(
+            ui,
+            Some(egui::TextWrapMode::Extend),
+            f32::INFINITY,
+            egui::TextStyle::Body,
+        )
+        .size()
+        .x;
+    let names: f32 = parts
+        .iter()
+        .map(|f| {
+            egui::WidgetText::from(f.label.as_str())
+                .into_galley(
+                    ui,
+                    Some(egui::TextWrapMode::Extend),
+                    f32::INFINITY,
+                    egui::TextStyle::Body,
+                )
+                .size()
+                .x
+        })
+        .sum();
+    #[expect(clippy::cast_precision_loss, reason = "a handful of parts")]
+    let boxes = parts.len() as f32 * spacing.interact_size.x * NUMBER_BOX_WIDTHS;
+    #[expect(clippy::cast_precision_loss, reason = "a handful of parts")]
+    let gaps = (2 * parts.len() + 2) as f32 * spacing.item_spacing.x;
+    number + names + boxes + gaps + spacing.interact_size.y <= ui.available_width()
+}
+
+/// How many of egui's standard widths a number box with its unit and arrows takes.
+const NUMBER_BOX_WIDTHS: f32 = 2.2;
+
+/// An entry's parts, each named (an axis in its colour): side by side, or stacked as a
+/// little table with no split inside it, the entry being one setting.
+fn edit_parts(
+    ui: &mut egui::Ui,
+    name: &str,
+    parts: &[super::Field],
+    value: &mut Value,
+    across: bool,
+    look: &Look,
+) -> bool {
+    let around = value.clone();
+    let mut changed = false;
+    let part = |ui: &mut egui::Ui, f: &super::Field, value: &mut Value| {
+        let text: egui::WidgetText = match f.axis {
+            Some(axis) => crate::axes::label(&f.label, axis).into(),
+            None => f.label.as_str().into(),
+        };
+        ui.label(text);
+        let named = format!("{name} {}", f.label);
+        edit(ui, &named, &f.kind, &mut value[&f.key], &around, look)
+    };
+    if across {
+        for f in parts {
+            changed |= part(ui, f, value);
+        }
+    } else {
+        egui::Grid::new(ui.next_auto_id())
+            .num_columns(2)
+            .show(ui, |ui| {
+                for f in parts {
+                    changed |= part(ui, f, value);
+                    ui.end_row();
+                }
+            });
     }
     changed
 }
