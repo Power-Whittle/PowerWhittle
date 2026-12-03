@@ -274,6 +274,18 @@ setting-show-a-box-beside-a-76bb8c =
     Show a box beside a Canvas tool list with the hint of the tool you point at (or the
     tool in hand's). Off keeps the list as small as its tools: pointing at a tool still
     shows its hint beside it
+setting-canvas-forms-open-beside-172028 = Canvas forms open beside
+setting-where-a-tool-s-form-785f5f =
+    Where a tool's form floats in the Canvas layout: beside the bar or list you picked the
+    tool from, so a drawing tool's form stays with the drawing tools; or always beside the
+    toolpaths bar
+setting-where-it-was-picked-618518 = Where it was picked
+setting-beside-the-bar-or-list-6eb147 =
+    Beside the bar or list the tool was picked from. A tool opened another way (its
+    shortcut, Find a Tool) goes beside the bar its kind is on: drawing beside the
+    modeling bar, toolpaths beside the toolpaths bar
+setting-the-toolpaths-bar-1c8f5f = The toolpaths bar
+setting-every-form-beside-the-toolpaths-716738 = Every form beside the toolpaths bar
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
 setting-show-the-canvas-layout-s-f8564b =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
