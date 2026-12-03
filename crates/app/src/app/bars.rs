@@ -181,6 +181,7 @@ impl CutCraftApp {
         contents: Contents<'_>,
     ) -> Shown {
         let Bar { id, name, menu } = *bar;
+        let before = self.open_form_id();
         let window = ctx.content_rect();
         let size = ctx
             .memory(|m| m.area_rect(id))
@@ -212,6 +213,9 @@ impl CutCraftApp {
             rect: Some(area.response.rect),
             ..Shown::default()
         };
+        // a form opened from it floats beside it (Canvas)
+        super::canvas_layout::note_list(ctx, id, area.response.rect, across);
+        self.form_picked(before, id);
         let Some((response, action)) = grip else {
             return shown;
         };
@@ -251,6 +255,7 @@ impl CutCraftApp {
         contents: Contents<'_>,
     ) -> Shown {
         let Bar { id, name, menu } = *bar;
+        let before = self.open_form_id();
         let across = matches!(side, Side::Top | Side::Bottom);
         let mut picked = None;
         let push = self.options.general.snapped_bars == SnappedBars::PushTheDrawingOver;
@@ -322,6 +327,9 @@ impl CutCraftApp {
             Side::Left => 2,
             Side::Right => 3,
         };
+        // a form opened from it floats beside it (Canvas)
+        super::canvas_layout::note_list(ui.ctx(), id, rect, across);
+        self.form_picked(before, id);
         // a bar that pushed the drawing over took its room already
         if !push {
             room.used[i] += used;

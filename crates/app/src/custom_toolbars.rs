@@ -59,13 +59,15 @@ impl From<Kept> for Toolbar {
     }
 }
 
-/// What a toolbar holds: one tool (by id) or a tool group (by its English name), which
-/// opens as a list of its tools.
+/// What a toolbar holds: one tool (by id), a tool group (by its English name), which
+/// opens as a list of its tools, or a divider setting the items either side apart, which
+/// does nothing when clicked (Matthew, 2026-12-03).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Item {
     Tool(String),
     Group(String),
+    Divider,
 }
 
 impl Item {
@@ -74,6 +76,7 @@ impl Item {
         match self {
             Self::Tool(id) => format!("tool:{id}"),
             Self::Group(name) => format!("group:{name}"),
+            Self::Divider => "divider:".to_owned(),
         }
     }
 
@@ -82,6 +85,7 @@ impl Item {
         match key.split_once(':')? {
             ("tool", id) if !id.is_empty() => Some(Self::Tool(id.to_owned())),
             ("group", name) if !name.is_empty() => Some(Self::Group(name.to_owned())),
+            ("divider", "") => Some(Self::Divider),
             _ => None,
         }
     }
@@ -91,6 +95,7 @@ impl Item {
 ///
 /// - `add:<toolbar>:<item>` puts an item on the end of a toolbar (once);
 /// - `new:<item>` makes a new toolbar holding it;
+/// - `divider:<toolbar>:<at>` puts a divider after the item at `at`;
 /// - `remove:<toolbar>:<at>` takes an item off;
 /// - `move:<toolbar>:<from>:<to>` moves an item to another place on its toolbar;
 /// - `place:<toolbar>:<what>` snaps, floats, locks, turns, detaches or attaches it
@@ -149,6 +154,18 @@ pub fn apply(toolbars: &mut Vec<Toolbar>, action: &str) -> bool {
             }
             toolbar.items.push(item);
             true
+        }
+        "divider" => {
+            let Some((n, at)) = rest.split_once(':') else {
+                return false;
+            };
+            match (index(n).and_then(|n| toolbars.get_mut(n)), index(at)) {
+                (Some(toolbar), Some(at)) if at < toolbar.items.len() => {
+                    toolbar.items.insert(at + 1, Item::Divider);
+                    true
+                }
+                _ => false,
+            }
         }
         "remove" => {
             let Some((n, at)) = rest.split_once(':') else {
@@ -296,6 +313,7 @@ pub fn item_menu(toolbars: &[Toolbar], n: usize, at: usize, home: Home) -> Vec<M
             ..MenuItem::with_action("Move Later", &format!("{ACTION}move:{n}:{at}:{}", at + 1))
         },
         MenuItem::with_action("Remove from Toolbar", &format!("{ACTION}remove:{n}:{at}")),
+        MenuItem::with_action("Add Divider After", &format!("{ACTION}divider:{n}:{at}")),
         MenuItem::separator(),
     ];
     menu.extend(toolbar_menu(toolbars, n, home));

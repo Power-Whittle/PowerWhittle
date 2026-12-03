@@ -312,7 +312,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Text on a Curve** (under Create Vectors).",
+                caption: "On the Design page, press **Text along a Path** (under Create Vectors).",
                 setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:text_on_a_curve"),
             },

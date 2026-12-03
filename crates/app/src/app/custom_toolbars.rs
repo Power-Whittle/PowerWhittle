@@ -222,6 +222,7 @@ impl CutCraftApp {
                         .iter()
                         .find_map(|&id| self.icons.find(self.explicit_icon(id), id))
                 }),
+                Item::Divider => None,
             });
             let button = match icon {
                 Some(path) => egui::Button::image(
@@ -265,11 +266,14 @@ impl CutCraftApp {
 
     /// Canvas: the toolbar whose tab is chosen, in the palette's place, its items one
     /// under another.
-    pub(super) fn canvas_toolbar(&mut self, ui: &mut egui::Ui, at: egui::Pos2, frame: egui::Frame) {
-        let Some(n) = self.toolbars.ribbon else {
-            return;
-        };
-        egui::Area::new(egui::Id::unique("canvas_toolbar"))
+    pub(super) fn canvas_toolbar(
+        &mut self,
+        ui: &mut egui::Ui,
+        at: egui::Pos2,
+        frame: egui::Frame,
+    ) -> Option<egui::Rect> {
+        let n = self.toolbars.ribbon?;
+        let shown = egui::Area::new(egui::Id::unique("canvas_toolbar"))
             .default_pos(at)
             .show(ui.ctx(), |ui| {
                 frame.show(ui, |ui| {
@@ -282,6 +286,7 @@ impl CutCraftApp {
                         .show(ui, |ui| self.toolbar_strip(ui, n, Strip::Down));
                 });
             });
+        Some(shown.response.rect)
     }
 
     /// Toolbar `n`'s name as a heading, right-clicked for its menu.
@@ -413,6 +418,15 @@ impl CutCraftApp {
                     });
                     action = action.or(menu);
                 }
+                // a divider runs nothing: its menu moves it or takes it off
+                Item::Divider => {
+                    if !favourites {
+                        let menu = self.popup(response, || {
+                            toolbars::item_menu(&self.options.toolbars, n, at, self.bar_home())
+                        });
+                        action = action.or(menu);
+                    }
+                }
                 Item::Group(_) => {
                     self.open_group_on(response, (n, at));
                     let menu = self.popup(response, || {
@@ -510,6 +524,7 @@ impl CutCraftApp {
                     .selected(self.toolbars.group.is_some_and(|(_, a)| a == at));
                     ui.add(button).on_hover_hint(&label)
                 }
+                Item::Divider => super::layouts::divider(ui, strip != Strip::Across, edge),
             };
             // each can be dragged along its toolbar as well as clicked
             buttons.push((at, response.interact(egui::Sense::drag())));
@@ -571,12 +586,7 @@ impl CutCraftApp {
         let Some(group) = self.group_named(name) else {
             return false;
         };
-        let tools: Vec<&'static str> = group
-            .tools
-            .iter()
-            .copied()
-            .filter(|id| self.offered(id))
-            .collect();
+        let tools = group.with_dividers(|id| self.offered(id));
         // beside its button on the side facing the window's middle, as everything opened
         // from a bar is
         let gap = ui.spacing().item_spacing.x;

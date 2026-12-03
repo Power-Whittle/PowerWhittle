@@ -268,7 +268,6 @@ mod tests {
     /// Names of other programs' files, which people need to know to bring their work in.
     const FILE_KINDS: &[&str] = &[
         "vectric job",
-        "vectric font",
         "vectric clipart",
         "vectric tool database",
         "vectric vector texture",

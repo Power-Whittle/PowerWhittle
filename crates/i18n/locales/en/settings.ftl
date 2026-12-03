@@ -274,6 +274,26 @@ setting-show-a-box-beside-a-76bb8c =
     Show a box beside a Canvas tool list with the hint of the tool you point at (or the
     tool in hand's). Off keeps the list as small as its tools: pointing at a tool still
     shows its hint beside it
+setting-canvas-forms-open-beside-172028 = Canvas forms open beside
+setting-where-a-tool-s-form-785f5f =
+    Where a tool's form floats in the Canvas layout: beside the bar or list you picked the
+    tool from, so a drawing tool's form stays with the drawing tools; or always beside the
+    toolpaths bar
+setting-where-it-was-picked-618518 = Where it was picked
+setting-beside-the-bar-or-list-6eb147 =
+    Beside the bar or list the tool was picked from. A tool opened another way (its
+    shortcut, Find a Tool) goes beside the bar its kind is on: drawing beside the
+    modeling bar, toolpaths beside the toolpaths bar
+setting-the-toolpaths-bar-1c8f5f = The toolpaths bar
+setting-every-form-beside-the-toolpaths-716738 = Every form beside the toolpaths bar
+setting-tool-list-dividers-290fd1 = Tool list dividers
+setting-how-the-parts-of-a-b4d616 =
+    How the parts of a long tool list (Create Vectors: shapes, text, measuring, tracing)
+    are set apart: a thin line, or a line with the part's name
+setting-lines-1a00dc = Lines
+setting-a-thin-line-between-two-ec3fe7 = A thin line between two parts
+setting-lines-with-names-d73844 = Lines with names
+setting-a-line-and-the-part-80183b = A line and the part's name over it (Shapes, Text…)
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
 setting-show-the-canvas-layout-s-f8564b =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
@@ -549,7 +569,6 @@ setting-menu-groups-6afaf6 = Menu groups
 setting-how-a-menu-s-groups-4bff1c =
     How a menu's groups of items are set apart. Lines: a thin line between groups, so a
     menu is as short as it can be. Boxes: each group in a box of its own
-setting-lines-1a00dc = Lines
 setting-a-thin-line-between-groups-ca8d30 = A thin line between groups: shorter menus
 setting-boxes-48ae92 = Boxes
 setting-each-group-in-a-box-aa049f = Each group in a box of its own
@@ -2484,8 +2503,8 @@ setting-text-in-a-box-1acdab = Text in a box
 setting-text-scaled-to-fit-a-faa404 = Text scaled to fit a box whose lower-left corner is the anchor point
 setting-each-line-of-text-is-e857e4 = Each line of text is a line of the block
 setting-font-7a5eb0 = Font
-setting-single-line-fonts-vectric-font-5d85f2 =
-    Single-line fonts (Vectric font `.vfont` files in PowerWhittle's fonts folder) come first,
+setting-single-line-fonts-vfont-files-52307b =
+    Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) come first,
     then the system's TrueType fonts
 setting-bold-768d96 = Bold
 setting-truetype-fonts-only-f22427 = TrueType fonts only
@@ -2957,7 +2976,7 @@ setting-true-shape-parts-that-do-2581bb = True shape: parts that do not fit go o
 setting-nest-two-sided-parts-a9d293 = Nest two-sided parts
 setting-true-shape-double-sided-jobs-80ca1b = True shape, double-sided jobs: what is on the other side under a part goes with it
 
-## Text on a Curve (text_on_a_curve)
+## Text along a Path (text_on_a_curve)
 setting-keep-the-letters-their-own-2cb010 = Keep the letters their own size, or grow them to run the whole curve
 setting-maintain-text-size-52ac10 = Maintain text size
 setting-the-letters-stay-the-size-b17836 = The letters stay the size they are
@@ -2979,16 +2998,25 @@ setting-text-on-other-side-2614c0 = Text on other side
 setting-put-the-text-on-the-2465e8 = Put the text on the curve's other side
 setting-gap-between-the-curve-and-50c3fc = Gap between the curve and the text
 setting-where-along-the-curve-the-a8783e = Where along the curve the text starts
-setting-the-text-starts-at-the-127703 = The text starts at the curve's start
+setting-the-text-starts-at-the-7943b0 =
+    The text starts at the curve's start (a closed shape's top, or bottom for text
+    under it)
 setting-middle-92c238 = Middle
-setting-the-text-is-centred-along-7df0f5 = The text is centred along the curve
-setting-the-text-ends-at-the-31000b = The text ends at the curve's end
+setting-the-text-is-centred-along-2a2f9e = The text is centred along the curve (on a closed shape's top, or bottom)
+setting-the-text-ends-at-the-857e55 = The text ends at the curve's end (a closed shape's top, or bottom)
 setting-letters-7c290a = Letters
 setting-whether-each-letter-leans-to-8951ac = Whether each letter leans to follow the curve or stays upright
 setting-align-to-curve-87716c = Align to curve
 setting-each-letter-leans-with-the-66e363 = Each letter leans with the curve
 setting-keep-vertical-c2cd02 = Keep vertical
 setting-every-letter-stays-upright-as-6e2172 = Every letter stays upright, as on the page
+setting-mirror-text-37fef5 = Mirror text
+setting-flip-the-text-as-it-f54adc = Flip the text as it would be on a straight line, then lay it on the path
+setting-as-it-reads-3e2e1f = As it reads
+setting-left-to-right-last-letter-b803d2 = Left to right: last letter first, each letter turned round
+setting-top-to-bottom-each-letter-79973a = Top to bottom: each letter upside down, still in order
+setting-x-and-y-c2f091 = X and y
+setting-both-as-turned-half-a-4038c8 = Both: as turned half a turn round, then read from behind
 
 ## Move Node (move_node)
 setting-the-node-to-move-02e982 = The node to move
@@ -3878,8 +3906,8 @@ setting-name-only-070c94 = Name only
 setting-just-the-part-s-name-d65df8 = Just the part's name, such as "Side"
 setting-number-only-5f06b2 = Number only
 setting-just-the-part-s-number-7d7fc2 = Just the part's number, such as "3"
-setting-single-line-fonts-vectric-font-c28989 =
-    Single-line fonts (Vectric font `.vfont` files in PowerWhittle's fonts folder) engrave
+setting-single-line-fonts-vfont-files-c52bec =
+    Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) engrave
     fastest; TrueType fonts work too
 setting-the-height-of-a-capital-b863c3 =
     The height of a capital letter; smaller parts get smaller text. Text under 2 mm

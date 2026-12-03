@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-03
 see-also: favourites, customize_toolbars, interface_layout, settings
 ---
 
@@ -29,6 +29,14 @@ point at it, or when you click it if **Options ▸ General ▸ Canvas tool lists
 to On Click. The list opens on the side of the button that faces the middle of the window,
 so it never runs off the edge: beside a toolbar running down, under or over one running
 across.
+
+## Dividers
+
+A **divider** is a thin line that sets the items either side of it apart, say your drawing
+tools from your toolpaths. Clicking it does nothing. Right-click an item on a toolbar of
+your own and pick **Add Divider After** to put one after it. Add as many as you like; move
+one along like any item (drag it, or right-click it and pick **Move Earlier** or **Move
+Later**), and right-click it and pick **Remove from Toolbar** to take it off.
 
 ## Where they show
 

@@ -296,7 +296,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
     tool(
         Area::Drawing,
         "text_on_a_curve",
-        "**Text on a Curve** lays a line of text along any curve, above, on or below it. The text \
+        "**Text along a Path** lays a line of text along any curve, above, on or below it. The text \
          stays editable and keeps its curve, so you can change the words later.",
     ),
     tool(

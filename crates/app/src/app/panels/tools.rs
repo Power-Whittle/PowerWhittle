@@ -299,8 +299,10 @@ impl CutCraftApp {
         groups: &[gui::ToolGroup],
         page: Page,
     ) {
-        let sections: Vec<(&str, Vec<&'static str>)> =
-            groups.iter().map(|g| (g.name, g.tools.to_vec())).collect();
+        let sections: Vec<(&str, Vec<&'static str>)> = groups
+            .iter()
+            .map(|g| (g.name, g.with_dividers(|_| true)))
+            .collect();
         self.tool_sections(ui, &sections, page, false);
     }
 
@@ -324,8 +326,10 @@ impl CutCraftApp {
                     .iter()
                     .copied()
                     // favourites keep the other ways to draw a shape picked for them
-                    .filter(|id| {
-                        if among {
+                    .filter(|&id| {
+                        if gui::is_divider(id) {
+                            true
+                        } else if among {
                             self.offered(id)
                         } else {
                             self.has_button(id)
@@ -334,7 +338,7 @@ impl CutCraftApp {
                     .collect();
                 (*name, tools)
             })
-            .filter(|(_, tools): &(&str, Vec<_>)| !tools.is_empty())
+            .filter(|(_, tools): &(&str, Vec<_>)| tools.iter().any(|&id| !gui::is_divider(id)))
             .collect();
         let sections = sections.as_slice();
         let edge = TOOL_ICON_ROWS * ui.spacing().interact_size.y;
@@ -358,11 +362,66 @@ impl CutCraftApp {
                     ui.strong(label);
                 }
             }
-            if !among && !folded {
-                self.spread_tools(ui, tools, edge, &mut clicked, &mut chosen);
-                ui.add_space(ui.spacing().item_spacing.y);
-                continue;
+            // its parts (a group in parts): a line between two, and with names on, each
+            // part's name over it
+            let named =
+                self.options.general.tool_dividers == crate::options::ToolDividers::LinesWithNames;
+            let mut drawn = false;
+            let mut headed = false;
+            for part in tools.split(|&id| gui::is_divider(id)) {
+                if !part.is_empty() {
+                    if drawn && !headed {
+                        ui.separator();
+                    }
+                    self.section_part(ui, part, (among, folded, edge), &mut clicked, &mut chosen);
+                    drawn = true;
+                    headed = false;
+                }
+                // the divider after this part names the next
+                let at = part.as_ptr_range().end;
+                let next = tools
+                    .iter()
+                    .find(|id| std::ptr::eq(*id, at))
+                    .and_then(|&id| gui::divider_name(id));
+                if let Some(name) = next.filter(|_| named) {
+                    if drawn {
+                        ui.separator();
+                    }
+                    ui.weak(crate::tool_names::group_name(name));
+                    headed = true;
+                }
             }
+            ui.add_space(ui.spacing().item_spacing.y);
+        }
+        if let Some(id) = clicked {
+            if let Some(flyout) = crate::flyout::flyout_of(id)
+                && self.options.flyout_faces.get(flyout[0]).map(String::as_str) != Some(id)
+            {
+                crate::flyout::remember(&mut self.options.flyout_faces, id);
+                self.save_options();
+            }
+            self.pick(ui.ctx(), page, id);
+        }
+        if let Some(action) = chosen {
+            self.invoke(ui.ctx(), &action);
+        }
+    }
+
+    /// One part of a section's tools: spread out, or in a row of buttons and flyouts
+    /// (`among` the favourites, or with groups `folded`), each `edge` high.
+    fn section_part(
+        &self,
+        ui: &mut egui::Ui,
+        tools: &[&'static str],
+        (among, folded, edge): (bool, bool, f32),
+        clicked: &mut Option<&'static str>,
+        chosen: &mut Option<String>,
+    ) {
+        if !among && !folded {
+            self.spread_tools(ui, tools, edge, clicked, chosen);
+            return;
+        }
+        {
             ui.horizontal_wrapped(|ui| {
                 // favourites name each tool on its own, flyout or not
                 let buttons = if among {
@@ -381,34 +440,21 @@ impl CutCraftApp {
                     let response = if button.members.is_empty() {
                         let response = self.tool_button(ui, id, edge);
                         if response.clicked() {
-                            clicked = Some(id);
+                            *clicked = Some(id);
                         }
                         response
                     } else {
                         let (response, run) = self.flyout_button(ui, &button, edge);
                         if run.is_some() {
-                            clicked = run;
+                            *clicked = run;
                         }
                         response
                     };
                     if let Some(action) = self.tool_menu_on(&response, id, among, folded) {
-                        chosen = Some(action);
+                        *chosen = Some(action);
                     }
                 }
             });
-            ui.add_space(ui.spacing().item_spacing.y);
-        }
-        if let Some(id) = clicked {
-            if let Some(flyout) = crate::flyout::flyout_of(id)
-                && self.options.flyout_faces.get(flyout[0]).map(String::as_str) != Some(id)
-            {
-                crate::flyout::remember(&mut self.options.flyout_faces, id);
-                self.save_options();
-            }
-            self.pick(ui.ctx(), page, id);
-        }
-        if let Some(action) = chosen {
-            self.invoke(ui.ctx(), &action);
         }
     }
 

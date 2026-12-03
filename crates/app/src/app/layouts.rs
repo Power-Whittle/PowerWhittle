@@ -206,7 +206,31 @@ impl CutCraftApp {
         let edge = ui.spacing().interact_size.y;
         let mut clicked = None;
         let mut chosen = None;
-        for &id in tools {
+        let mut dividers = vec![];
+        let named =
+            self.options.general.tool_dividers == crate::options::ToolDividers::LinesWithNames;
+        for (i, &id) in tools.iter().enumerate() {
+            if gui::is_divider(id) {
+                // a line between two parts (the line once the list's width is known), and
+                // with names on, the part's name under it, the first part's too
+                if i > 0 {
+                    let gap = ui.spacing().item_spacing.y;
+                    let (rect, _) =
+                        ui.allocate_exact_size(egui::vec2(0.0, gap), egui::Sense::hover());
+                    dividers.push(rect.center().y);
+                }
+                if named && let Some(name) = gui::divider_name(id) {
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(crate::tool_names::group_name(name))
+                                .small()
+                                .weak(),
+                        )
+                        .selectable(false),
+                    );
+                }
+                continue;
+            }
             let label = self.tool_label(id);
             let explicit = self.explicit_icon(id);
             let button = match self.icons.find(explicit, id) {
@@ -230,6 +254,10 @@ impl CutCraftApp {
             if let Some(action) = self.popup(&response, || self.row_menu(id)) {
                 chosen = Some(action);
             }
+        }
+        let stroke = egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color);
+        for y in dividers {
+            ui.painter().hline(ui.min_rect().x_range(), y, stroke);
         }
         if let Some(action) = chosen {
             self.invoke(ui.ctx(), &action);
@@ -320,10 +348,10 @@ impl CutCraftApp {
         } else if self.rail.open == List::Gadgets {
             Some((GADGETS, gadgets))
         } else {
-            self.rail.group().and_then(|i| groups.get(i)).map(|g| {
-                let tools = g.tools.iter().copied().filter(|id| self.has_button(id));
-                (g.name, tools.collect())
-            })
+            self.rail
+                .group()
+                .and_then(|i| groups.get(i))
+                .map(|g| (g.name, g.with_dividers(|id| self.has_button(id))))
         };
         if let Some((name, tools)) = list {
             self.rail_flyout(ui, toolbar, name, &tools);
@@ -817,4 +845,24 @@ pub(super) fn on_ribbon(
         .filter(|&(i, id)| pins.get(*id).copied().unwrap_or(i < starter))
         .map(|(_, id)| *id)
         .collect()
+}
+
+/// A divider between two parts of a list or bar of tools: a hairline in the setting rows'
+/// colour across a list running `down` (or down a bar running across), a click doing nothing.
+/// Its response, for a right-click menu or a drag along a toolbar of your own.
+pub(super) fn divider(ui: &mut egui::Ui, down: bool, edge: f32) -> egui::Response {
+    let gap = ui.spacing().item_spacing;
+    let size = if down {
+        egui::vec2(ui.available_width().max(edge), gap.y)
+    } else {
+        egui::vec2(gap.x, edge)
+    };
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    let stroke = egui::Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color);
+    if down {
+        ui.painter().hline(rect.x_range(), rect.center().y, stroke);
+    } else {
+        ui.painter().vline(rect.center().x, rect.y_range(), stroke);
+    }
+    response
 }
