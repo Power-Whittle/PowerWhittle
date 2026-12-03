@@ -2832,7 +2832,11 @@ setting-plasma-drag-knife-8dad96 = Plasma drag knife
 setting-the-sides-run-on-past-71b670 =
     The sides run on past the corner into a loop outside it, so a plasma torch or drag
     knife turns there instead of on the corner
-setting-of-the-fillet-or-of-b60539 = Of the fillet, or of the cutter for dog-bones and T-bones
+setting-a-straight-cut-across-the-05735c = A straight cut across the corner, the same distance back along both sides
+setting-of-the-fillet-or-of-aac983 =
+    Of the fillet, or of the cutter for dog-bones and T-bones; for a chamfer, how far
+    back along each side the cut starts
+setting-chamfer-length-56d63f = Chamfer length
 setting-open-vectors-have-no-inside-6e9920 = Open vectors have no inside, so they get every corner
 setting-all-afe364 = All
 setting-every-sharp-corner-f3a915 = Every sharp corner
