@@ -259,7 +259,7 @@ fn size_box(
     let mut size = mm / per;
     let response = ui
         .add(
-            egui::DragValue::new(&mut size)
+            powerwhittle_bug_report::number::Number::new(&mut size)
                 .speed(speed)
                 .range(0.004..=1000.0)
                 .suffix(suffix),
@@ -320,7 +320,7 @@ fn line_spacing(ui: &mut egui::Ui, params: &mut Value) -> bool {
     let mut value = params["line_spacing"].as_f64().unwrap_or(100.0);
     let response = ui
         .add(
-            egui::DragValue::new(&mut value)
+            powerwhittle_bug_report::number::Number::new(&mut value)
                 .speed(1.0)
                 .range(50.0..=300.0)
                 .suffix(" %"),
