@@ -21,6 +21,7 @@ The ~190 built-in tools stay where they are (Matthew, 2026-12-03: "build only th
 for injection"). A built-in tool moves into its own module folder only when a thread is
 already working on that tool, never as a sweep.
 
-Modules are installed like any add-on (`kind = "module"` in `addon.toml`, a `.pwmod` file
-being the add-on's zip). Only modules signed with PowerWhittle's release key are used until
+Modules are packed, signed and installed exactly like any other add-on: a `.zip` from the
+module's GitHub release with `kind = "module"` in its `addon.toml` (Matthew, 2026-12-03: no file
+format of its own). Only modules signed with PowerWhittle's release key are used until
 the ask-before-running step that unsigned gadgets have is built for modules too.

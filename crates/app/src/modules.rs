@@ -1,4 +1,4 @@
-//! Modules installed from `.pwmod` files: their tools join the registry, their buttons join
+//! Modules (add-ons of kind `module`, installed like any add-on): their tools join the registry, their buttons join
 //! their groups in every layout, and their tooltips and pictures are found the way the
 //! built-in tools' are, so nothing on screen tells a module's tool from PowerWhittle's own
 //! ([`powerwhittle_modules`]).
@@ -32,7 +32,9 @@ pub fn about(id: &str) -> Option<&'static str> {
 
 /// The pictures of the modules' tools, by icon key, for the icon set to index.
 pub fn icon_files() -> Vec<(String, PathBuf)> {
-    BROUGHT.read().map_or_else(|_| Vec::new(), |b| b.icons.clone())
+    BROUGHT
+        .read()
+        .map_or_else(|_| Vec::new(), |b| b.icons.clone())
 }
 
 /// An installed module found in the add-ons folder: its folder, id, name and program, and

@@ -1,6 +1,7 @@
 //! Modules: tools that come from outside PowerWhittle and blend in with its own.
 //!
-//! A module is installed from a `.pwmod` file (a signed add-on whose kind is `module`). Its
+//! A module is an add-on like any other (a signed `.zip` from its GitHub release, installed
+//! from the Add-ons window) whose kind is `module`. Its
 //! `module.toml` ([`manifest`]) says which tools it brings and where their buttons go, and its
 //! own settings. When PowerWhittle starts, each tool joins the same registry as the built-in
 //! ones ([`tool::ModuleTool`]) and its button joins its group in every window layout, so it

@@ -221,7 +221,7 @@ secret = true
     fn odd_ids_files_and_repeats_are_refused_with_why() {
         let cases = [
             (
-                ONE_TOOL.replace("\"ornament\"", "\"Orna-ment\""),
+                ONE_TOOL.replace("\"ornament\"", "\"Big-Frame\""),
                 "lower-case",
             ),
             (

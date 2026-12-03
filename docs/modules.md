@@ -35,5 +35,8 @@ module tests run it.
 ## Not built yet
 
 These come in the next pull requests of this work: help pages, icons by theme and Fluent words
-that a module brings; Settings ▸ Modules for its own settings (such as an API key); installing
-a `.pwmod` file by dropping it on PowerWhittle; asking before an unsigned module's program runs.
+that a module brings; Settings ▸ Modules for its own settings (such as an API key); asking
+before an unsigned module's program runs.
+
+A module is packed and released exactly like any other add-on: a `.zip` per platform on its
+GitHub release, signed by the Sign add-ons workflow (repository topic `powerwhittle-addon`).

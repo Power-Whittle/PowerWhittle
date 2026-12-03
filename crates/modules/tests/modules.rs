@@ -59,7 +59,7 @@ const SCHEMA: &str = r#"{
   }
 }"#;
 
-/// A module folder like one installed from a `.pwmod`, with the test program as its program.
+/// A module folder like one installed from the Add-ons window, with the test program as its program.
 fn installed(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("pw-module-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
