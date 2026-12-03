@@ -1,4 +1,4 @@
-use super::MenuItem;
+use super::{MenuItem, Toolbar, divider_name, is_divider};
 
 #[test]
 fn tools_without_a_crate_still_say_what_they_do() {
@@ -373,4 +373,38 @@ fn a_tool_is_found_on_its_sub_tab() {
 fn title_case_capitalizes_each_word() {
     assert_eq!(super::title_case("join_vectors"), "Join Vectors");
     assert_eq!(super::title_case("2d_view"), "2d View");
+}
+
+#[test]
+fn create_vectors_lists_its_parts_with_a_divider_before_each() {
+    let toolbar = Toolbar::new();
+    let group = toolbar
+        .groups
+        .iter()
+        .find(|g| g.name == "Create Vectors")
+        .expect("the group");
+    let all = group.with_dividers(|_| true);
+    let names: Vec<_> = all.iter().filter_map(|id| divider_name(id)).collect();
+    assert_eq!(names, ["Shapes", "Text", "Measure and Modify", "Trace"]);
+    let at = |id: &str| all.iter().position(|t| *t == id).expect(id);
+    assert!(is_divider(all[at("draw_text") - 1]));
+    assert!(is_divider(all[at("trace_bitmap") - 1]));
+    // a part whose tools are all left out goes, divider and all
+    let no_tracing = group.with_dividers(|id| !id.contains("trace"));
+    assert!(
+        !no_tracing
+            .iter()
+            .any(|id| divider_name(id) == Some("Trace"))
+    );
+    assert!(!is_divider(no_tracing.last().unwrap()));
+    // every part's name is in Fluent
+    for name in names {
+        assert_ne!(crate::tool_names::group_name(name), "", "{name} has words");
+        assert!(
+            powerwhittle_i18n::english()
+                .words(&crate::tool_names::group_key(name), None)
+                .is_some(),
+            "{name} is in tool-groups.ftl"
+        );
+    }
 }

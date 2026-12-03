@@ -97,6 +97,7 @@ impl CutCraftApp {
                 }
                 menu
             }
+            Item::Divider => vec![],
         };
         self.with_toolbar_menu(menu, item)
     }

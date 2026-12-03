@@ -2,6 +2,7 @@
 toolbars-new-name = My Tools
 # src/app/custom_toolbars.rs
 toolbars-empty = Nothing on this toolbar yet: right-click a tool or a group ▸ Add to Toolbar.
+toolbars-divider = Divider
 toolbars-rename = Rename Toolbar
 toolbars-rename-ok = OK
 toolbars-rename-cancel = Cancel

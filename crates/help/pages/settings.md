@@ -238,6 +238,10 @@ opened another way (its shortcut key, Find a Tool) goes beside the bar its kind 
 Set **General ▸ Canvas forms open beside** to **The toolpaths bar** to keep every form
 beside the Toolpaths bar.
 
+Long tool lists come in parts with a thin line between them: **Create Vectors** has
+Shapes, Text, Measure and Modify, and Trace. **General ▸ Tool list dividers** set to
+**Lines with names** puts each part's name over it as well.
+
 Bars of tools (the Canvas Modeling and Toolpaths bars and [your own toolbars](help:toolbars)) can be snapped to a
 side of the drawing. **General ▸ Bars snapped to a side** picks whether the drawing makes room
 for them (**Push the drawing over**, the first choice) or they lie over its edge (**Over the

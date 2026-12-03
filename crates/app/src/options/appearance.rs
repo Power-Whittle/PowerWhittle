@@ -554,6 +554,17 @@ pub enum CanvasFlyouts {
     OnClick,
 }
 
+/// How the parts of a long list of tools are set apart.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ToolDividers {
+    /// A thin line between two parts
+    #[default]
+    Lines,
+    /// A line and the part's name over it (Shapes, Text…)
+    LinesWithNames,
+}
+
 /// Where a tool's form floats in the Canvas layout.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]

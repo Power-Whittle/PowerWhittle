@@ -84,6 +84,7 @@ impl CutCraftApp {
         match item {
             Item::Tool(id) => self.tool_label(id),
             Item::Group(name) => format!("{} ▸", group_name(name)),
+            Item::Divider => format!("— {} —", tr!("toolbars-divider")),
         }
     }
 
@@ -96,6 +97,7 @@ impl CutCraftApp {
                 .iter()
                 .find_map(|g| g.tools.iter().copied().find(|t| t == id))?,
             Item::Group(name) => *self.group_named(name)?.tools.first()?,
+            Item::Divider => return None,
         };
         Some(self.tool_model().kind_of(first))
     }
@@ -106,6 +108,7 @@ impl CutCraftApp {
         let key = match item {
             Item::Tool(id) => id.clone(),
             Item::Group(name) => format!("group:{name}"),
+            Item::Divider => return None,
         };
         Some(format!(
             "{}{}:{what}:{key}",

@@ -97,6 +97,7 @@ menu-item-put-back-in-the-tab-row = Put Back in the Tab Row
 menu-item-add-to-toolbar = Add to Toolbar
 menu-item-new-toolbar = New Toolbar
 menu-item-remove-from-toolbar = Remove from Toolbar
+menu-item-add-divider-after = Add Divider After
 menu-item-rename-toolbar = Rename Toolbar
 menu-item-delete-toolbar = Delete Toolbar
 menu-item-snap-to-top = Snap to Top

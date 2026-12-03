@@ -203,3 +203,32 @@ fn a_menu_lists_each_toolbar_by_name_until_there_are_too_many() {
     }
     assert_eq!(add_items(&toolbars, &circle, false).len(), 1, "folded");
 }
+
+#[test]
+fn a_divider_goes_in_after_an_item_and_moves_and_comes_off_like_one() {
+    let mut toolbars = vec![];
+    act(&mut toolbars, "toolbar:new:tool:a");
+    act(&mut toolbars, "toolbar:add:0:tool:b");
+    let menu = item_menu(&toolbars, 0, 0, Home::Header);
+    let add = find(&menu, "Add Divider After");
+    assert!(act(&mut toolbars, &add.action), "{}", add.action);
+    assert_eq!(items(&toolbars[0]), ["tool:a", "divider:", "tool:b"]);
+    // more than one may go on, unlike a tool
+    assert!(act(&mut toolbars, "toolbar:divider:0:2"));
+    assert_eq!(
+        items(&toolbars[0]),
+        ["tool:a", "divider:", "tool:b", "divider:"]
+    );
+    assert!(act(&mut toolbars, "toolbar:move:0:1:0"));
+    assert_eq!(
+        items(&toolbars[0]),
+        ["divider:", "tool:a", "tool:b", "divider:"]
+    );
+    assert!(act(&mut toolbars, "toolbar:remove:0:3"));
+    assert_eq!(items(&toolbars[0]), ["divider:", "tool:a", "tool:b"]);
+    // kept in the options as a plain word
+    let saved = serde_json::to_string(&toolbars[0].items).expect("saves");
+    assert_eq!(saved, r#"["divider",{"tool":"a"},{"tool":"b"}]"#);
+    let back: Vec<Item> = serde_json::from_str(&saved).expect("loads");
+    assert_eq!(back, toolbars[0].items);
+}
