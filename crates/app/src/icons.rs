@@ -85,11 +85,17 @@ impl Icons {
     }
 
     /// The built-in icons, unless `POWERWHITTLE_ICON_DIR` names a folder to read instead.
+    /// The pictures of the installed modules' tools join them, by the keys their commands
+    /// name ([`crate::modules::icon_files`]).
     pub fn default_set() -> Self {
-        match powerwhittle_env::var_os("POWERWHITTLE_ICON_DIR") {
+        let mut icons = match powerwhittle_env::var_os("POWERWHITTLE_ICON_DIR") {
             Some(dir) => Self::load(Path::new(&dir)),
             None => Self::built_in(),
+        };
+        for (key, file) in crate::modules::icon_files() {
+            icons.index(&key, Source::File(file));
         }
+        icons
     }
 
     /// These icons with an icon theme's drawn over them: every picture in `dir` (laid out as

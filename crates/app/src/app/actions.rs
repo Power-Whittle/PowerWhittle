@@ -43,6 +43,10 @@ impl CutCraftApp {
             .installed()
             .filter_map(|g| Some((g.label.clone(), registry.get(&g.id)?.id())))
             .collect();
+        let mut toolbar = gui::Toolbar::new();
+        let modules =
+            crate::depth::addons_dir().map_or_default(|dir| crate::modules::from_addons(&dir));
+        let modules = crate::modules::load(&mut registry, &mut toolbar, &modules);
         let mut menus = gui::MenuSystem::new();
         let items: Vec<(String, String)> = mine
             .iter()
@@ -56,6 +60,12 @@ impl CutCraftApp {
                 problems = gadgets.problems.join("; ")
             ));
         }
+        if !modules.problems.is_empty() {
+            status.set_message(&powerwhittle_i18n::tr!(
+                "status-modules-not-loaded",
+                problems = modules.problems.join("; ")
+            ));
+        }
         Self {
             screen: Screen::Start,
             start_menus: menus.without_job(),
@@ -64,7 +74,7 @@ impl CutCraftApp {
             registry: std::sync::Arc::new(registry),
             icons: Icons::default_set(),
             menus,
-            toolbar: gui::Toolbar::new(),
+            toolbar,
             status,
             design_tab: 0,
             design_subtab: 0,

@@ -353,6 +353,7 @@ pub fn english_about(id: &str) -> Option<&'static str> {
         })
         .or_else(|| crate::app::built_ins::get(id).map(|b| b.about))
         .or_else(|| crate::flyout::variant(id).map(|v| v.hint))
+        .or_else(|| crate::modules::about(id))
 }
 
 /// What command `id` does at length (its crate's first paragraph, the lead `Name:` that only

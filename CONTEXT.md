@@ -84,6 +84,12 @@ How air removal gets the bit across air: **Lift and rapid** (the usual, only whe
 A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a moulding's profile, the frame shapes are spaced inside. By default it is the shape picked last (rails: picked first); while the tool's form is open it is drawn magenta, numbered, and **Choose** in the form picks another with a click. Every tool gives them through `Command::references`. See ADR 0003.
 _Avoid_: last selected, key object, cutter (a cutter is a bit)
 
+## Modules
+
+**Module**:
+Tools that come from outside PowerWhittle, installed from a `.pwmod` file, each described once in the module's `module.toml` and shown, named, placed and run exactly like a built-in tool. The work is done by the module's own program, never inside PowerWhittle. Its settings are under Settings ▸ Modules. See ADR 0004.
+_Avoid_: plugin, extension, chapter (in the UI); add-on is the wider word that also covers language packs and icon themes
+
 ## Relationships
 
 - **Air removal** counts only toolpaths in the same save: a toolpath saved on its own starts on uncut material and keeps every pass. A move that touches material is kept.

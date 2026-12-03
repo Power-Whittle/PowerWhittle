@@ -634,7 +634,7 @@ pub const TOOLS: &[&str] = &[
 /// installed.
 pub fn usable(m: &Manifest) -> Result<(), String> {
     match m.kind.as_str() {
-        "gadget" | "icons" => Ok(()),
+        "gadget" | "icons" | crate::modules::MODULE => Ok(()),
         "language" if m.id.starts_with(LANGUAGE_PREFIX) => Ok(()),
         "language" => Err(format!(
             "{} is a language pack whose id does not start with \"{LANGUAGE_PREFIX}\", so \
@@ -666,6 +666,9 @@ fn installed_words(m: &Manifest) -> String {
         "gadget" => " It is in the Gadgets menu the next time PowerWhittle starts.",
         "language" => " Pick it in Edit ▸ Options ▸ Language.",
         "icons" => " Pick it in Edit ▸ Options ▸ Icons.",
+        crate::modules::MODULE => {
+            " Its tools are with the others the next time PowerWhittle starts."
+        }
         _ => "",
     };
     format!("{} {} is installed.{more}", m.name, m.version)
@@ -816,6 +819,7 @@ mod tests {
         );
         assert_eq!(tool_of("borders"), Some("generate_border"));
         assert_eq!(usable(&m("anything", "gadget")), Ok(()));
+        assert_eq!(usable(&m("frames", "module")), Ok(()));
         assert!(
             usable(&m("other", "tool"))
                 .unwrap_err()
@@ -839,6 +843,7 @@ mod tests {
         assert_eq!(usable(&icons), Ok(()));
         assert!(installed_words(&icons).contains("Options ▸ Icons"));
         assert!(installed_words(&m("g", "gadget")).contains("Gadgets menu"));
+        assert!(installed_words(&m("f", "module")).contains("with the others"));
         let ru = Manifest::parse(
             "id = \"language-ru\"\nname = \"Русский\"\nkind = \"language\"\nversion = \
              \"0.1.0\"\nlanguage = \"ru\"",

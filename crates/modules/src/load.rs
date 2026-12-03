@@ -1,0 +1,102 @@
+//! Reads an installed module's folder into the tools it brings.
+
+use crate::manifest::{FILE, ModuleFile, PageKind};
+use crate::tool::{ModuleTool, Settings, icon_key};
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+
+/// An installed module, read.
+pub struct Module {
+    /// Its id (its folder's name).
+    pub id: String,
+    /// Its name, as the user knows it.
+    pub name: String,
+    pub folder: PathBuf,
+    pub file: ModuleFile,
+    /// Its own settings, shared with its tools.
+    pub settings: Settings,
+}
+
+/// Where a module's tool goes among the tools, for the app to place its button.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Placement {
+    /// Its command's id.
+    pub command: &'static str,
+    pub page: PageKind,
+    /// The tool group it joins, by English name.
+    pub group: String,
+    /// The tool it sits after in that group.
+    pub after: Option<String>,
+    /// Its picture: the key its command names it by, and the file.
+    pub icon: Option<(String, PathBuf)>,
+}
+
+/// Reads the module `id` (named `name`) installed in `folder`, whose `addon.toml` names
+/// `program` (without `.exe`, added here on Windows): the module, its tools ready to join the
+/// registry, and where each goes. Any mistake in it is said in the user's words.
+pub fn read(
+    id: &str,
+    name: &str,
+    folder: &Path,
+    program: Option<&str>,
+) -> Result<(Module, Vec<ModuleTool>, Vec<Placement>), String> {
+    let text = std::fs::read_to_string(folder.join(FILE))
+        .map_err(|e| format!("The {name} module has no {FILE} ({e}). Install it again"))?;
+    let file = ModuleFile::parse(&text).map_err(|why| format!("The {name} module: {why}"))?;
+    let settings = Settings::default();
+    let program = program.map(|p| folder.join(format!("{p}{}", std::env::consts::EXE_SUFFIX)));
+    let mut tools = Vec::new();
+    let mut placements = Vec::new();
+    for def in &file.tools {
+        let Some(program) = &program else {
+            return Err(format!(
+                "The {name} module has tools but no program to run them. Install it again"
+            ));
+        };
+        let schema = match &def.settings {
+            Some(file) => read_schema(&folder.join(file))
+                .map_err(|why| format!("The {name} module's tool {}: {why}", def.name))?,
+            None => serde_json::json!({ "type": "object", "properties": {} }),
+        };
+        let tool = ModuleTool::new(
+            id,
+            name,
+            def,
+            schema,
+            program.clone(),
+            folder.to_path_buf(),
+            settings.clone(),
+        );
+        placements.push(Placement {
+            command: powerwhittle_core::DynCommand::id(&tool),
+            page: def.page,
+            group: def.group.clone(),
+            after: def.after.clone(),
+            icon: def
+                .icon
+                .as_ref()
+                .map(|file| (icon_key(id, file), folder.join(file))),
+        });
+        tools.push(tool);
+    }
+    let module = Module {
+        id: id.to_owned(),
+        name: name.to_owned(),
+        folder: folder.to_path_buf(),
+        file,
+        settings,
+    };
+    Ok((module, tools, placements))
+}
+
+/// A tool's form settings, as a JSON schema.
+fn read_schema(path: &Path) -> Result<Value, String> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("its settings file {} would not read ({e})", path.display()))?;
+    let schema: Value = serde_json::from_str(&text)
+        .map_err(|e| format!("its settings file is not a JSON schema ({e})"))?;
+    if schema.get("type").and_then(Value::as_str) != Some("object") {
+        return Err("its settings file must describe an object (\"type\": \"object\")".into());
+    }
+    Ok(schema)
+}

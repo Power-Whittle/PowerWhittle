@@ -4,6 +4,8 @@
 ## Undo, the preview, gadgets and imports
 # $problems: what went wrong with each, separated by semicolons.
 status-gadgets-not-loaded = Some gadgets could not be loaded: { $problems }
+# $problems: each module that could not be used and why, joined by "; ".
+status-modules-not-loaded = Some modules could not be used: { $problems }
 # $toolpath: its name; $zones: the zones' names joined by "and"; $setting: where clipping is turned on.
 status-cuts-into-keep-out = { $toolpath } cuts into keep-out zone { $zones } and will not be saved: move the part or the zone, or turn on clipping ({ $setting })
 status-undone = Undone

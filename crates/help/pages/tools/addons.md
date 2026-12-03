@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-03
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -28,6 +28,20 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
    installing it. You can still install it with **Install Anyway**, but nobody has checked
    what it does, so do that only if you trust whoever made it.
 4. When it is done, the add-on shows in **Gadgets ▸ My Gadgets** straight away.
+
+## Modules
+
+A **module** brings tools of its own that work just like PowerWhittle's. Once it's
+installed, close PowerWhittle and open it again: each of its tools is then in its tool group
+with the others, in every layout, with its own icon, tooltip and settings form. **Find Tool**
+finds it, and you can add it to your favourites. Nothing about it says it came from a module.
+
+A module's tools do their work in a program of the module's own, so a module that goes
+wrong can't close PowerWhittle or lose your job. If it fails, the tool says why, the way any
+tool does, and nothing in the job changes.
+
+Only **official** modules are used for now. One that is not official stays installed, but
+its tools are not offered, and the status bar says so when PowerWhittle starts.
 
 ## Icon themes
 

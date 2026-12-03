@@ -6109,6 +6109,7 @@ dependencies = [
  "powerwhittle-help",
  "powerwhittle-i18n",
  "powerwhittle-machines",
+ "powerwhittle-modules",
  "powerwhittle-post",
  "powerwhittle-rotary",
  "powerwhittle-scripting",
@@ -6247,6 +6248,16 @@ dependencies = [
  "serde",
  "serde_json",
  "ureq",
+]
+
+[[package]]
+name = "powerwhittle-modules"
+version = "1.0.0"
+dependencies = [
+ "powerwhittle-core",
+ "serde",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]

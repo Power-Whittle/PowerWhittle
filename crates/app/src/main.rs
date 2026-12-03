@@ -48,6 +48,7 @@ mod languages;
 mod lettered;
 mod marks;
 mod messages;
+mod modules;
 mod options;
 mod pages;
 mod polyline;
