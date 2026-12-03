@@ -254,6 +254,9 @@ impl CutCraftApp {
             return;
         };
         let Some(group) = self.doc.group_to_enter(hit, inside) else {
+            // a shape on its own: the tool that made it, open on it as it is now
+            self.select([hit], false);
+            self.open_maker();
             return;
         };
         let text = self

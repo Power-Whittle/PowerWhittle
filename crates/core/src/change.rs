@@ -116,6 +116,12 @@ pub enum Edit {
         before: Option<f64>,
         after: Option<f64>,
     },
+    /// Sets or clears (`None`) the tool a vector was made by.
+    SetMadeBy {
+        id: EntityId,
+        before: Option<crate::document::MadeBy>,
+        after: Option<crate::document::MadeBy>,
+    },
     /// Moves a vector between layers; `None` is "not on any layer" (added or removed).
     SetLayer {
         id: EntityId,
@@ -284,6 +290,11 @@ impl Edit {
                 after: before,
             },
             Self::SetVectorZ { id, before, after } => Self::SetVectorZ {
+                id,
+                before: after,
+                after: before,
+            },
+            Self::SetMadeBy { id, before, after } => Self::SetMadeBy {
                 id,
                 before: after,
                 after: before,
@@ -474,6 +485,7 @@ impl Change {
             vector_layers: BTreeMap::new(),
             construction: BTreeMap::new(),
             vector_z: BTreeMap::new(),
+            made_by: BTreeMap::new(),
             levels: BTreeMap::new(),
             sheets: (doc.sheets.clone(), doc.active_sheet),
             side: (doc.bottom_side, doc.other_side.clone()),
@@ -1130,6 +1142,8 @@ pub struct ChangeBuilder<'a> {
     construction: BTreeMap<EntityId, bool>,
     /// Vectors' heights as this change has left them, shadowing `doc`.
     vector_z: BTreeMap<EntityId, Option<f64>>,
+    /// The tools vectors were made by, as this change has left them, shadowing `doc`.
+    made_by: BTreeMap<EntityId, Option<crate::document::MadeBy>>,
     /// Levels as this change has left them (`None` = removed), shadowing `doc`.
     levels: BTreeMap<u64, Option<Level>>,
     /// The sheet list and active sheet as this change has left them.

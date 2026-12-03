@@ -505,6 +505,7 @@ error-pick-a-v-bit-v-d942c5 = pick a V-bit: V-carving needs one
 
 ## commands/vector-boundary/src/lib.rs
 error-select-closed-vectors-or-tick-4c14d6 = select closed vectors, or tick Rubber Band Boundary for open ones
+error-the-shapes-are-too-small-74a1ca = the shapes are too small to shrink that far. Try a smaller distance
 
 ## commands/vector-selector/src/lib.rs
 error-no-vectors-pass-those-filters-a3fb79 = no vectors pass those filters. Turn some filters off, or loosen them

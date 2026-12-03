@@ -50,6 +50,7 @@ impl ChangeBuilder<'_> {
                 // a copy of a construction line is one too
                 self.set_construction(copy, doc.is_construction(id));
                 self.set_vector_z(copy, doc.vector_z(id));
+                self.set_made_by(copy, doc.made_by(id).cloned());
             }
             all.extend(copies);
         }
@@ -140,6 +141,7 @@ impl ChangeBuilder<'_> {
         self.pending.insert(id, None);
         self.set_construction(id, false);
         self.set_vector_z(id, None);
+        self.set_made_by(id, None);
         self.edits.push(Edit::Remove { id, path });
         self.set_vector_layer(id, None);
         // a removed vector leaves its group; the last one out takes the group's text with it
@@ -403,6 +405,23 @@ impl ChangeBuilder<'_> {
         if before != after {
             self.vector_z.insert(id, after);
             self.edits.push(Edit::SetVectorZ { id, before, after });
+        }
+    }
+
+    /// The tool vector `id` was made by, as this change has left it.
+    pub fn made_by(&self, id: EntityId) -> Option<crate::document::MadeBy> {
+        self.made_by
+            .get(&id)
+            .cloned()
+            .unwrap_or_else(|| self.doc.made_by(id).cloned())
+    }
+
+    /// Sets or clears (`None`) the tool vector `id` was made by.
+    pub fn set_made_by(&mut self, id: EntityId, after: Option<crate::document::MadeBy>) {
+        let before = self.made_by(id);
+        if before != after {
+            self.made_by.insert(id, after.clone());
+            self.edits.push(Edit::SetMadeBy { id, before, after });
         }
     }
 

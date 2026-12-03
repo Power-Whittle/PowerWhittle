@@ -313,6 +313,11 @@ pub struct Document {
     /// toolpath that takes its cut depth from it. Vectors drawn here have none.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub vector_z: BTreeMap<EntityId, f64>,
+    /// The tool that made each vector and the settings it made it with, so the vector
+    /// reopens in that tool (on its shape as it is now: nothing is redrawn from them, it is
+    /// not parametric). Kept through trims and moves; copies keep it too.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub made_by: BTreeMap<EntityId, MadeBy>,
     /// Gadgets ▸ Cut List Optimizer: the pieces and stock of this job's cut list (added with
     /// the Cut List Optimizer add-on; older jobs have none).
     #[serde(default, skip_serializing_if = "crate::cut_list::CutList::is_empty")]
@@ -357,6 +362,7 @@ impl Default for Document {
             construction: std::collections::BTreeSet::new(),
             hide_construction: false,
             vector_z: BTreeMap::new(),
+            made_by: BTreeMap::new(),
             cut_list: crate::cut_list::CutList::default(),
             tiling: None,
             tiling_kept: None,
@@ -786,6 +792,11 @@ impl Document {
     /// The height a drawing file gave vector `id`, if it gave one.
     pub fn vector_z(&self, id: EntityId) -> Option<f64> {
         self.vector_z.get(&id).copied()
+    }
+
+    /// The tool that made vector `id` and its settings then, if known.
+    pub fn made_by(&self, id: EntityId) -> Option<&MadeBy> {
+        self.made_by.get(&id)
     }
 
     fn hidden_construction(&self, id: EntityId) -> bool {
@@ -1356,4 +1367,12 @@ mod model_position_tests {
             Some(Poke::Bottom(5.0))
         );
     }
+}
+
+/// The tool that made a vector, and the settings it made it with ([`Document::made_by`]).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MadeBy {
+    /// The command's id
+    pub tool: String,
+    pub settings: serde_json::Value,
 }

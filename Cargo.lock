@@ -2357,6 +2357,7 @@ dependencies = [
  "powerwhittle-core",
  "schemars",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

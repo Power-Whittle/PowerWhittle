@@ -1,9 +1,14 @@
 //! Vector Boundary: closed boundaries round the selected vectors. Without a rubber band the
 //! boundary follows the selected closed vectors' outsides
 //! (overlapping ones as one, holes left out); a rubber band stretches round everything
-//! selected, open vectors too. Either can be offset outwards.
+//! selected, open vectors too. Either can be offset outwards or in.
+//!
+//! A boundary keeps the settings it was made with. Selecting boundaries and changing the
+//! settings (with the form still open, or reopened later) offsets each boundary's own
+//! outline as it is now by the difference: nothing is redrawn from the shapes it went round,
+//! so a trimmed boundary stays trimmed.
 
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, MadeBy};
 use powerwhittle_core::geometry::{Path, Point, winding};
 use powerwhittle_core::polygon::{Corners, TOLERANCE, offset, union};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
@@ -12,13 +17,29 @@ use serde::{Deserialize, Serialize};
 
 pub struct VectorBoundary;
 
+/// Which way the boundary is offset.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    /// Grown out from the shapes
+    #[default]
+    Outside,
+    /// Shrunk in from the shapes
+    Inside,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
-    /// Grow the boundary outwards by the distance
+    /// Offset the boundary by the distance
     #[schemars(title = "Offset Boundary")]
     pub offset: bool,
-    /// How far out the boundary is grown
-    #[schemars(extend("x-unit" = "mm"), range(min = 0))]
+    /// Out from the shapes, or in. A distance below zero goes the other way, so Inside
+    /// −3 mm is Outside 3 mm
+    #[serde(default)]
+    #[schemars(extend("x-widget" = "row"))]
+    pub side: Side,
+    /// How far the boundary is offset; below zero, the other way
+    #[schemars(extend("x-unit" = "mm"))]
     #[schemars(extend("x-dim" = "O", "x-diagram" = "diagrams/offset_distance.svg"))]
     pub distance: f64,
     /// Whether the grown boundary's corners are round or sharp
@@ -33,6 +54,7 @@ impl Default for Params {
     fn default() -> Self {
         Self {
             offset: true,
+            side: Side::Outside,
             distance: 5.0,
             corners: Corners::Round,
             rubber_band: false,
@@ -54,7 +76,21 @@ impl Command for VectorBoundary {
         }
     }
 
+    /// On selected boundaries, the settings they were made with.
+    fn initial_params(doc: &Document) -> Params {
+        boundaries(doc)
+            .and_then(|made| made.into_iter().next())
+            .unwrap_or_default()
+    }
+
+    fn reopens(doc: &Document) -> bool {
+        boundaries(doc).is_some()
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
+        if let Some(before) = boundaries(doc) {
+            return Ok(reworked(doc, p, &before));
+        }
         let selected: Vec<&Path> = doc.selection.iter().map(|id| &doc.vectors[id]).collect();
         if selected.is_empty() {
             return Err(CommandError::NothingSelected);
@@ -79,16 +115,82 @@ impl Command for VectorBoundary {
                 .filter(|o| winding(&o.flatten(TOLERANCE)) > 0.0)
                 .collect()
         };
-        let boundaries = if p.offset && p.distance > 0.0 {
-            offset(&shapes, p.distance, p.corners)
-        } else {
+        let by = p.signed();
+        let boundaries = if by == 0.0 {
             shapes
+        } else {
+            offset(&shapes, by, p.corners)
         };
+        if boundaries.is_empty() {
+            return Err(CommandError::Failed(
+                "the shapes are too small to shrink that far. Try a smaller distance".into(),
+            ));
+        }
         let mut c = Change::builder(doc);
         let ids: Vec<_> = boundaries.into_iter().map(|b| c.add(b)).collect();
+        for &id in &ids {
+            c.set_made_by(id, Some(made_by(p)));
+        }
         c.select(ids);
         Ok(c.finish())
     }
+}
+
+impl Params {
+    /// How far out the boundary goes: below zero, in.
+    fn signed(&self) -> f64 {
+        if !self.offset {
+            return 0.0;
+        }
+        match self.side {
+            Side::Outside => self.distance,
+            Side::Inside => -self.distance,
+        }
+    }
+}
+
+fn made_by(p: &Params) -> MadeBy {
+    MadeBy {
+        tool: VectorBoundary::ID.to_owned(),
+        settings: serde_json::to_value(p).expect("settings serialise"),
+    }
+}
+
+/// The settings each selected vector was made with, when every one is a boundary.
+fn boundaries(doc: &Document) -> Option<Vec<Params>> {
+    if doc.selection.is_empty() {
+        return None;
+    }
+    doc.selection
+        .iter()
+        .map(|&id| {
+            let made = doc.made_by(id).filter(|m| m.tool == VectorBoundary::ID)?;
+            serde_json::from_value(made.settings.clone()).ok()
+        })
+        .collect()
+}
+
+/// The selected boundaries, made with `before`, each offset from its outline as it is now
+/// by what `p` changes, and remembering `p`.
+fn reworked(doc: &Document, p: &Params, before: &[Params]) -> Change {
+    let mut c = Change::builder(doc);
+    let ids: Vec<_> = doc.selection.iter().copied().collect();
+    for (&id, was) in ids.iter().zip(before) {
+        let path = &doc.vectors[&id];
+        let by = p.signed() - was.signed();
+        if by != 0.0 && path.closed {
+            // a boundary shrunk to nothing is left as it was
+            if let Some(moved) = offset(std::slice::from_ref(path), by, p.corners)
+                .into_iter()
+                .max_by(|a, b| a.bounds().size().x.total_cmp(&b.bounds().size().x))
+            {
+                c.replace(id, moved);
+            }
+        }
+        c.set_made_by(id, Some(made_by(p)));
+    }
+    c.select(ids);
+    c.finish()
 }
 
 /// The convex hull of `points`, anticlockwise (Andrew's monotone chain).
@@ -151,6 +253,51 @@ mod tests {
             (b.min.x + 2.0).abs() < 0.05 && (b.max.x - 17.0).abs() < 0.05,
             "{b:?}"
         );
+    }
+
+    #[test]
+    fn inside_shrinks_and_a_negative_distance_goes_the_other_way() {
+        let inside = |distance| {
+            let mut doc = document_with(vec![square(0.0, 0.0, 10.0)]);
+            run_on::<VectorBoundary>(
+                &mut doc,
+                &Params {
+                    side: Side::Inside,
+                    distance,
+                    ..Params::default()
+                },
+            );
+            bounds_of_new(&doc, 1)[0]
+        };
+        let shrunk = inside(2.0);
+        assert!((shrunk.min.x - 2.0).abs() < 0.05 && (shrunk.max.x - 8.0).abs() < 0.05);
+        // inside −3 is outside 3
+        let grown = inside(-3.0);
+        assert!((grown.min.x + 3.0).abs() < 0.05 && (grown.max.x - 13.0).abs() < 0.05);
+    }
+
+    #[test]
+    fn changing_a_boundarys_settings_moves_that_boundary_and_makes_no_other() {
+        let mut doc = document_with(vec![square(0.0, 0.0, 10.0)]);
+        run_on::<VectorBoundary>(&mut doc, &Params::default());
+        assert_eq!(doc.vectors.len(), 2);
+        // the new boundary is selected: the form now works on it
+        assert!(VectorBoundary::reopens(&doc));
+        assert!((VectorBoundary::initial_params(&doc).distance - 5.0).abs() < 1e-9);
+        run_on::<VectorBoundary>(
+            &mut doc,
+            &Params {
+                distance: 2.0,
+                ..Params::default()
+            },
+        );
+        assert_eq!(doc.vectors.len(), 2, "no boundary of the boundary");
+        let b = bounds_of_new(&doc, 1)[0];
+        assert!(
+            (b.min.x + 2.0).abs() < 0.05 && (b.max.x - 12.0).abs() < 0.05,
+            "{b:?}"
+        );
+        assert!((VectorBoundary::initial_params(&doc).distance - 2.0).abs() < 1e-9);
     }
 
     #[test]

@@ -3857,8 +3857,13 @@ setting-arcs-that-carry-on-smoothly-66ae82 = Arcs that carry on smoothly from ea
 
 ## Vector Boundary (vector_boundary)
 setting-offset-boundary-6ffed4 = Offset Boundary
-setting-grow-the-boundary-outwards-by-bda44d = Grow the boundary outwards by the distance
-setting-how-far-out-the-boundary-425c32 = How far out the boundary is grown
+setting-offset-the-boundary-by-the-2d83e4 = Offset the boundary by the distance
+setting-out-from-the-shapes-or-9c1c54 =
+    Out from the shapes, or in. A distance below zero goes the other way, so Inside
+    −3 mm is Outside 3 mm
+setting-grown-out-from-the-shapes-f074bb = Grown out from the shapes
+setting-shrunk-in-from-the-shapes-a23c44 = Shrunk in from the shapes
+setting-how-far-the-boundary-is-f4a19c = How far the boundary is offset; below zero, the other way
 setting-whether-the-grown-boundary-s-271c53 = Whether the grown boundary's corners are round or sharp
 setting-rubber-band-boundary-55488c = Rubber Band Boundary
 setting-the-boundary-a-rubber-band-fe73fa = The boundary a rubber band stretched round the selection would make
