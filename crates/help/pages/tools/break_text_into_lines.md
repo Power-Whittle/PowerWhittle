@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-03
 see-also: draw_text, auto_layout_text, convert_text_to_curves
 ---
 
