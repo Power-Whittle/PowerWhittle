@@ -88,6 +88,14 @@ impl CutCraftApp {
         let icon_sets = self.icon_sets.clone().unwrap_or_default();
         let chosen_icons = self.edited_options().icons.set.clone();
         let mut icons_picked = None;
+        let on_modules = fields
+            .get(self.options_editor.page)
+            .is_some_and(|f| f.key == crate::options::MODULES);
+        let modules = on_modules
+            .then(crate::modules::with_settings)
+            .unwrap_or_default();
+        let edited_modules = self.edited_options().modules.clone();
+        let mut modules_edited = None;
         let on_backups = fields
             .get(self.options_editor.page)
             .is_some_and(|f| f.key == BACKUPS);
@@ -113,7 +121,7 @@ impl CutCraftApp {
         let unsigned_remembered = self.trust.remembered();
         let mut forget_unsigned = false;
         let mut customize = false;
-        // Get Language Packs… or Get Icon Themes…: Gadgets ▸ Add-ons opens
+        // Get Language Packs…, Get Icon Themes… or Get Modules…: Gadgets ▸ Add-ons opens
         let mut get_addons = false;
         let mut job_edited = false;
         let (icons, materials) = (&self.icons, &self.materials);
@@ -215,6 +223,14 @@ impl CutCraftApp {
                         icons_picked =
                             super::icons_page::show(ui, &icon_sets, &chosen_icons, &mut get_addons);
                     }
+                    if category.key == crate::options::MODULES {
+                        modules_edited = super::modules_page::show(
+                            ui,
+                            &modules,
+                            &edited_modules,
+                            &mut get_addons,
+                        );
+                    }
                     if category.key == "advanced" {
                         yagni_edited =
                             super::yagni_page::section(ui, &yagni, yagni_tools, &tool_name);
@@ -273,6 +289,7 @@ impl CutCraftApp {
             options.icons.set = set;
             changed = Some(options);
         }
+        let changed = self.with_modules(changed, modules_edited);
         // kept until Apply
         if let Some(options) = changed {
             self.options_edited(options);
@@ -324,6 +341,20 @@ impl CutCraftApp {
         };
         let mut options = changed.unwrap_or_else(|| self.edited_options().clone());
         options.yagni = yagni;
+        Some(options)
+    }
+
+    /// `changed` with the module settings `modules`, when those were changed.
+    fn with_modules(
+        &self,
+        changed: Option<crate::options::Options>,
+        modules: Option<crate::options::ModuleSettings>,
+    ) -> Option<crate::options::Options> {
+        let Some(modules) = modules else {
+            return changed;
+        };
+        let mut options = changed.unwrap_or_else(|| self.edited_options().clone());
+        options.modules = modules;
         Some(options)
     }
 

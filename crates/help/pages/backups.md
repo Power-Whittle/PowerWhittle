@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-03
 see-also: settings, updates, first_time_setup, interface_layout
 ---
 
@@ -40,9 +40,10 @@ The status bar says where the backup was saved.
 Never in a backup: your **recent files list**, unsaved work kept in case PowerWhittle closes
 unexpectedly, logs, and pictures PowerWhittle can make again.
 
-**The Web API access token** is left out unless you tick **Include the Web API access token**.
-Anyone with a backup that holds it could drive PowerWhittle over your network, so keep that
-backup private. The key for the AI border tiles stays in your computer's password store and
+**The Web API access token** and the **keys and passwords your modules use** (set in **Edit ▸
+Options ▸ Modules**) are left out unless you tick **Include the Web API access token and module
+keys**. Anyone with a backup that holds them could drive PowerWhittle over your network or
+use your keys, so keep that backup private. The key for the AI border tiles stays in your computer's password store and
 is never put in a backup.
 
 ## The backups PowerWhittle makes by itself

@@ -15,14 +15,15 @@ fn put(dir: &Path, path: &str, text: &str) {
     fs::write(path, text).unwrap();
 }
 
+/// The options in [`settings_folder`], with a Web API token and a module's key in them.
+const OPTIONS: &str = r#"{"general":{"layout":"canvas"},"web_api":{"enabled":true,"token":"secret"},
+    "modules":{"values":{"ornament":{"style":"lace"}},
+               "secrets":{"ornament":{"gemini_api_key":"key-xyz"}}}}"#;
+
 /// A settings folder like a real one: what a backup takes, and what it must leave.
 fn settings_folder(name: &str) -> PathBuf {
     let dir = scratch(name);
-    put(
-        &dir,
-        "options.json",
-        r#"{"general":{"layout":"canvas"},"web_api":{"enabled":true,"token":"secret"}}"#,
-    );
+    put(&dir, "options.json", OPTIONS);
     put(&dir, "machines.json", r#"{"machines":[]}"#);
     put(&dir, "posts/my router.pp", "post");
     put(&dir, "tools.json", r#"{"tools":[]}"#);
@@ -110,7 +111,7 @@ fn only_the_parts_ticked_go_in() {
 }
 
 #[test]
-fn the_web_api_token_is_left_out_unless_asked_for() {
+fn the_web_api_token_and_module_keys_are_left_out_unless_asked_for() {
     let dir = settings_folder("secrets");
     let to = dir.join("out.ccbackup");
     write(&dir, &Choice::default(), Reason::ByHand, "0.7.7", 100, &to).unwrap();
@@ -118,6 +119,8 @@ fn the_web_api_token_is_left_out_unless_asked_for() {
     assert_eq!(options["web_api"]["enabled"], true);
     assert!(options["web_api"].get("token").is_none());
     assert_eq!(options["general"]["layout"], "canvas");
+    assert_eq!(options["modules"]["values"]["ornament"]["style"], "lace");
+    assert!(options["modules"].get("secrets").is_none());
 
     let choice = Choice {
         secrets: true,
@@ -126,6 +129,7 @@ fn the_web_api_token_is_left_out_unless_asked_for() {
     let manifest = write(&dir, &choice, Reason::ByHand, "0.7.7", 100, &to).unwrap();
     assert!(manifest.secrets);
     assert!(inside(&to, "options.json").contains("secret"));
+    assert!(inside(&to, "options.json").contains("key-xyz"));
 }
 
 #[test]
@@ -220,11 +224,7 @@ fn no_automatic_backup_when_nothing_changed_since_one_kept() {
     // switching layout and back again: the first is still kept, so no third
     put(&dir, "options.json", r#"{"general":{"layout":"ribbon"}}"#);
     assert!(auto.make(Reason::BeforeLayoutChange, 3).unwrap().is_some());
-    put(
-        &dir,
-        "options.json",
-        r#"{"general":{"layout":"canvas"},"web_api":{"enabled":true,"token":"secret"}}"#,
-    );
+    put(&dir, "options.json", OPTIONS);
     assert!(auto.make(Reason::BeforeLayoutChange, 4).unwrap().is_none());
     assert_eq!(auto.kept().len(), 2);
 }

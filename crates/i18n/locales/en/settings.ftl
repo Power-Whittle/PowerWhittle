@@ -371,6 +371,10 @@ setting-icons-522cd9 = Icons
 setting-the-icons-powerwhittle-s-buttons-527375 =
     The icons PowerWhittle's buttons and pictures are drawn with: the flat ones, built in,
     or a set from an icon theme installed from Gadgets ▸ Add-ons.
+setting-modules-4c644a = Modules
+setting-each-installed-module-s-own-b5cc05 =
+    Each installed module's own settings, such as the key a module needs for a web
+    service. Modules are installed from Gadgets ▸ Add-ons.
 setting-job-defaults-1d7eee = Job Defaults
 setting-how-powerwhittle-starts-and-what-ef49d9 =
     How PowerWhittle starts, and what every new job starts with: the material, where X0 Y0

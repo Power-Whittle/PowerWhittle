@@ -25,7 +25,10 @@ fn back_up_settings_lists_every_part_ticked_and_cancel_closes_it() {
         let name = powerwhittle_i18n::tr(part.key());
         assert!(h.text_at(&name).is_some(), "{name}: {:?}", h.texts());
     }
-    assert!(h.text_at("Include the Web API access token").is_some());
+    assert!(
+        h.text_at("Include the Web API access token and module keys")
+            .is_some()
+    );
     assert!(h.text_at("Save Backup…").is_some());
     let cancel = h.text_at("Cancel").unwrap();
     h.click(cancel, Modifiers::NONE);

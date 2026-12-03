@@ -9,7 +9,8 @@
 
 use crate::gui::{ToolGroup, Toolbar};
 use powerwhittle_core::Registry;
-use powerwhittle_modules::{Module, PageKind, Placement};
+use powerwhittle_modules::manifest::SettingDef;
+use powerwhittle_modules::{Module, PageKind, Placement, Settings};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, RwLock};
@@ -21,6 +22,17 @@ struct Brought {
     abouts: HashMap<&'static str, &'static str>,
     /// Each module tool's picture: its icon key and file.
     icons: Vec<(String, PathBuf)>,
+    /// Each module's own settings: what Options ▸ Modules shows, and where its tools read them.
+    settings: Vec<(Asked, Settings)>,
+}
+
+/// A module's own settings, as Options ▸ Modules lists them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Asked {
+    pub id: String,
+    pub name: String,
+    /// What its `module.toml` asks for; none for a module without settings.
+    pub settings: Vec<SettingDef>,
 }
 
 static BROUGHT: LazyLock<RwLock<Brought>> = LazyLock::new(RwLock::default);
@@ -35,6 +47,29 @@ pub fn icon_files() -> Vec<(String, PathBuf)> {
     BROUGHT
         .read()
         .map_or_else(|_| Vec::new(), |b| b.icons.clone())
+}
+
+/// The modules loaded, each with the settings it asks for, by name.
+pub fn with_settings() -> Vec<Asked> {
+    let mut asked: Vec<Asked> = BROUGHT.read().map_or_else(
+        |_| Vec::new(),
+        |b| b.settings.iter().map(|(a, _)| a.clone()).collect(),
+    );
+    asked.sort_by(|a, b| a.name.cmp(&b.name));
+    asked
+}
+
+/// Hands each loaded module the settings set for it in Options ▸ Modules, for its tools'
+/// next run. Called whenever the options are read or applied.
+pub fn use_settings(chosen: &crate::options::ModuleSettings) {
+    let Ok(brought) = BROUGHT.read() else {
+        return;
+    };
+    for (asked, settings) in &brought.settings {
+        if let Ok(mut settings) = settings.write() {
+            *settings = chosen.of(&asked.id);
+        }
+    }
 }
 
 /// An installed module found in the add-ons folder: its folder, id, name and program, and
@@ -141,12 +176,19 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
             registry.add_dyn(Box::new(tool));
         }
         loaded.problems.extend(bring_words_and_help(&read));
+        let asked = Asked {
+            id: read.id.clone(),
+            name: read.name.clone(),
+            settings: read.file.settings.clone(),
+        };
+        brought.settings.push((asked, read.settings.clone()));
         loaded.modules.push(read);
     }
     // added to what is kept, never in place of it: the app reads its modules once
     if let Ok(mut kept) = BROUGHT.write() {
         kept.abouts.extend(brought.abouts);
         kept.icons.extend(brought.icons);
+        kept.settings.extend(brought.settings);
     }
     loaded
 }

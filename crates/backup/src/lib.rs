@@ -41,7 +41,11 @@ const FILES: &str = "settings/";
 
 /// Values in the settings files that let someone else in: left out of a backup unless
 /// [`Choice::secrets`] is set. Each is a file and the path of keys to the value.
-pub const SECRETS: [(&str, &[&str]); 1] = [("options.json", &["web_api", "token"])];
+pub const SECRETS: [(&str, &[&str]); 2] = [
+    ("options.json", &["web_api", "token"]),
+    // the keys and passwords modules ask for in Options ▸ Modules
+    ("options.json", &["modules", "secrets"]),
+];
 
 /// A part of what PowerWhittle keeps, ticked or not when backing up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
