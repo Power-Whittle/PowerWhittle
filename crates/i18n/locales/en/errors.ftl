@@ -561,7 +561,7 @@ error-that-vector-cannot-be-edited-a6e9cd = that vector cannot be edited: its la
 error-there-is-no-node-there-622bc8 = there is no node there. Click on a node
 
 ## core/src/vfont.rs
-error-not-a-vectric-font-2925f6 = not a Vectric font
+error-not-a-single-line-font-bc6e21 = not a single-line font
 error-the-font-shares-an-object-0fe45e = the font shares an object; not expected in fonts
 error-a-glyph-holds-something-other-005b08 = a glyph holds something other than contours
 

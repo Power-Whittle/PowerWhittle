@@ -2368,9 +2368,6 @@ setting-text-in-a-box-1acdab = Текст в рамке
 setting-text-scaled-to-fit-a-faa404 = Текст, масштабированный по рамке, левый нижний угол которой — точка привязки
 setting-each-line-of-text-is-e857e4 = Каждая строка текста — строка блока
 setting-font-7a5eb0 = Шрифт
-setting-single-line-fonts-vectric-font-5d85f2 =
-    Сначала идут однолинейные шрифты (файлы `.vfont` в папке шрифтов PowerWhittle),
-    затем системные шрифты TrueType
 setting-bold-768d96 = Жирный
 setting-truetype-fonts-only-f22427 = Только для шрифтов TrueType
 setting-italic-b0c08d = Курсив
@@ -3762,9 +3759,6 @@ setting-name-only-070c94 = Только имя
 setting-just-the-part-s-name-d65df8 = Только имя детали, например «Боковина»
 setting-number-only-5f06b2 = Только номер
 setting-just-the-part-s-number-7d7fc2 = Только номер детали, например «3»
-setting-single-line-fonts-vectric-font-c28989 =
-    Однолинейные шрифты (файлы `.vfont` в папке шрифтов PowerWhittle) гравируются
-    быстрее всего; шрифты TrueType тоже подходят
 setting-the-height-of-a-capital-b863c3 =
     Высота заглавной буквы; на мелких деталях текст мельче. Текст меньше 2 мм
     (0.08 in) нельзя выгравировать разборчиво, поэтому меньшая высота увеличивается до этой
