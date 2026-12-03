@@ -310,6 +310,7 @@ impl Default for Options {
                 other_ways: OtherWays::InTheForm,
                 canvas_flyouts: CanvasFlyouts::OnHover,
                 canvas_hint_box: false,
+                canvas_form_beside: CanvasFormBeside::WhereItWasPicked,
                 canvas_modeling_bar: true,
                 canvas_toolpaths_bar: true,
                 snapped_bars: SnappedBars::PushTheDrawingOver,

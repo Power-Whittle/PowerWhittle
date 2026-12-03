@@ -46,7 +46,85 @@ fn a_palette_group_lists_its_tools_and_a_pick_floats_its_form() {
     let form = h
         .text_at("Draw Circle")
         .expect("the form floats over the view");
-    assert!(form.x > 0.5 * h.window.x, "on the right: {form:?}");
+    assert!(
+        form.x < 0.5 * h.window.x,
+        "beside the modeling bar it was picked from, on the left: {form:?}"
+    );
+}
+
+/// Canvas with `id` picked from the Create Vectors list, a few frames on: the modeling bar's
+/// box and the form's.
+fn form_picked_from_create_vectors(
+    h: &mut Harness,
+    id: &str,
+    name: &str,
+) -> (egui::Rect, egui::Rect) {
+    h.open_canvas_group_list("Create Vectors");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    click_text(h, name);
+    assert_eq!(h.form_id(), Some(id));
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let bar = h.palette_rect().expect("the modeling bar is drawn");
+    let form = h.canvas_form_rect().expect("the form is open");
+    (bar, form)
+}
+
+/// A drawing tool picked from the modeling bar keeps its form beside that bar, not the
+/// toolpaths bar (Matthew, 2026-12-03: "if the tool launches from menu x, stay on menu x").
+#[test]
+fn a_form_floats_beside_the_bar_its_tool_was_picked_from() {
+    let mut h = canvas();
+    let (bar, form) = form_picked_from_create_vectors(&mut h, "draw_arc", "Draw Arc");
+    assert!(form.left() >= bar.right(), "on its right: {form:?} {bar:?}");
+    assert!(
+        form.left() - bar.right() < 12.0,
+        "stuck to it: {form:?} {bar:?}"
+    );
+}
+
+/// A tool opened without a list (its shortcut, Find a Tool) goes by the bar its kind is on.
+#[test]
+fn a_form_opened_another_way_floats_beside_the_bar_its_kind_is_on() {
+    let mut h = canvas();
+    h.invoke("draw_arc");
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let bar = h.palette_rect().expect("the modeling bar is drawn");
+    let form = h.canvas_form_rect().expect("the form is open");
+    assert!(
+        form.left() >= bar.right() && form.left() - bar.right() < 12.0,
+        "a drawing tool beside the modeling bar: {form:?} {bar:?}"
+    );
+    h.invoke("pocket_toolpath");
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let bar = h.toolpaths_bar_rect().expect("the toolpaths bar is drawn");
+    let form = h.canvas_form_rect().expect("the form is open");
+    assert!(
+        form.right() <= bar.left() && bar.left() - form.right() < 12.0,
+        "a toolpath beside the toolpaths bar: {form:?} {bar:?}"
+    );
+}
+
+/// Options ▸ General ▸ Canvas forms open beside ▸ The toolpaths bar keeps every form there.
+#[test]
+fn every_form_can_open_beside_the_toolpaths_bar() {
+    let mut h = canvas();
+    h.given_options(|o| {
+        o.general.canvas_form_beside = crate::options::CanvasFormBeside::TheToolpathsBar;
+    });
+    let _ = form_picked_from_create_vectors(&mut h, "draw_arc", "Draw Arc");
+    let bar = h.toolpaths_bar_rect().expect("the toolpaths bar is drawn");
+    let form = h.canvas_form_rect().expect("the form is open");
+    assert!(
+        form.right() <= bar.left() && bar.left() - form.right() < 12.0,
+        "{form:?} {bar:?}"
+    );
 }
 
 #[test]

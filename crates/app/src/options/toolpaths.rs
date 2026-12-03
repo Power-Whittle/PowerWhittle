@@ -5,8 +5,8 @@ use cmd_vcarve_engrave_toolpath::{
 };
 
 use super::{
-    AddToMenus, CanvasFlyouts, Deserialize, Display, FileDialogDefault, JsonSchema, NewBars,
-    OtherWays, RibbonIcons, Serialize, SnappedBars, WindowLayout, egui, on,
+    AddToMenus, CanvasFlyouts, CanvasFormBeside, Deserialize, Display, FileDialogDefault,
+    JsonSchema, NewBars, OtherWays, RibbonIcons, Serialize, SnappedBars, WindowLayout, egui, on,
 };
 
 /// Toolpath settings.
@@ -435,6 +435,12 @@ pub struct General {
     #[serde(default)]
     #[schemars(title = "Hint box in pop-out lists")]
     pub canvas_hint_box: bool,
+    /// Where a tool's form floats in the Canvas layout: beside the bar or list you picked the
+    /// tool from, so a drawing tool's form stays with the drawing tools; or always beside the
+    /// toolpaths bar
+    #[serde(default)]
+    #[schemars(title = "Canvas forms open beside")]
+    pub canvas_form_beside: CanvasFormBeside,
     /// Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
     /// floating on the left. Off leaves Find a Tool, your favourites and your own toolbars
     #[serde(default = "on")]

@@ -265,11 +265,14 @@ impl CutCraftApp {
 
     /// Canvas: the toolbar whose tab is chosen, in the palette's place, its items one
     /// under another.
-    pub(super) fn canvas_toolbar(&mut self, ui: &mut egui::Ui, at: egui::Pos2, frame: egui::Frame) {
-        let Some(n) = self.toolbars.ribbon else {
-            return;
-        };
-        egui::Area::new(egui::Id::unique("canvas_toolbar"))
+    pub(super) fn canvas_toolbar(
+        &mut self,
+        ui: &mut egui::Ui,
+        at: egui::Pos2,
+        frame: egui::Frame,
+    ) -> Option<egui::Rect> {
+        let n = self.toolbars.ribbon?;
+        let shown = egui::Area::new(egui::Id::unique("canvas_toolbar"))
             .default_pos(at)
             .show(ui.ctx(), |ui| {
                 frame.show(ui, |ui| {
@@ -282,6 +285,7 @@ impl CutCraftApp {
                         .show(ui, |ui| self.toolbar_strip(ui, n, Strip::Down));
                 });
             });
+        Some(shown.response.rect)
     }
 
     /// Toolbar `n`'s name as a heading, right-clicked for its menu.

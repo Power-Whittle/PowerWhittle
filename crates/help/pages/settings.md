@@ -231,6 +231,13 @@ list with the hint of the tool you point at (off to begin with: the hint shows b
 tool instead). **General ▸ Canvas modeling bar** and **Canvas toolpaths bar**
 (both ticked to begin with) show or hide each bar.
 
+A tool's form in the Canvas layout floats beside the bar or list you picked the tool from:
+a drawing tool from the Modeling bar stays with the Modeling bar, a toolpath with the
+Toolpaths bar, a tool from Favourites or a toolbar of your own beside that list. A tool
+opened another way (its shortcut key, Find a Tool) goes beside the bar its kind is on.
+Set **General ▸ Canvas forms open beside** to **The toolpaths bar** to keep every form
+beside the Toolpaths bar.
+
 Bars of tools (the Canvas Modeling and Toolpaths bars and [your own toolbars](help:toolbars)) can be snapped to a
 side of the drawing. **General ▸ Bars snapped to a side** picks whether the drawing makes room
 for them (**Push the drawing over**, the first choice) or they lie over its edge (**Over the

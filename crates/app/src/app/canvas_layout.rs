@@ -7,7 +7,7 @@ use super::custom_toolbars::{FAVOURITES_TAB, PALETTE, TOOLPATHS_BAR};
 use super::installed::GADGETS;
 use super::{CutCraftApp, INSPECTOR_TABS, RIBBON_TABS, TOOL_ICON_ROWS, egui, gui};
 use crate::bars::Place;
-use crate::options::{CanvasFlyouts, WindowLayout};
+use crate::options::{CanvasFlyouts, CanvasFormBeside, WindowLayout};
 use crate::tool_names::{group_name, page_tab_name};
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_i18n::tr;
@@ -38,6 +38,33 @@ const LIST_SHARE: f32 = 0.6;
 pub(super) struct CanvasState {
     pub group: Option<&'static str>,
     pub chip: Option<usize>,
+    /// The bar or list the open form's tool was picked from (Matthew, 2026-12-03: "if the
+    /// tool launches from menu x, stay on menu x"), for the form to float beside it; none
+    /// when it was opened another way (its shortcut, Find a Tool)
+    pub form_from: Option<egui::Id>,
+    /// The form `form_from` is for: another form opened another way has none
+    pub form_for: Option<&'static str>,
+}
+
+/// The id of the list a Canvas header tab opens beside the modeling bar: Favourites,
+/// Gadgets or a toolbar of your own.
+fn header_list_id() -> egui::Id {
+    egui::Id::unique("canvas_header_list")
+}
+
+/// Notes where a bar or list a tool can be picked from was drawn, and whether it runs
+/// across, for a form opened from it to float beside it.
+pub(super) fn note_list(ctx: &egui::Context, id: egui::Id, rect: egui::Rect, across: bool) {
+    let frame = ctx.cumulative_frame_nr();
+    ctx.data_mut(|d| d.insert_temp(id.with("form_from"), (frame, rect, across)));
+}
+
+/// Where the bar or list `id` was drawn, if it was this frame or the one before.
+fn noted_list(ctx: &egui::Context, id: egui::Id) -> Option<(egui::Rect, bool)> {
+    let frame = ctx.cumulative_frame_nr();
+    ctx.data(|d| d.get_temp::<(u64, egui::Rect, bool)>(id.with("form_from")))
+        .filter(|(at, ..)| at + 1 >= frame)
+        .map(|(_, rect, across)| (rect, across))
 }
 
 /// The id of the Canvas modeling bar.
@@ -115,7 +142,9 @@ impl CutCraftApp {
         for (n, &bar) in CanvasBar::ALL.iter().enumerate() {
             if shown.contains(&bar) && matches!(self.canvas_place(bar), Place::Snapped { .. }) {
                 let start = Self::canvas_bar_start(ui, bar, first);
+                let before = self.open_form_id();
                 rects[n] = self.canvas_bar(ui, &mut bars, bar, start);
+                self.form_picked(before, bar.id());
             }
         }
         self.placed_bars(ui, &mut bars, 4.0 * TOOL_ICON_ROWS * row);
@@ -126,10 +155,12 @@ impl CutCraftApp {
             if shown.contains(&bar) && !matches!(self.canvas_place(bar), Place::Snapped { .. }) {
                 // past any bar snapped to a side, which may have pushed the view over
                 let start = Self::canvas_bar_start(ui, bar, room);
+                let before = self.open_form_id();
                 rects[n] = self.canvas_bar(ui, &mut bars, bar, start);
+                self.form_picked(before, bar.id());
             }
         }
-        let [modeling, toolpaths] = rects;
+        let [modeling, _] = rects;
         // a header list (Favourites, Gadgets, a toolbar of your own) floats beside the
         // modeling bar on the left, never over it
         let beside = modeling
@@ -137,26 +168,55 @@ impl CutCraftApp {
             .map_or(room.left(), |r| r.right());
         let left = egui::pos2(beside + margin, top);
         let tab = RIBBON_TABS[self.ribbon_tab];
-        if self.toolbars.ribbon.is_some() {
+        let before = self.open_form_id();
+        let header = if self.toolbars.ribbon.is_some() {
             let frame = floating(ui);
-            self.canvas_toolbar(ui, left, frame);
+            self.canvas_toolbar(ui, left, frame)
         } else if tab == FAVOURITES_TAB || tab == GADGETS {
-            let _ = self.canvas_flyout(
+            Some(self.canvas_flyout(
                 ui,
                 left,
                 egui::Align2::LEFT_TOP,
                 tab,
                 &self.canvas_list(tab),
-            );
+            ))
+        } else {
+            None
+        };
+        if let Some(rect) = header {
+            note_list(ui.ctx(), header_list_id(), rect, false);
+        }
+        self.form_picked(before, header_list_id());
+        // a form opened another way than from a bar or list (its shortcut, Find a Tool)
+        if self.open_form_id() != self.canvas.form_for {
+            self.canvas.form_for = self.open_form_id();
+            self.canvas.form_from = None;
         }
         if self.form.is_some() {
+            let toolpath = self.form.as_ref().is_some_and(|f| f.kind.is_toolpath());
             let width = super::DESIGN_PANEL_WIDTHS * ui.spacing().interact_size.x;
-            // stuck to the toolpaths bar on the side facing the window's middle, flipping as
-            // the bar crosses it: beside a bar running down with the tops level, under or
-            // over one turned across with the left ends level (Matthew, 2026-11-30)
-            let across = self.canvas_place(CanvasBar::Toolpaths).runs_across();
+            // stuck to the bar or list the tool was picked from, on the side facing the
+            // window's middle, flipping as the bar crosses it: beside a bar running down with
+            // the tops level, under or over one turned across with the left ends level
+            // (Matthew, 2026-11-30); a tool opened another way by the bar its kind is on
+            // (Matthew, 2026-12-03)
+            let own = if toolpath {
+                CanvasBar::Toolpaths
+            } else {
+                CanvasBar::Modeling
+            };
+            let from = match self.options.general.canvas_form_beside {
+                CanvasFormBeside::TheToolpathsBar => Some(CanvasBar::Toolpaths.id()),
+                CanvasFormBeside::WhereItWasPicked => self.canvas.form_from,
+            };
+            let beside = from
+                .and_then(|id| noted_list(ui.ctx(), id))
+                // opened another way, or what it came from is hidden now: the bar its kind
+                // is on
+                .or_else(|| noted_list(ui.ctx(), own.id()));
+            let (beside, across) = beside.map_or((None, false), |(r, a)| (Some(r), a));
             let window = ui.ctx().content_rect();
-            let (at, pivot, most) = form_place(toolpaths, across, window, room, top, row, margin);
+            let (at, pivot, most) = form_place(beside, across, window, room, top, row, margin);
             // as tall as the tab shown needs, up to the room there is, scrolling only past
             // that; a new form opens at the share kept for one until it is measured
             let fits = |h: f32| h.clamp(FORM_FEWEST_ROWS * row, most.max(FORM_FEWEST_ROWS * row));
@@ -182,6 +242,21 @@ impl CutCraftApp {
             }
         }
         self.canvas_chips(ui, room);
+    }
+
+    /// The open form's tool.
+    pub(super) fn open_form_id(&self) -> Option<&'static str> {
+        self.form.as_ref().map(|f| f.id)
+    }
+
+    /// After the bar or list `from` was drawn: a form it opened (another than `before`)
+    /// floats beside it.
+    pub(super) fn form_picked(&mut self, before: Option<&'static str>, from: egui::Id) {
+        let now = self.open_form_id();
+        if now.is_some() && now != before {
+            self.canvas.form_for = now;
+            self.canvas.form_from = Some(from);
+        }
     }
 
     /// The Canvas bars shown: Options ▸ General can hide either.
