@@ -122,6 +122,7 @@ packages = [
   "cmd-move-to-level",
   "cmd-offset-model",
   "cmd-orientate-3d-model",
+  "cmd-ornament",
   "cmd-relief-from-photo",
   "cmd-reorder-component",
   "cmd-reorder-level",

@@ -135,7 +135,7 @@ fn every_command_declares_the_form_it_had() {
     assert_eq!(ids(Form::Remake { keeps_apply: true }), ["embellish"]);
     assert_eq!(
         ids(Form::Remake { keeps_apply: false }),
-        ["decorative_relief", "vector_texture"]
+        ["decorative_relief", "ornament", "vector_texture"]
     );
 }
 

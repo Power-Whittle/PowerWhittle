@@ -106,6 +106,7 @@ tools-add-zero-plane = Add Zero Plane
 tools-create-component-from-bitmap = Create Component from Bitmap
 tools-relief-from-photo = Relief from Photo
 tools-generate-border = Generate Border
+tools-ornament = Ornament
 tools-sculpt = Sculpting
 tools-smooth-selected-components = Smooth Selected Components
 tools-emboss = Emboss Component

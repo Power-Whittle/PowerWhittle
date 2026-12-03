@@ -40,6 +40,7 @@ mod form;
 mod form_sets;
 mod frame_rate;
 mod gadgets;
+mod generated;
 mod gui;
 mod hints;
 mod icon_themes;

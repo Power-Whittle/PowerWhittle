@@ -139,6 +139,7 @@ cmd-draw-curve = { path = "../commands/draw-curve" }
 cmd-draw-freehand = { path = "../commands/draw-freehand" }
 cmd-vector-texture = { path = "../commands/vector-texture" }
 cmd-decorative-relief = { path = "../commands/decorative-relief" }
+cmd-ornament = { path = "../commands/ornament" }
 cmd-embellish = { path = "../commands/embellish" }
 cmd-interactive-vector-trim = { path = "../commands/interactive-vector-trim" }
 cmd-close-with-line = { path = "../commands/close-with-line" }

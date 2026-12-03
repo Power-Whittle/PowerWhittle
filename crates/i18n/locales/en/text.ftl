@@ -244,6 +244,10 @@ text-web-api-not-running-8e060b = WEB API Not Running
 ## src/form.rs
 text-none-458a20 = (none)
 
+## src/generated.rs
+text-pick-a-design-f6f6c4 = (pick a design)
+text-no-designs-yet-generate-border-a473eb = No designs yet. Generate Border makes them, or save a depth map in Documents ▸ PowerWhittle ▸ Generated
+
 ## src/startup.rs
 text-powerwhittle-can-t-start-2ff5ae = PowerWhittle can't start
 

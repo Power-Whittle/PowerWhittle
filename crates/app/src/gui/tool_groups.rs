@@ -176,6 +176,7 @@ pub(super) fn modeling_groups() -> Vec<ToolGroup> {
                 "create_component_from_bitmap",
                 "relief_from_photo",
                 "generate_border",
+                "ornament",
             ],
         ),
         group(

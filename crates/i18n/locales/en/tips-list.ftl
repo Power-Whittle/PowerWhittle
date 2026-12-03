@@ -100,6 +100,7 @@ tip-turn-and-spin-makes-a-9b758a = {"*"}*Turn and Spin** makes a lathe-turned sh
 tip-two-rail-sweep-stretches-a-0cca2f = {"*"}*Two Rail Sweep** stretches a cross-section between two rails all the way along: frames, handles and curved mouldings.
 tip-extrude-and-weave-can-send-61dfb3 = {"*"}*Extrude and Weave** can send rails over and under each other where they cross, alternately along each one, for woven and knotwork designs.
 tip-create-texture-area-tiles-a-ea6f07 = {"*"}*Create Texture Area** tiles a component over a shape, with gaps, shifts and mirrored tiles, for a repeating 3D texture such as scales or studs.
+tip-ornament-carves-a-design-you-35484c = {"*"}*Ornament** carves a design you generated round the edge of a shape, or across its inside. It keeps the design's shape and fits whole repeats, so the ends meet.
 tip-create-decorative-relief-fills-a-fb8ae2 = {"*"}*Create Decorative Relief** fills a shape with carved 3D scrolls. Set **Finishing bit** to the ball nose you will use, and nothing in it is finer than that bit can carve.
 tip-create-component-from-bitmap-turns-159cd7 = {"*"}*Create Component from Bitmap** turns a picture's tones into heights, white high or black high: a quick relief from a drawing or a depth map.
 tip-in-relief-from-photo-tick-56a8a8 = In **Relief from Photo**, tick **Only what the bit can carve** to see the relief as your bit will really cut it, with grooves too narrow for it filled in.

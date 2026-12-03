@@ -50,6 +50,7 @@ group-space-out-evenly = Space Out Evenly
 group-nesting = Nesting
 group-copies = Copies
 group-create-shape = Create Shape
+group-generated-designs = Generated Designs
 group-clear-the-model = Clear the Model
 group-favourites = Favourites
 group-gadgets = Gadgets

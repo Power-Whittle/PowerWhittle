@@ -320,6 +320,10 @@ error-the-model-has-no-area-8b9bf7 = the model has no area seen from above. Turn
 error-the-model-has-no-length-52a2fb = the model has no length or width. Turn it so a wide side faces up
 error-choose-an-stl-file-3fb278 = choose an STL file
 
+## commands/ornament/src/lib.rs
+error-pick-a-design-designs-you-84030a = pick a design. Designs you generate are kept in your Library under Generated
+error-select-one-or-more-closed-fa31b2 = select one or more closed shapes to carve the design around or inside
+
 ## commands/overlap-intersect/src/lib.rs
 error-select-at-least-two-closed-abcd9b = select at least two closed vectors to overlap
 error-the-selected-vectors-do-not-252152 = the selected vectors do not overlap. Move them so they overlap, then try again

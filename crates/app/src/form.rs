@@ -380,6 +380,9 @@ pub enum Kind {
     /// A material's name marked `x-kind: material`: a drop-down of the Materials Library
     /// ([`Look::materials`]) by class, or none.
     Material,
+    /// A design's file marked `x-kind: generated`: a drop-down of the Generated library
+    /// ([`crate::generated`]).
+    Generated,
     /// A list whose items all have this shape.
     List(Box<Kind>),
     /// Anything the form cannot edit yet; shown read-only.
@@ -750,7 +753,7 @@ fn blank(kind: &Kind) -> Value {
         Kind::Number { min, .. } => Value::from(min.unwrap_or(0.0).max(0.0)),
         Kind::Seed => Value::from(1),
         Kind::Bool | Kind::Padlock => Value::Bool(false),
-        Kind::Text { .. } | Kind::Material | Kind::Sequence => Value::from(""),
+        Kind::Text { .. } | Kind::Material | Kind::Generated | Kind::Sequence => Value::from(""),
         Kind::Choice(options, _) => options
             .first()
             .map_or(Value::Null, |c| Value::from(c.value.as_str())),
@@ -981,6 +984,7 @@ fn kind(root: &Value, property: &Value) -> Kind {
     match marked("x-kind").and_then(Value::as_str) {
         Some("colour") => return Kind::Colour,
         Some("material") => return Kind::Material,
+        Some("generated") => return Kind::Generated,
         _ => {}
     }
     if let Some(options) = choices(s) {

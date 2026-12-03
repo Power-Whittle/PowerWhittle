@@ -704,6 +704,12 @@ pub(in super::super) const TIPS: &[Tip] = &[
     ),
     tool(
         Area::Modelling,
+        "ornament",
+        "**Ornament** carves a design you generated round the edge of a shape, or across its \
+         inside. It keeps the design's shape and fits whole repeats, so the ends meet.",
+    ),
+    tool(
+        Area::Modelling,
         "decorative_relief",
         "**Create Decorative Relief** fills a shape with carved 3D scrolls. Set **Finishing bit** \
          to the ball nose you will use, and nothing in it is finer than that bit can carve.",

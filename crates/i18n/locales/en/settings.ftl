@@ -2735,6 +2735,29 @@ setting-variation-cc7ade = Variation
 setting-another-seed-gives-another-carving-5ee5a0 = Another seed gives another carving with the same settings
 setting-the-name-the-carving-goes-db233d = The name the carving goes by in the list of 3D components
 
+## Ornament (ornament)
+setting-carves-a-design-you-have-17f7dd =
+    Carves a design you have generated (it is in your Library under Generated) round the
+    edges of the selected closed shapes, or across their inside. Pick the design, then
+    whether it goes around or fills, how wide and how high, and whether it is mirrored. The
+    preview shows it before you apply it.
+setting-design-8d02ef = Design
+setting-the-design-from-your-library-317567 = The design, from your Library's Generated folder
+setting-place-it-876ea9 = Place it
+setting-whether-it-runs-round-the-686296 = Whether it runs round the shapes' edges or fills them
+setting-go-around-9c6768 = Go around
+setting-a-band-round-the-inside-f25762 = A band round the inside of each shape's edge, the design repeating along it
+setting-the-design-repeated-across-the-4e3fd7 = The design repeated across the whole inside of the shapes
+setting-how-wide-the-band-is-a281ee = How wide the band is. When filling, how tall one row of the design is
+setting-how-high-the-carving-stands-fc4b6e = How high the carving stands at its highest point
+setting-symmetry-2f8433 = Symmetry
+setting-mirrors-the-layout-about-the-0635ef = Mirrors the layout about the middle of the shapes, so both sides match
+setting-the-design-runs-on-as-9dc6ec = The design runs on as it is
+setting-the-left-half-is-mirrored-e01d49 = The left half is mirrored onto the right
+setting-the-top-half-is-mirrored-bd2714 = The top half is mirrored onto the bottom
+setting-both-ways-6f211a = Both ways
+setting-one-quarter-is-mirrored-into-b428e4 = One quarter is mirrored into the other three
+
 ## Array Copy (array_copy)
 setting-copies-up-the-job-the-041fb3 = Copies up the job, the original's row included
 setting-copies-across-the-job-the-279037 = Copies across the job, the original's column included
@@ -2743,7 +2766,6 @@ setting-x-and-y-are-the-64c980 = X and Y are the space between neighbouring copi
 setting-x-and-y-are-from-e74621 = X and Y are from one copy's start to the next one's
 setting-across-the-distance-between-copies-f6cb2c = Across: the distance between copies side by side
 setting-up-the-distance-between-rows-e20ff7 = Up: the distance between rows of copies
-setting-symmetry-2f8433 = Symmetry
 setting-how-the-copies-in-each-e42de2 =
     How the copies in each 2 × 2 block of the grid are turned: the original's corner as it
     is, the others mirrored or turned about their own centres.
