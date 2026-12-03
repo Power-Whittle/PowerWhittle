@@ -206,6 +206,7 @@ fn pictures_go_with_their_models() {
         let picture = picture.map(|p| dir.join(p));
         let source = picture.clone().unwrap_or_else(|| dir.join(file));
         Entry {
+            seen: index::seen(&dir.join(file)),
             file: dir.join(file),
             stamp: preview::stamp(&source).unwrap(),
             picture,
@@ -375,8 +376,8 @@ fn kinds_of_file() {
         .unwrap();
     let mut clipart = Clipart::default();
     clipart
-        .tags
-        .add(&[dir.join("tagged.png")], "Depth Map")
+        .index
+        .add_tag(&[dir.join("tagged.png")], "Depth Map")
         .unwrap();
     let all = importable(&["stl", "svg", "dxf", "png"]);
     let listing = list(&dir, &all, &mut clipart.greys);
@@ -433,8 +434,8 @@ fn deleting() {
     std::fs::write(&png, "").unwrap();
     let mut clipart = Clipart::default();
     clipart
-        .tags
-        .add(std::slice::from_ref(&stl), "birds")
+        .index
+        .add_tag(std::slice::from_ref(&stl), "birds")
         .unwrap();
     clipart.selected = vec![stl.clone(), dir.join("other.stl")];
     clipart
@@ -442,7 +443,7 @@ fn deleting() {
         .unwrap();
     assert!(!stl.exists() && !png.exists());
     assert_eq!(clipart.selected, [dir.join("other.stl")]);
-    assert_eq!(clipart.tags.of(&stl).count(), 0);
+    assert_eq!(clipart.index.tags_of(&stl).count(), 0);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -557,8 +558,8 @@ fn properties_from_the_menu() {
         ..Clipart::default()
     };
     clipart
-        .tags
-        .add(std::slice::from_ref(&file), "birds")
+        .index
+        .add_tag(std::slice::from_ref(&file), "birds")
         .unwrap();
     clipart.read_now(&stl);
     let ctx = egui::Context::default();
@@ -732,6 +733,7 @@ fn thousands_of_files() {
     let root = folder("thousands");
     std::fs::create_dir_all(root.join("few")).unwrap();
     let entry = |file: PathBuf| Entry {
+        seen: index::seen(&file),
         file,
         picture: None,
         stamp: 0,
@@ -801,4 +803,30 @@ fn rows_in_view() {
         layout(0, 300.0, step, 4.0, seen(0.0, 100.0), 0.0),
         (5, 0, 0, 0)
     );
+}
+
+/// A tagged file renamed outside PowerWhittle keeps its tags when the folders are read again.
+#[test]
+fn a_renamed_file_keeps_its_tags() {
+    let dir = folder("renamed");
+    let eagle = dir.join("eagle.stl");
+    std::fs::write(&eagle, "solid eagle").unwrap();
+    let stl = importable(&["stl"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&stl);
+    clipart
+        .index
+        .add_tag(std::slice::from_ref(&eagle), "bird")
+        .unwrap();
+    let renamed = dir.join("0330. Bald Eagle.stl");
+    std::fs::rename(&eagle, &renamed).unwrap();
+    clipart.read_now(&stl);
+    assert_eq!(
+        clipart.index.tags_of(&renamed).collect::<Vec<_>>(),
+        ["bird"]
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
 }

@@ -4,10 +4,17 @@
 //! Shift for more), added to the project with a double-click or by dragging, and a
 //! right-click menu adds, locates, tags or deletes the ones picked, or shows one's Properties.
 
+pub(crate) mod index;
+mod listing;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
 mod tags;
+#[cfg(test)]
+use listing::list;
+use listing::read_all;
+#[cfg(test)]
+use listing::read_most;
 
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
@@ -87,13 +94,16 @@ const TREE_ROWS: f32 = 10.0;
 pub type Importable = HashSet<String>;
 /// Whether each picture is greyscale (a depth map), by the [`preview::stamp`] it had.
 type Greys = HashMap<PathBuf, (u64, bool)>;
-/// Folders read in the background: which, what is in them, the greys learnt, and each
-/// folder that wasn't there looked for again (a network share): where it is now, if found.
+/// Folders read in the background: which, what is in them, the greys learnt, each folder
+/// that wasn't there looked for again (a network share): where it is now, if found; the
+/// folders reached, and the shared index files in them read.
 type Read = (
     Vec<PathBuf>,
     Listing,
     Greys,
     Vec<(PathBuf, Option<PathBuf>)>,
+    Vec<PathBuf>,
+    Vec<index::shared::Found>,
 );
 
 /// The library's folders, kept between runs, and the one being looked in.
@@ -127,7 +137,9 @@ pub struct Clipart {
     pub selected: Vec<PathBuf>,
     /// The file a Shift+click picks from.
     anchor: Option<PathBuf>,
-    tags: tags::Tags,
+    /// What is known of each file by its contents: its tags.
+    index: index::Index,
+    fingerprints: index::Fingerprinter,
     /// Add Tag: the files being tagged, and the tag as typed so far.
     tagging: Option<(Vec<PathBuf>, String)>,
     /// Kept between readings, so each picture's colours are read once.
@@ -206,6 +218,8 @@ struct Entry {
     /// What it is, by its extension and (a picture) its colours; a tag can make a picture a
     /// depth map too.
     kind: Kind,
+    /// Its size and when it was changed, for the index; `None` if they can't be read.
+    seen: Option<index::Seen>,
 }
 
 /// What the tab asks the app to do.
@@ -289,7 +303,10 @@ impl Clipart {
         Self {
             previews: preview::Previews::new(cache.clone()),
             large: preview::Enlarged::new(cache),
-            tags: tags::Tags::load(crate::files::library_tags_path()),
+            index: index::Index::load(
+                crate::files::library_index_path(),
+                crate::files::library_tags_path().as_deref(),
+            ),
             ..Self::kept(crate::files::clipart_folders_path())
         }
     }
@@ -375,9 +392,15 @@ impl Clipart {
     /// Takes in the folders read in the background, and starts reading them again once
     /// they've changed, a file was deleted, or it's been [`RELIST`] since.
     fn refresh(&mut self, ctx: &egui::Context, importable: &Importable) {
+        if let Err(e) = self.learn() {
+            self.trouble = Some(e);
+        }
         if let Some(reading) = &self.reading {
             match reading.try_recv() {
-                Ok(read) => self.read(read),
+                Ok(read) => {
+                    let new = self.read(read);
+                    self.fingerprints.ask(Some(ctx), new);
+                }
                 Err(mpsc::TryRecvError::Disconnected) => self.reading = None,
                 Err(mpsc::TryRecvError::Empty) => {}
             }
@@ -392,6 +415,8 @@ impl Clipart {
             let importable = importable.clone();
             let mut greys = std::mem::take(&mut self.greys);
             let look = self.tried.is_none_or(|at| at.elapsed() > RETRY);
+            let shared = (self.index.place() == crate::options::IndexPlace::Folders)
+                .then(|| self.index.read.clone());
             let (send, receive) = mpsc::channel();
             let ctx = ctx.clone();
             let spawned = std::thread::Builder::new()
@@ -399,7 +424,8 @@ impl Clipart {
                 .spawn(move || {
                     let found = if look { look_for(&roots) } else { Vec::new() };
                     let listing = read_all(&roots, &importable, &mut greys);
-                    let _ = send.send((roots, listing, greys, found));
+                    let (reached, shared) = reached(&roots, shared.as_ref());
+                    let _ = send.send((roots, listing, greys, found, reached, shared));
                     ctx.request_repaint();
                 });
             if spawned.is_ok() {
@@ -410,14 +436,25 @@ impl Clipart {
     }
 
     /// Folders read: shown from now on.
-    fn read(&mut self, (roots, listing, greys, found): Read) {
+    /// Gives the files new or changed since, to fingerprint.
+    fn read(
+        &mut self,
+        (roots, listing, greys, found, reached, shared): Read,
+    ) -> Vec<(PathBuf, index::Seen)> {
         self.reading = None;
         self.greys = greys;
         self.found(found);
+        self.index.take_shared(shared);
+        let listed: Vec<_> = (listing.entries.iter())
+            .map(|e| (e.file.clone(), e.seen))
+            .collect();
+        let read = if listing.full { &[][..] } else { &reached[..] };
+        let new = self.index.listed(&listed, read, &roots);
         // files gone since (deleted or moved elsewhere) are no longer picked
         let there: HashSet<&Path> = (listing.entries.iter()).map(|e| e.file.as_path()).collect();
         self.selected.retain(|f| there.contains(f.as_path()));
         self.listing = Some((roots, Instant::now(), listing));
+        new
     }
 
     /// The folders read now, not in the background.
@@ -427,7 +464,28 @@ impl Clipart {
         let mut greys = std::mem::take(&mut self.greys);
         let found = look_for(&roots);
         let listing = read_all(&roots, importable, &mut greys);
-        self.read((roots, listing, greys, found));
+        let shared = (self.index.place() == crate::options::IndexPlace::Folders)
+            .then(|| self.index.read.clone());
+        let (reached, shared) = reached(&roots, shared.as_ref());
+        let new = self.read((roots, listing, greys, found, reached, shared));
+        self.fingerprints.ask(None, new);
+        for (file, seen, fingerprint) in self.fingerprints.wait() {
+            self.index.learn(&file, seen, fingerprint);
+        }
+    }
+
+    /// Takes in the files fingerprinted since, and the index's place if it was changed in
+    /// Options, saving what was learnt now and then.
+    fn learn(&mut self) -> Result<(), String> {
+        let done = self.fingerprints.done();
+        for (file, seen, fingerprint) in done {
+            self.index.learn(&file, seen, fingerprint);
+        }
+        if self.index.place() != index::place() {
+            self.again = true;
+            return self.index.move_to(index::place());
+        }
+        self.index.save_learnt(!self.fingerprints.busy())
     }
 
     /// Folders looked for again: each found takes the place of the location (or the old
@@ -523,13 +581,13 @@ impl Clipart {
             listing.entries.retain(|e| !gone.contains(&e.file));
         }
         self.again = true;
-        let forgotten = self.tags.forget(files);
+        let forgotten = self.index.forget(files);
         result.and(forgotten)
     }
 
     /// The tab's kind of `entry`, its tags counted.
     fn kind(&self, entry: &Entry) -> Kind {
-        if entry.kind == Kind::Picture && self.tags.is_depth_map(&entry.file) {
+        if entry.kind == Kind::Picture && self.index.is_depth_map(&entry.file) {
             Kind::DepthMap
         } else {
             entry.kind
@@ -544,6 +602,17 @@ fn look_for(roots: &[PathBuf]) -> Vec<(PathBuf, Option<PathBuf>)> {
         .filter(|r| !there(r))
         .map(|r| (r.clone(), network::find(r)))
         .collect()
+}
+
+/// Which of `roots` are reached (folders on this computer now), and, with the index kept in
+/// the library folders, the index files in them not `read` yet or changed since.
+fn reached(
+    roots: &[PathBuf],
+    read: Option<&HashMap<PathBuf, index::Seen>>,
+) -> (Vec<PathBuf>, Vec<index::shared::Found>) {
+    let reached: Vec<PathBuf> = roots.iter().filter(|r| there(r)).cloned().collect();
+    let shared = read.map_or_default(|read| index::shared::read_changed(&reached, read));
+    (reached, shared)
 }
 
 /// Whether `folder` is a folder on this computer now (a network location isn't, until it
@@ -568,148 +637,6 @@ fn outermost(folders: &[PathBuf]) -> Vec<PathBuf> {
 /// Where the folder looked in last is kept, beside the folders kept at `store`.
 fn open_path(store: &Path) -> PathBuf {
     store.with_file_name("library-open.json")
-}
-
-/// Whether the picture at `path` is stored in shades of grey (read from its header only).
-fn is_grey(path: &Path) -> bool {
-    use image::ImageDecoder as _;
-    image::ImageReader::open(path)
-        .ok()
-        .and_then(|r| r.with_guessed_format().ok())
-        .and_then(|r| r.into_decoder().ok())
-        .is_some_and(|d| {
-            use image::ColorType::{L8, L16, La8, La16};
-            matches!(d.color_type(), L8 | La8 | L16 | La16)
-        })
-}
-
-/// Everything in `roots` and the folders in them, however deep. Hidden folders are passed
-/// over, and so are links to folders, which can lead round in a circle; a folder added
-/// inside another one added is read once, as part of it.
-fn read_all(roots: &[PathBuf], importable: &Importable, greys: &mut Greys) -> Listing {
-    read_most(roots, importable, greys, limits::most())
-}
-
-/// [`read_all`], stopping once `most` files are listed.
-fn read_most(
-    roots: &[PathBuf],
-    importable: &Importable,
-    greys: &mut Greys,
-    most: usize,
-) -> Listing {
-    let mut all = Listing::default();
-    for root in &outermost(roots) {
-        let mut waiting = vec![root.clone()];
-        while let Some(folder) = waiting.pop() {
-            if all.entries.len() >= most {
-                all.full = true;
-                break;
-            }
-            let mut read = list(&folder, importable, greys);
-            for entry in &read.entries {
-                let up = entry.file.ancestors().skip(1);
-                for folder in up.take_while(|a| a.starts_with(root)) {
-                    *all.counts.entry(folder.to_path_buf()).or_default() += 1;
-                }
-            }
-            all.entries.append(&mut read.entries);
-            all.locked.append(&mut read.locked);
-            waiting.extend(subfolders(&folder));
-        }
-    }
-    all.entries.sort_by(|a, b| a.file.cmp(&b.file));
-    all
-}
-
-/// The folders in `folder`, but not hidden ones or links to folders.
-fn subfolders(folder: &Path) -> Vec<PathBuf> {
-    let Ok(read) = std::fs::read_dir(folder) else {
-        return vec![];
-    };
-    read.flatten()
-        // the entry's own type: a link to a folder isn't one
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
-        .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
-        .map(|e| e.path())
-        .collect()
-}
-
-/// The files in `folder` (not the folders in it) that something imports, by name; a
-/// model's picture goes with it. `greys` remembers which pictures are greyscale, so each
-/// is read once.
-fn list(folder: &Path, importable: &Importable, greys: &mut Greys) -> Listing {
-    let Ok(read) = std::fs::read_dir(folder) else {
-        return Listing::default();
-    };
-    let mut locked = vec![];
-    let mut files: Vec<PathBuf> = read
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.is_file())
-        .filter(|p| {
-            let extension = preview::extension(p);
-            if LOCKED.contains(&extension.as_str()) {
-                locked.push(p.clone());
-            }
-            importable.contains(&extension)
-        })
-        .collect();
-    files.sort();
-    locked.sort();
-    let stem = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().to_lowercase());
-    let is = |p: &Path, kinds: &[&str]| kinds.contains(&preview::extension(p).as_str());
-    let pictures: HashMap<String, &PathBuf> = (files.iter())
-        .filter(|p| is(p, &preview::PICTURES))
-        .filter_map(|p| Some((stem(p)?, p)))
-        .collect();
-    // a generated border (its depth map with a recipe beside it) is a model, its picture
-    // the one saved with it
-    let tiles: HashMap<&PathBuf, PathBuf> = (files.iter())
-        .filter(|p| is(p, &["png"]))
-        .filter_map(|p| Some((p, powerwhittle_border_tile::of_depth_map(p)?.picture)))
-        .collect();
-    let picture_of = |p: &Path| {
-        if let Some(picture) = tiles.get(&p.to_path_buf()) {
-            return files.iter().find(|f| *f == picture);
-        }
-        is(p, &preview::MODELS)
-            .then(|| pictures.get(&stem(p)?).copied())
-            .flatten()
-    };
-    let taken: HashSet<&PathBuf> = files.iter().filter_map(|p| picture_of(p)).collect();
-    let entries = (files.iter())
-        .filter(|p| !taken.contains(p))
-        .map(|file| {
-            let picture = picture_of(file).cloned();
-            let stamp = preview::stamp(picture.as_deref().unwrap_or(file)).unwrap_or(0);
-            let kind = if is(file, &preview::MODELS) || tiles.contains_key(file) {
-                Kind::Model
-            } else if is(file, &BITMAPS) {
-                let grey = match greys.get(file) {
-                    Some(&(had, grey)) if had == stamp => grey,
-                    _ => {
-                        let grey = is_grey(file);
-                        greys.insert(file.clone(), (stamp, grey));
-                        grey
-                    }
-                };
-                if grey { Kind::DepthMap } else { Kind::Picture }
-            } else {
-                Kind::Drawing
-            };
-            Entry {
-                stamp,
-                file: file.clone(),
-                picture,
-                kind,
-            }
-        })
-        .collect();
-    Listing {
-        entries,
-        locked,
-        ..Listing::default()
-    }
 }
 
 fn name(path: &Path) -> String {
@@ -972,7 +899,7 @@ fn files(
         .filter(|e| {
             wanted.is_empty()
                 || name(&e.file).to_lowercase().contains(&wanted)
-                || clipart.tags.matches(&e.file, &wanted)
+                || clipart.index.tag_matches(&e.file, &wanted)
         })
         .collect();
     filters(ui, clipart, locked, listing.full);
@@ -1064,7 +991,7 @@ fn filters(ui: &mut egui::Ui, clipart: &mut Clipart, locked: usize, full: bool) 
     if let Some(add) = done
         && let Some((files, tag)) = clipart.tagging.take()
         && add
-        && let Err(e) = clipart.tags.add(&files, &tag)
+        && let Err(e) = clipart.index.add_tag(&files, &tag)
     {
         clipart.trouble = Some(e);
     }
@@ -1208,7 +1135,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
             }
         });
     }
-    let tags: Vec<String> = clipart.tags.of(file).map(str::to_owned).collect();
+    let tags: Vec<String> = clipart.index.tags_of(file).map(str::to_owned).collect();
     if thumbnail.hovered() || caption.hovered() {
         powerwhittle_bug_report::hint::hint(
             ui.ctx(),
@@ -1328,12 +1255,12 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     if ui.button(count("clipart-menu-add-tag")).clicked() {
         clipart.tagging = Some((files.clone(), String::new()));
     }
-    let tags = clipart.tags.of_all(&files);
+    let tags = clipart.index.tags_of_all(&files);
     if !tags.is_empty() {
         ui.menu_button(tr!("clipart-remove-tag"), |ui| {
             for tag in &tags {
                 if ui.button(tag).clicked()
-                    && let Err(e) = clipart.tags.remove(&files, tag)
+                    && let Err(e) = clipart.index.remove_tag(&files, tag)
                 {
                     clipart.trouble = Some(e);
                 }
@@ -1367,7 +1294,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
             file,
             clipart.kind(tile.entry),
             tile.entry.picture.as_deref(),
-            clipart.tags.of(file).map(str::to_owned).collect(),
+            clipart.index.tags_of(file).map(str::to_owned).collect(),
             &clipart.folders,
             Some(ui.ctx()),
         ));

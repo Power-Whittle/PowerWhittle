@@ -289,6 +289,7 @@ fn they_load_back_as_saved_and_fill_gaps_with_defaults() {
             "Job Defaults",
             "Confirmation Choices",
             "Importing and Exporting",
+            "Library",
             "Appearance",
             "Mouse and Shortcuts",
             "SpaceMouse",
