@@ -294,7 +294,9 @@ pub fn row(ui: &mut egui::Ui, fields: &[&Field], params: &mut Value) -> bool {
                 ui.visuals().text_color(),
             );
             let mut value = params["line_spacing"].as_f64().unwrap_or(100.0);
-            let mut drag = powerwhittle_bug_report::number::Number::new(&mut value).speed(1.0);
+            let mut drag = powerwhittle_bug_report::number::Number::new(&mut value)
+                .name(Icon::LineSpacing.hint())
+                .speed(1.0);
             if let (Some(lo), Some(hi)) = (min, max) {
                 drag = drag.range(*lo..=*hi);
             }
