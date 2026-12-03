@@ -260,6 +260,7 @@ fn size_box(
     let response = ui
         .add(
             powerwhittle_bug_report::number::Number::new(&mut size)
+                .name(powerwhittle_i18n::tr!("format-size"))
                 .speed(speed)
                 .range(0.004..=1000.0)
                 .suffix(suffix),
@@ -321,6 +322,7 @@ fn line_spacing(ui: &mut egui::Ui, params: &mut Value) -> bool {
     let response = ui
         .add(
             powerwhittle_bug_report::number::Number::new(&mut value)
+                .name(Icon::LineSpacing.hint())
                 .speed(1.0)
                 .range(50.0..=300.0)
                 .suffix(" %"),
