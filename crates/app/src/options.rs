@@ -312,6 +312,7 @@ impl Default for Options {
                 canvas_hint_box: false,
                 canvas_form_beside: CanvasFormBeside::WhereItWasPicked,
                 tool_dividers: ToolDividers::Lines,
+                construction_layer: ConstructionLayer::TheirOwnLayer,
                 canvas_modeling_bar: true,
                 canvas_toolpaths_bar: true,
                 snapped_bars: SnappedBars::PushTheDrawingOver,

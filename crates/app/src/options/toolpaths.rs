@@ -5,9 +5,9 @@ use cmd_vcarve_engrave_toolpath::{
 };
 
 use super::{
-    AddToMenus, CanvasFlyouts, CanvasFormBeside, Deserialize, Display, FileDialogDefault,
-    JsonSchema, NewBars, OtherWays, RibbonIcons, Serialize, SnappedBars, ToolDividers,
-    WindowLayout, egui, on,
+    AddToMenus, CanvasFlyouts, CanvasFormBeside, ConstructionLayer, Deserialize, Display,
+    FileDialogDefault, JsonSchema, NewBars, OtherWays, RibbonIcons, Serialize, SnappedBars,
+    ToolDividers, WindowLayout, egui, on,
 };
 
 /// Toolpath settings.
@@ -447,6 +447,12 @@ pub struct General {
     #[serde(default)]
     #[schemars(title = "Tool list dividers")]
     pub tool_dividers: ToolDividers,
+    /// Where X (Make Construction Line) puts what it turns into construction lines: on a
+    /// Construction layer of their own (and back on their layer when made real again), or
+    /// left on the layer they are on
+    #[serde(default)]
+    #[schemars(title = "Construction lines go on")]
+    pub construction_layer: ConstructionLayer,
     /// Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
     /// floating on the left. Off leaves Find a Tool, your favourites and your own toolbars
     #[serde(default = "on")]

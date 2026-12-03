@@ -1,32 +1,62 @@
 //! Make Construction Line: turns the selected vectors into construction lines, drawn dashed,
 //! that place things (Embellish along them, bend a drawing along them, snap to them) but are
-//! never cut and never exported. Make Real Line turns them back.
+//! never cut and never exported. Make Real Line turns them back. X does either: it makes
+//! the selection construction lines, or real again when they all are already.
+//!
+//! Made construction lines go on a layer of their own, Construction, made the first time
+//! it is needed; made real again, each goes back to the layer it came from. The Construction
+//! layer remembers where each came from (its `made` record), so this needs nothing new in
+//! the job.
 
-use powerwhittle_core::document::Document;
-use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::document::{Document, EntityId, LayerId};
+use powerwhittle_core::{Change, ChangeBuilder, Command, CommandError, Form, Meta, NoParams};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
-/// Turns the selected vectors into construction lines.
+/// The Construction layer's name.
+pub const LAYER: &str = "Construction";
+
+/// Turns the selected vectors into construction lines, or back when they all are.
 pub struct MakeConstructionLine;
+
+#[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+pub struct Params {
+    /// Put them on the Construction layer (Options: Construction lines go on)
+    #[serde(default = "yes")]
+    #[schemars(skip)]
+    pub own_layer: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+impl Default for Params {
+    fn default() -> Self {
+        Self { own_layer: true }
+    }
+}
 
 /// Turns the selected construction lines back into real vectors, that toolpaths can cut.
 pub struct MakeRealLine;
 
 impl Command for MakeConstructionLine {
     const ID: &'static str = "make_construction_line";
-    type Params = NoParams;
+    type Params = Params;
 
     fn meta() -> Meta {
         Meta {
             label: "Make Construction Line",
             group: "Edit Objects",
             icon: "",
-            shortcut: "",
+            shortcut: "X",
             form: Form::Apply,
         }
     }
 
-    fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        set(doc, true)
+    fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
+        // all construction lines already: X makes them real again
+        set(doc, !all_construction(doc), p.own_layer)
     }
 }
 
@@ -45,12 +75,13 @@ impl Command for MakeRealLine {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        set(doc, false)
+        set(doc, false, true)
     }
 }
 
-/// Every selected vector made a construction line (`construction`) or a real one.
-fn set(doc: &Document, construction: bool) -> Result<Change, CommandError> {
+/// Every selected vector made a construction line (`construction`) or a real one; with
+/// `own_layer`, moved onto the Construction layer or back to the layer it came from.
+fn set(doc: &Document, construction: bool, own_layer: bool) -> Result<Change, CommandError> {
     let picked: Vec<_> = doc
         .selection
         .iter()
@@ -76,10 +107,93 @@ fn set(doc: &Document, construction: bool) -> Result<Change, CommandError> {
         ));
     }
     let mut c = Change::builder(doc);
-    for id in picked {
+    let changing: Vec<EntityId> = picked
+        .iter()
+        .copied()
+        .filter(|&id| doc.is_construction(id) != construction)
+        .collect();
+    for &id in &changing {
         c.set_construction(id, construction);
     }
+    if construction && own_layer {
+        to_own_layer(doc, &mut c, &changing);
+    } else if !construction {
+        back_from_own_layer(doc, &mut c, &changing);
+    }
     Ok(c.finish())
+}
+
+/// Where each vector on the Construction layer came from, by vector number.
+fn came_from(doc: &Document, layer: LayerId) -> serde_json::Map<String, serde_json::Value> {
+    doc.layer(layer)
+        .and_then(|l| l.made.as_ref())
+        .and_then(|m| m.get("came_from"))
+        .and_then(|f| f.as_object())
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// The Construction layer, if the job has one.
+fn own_layer(layers: &[powerwhittle_core::document::Layer]) -> Option<LayerId> {
+    layers.iter().find(|l| l.name == LAYER).map(|l| l.id)
+}
+
+/// `ids` moved onto the Construction layer (made if needed), it noting where each was.
+fn to_own_layer(doc: &Document, c: &mut ChangeBuilder, ids: &[EntityId]) {
+    let current = doc.current_layer;
+    let layer = own_layer(c.layers()).unwrap_or_else(|| {
+        let made = c.add_layer(LAYER);
+        // making a layer leaves the one drawn on as it was
+        c.set_current_layer(current);
+        made
+    });
+    let mut from = came_from(doc, layer);
+    for &id in ids {
+        let was = doc.layer_of(id);
+        if was != layer {
+            from.insert(id.0.to_string(), serde_json::json!(was));
+            c.move_to_layer(id, layer);
+        }
+    }
+    remember(c, layer, from);
+}
+
+/// `ids` on the Construction layer moved back to where each came from (its layer still
+/// there), else to the layer being drawn on.
+fn back_from_own_layer(doc: &Document, c: &mut ChangeBuilder, ids: &[EntityId]) {
+    let Some(layer) = own_layer(&doc.layers) else {
+        return;
+    };
+    let mut from = came_from(doc, layer);
+    for &id in ids.iter().filter(|&&id| doc.layer_of(id) == layer) {
+        let back = from
+            .remove(&id.0.to_string())
+            .and_then(|v| serde_json::from_value::<LayerId>(v).ok())
+            .filter(|l| doc.layer(*l).is_some())
+            .unwrap_or(if doc.current_layer == layer {
+                doc.layers[0].id
+            } else {
+                doc.current_layer
+            });
+        c.move_to_layer(id, back);
+    }
+    remember(c, layer, from);
+}
+
+fn remember(
+    c: &mut ChangeBuilder,
+    layer: LayerId,
+    from: serde_json::Map<String, serde_json::Value>,
+) {
+    let Some(mut after) = c.layers().iter().find(|l| l.id == layer).cloned() else {
+        return;
+    };
+    let made = (!from.is_empty())
+        .then(move || serde_json::json!({ "came_from": serde_json::Value::Object(from) }));
+    if after.made != made {
+        after.made = made;
+        c.replace_layer(after);
+    }
 }
 
 /// Whether the right-click menu should offer Make Real Line rather than Make Construction
@@ -98,7 +212,7 @@ mod tests {
 
     fn constructed() -> Document {
         let mut doc = sample_document();
-        run_on::<MakeConstructionLine>(&mut doc, &NoParams {});
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
         doc
     }
 
@@ -117,7 +231,7 @@ mod tests {
     fn makes_the_selected_vectors_construction_lines_and_back() {
         let mut doc = document_with(vec![line(), square(0.0, 10.0, 10.0)]);
         let ids: Vec<EntityId> = doc.vectors.keys().copied().collect();
-        run_on::<MakeConstructionLine>(&mut doc, &NoParams {});
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
         assert!(ids.iter().all(|&id| doc.is_construction(id)));
         assert!(all_construction(&doc));
         run_on::<MakeRealLine>(&mut doc, &NoParams {});
@@ -126,11 +240,35 @@ mod tests {
     }
 
     #[test]
+    fn x_puts_them_on_their_own_layer_and_back_where_they_came_from() {
+        let mut doc = document_with(vec![line(), square(0.0, 10.0, 10.0)]);
+        let ids: Vec<EntityId> = doc.vectors.keys().copied().collect();
+        let first = doc.layer_of(ids[0]);
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
+        let own = own_layer(&doc.layers).expect("a Construction layer");
+        assert!(ids.iter().all(|&id| doc.layer_of(id) == own));
+        assert_ne!(
+            doc.current_layer, own,
+            "still drawing on the layer as before"
+        );
+        // X again, all being construction lines: real again, back on their layer
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
+        assert!(doc.construction.is_empty());
+        assert!(ids.iter().all(|&id| doc.layer_of(id) == first));
+        // the setting to leave them where they are
+        run_on::<MakeConstructionLine>(&mut doc, &Params { own_layer: false });
+        assert!(
+            ids.iter()
+                .all(|&id| doc.is_construction(id) && doc.layer_of(id) == first)
+        );
+    }
+
+    #[test]
     fn undo_turns_it_back() {
         let mut doc = document_with(vec![line()]);
         let before = doc.clone();
         let mut history = History::default();
-        let change = MakeConstructionLine::run(&doc, &NoParams {}).unwrap();
+        let change = MakeConstructionLine::run(&doc, &Params::default()).unwrap();
         history.apply(&mut doc, change).unwrap();
         assert_eq!(doc.construction.len(), 1);
         assert!(history.undo(&mut doc));
@@ -144,7 +282,7 @@ mod tests {
         assert!(err.to_string().contains("real lines already"), "{err}");
         let empty = Document::default();
         assert_eq!(
-            MakeConstructionLine::run(&empty, &NoParams {}).unwrap_err(),
+            MakeConstructionLine::run(&empty, &Params::default()).unwrap_err(),
             CommandError::NothingSelected
         );
     }
@@ -152,7 +290,7 @@ mod tests {
     #[test]
     fn a_deleted_construction_line_leaves_no_mark_for_the_next_vector() {
         let mut doc = document_with(vec![line()]);
-        run_on::<MakeConstructionLine>(&mut doc, &NoParams {});
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
         let id = *doc.vectors.keys().next().unwrap();
         let mut c = Change::builder(&doc);
         c.remove(id);
@@ -168,7 +306,7 @@ mod tests {
     #[test]
     fn copies_of_a_construction_line_are_construction_lines() {
         let mut doc = document_with(vec![line()]);
-        run_on::<MakeConstructionLine>(&mut doc, &NoParams {});
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
         let id = *doc.vectors.keys().next().unwrap();
         let mut c = Change::builder(&doc);
         let copies = c.copies(
@@ -185,7 +323,7 @@ mod tests {
     #[test]
     fn an_edited_construction_line_stays_one() {
         let mut doc = document_with(vec![line()]);
-        run_on::<MakeConstructionLine>(&mut doc, &NoParams {});
+        run_on::<MakeConstructionLine>(&mut doc, &Params::default());
         let id = *doc.vectors.keys().next().unwrap();
         let mut c = Change::builder(&doc);
         c.replace(
