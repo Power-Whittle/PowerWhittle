@@ -1387,8 +1387,12 @@ fn split_lines(rows: crate::options::SettingRows) -> usize {
             "profile": { "type": "string", "enum": ["first", "last", "none"] },
         }
     });
-    let fields = fields(&schema);
     let mut params = serde_json::json!({ "strategy": "z_level", "profile": "none" });
+    lines_drawn(&fields(&schema), &mut params, rows)
+}
+
+/// The full-width lines `fields` draw, with `rows` set.
+fn lines_drawn(fields: &[Field], params: &mut Value, rows: crate::options::SettingRows) -> usize {
     let ctx = egui::Context::default();
     row_split::set_rows(&ctx, rows);
     let picture = |_: &str| None;
@@ -1406,7 +1410,7 @@ fn split_lines(rows: crate::options::SettingRows) -> usize {
     let mut out = egui::FullOutput::default();
     for _ in 0..2 {
         out = ctx.run_ui(egui::RawInput::default(), |ui| {
-            egui::CentralPanel::default().show(ui, |ui| show(ui, &fields, &mut params, &look));
+            egui::CentralPanel::default().show(ui, |ui| show(ui, fields, params, &look));
         });
         out.textures_delta.clear();
     }
@@ -1432,4 +1436,17 @@ fn settings_have_a_line_between_them_unless_switched_off() {
     assert_eq!(split_lines(SettingRows::Both), 1);
     assert_eq!(split_lines(SettingRows::Bands), 0);
     assert_eq!(split_lines(SettingRows::Off), 0);
+}
+
+#[test]
+fn a_list_of_points_is_split_between_points_never_inside_one() {
+    use crate::options::SettingRows;
+    let f = fields(&schema("draw_polyline"));
+    let mut params = serde_json::json!({
+        "points": [{ "x": 10.0, "y": 10.0 }, { "x": 110.0, "y": 60.0 }, { "x": 50.0, "y": 90.0 }],
+        "closed": false,
+    });
+    // two between the three points, one between Points and Closed; none between a point's X
+    // and its Y
+    assert_eq!(lines_drawn(&f, &mut params, SettingRows::Lines), 3);
 }
