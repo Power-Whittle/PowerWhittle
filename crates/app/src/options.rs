@@ -22,6 +22,8 @@ mod yagni;
 pub use yagni::*;
 mod library;
 pub use library::*;
+mod modules;
+pub use modules::*;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Options {
@@ -44,6 +46,11 @@ pub struct Options {
     #[serde(default)]
     #[schemars(title = "Icons", extend("x-section" = true))]
     pub icons: IconChoice,
+    /// Each installed module's own settings, such as the key a module needs for a web
+    /// service. Modules are installed from Gadgets ▸ Add-ons.
+    #[serde(default)]
+    #[schemars(title = "Modules", extend("x-section" = true))]
+    pub modules: ModuleSettings,
     /// How PowerWhittle starts, and what every new job starts with: the material, where X0 Y0
     /// and Z zero are, the rapid heights and home (the job settings under it).
     #[serde(default)]
@@ -288,6 +295,7 @@ impl Default for Options {
             toolpaths: toolpath_defaults(&d),
             language: Language::default(),
             icons: IconChoice::default(),
+            modules: ModuleSettings::default(),
             performance: Performance::default(),
             general: General {
                 recent_file_list_size: u32::try_from(crate::files::RECENT_COUNT)
@@ -354,6 +362,7 @@ impl Options {
         self.advanced.apply();
         self.import.apply();
         self.library.apply();
+        crate::modules::use_settings(&self.modules);
     }
 
     /// The options kept in the config folder; the defaults when there are none.

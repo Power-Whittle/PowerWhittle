@@ -39,3 +39,10 @@ icons-get-more = Get Icon Themes…
 icons-fallback = Anything a set has no picture for keeps its flat icon. The icons change once you press Apply.
 # Status bar, when the icon set chosen is gone (removed in Gadgets ▸ Add-ons).
 icons-set-missing = The icon set you chose is not installed any more, so the flat icons are shown.
+# The Modules page.
+modules-none-installed = No modules are installed. Modules bring more tools; get them in Gadgets ▸ Add-ons.
+modules-no-settings = This module has no settings.
+modules-secret = Typed hidden
+    .tooltip = Kept on this computer only: never shown in full, and left out of job files, bug reports and backups unless you ask
+modules-get-more = Get Modules…
+    .tooltip = Opens Gadgets ▸ Add-ons, where modules are found and installed

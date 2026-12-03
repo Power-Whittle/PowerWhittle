@@ -89,6 +89,7 @@ mod mac;
 mod machine_fit;
 mod machine_setup;
 mod meshes_3d;
+mod modules_page;
 mod motion_3d;
 mod node_editing;
 mod notes_panel;

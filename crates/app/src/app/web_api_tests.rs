@@ -301,6 +301,10 @@ fn the_web_api_has_a_help_page_with_its_pictures_linked_from_contents() {
         let md = h.app.help_markdown(topic);
         for part in md.split("](pictures/").skip(1) {
             let name = &part[..part.find(')').unwrap()];
+            // a module's pictures come with it, not with PowerWhittle (`modules::tests`)
+            if name.starts_with("modules/") {
+                continue;
+            }
             assert!(
                 carried.contains(&name),
                 "{name} is not in crates/help/pictures"

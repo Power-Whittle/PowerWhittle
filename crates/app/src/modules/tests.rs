@@ -213,3 +213,51 @@ fn a_modules_words_and_help_pages_join_powerwhittles_own() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn what_is_typed_in_options_modules_reaches_the_modules_tools() {
+    let setting = "[[setting]]\nkey = \"api_key\"\nname = \"API key\"\nsecret = true\n";
+    let dir = addons_with(
+        "set",
+        &[(
+            "keyed",
+            true,
+            &format!(
+                "{}{setting}",
+                tool("draw", "design", "Create Vectors", None)
+            ),
+        )],
+    );
+    let loaded = load(
+        &mut Registry::default(),
+        &mut Toolbar::new(),
+        &from_addons(&dir),
+    );
+    assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+    let asked = with_settings();
+    let keyed = asked.iter().find(|a| a.id == "keyed").unwrap();
+    assert_eq!(keyed.name, "keyed name");
+    assert_eq!(keyed.settings[0].name, "API key");
+    assert!(keyed.settings[0].secret);
+
+    let mut options = crate::options::Options::default();
+    options.modules.set("keyed", "api_key", true, "abc");
+    options
+        .modules
+        .set("someone-else", "api_key", true, "not yours");
+    options.apply();
+    let handed = loaded.modules[0].settings.read().unwrap().clone();
+    assert_eq!(
+        handed,
+        serde_json::json!({ "api_key": "abc" })
+            .as_object()
+            .unwrap()
+            .clone()
+    );
+
+    // taken out again, it is gone from the next run too
+    options.modules.set("keyed", "api_key", true, "");
+    options.apply();
+    assert!(loaded.modules[0].settings.read().unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}

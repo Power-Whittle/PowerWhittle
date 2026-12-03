@@ -40,6 +40,19 @@ A module's tools do their work in a program of the module's own, so a module tha
 wrong can't close PowerWhittle or lose your job. If it fails, the tool says why, the way any
 tool does, and nothing in the job changes.
 
+Some modules need a setting of their own before their tools work, such as the key for a
+web service a module draws with. Put it in **Edit ▸ Options ▸ Modules**:
+
+1. Open **Edit ▸ Options** and choose **Modules** on the left.
+2. Find the module by its name. Under it are the settings it asks for.
+3. Type the setting in, such as the module's **API key**. A key or password shows as dots
+   while you type.
+4. Press **Apply**. The module's tools use it from their next run.
+
+A key or password you type there stays on this computer. It is never put in a job file or
+a bug report, and a [backup](help:backups) leaves it out unless you tick **Include the Web API
+access token and module keys**.
+
 Only **official** modules are used for now. One that is not official stays installed, but
 its tools are not offered, and the status bar says so when PowerWhittle starts.
 
