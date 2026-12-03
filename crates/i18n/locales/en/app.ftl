@@ -22,6 +22,7 @@ form-next-step = Next:
 form-point-at-setting = Point at a setting to see what it does.
 form-reset = Reset
     .tooltip = Put every setting back to its default and make it again, as if new
+form-font-find = Type part of a font name
 form-new-shape = New Shape
     .tooltip = Leave this shape as it is, to type the numbers for another
 form-calculate-as-new = Calculate as New

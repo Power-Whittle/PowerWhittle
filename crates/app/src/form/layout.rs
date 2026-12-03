@@ -300,6 +300,57 @@ pub(super) fn plain(
 /// The most of a grid's width its names take; a longer name wraps onto more lines.
 const NAMES_SHARE: f32 = 0.6;
 
+/// What field `f`'s picture or widget reads besides its own value: a picture named by the
+/// fields beside it reads them as they were this frame.
+fn around(f: &Field, params: &Value, top: &Value) -> Value {
+    match &f.kind {
+        Kind::Choice(
+            _,
+            Widget::Icons {
+                picture: Some(t), ..
+            },
+        ) if t.replace("{}", "").contains('{') => params.clone(),
+        // the pattern maker draws its samples with the form's settings
+        Kind::Sequence => params.clone(),
+        // a length that turns into a percentage reads the tick beside it
+        Kind::Number {
+            percent_when: Some(w),
+            ..
+        } => serde_json::json!({ &w.key: params[&w.key] }),
+        // a choice offered only while another says so reads the form's settings,
+        // its own section's first
+        Kind::Choice(options, _) if options.iter().any(|o| o.when.is_some()) => within(params, top),
+        _ => Value::Null,
+    }
+}
+
+/// A thin blue bar left of `label_rect` when setting `key` is changed from what a new form
+/// opens with.
+fn changed_bar(ui: &egui::Ui, key: &str, label_rect: egui::Rect) {
+    if super::form_tabs::changed_now(ui.ctx())
+        .iter()
+        .any(|k| k == key)
+    {
+        let x = label_rect.left() - ui.spacing().item_spacing.x * 0.5;
+        let bar = egui::Rect::from_x_y_ranges(x - 1.5..=x + 1.5, label_rect.y_range());
+        let colour = super::form_tabs::changed_colour(ui.visuals().dark_mode);
+        ui.painter().rect_filled(bar, 1.0, colour);
+    }
+}
+
+/// The picture beside field `f`'s name, if it has one: the faces and icons widgets draw
+/// their pictures themselves.
+fn field_picture(f: &Field, params: &Value, look: &Look<'_>) -> Option<egui::Image<'static>> {
+    let own = !matches!(
+        f.kind,
+        Kind::Choice(_, Widget::Faces { .. } | Widget::Icons { .. })
+    );
+    f.icon
+        .as_ref()
+        .filter(|_| own)
+        .and_then(|template| (look.picture)(&icon_path(template, &params[&f.key])))
+}
+
 pub(super) fn grid(
     ui: &mut egui::Ui,
     fields: &[&Field],
@@ -315,16 +366,7 @@ pub(super) fn grid(
     super::row_split::grid(ui, grid, fields.len(), |ui, split| {
         for f in fields {
             split.setting(ui);
-            // the faces and icons widgets draw their pictures themselves
-            let own = !matches!(
-                f.kind,
-                Kind::Choice(_, Widget::Faces { .. } | Widget::Icons { .. })
-            );
-            let picture = f
-                .icon
-                .as_ref()
-                .filter(|_| own)
-                .and_then(|template| (look.picture)(&icon_path(template, &params[&f.key])));
+            let picture = field_picture(f, params, look);
             let enabled = f.enabled.as_ref().is_none_or(|w| w.judged(params, top));
             // a cut depth reaching the material's bottom, or going past it
             let said = super::past_material::judged(&f.key, params, look);
@@ -364,37 +406,19 @@ pub(super) fn grid(
                 })
                 .response
                 .rect;
-            // changed from what a new form opens with: a thin blue bar at its left
-            if super::form_tabs::changed_now(ui.ctx()).contains(&f.key) {
-                let x = label_rect.left() - ui.spacing().item_spacing.x * 0.5;
-                let bar = egui::Rect::from_x_y_ranges(x - 1.5..=x + 1.5, label_rect.y_range());
-                let colour = super::form_tabs::changed_colour(ui.visuals().dark_mode);
-                ui.painter().rect_filled(bar, 1.0, colour);
-            }
-            // a picture named by the fields beside it reads them as they were this frame
-            let around = match &f.kind {
-                Kind::Choice(
-                    _,
-                    Widget::Icons {
-                        picture: Some(t), ..
-                    },
-                ) if t.replace("{}", "").contains('{') => params.clone(),
-                // the pattern maker draws its samples with the form's settings
-                Kind::Sequence => params.clone(),
-                // a length that turns into a percentage reads the tick beside it
-                Kind::Number {
-                    percent_when: Some(w),
-                    ..
-                } => serde_json::json!({ &w.key: params[&w.key] }),
-                // a choice offered only while another says so reads the form's settings,
-                // its own section's first
-                Kind::Choice(options, _) if options.iter().any(|o| o.when.is_some()) => {
-                    within(params, top)
+            changed_bar(ui, &f.key, label_rect);
+            let around = around(f, params, top);
+            let edited = ui.add_enabled_ui(enabled, |ui| match &f.kind {
+                // each font's name in that font, in a box that keeps its width
+                Kind::Choice(options, _) if super::is_font(f) => {
+                    let current = params[&f.key].as_str().unwrap_or_default().to_owned();
+                    let picked = super::font_picker::pick(ui, options, &current);
+                    if let Some(font) = &picked {
+                        params[&f.key] = Value::String(font.clone());
+                    }
+                    picked.is_some_and(|font| font != current)
                 }
-                _ => Value::Null,
-            };
-            let edited = ui.add_enabled_ui(enabled, |ui| {
-                edit(ui, &f.label, &f.kind, &mut params[&f.key], &around, look)
+                kind => edit(ui, &f.label, kind, &mut params[&f.key], &around, look),
             });
             if let Some(help) = &f.help
                 && edited.response.contains_pointer()

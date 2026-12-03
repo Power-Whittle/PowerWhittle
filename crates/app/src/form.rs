@@ -6,6 +6,7 @@ use powerwhittle_bug_report::number::Number;
 use powerwhittle_core::document::Units;
 use powerwhittle_i18n::tr;
 use serde_json::Value;
+mod font_picker;
 mod inputs;
 pub use inputs::*;
 mod layout;

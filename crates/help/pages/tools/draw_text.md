@@ -14,6 +14,8 @@ see-also: vcarve_engrave_toolpath, select
    ![Step 2](pictures/draw_text/step-2.png)
 
 3. Pick a **Font** and set the **Height** of the capital letters. The words on the sheet change as you go.
+   The font list shows each name in its own lettering; type part of a name in its box to
+   find it quickly.
 
    ![Step 3](pictures/draw_text/step-3.png)
 
