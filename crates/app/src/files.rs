@@ -837,9 +837,16 @@ pub fn clipart_folders_path() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("clipart.json"))
 }
 
-/// Where the Library keeps the tags given to its files.
+/// Where the Library kept the tags given to its files by path, before its index: moved into
+/// the index the first time, and left as it was.
 pub fn library_tags_path() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("library-tags.json"))
+}
+
+/// Where the Library keeps its index (each file by its contents, with its tags) in the
+/// settings folder.
+pub fn library_index_path() -> Option<PathBuf> {
+    config_dir().map(|dir| dir.join("library-index.json"))
 }
 
 /// Where the Library tab keeps the previews it has made of models.

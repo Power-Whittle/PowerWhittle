@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-01
-see-also: checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
+reviewed: 2026-12-03
+see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
 # Changing settings
@@ -95,6 +95,14 @@ ticked under it is remembered for next time.
   the whole preview, so most people never need it.
 
 Like every page, the ticks wait for **Apply**.
+
+## Library: sharing tags between computers
+
+**Options ▸ Library ▸ Keep the Library index** sets where the
+[Library](help:clipart_library) keeps what it knows about your files, such as their tags.
+**In PowerWhittle's settings folder**, the default, keeps it on this computer only.
+**In each library folder** writes it into a hidden `.powerwhittle-library` folder in each
+library folder, so computers that share a network folder share its tags.
 
 ## Snapping Options, Machine Configuration and the Bit Library
 

@@ -20,6 +20,8 @@ mod performance;
 pub use performance::*;
 mod yagni;
 pub use yagni::*;
+mod library;
+pub use library::*;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Options {
@@ -53,6 +55,9 @@ pub struct Options {
     #[serde(default)]
     #[schemars(title = "Importing and Exporting", extend("x-section" = true))]
     pub import: Import,
+    #[serde(default)]
+    #[schemars(title = "Library", extend("x-section" = true))]
+    pub library: LibrarySettings,
     #[serde(default)]
     #[schemars(extend("x-section" = true))]
     pub appearance: Appearance,
@@ -312,6 +317,7 @@ impl Default for Options {
             part_labels: fmt_part_labels::Style::default(),
             stl: fmt_export_as_stl::Settings::default(),
             import: Import::default(),
+            library: LibrarySettings::default(),
             appearance: Appearance::default(),
             advanced: Advanced::default(),
             yagni: Yagni::default(),
@@ -347,6 +353,7 @@ impl Options {
         self.performance.apply();
         self.advanced.apply();
         self.import.apply();
+        self.library.apply();
     }
 
     /// The options kept in the config folder; the defaults when there are none.

@@ -6093,6 +6093,7 @@ dependencies = [
  "fmt-import-stl",
  "fmt-import-svg",
  "fmt-part-labels",
+ "gethostname",
  "hmac",
  "image",
  "keyring",
