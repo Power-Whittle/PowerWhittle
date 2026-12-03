@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/help", "crates/i18n", "crates/core", "crates/scripting", "crates/post", "crates/vtdb", "crates/tool-database", "crates/bug-report", "crates/window-owner", "crates/priority", "crates/env", "crates/build-name", "crates/updater", "crates/machines", "crates/rotary", "crates/rotary-carving", "crates/depth-addon", "crates/border-tile", "crates/web-api", "crates/content-pack", "crates/backup", "crates/packs/*", "crates/commands/*", "crates/formats/*"]
+members = ["crates/app", "crates/modules", "crates/help", "crates/i18n", "crates/core", "crates/scripting", "crates/post", "crates/vtdb", "crates/tool-database", "crates/bug-report", "crates/window-owner", "crates/priority", "crates/env", "crates/build-name", "crates/updater", "crates/machines", "crates/rotary", "crates/rotary-carving", "crates/depth-addon", "crates/border-tile", "crates/web-api", "crates/content-pack", "crates/backup", "crates/packs/*", "crates/commands/*", "crates/formats/*"]
 
 [workspace.package]
 version = "1.0.0"
@@ -20,6 +20,7 @@ powerwhittle-window-owner = { path = "crates/window-owner" }
 powerwhittle-priority = { path = "crates/priority" }
 powerwhittle-backup = { path = "crates/backup" }
 powerwhittle-help = { path = "crates/help" }
+powerwhittle-modules = { path = "crates/modules" }
 powerwhittle-i18n = { path = "crates/i18n" }
 base64 = "0.21"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

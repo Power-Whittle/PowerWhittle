@@ -1,0 +1,256 @@
+//! `module.toml`: what a module brings, read the same way for every module. It sits beside
+//! the module's `addon.toml` (its id, name, version and program, as for any add-on).
+//!
+//! ```toml
+//! protocol = 1
+//!
+//! [[tool]]
+//! id = "ornament"
+//! name = "Fill with Ornament"
+//! tooltip = "Fills the selected shapes with an ornament drawn in the style you pick"
+//! page = "design"          # or "toolpaths"
+//! group = "Create Vectors" # the tool group its button joins, by its English name
+//! after = "draw_star"      # optional: the tool it sits after; else last in the group
+//! icon = "ornament.png"    # optional: a picture in the module's folder
+//! form = "create"          # "create" (makes something new) or "apply" (changes the selection)
+//! settings = "ornament.schema.json" # optional: its form's settings, as a JSON schema
+//!
+//! [[setting]]               # the module's own settings, in Settings > Modules > its name
+//! key = "gemini_api_key"
+//! name = "Gemini API key"
+//! secret = true             # never shown in full, never in job files or bug reports
+//! ```
+
+use serde::Deserialize;
+
+/// The file every module has beside its `addon.toml`.
+pub const FILE: &str = "module.toml";
+
+/// The version of the exchange between PowerWhittle and a module's program
+/// ([`crate::protocol`]) this PowerWhittle speaks.
+pub const PROTOCOL: u32 = 1;
+
+/// A module's `module.toml`, read.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModuleFile {
+    /// The exchange its program speaks: [`PROTOCOL`] or older.
+    pub protocol: u32,
+    #[serde(default, rename = "tool")]
+    pub tools: Vec<ToolDef>,
+    #[serde(default, rename = "setting")]
+    pub settings: Vec<SettingDef>,
+}
+
+/// One tool a module brings.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ToolDef {
+    /// Its id within the module: lower-case letters, digits and `_`.
+    pub id: String,
+    /// Its name on its button, in Find Tool and on its form, in English.
+    pub name: String,
+    /// What it does, in a sentence: its tooltip and the status line's words.
+    pub tooltip: String,
+    /// Which kind of tool it is: Create/Edit or Process.
+    pub page: PageKind,
+    /// The tool group its button joins, by the group's English name.
+    pub group: String,
+    /// The tool it sits after in that group; last in the group without one.
+    #[serde(default)]
+    pub after: Option<String>,
+    /// Its button's picture: a file in the module's folder.
+    #[serde(default)]
+    pub icon: Option<String>,
+    pub form: FormKind,
+    /// Its form's settings: a JSON schema file in the module's folder, read like a built-in
+    /// tool's. Without one the form has no settings.
+    #[serde(default)]
+    pub settings: Option<String>,
+}
+
+/// Which page a module's tool is with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PageKind {
+    /// The Create/Edit tools: drawing, editing, arranging, modeling.
+    Design,
+    /// The Process tools: toolpaths and what the machine runs.
+    Toolpaths,
+}
+
+/// What pressing a module tool's form button does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FormKind {
+    /// Makes new vectors from its settings (and the selection, when it reads one): **Create**.
+    Create,
+    /// Changes the selected vectors, which the new ones take the place of: **Apply**.
+    Apply,
+}
+
+/// One of a module's own settings.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SettingDef {
+    /// What its program is handed it as: lower-case letters, digits and `_`.
+    pub key: String,
+    /// Its name in Settings, in English.
+    pub name: String,
+    /// A key or password: shown hidden, and kept out of job files, backups and bug reports.
+    #[serde(default)]
+    pub secret: bool,
+}
+
+impl ModuleFile {
+    /// Reads a `module.toml`, or says what is wrong with it, worded for the user.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        let file: Self =
+            toml::from_str(text).map_err(|e| format!("its {FILE} does not read: {e}"))?;
+        if file.protocol == 0 || file.protocol > PROTOCOL {
+            return Err(format!(
+                "it needs a newer PowerWhittle (it speaks module protocol {}, this PowerWhittle \
+                 speaks up to {PROTOCOL}). Update PowerWhittle (Help ▸ Check for Updates)",
+                file.protocol
+            ));
+        }
+        for tool in &file.tools {
+            check_word("tool id", &tool.id)?;
+            for (what, file) in [("icon", &tool.icon), ("settings", &tool.settings)] {
+                if let Some(file) = file
+                    && !plain_file(file)
+                {
+                    return Err(format!(
+                        "tool \"{}\" names an odd {what} file \"{file}\"",
+                        tool.id
+                    ));
+                }
+            }
+            if tool.name.trim().is_empty() || tool.tooltip.trim().is_empty() {
+                return Err(format!("tool \"{}\" needs a name and a tooltip", tool.id));
+            }
+        }
+        if let Some(twice) = first_repeat(file.tools.iter().map(|t| t.id.as_str())) {
+            return Err(format!("two tools are called \"{twice}\""));
+        }
+        for setting in &file.settings {
+            check_word("setting key", &setting.key)?;
+        }
+        if let Some(twice) = first_repeat(file.settings.iter().map(|s| s.key.as_str())) {
+            return Err(format!("two settings are called \"{twice}\""));
+        }
+        Ok(file)
+    }
+}
+
+/// Fails unless `word` is lower-case letters, digits and `_`, starting with a letter.
+fn check_word(what: &str, word: &str) -> Result<(), String> {
+    let fine = word.starts_with(|c: char| c.is_ascii_lowercase())
+        && word
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+    if fine {
+        Ok(())
+    } else {
+        Err(format!(
+            "the {what} \"{word}\" must be lower-case letters, digits and _"
+        ))
+    }
+}
+
+/// A file inside the module's folder, named without leaving it: no `..`, no root, `/` only
+/// between folders.
+fn plain_file(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('/')
+        && !name.contains('\\')
+        && !name.contains(':')
+        && name.split('/').all(|part| !part.is_empty() && part != "..")
+}
+
+fn first_repeat<'a>(items: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    let mut seen = std::collections::BTreeSet::new();
+    items.into_iter().find(|item| !seen.insert(*item))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ONE_TOOL: &str = r#"
+protocol = 1
+
+[[tool]]
+id = "ornament"
+name = "Fill with Ornament"
+tooltip = "Fills the selected shapes with an ornament"
+page = "design"
+group = "Create Vectors"
+after = "draw_star"
+icon = "icons/ornament.png"
+form = "create"
+settings = "ornament.schema.json"
+
+[[setting]]
+key = "gemini_api_key"
+name = "Gemini API key"
+secret = true
+"#;
+
+    #[test]
+    fn a_module_file_reads_its_tools_and_settings() {
+        let file = ModuleFile::parse(ONE_TOOL).unwrap();
+        assert_eq!(file.tools.len(), 1);
+        let tool = &file.tools[0];
+        assert_eq!(tool.page, PageKind::Design);
+        assert_eq!(tool.form, FormKind::Create);
+        assert_eq!(tool.after.as_deref(), Some("draw_star"));
+        assert_eq!(tool.icon.as_deref(), Some("icons/ornament.png"));
+        assert_eq!(file.settings[0].key, "gemini_api_key");
+        assert!(file.settings[0].secret);
+    }
+
+    #[test]
+    fn a_newer_protocol_asks_for_a_newer_powerwhittle() {
+        let why =
+            ModuleFile::parse(&ONE_TOOL.replace("protocol = 1", "protocol = 99")).unwrap_err();
+        assert!(why.contains("newer PowerWhittle"), "{why}");
+    }
+
+    #[test]
+    fn odd_ids_files_and_repeats_are_refused_with_why() {
+        let cases = [
+            (
+                ONE_TOOL.replace("\"ornament\"", "\"Big-Frame\""),
+                "lower-case",
+            ),
+            (
+                ONE_TOOL.replace("icons/ornament.png", "../../evil.png"),
+                "odd icon file",
+            ),
+            (
+                ONE_TOOL.replace("\"ornament.schema.json\"", "'C:\\x.json'"),
+                "odd settings file",
+            ),
+            (
+                format!("{ONE_TOOL}\n[[setting]]\nkey = \"gemini_api_key\"\nname = \"Again\""),
+                "two settings",
+            ),
+            (
+                ONE_TOOL.replace("page = \"design\"", "page = \"side\""),
+                "does not read",
+            ),
+            (format!("{ONE_TOOL}\nsurprise = 1"), "does not read"),
+        ];
+        for (text, said) in cases {
+            let why = ModuleFile::parse(&text).unwrap_err();
+            assert!(why.contains(said), "{said}: {why}");
+        }
+    }
+
+    #[test]
+    fn a_module_may_bring_settings_without_tools() {
+        let file = ModuleFile::parse("protocol = 1").unwrap();
+        assert!(file.tools.is_empty() && file.settings.is_empty());
+    }
+}
