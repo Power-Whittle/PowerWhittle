@@ -578,6 +578,17 @@ pub enum CanvasFormBeside {
     TheToolpathsBar,
 }
 
+/// Where X (Make Construction Line) puts what it makes construction lines.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ConstructionLayer {
+    /// On a layer of their own, Construction, and back on their own layer when made real
+    #[default]
+    TheirOwnLayer,
+    /// Left on the layer they are on
+    TheLayerTheyAreOn,
+}
+
 /// The window's arrangement (`docs/superpowers/specs/2026-10-27-window-layout-setting-design.md`,
 /// `docs/superpowers/specs/2026-11-24-shared-tool-model-design.md`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

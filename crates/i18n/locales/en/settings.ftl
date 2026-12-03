@@ -294,6 +294,15 @@ setting-lines-1a00dc = Lines
 setting-a-thin-line-between-two-ec3fe7 = A thin line between two parts
 setting-lines-with-names-d73844 = Lines with names
 setting-a-line-and-the-part-80183b = A line and the part's name over it (Shapes, Text…)
+setting-construction-lines-go-on-874d24 = Construction lines go on
+setting-where-x-make-construction-line-c88d38 =
+    Where X (Make Construction Line) puts what it turns into construction lines: on a
+    Construction layer of their own (and back on their layer when made real again), or
+    left on the layer they are on
+setting-their-own-layer-9d9e6e = Their own layer
+setting-on-a-layer-of-their-f88c81 = On a layer of their own, Construction, and back on their own layer when made real
+setting-the-layer-they-are-on-f63e38 = The layer they are on
+setting-left-on-the-layer-they-56a96a = Left on the layer they are on
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
 setting-show-the-canvas-layout-s-f8564b =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,

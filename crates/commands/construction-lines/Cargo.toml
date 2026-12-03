@@ -8,11 +8,13 @@ license-file.workspace = true
 
 [dependencies]
 powerwhittle-core.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 powerwhittle-core = { workspace = true, features = ["testing"] }
 glam.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true

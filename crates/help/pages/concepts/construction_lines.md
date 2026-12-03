@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-22
+reviewed: 2026-12-03
 see-also: make_construction_line, make_real_line, embellish, import_into_shape
 ---
 
@@ -21,10 +21,12 @@ Use one when you want something to follow a path you don't want carved, for exam
 ![A centre line made into a construction line: drawn dashed, never cut](pictures/make_construction_line/step-2.png)
 
 1. Draw the line or shape with any drawing tool, and select it.
-2. Right-click it and pick **Make Construction Line**
-   ([Make Construction Line](help:make_construction_line)). It turns dashed blue.
-3. To carve it after all, select it, right-click and pick **Make Real Line**
-   ([Make Real Line](help:make_real_line)).
+2. Press **X**, or right-click it and pick **Make Construction Line**
+   ([Make Construction Line](help:make_construction_line)). It turns dashed blue and moves
+   onto a layer of its own, **Construction**, so you can hide them all with that layer.
+3. To carve it after all, select it and press **X** again (or right-click and pick
+   **Make Real Line**, [Make Real Line](help:make_real_line)). It goes back to the layer it
+   came from.
 
 ## What it does and doesn't do
 

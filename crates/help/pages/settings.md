@@ -242,6 +242,11 @@ Long tool lists come in parts with a thin line between them: **Create Vectors** 
 Shapes, Text, Measure and Modify, and Trace. **General ▸ Tool list dividers** set to
 **Lines with names** puts each part's name over it as well.
 
+**X** turns what is selected into [construction lines](help:make_construction_line), and
+back. **General ▸ Construction lines go on** picks where they go: **Their own layer** (a
+layer called Construction, made the first time; made real again, each goes back to the
+layer it came from) or **The layer they are on**.
+
 Bars of tools (the Canvas Modeling and Toolpaths bars and [your own toolbars](help:toolbars)) can be snapped to a
 side of the drawing. **General ▸ Bars snapped to a side** picks whether the drawing makes room
 for them (**Push the drawing over**, the first choice) or they lie over its edge (**Over the

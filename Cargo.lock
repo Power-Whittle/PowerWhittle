@@ -1015,6 +1015,8 @@ version = "1.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
+ "schemars",
+ "serde",
  "serde_json",
 ]
 

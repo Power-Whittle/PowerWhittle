@@ -305,7 +305,15 @@ impl CutCraftApp {
             return Err(why);
         }
         self.crossings_allowed(id, params)?;
-        let surrounded = self.with_surroundings(id, params);
+        let mut surrounded = self.with_surroundings(id, params);
+        // X's Construction layer, as Options says
+        if id == "make_construction_line"
+            && let Some(o) = surrounded.as_object_mut()
+        {
+            let own = self.options.general.construction_layer
+                == crate::options::ConstructionLayer::TheirOwnLayer;
+            o.insert("own_layer".into(), Value::Bool(own));
+        }
         let change = super::background::command_change(&self.registry, &self.doc, id, &surrounded);
         let depth = self.history.undo_depth();
         self.applied(id, params, change)?;
