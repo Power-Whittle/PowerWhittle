@@ -27,6 +27,43 @@ pub struct Toolbar {
 pub struct ToolGroup {
     pub name: &'static str,
     pub tools: &'static [&'static str],
+    /// Where the group's parts start: the first tool of each part, and the divider that goes
+    /// before it (a [`DIVIDER`] and the part's English name), where the group lists its tools
+    /// (Matthew, 2026-12-03: the drawing list was "extremely cluttered")
+    pub breaks: &'static [(&'static str, &'static str)],
+}
+
+/// Stands for a divider in a list of tools ([`ToolGroup::with_dividers`]): drawn as a line,
+/// never a button. A part's divider carries its English name after it (`—Text`).
+pub const DIVIDER: &str = "—";
+
+/// Whether `id`, in a list of tools, is a divider.
+pub fn is_divider(id: &str) -> bool {
+    id.starts_with(DIVIDER)
+}
+
+/// The English name of the part a divider starts, if it names one.
+pub fn divider_name(id: &str) -> Option<&str> {
+    id.strip_prefix(DIVIDER).filter(|name| !name.is_empty())
+}
+
+impl ToolGroup {
+    /// The tools `keep` keeps, in order, each part of the group after its divider; a part
+    /// keeping none is left out, divider and all.
+    pub fn with_dividers(&self, keep: impl Fn(&str) -> bool) -> Vec<&'static str> {
+        let mut out = vec![];
+        let mut pending = None;
+        for &id in self.tools {
+            if let Some(&(_, divider)) = self.breaks.iter().find(|(first, _)| *first == id) {
+                pending = Some(divider);
+            }
+            if keep(id) {
+                out.extend(pending.take());
+                out.push(id);
+            }
+        }
+        out
+    }
 }
 
 impl Toolbar {
@@ -40,7 +77,24 @@ impl Toolbar {
 }
 
 fn group(name: &'static str, tools: &'static [&'static str]) -> ToolGroup {
-    ToolGroup { name, tools }
+    ToolGroup {
+        name,
+        tools,
+        breaks: &[],
+    }
+}
+
+/// A group in parts, a divider before each first tool in `breaks`.
+fn group_in_parts(
+    name: &'static str,
+    tools: &'static [&'static str],
+    breaks: &'static [(&'static str, &'static str)],
+) -> ToolGroup {
+    ToolGroup {
+        name,
+        tools,
+        breaks,
+    }
 }
 
 /// A sub-tab of the Design page: a few of its tool groups, one job at a time, so the page

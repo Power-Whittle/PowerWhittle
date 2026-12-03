@@ -476,12 +476,7 @@ impl CutCraftApp {
         else {
             return Some(bar);
         };
-        let tools: Vec<&'static str> = group
-            .tools
-            .iter()
-            .copied()
-            .filter(|id| self.has_button(id))
-            .collect();
+        let tools = group.with_dividers(|id| self.has_button(id));
         // beside the bar on the side facing the window's middle, as everything opened from
         // a bar is
         let gap = ui.spacing().item_spacing.x;

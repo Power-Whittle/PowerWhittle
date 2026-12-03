@@ -286,6 +286,14 @@ setting-beside-the-bar-or-list-6eb147 =
     modeling bar, toolpaths beside the toolpaths bar
 setting-the-toolpaths-bar-1c8f5f = The toolpaths bar
 setting-every-form-beside-the-toolpaths-716738 = Every form beside the toolpaths bar
+setting-tool-list-dividers-290fd1 = Tool list dividers
+setting-how-the-parts-of-a-b4d616 =
+    How the parts of a long tool list (Create Vectors: shapes, text, measuring, tracing)
+    are set apart: a thin line, or a line with the part's name
+setting-lines-1a00dc = Lines
+setting-a-thin-line-between-two-ec3fe7 = A thin line between two parts
+setting-lines-with-names-d73844 = Lines with names
+setting-a-line-and-the-part-80183b = A line and the part's name over it (Shapes, Text…)
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
 setting-show-the-canvas-layout-s-f8564b =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
@@ -565,7 +573,6 @@ setting-menu-groups-6afaf6 = Menu groups
 setting-how-a-menu-s-groups-4bff1c =
     How a menu's groups of items are set apart. Lines: a thin line between groups, so a
     menu is as short as it can be. Boxes: each group in a box of its own
-setting-lines-1a00dc = Lines
 setting-a-thin-line-between-groups-ca8d30 = A thin line between groups: shorter menus
 setting-boxes-48ae92 = Boxes
 setting-each-group-in-a-box-aa049f = Each group in a box of its own

@@ -1,6 +1,6 @@
 //! The Drawing, Modeling and Toolpaths tabs' tool groups, in order.
 
-use super::{ToolGroup, group};
+use super::{ToolGroup, group, group_in_parts};
 
 /// The Drawing tab. Group names and which tool sits in which group follow the help
 /// topics and the trial (see `re/SPEC.md`). Ids match
@@ -47,7 +47,8 @@ pub(super) fn drawing_groups() -> Vec<ToolGroup> {
                 "interface_layout",
             ],
         ),
-        group(
+        // in parts: shapes, text, measuring and changing vectors, tracing pictures
+        group_in_parts(
             "Create Vectors",
             &[
                 "draw_polyline",
@@ -66,6 +67,8 @@ pub(super) fn drawing_groups() -> Vec<ToolGroup> {
                 "convert_text_to_curves",
                 "text_on_a_curve",
                 "auto_layout_text",
+                // shown in the Text box (its flyout): text that fills itself in
+                "document_variables",
                 "dimensions",
                 "create_fillets",
                 "vector_boundary",
@@ -73,8 +76,12 @@ pub(super) fn drawing_groups() -> Vec<ToolGroup> {
                 "embellish",
                 "trace_bitmap",
                 "quick_trace",
-                // shown in the Text box (its flyout): text that fills itself in
-                "document_variables",
+            ],
+            &[
+                ("draw_polyline", "—Shapes"),
+                ("draw_text", "—Text"),
+                ("dimensions", "—Measure and Modify"),
+                ("trace_bitmap", "—Trace"),
             ],
         ),
         // The Edit Objects section, in two: picking and reshaping, then the tools that

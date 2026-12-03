@@ -48,8 +48,21 @@ fn every_group() -> Vec<&'static str> {
         .iter()
         .chain(&toolbar.modeling_groups)
         .chain(&toolbar.toolpath_groups);
+    // a group's parts are named on the dividers between them
+    let parts: Vec<&'static str> = toolbar
+        .groups
+        .iter()
+        .chain(&toolbar.modeling_groups)
+        .chain(&toolbar.toolpath_groups)
+        .flat_map(|g| {
+            g.breaks
+                .iter()
+                .filter_map(|&(_, d)| crate::gui::divider_name(d))
+        })
+        .collect();
     for name in groups
         .map(|g| g.name)
+        .chain(parts)
         .chain(crate::flyout::FLYOUTS.iter().map(|f| f.name))
         .chain([
             "Favourites",

@@ -311,6 +311,7 @@ impl Default for Options {
                 canvas_flyouts: CanvasFlyouts::OnHover,
                 canvas_hint_box: false,
                 canvas_form_beside: CanvasFormBeside::WhereItWasPicked,
+                tool_dividers: ToolDividers::Lines,
                 canvas_modeling_bar: true,
                 canvas_toolpaths_bar: true,
                 snapped_bars: SnappedBars::PushTheDrawingOver,
