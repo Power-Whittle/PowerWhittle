@@ -560,7 +560,6 @@ error-that-vector-cannot-be-edited-a6e9cd = этот вектор нельзя �
 error-there-is-no-node-there-622bc8 = здесь нет узла. Щёлкните по узлу
 
 ## core/src/vfont.rs
-error-not-a-vectric-font-2925f6 = это не файл векторного шрифта этого формата
 error-the-font-shares-an-object-0fe45e = в шрифте есть общий объект; в шрифтах такого быть не должно
 error-a-glyph-holds-something-other-005b08 = глиф содержит что-то кроме контуров
 

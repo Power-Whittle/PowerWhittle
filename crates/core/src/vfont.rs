@@ -14,7 +14,7 @@ pub fn read(bytes: &[u8]) -> Result<Font, String> {
     let info = streams
         .iter()
         .find(|(n, _)| n == "Info")
-        .ok_or("no VectricFontInfo stream")?;
+        .ok_or("no font information stream")?;
     let mut glyphs = Vec::new();
     for (name, data) in &streams {
         if name.starts_with("GLYPHS_") {
@@ -76,9 +76,9 @@ fn decode(code: u32, oem: bool) -> Option<char> {
 )]
 pub fn compound_streams(b: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     const MAGIC: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-    let bad = || "not a Vectric font (damaged compound file)".to_string();
+    let bad = || "not a single-line font (damaged compound file)".to_string();
     if b.get(..8) != Some(&MAGIC) {
-        return Err("not a Vectric font".into());
+        return Err("not a single-line font".into());
     }
     let r = Reader { b, o: 0 };
     let sector = 1usize << r.u16_at(0x1E).ok_or_else(bad)?;

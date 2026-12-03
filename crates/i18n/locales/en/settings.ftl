@@ -2507,8 +2507,8 @@ setting-text-in-a-box-1acdab = Text in a box
 setting-text-scaled-to-fit-a-faa404 = Text scaled to fit a box whose lower-left corner is the anchor point
 setting-each-line-of-text-is-e857e4 = Each line of text is a line of the block
 setting-font-7a5eb0 = Font
-setting-single-line-fonts-vectric-font-5d85f2 =
-    Single-line fonts (Vectric font `.vfont` files in PowerWhittle's fonts folder) come first,
+setting-single-line-fonts-vfont-files-52307b =
+    Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) come first,
     then the system's TrueType fonts
 setting-bold-768d96 = Bold
 setting-truetype-fonts-only-f22427 = TrueType fonts only
@@ -3901,8 +3901,8 @@ setting-name-only-070c94 = Name only
 setting-just-the-part-s-name-d65df8 = Just the part's name, such as "Side"
 setting-number-only-5f06b2 = Number only
 setting-just-the-part-s-number-7d7fc2 = Just the part's number, such as "3"
-setting-single-line-fonts-vectric-font-c28989 =
-    Single-line fonts (Vectric font `.vfont` files in PowerWhittle's fonts folder) engrave
+setting-single-line-fonts-vfont-files-c52bec =
+    Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) engrave
     fastest; TrueType fonts work too
 setting-the-height-of-a-capital-b863c3 =
     The height of a capital letter; smaller parts get smaller text. Text under 2 mm
