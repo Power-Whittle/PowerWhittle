@@ -33,7 +33,7 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
 A **module** brings tools of its own that work just like PowerWhittle's. Once it's
 installed, close PowerWhittle and open it again: each of its tools is then in its tool group
-with the others, in every layout, with its own icon, tooltip and settings form. **Find Tool**
+with the others, in every layout, with its own icon, tooltip, settings form and help page. **Find Tool**
 finds it, and you can add it to your favourites. Nothing about it says it came from a module.
 
 A module's tools do their work in a program of the module's own, so a module that goes

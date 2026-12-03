@@ -140,6 +140,7 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
             }
             registry.add_dyn(Box::new(tool));
         }
+        loaded.problems.extend(bring_words_and_help(&read));
         loaded.modules.push(read);
     }
     // added to what is kept, never in place of it: the app reads its modules once
@@ -148,6 +149,90 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
         kept.icons.extend(brought.icons);
     }
     loaded
+}
+
+/// Where a module keeps its words: `words/<language>.ftl` (`words/en.ftl`, `words/ru.ftl`).
+const WORDS: &str = "words";
+/// Where a module keeps its help: `help/<tool id>.md`, and pictures under `help/pictures/`.
+const HELP: &str = "help";
+
+/// Adds `module`'s words and help pages to PowerWhittle's own: its words fill in keys
+/// PowerWhittle has none for (`tools-module-…` names its tools, `tooltip-module-…` says what
+/// they do), each tool's page becomes the tool's help page, and the pictures the pages show
+/// are found under `pictures/modules/<module id>/`. Returns what was wrong, in the user's
+/// words.
+fn bring_words_and_help(module: &Module) -> Vec<String> {
+    let mut problems = Vec::new();
+    let name = &module.name;
+    for file in files_in(&module.folder.join(WORDS), "ftl") {
+        let Some(language) = file.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        match std::fs::read_to_string(&file) {
+            Ok(text) => {
+                let named = format!("{}/{WORDS}/{language}.ftl", module.id);
+                for why in powerwhittle_i18n::add_words(language, &[(named.as_str(), &text)]) {
+                    problems.push(format!("The {name} module's words: {why}"));
+                }
+            }
+            Err(e) => problems.push(format!("The {name} module's words would not read ({e})")),
+        }
+    }
+    let help = module.folder.join(HELP);
+    for tool in &module.file.tools {
+        let Ok(text) = std::fs::read_to_string(help.join(format!("{}.md", tool.id))) else {
+            continue;
+        };
+        // its pictures are kept apart from PowerWhittle's own and other modules'
+        let text = text.replace("](pictures/", &format!("](pictures/modules/{}/", module.id));
+        let id = powerwhittle_modules::command_id(&module.id, &tool.id);
+        if let Err(why) = powerwhittle_help::add_page(&id, &text) {
+            problems.push(format!("The {name} module's help for {}: {why}", tool.name));
+        }
+    }
+    let pictures = help.join("pictures");
+    for file in every_file_under(&pictures) {
+        let (Ok(rel), Ok(bytes)) = (file.strip_prefix(&pictures), std::fs::read(&file)) else {
+            continue;
+        };
+        let rel: Vec<String> = rel
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect();
+        powerwhittle_help::add_picture(&format!("modules/{}/{}", module.id, rel.join("/")), bytes);
+    }
+    problems
+}
+
+/// The files in `dir` ending `.ext`, by name.
+fn files_in(dir: &Path, ext: &str) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir).map_or_default(|entries| {
+        entries
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == ext))
+            .collect()
+    });
+    files.sort();
+    files
+}
+
+/// Every file under `dir`, in its folders too.
+fn every_file_under(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(folder) = pending.pop() {
+        for entry in std::fs::read_dir(&folder).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                pending.push(path);
+            } else {
+                out.push(path);
+            }
+        }
+    }
+    out.sort();
+    out
 }
 
 /// Puts a module tool's button in its group, after the tool it names (else last); in the

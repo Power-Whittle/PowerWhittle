@@ -11,6 +11,9 @@ work. ADR 0004 says why it is built this way.
     frame.png            each tool's button picture (optional)
     frame.schema.json    each tool's form settings, as a JSON schema (optional)
     program              the module's program (program.exe on Windows)
+    words/en.ftl         its words (words/ru.ftl and so on for other languages)
+    help/<tool id>.md    each tool's help page, written like PowerWhittle's own
+    help/pictures/       the pictures its pages show, as pictures/<path>
 
 `module.toml` is described at the top of `crates/modules/src/manifest.rs`: each `[[tool]]`
 gives its id, name, tooltip, page (`design` or `toolpaths`), the tool group its button joins
@@ -19,6 +22,17 @@ its icon and settings files, and whether its form **Creates** or **Applies**. A 
 group is not there goes in the page's first group, and the status bar says so at start-up.
 
 A tool's command id is `module_<module id>_<tool id>`, with `-` made `_`.
+
+**Words.** `words/<language>.ftl` holds the module's words in that language, keyed as
+PowerWhittle's are: `tools-module-<module id>-<tool id>` names a tool (hyphens throughout) and
+`tooltip-module-...` says what it does; a form setting's words use the same `setting-` keys
+PowerWhittle writes for its own (`crates/i18n`, `text_key`). A module's words only fill in keys
+PowerWhittle has no words for: they never change one of its own. Without words, the tool's name
+and tooltip from `module.toml` show.
+
+**Help.** `help/<tool id>.md` is the tool's help page, with the same header as PowerWhittle's
+pages (`reviewed:`, `see-also:`). Its `pictures/<path>` are read from `help/pictures/<path>`. It
+shows in the help browser, its search and side bar, and Help on This Tool, like any tool's.
 
 ## The program
 
@@ -34,9 +48,9 @@ module tests run it.
 
 ## Not built yet
 
-These come in the next pull requests of this work: help pages, icons by theme and Fluent words
-that a module brings; Settings ▸ Modules for its own settings (such as an API key); asking
-before an unsigned module's program runs.
+These come in the next pull requests of this work: Settings ▸ Modules for its own settings
+(such as an API key); asking before an unsigned module's program runs; module icons in each
+icon theme.
 
 A module is packed and released exactly like any other add-on: a `.zip` per platform on its
 GitHub release, signed by the Sign add-ons workflow (repository topic `powerwhittle-addon`).

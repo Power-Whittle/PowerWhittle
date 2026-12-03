@@ -645,8 +645,8 @@ pub(super) fn load_pictures(ctx: &egui::Context) {
     if ctx.data(|d| d.get_temp::<bool>(done).unwrap_or(false)) {
         return;
     }
-    for (path, bytes) in powerwhittle_help::PICTURES {
-        ctx.include_bytes(powerwhittle_help::picture_uri(path), *bytes);
+    for (path, bytes) in powerwhittle_help::all_pictures() {
+        ctx.include_bytes(powerwhittle_help::picture_uri(path), bytes);
     }
     ctx.data_mut(|d| d.insert_temp(done, true));
 }

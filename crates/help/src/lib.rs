@@ -27,6 +27,72 @@ pub mod wiki;
 
 include!(concat!(env!("OUT_DIR"), "/pages.rs"));
 
+/// Pages and pictures added while the program runs: those an installed module brings
+/// ([`add_page`], [`add_picture`]), read with the built-in ones everywhere.
+static ADDED: std::sync::RwLock<Added> = std::sync::RwLock::new(Added {
+    pages: Vec::new(),
+    pictures: Vec::new(),
+});
+
+struct Added {
+    pages: Vec<(&'static str, &'static str)>,
+    pictures: Vec<(&'static str, &'static [u8])>,
+}
+
+/// Adds page `id` from `text` (a page file's words, header and all), as if it were among
+/// the built-in pages; read once while the program starts and kept as long as it runs. Fails,
+/// saying why, on a header that will not read or an id another page already has.
+pub fn add_page(id: &str, text: &str) -> Result<(), String> {
+    parse(id, text)?;
+    if all_pages().iter().any(|(p, _)| *p == id) {
+        return Err(format!("{id}: there is already a help page called that"));
+    }
+    let id: &'static str = Box::leak(id.to_owned().into_boxed_str());
+    let text: &'static str = Box::leak(text.to_owned().into_boxed_str());
+    ADDED
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .pages
+        .push((id, text));
+    Ok(())
+}
+
+/// Adds picture `path` (as a page names it under `pictures/`), as if it were among the
+/// built-in pictures.
+pub fn add_picture(path: &str, bytes: Vec<u8>) {
+    let path: &'static str = Box::leak(path.to_owned().into_boxed_str());
+    let bytes: &'static [u8] = Box::leak(bytes.into_boxed_slice());
+    ADDED
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .pictures
+        .push((path, bytes));
+}
+
+/// Every page's id and words: the built-in ones, then those added.
+fn all_pages() -> Vec<(&'static str, &'static str)> {
+    let added = ADDED
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    PAGES
+        .iter()
+        .copied()
+        .chain(added.pages.iter().copied())
+        .collect()
+}
+
+/// Every picture, by its path under `pictures/`: the built-in ones, then those added.
+pub fn all_pictures() -> Vec<(&'static str, &'static [u8])> {
+    let added = ADDED
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    PICTURES
+        .iter()
+        .copied()
+        .chain(added.pictures.iter().copied())
+        .collect()
+}
+
 /// One help page, its header read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page<'a> {
@@ -112,13 +178,15 @@ fn is_day(text: &str) -> bool {
 /// Every page carried into the program, read. A page whose header is wrong is left out here;
 /// [`problems`] names it.
 pub fn pages() -> impl Iterator<Item = Page<'static>> {
-    PAGES.iter().filter_map(|(id, text)| parse(id, text).ok())
+    all_pages()
+        .into_iter()
+        .filter_map(|(id, text)| parse(id, text).ok())
 }
 
 /// Page `id`, if there is one.
 pub fn page(id: &str) -> Option<Page<'static>> {
-    PAGES
-        .iter()
+    all_pages()
+        .into_iter()
         .find(|(p, _)| *p == id)
         .and_then(|(p, text)| parse(p, text).ok())
 }
@@ -195,7 +263,10 @@ pub fn pictures_named(markdown: &str) -> Vec<&str> {
 
 /// Picture `path` (under `pictures/`), as carried into the program.
 pub fn picture(path: &str) -> Option<&'static [u8]> {
-    PICTURES.iter().find(|(p, _)| *p == path).map(|(_, b)| *b)
+    all_pictures()
+        .into_iter()
+        .find(|(p, _)| *p == path)
+        .map(|(_, b)| b)
 }
 
 /// Where the program's picture loader finds picture `path` once it is handed the bytes:
@@ -213,9 +284,10 @@ pub fn with_picture_uris(markdown: &str) -> String {
 /// to a page that is neither among them nor one `known` says the program makes itself, or a
 /// picture that is not under `pictures/`.
 pub fn problems(known: impl Fn(&str) -> bool) -> Vec<String> {
-    let ids: Vec<&str> = PAGES.iter().map(|(id, _)| *id).collect();
+    let pages = all_pages();
+    let ids: Vec<&str> = pages.iter().map(|(id, _)| *id).collect();
     let mut out = vec![];
-    for (id, text) in PAGES {
+    for (id, text) in pages {
         match parse(id, text) {
             Err(e) => out.push(e),
             Ok(page) => {
@@ -250,6 +322,22 @@ mod tests {
         assert_eq!(page.reviewed, "2026-11-14");
         assert_eq!(page.see_also, ["tabs", "profile_toolpath"]);
         assert!(page.body.starts_with("# Pocket"), "{}", page.body);
+    }
+
+    #[test]
+    fn a_page_added_while_running_is_read_like_a_built_in_one() {
+        let text = "---\nreviewed: 2026-12-03\nsee-also: addons\n---\n\n# Frame\n\n\
+                    ![Step 1](pictures/modules/frames/step-1.png)\n";
+        add_page("module_frames_frame", text).expect("a good page");
+        add_picture("modules/frames/step-1.png", vec![1, 2, 3]);
+        let page = page("module_frames_frame").expect("found");
+        assert_eq!(page.see_also, ["addons"]);
+        assert!(pages().any(|p| p.id == "module_frames_frame"));
+        assert_eq!(picture("modules/frames/step-1.png"), Some(&[1u8, 2, 3][..]));
+        assert!(linked_from("addons").contains(&"module_frames_frame"));
+        let again = add_page("module_frames_frame", text).unwrap_err();
+        assert!(again.contains("already"), "{again}");
+        assert!(add_page("module_frames_bad", "# no header").is_err());
     }
 
     #[test]

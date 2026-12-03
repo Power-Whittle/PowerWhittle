@@ -239,6 +239,31 @@ fn stretch(text: &str) -> Cow<'_, str> {
 /// The language in use; `None` is English.
 static ACTIVE: RwLock<Option<Arc<Catalogue>>> = RwLock::new(None);
 
+/// Words that came with installed modules, each set in its own language: looked in only for
+/// keys the language in use and English have no words for, so a module never changes a word
+/// PowerWhittle already has.
+static ADDED: RwLock<Vec<Arc<Catalogue>>> = RwLock::new(Vec::new());
+
+/// Adds a module's words in `language` (the files' contents, each named for its problems),
+/// returning anything wrong with them, worded as for a language pack.
+pub fn add_words(language: &str, files: &[(&str, &str)]) -> Vec<String> {
+    let (catalogue, problems) = Catalogue::parse(language, files);
+    ADDED
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push(Arc::new(catalogue));
+    problems
+}
+
+/// The added words for `key` in `language`, written with `args`.
+fn added(language: &str, key: &str, args: Option<&FluentArgs>) -> Option<String> {
+    let added = ADDED.read().unwrap_or_else(PoisonError::into_inner);
+    added
+        .iter()
+        .filter(|c| c.id == language)
+        .find_map(|c| c.format(key, args))
+}
+
 /// Switches every word the program shows to `language`, or back to English with `None`.
 /// Windows drawn after this use it.
 pub fn use_language(language: Option<Catalogue>) {
@@ -267,10 +292,7 @@ pub fn tr_args(key: &str, args: Option<&FluentArgs>) -> String {
         .read()
         .unwrap_or_else(PoisonError::into_inner)
         .clone();
-    active
-        .and_then(|l| l.format(key, args))
-        .or_else(|| english().words(key, args))
-        .unwrap_or_else(|| key.to_owned())
+    in_use(active.as_deref(), key, args).unwrap_or_else(|| key.to_owned())
 }
 
 /// The words for `key` in the language in use, in English when it has none, or `fallback`
@@ -281,10 +303,16 @@ pub fn tr_or(key: &str, fallback: &str) -> String {
         .read()
         .unwrap_or_else(PoisonError::into_inner)
         .clone();
+    in_use(active.as_deref(), key, None).unwrap_or_else(|| fallback.to_owned())
+}
+
+/// The words for `key`: the language in use's, then the modules' in that language, then
+/// English's, then the modules' in English.
+fn in_use(active: Option<&Catalogue>, key: &str, args: Option<&FluentArgs>) -> Option<String> {
     active
-        .and_then(|l| l.format(key, None))
-        .or_else(|| english().words(key, None))
-        .unwrap_or_else(|| fallback.to_owned())
+        .and_then(|l| l.format(key, args).or_else(|| added(&l.id, key, args)))
+        .or_else(|| english().words(key, args))
+        .or_else(|| added(ENGLISH_ID, key, args))
 }
 
 /// The key for English words that are found by what they say: `prefix`, then the words in
@@ -404,6 +432,25 @@ mod pig_latin;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_modules_words_fill_in_but_never_replace_powerwhittles_own() {
+        let problems = add_words(
+            ENGLISH_ID,
+            &[(
+                "frames/en.ftl",
+                "tools-module-frames-frame = Frame Selection\n\
+                 status-gadgets-not-loaded = A module's words in place of PowerWhittle's\n",
+            )],
+        );
+        assert!(problems.is_empty(), "{problems:?}");
+        assert_eq!(tr_or("tools-module-frames-frame", "x"), "Frame Selection");
+        assert!(tr("status-gadgets-not-loaded").starts_with("Some gadgets"));
+        assert_eq!(
+            tr_or("tools-module-frames-missing", "its own name"),
+            "its own name"
+        );
+    }
 
     const GERMAN: &str = "\
 commit-calculate = Berechnen

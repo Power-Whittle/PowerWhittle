@@ -166,3 +166,50 @@ fn an_unsigned_or_broken_module_is_left_out_saying_why() {
     assert!(loaded.problems[1].contains("not signed"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_modules_words_and_help_pages_join_powerwhittles_own() {
+    let dir = addons_with(
+        "worded",
+        &[(
+            "worded",
+            true,
+            &tool("frame", "design", "Create Vectors", None),
+        )],
+    );
+    let folder = dir.join("worded");
+    std::fs::create_dir_all(folder.join("words")).unwrap();
+    std::fs::write(
+        folder.join("words/en.ftl"),
+        "tools-module-worded-frame = Frame Around\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(folder.join("help/pictures/frame")).unwrap();
+    std::fs::write(
+        folder.join("help/frame.md"),
+        "---\nreviewed: 2026-12-03\nsee-also: addons\n---\n\nDraws a frame.\n\n\
+         ![Step 1](pictures/frame/step-1.png)\n",
+    )
+    .unwrap();
+    std::fs::write(folder.join("help/pictures/frame/step-1.png"), [7, 8, 9]).unwrap();
+
+    let mut registry = Registry::default();
+    let loaded = load(&mut registry, &mut Toolbar::new(), &from_addons(&dir));
+    assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+
+    assert_eq!(
+        crate::tool_names::name_of(&registry, "module_worded_frame"),
+        "Frame Around",
+        "its own words name it, over the name in module.toml"
+    );
+    let page = powerwhittle_help::page("module_worded_frame").expect("its help page");
+    assert!(
+        page.body
+            .contains("](pictures/modules/worded/frame/step-1.png)")
+    );
+    assert_eq!(
+        powerwhittle_help::picture("modules/worded/frame/step-1.png"),
+        Some(&[7u8, 8, 9][..])
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
