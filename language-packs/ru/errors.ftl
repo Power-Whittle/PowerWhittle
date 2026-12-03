@@ -29,7 +29,6 @@ error-one-row-of-one-column-2d41dd = одна строка и один стол�
 ## commands/auto-layout-text/src/lib.rs
 error-select-a-closed-vector-to-9a26d4 = выделите замкнутый вектор, в который нужно вписать текст
 error-set-the-border-from-0-9636b9 = задайте отступ от 0 до менее чем 50 %
-error-enter-some-text-4d3e12 = введите текст
 error-enter-some-text-the-font-ef7b92 = введите текст, который может отобразить этот шрифт
 
 ## commands/bake-components/src/lib.rs

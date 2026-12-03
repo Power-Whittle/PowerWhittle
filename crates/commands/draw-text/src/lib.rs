@@ -12,6 +12,9 @@ use powerwhittle_core::{
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use serde::{Deserialize, Serialize};
 
+mod in_a_shape;
+pub mod rich;
+
 pub struct DrawText;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -22,6 +25,8 @@ pub enum Mode {
     Text,
     /// Text scaled to fit a box whose lower-left corner is the anchor point
     TextInABox,
+    /// Text wrapped into the selected closed vector, each line as wide as the shape is there
+    InAShape,
 }
 
 /// Text in a Box: how text that fits the box's width fills the room above and below it.
@@ -71,9 +76,30 @@ pub struct Params {
     #[serde(default)]
     #[schemars(extend("x-widget" = "row"))]
     pub mode: Mode,
-    /// Each line of text is a line of the block
-    #[schemars(extend("x-widget" = "multiline"))]
+    /// Each line of text is a line of the block. Pick words in it and press the buttons above
+    /// it (or Ctrl+B, Ctrl+I, Ctrl+U) to style just those words
+    #[schemars(extend("x-widget" = "rich-text"))]
     pub text: String,
+    /// Rich text: how parts of the text look, by character
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub styles: Vec<rich::Run>,
+    /// Rich text: each line's bullet and indent
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lines: Vec<rich::LineLook>,
+    /// Rich text: where the block sits up and down (`None`: as each mode always has)
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upright: Option<rich::Upright>,
+    /// Underlines and strike-throughs as a single line (for a V bit or pen) or a thin closed
+    /// bar (for a pocket or a laser fill)
+    #[serde(default)]
+    #[schemars(
+        title = "Underline and strike-through",
+        extend("x-widget" = "row", "x-hide-when" = {"mode": "in_a_shape"})
+    )]
+    pub lines_as: rich::LinesAs,
     /// Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) come first,
     /// then the system's TrueType fonts
     #[schemars(schema_with = "font_choices")]
@@ -84,13 +110,31 @@ pub struct Params {
     pub italic: bool,
     #[schemars(title = "Text alignment", extend("x-widget" = "row"))]
     pub align: Align,
+    /// Baseline to baseline, as a percentage of the font's own
+    #[serde(default = "hundred")]
+    #[schemars(title = "Line spacing", extend("x-unit" = "%"), range(min = 50, max = 300))]
+    pub line_spacing: f64,
     /// Height of a capital letter
     #[schemars(title = "Text height", extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-dim" = "H", "x-diagram" = "diagrams/text_height.svg"))]
+    #[schemars(extend("x-hide-when" = {"mode": "in_a_shape"}))]
     pub height: f64,
     /// Where the text sits: its lower-left corner. Click in the 2D view to place it
-    #[schemars(title = "Anchor point")]
+    #[schemars(title = "Anchor point", extend("x-hide-when" = {"mode": "in_a_shape"}))]
     pub anchor: Xy,
+    /// In a Shape: left clear inside the shape on every side, as a percentage of its
+    /// smaller side
+    #[serde(default = "default_border")]
+    #[schemars(
+        title = "Border",
+        extend("x-unit" = "%", "x-show-when" = {"mode": "in_a_shape"}),
+        range(min = 0, max = 45)
+    )]
+    pub border: f64,
+    /// In a Shape: the shape the text was fitted into, kept so the text can be edited later
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<Path>,
     /// The box the text fills: its width (X) and height (Y)
     #[serde(default = "default_box")]
     #[schemars(
@@ -139,6 +183,14 @@ pub struct Params {
     pub replaces: Option<u64>,
 }
 
+fn hundred() -> f64 {
+    100.0
+}
+
+fn default_border() -> f64 {
+    10.0
+}
+
 fn default_box() -> Xy {
     Xy::new(100.0, 30.0)
 }
@@ -155,6 +207,13 @@ impl Default for Params {
             bold: false,
             italic: false,
             align: Align::Left,
+            line_spacing: 100.0,
+            styles: vec![],
+            lines: vec![],
+            upright: None,
+            lines_as: rich::LinesAs::Line,
+            border: default_border(),
+            shape: None,
             // ponytail: 10 mm [inf]; could remember the last height used
             height: 10.0,
             anchor: Xy::new(10.0, 10.0),
@@ -200,9 +259,37 @@ impl Command for DrawText {
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
         ensure_positive("text height", p.height)?;
-        let font = font::load(&p.font, p.bold, p.italic, &p.text).map_err(CommandError::Failed)?;
+        ensure_positive("line spacing", p.line_spacing)?;
+        let mut font =
+            font::load(&p.font, p.bold, p.italic, &p.text).map_err(CommandError::Failed)?;
+        font.line_pitch *= p.line_spacing / 100.0;
+        let mut shape = None;
         let paths = match p.mode {
+            Mode::InAShape => {
+                if !(0.0..50.0).contains(&p.border) {
+                    return Err(CommandError::InvalidParams(
+                        "set the border from 0 to under 50 %".into(),
+                    ));
+                }
+                let outline = picked_shape(doc, p).ok_or_else(|| {
+                    CommandError::Failed("select a closed vector to fit the text in".into())
+                })?;
+                let paths = in_a_shape::laid_out(&font, &p.text, p.align, &outline, p.border)
+                    .unwrap_or_default();
+                shape = Some(outline);
+                paths
+            }
             Mode::Text if p.arc != 0.0 => arched(&font, p),
+            Mode::Text if p.is_rich() => rich::laid_out(
+                &p.text,
+                &p.styles,
+                &p.lines,
+                &p.rich_base(),
+                p.upright.unwrap_or_default(),
+                p.anchor.into(),
+            )
+            .map_err(CommandError::Failed)?,
+            Mode::TextInABox if p.is_rich() => rich_boxed(p)?,
             Mode::Text => {
                 font.layout_spaced(&p.text, p.height, p.align, p.anchor.into(), &p.spacing)
             }
@@ -227,6 +314,7 @@ impl Command for DrawText {
         }
         let spec = Params {
             replaces: None,
+            shape,
             ..p.clone()
         };
         c.set_text(
@@ -236,6 +324,78 @@ impl Command for DrawText {
         c.select(ids);
         Ok(c.finish())
     }
+}
+
+impl Params {
+    /// Whether any part of the text is styled on its own, a line has a bullet or indent, or
+    /// the block is set up or down: then it is laid out as rich text.
+    #[must_use]
+    pub fn is_rich(&self) -> bool {
+        !self.styles.is_empty()
+            || self.lines.iter().any(|l| *l != rich::LineLook::default())
+            || self.upright.is_some()
+    }
+
+    fn rich_base(&self) -> rich::Base<'_> {
+        rich::Base {
+            font: &self.font,
+            bold: self.bold,
+            italic: self.italic,
+            height: self.height,
+            align: self.align,
+            pitch: self.line_spacing / 100.0,
+            lines_as: self.lines_as,
+        }
+    }
+}
+
+/// Rich text in its box: laid out at its sizes, then scaled to fit the box less its margin,
+/// centred across it and set against its top, middle or bottom.
+fn rich_boxed(p: &Params) -> Result<Vec<Path>, CommandError> {
+    let (wide, tall) = (p.box_size.x, p.box_size.y);
+    ensure_positive("box width", wide)?;
+    ensure_positive("box height", tall)?;
+    let share = match p.margin {
+        Margin::None => 1.0,
+        Margin::Normal => 0.8,
+        Margin::Wide => 0.6,
+    };
+    let upright = p.upright.unwrap_or(rich::Upright::Middle);
+    let natural = rich::laid_out(
+        &p.text,
+        &p.styles,
+        &p.lines,
+        &p.rich_base(),
+        upright,
+        Point::ZERO,
+    )
+    .map_err(CommandError::Failed)?;
+    let Some(ink) = natural.iter().map(Path::bounds).reduce(Rect::union) else {
+        return Ok(vec![]);
+    };
+    let scale = (wide * share / ink.size().x).min(tall / ink.size().y);
+    let anchor: Point = p.anchor.into();
+    let lift = match upright {
+        rich::Upright::Top => anchor.y + tall - ink.max.y * scale,
+        rich::Upright::Middle => anchor.y + tall / 2.0 - ink.center().y * scale,
+        rich::Upright::Bottom => anchor.y - ink.min.y * scale,
+    };
+    let across = anchor.x + wide / 2.0 - ink.center().x * scale;
+    let place = DAffine2::from_translation(Point::new(across, lift))
+        * DAffine2::from_scale(powerwhittle_core::glam::DVec2::splat(scale));
+    Ok(natural.iter().map(|q| q.transformed(&place)).collect())
+}
+
+/// In a Shape's shape: a selected closed vector that is not this text's own letters, else
+/// the one the text was fitted into before.
+fn picked_shape(doc: &Document, p: &Params) -> Option<Path> {
+    let own = p.replaces.map_or_default(|g| doc.group_members_of(g));
+    let (ids, paths) = doc.selected_paths(|path| path.closed);
+    ids.iter()
+        .zip(paths)
+        .find(|(id, _)| !own.contains(id))
+        .map(|(_, path)| path)
+        .or_else(|| p.shape.clone())
 }
 
 /// The text scaled to fit the box (less the margin's share of its width), centred in it,

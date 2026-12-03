@@ -99,7 +99,6 @@ tooltip-add-sheet = Add New Sheet: another material sheet, sized as the one it w
 tooltip-add-zero-plane = Add Zero Plane: a flat component at height 0 over the whole material, a base for others
 tooltip-array-copy = Array Copy: a grid of copies of the selected vectors, above and to the right of them, each mirrored or turned in a repeating block (symmetry), every other row or column moved along (displacement), and if asked all grouped
 tooltip-array-copy-toolpath = Array Copy Toolpath: a grid of copies of the toolpaths shown in the toolpath list when Apply is pressed (tick the ones to copy there), above and to the right of them, kept up to date with them: recalculating copies them again
-tooltip-auto-layout-text = Auto Layout Text: the words wrapped into as many lines as make them biggest, scaled to fill the selected closed vector inside a border, and grouped so they pick and move as one
 tooltip-bake-components = Bake Components: the visible components replaced by one holding the model they make, with shape only where they had it (its outline, for a Model Boundary or Create Vector Boundary, is theirs, not the whole job)
 tooltip-bitmap-properties = Bitmap Properties: a picture's name, position and size on the job
 tooltip-celtic-weave = Celtic Weave Creator: a Celtic knot's loops as smooth closed vectors, the drive rails Extrude and Weave turns into a weave

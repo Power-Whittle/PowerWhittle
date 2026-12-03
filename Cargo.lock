@@ -934,15 +934,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cmd-auto-layout-text"
-version = "1.0.0"
-dependencies = [
- "powerwhittle-core",
- "schemars",
- "serde",
-]
-
-[[package]]
 name = "cmd-bake-components"
 version = "1.0.0"
 dependencies = [
@@ -5911,7 +5902,6 @@ dependencies = [
  "cmd-align",
  "cmd-array-copy",
  "cmd-array-copy-toolpath",
- "cmd-auto-layout-text",
  "cmd-bake-components",
  "cmd-bitmap-properties",
  "cmd-celtic-weave",

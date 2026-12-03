@@ -28,8 +28,8 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
 
 - Rectangles (square, rounded or notched corners), circles, ellipses, polygons, stars, arcs,
   curves, polylines and freehand lines; text, text bent into an arc with handles, text in a
-  box that stretches to fit, text on a curve, auto layout text (words wrapped and sized to
-  fill a shape), dimensions.
+  box that stretches to fit, text in a shape (words wrapped to follow its outline), text
+  along a path, dimensions.
 - Node editing, joining and closing vectors, fillets, offsets, weld / subtract / overlap,
   trimming, mirroring, array and circular copies, nesting.
 - Trace pictures into vectors, in black and white or colour: drag a box to trace part of a

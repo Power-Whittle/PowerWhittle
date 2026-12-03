@@ -383,6 +383,15 @@ impl CutCraftApp {
             (action.run)(self, ctx);
             return;
         }
+        // Auto Layout Text is Draw Text's In a Shape now: an old toolbar button or key for
+        // it opens that
+        if id == "auto_layout_text" {
+            self.start_command("draw_text");
+            if let Some(open) = self.form.as_mut().filter(|f| f.id == "draw_text") {
+                open.params["mode"] = serde_json::Value::from("in_a_shape");
+            }
+            return;
+        }
         self.invoke_family(ctx, id);
     }
 

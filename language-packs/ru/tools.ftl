@@ -37,7 +37,6 @@ tools-draw-text = Текст
 tools-edit-text = Изменить текст
 tools-convert-text-to-curves = Преобразовать текст в кривые
 tools-text-on-a-curve = Текст по кривой
-tools-auto-layout-text = Авторазмещение текста
 tools-dimensions = Размеры
 tools-create-fillets = Скругления
 tools-vector-boundary = Контур векторов

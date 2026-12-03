@@ -301,9 +301,9 @@ pub(in super::super) const TIPS: &[Tip] = &[
     ),
     tool(
         Area::Drawing,
-        "auto_layout_text",
-        "**Auto Layout Text** wraps your words onto however many lines make them biggest, and \
-         fits them inside the selected shape with a border kept clear.",
+        "draw_text",
+        "**Draw Text** can fill a shape: pick **In a Shape**, select a closed vector, and the \
+         words wrap to follow its outline, as big as they will go with a border kept clear.",
     ),
     tool(
         Area::Drawing,

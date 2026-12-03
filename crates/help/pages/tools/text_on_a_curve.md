@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-03
-see-also: draw_text, auto_layout_text, copy_along_vectors
+see-also: draw_text, copy_along_vectors
 ---
 
 ## Steps

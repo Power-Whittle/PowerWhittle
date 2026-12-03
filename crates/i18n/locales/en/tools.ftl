@@ -37,7 +37,6 @@ tools-draw-text = Draw Text
 tools-edit-text = Edit Text
 tools-convert-text-to-curves = Convert Text to Curves
 tools-text-on-a-curve = Text along a Path
-tools-auto-layout-text = Auto Layout Text
 tools-document-variables = Document Variables
 tools-dimensions = Dimensions
 tools-create-fillets = Create Fillets

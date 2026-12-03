@@ -300,6 +300,22 @@ pub(super) fn plain(
 /// The most of a grid's width its names take; a longer name wraps onto more lines.
 const NAMES_SHARE: f32 = 0.6;
 
+/// The text style settings (bold, italic, alignment, line spacing) shown as one row of
+/// word processor buttons, where the first of them is; none when line spacing is alone
+/// (a laser picture's line spacing is not text styling).
+fn style_fields<'a>(fields: &[&'a Field]) -> Vec<&'a Field> {
+    let style: Vec<&'a Field> = fields
+        .iter()
+        .copied()
+        .filter(|f| super::format_bar::is_format(f))
+        .collect();
+    if style.iter().any(|f| f.key != "line_spacing") {
+        style
+    } else {
+        vec![]
+    }
+}
+
 /// What field `f`'s picture or widget reads besides its own value: a picture named by the
 /// fields beside it reads them as they were this frame.
 fn around(f: &Field, params: &Value, top: &Value) -> Value {
@@ -364,7 +380,25 @@ pub(super) fn grid(
     // each setting set apart from the next (Options ▸ Appearance ▸ Setting rows)
     let grid = egui::Grid::new(ui.next_auto_id()).num_columns(2);
     super::row_split::grid(ui, grid, fields.len(), |ui, split| {
+        let style = style_fields(fields);
+        let styled = |f: &Field| style.iter().any(|s| s.key == f.key);
+        // a rich text box has these buttons over it instead
+        let rich = fields
+            .iter()
+            .any(|f| super::rich_text::is_rich(&f.key, params));
         for f in fields {
+            if styled(f) && rich {
+                continue;
+            }
+            if styled(f) {
+                if style.first().is_some_and(|first| first.key == f.key) {
+                    split.setting(ui);
+                    ui.label(tr!("form-style"));
+                    changed |= super::format_bar::row(ui, &style, params);
+                    ui.end_row();
+                }
+                continue;
+            }
             split.setting(ui);
             let picture = field_picture(f, params, look);
             let enabled = f.enabled.as_ref().is_none_or(|w| w.judged(params, top));
@@ -417,6 +451,10 @@ pub(super) fn grid(
                         params[&f.key] = Value::String(font.clone());
                     }
                     picked.is_some_and(|font| font != current)
+                }
+                // Draw Text's words: a small word processor, which styles the text beside them
+                Kind::Text { .. } if super::rich_text::is_rich(&f.key, params) => {
+                    super::rich_text::edit(ui, params, look.units)
                 }
                 kind => edit(ui, &f.label, kind, &mut params[&f.key], &around, look),
             });

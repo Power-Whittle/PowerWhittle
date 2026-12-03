@@ -2366,7 +2366,6 @@ setting-text-142d5e = Текст
 setting-text-of-a-set-height-0aad52 = Текст заданной высоты в точке привязки
 setting-text-in-a-box-1acdab = Текст в рамке
 setting-text-scaled-to-fit-a-faa404 = Текст, масштабированный по рамке, левый нижний угол которой — точка привязки
-setting-each-line-of-text-is-e857e4 = Каждая строка текста — строка блока
 setting-font-7a5eb0 = Шрифт
 setting-bold-768d96 = Жирный
 setting-truetype-fonts-only-f22427 = Только для шрифтов TrueType
@@ -3683,17 +3682,12 @@ setting-arcs-that-carry-on-smoothly-66ae82 = Дуги, плавно продол
 
 ## Vector Boundary (vector_boundary)
 setting-offset-boundary-6ffed4 = Смещённая граница
-setting-grow-the-boundary-outwards-by-bda44d = Расширить границу наружу на заданное расстояние
-setting-how-far-out-the-boundary-425c32 = Насколько граница расширяется наружу
 setting-whether-the-grown-boundary-s-271c53 = Скруглённые или острые углы у расширенной границы
 setting-rubber-band-boundary-55488c = Граница «резинкой»
 setting-the-boundary-a-rubber-band-fe73fa = Граница, которую дала бы резинка, натянутая вокруг выделения
 
 ## Auto Layout Text (auto_layout_text)
-setting-the-words-they-are-wrapped-0f58a7 = Текст; он переносится на столько строк, чтобы буквы были как можно крупнее
 setting-baseline-to-baseline-as-a-4e4fd6 = От базовой линии до базовой линии, в процентах от собственного интервала шрифта
-setting-left-clear-inside-the-vector-3bc4ce = Свободное место внутри вектора с каждой стороны, в процентах от его ширины и высоты
-
 ## Move Toolpath (reorder_toolpath)
 setting-the-toolpath-to-move-in-a414bf = Траектория, которую нужно переместить в списке
 setting-which-way-it-moves-in-9d0b37 = В какую сторону она перемещается в списке траекторий

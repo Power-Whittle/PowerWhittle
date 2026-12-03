@@ -185,7 +185,6 @@ pub fn registry() -> Registry {
     r.add::<cmd_join_open_ends::JoinOpenEnds>();
     r.add::<cmd_convert_text_to_curves::ConvertTextToCurves>();
     r.add::<cmd_vector_boundary::VectorBoundary>();
-    r.add::<cmd_auto_layout_text::AutoLayoutText>();
     r.add::<cmd_reorder_toolpath::ReorderToolpath>();
     r.add::<cmd_reorder_toolpath::ArrangeToolpaths>();
     r.add::<cmd_smooth_point::SmoothPoint>();
