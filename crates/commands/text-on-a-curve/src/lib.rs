@@ -1,4 +1,4 @@
-//! Text on a Curve: one line of selected text (made with Draw Text) and a selected curve;
+//! Text along a Path: one line of selected text (made with Draw Text) and a selected curve;
 //! the letters are laid along the curve, above, on or below it, turned with it or upright.
 //! The text stays editable: it keeps the curve and these settings, so selecting it alone
 //! and running this again lays it out anew (the form opens with its settings).
@@ -38,13 +38,30 @@ pub enum Position {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Along {
-    /// The text starts at the curve's start
-    #[default]
+    /// The text starts at the curve's start (a closed shape's top, or bottom for text
+    /// under it)
     Left,
-    /// The text is centred along the curve
+    /// The text is centred along the curve (on a closed shape's top, or bottom)
+    #[default]
     Middle,
-    /// The text ends at the curve's end
+    /// The text ends at the curve's end (a closed shape's top, or bottom)
     Right,
+}
+
+/// Text flipped as it would be on a straight line, before it is laid on the path: to cut it
+/// on a sign's back, to read in a mirror or through glass.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum Mirror {
+    /// As it reads
+    #[default]
+    None,
+    /// Left to right: last letter first, each letter turned round
+    X,
+    /// Top to bottom: each letter upside down, still in order
+    Y,
+    /// Both: as turned half a turn round, then read from behind
+    XAndY,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -80,6 +97,10 @@ pub struct Params {
     /// Whether each letter leans to follow the curve or stays upright
     #[schemars(title = "Letters")]
     pub turn: Turn,
+    /// Flip the text as it would be on a straight line, then lay it on the path
+    #[serde(default)]
+    #[schemars(title = "Mirror text", extend("x-widget" = "row"))]
+    pub mirror: Mirror,
 }
 
 impl Default for Params {
@@ -90,8 +111,9 @@ impl Default for Params {
             position: Position::AboveCurve,
             text_on_other_side: false,
             offset: 0.0,
-            alignment: Along::Left,
+            alignment: Along::Middle,
             turn: Turn::AlignToCurve,
+            mirror: Mirror::None,
         }
     }
 }
@@ -102,7 +124,7 @@ impl Command for TextOnACurve {
 
     fn meta() -> Meta {
         Meta {
-            label: "Text on a Curve",
+            label: "Text along a Path",
             group: "Create Vectors",
             icon: "drawing/create_vectors/text_on_a_curve.png",
             shortcut: "",
@@ -158,51 +180,54 @@ impl Command for TextOnACurve {
         let height = spec["height"].as_f64().unwrap_or(10.0);
         let mut kept = spec.clone();
         kept["on_curve"] = serde_json::json!({ "curve": curve, "params": p });
-        let mut curve = curve;
-        if p.text_on_other_side {
-            curve = curve.reversed();
-        }
-        let walk = Walk::new(&curve);
+        let curve = oriented(curve, p);
+        let base = Walk::new(&curve);
         let spread = p.spacing.max(MIN_SPACING) / 100.0;
         let natural = |h: f64| {
             let g = face.glyphs(text, h);
             g.last().map_or(0.0, |last| (last.0 + last.1) * spread)
+        };
+        // the letters' middle, off the curve: where they are spaced along, so the gaps stay
+        // as on a straight line whatever the curve bends (Matthew, 2026-12-03)
+        let middle_of = |h: f64| match p.position {
+            Position::AboveCurve => p.offset + h / 2.0,
+            Position::OnCurve => 0.0,
+            Position::BelowCurve => -p.offset - h / 2.0,
         };
         let height = match p.size {
             Size::MaintainTextSize => height,
             Size::ScaleTextToFillCurve => {
                 let w = natural(height);
                 if w > 0.0 {
-                    height * walk.total / w
+                    // the length along the letters' middle depends on their height: a few
+                    // rounds settle it
+                    let mut h = height * base.total / w;
+                    for _ in 0..4 {
+                        h = height * base.offset(middle_of(h)).total / w;
+                    }
+                    h
                 } else {
                     height
                 }
             }
         };
+        let walk = base.offset(middle_of(height));
         let width = natural(height);
-        let start = match p.alignment {
-            Along::Left => 0.0,
-            Along::Middle => (walk.total - width) / 2.0,
-            Along::Right => walk.total - width,
+        // on a closed shape, the text is placed from its top (bottom, for text under it)
+        let from = if curve.closed {
+            walk.top_or_bottom(!matches!(p.position, Position::BelowCurve))
+        } else {
+            0.0
         };
-        let lift = match p.position {
-            Position::AboveCurve => p.offset,
-            Position::OnCurve => -height / 2.0,
-            Position::BelowCurve => -height - p.offset,
-        };
-        let mut placed = Vec::new();
-        for (x, advance, paths) in face.glyphs(text, height) {
-            let middle = start + x * spread + advance / 2.0;
-            let (at, dir) = walk.at(middle);
-            let angle = match p.turn {
-                Turn::AlignToCurve => dir.to_angle(),
-                Turn::KeepVertical => 0.0,
+        let start = from
+            + match (p.alignment, curve.closed) {
+                (Along::Left, _) => 0.0,
+                (Along::Middle, false) => (walk.total - width) / 2.0,
+                (Along::Right, false) => walk.total - width,
+                (Along::Middle, true) => -width / 2.0,
+                (Along::Right, true) => -width,
             };
-            let place = DAffine2::from_translation(at)
-                * DAffine2::from_angle(angle)
-                * DAffine2::from_translation(DVec2::new(-advance / 2.0, lift));
-            placed.extend(paths.iter().map(|q| q.transformed(&place)));
-        }
+        let placed = laid_along(&face, text, &walk, (height, width, spread, start), p);
         let mut c = Change::builder(doc);
         for &id in &letters {
             c.set_group(id, None);
@@ -235,16 +260,95 @@ fn too_tight(spacing: f64) -> Option<String> {
     })
 }
 
-/// A path walked by distance along it, extended straight past its ends.
+/// The curve turned the way the text reads along it: a closed shape clockwise for text over
+/// its top, anticlockwise for text under its bottom, so the letters read left to right
+/// either way; then the other way round when the text is to be on the other side.
+fn oriented(mut curve: Path, p: &Params) -> Path {
+    if curve.closed {
+        let clockwise = signed_area(&curve.flatten(powerwhittle_core::polygon::TOLERANCE)) < 0.0;
+        let wanted = !matches!(p.position, Position::BelowCurve);
+        if clockwise != wanted {
+            curve = curve.reversed();
+        }
+    }
+    if p.text_on_other_side {
+        curve = curve.reversed();
+    }
+    curve
+}
+
+/// Each letter of `text` placed along `walk`, `height` tall, the line `width` long with
+/// its gaps `spread`, starting `start` along it: turned with the path (or kept upright) about
+/// its own middle, mirrored as `p` says.
+fn laid_along(
+    face: &font::Font,
+    text: &str,
+    walk: &Walk,
+    (height, width, spread, start): (f64, f64, f64, f64),
+    p: &Params,
+) -> Vec<Path> {
+    let (flip_x, flip_y) = match p.mirror {
+        Mirror::None => (false, false),
+        Mirror::X => (true, false),
+        Mirror::Y => (false, true),
+        Mirror::XAndY => (true, true),
+    };
+    let flip = DVec2::new(
+        if flip_x { -1.0 } else { 1.0 },
+        if flip_y { -1.0 } else { 1.0 },
+    );
+    let mut placed = Vec::new();
+    for (x, advance, paths) in face.glyphs(text, height) {
+        // mirrored left to right, the line runs from its end: the last letter first
+        let from_start = x * spread + advance / 2.0;
+        let middle = start
+            + if flip_x {
+                width - from_start
+            } else {
+                from_start
+            };
+        let (at, dir) = walk.at(middle);
+        let angle = match p.turn {
+            Turn::AlignToCurve => dir.to_angle(),
+            Turn::KeepVertical => 0.0,
+        };
+        // each letter turned about its own middle
+        let place = DAffine2::from_translation(at)
+            * DAffine2::from_angle(angle)
+            * DAffine2::from_scale(flip)
+            * DAffine2::from_translation(DVec2::new(-advance / 2.0, -height / 2.0));
+        placed.extend(paths.iter().map(|q| q.transformed(&place)));
+    }
+    placed
+}
+
+/// Twice the area `pts` enclose, positive when they run anticlockwise.
+fn signed_area(pts: &[Point]) -> f64 {
+    pts.iter()
+        .zip(pts.iter().cycle().skip(1))
+        .map(|(a, b)| a.x * b.y - b.x * a.y)
+        .sum()
+}
+
+/// A path walked by distance along it: past an open one's ends straight on, round a closed
+/// one again and again.
 struct Walk {
     pts: Vec<Point>,
     lengths: Vec<f64>,
     total: f64,
+    closed: bool,
 }
 
 impl Walk {
     fn new(path: &Path) -> Self {
-        let pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
+        let mut pts = path.flatten(powerwhittle_core::polygon::TOLERANCE);
+        if path.closed && pts.first() != pts.last() {
+            pts.extend(pts.first().copied());
+        }
+        Self::through(pts, path.closed)
+    }
+
+    fn through(pts: Vec<Point>, closed: bool) -> Self {
         let mut lengths = vec![0.0];
         for pair in pts.windows(2) {
             lengths.push(lengths[lengths.len() - 1] + pair[0].distance(pair[1]));
@@ -254,10 +358,96 @@ impl Walk {
             pts,
             lengths,
             total,
+            closed,
         }
     }
 
+    /// The path moved `by` to its left (right when negative), each point along the two
+    /// spans' it joins average direction.
+    fn offset(&self, by: f64) -> Self {
+        if by == 0.0 || self.pts.len() < 2 {
+            return Self::through(self.pts.clone(), self.closed);
+        }
+        let n = self.pts.len();
+        let dir = |i: usize| (self.pts[i + 1] - self.pts[i]).normalize_or_zero();
+        let left = |d: Point| Point::new(-d.y, d.x);
+        let moved = (0..n)
+            .map(|i| {
+                let before = if i > 0 {
+                    Some(dir(i - 1))
+                } else if self.closed {
+                    Some(dir(n - 2))
+                } else {
+                    None
+                };
+                let after = if i + 1 < n {
+                    Some(dir(i))
+                } else if self.closed {
+                    Some(dir(0))
+                } else {
+                    None
+                };
+                let along = match (before, after) {
+                    (Some(a), Some(b)) => (a + b).normalize_or_zero(),
+                    (Some(a), None) | (None, Some(a)) => a,
+                    (None, None) => Point::ZERO,
+                };
+                // a corner keeps the gap to both spans
+                let reach = before
+                    .zip(after)
+                    .map_or(1.0, |(a, _)| left(along).dot(left(a)).max(0.5));
+                self.pts[i] + left(along) * (by / reach)
+            })
+            .collect();
+        Self::through(moved, self.closed)
+    }
+
+    /// How far along the path its top is (its bottom, unless `top`): where a line straight
+    /// up (down) from the middle of its box meets it, the furthest such place; its highest
+    /// (lowest) point if none does.
+    fn top_or_bottom(&self, top: bool) -> f64 {
+        let key = |y: f64| if top { y } else { -y };
+        let (lo, hi) = self
+            .pts
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| {
+                (lo.min(p.x), hi.max(p.x))
+            });
+        let middle = f64::midpoint(lo, hi);
+        let crossing = self
+            .pts
+            .windows(2)
+            .enumerate()
+            .filter_map(|(i, pair)| {
+                let (a, b) = (pair[0], pair[1]);
+                let (x0, x1) = (a.x.min(b.x), a.x.max(b.x));
+                if x1 - x0 <= f64::EPSILON || middle < x0 || middle > x1 {
+                    return None;
+                }
+                let t = (middle - a.x) / (b.x - a.x);
+                let y = a.y + (b.y - a.y) * t;
+                Some((
+                    key(y),
+                    self.lengths[i] + (self.lengths[i + 1] - self.lengths[i]) * t,
+                ))
+            })
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, along)| along);
+        crossing.unwrap_or_else(|| {
+            self.pts
+                .iter()
+                .enumerate()
+                .max_by(|a, b| key(a.1.y).total_cmp(&key(b.1.y)))
+                .map_or(0.0, |(i, _)| self.lengths[i])
+        })
+    }
+
     fn at(&self, along: f64) -> (Point, Point) {
+        let along = if self.closed && self.total > 0.0 {
+            along.rem_euclid(self.total)
+        } else {
+            along
+        };
         let i = self
             .lengths
             .partition_point(|&l| l < along)
@@ -324,6 +514,7 @@ mod tests {
         let doc = text_and_line();
         let p = Params {
             spacing: -10.0,
+            alignment: Along::Left,
             ..Params::default()
         };
         let change = TextOnACurve::run(&doc, &p).unwrap();
@@ -345,7 +536,11 @@ mod tests {
     #[test]
     fn letters_turn_to_run_up_the_line_on_its_left() {
         let mut doc = text_and_line();
-        run_on::<TextOnACurve>(&mut doc, &Params::default());
+        let from_start = Params {
+            alignment: Along::Left,
+            ..Params::default()
+        };
+        run_on::<TextOnACurve>(&mut doc, &from_start);
         assert_eq!(doc.vectors.len(), 3, "two letters and the line");
         let b = letters(&doc);
         // running up the line, "above" is to its left: x from -10 to 0, y from 0 to 18
@@ -372,7 +567,7 @@ mod tests {
         let mut c = Change::builder(&doc);
         c.remove(line);
         doc.apply(&c.finish()).unwrap();
-        assert_eq!(TextOnACurve::initial_params(&doc).alignment, Along::Left);
+        assert_eq!(TextOnACurve::initial_params(&doc).alignment, Along::Middle);
         let right = Params {
             alignment: Along::Right,
             ..Params::default()
@@ -398,5 +593,142 @@ mod tests {
         let b = letters(&doc);
         // two advances fill 100 mm: the letters are 50 mm tall, upright
         assert!(b.size().y > 90.0, "{b:?}");
+    }
+    /// "HI" laid on `curve` with `p`: each letter's box, in order.
+    fn laid_on(curve: Path, p: &Params) -> Vec<Rect> {
+        let mut doc = text_and_line();
+        let line = *doc
+            .selection
+            .iter()
+            .find(|id| !doc.vector_groups.contains_key(id))
+            .unwrap();
+        let mut c = Change::builder(&doc);
+        c.remove(line);
+        let id = c.add(curve);
+        let mut all: Vec<_> = doc
+            .selection
+            .iter()
+            .copied()
+            .filter(|&i| i != line)
+            .collect();
+        all.push(id);
+        c.select(all);
+        doc.apply(&c.finish()).unwrap();
+        run_on::<TextOnACurve>(&mut doc, p);
+        doc.selection
+            .iter()
+            .map(|id| doc.vectors[id].bounds())
+            .collect()
+    }
+
+    /// A hump: half a circle of radius 50 over the origin, left to right.
+    fn hump() -> Path {
+        let pts: Vec<Point> = (0..=180)
+            .map(|d| {
+                let a = (180.0 - f64::from(d)).to_radians();
+                Point::new(50.0 * a.cos(), 50.0 * a.sin())
+            })
+            .collect();
+        Path::polyline(&pts, false)
+    }
+
+    #[test]
+    fn letters_lifted_off_a_hump_keep_the_gap_they_have_on_a_straight_line() {
+        let straight = laid_on(
+            Path::polyline(&[Point::new(-50.0, 0.0), Point::new(50.0, 0.0)], false),
+            &Params::default(),
+        );
+        let apart = |b: &[Rect]| b[0].center().distance(b[1].center());
+        let lifted = Params {
+            offset: 30.0,
+            alignment: Along::Middle,
+            ..Params::default()
+        };
+        let on_hump = laid_on(hump(), &lifted);
+        let (want, got) = (apart(&straight), apart(&on_hump));
+        assert!(
+            (got - want).abs() < 0.05 * want,
+            "{got} apart on the hump, {want} on a line"
+        );
+    }
+
+    #[test]
+    fn on_a_closed_shape_the_text_wraps_over_its_top_reading_left_to_right() {
+        let p = Params {
+            alignment: Along::Middle,
+            ..Params::default()
+        };
+        // either way round, the start anywhere
+        for circle in [
+            Path::circle(Point::ZERO, 50.0),
+            Path::circle(Point::ZERO, 50.0).reversed(),
+        ] {
+            let b = laid_on(circle, &p);
+            let all = b[0].union(b[1]);
+            assert!(all.min.y > 45.0, "over the top, outside: {all:?}");
+            assert!(all.center().x.abs() < 1.0, "centred on the top: {all:?}");
+            assert!(b[0].center().x < b[1].center().x, "H then I: {b:?}");
+        }
+        // below: under the bottom, still reading left to right
+        let below = Params {
+            position: Position::BelowCurve,
+            ..p
+        };
+        let b = laid_on(Path::circle(Point::ZERO, 50.0), &below);
+        let all = b[0].union(b[1]);
+        assert!(all.max.y < -45.0, "under the bottom: {all:?}");
+        assert!(b[0].center().x < b[1].center().x, "H then I: {b:?}");
+    }
+
+    #[test]
+    fn on_an_open_path_the_text_starts_centred() {
+        let b = laid_on(
+            Path::polyline(&[Point::new(-50.0, 0.0), Point::new(50.0, 0.0)], false),
+            &Params::default(),
+        );
+        // centred by the letters' advances: the last one's spacing past its ink counts
+        let all = b[0].union(b[1]);
+        assert!((all.min.x + 10.0).abs() < 1e-6, "{all:?}");
+    }
+
+    #[test]
+    fn on_a_lopsided_shape_the_top_is_straight_up_from_its_middle() {
+        // a right triangle: its highest point is its left corner, its top straight up from
+        // its middle is half way along the slope
+        let tri = Path::polyline(
+            &[
+                Point::new(0.0, 0.0),
+                Point::new(100.0, 0.0),
+                Point::new(0.0, 100.0),
+            ],
+            true,
+        );
+        let b = laid_on(tri, &Params::default());
+        let all = b[0].union(b[1]);
+        assert!((all.center().x - 50.0).abs() < 10.0, "{all:?}");
+    }
+
+    #[test]
+    fn mirrored_left_to_right_the_last_letter_comes_first() {
+        let line = || Path::polyline(&[Point::new(-50.0, 0.0), Point::new(50.0, 0.0)], false);
+        let plain = laid_on(line(), &Params::default());
+        let p = Params {
+            mirror: Mirror::X,
+            ..Params::default()
+        };
+        let mirrored = laid_on(line(), &p);
+        assert!(
+            mirrored[0].center().x > mirrored[1].center().x,
+            "{mirrored:?}"
+        );
+        // the same band either way, flipped upside down too
+        let p = Params {
+            mirror: Mirror::XAndY,
+            ..Params::default()
+        };
+        let both = laid_on(line(), &p);
+        let band = |b: &[Rect]| b[0].union(b[1]);
+        assert!((band(&both).min.y - band(&plain).min.y).abs() < 1e-6);
+        assert!((band(&both).max.y - band(&plain).max.y).abs() < 1e-6);
     }
 }

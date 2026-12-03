@@ -2980,7 +2980,7 @@ setting-true-shape-parts-that-do-2581bb = True shape: parts that do not fit go o
 setting-nest-two-sided-parts-a9d293 = Nest two-sided parts
 setting-true-shape-double-sided-jobs-80ca1b = True shape, double-sided jobs: what is on the other side under a part goes with it
 
-## Text on a Curve (text_on_a_curve)
+## Text along a Path (text_on_a_curve)
 setting-keep-the-letters-their-own-2cb010 = Keep the letters their own size, or grow them to run the whole curve
 setting-maintain-text-size-52ac10 = Maintain text size
 setting-the-letters-stay-the-size-b17836 = The letters stay the size they are
@@ -3002,16 +3002,25 @@ setting-text-on-other-side-2614c0 = Text on other side
 setting-put-the-text-on-the-2465e8 = Put the text on the curve's other side
 setting-gap-between-the-curve-and-50c3fc = Gap between the curve and the text
 setting-where-along-the-curve-the-a8783e = Where along the curve the text starts
-setting-the-text-starts-at-the-127703 = The text starts at the curve's start
+setting-the-text-starts-at-the-7943b0 =
+    The text starts at the curve's start (a closed shape's top, or bottom for text
+    under it)
 setting-middle-92c238 = Middle
-setting-the-text-is-centred-along-7df0f5 = The text is centred along the curve
-setting-the-text-ends-at-the-31000b = The text ends at the curve's end
+setting-the-text-is-centred-along-2a2f9e = The text is centred along the curve (on a closed shape's top, or bottom)
+setting-the-text-ends-at-the-857e55 = The text ends at the curve's end (a closed shape's top, or bottom)
 setting-letters-7c290a = Letters
 setting-whether-each-letter-leans-to-8951ac = Whether each letter leans to follow the curve or stays upright
 setting-align-to-curve-87716c = Align to curve
 setting-each-letter-leans-with-the-66e363 = Each letter leans with the curve
 setting-keep-vertical-c2cd02 = Keep vertical
 setting-every-letter-stays-upright-as-6e2172 = Every letter stays upright, as on the page
+setting-mirror-text-37fef5 = Mirror text
+setting-flip-the-text-as-it-f54adc = Flip the text as it would be on a straight line, then lay it on the path
+setting-as-it-reads-3e2e1f = As it reads
+setting-left-to-right-last-letter-b803d2 = Left to right: last letter first, each letter turned round
+setting-top-to-bottom-each-letter-79973a = Top to bottom: each letter upside down, still in order
+setting-x-and-y-c2f091 = X and y
+setting-both-as-turned-half-a-4038c8 = Both: as turned half a turn round, then read from behind
 
 ## Move Node (move_node)
 setting-the-node-to-move-02e982 = The node to move
