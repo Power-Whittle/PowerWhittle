@@ -1,5 +1,6 @@
 //! Create Fillets: rounds the sharp corners of the selected vectors, cuts dog-bone or T-bone
-//! relief into them so a round cutter can clear the corner fully, or loops a plasma or drag
+//! relief into them so a round cutter can clear the corner fully, cuts them off straight
+//! (chamfers), or loops a plasma or drag
 //! knife round the outside of them.
 
 use powerwhittle_core::document::{Document, EntityId};
@@ -23,6 +24,8 @@ pub enum Kind {
     /// The sides run on past the corner into a loop outside it, so a plasma torch or drag
     /// knife turns there instead of on the corner
     PlasmaDragKnife,
+    /// A straight cut across the corner, the same distance back along both sides
+    Chamfer,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -41,8 +44,10 @@ pub enum Corners {
 pub struct Params {
     /// What is cut into each corner
     pub kind: Kind,
-    /// Of the fillet, or of the cutter for dog-bones and T-bones
+    /// Of the fillet, or of the cutter for dog-bones and T-bones; for a chamfer, how far
+    /// back along each side the cut starts
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
+    #[schemars(extend("x-titles" = {"kind": {"chamfer": "Chamfer length"}}))]
     #[schemars(extend("x-dim" = "R", "x-diagram" = "diagrams/fillet_radius.svg"))]
     pub radius: f64,
     /// Open vectors have no inside, so they get every corner
@@ -157,6 +162,8 @@ struct Corner {
     center: Point,
     /// A point the fillet passes through, which fixes which way round it goes.
     through: Point,
+    /// A chamfer: joined by a straight line, not an arc.
+    straight: bool,
     /// Clicked: whether the click was nearer the side in than the side out, which is the
     /// side a T-bone notches; `None` notches the longer side.
     click_side: Option<bool>,
@@ -216,6 +223,7 @@ fn sharp_corners(path: &Path, which: Corners) -> Vec<(usize, Corner)> {
                 trim_out: 0.0,
                 center: at,
                 through: at,
+                straight: false,
                 click_side: None,
             };
             found.push((k, corner));
@@ -238,6 +246,11 @@ fn plan(mut corner: Corner, p: &Params, left: (f64, f64)) -> Option<Corner> {
         // past the corner, on the sides' extensions: nothing of the sides is used
         Kind::PlasmaDragKnife => f64::INFINITY,
         Kind::Normal => len_in.min(len_out) * half.tan(),
+        // at most half of each side, so chamfers at both ends of a side meet at its middle
+        // and never fold the shape flat
+        Kind::Chamfer => len_in
+            .min(len_out)
+            .min(corner.len_in.min(corner.len_out) / 2.0),
         Kind::DogBone => len_in.min(len_out) / (2.0 * half.cos()),
         Kind::TBone => {
             let (notched, other) = if corner.notches_side_in() {
@@ -267,6 +280,7 @@ fn plan(mut corner: Corner, p: &Params, left: (f64, f64)) -> Option<Corner> {
             let t = r / half.tan();
             (t, t, corner.at + bisector * (r / half.sin()))
         }
+        Kind::Chamfer => (r, r, corner.at),
         Kind::DogBone => {
             let t = 2.0 * r * half.cos();
             (t, t, corner.at + bisector * r)
@@ -284,6 +298,7 @@ fn plan(mut corner: Corner, p: &Params, left: (f64, f64)) -> Option<Corner> {
     corner.trim_out = trim_out;
     corner.center = center;
     corner.through = center - bisector * r;
+    corner.straight = p.kind == Kind::Chamfer;
     Some(corner)
 }
 
@@ -315,10 +330,14 @@ fn rebuilt(path: &Path, plans: &[(usize, Corner)]) -> Path {
         if (begin - from).length() > STRAIGHT {
             segments.push(Segment::Line { to: begin });
         }
-        segments.push(Segment::Arc {
-            to: end,
-            center: c.center,
-            ccw: ccw_through(begin, c.through, end, c.center),
+        segments.push(if c.straight {
+            Segment::Line { to: end }
+        } else {
+            Segment::Arc {
+                to: end,
+                center: c.center,
+                ccw: ccw_through(begin, c.through, end, c.center),
+            }
         });
         from = end;
         // the next line starts at the fillet's end, so its own start needs no change
@@ -365,7 +384,11 @@ pub fn at_click(
             let planned = plan(sharp, p, (sharp.len_in, sharp.len_out)).ok_or_else(|| {
                 CommandError::Failed("no fillet fits that corner. Try a smaller radius".into())
             })?;
-            let radius = (planned.center - planned.through).length();
+            let radius = if planned.straight {
+                planned.trim_in
+            } else {
+                (planned.center - planned.through).length()
+            };
             let note = (radius < p.radius - STRAIGHT).then(|| {
                 format!(
                     "the radius was cut to {}, the largest that fits",
@@ -521,6 +544,46 @@ mod tests {
         // each corner loses a 3×3 square less a quarter circle
         let expected = 100.0 - 4.0 * (9.0 - std::f64::consts::PI * 9.0 / 4.0);
         assert!((area(&path) - expected).abs() < 1e-2, "{}", area(&path));
+    }
+
+    #[test]
+    fn chamfers_cut_each_corner_off_straight_the_same_distance_along_both_sides() {
+        let [path] = filleted(
+            vec![square(0.0, 0.0, 10.0)],
+            &params(Kind::Chamfer, 2.0, Corners::All),
+        )
+        .unwrap()
+        .try_into()
+        .unwrap();
+        assert!(path.closed);
+        assert_eq!(path.segments.len(), 8, "four sides and four chamfers");
+        assert_eq!(arcs(&path).len(), 0, "only straight lines");
+        // each corner loses a right triangle with 2 mm legs
+        assert!(
+            (area(&path) - (100.0 - 4.0 * 2.0)).abs() < 1e-6,
+            "{}",
+            area(&path)
+        );
+        let b = path.bounds();
+        assert!((b.max.x - 10.0).abs() < EPS && b.min.x.abs() < EPS);
+    }
+
+    #[test]
+    fn a_chamfer_too_long_is_cut_to_the_shorter_side() {
+        let [path] = filleted(
+            vec![square(0.0, 0.0, 10.0)],
+            &params(Kind::Chamfer, 50.0, Corners::All),
+        )
+        .unwrap()
+        .try_into()
+        .unwrap();
+        // half of each side at most: the square becomes a diamond on its sides' middles
+        assert_eq!(arcs(&path).len(), 0);
+        assert!(
+            (area(&path) - 50.0).abs() < 1e-6,
+            "{} {path:?}",
+            area(&path)
+        );
     }
 
     #[test]

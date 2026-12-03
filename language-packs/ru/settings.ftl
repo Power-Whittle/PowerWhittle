@@ -2690,7 +2690,6 @@ setting-plasma-drag-knife-8dad96 = Плазма / тангенциальный �
 setting-the-sides-run-on-past-71b670 =
     Стороны продолжаются за угол в петлю снаружи него, чтобы плазменный резак или
     нож поворачивал там, а не в углу
-setting-of-the-fillet-or-of-b60539 = Скругления или фрезы — для «костей» и «Т-костей»
 setting-open-vectors-have-no-inside-6e9920 = У открытых векторов нет внутренней стороны, поэтому обрабатываются все их углы
 setting-all-afe364 = Все
 setting-every-sharp-corner-f3a915 = Каждый острый угол
