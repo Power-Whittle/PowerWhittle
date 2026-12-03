@@ -2505,7 +2505,18 @@ setting-text-142d5e = Text
 setting-text-of-a-set-height-0aad52 = Text of a set height at the anchor point
 setting-text-in-a-box-1acdab = Text in a box
 setting-text-scaled-to-fit-a-faa404 = Text scaled to fit a box whose lower-left corner is the anchor point
-setting-each-line-of-text-is-e857e4 = Each line of text is a line of the block
+setting-in-a-shape-57efbc = In a shape
+setting-text-wrapped-into-the-selected-c13650 = Text wrapped into the selected closed vector, each line as wide as the shape is there
+setting-each-line-of-text-is-836f7e =
+    Each line of text is a line of the block. Pick words in it and press the buttons above
+    it (or Ctrl+B, Ctrl+I, Ctrl+U) to style just those words
+setting-underline-and-strike-through-b873fc = Underline and strike-through
+setting-underlines-and-strike-throughs-as-914232 =
+    Underlines and strike-throughs as a single line (for a V bit or pen) or a thin closed
+    bar (for a pocket or a laser fill)
+setting-a-single-line-for-a-67f822 = A single line, for a V bit or a pen to follow
+setting-bar-bc7dba = Bar
+setting-a-thin-closed-bar-for-3850dc = A thin closed bar, for a pocket or a laser fill
 setting-font-7a5eb0 = Font
 setting-single-line-fonts-vfont-files-52307b =
     Single-line fonts (`.vfont` files in PowerWhittle's fonts folder) come first,
@@ -2518,10 +2529,15 @@ setting-how-the-lines-of-a-18b2a5 = How the lines of a block line up with each o
 setting-lines-line-up-on-their-7690f5 = Lines line up on their left ends
 setting-each-line-centred-on-the-ae6422 = Each line centred on the others
 setting-lines-line-up-on-their-94c2e4 = Lines line up on their right ends
+setting-baseline-to-baseline-as-a-4e4fd6 = Baseline to baseline, as a percentage of the font's own
 setting-text-height-13a239 = Text height
 setting-height-of-a-capital-letter-61de7c = Height of a capital letter
 setting-anchor-point-10f6d2 = Anchor point
 setting-where-the-text-sits-its-aec1c9 = Where the text sits: its lower-left corner. Click in the 2D view to place it
+setting-border-ad6f57 = Border
+setting-in-a-shape-left-clear-e23c56 =
+    In a Shape: left clear inside the shape on every side, as a percentage of its
+    smaller side
 setting-bounding-box-dimensions-d46695 = Bounding box dimensions
 setting-the-box-the-text-fills-cfe710 = The box the text fills: its width (X) and height (Y)
 setting-margin-size-867ab0 = Margin size
@@ -3579,7 +3595,6 @@ setting-above-0-lighter-below-darker-fd8429 = Above 0 lighter, below darker
 setting-gamma-e618aa = Gamma
 setting-above-1-lighter-and-below-08e064 = Above 1 lighter and below darker, keeping the detail
 setting-white-becomes-black-and-black-45a9fc = White becomes black and black white
-setting-border-ad6f57 = Border
 setting-a-border-fading-the-edges-d66f0c = A border fading the edges to white.
 setting-add-border-9c88f2 = Add Border
 setting-fade-the-picture-s-edges-45dcde = Fade the picture's edges to white
@@ -3847,11 +3862,6 @@ setting-how-far-out-the-boundary-425c32 = How far out the boundary is grown
 setting-whether-the-grown-boundary-s-271c53 = Whether the grown boundary's corners are round or sharp
 setting-rubber-band-boundary-55488c = Rubber Band Boundary
 setting-the-boundary-a-rubber-band-fe73fa = The boundary a rubber band stretched round the selection would make
-
-## Auto Layout Text (auto_layout_text)
-setting-the-words-they-are-wrapped-0f58a7 = The words; they are wrapped onto as many lines as make them largest
-setting-baseline-to-baseline-as-a-4e4fd6 = Baseline to baseline, as a percentage of the font's own
-setting-left-clear-inside-the-vector-3bc4ce = Left clear inside the vector on every side, as a percentage of its width and height
 
 ## Move Toolpath (reorder_toolpath)
 setting-the-toolpath-to-move-in-a414bf = The toolpath to move in the list

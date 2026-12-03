@@ -57,7 +57,6 @@ pub const FLYOUTS: &[Flyout] = &[
             "draw_text",
             "edit_text",
             "text_on_a_curve",
-            "auto_layout_text",
             "convert_text_to_curves",
             "document_variables",
         ],

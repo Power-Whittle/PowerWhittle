@@ -93,7 +93,6 @@ cmd-trim-objects = { path = "../commands/trim-objects" }
 cmd-move-nodes = { path = "../commands/move-nodes" }
 cmd-smooth-point = { path = "../commands/smooth-point" }
 cmd-reorder-toolpath = { path = "../commands/reorder-toolpath" }
-cmd-auto-layout-text = { path = "../commands/auto-layout-text" }
 cmd-align = { path = "../commands/align" }
 cmd-select = { path = "../commands/select" }
 cmd-convert-span = { path = "../commands/convert-span" }

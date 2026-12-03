@@ -26,12 +26,6 @@ error-select-vectors-to-copy-10add3 = select vectors to copy
 error-set-rows-and-columns-to-cd6d0a = set rows and columns to 1 or more
 error-one-row-of-one-column-2d41dd = one row of one column makes no copies. Set rows or columns to 2 or more
 
-## commands/auto-layout-text/src/lib.rs
-error-select-a-closed-vector-to-9a26d4 = select a closed vector to fit the text in
-error-set-the-border-from-0-9636b9 = set the border from 0 to under 50 %
-error-enter-some-text-4d3e12 = enter some text
-error-enter-some-text-the-font-ef7b92 = enter some text the font can draw
-
 ## commands/bake-components/src/lib.rs
 error-show-at-least-two-components-0bdcf2 = show at least two components to bake together
 
@@ -175,9 +169,12 @@ error-set-points-to-3-or-79da98 = set points to 3 or more
 error-set-inner-radius-smaller-than-9c2249 = set inner radius smaller than outer radius
 
 ## commands/draw-text/src/lib.rs
+error-select-a-closed-vector-to-9a26d4 = select a closed vector to fit the text in
 error-select-a-block-of-text-063370 = select a block of text to break into lines
 error-text-in-a-box-is-b28b90 = Text in a Box is one block: it has no lines of its own. Select text drawn as lines
 error-the-text-is-one-line-7d07f0 = the text is one line already. Select text with more than one line
+error-set-the-border-from-0-9636b9 = set the border from 0 to under 50 %
+error-enter-some-text-the-font-ef7b92 = enter some text the font can draw
 
 ## commands/drill-bank-toolpath/src/lib.rs
 error-select-the-circles-to-drill-aef85e = select the circles to drill: each is drilled at its centre by a drill its size

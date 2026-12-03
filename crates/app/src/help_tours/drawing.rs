@@ -3,7 +3,7 @@
 use super::{
     Mark, RECT_H, RECT_W, RECT_X, RECT_Y, Step, Tour, first_vector, fresh_job, on_design_tab,
     shapes_none, shapes_pair, shapes_picture, shapes_rect, shapes_star, shapes_text,
-    shapes_text_curve, shapes_text_rect,
+    shapes_text_curve,
 };
 
 pub(super) const TOURS: &[Tour] = &[
@@ -320,31 +320,6 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Choose whether the letters sit above, on or below the curve, and whether they turn with it. The text stays editable.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "text_on_a_curve");
-                },
-                mark: Mark::None,
-            },
-        ],
-    },
-    Tour {
-        tool: "auto_layout_text",
-        steps: &[
-            Step {
-                caption: "Fit text to fill a shape as big as it will go, wrapping it onto lines. Select the text and the shape.",
-                setup: |app, ctx| {
-                    fresh_job(app, ctx);
-                    shapes_text_rect(app);
-                },
-                mark: Mark::Everything,
-            },
-            Step {
-                caption: "On the Design page, press **Auto Layout Text** (under Create Vectors).",
-                setup: |app, _| on_design_tab(app, 0),
-                mark: Mark::At("tool:auto_layout_text"),
-            },
-            Step {
-                caption: "Set the border to leave round the edge. The words are sized and wrapped to fill the shape.",
-                setup: |app, ctx| {
-                    app.invoke(ctx, "auto_layout_text");
                 },
                 mark: Mark::None,
             },

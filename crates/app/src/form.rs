@@ -7,7 +7,9 @@ use powerwhittle_core::document::Units;
 use powerwhittle_i18n::tr;
 use serde_json::Value;
 mod font_picker;
+pub mod format_bar;
 mod inputs;
+pub mod rich_text;
 pub use inputs::*;
 mod layout;
 pub use layout::*;
@@ -1022,7 +1024,10 @@ fn kind(root: &Value, property: &Value) -> Kind {
             Kind::Sequence
         }
         Some("string") => Kind::Text {
-            multiline: marked("x-widget").and_then(Value::as_str) == Some("multiline"),
+            multiline: matches!(
+                marked("x-widget").and_then(Value::as_str),
+                Some("multiline" | "rich-text")
+            ),
         },
         Some("object") => Kind::Group(object_fields(root, s)),
         Some("array") => {

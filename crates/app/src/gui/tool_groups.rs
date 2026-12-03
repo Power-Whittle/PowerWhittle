@@ -66,7 +66,6 @@ pub(super) fn drawing_groups() -> Vec<ToolGroup> {
                 "edit_text",
                 "convert_text_to_curves",
                 "text_on_a_curve",
-                "auto_layout_text",
                 // shown in the Text box (its flyout): text that fills itself in
                 "document_variables",
                 "dimensions",
