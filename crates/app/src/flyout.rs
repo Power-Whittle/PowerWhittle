@@ -122,6 +122,9 @@ pub const FLYOUTS: &[Flyout] = &[
             "create_shape_flat",
         ],
     ),
+    // what is made from the Generated library: a border to place, or a design carved round
+    // or across shapes
+    flyout("Generated Designs", &["generate_border", "ornament"]),
     flyout(
         "Clear the Model",
         &[
@@ -599,9 +602,10 @@ mod tests {
         // 46 since the menu-only tools got buttons (#230) alongside Embellish (#236)
         assert!(count(&rest) <= 46, "{}", count(&rest));
         assert_eq!(count(&import), import[0].tools.len());
-        // the four Create Shape buttons become one, and the two Reset buttons one
+        // the four Create Shape buttons become one, the two Reset buttons one, and Generate
+        // Border and Ornament one
         let modeling: usize = toolbar.modeling_groups.iter().map(|g| g.tools.len()).sum();
-        assert_eq!(count(&toolbar.modeling_groups), modeling - 4);
+        assert_eq!(count(&toolbar.modeling_groups), modeling - 5);
     }
 
     #[test]

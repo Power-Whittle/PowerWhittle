@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-01
-see-also: clipart_library, orientate_3d_model, decorative_relief, relief_from_photo, addons
+reviewed: 2026-12-03
+see-also: ornament, clipart_library, orientate_3d_model, decorative_relief, relief_from_photo, addons
 ---
 
 ## Steps
@@ -21,7 +21,7 @@ see-also: clipart_library, orientate_3d_model, decorative_relief, relief_from_ph
 
    ![Step 4](pictures/generate_border/step-4.png)
 
-5. The border is saved in your **Library**, under **Generated ▸ Borders**, its photo on its tile. Double-click it, or drag it onto the job, to place it like any 3D model.
+5. The border is saved in your **Library**, under **Generated ▸ Borders**, its photo on its tile. (On disk that is **Documents ▸ PowerWhittle ▸ Generated ▸ Borders**.) Double-click it, or drag it onto the job, to place it like any 3D model.
 
    ![Step 5](pictures/generate_border/step-5.png)
 

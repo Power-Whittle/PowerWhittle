@@ -33,15 +33,10 @@ pub fn find(addons: &Path) -> Option<PathBuf> {
     program.is_file().then_some(program)
 }
 
-/// The folder added to the Library for what PowerWhittle makes: Documents/CutCraft, whose
-/// Generated ▸ Borders holds the borders.
+/// The folder added to the Library for what PowerWhittle makes: Documents/PowerWhittle,
+/// whose Generated ▸ Borders holds the borders ([`crate::generated`]).
 pub fn library_root() -> Option<PathBuf> {
-    let home = if cfg!(windows) {
-        std::env::var_os("USERPROFILE")
-    } else {
-        std::env::var_os("HOME")
-    }?;
-    Some(PathBuf::from(home).join("Documents").join("CutCraft"))
+    crate::generated::library_root()
 }
 
 /// Where generated borders are saved, under `root` ([`library_root`]).
@@ -475,7 +470,7 @@ mod tests {
 
     #[test]
     fn borders_go_under_generated_borders() {
-        let root = Path::new("/home/me/Documents/CutCraft");
+        let root = Path::new("/home/me/Documents/PowerWhittle");
         assert_eq!(folder(root), root.join("Generated").join("Borders"));
     }
 

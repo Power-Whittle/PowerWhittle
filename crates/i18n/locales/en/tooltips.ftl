@@ -190,6 +190,7 @@ tooltip-notes = Notes: rich text kept with the job (headings, lists, check boxes
 tooltip-offset-model = Offset Model: a new component holding the visible model grown (or shrunk) by a ball of the offset's radius in 3D; the components it came from are hidden
 tooltip-offset-vectors = Offset Vectors: draws a copy of each selected vector a set distance outside or inside it, for a border, an inlay or a frame
 tooltip-orientate-3d-model = Orientate 3D Model: stand a 3D model the right way up, size it and place it in the material before it becomes a component
+tooltip-ornament = Ornament: a design from your Generated library carved as a band round the selected closed shapes, or repeated across their inside, as a 3D component
 tooltip-overlap-intersect = Overlap: replaces the selected closed shapes with only the part where they all overlap
 tooltip-photo-vcarve-toolpath = Photo V-Carve Toolpath (V-bit carved photo): a V-bit etches a picture as grooves, deeper (so wider) where it is darker, along parallel lines across it or along the selected vectors
 tooltip-plate-production = Plate Production: badges or nameplates from a template and a data file

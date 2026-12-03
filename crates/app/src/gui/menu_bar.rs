@@ -162,6 +162,7 @@ impl MenuSystem {
                                 i("Turn and Spin"),
                                 a("Create Texture Area", "texture_area"),
                                 a("Create Decorative Relief", "decorative_relief"),
+                                a("Ornament", "ornament"),
                                 i("Add Zero Plane"),
                             ],
                         ),

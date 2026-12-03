@@ -1799,6 +1799,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cmd-ornament"
+version = "1.0.0"
+dependencies = [
+ "image",
+ "powerwhittle-border-tile",
+ "powerwhittle-core",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cmd-overlap-intersect"
 version = "1.0.0"
 dependencies = [
@@ -5999,6 +6011,7 @@ dependencies = [
  "cmd-offset-model",
  "cmd-offset-vectors",
  "cmd-orientate-3d-model",
+ "cmd-ornament",
  "cmd-overlap-intersect",
  "cmd-photo-vcarve-toolpath",
  "cmd-plate-production",
