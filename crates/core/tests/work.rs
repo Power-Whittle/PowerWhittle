@@ -363,7 +363,7 @@ fn the_gauge_says_the_pace_once_a_second_while_calculating() {
 /// Code allowed to start its own threads, and why: each waits on the network, a disk or a
 /// device rather than working the processor, so it neither needs a core limit nor counts as
 /// a calculation.
-const OWN_THREADS: [(&str, &str); 13] = [
+const OWN_THREADS: [(&str, &str); 14] = [
     (
         "core/src/work.rs",
         "the one place calculations' threads start",
@@ -379,6 +379,10 @@ const OWN_THREADS: [(&str, &str); 13] = [
         "downloads the depth add-on's detail (its estimate is a calculation)",
     ),
     ("app/src/spacemouse.rs", "waits on the SpaceMouse"),
+    (
+        "modules/src/protocol.rs",
+        "waits on a module's program, which does the work in its own process",
+    ),
     (
         "app/src/app/job_files.rs",
         "writes the recovery copy to disk",
