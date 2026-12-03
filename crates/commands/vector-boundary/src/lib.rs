@@ -277,7 +277,7 @@ mod tests {
     }
 
     #[test]
-    fn changing_a_boundarys_settings_moves_that_boundary_and_makes_no_other() {
+    fn changing_the_settings_of_a_boundary_moves_that_boundary_and_makes_no_other() {
         let mut doc = document_with(vec![square(0.0, 0.0, 10.0)]);
         run_on::<VectorBoundary>(&mut doc, &Params::default());
         assert_eq!(doc.vectors.len(), 2);
