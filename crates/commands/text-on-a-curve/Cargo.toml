@@ -1,7 +1,7 @@
 [package]
 publish.workspace = true
 name = "cmd-text-on-a-curve"
-description = "Text on a Curve"
+description = "Text along a Path"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
