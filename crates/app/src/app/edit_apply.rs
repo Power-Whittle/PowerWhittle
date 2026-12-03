@@ -156,7 +156,13 @@ impl CutCraftApp {
             return None;
         };
         let path = self.doc.vectors.get(&id)?;
-        let (command, params) = self.registry.drawn_by(&self.doc, path)?;
+        // the tool that made it, reading the shape as it is now; else whichever tool draws
+        // shapes like it (a trimmed rectangle is a polyline now)
+        let remembered = self.doc.made_by(id).and_then(|m| {
+            let cmd = self.registry.get(&m.tool)?;
+            Some((cmd.id(), cmd.params_from(path, &m.settings)?))
+        });
+        let (command, params) = remembered.or_else(|| self.registry.drawn_by(&self.doc, path))?;
         Some((id, command, params))
     }
 
@@ -197,6 +203,14 @@ impl CutCraftApp {
         use powerwhittle_core::Command as _;
         if cmd_embellish::edits_selection(&self.doc) {
             return Some(cmd_embellish::Embellish::ID);
+        }
+        // vectors whose tool works on what it made (Vector Boundary)
+        if let Some(cmd) = (self.doc.selection.iter().next())
+            .and_then(|first| self.doc.made_by(*first))
+            .and_then(|m| self.registry.get(&m.tool))
+            .filter(|c| c.reopens(&self.doc))
+        {
+            return Some(cmd.id());
         }
         let shaped = self.doc.selection.is_empty()
             && self.doc.selected_components.iter().any(|id| {
@@ -371,6 +385,73 @@ impl CutCraftApp {
         change
     }
 
+    /// `change` with each vector it adds remembering the tool that made it, so a
+    /// double-click opens that tool on it: a drawing tool's or a Create Vectors tool's own
+    /// settings; a piece cut from another vector (Trim, Slice) keeps the tool that vector
+    /// was made by. A change that says itself which tool made them is left as it is.
+    pub(super) fn remembering_the_maker(
+        &self,
+        id: &str,
+        params: &Value,
+        mut change: Change,
+    ) -> Change {
+        use powerwhittle_core::Edit;
+        use powerwhittle_core::document::MadeBy;
+        let said: std::collections::BTreeSet<EntityId> = change
+            .edits
+            .iter()
+            .filter_map(|e| match e {
+                Edit::SetMadeBy { id, .. } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        // a vector that knows its maker already (back from another sheet or side) keeps it
+        let added: Vec<EntityId> = change
+            .edits
+            .iter()
+            .filter_map(|e| match e {
+                Edit::Add { id, .. } if !said.contains(id) && self.doc.made_by(*id).is_none() => {
+                    Some(*id)
+                }
+                _ => None,
+            })
+            .collect();
+        if added.is_empty() {
+            return change;
+        }
+        // cut from another: that one's maker
+        let from = change.edits.iter().find_map(|e| match e {
+            Edit::Remove { id, .. } => self.doc.made_by(*id).cloned(),
+            _ => None,
+        });
+        let cmd = self.registry.get(id);
+        let maker = cmd.filter(|c| c.interactive() || c.meta().group == "Create Vectors");
+        let made = from.or_else(|| {
+            maker.map(|c| {
+                let mut settings = params.clone();
+                // what only this one run needs is not a setting to keep
+                if let Some(o) = settings.as_object_mut() {
+                    o.remove("replaces");
+                }
+                MadeBy {
+                    tool: c.id().to_owned(),
+                    settings,
+                }
+            })
+        });
+        let Some(made) = made else {
+            return change;
+        };
+        for v in added {
+            change.edits.push(Edit::SetMadeBy {
+                id: v,
+                before: None,
+                after: Some(made.clone()),
+            });
+        }
+        change
+    }
+
     /// The level `change`'s new components all went on, for the status bar to name. None
     /// when it makes no new component, shares them over several levels, sets out levels
     /// itself (Slice Model, Bake: it says what it showed and hid), or replaces components
@@ -414,6 +495,7 @@ impl CutCraftApp {
         change: Result<Change, String>,
     ) -> Result<(), String> {
         let change = self.kept_on_snaps(id, change?);
+        let change = self.remembering_the_maker(id, params, change);
         if let Some(why) = self.keep_out_refusal(&change) {
             return Err(why);
         }

@@ -282,6 +282,15 @@ impl Document {
                     None => self.vector_z.remove(id),
                 };
             }
+            Edit::SetMadeBy { id, before, after } => {
+                if self.made_by.get(id) != before.as_ref() {
+                    return Err(ApplyError::Conflict(*id));
+                }
+                match after {
+                    Some(m) => self.made_by.insert(*id, m.clone()),
+                    None => self.made_by.remove(id),
+                };
+            }
             Edit::SetLayer { id, before, after } => {
                 if self.vector_layers.get(id) != before.as_ref() {
                     return Err(ApplyError::Conflict(*id));

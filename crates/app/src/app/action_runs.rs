@@ -208,6 +208,11 @@ impl CutCraftApp {
 
     /// Edit Object: the form of what the picked thing was made with, on its own settings.
     pub(super) fn edit_object(&mut self, _: &egui::Context) {
+        self.open_maker();
+    }
+
+    /// The tool that made what is picked, open on it (E, or a double-click).
+    pub(super) fn open_maker(&mut self) {
         if let Some(command) = self.made_to_edit() {
             self.form = None;
             self.start_command(command);
