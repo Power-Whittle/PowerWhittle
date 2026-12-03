@@ -177,23 +177,15 @@ pub fn carve(p: &Params, tile: &Tile, shapes: &[Path], model_cell: f64) -> Compo
     let layout = Layout::new(tile, &rings, p.width, place, mirror);
     let mut part = Component::from_fn(&p.name, p.combine, area, cell, |_| None);
     let columns = part.columns;
-    let threads = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
-    let rows_each = part.rows.div_ceil(threads).max(1);
-    std::thread::scope(|s| {
-        for (block, heights) in part.heights.chunks_mut(rows_each * columns).enumerate() {
-            let layout = &layout;
-            s.spawn(move || {
-                for (i, h) in heights.iter_mut().enumerate() {
-                    let (row, column) = (block * rows_each + i / columns, i % columns);
-                    #[expect(clippy::cast_precision_loss, reason = "a cell's place")]
-                    let at = area.min
-                        + powerwhittle_core::geometry::Point::new(
-                            column as f64 + 0.5,
-                            row as f64 + 0.5,
-                        ) * cell;
-                    *h = layout.grey(at).map_or(f64::NAN, |g| g * p.height);
-                }
-            });
+    // spread over the cores Options ▸ Performance allows
+    powerwhittle_core::work::by_rows(&mut part.heights, columns, |first, band| {
+        for (i, h) in band.iter_mut().enumerate() {
+            let (row, column) = (first + i / columns, i % columns);
+            #[expect(clippy::cast_precision_loss, reason = "a cell's place")]
+            let at = area.min
+                + powerwhittle_core::geometry::Point::new(column as f64 + 0.5, row as f64 + 0.5)
+                    * cell;
+            *h = layout.grey(at).map_or(f64::NAN, |g| g * p.height);
         }
     });
     part
