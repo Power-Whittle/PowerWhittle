@@ -16,4 +16,4 @@ pub mod tool;
 
 pub use load::{Module, Placement, read};
 pub use manifest::{FILE, ModuleFile, PROTOCOL, PageKind};
-pub use tool::{ModuleTool, Settings, command_id};
+pub use tool::{ModuleTool, Runner, Settings, command_id};

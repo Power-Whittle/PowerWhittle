@@ -1,0 +1,4 @@
+id = "frame-lua"
+name = "Frame (Lua example)"
+kind = "module"
+version = "1.0.0"

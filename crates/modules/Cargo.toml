@@ -8,10 +8,17 @@ license-file.workspace = true
 
 [dependencies]
 powerwhittle-core.workspace = true
+# modules written as a plain Lua script run in the gadgets' sandbox
+powerwhittle-scripting = { path = "../scripting" }
 serde.workspace = true
 serde_json.workspace = true
 # module.toml
 toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }
+
+# the example module written in Rust (docs/modules.md), built so its tests can run it
+[[bin]]
+name = "frame-module"
+path = "examples/frame-rust/src/main.rs"
 
 [dev-dependencies]
 powerwhittle-core = { workspace = true, features = ["testing"] }

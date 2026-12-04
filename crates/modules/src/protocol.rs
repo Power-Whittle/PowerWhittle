@@ -60,6 +60,109 @@ pub struct Reply {
     pub error: Option<String>,
 }
 
+/// The whole of a module's program written in Rust, on the program's side: when started with
+/// `run`, reads PowerWhittle's request from standard input, hands it to `answer`, and writes
+/// what it made (or why not, worded for the user) to standard output.
+///
+/// ```no_run
+/// fn main() -> std::process::ExitCode {
+///     powerwhittle_modules::protocol::serve(|request| Ok(request.selection.clone()))
+/// }
+/// ```
+pub fn serve(answer: impl FnOnce(&Request) -> Result<Vec<Path>, String>) -> std::process::ExitCode {
+    use std::process::ExitCode;
+    if std::env::args().nth(1).as_deref() != Some("run") {
+        eprintln!("This is a PowerWhittle module's program: PowerWhittle runs it.");
+        return ExitCode::from(2);
+    }
+    let mut input = String::new();
+    if let Err(e) = std::io::stdin().read_to_string(&mut input) {
+        eprintln!("no request came ({e})");
+        return ExitCode::FAILURE;
+    }
+    let request: Request = match serde_json::from_str(&input) {
+        Ok(request) => request,
+        Err(e) => {
+            eprintln!("the request would not read ({e}); is PowerWhittle newer than this module?");
+            return ExitCode::FAILURE;
+        }
+    };
+    let reply = match answer(&request) {
+        Ok(vectors) => Reply {
+            vectors,
+            error: None,
+        },
+        Err(why) => Reply {
+            vectors: Vec::new(),
+            error: Some(why),
+        },
+    };
+    match serde_json::to_string(&reply) {
+        Ok(json) => {
+            println!("{json}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("the reply would not write ({e})");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Runs the plain Lua `script` on `request`, in the sandbox gadgets run in (no files,
+/// programs or network): its `function run(request)` returns the reply as a table, or calls
+/// `error("…", 0)` with why, worded for the user. `name` is the module's name.
+pub fn run_script(
+    name: &str,
+    script: &std::path::Path,
+    request: &Request,
+) -> Result<Reply, String> {
+    use powerwhittle_scripting::ScriptError;
+    let failed = |why: String| format!("The {name} module failed: {why}");
+    let source = std::fs::read_to_string(script)
+        .map_err(|e| failed(format!("its script would not read ({e}). Install it again")))?;
+    let input = serde_json::to_value(request).map_err(|e| failed(e.to_string()))?;
+    let file = script
+        .file_name()
+        .map_or_else(|| name.to_owned(), |f| f.to_string_lossy().into_owned());
+    let answer = powerwhittle_scripting::run_script(
+        &file,
+        &source,
+        &input,
+        powerwhittle_scripting::gadget_limits(),
+    )
+    .map_err(|e| match e {
+        // its own words, as a program's `error` is shown
+        ScriptError::Failed(why) => why,
+        ScriptError::Syntax(why) => failed(format!("its script has a mistake in it: {why}")),
+        ScriptError::TooLong => {
+            format!("The {name} module took too long and was stopped; nothing was changed")
+        }
+        ScriptError::OutOfMemory => {
+            format!("The {name} module used too much memory and was stopped; nothing was changed")
+        }
+        ScriptError::TooManyCommands(_) => failed(e.to_string()),
+    })?;
+    let reply: Reply = serde_json::from_value(json_lists(answer))
+        .map_err(|e| failed(format!("its script answered with something odd ({e})")))?;
+    match reply.error {
+        Some(why) => Err(why),
+        None => Ok(reply),
+    }
+}
+
+/// Lua has one kind of table, so an empty list arrives as `{}`: made a list again.
+fn json_lists(value: Value) -> Value {
+    match value {
+        Value::Object(map) if map.is_empty() => Value::Array(Vec::new()),
+        Value::Object(map) => {
+            Value::Object(map.into_iter().map(|(k, v)| (k, json_lists(v))).collect())
+        }
+        Value::Array(items) => Value::Array(items.into_iter().map(json_lists).collect()),
+        other => other,
+    }
+}
+
 /// Runs `program` (in `folder`) on `request` and reads its reply, or says why there is none,
 /// worded for the user. `name` is the module's name, as the user knows it.
 pub fn run(

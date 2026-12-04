@@ -4,7 +4,9 @@ A tool that comes from outside PowerWhittle (a **Module**, see CONTEXT.md) is de
 in its `module.toml`, and at start-up it joins the same registry and tool groups as the
 built-in tools: named, placed, found, given its icon and tooltip by the same look-ups, so the
 app cannot tell it from its own. Its work is done by the module's own program, started for
-each run and spoken to over its standard input and output (`crates/modules`, protocol 1).
+each run and spoken to over its standard input and output (`crates/modules`, protocol 1), or
+by a plain Lua script run in the sandbox gadgets use, which is handed the same request and
+answers with the same reply.
 
 Why its own program and not a library loaded into PowerWhittle: a crash in a loaded library
 closes PowerWhittle with the user's job open, and catching panics does not stop a segfault or
@@ -13,13 +15,18 @@ time limit if it hangs. The cost is a process start per run, which is small besi
 these tools do (drawing on the web, image models).
 
 Why a description file and not Rust code: built-in tools and modules then go through one
-reader, so moving a built-in tool into a module later changes nothing on screen. A tool id
+reader, so adopting a module's tool as a built-in later changes nothing on screen. A tool id
 mistyped in a `module.toml` is reported when PowerWhittle starts, in the status bar, rather
 than at compile time.
 
-The ~190 built-in tools stay where they are (Matthew, 2026-12-03: "build only the framework
-for injection"). A built-in tool moves into its own module folder only when a thread is
-already working on that tool, never as a sweep.
+Why a Lua script as well: a small tool that only works on geometry needs no program built for
+three systems. The sandbox has no files, programs or network, so a script can do no more than
+its tool's own work; a tool that reaches a web service or a model is a program.
+
+The built-in tools stay built in (Matthew, 2026-12-04: self-contained tools are not for the
+tools already built). Modules are for new tools: one can be developed as a module, then
+adopted into PowerWhittle as a built-in command when it is ready (docs/modules.md, "Migrate it
+into PowerWhittle"); one written in Rust on PowerWhittle's own types moves without a rewrite.
 
 Modules are packed, signed and installed exactly like any other add-on: a `.zip` from the
 module's GitHub release with `kind = "module"` in its `addon.toml` (Matthew, 2026-12-03: no file

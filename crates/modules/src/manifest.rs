@@ -3,6 +3,7 @@
 //!
 //! ```toml
 //! protocol = 1
+//! script = "ornament.lua"   # optional: its tools run as this plain Lua script, not a program
 //!
 //! [[tool]]
 //! id = "ornament"
@@ -42,6 +43,10 @@ pub const PROTOCOL: u32 = 1;
 pub struct ModuleFile {
     /// The exchange its program speaks: [`PROTOCOL`] or older.
     pub protocol: u32,
+    /// A plain Lua script in its folder that does its tools' work, in PowerWhittle's own
+    /// sandbox; without one, the program its `addon.toml` names does.
+    #[serde(default)]
+    pub script: Option<String>,
     #[serde(default, rename = "tool")]
     pub tools: Vec<ToolDef>,
     #[serde(default, rename = "setting")]
@@ -139,6 +144,11 @@ impl ModuleFile {
                  speaks up to {PROTOCOL}). Update PowerWhittle (Help ▸ Check for Updates)",
                 file.protocol
             ));
+        }
+        if let Some(script) = &file.script
+            && !plain_file(script)
+        {
+            return Err(format!("it names an odd script file \"{script}\""));
         }
         for tool in &file.tools {
             check_word("tool id", &tool.id)?;

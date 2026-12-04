@@ -236,6 +236,40 @@ pub fn run_gadget(
     }
 }
 
+/// Runs the plain Lua `source` (named `name` in error messages) of a module: calls its
+/// `function run(request)` with `input` and returns what it returns, in the same sandbox and
+/// within the same `limits` as a gadget, but without the `cutcraft` table: a module's script
+/// is handed everything it needs and answers with what it made.
+pub fn run_script(
+    name: &str,
+    source: &str,
+    input: &Value,
+    limits: Limits,
+) -> Result<Value, ScriptError> {
+    let lua = sandbox(limits)?;
+    let stopped = Rc::new(Cell::new(false));
+    budget(&lua, limits.instructions, Rc::clone(&stopped))?;
+    let call = || -> mlua::Result<Value> {
+        lua.load(source)
+            .set_name(format!("={name}"))
+            .set_mode(ChunkMode::Text)
+            .exec()?;
+        let run: Option<mlua::Function> = lua.globals().get("run")?;
+        let Some(run) = run else {
+            return Err(mlua::Error::runtime(
+                "it has no `function run(request)`, so there is nothing to do",
+            ));
+        };
+        let answer: mlua::Value = run.call(lua.to_value(input)?)?;
+        lua.from_value(answer)
+    };
+    match call() {
+        Ok(answer) => Ok(answer),
+        Err(_) if stopped.get() => Err(ScriptError::TooLong),
+        Err(e) => Err(script_error(&e)),
+    }
+}
+
 /// The job as a gadget reads it: its settings, plus where the material is (`area`, with
 /// `min` and `max` corners) and its middle (`centre`), in job coordinates.
 fn job_info(job: &powerwhittle_core::document::Job) -> Value {

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "gap": {
+      "type": "number",
+      "title": "Gap",
+      "description": "How far out from the selection the frame is drawn",
+      "default": 5.0,
+      "minimum": 0,
+      "x-unit": "mm",
+      "x-dim": "G",
+      "x-diagram": "pictures/gap.svg"
+    }
+  }
+}

@@ -6262,6 +6262,7 @@ name = "powerwhittle-modules"
 version = "2.0.0"
 dependencies = [
  "powerwhittle-core",
+ "powerwhittle-scripting",
  "serde",
  "serde_json",
  "toml",
