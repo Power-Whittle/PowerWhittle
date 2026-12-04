@@ -17,7 +17,7 @@ pub fn registry() -> Registry {
     r.add::<cmd_align::CenterVertically>();
     r.add::<cmd_align::CenterVerticallyInMaterial>();
     r.add::<cmd_delete::Delete>();
-    r.add::<cmd_draw_arc::DrawArc>();
+    r.add_interactive::<cmd_draw_arc::DrawArc>();
     r.add_interactive::<cmd_draw_circle::DrawCircle>();
     r.add_interactive::<cmd_draw_ellipse::DrawEllipse>();
     // before Draw Polygon: E on a square opens the tool that drew it most likely
@@ -146,7 +146,7 @@ pub fn registry() -> Registry {
     r.add::<cmd_vector_texture::VectorTexture>();
     r.add::<cmd_embellish::Embellish>();
     r.add_interactive::<cmd_draw_freehand::DrawFreehand>();
-    r.add::<cmd_draw_curve::DrawCurve>();
+    r.add_interactive::<cmd_draw_curve::DrawCurve>();
     r.add::<cmd_vector_selector::VectorSelector>();
     r.add::<cmd_orientate_3d_model::Orientate3dModel>();
     r.add_interactive::<cmd_sculpt::Sculpt>();

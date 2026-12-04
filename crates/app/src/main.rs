@@ -23,6 +23,7 @@ mod axes;
 mod bars;
 mod borders;
 mod busy;
+mod clicked_shape;
 mod clipart;
 mod clo;
 mod commands;

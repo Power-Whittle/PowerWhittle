@@ -73,6 +73,9 @@ impl CutCraftApp {
     ) {
         match gesture {
             gesture if id == "draw_polyline" => self.polyline_gesture(gesture, reach),
+            gesture if crate::clicked_shape::TOOLS.contains(&id) => {
+                self.click_gesture(id, gesture, reach);
+            }
             Some(Gesture::Click { at, .. }) if id == "draw_text" => {
                 self.text_click(at, reach, modifiers);
             }

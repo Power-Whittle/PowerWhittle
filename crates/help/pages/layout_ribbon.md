@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-04
 see-also: interface_layout, layout_rail, layout_canvas, layout_classic, favourites, find_tool
 ---
 

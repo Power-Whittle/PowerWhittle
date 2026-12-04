@@ -463,6 +463,11 @@ impl CutCraftApp {
             self.finish_polyline(false);
             return;
         }
+        // and a curve
+        if !self.clicks.is_empty() && canvas.response().secondary_clicked() {
+            self.finish_clicks(false);
+            return;
+        }
         // where the menu opened: kept while it stays open, since egui forgets the press
         // once the button is up, and used for what it was opened on and for guides
         // inserted from it
