@@ -694,7 +694,7 @@ setting-snap-to-grid-19a2ce = Привязка к сетке
 setting-grid-spacing-cf8fb8 = Шаг сетки
 setting-snap-to-job-center-and-e0c545 = Привязка к центру и углам задания
 setting-geometry-snapping-e43f17 = Привязка к геометрии
-setting-snap-to-points-on-the-38aea6 = Привязка к точкам векторов (следующие пять)
+setting-snap-to-points-on-the-ee382f = Привязка к точкам векторов (перечисленным ниже)
 setting-object-centers-e777f0 = Центры объектов
 setting-the-middle-of-each-shape-abce47 = Середина габаритного прямоугольника каждой фигуры
 setting-end-points-b2e419 = Конечные точки
@@ -703,11 +703,6 @@ setting-middle-points-7aca57 = Середины
 setting-halfway-along-each-line-or-84218b = Середина каждой линии или кривой (треугольный маркер)
 setting-arc-centers-1d3579 = Центры дуг
 setting-the-centre-of-each-circle-7a0562 = Центр каждой окружности и дуги (маркер-плюс)
-setting-tangent-and-perpendicular-49410b = Касательная и перпендикуляр
-setting-while-drawing-a-line-where-c8fe7c =
-    При рисовании линии — где она только касается окружности или кривой, не пересекая её
-    («Касательная», круглый маркер), или встречает линию или кривую под прямым углом
-    («Перпендикуляр», маркер прямого угла)
 setting-smart-snapping-a7d91a = Умная привязка
 setting-line-the-pointer-up-with-d8ff4c = Выравнивать указатель по точкам привязки по горизонтали или вертикали, когда рядом нет ни одной
 setting-snapping-radius-adaaa1 = Радиус привязки
