@@ -18,7 +18,6 @@ clipart-properties = Свойства
 clipart-reading-your-folders = Чтение ваших папок…
 clipart-remove-folder = Убрать папку
 clipart-remove-tag = Убрать метку
-clipart-search-names-and-tags = Поиск по именам и меткам
 clipart-show-one-kind-of-file = Показывать один тип файлов. Карты глубины — это изображения в оттенках серого или изображения с меткой «карта глубины».
 clipart-shows-the-file-in-its = Показывает файл в его папке.
 clipart-shows-the-folder-in-your = Показывает папку в файловом менеджере.

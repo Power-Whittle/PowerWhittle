@@ -925,3 +925,105 @@ fn favourites_duplicates_and_variants() {
     assert_eq!(names(&mut clipart), [] as [String; 0]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// The search finds files by their folders' names and suggested tags, every word matching;
+/// suggested tags can be kept; Wide finds wide files once measured, others wait to be.
+#[test]
+fn search_folders_suggestions_and_shape() {
+    let dir = folder("search");
+    std::fs::create_dir_all(dir.join("Animals")).unwrap();
+    let (bull, sign) = (
+        dir.join("Animals/0330. Bull.png"),
+        dir.join("Welcome sign.png"),
+    );
+    image::RgbaImage::new(40, 20).save(&bull).unwrap();
+    image::RgbaImage::new(20, 20).save(&sign).unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let ctx = egui::Context::default();
+    let names = |clipart: &mut Clipart, search: &str| -> Vec<String> {
+        clipart.search = search.into();
+        let (_, _, listing) = clipart.listing.take().unwrap();
+        let here: Vec<&Entry> = listing.entries.iter().collect();
+        let (shown, _, _) = clipart.shown(&ctx, &here);
+        let names = shown.iter().map(|e| name(&e.file)).collect();
+        clipart.listing = Some((vec![], Instant::now(), listing));
+        names
+    };
+    assert_eq!(names(&mut clipart, "animals"), ["0330. Bull.png"]);
+    assert_eq!(names(&mut clipart, "animals sign"), [] as [String; 0]);
+    assert_eq!(names(&mut clipart, "\"bull\""), ["0330. Bull.png"]);
+    assert_eq!(clipart.suggested(&bull), ["animals", "bull"]);
+    clipart
+        .keep_suggestions(std::slice::from_ref(&bull))
+        .unwrap();
+    assert_eq!(
+        clipart.index.tags_of(&bull).collect::<Vec<_>>(),
+        ["animals", "bull"]
+    );
+    assert_eq!(clipart.suggested(&bull), [] as [String; 0]);
+    clipart.view.wide = true;
+    // not measured yet: both shown while their previews are made
+    assert_eq!(names(&mut clipart, "").len(), 2);
+    let started = Instant::now();
+    while names(&mut clipart, "").len() == 2 && started.elapsed() < Duration::from_secs(10) {
+        clipart.previews.update(&ctx);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(names(&mut clipart, ""), ["0330. Bull.png"]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Open Large shows the Library's tiles in a large window, the panel saying so; closing it
+/// puts the Library back in the panel.
+#[test]
+fn opened_large() {
+    let dir = folder("large");
+    for i in 0..3 {
+        std::fs::write(dir.join(format!("{i}.svg")), "<svg/>").unwrap();
+    }
+    let svg = importable(&["svg"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&svg);
+    let ctx = egui::Context::default();
+    let frame = |clipart: &mut Clipart| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1600.0, 1000.0),
+            )),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::Panel::left("panel").show(ui, |ui| {
+                panel(ui, clipart, &svg, &[]);
+            });
+        });
+        out.textures_delta.clear();
+        texts(out.shapes.iter().map(|s| &s.shape))
+            .into_iter()
+            .map(|(t, ..)| t)
+            .collect::<Vec<_>>()
+    };
+    clipart.large_open = true;
+    // a frame to place the window, one to draw it
+    frame(&mut clipart);
+    let shown = frame(&mut clipart);
+    assert!(
+        shown.iter().any(|t| t == &tr!("clipart-in-large-window")),
+        "{shown:?}"
+    );
+    assert!(shown.iter().any(|t| t == "0.svg"), "{shown:?}");
+    assert_eq!(clipart.drawn, 3);
+    clipart.large_open = false;
+    let shown = frame(&mut clipart);
+    assert!(!shown.iter().any(|t| t == &tr!("clipart-in-large-window")));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

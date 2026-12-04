@@ -161,6 +161,8 @@ impl CutCraftApp {
         let levels: Vec<(u64, String)> = (self.doc.levels.iter())
             .map(|(&id, l)| (id, l.name.clone()))
             .collect();
+        let job = &self.doc.job;
+        self.clipart.material = Some([job.width, job.height, job.thickness]);
         match crate::clipart::panel(ui, &mut self.clipart, &importable, &levels) {
             Some(Picked::AddFolder) => self.invoke(ui.ctx(), "add_clipart_folder"),
             Some(Picked::ShowFolder(folder)) => {

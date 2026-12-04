@@ -7,11 +7,14 @@
 mod copies;
 mod favourites;
 pub(crate) mod index;
+mod large;
 mod listing;
 mod missing;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
+mod search;
+mod shape;
 mod shown;
 mod tags;
 mod thumbs;
@@ -21,6 +24,7 @@ use listing::list;
 use listing::read_all;
 #[cfg(test)]
 use listing::read_most;
+pub use search::set_suggestions;
 pub use variants::set_grouped;
 
 use eframe::egui;
@@ -153,6 +157,12 @@ pub struct Clipart {
     copies_of: Option<PathBuf>,
     /// The tiles standing for several variants whose variants are all shown.
     opened: HashSet<PathBuf>,
+    /// The shape ticks, Fits my material, and whether the first-open tip was seen.
+    view: shape::View,
+    /// The open job's material: width, length and thickness, for Fits my material.
+    pub material: Option<[f64; 3]>,
+    /// Open Large: the Library is shown in a large window, not the panel.
+    large_open: bool,
     /// The tile the pointer rests on, and since when: its larger preview waits a moment.
     resting: Option<(PathBuf, Instant)>,
     /// Check This File: the files being read through in the background.
@@ -368,6 +378,7 @@ impl Clipart {
         Self {
             folders,
             open,
+            view: shape::View::load(store.as_deref()),
             store,
             ..Self::default()
         }
@@ -524,8 +535,16 @@ impl Clipart {
     /// Options, saving what was learnt now and then.
     fn learn(&mut self) -> Result<(), String> {
         let done = self.fingerprints.done();
+        let mut new = vec![];
         for (file, seen, fingerprint, damage) in done {
+            if fingerprint.is_some() && self.index.fingerprint_of(&file).is_none() {
+                new.push(file.clone());
+            }
             self.index.learn(&file, seen, fingerprint, damage);
+        }
+        // suggestions kept as tags as files are first seen, when asked to
+        if search::accepting() && !new.is_empty() {
+            self.keep_suggestions(&new)?;
         }
         if self.index.place() != index::place() {
             self.again = true;
@@ -710,10 +729,16 @@ pub fn panel(
     let taken = clipart.listing.take();
     let none = Listing::default();
     let listing = taken.as_ref().map_or(&none, |(_, _, l)| l);
-    let mut picked = folders(ui, clipart, listing);
-    if !clipart.folders.is_empty() {
-        let reading = taken.is_none();
-        picked = files(ui, clipart, listing, reading, levels).or(picked);
+    let reading = taken.is_none();
+    let mut picked;
+    if clipart.large_open {
+        large::placeholder(ui, clipart);
+        picked = large::window(ui.ctx(), clipart, listing, reading, levels);
+    } else {
+        picked = folders(ui, clipart, listing);
+        if !clipart.folders.is_empty() {
+            picked = files(ui, clipart, listing, reading, levels).or(picked);
+        }
     }
     if clipart.listing.is_none() {
         clipart.listing = taken;
@@ -741,7 +766,10 @@ struct Tree {
 /// them; with Add, Remove and Open Folder.
 fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Option<Picked> {
     let mut picked = None;
-    ui.strong(tr!("clipart-folders"));
+    ui.horizontal(|ui| {
+        ui.strong(tr!("clipart-folders"));
+        large::toggle(ui, clipart);
+    });
     let mut tree = Tree::default();
     if clipart.folders.is_empty() {
         ui.weak(tr!("clipart-no-folders-yet-add-a"));
@@ -989,12 +1017,10 @@ fn filters(ui: &mut egui::Ui, clipart: &mut Clipart, locked: usize, full: bool) 
             })
             .response
             .on_hover_hint(tr!("clipart-show-one-kind-of-file"));
-        ui.add(
-            egui::TextEdit::singleline(&mut clipart.search)
-                .hint_text(tr!("clipart-search-names-and-tags"))
-                .desired_width(f32::INFINITY),
-        );
+        search::search_box(ui, clipart);
     });
+    shape::ticks(ui, clipart);
+    shape::tip(ui, clipart);
     if locked > 0 {
         ui.label(egui::RichText::new(tr!("clipart-locked-files", count = locked)).weak());
     }
@@ -1280,7 +1306,11 @@ fn enlarged(
     ui.set_max_width(edge.max(ui.spacing().tooltip_width));
     ui.strong(name(&entry.file));
     if !tags.is_empty() {
-        ui.weak(tr!("clipart-tags", tags = tags.join(", ")));
+        ui.label(tr!("clipart-tags", tags = tags.join(", ")));
+    }
+    let suggested = clipart.suggested(&entry.file);
+    if !suggested.is_empty() {
+        ui.weak(tr!("clipart-suggested-tags", tags = suggested.join(", ")));
     }
     if let Some(trouble) = trouble {
         ui.weak(tr!("clipart-no-preview", trouble = trouble.to_string()));
@@ -1334,6 +1364,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     if ui.button(count("clipart-menu-add-tag")).clicked() {
         clipart.tagging = Some((files.clone(), String::new()));
     }
+    search::keep_menu(ui, clipart, &files);
     let tags = clipart.index.tags_of_all(&files);
     if !tags.is_empty() {
         ui.menu_button(tr!("clipart-remove-tag"), |ui| {

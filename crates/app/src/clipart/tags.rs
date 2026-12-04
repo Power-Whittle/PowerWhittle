@@ -77,6 +77,7 @@ impl Index {
     }
 
     /// Whether one of `file`'s tags has `wanted` (lower case) in it.
+    #[cfg(test)]
     pub fn tag_matches(&self, file: &Path, wanted: &str) -> bool {
         self.tags_of(file)
             .any(|t| t.to_lowercase().contains(wanted))

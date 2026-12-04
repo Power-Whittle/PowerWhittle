@@ -76,17 +76,30 @@ impl Turn {
     }
 }
 
-/// `triangles` seen the way they face (from behind when `over`), `pixels` square.
-pub(super) fn seen(triangles: &[[DVec3; 3]], pixels: usize, over: bool) -> Option<Heights> {
+/// `triangles` seen the way they face (from behind when `over`), `pixels` square; and how
+/// big they are seen that way: across, up, and deep.
+pub(super) fn seen(
+    triangles: &[[DVec3; 3]],
+    pixels: usize,
+    over: bool,
+) -> Option<(Heights, [f64; 3])> {
     let (view, heights) = match flat_back(triangles) {
         Some(back) => front_of(triangles, back, pixels)?,
         None => square_on(triangles, pixels)?,
     };
+    let size = view.map(|along| {
+        let (lo, hi) =
+            (triangles.iter().flatten()).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| {
+                let d = p.dot(along);
+                (lo.min(d), hi.max(d))
+            });
+        hi - lo
+    });
     if !over {
-        return Some(heights);
+        return Some((heights, size));
     }
     let [right, up, out] = view;
-    from_triangles(triangles, [-right, up, -out], pixels).map(|(h, _)| h)
+    from_triangles(triangles, [-right, up, -out], pixels).map(|(h, _)| (h, size))
 }
 
 /// The way a model's flat back faces (either way along it), if it has one: the facing
@@ -229,10 +242,10 @@ mod tests {
     fn tilted_reliefs_seen_from_the_front() {
         for degrees in [30.0, -50.0, 180.0] {
             let model = tilted(&relief_plate(), degrees);
-            let image = shade(&seen(&model, SIZE as usize, false).unwrap()).unwrap();
+            let image = shade(&seen(&model, SIZE as usize, false).unwrap().0).unwrap();
             from_the_front(&image);
             let inside_out: Vec<_> = (model.iter()).map(|[a, b, c]| [*a, *c, *b]).collect();
-            let image = shade(&seen(&inside_out, SIZE as usize, false).unwrap()).unwrap();
+            let image = shade(&seen(&inside_out, SIZE as usize, false).unwrap().0).unwrap();
             from_the_front(&image);
         }
     }
@@ -241,9 +254,13 @@ mod tests {
     #[test]
     fn turned_over_shows_the_back() {
         let model = tilted(&relief_plate(), 30.0);
-        let front = seen(&model, SIZE as usize, false).unwrap();
-        let back = seen(&model, SIZE as usize, true).unwrap();
+        let (front, size) = seen(&model, SIZE as usize, false).unwrap();
+        let (back, _) = seen(&model, SIZE as usize, true).unwrap();
         assert!(relief(&back) * 10.0 < relief(&front));
+        // 10 across, 10 up, 5 deep, however it was tilted
+        for (got, want) in size.iter().zip([10.0, 10.0, 5.0]) {
+            assert!((got - want).abs() < 1e-9, "{size:?}");
+        }
     }
 
     #[test]

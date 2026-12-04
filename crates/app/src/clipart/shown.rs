@@ -1,7 +1,7 @@
 //! Which of the files where the Library looks are shown: the Show filter, the search, and
 //! variants folded into one tile.
 
-use super::{Clipart, Entry, Show, name, variants};
+use super::{Clipart, Entry, Show, search, variants};
 use eframe::egui;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -19,7 +19,8 @@ impl Clipart {
         } else {
             (HashMap::new(), false)
         };
-        let wanted = self.search.trim().to_lowercase();
+        self.measure(here);
+        let words = search::words(&self.search);
         let mut shown: Vec<&Entry> = (here.iter().copied())
             .filter(|e| match self.show {
                 Show::Everything => true,
@@ -29,11 +30,7 @@ impl Clipart {
                 Show::Favourites => self.index.is_favourite(&e.file),
                 Show::Duplicates => copies.contains_key(&e.file),
             })
-            .filter(|e| {
-                wanted.is_empty()
-                    || name(&e.file).to_lowercase().contains(&wanted)
-                    || self.index.tag_matches(&e.file, &wanted)
-            })
+            .filter(|e| self.searched_for(&e.file, &words) && self.shaped(e))
             .collect();
         if self.show == Show::Duplicates {
             // copies side by side, each one's set kept together

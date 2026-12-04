@@ -495,6 +495,13 @@ setting-group-variants-69afb2 = Group variants
 setting-shows-a-design-s-variants-905718 =
     Shows a design's variants (files named alike but for an ending such as _2 or
     _original) as one tile with a count on it; click the count to show them all
+setting-suggest-tags-from-names-and-9f25c2 = Suggest tags from names and folders
+setting-suggests-tags-from-each-file-96e589 =
+    Suggests tags from each file's name and the folders it is in ("0330. Bull.stl" in
+    Animals suggests bull and animals). Suggestions are searched at once, and shown
+    fainter than your own tags until you keep them
+setting-accept-suggested-tags-automatically-d4dace = Accept suggested tags automatically
+setting-keeps-suggested-tags-as-tags-f0a7b1 = Keeps suggested tags as tags as each file is first seen, without asking
 setting-appearance-018b9f = Appearance
 setting-how-powerwhittle-looks-cc6219 = How PowerWhittle looks.
 setting-theme-af7c92 = Theme

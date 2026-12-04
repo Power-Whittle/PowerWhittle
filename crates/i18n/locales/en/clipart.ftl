@@ -19,7 +19,6 @@ clipart-properties = Properties
 clipart-reading-your-folders = Reading your folders…
 clipart-remove-folder = Remove Folder
 clipart-remove-tag = Remove Tag
-clipart-search-names-and-tags = Search names and tags
 clipart-show-one-kind-of-file = Show one kind of file. Depth maps are greyscale pictures, or pictures you've tagged "depth map".
 clipart-shows-the-file-in-its = Shows the file in its folder.
 clipart-shows-the-folder-in-your = Shows the folder in your file manager.
@@ -129,3 +128,32 @@ clipart-turn-left = Turn Left
 clipart-turn-over = Show the Other Side
 clipart-turn-over-hint = Shows the model from behind: for a relief seen from its flat back.
 clipart-turn-back = Put Back as It Was
+
+## Search, suggestions, shape and size
+
+clipart-search-names-folders-and-tags = Search names, folders and tags
+clipart-search-hint = Every word must match the file's name, its folders' names or its tags. Put words in quotes to match them whole. Ctrl+F puts the cursor here.
+clipart-suggested-tags = Suggested: { $tags }
+clipart-keep-suggested-tag = Keep Suggested Tag
+clipart-keep-suggested-tag-hint = Tags suggested from the file's and folders' names. Keep one to make it your own.
+clipart-keep-all-suggestions = Keep All Suggestions
+clipart-wide = Wide
+clipart-wide-hint = Only files at least a quarter wider than they are high.
+clipart-tall = Tall
+clipart-tall-hint = Only files at least a quarter higher than they are wide.
+clipart-square = Square
+clipart-square-hint = Only files close to square.
+clipart-fits = Fits my material
+clipart-fits-hint = Only models that, scaled to fill the job's material across, are no deeper than the material is thick. Pictures and drawings always fit.
+clipart-fits-no-job = Needs a job open, to know the material's size.
+clipart-first-tip = Tip: type in the search box (Ctrl+F) to find files by name, folder or tag; click a tile's ☆ to make it a favourite; right-click for Add Tag.
+clipart-got-it = Got It
+
+## Open Large
+
+clipart-library = Library
+clipart-open-large = Open Large
+clipart-open-large-hint = Shows the Library in a large window of its own, for looking through a big library.
+clipart-put-back = Put Back
+clipart-put-back-hint = Closes the large window and shows the Library here again.
+clipart-in-large-window = The Library is open in its large window.
