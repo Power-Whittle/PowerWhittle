@@ -101,8 +101,9 @@ impl Icons {
     /// These icons with an icon theme's drawn over them: every picture in `dir` (laid out as
     /// `assets/icons`, any of `.png`, `.svg` and `.bmp`) replaces the one at the same path,
     /// whatever its own file type; anything the theme has no picture for keeps its own, and a
-    /// picture of the theme's that PowerWhittle has no place for is left out. `name` tells
-    /// this theme's pictures apart from another's.
+    /// picture of the theme's that PowerWhittle has no place for is left out. `name` (the set,
+    /// as Options keeps it) tells this theme's pictures apart from another's, and finds the
+    /// pictures each module draws for it ([`crate::modules::themed_files`]).
     #[must_use]
     pub fn with_theme(mut self, name: &str, dir: &Path) -> Self {
         let by_stem: HashMap<String, String> = self
@@ -113,6 +114,12 @@ impl Icons {
         for (rel, source) in Self::load(dir).by_path {
             if let Some(key) = by_stem.get(without_type(&rel)) {
                 self.by_path.insert(key.clone(), source);
+            }
+        }
+        // a module draws its own pictures for the set, under its folder's `themes/<set>`
+        for (rel, file) in crate::modules::themed_files(name) {
+            if let Some(key) = by_stem.get(without_type(&rel)) {
+                self.by_path.insert(key.clone(), Source::File(file));
             }
         }
         self.theme = format!("{name}/");
