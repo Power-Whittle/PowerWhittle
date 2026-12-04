@@ -154,6 +154,9 @@ fn on_drawing(kind: SnapKind) -> bool {
             | SnapKind::ObjectCenter
             | SnapKind::Tangent
             | SnapKind::Perpendicular
+            | SnapKind::Quadrant
+            | SnapKind::Intersection
+            | SnapKind::Nearest
     )
 }
 

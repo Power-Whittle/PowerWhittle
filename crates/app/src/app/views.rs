@@ -722,7 +722,7 @@ impl CutCraftApp {
     }
 
     /// The top bar over the views: 2D / 3D and the split, the sheet, layer and level
-    /// drop-downs, and the geometry, smart and grid snapping toggles. The middle is centred
+    /// drop-downs, the snap bar and the geometry, smart and grid snapping toggles. The middle is centred
     /// on the bar but never runs over either end: on a narrow bar it sits just after the
     /// left end, and while the bar is too narrow for all of it drawn in full, the 2D and 3D
     /// names are short and the drop-downs have no icons; narrower still, long names are cut
@@ -757,6 +757,8 @@ impl CutCraftApp {
             .scope_builder(egui::UiBuilder::new().max_rect(bar), |ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     self.snap_toggles(ui, edge, &mut clicked);
+                    // left of the toggles, so they stay where they were
+                    self.snap_bar(ui);
                 })
                 .response
                 .rect

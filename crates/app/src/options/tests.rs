@@ -1131,3 +1131,24 @@ fn the_close_up_slider_shows_only_with_its_switch_and_the_master_on() {
     y.on = true;
     assert!(y.close_up());
 }
+
+#[test]
+fn an_old_tangent_and_perpendicular_tick_left_off_keeps_both_snaps_off() {
+    let mut file = serde_json::to_value(Options::default()).unwrap();
+    let snapping = file["snapping"].as_object_mut().unwrap();
+    for key in ["tangent", "perpendicular", "auto_constrain", "nearest"] {
+        snapping.remove(key);
+    }
+    snapping.insert("tangent_and_perpendicular".into(), false.into());
+    let read = Options::read_bytes(&serde_json::to_vec(&file).unwrap());
+    assert_eq!(read.unread, Vec::<String>::new());
+    let s = &read.options.snapping;
+    assert!(
+        !s.tangent && !s.perpendicular,
+        "both off, as the one tick was"
+    );
+    assert!(
+        s.auto_constrain && !s.nearest,
+        "the new ones at their defaults"
+    );
+}

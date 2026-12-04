@@ -4,6 +4,7 @@ use super::{
     Canvas, Change, CutCraftApp, Drag, Gesture, Point, STROKE_TOOLS, ViewTool, dialog_size, egui,
 };
 use powerwhittle_core::snap::Snap;
+use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
     /// Drawing and node drags snap to the snap points (Shift holds snapping off).
@@ -99,7 +100,9 @@ impl CutCraftApp {
 
     /// The snap marker where the pointer snapped: a shape for each kind (a square on an end,
     /// a triangle on a middle, a circle where a line touches a curve, a right angle where it
-    /// meets one square on, a plus on a centre, a cross elsewhere) and its name beside it;
+    /// meets one square on, a plus on a centre, a diamond on a quarter point, a circled X
+    /// where spans cross, an hourglass on the nearest point, three dots running on past an
+    /// end, a cross elsewhere) and its name beside it;
     /// the status bar says what it means.
     pub(super) fn paint_snap(ui: &egui::Ui, canvas: &Canvas, hit: Snap) {
         const SIZE: f32 = 6.0;
@@ -157,6 +160,36 @@ impl CutCraftApp {
                 painter.line_segment([at + v(-size, 0.0), at + v(size, 0.0)], stroke);
                 painter.line_segment([at + v(0.0, -size), at + v(0.0, size)], stroke);
                 painter.circle_stroke(at, size / 2.0, stroke);
+            }
+            SnapKind::Quadrant => {
+                let points = vec![
+                    at + v(0.0, -size),
+                    at + v(size, 0.0),
+                    at + v(0.0, size),
+                    at + v(-size, 0.0),
+                ];
+                painter.add(egui::Shape::closed_line(points, stroke));
+            }
+            SnapKind::Intersection => {
+                let d = size * std::f32::consts::FRAC_1_SQRT_2;
+                painter.line_segment([at + v(-d, -d), at + v(d, d)], stroke);
+                painter.line_segment([at + v(-d, d), at + v(d, -d)], stroke);
+                painter.circle_stroke(at, size, stroke);
+            }
+            SnapKind::Nearest => {
+                // an hourglass: two triangles tip to tip
+                let points = vec![
+                    at + v(-size, -size),
+                    at + v(size, -size),
+                    at + v(-size, size),
+                    at + v(size, size),
+                ];
+                painter.add(egui::Shape::closed_line(points, stroke));
+            }
+            SnapKind::Extension => {
+                for x in [-size, 0.0, size] {
+                    painter.circle_filled(at + v(x, 0.0), stroke.width, stroke.color);
+                }
             }
             SnapKind::Guide | SnapKind::Aligned | SnapKind::Grid => {
                 painter.line_segment([at + v(-size, -size), at + v(size, size)], stroke);
@@ -289,6 +322,66 @@ impl CutCraftApp {
             hit.kind.label(),
             hit.kind.explain()
         )
+    }
+
+    /// The snap bar: a drop-down with a tick for each snap and one for Auto Constrain. They
+    /// are the Snapping Options' own settings (their words and tooltips too), used at once.
+    /// The snaps on shapes are greyed while Geometry Snapping is off.
+    pub(super) fn snap_bar(&mut self, ui: &mut egui::Ui) {
+        const TICKS: [&str; 11] = [
+            "span_end_points",
+            "span_mid_points",
+            "arc_centers",
+            "object_centers",
+            "quadrants",
+            "intersections",
+            "nearest",
+            "tangent",
+            "perpendicular",
+            "extension",
+            "auto_constrain",
+        ];
+        use crate::form::setting_text;
+        use powerwhittle_bug_report::hint::HoverHint;
+        let schema =
+            serde_json::to_value(schemars::schema_for!(powerwhittle_core::snap::SnapOptions))
+                .expect("a schema serialises");
+        let fields = crate::form::fields(&schema);
+        let mut values = serde_json::to_value(&self.options.snapping).expect("options serialise");
+        let geometry = self.options.snapping.geometry_snapping;
+        let mut changed = false;
+        let bar = egui::ComboBox::from_id_salt("snap_bar")
+            .selected_text(tr!("views-snaps"))
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            // every tick shown, with no scrolling
+            .height(ui.ctx().content_rect().height())
+            .show_ui(ui, |ui| {
+                for key in TICKS {
+                    let Some(field) = fields.iter().find(|f| f.key == key) else {
+                        continue;
+                    };
+                    let own = key == "auto_constrain";
+                    if own {
+                        ui.separator();
+                    }
+                    let mut on = values[key].as_bool().unwrap_or_default();
+                    let tick = egui::Checkbox::new(&mut on, setting_text(&field.label));
+                    let mut response = ui.add_enabled(geometry || own, tick);
+                    if let Some(help) = &field.help {
+                        response = response.on_hover_hint(setting_text(help));
+                    }
+                    response = response.on_disabled_hover_text(tr!("views-snaps-geometry-off"));
+                    if response.changed() {
+                        values[key] = on.into();
+                        changed = true;
+                    }
+                }
+            });
+        bar.response.on_hover_hint(tr!("views-snaps.tooltip"));
+        if changed && let Ok(snapping) = serde_json::from_value(values) {
+            self.options.snapping = snapping;
+            self.save_options();
+        }
     }
 
     /// Snapping Options: what drawing and node drags snap to.

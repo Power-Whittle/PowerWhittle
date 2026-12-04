@@ -166,6 +166,25 @@ fn a_line_drawn_to_a_snapped_corner_stays_on_it_until_its_mark_is_deleted() {
 }
 
 #[test]
+fn with_auto_constrain_off_a_snap_only_places_the_point() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.snapping.auto_constrain = false);
+    h.rectangle(10.0, 10.0, 20.0, 10.0);
+    h.invoke("draw_polyline");
+    h.frame(vec![]);
+    let near = 2.0 / f64::from(h.zoom_2d());
+    h.click(h.at(60.0, 60.0), Modifiers::SHIFT);
+    h.click(h.at(30.0 + near, 20.0 - near), Modifiers::NONE);
+    h.finish_polyline();
+    h.close_form();
+    h.frame(vec![]);
+    let line = *h.doc().vectors.keys().last().unwrap();
+    let end = h.doc().vectors[&line].segments[0].end();
+    assert_eq!(end, Point::new(30.0, 20.0), "placed on the corner");
+    assert_eq!(h.doc().constraints, [], "but not kept there");
+}
+
+#[test]
 fn a_picked_snap_mark_is_let_go_when_the_selection_changes() {
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 10.0);
@@ -608,6 +627,53 @@ fn the_top_bar_splits_the_views_and_toggles_snapping() {
             !before.snap_to_grid
         )
     );
+}
+
+#[test]
+fn the_snap_bar_ticks_each_snap_and_auto_constrain_in_the_one_setting() {
+    let mut h = Harness::new();
+    h.frame(vec![]);
+    let snaps = powerwhittle_i18n::tr!("views-snaps");
+    click_button(&mut h, &snaps);
+    let texts = h.texts();
+    for tick in [
+        "End points",
+        "Middle points",
+        "Arc centers",
+        "Object centers",
+        "Quadrants",
+        "Intersections",
+        "Nearest",
+        "Tangent",
+        "Perpendicular",
+        "Extension",
+        "Auto Constrain",
+    ] {
+        assert!(texts.iter().any(|t| t == tick), "{tick}: {texts:?}");
+    }
+    let before = h.options().snapping.clone();
+    click_button(&mut h, "Nearest");
+    assert_ne!(h.options().snapping.nearest, before.nearest, "ticked");
+    // the list stays open for the next tick
+    click_button(&mut h, "Auto Constrain");
+    let s = h.options().snapping.clone();
+    assert_ne!(s.auto_constrain, before.auto_constrain);
+    assert_eq!(
+        powerwhittle_core::snap::SnapOptions {
+            nearest: before.nearest,
+            auto_constrain: before.auto_constrain,
+            ..s
+        },
+        before,
+        "nothing else changed"
+    );
+    // Snapping Options shows the same setting
+    click_button(&mut h, &snaps);
+    assert!(h.text_at("Auto Constrain").is_none(), "the list closed");
+    h.open_snap_options();
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(h.text_at("Auto Constrain").is_some(), "{:?}", h.texts());
 }
 
 /// Untick (or tick) Smart snapping in the open Snapping Options, as its tick box does.

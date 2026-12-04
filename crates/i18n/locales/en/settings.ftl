@@ -826,7 +826,7 @@ setting-snap-to-grid-19a2ce = Snap to grid
 setting-grid-spacing-cf8fb8 = Grid spacing
 setting-snap-to-job-center-and-e0c545 = Snap to job center and corners
 setting-geometry-snapping-e43f17 = Geometry snapping
-setting-snap-to-points-on-the-38aea6 = Snap to points on the vectors (the next five)
+setting-snap-to-points-on-the-ee382f = Snap to points on the vectors (the ones below)
 setting-object-centers-e777f0 = Object centers
 setting-the-middle-of-each-shape-abce47 = The middle of each shape's outline box
 setting-end-points-b2e419 = End points
@@ -835,13 +835,32 @@ setting-middle-points-7aca57 = Middle points
 setting-halfway-along-each-line-or-84218b = Halfway along each line or curve (a triangle marker)
 setting-arc-centers-1d3579 = Arc centers
 setting-the-centre-of-each-circle-7a0562 = The centre of each circle and arc (a plus marker)
-setting-tangent-and-perpendicular-49410b = Tangent and perpendicular
-setting-while-drawing-a-line-where-c8fe7c =
-    While drawing a line, where it would just touch a circle or curve without crossing it
-    (Tangent, a circle marker), or meet a line or curve at a right angle (Perpendicular,
-    a right-angle marker)
+setting-quadrants-f63aa2 = Quadrants
+setting-the-top-bottom-left-and-8bc1a9 = The top, bottom, left and right of each circle and arc (a diamond marker)
+setting-intersections-6ca801 = Intersections
+setting-where-two-lines-or-curves-44f5b0 = Where two lines or curves cross (a circled X marker)
+setting-nearest-13e6b9 = Nearest
+setting-anywhere-along-a-line-or-0136da =
+    Anywhere along a line or curve, when no other point is near (an hourglass marker).
+    Off to start with, as it makes points land a hair off where you meant
+setting-tangent-d152a2 = Tangent
+setting-while-drawing-a-line-where-710f29 =
+    While drawing a line, where it would just touch a circle or curve without crossing
+    it (a circle marker)
+setting-perpendicular-63d0b3 = Perpendicular
+setting-while-drawing-a-line-where-af0227 =
+    While drawing a line, where it would meet a line or curve at a right angle (a
+    right-angle marker)
+setting-extension-c3723a = Extension
+setting-straight-on-past-the-end-efc468 =
+    Straight on past the end of a line or curve, the way it was heading (a
+    three-dot marker)
 setting-smart-snapping-a7d91a = Smart snapping
 setting-line-the-pointer-up-with-d8ff4c = Line the pointer up with the snap points, across or up and down, when none is near
+setting-auto-constrain-cafa7f = Auto Constrain
+setting-keep-a-point-drawn-on-5452ce =
+    Keep a point drawn on a snap tied there, so it follows when what it snapped to
+    moves. Off, a snap only places the point
 setting-snapping-radius-adaaa1 = Snapping radius
 setting-how-near-in-screen-pixels-4712d5 = How near, in screen pixels, the pointer must come to a point to snap to it
 setting-fixed-nudge-distance-4cd955 = Fixed nudge distance
@@ -2839,7 +2858,6 @@ setting-put-the-copies-on-a-4d6678 = Put the copies on a new layer of their own
 ## Vector Validator (vector_validator)
 setting-overlapping-4f8a80 = Overlapping
 setting-vectors-lying-on-top-of-e6175e = Vectors lying on top of another one
-setting-intersections-6ca801 = Intersections
 setting-vectors-crossing-themselves-or-each-204ad7 = Vectors crossing themselves or each other
 setting-zero-length-spans-3e11ac = Zero length spans
 setting-spans-or-whole-vectors-shorter-cd84b8 = Spans, or whole vectors, shorter than the tolerance

@@ -14,7 +14,7 @@ use crate::change::{Change, Edit};
 use crate::document::{Document, EntityId};
 use crate::geometry::{Path, Point, Rect, Segment, polyline_distance};
 use crate::nodes::{move_node, nodes};
-use crate::snap::{SnapKind, material_points, span_mid, touch_and_square};
+use crate::snap::{SnapKind, material_points, quadrants, span_mid, touch_and_square};
 use glam::DAffine2;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -38,6 +38,13 @@ pub enum Anchor {
     Tangent { vector: EntityId, span: usize },
     /// Where the line to the point, from the node before it, meets a span at a right angle
     Perpendicular { vector: EntityId, span: usize },
+    /// A quarter point of an arc span: `quarter` turns round from its right (0 right, 1
+    /// top, 2 left, 3 bottom)
+    Quadrant {
+        vector: EntityId,
+        span: usize,
+        quarter: u8,
+    },
 }
 
 impl Anchor {
@@ -49,7 +56,8 @@ impl Anchor {
             | Self::Center { vector, .. }
             | Self::ShapeCenter { vector }
             | Self::Tangent { vector, .. }
-            | Self::Perpendicular { vector, .. } => Some(vector),
+            | Self::Perpendicular { vector, .. }
+            | Self::Quadrant { vector, .. } => Some(vector),
             Self::Material { .. } => None,
         }
     }
@@ -64,6 +72,7 @@ impl Anchor {
             Self::Material { .. } => SnapKind::JobPoint,
             Self::Tangent { .. } => SnapKind::Tangent,
             Self::Perpendicular { .. } => SnapKind::Perpendicular,
+            Self::Quadrant { .. } => SnapKind::Quadrant,
         }
     }
 
@@ -149,6 +158,17 @@ fn place(
             _ => None,
         },
         Anchor::ShapeCenter { vector } => Some(target(vector)?.bounds().center()),
+        Anchor::Quadrant {
+            vector,
+            span: k,
+            quarter,
+        } => {
+            let (from, s) = span(vector, k)?;
+            quadrants(from, s)
+                .into_iter()
+                .find(|q| q.0 == quarter)
+                .map(|q| q.1)
+        }
         Anchor::Material { corner } => material_points(material).get(usize::from(corner)).copied(),
         Anchor::Tangent { vector, span: k } | Anchor::Perpendicular { vector, span: k } => {
             let Pin::Node { node } = c.pin else {
@@ -984,5 +1004,34 @@ mod tests {
         assert_eq!(made.len(), 1, "only the end the line runs to");
         assert_eq!(made[0].pin, Pin::Node { node: 1 });
         assert_eq!(pins(&line, EntityId(1), &[(p(0.0, 0.0), to)], false), []);
+    }
+
+    #[test]
+    fn a_line_end_on_a_circles_quarter_point_follows_it() {
+        let mut doc = document_with(vec![
+            Path::circle(p(50.0, 50.0), 10.0),
+            Path::polyline(&[p(0.0, 0.0), p(50.0, 60.0)], false),
+        ]);
+        let [circle, line] = ids(&doc)[..] else {
+            panic!()
+        };
+        let mut h = History::default();
+        // the top of the circle is the first arc's 90° point
+        let to = Anchor::Quadrant {
+            vector: circle,
+            span: 0,
+            quarter: 1,
+        };
+        let made = pins(&doc.vectors[&line], line, &[(p(50.0, 60.0), to)], true);
+        assert_eq!(made.len(), 1);
+        constrain(&mut doc, &mut h, made);
+        move_by(&mut doc, &mut h, circle, p(5.0, -5.0));
+        let end = doc.vectors[&line].segments[0].end();
+        assert!(end.distance(p(55.0, 55.0)) < 1e-9, "{end:?}");
+        assert_eq!(doc.constraint_marks()[0].2, SnapKind::Quadrant);
+        // saved and read back
+        let json = serde_json::to_string(&doc.constraints).unwrap();
+        let back: Vec<Constraint> = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, doc.constraints);
     }
 }

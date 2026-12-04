@@ -444,6 +444,9 @@ impl Options {
             }
         }
         carry_over(&mut file);
+        if let Some(snapping) = file.get_mut("snapping") {
+            powerwhittle_core::snap::SnapOptions::upgrade(snapping);
+        }
         // options saved before the layout setting had the Classic window: said here, so a
         // file read setting by setting keeps it too
         if let Some(general) = file
