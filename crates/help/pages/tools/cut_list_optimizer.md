@@ -32,7 +32,7 @@ A sheet with a knot, a split or a figure worth saving can have **areas** marked 
 plan works around them. Press **Photo & Areas…** on that sheet's stock line. A line of several
 sheets gives one up to a line of its own, since each sheet's marks are its own.
 
-1. Press **Load Photo…** and pick a photo of the sheet (optional, but it shows where to draw).
+1. Press **Load Photo…** and pick a photo of the sheet (JPG, PNG, WebP, BMP or TIFF; optional, but it shows where to draw).
    The photo is made at most 2000 pixels long and kept with the cut list only: it is never sent
    to the add-on and never printed.
 2. In **Pin the Corners**, drag pin 1 onto the sheet's bottom left corner in the photo, 2 onto

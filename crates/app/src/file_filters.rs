@@ -220,7 +220,7 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
         )],
         Dialog::SheetPhoto => vec![Filter::new(
             "Photo",
-            &["jpg", "jpeg", "png", "bmp", "tif", "tiff"],
+            &["jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"],
         )],
     }
 }
@@ -321,7 +321,8 @@ mod tests {
             (
                 Dialog::ImportVectorsOrPicture,
                 &[
-                    "dxf", "svg", "crv3d", "crv", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff",
+                    "dxf", "svg", "crv3d", "crv", "png", "jpg", "jpeg", "gif", "bmp", "tif",
+                    "tiff", "webp",
                 ],
             ),
             (Dialog::ImportModel, &["stl", "obj", "ccclip"]),
@@ -329,7 +330,8 @@ mod tests {
             (
                 Dialog::ImportIntoShape,
                 &[
-                    "dxf", "svg", "crv3d", "crv", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff",
+                    "dxf", "svg", "crv3d", "crv", "png", "jpg", "jpeg", "gif", "bmp", "tif",
+                    "tiff", "webp",
                 ],
             ),
             (Dialog::ImportCutList, &["csv"]),
@@ -362,7 +364,7 @@ mod tests {
             (Dialog::SaveBackup, &["ccbackup"]),
             (
                 Dialog::SheetPhoto,
-                &["jpg", "jpeg", "png", "bmp", "tif", "tiff"],
+                &["jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"],
             ),
         ];
         assert_eq!(
