@@ -365,11 +365,12 @@ impl CutCraftApp {
 
     /// `change` with the points it placed on snaps kept there: a drawn shape's snapped
     /// points (a line's nodes stretch to stay, other shapes move whole), or a node dragged
-    /// onto a snap. Only for the drawing tool in use, or Node Editing's Move Node, and only
-    /// while Auto Constrain is on.
+    /// onto a snap. Only for the drawing tool in use, or Node Editing's Move Node, only
+    /// while Auto Constrain is on, and only those that do not clash with the constraints
+    /// already kept.
     pub(super) fn kept_on_snaps(&mut self, id: &str, mut change: Change) -> Change {
         use powerwhittle_core::Edit;
-        use powerwhittle_core::constraint::{merged, pins};
+        use powerwhittle_core::constraint::{Constraint, can_add_to, merged, pins};
         let placed = std::mem::take(&mut self.placed);
         let drawn = self.drawing_tool() == Some(id) && id != "draw_text";
         // Auto Constrain off: a snap only placed the point
@@ -388,9 +389,20 @@ impl CutCraftApp {
                 _ => {}
             }
         }
-        if !made.is_empty() {
+        // first come, first stay: one that clashes with a constraint already kept is not
+        // made (the point still lands), and the status bar says why
+        let mut kept: Vec<Constraint> = vec![];
+        for c in made {
+            let mut all = self.doc.constraints.clone();
+            all.extend(kept.iter().copied());
+            match can_add_to(&all, &self.doc.vectors, &c) {
+                Ok(()) => kept.push(c),
+                Err(clash) => change.notes.push(clash.words()),
+            }
+        }
+        if !kept.is_empty() {
             let before = self.doc.constraints.clone();
-            let after = merged(&before, made);
+            let after = merged(&before, kept);
             change.edits.push(Edit::SetConstraints { before, after });
         }
         change

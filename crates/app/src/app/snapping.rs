@@ -191,10 +191,67 @@ impl CutCraftApp {
                     painter.circle_filled(at + v(x, 0.0), stroke.width, stroke.color);
                 }
             }
+            SnapKind::Horizontal
+            | SnapKind::Vertical
+            | SnapKind::Parallel
+            | SnapKind::Equal
+            | SnapKind::Concentric
+            | SnapKind::Fixed => Self::rule_mark(painter, at, kind, size, stroke),
             SnapKind::Guide | SnapKind::Aligned | SnapKind::Grid => {
                 painter.line_segment([at + v(-size, -size), at + v(size, size)], stroke);
                 painter.line_segment([at + v(-size, size), at + v(size, -size)], stroke);
             }
+        }
+    }
+
+    /// The mark of a rule kept between shapes: a dash (Horizontal), an upright stroke
+    /// (Vertical), two slashes (Parallel), an equals sign (Equal), two rings (Concentric),
+    /// a pin on a base line (Fixed).
+    fn rule_mark(
+        painter: &egui::Painter,
+        at: egui::Pos2,
+        kind: powerwhittle_core::snap::SnapKind,
+        size: f32,
+        stroke: egui::Stroke,
+    ) {
+        use powerwhittle_core::snap::SnapKind;
+        let v = egui::vec2;
+        match kind {
+            SnapKind::Horizontal => {
+                painter.line_segment([at + v(-size, 0.0), at + v(size, 0.0)], stroke);
+            }
+            SnapKind::Vertical => {
+                painter.line_segment([at + v(0.0, -size), at + v(0.0, size)], stroke);
+            }
+            SnapKind::Parallel => {
+                for dx in [-size / 2.0, size / 2.0] {
+                    let x = v(dx, 0.0);
+                    painter.line_segment(
+                        [at + x + v(-size / 3.0, size), at + x + v(size / 3.0, -size)],
+                        stroke,
+                    );
+                }
+            }
+            SnapKind::Equal => {
+                for dy in [-size / 3.0, size / 3.0] {
+                    painter.line_segment([at + v(-size, dy), at + v(size, dy)], stroke);
+                }
+            }
+            SnapKind::Concentric => {
+                painter.circle_stroke(at, size, stroke);
+                painter.circle_stroke(at, size / 2.0, stroke);
+            }
+            SnapKind::Fixed => {
+                // a pin to the ground: a filled square on a base line
+                let half = size / 2.0;
+                painter.rect_filled(
+                    egui::Rect::from_center_size(at + v(0.0, -half), v(size, size)),
+                    0.0,
+                    stroke.color,
+                );
+                painter.line_segment([at + v(-size, half), at + v(size, half)], stroke);
+            }
+            _ => {}
         }
     }
 
@@ -223,16 +280,29 @@ impl CutCraftApp {
                 SIZE,
                 egui::Stroke::new(width, colour),
             );
+            let held = self.doc.constraints[i].to.held();
             if picked || hovered {
+                let words = if held {
+                    kind.label().to_owned()
+                } else {
+                    format!("Kept on {}", kind.label())
+                };
                 painter.text(
                     screen + egui::vec2(SIZE + 4.0, -SIZE - 4.0),
                     egui::Align2::LEFT_BOTTOM,
-                    format!("Kept on {}", kind.label()),
+                    words,
                     egui::FontId::proportional(12.0),
                     colour,
                 );
             }
-            if hovered && !picked {
+            if hovered && !picked && held {
+                let hint = tr!(
+                    "views-rule-mark-hint",
+                    kind = kind.label(),
+                    means = kind.explain()
+                );
+                powerwhittle_bug_report::hint::hint(ui.ctx(), &hint);
+            } else if hovered && !picked {
                 powerwhittle_bug_report::hint::hint(
                     ui.ctx(),
                     &format!(
@@ -284,13 +354,13 @@ impl CutCraftApp {
         let gone = kept.remove(i);
         let mut c = Change::builder(&self.doc);
         c.set_constraints(kept);
-        self.record(
-            Ok(c.finish()),
-            &format!(
-                "Let go of the {} snap: that point now moves freely",
-                gone.to.kind().label().to_lowercase()
-            ),
-        );
+        let kind = gone.to.kind().label().to_lowercase();
+        let words = if gone.to.held() {
+            tr!("status-rule-freed", kind = kind)
+        } else {
+            format!("Let go of the {kind} snap: that point now moves freely")
+        };
+        self.record(Ok(c.finish()), &words);
         true
     }
 

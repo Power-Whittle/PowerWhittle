@@ -77,6 +77,21 @@ status-toolpaths-not-saved = Toolpaths not saved
 ## Selecting and snapping
 # $kind: what it snapped to, such as midpoint.
 status-snap-picked = Snap picked: this point is kept on the { $kind }. Press Delete to let it go.
+# $kind: the constraint, such as horizontal.
+status-rule-picked = { $kind } picked: kept until you free it. Press Delete to free it.
+status-rule-freed = Freed the { $kind } constraint: those shapes move freely again
+
+## Constraints that clash: first come, first stay
+# $kind: the one not added. $with: the one already there, such as end or horizontal.
+clash-already = Not kept as { $kind }: it is already kept that way ({ $with })
+clash-direction = Not kept as { $kind }: that line's direction is already set by { $with }
+clash-length = Not kept as { $kind }: that line's length is already set by { $with }
+clash-radius = Not kept as { $kind }: that circle's size is already set by { $with }
+clash-held = Not kept as { $kind }: that point is already held by { $with }. Free that first to change it
+clash-moves = Not kept as { $kind }: { $with } already holds that shape another way, so the two would fight
+clash-unsuited = Not kept as { $kind }: Horizontal, Vertical and Parallel need straight lines, Concentric needs circles or arcs, and Equal needs two lines or two circles
+# $kind: a constraint that is kept but can't be met just now.
+constraint-held-not-met = The { $kind } constraint can't be met just now; it is kept, and holds again once it can
 status-choose-reference = Click the shape the tool should work against (the magenta one). Esc stops choosing.
 # $number: how many it has chosen so far.
 status-reference-chosen = Chosen: shape { $number }, shown in magenta. The rest of the selection is worked on.
