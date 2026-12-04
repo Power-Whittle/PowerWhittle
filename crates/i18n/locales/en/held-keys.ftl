@@ -12,4 +12,6 @@ held-keys-scale-centre = { $keys }+drag: size it about its centre
 held-keys-scale-proportion = { $keys }+drag: size it in proportion
 # { $step } is the angle in degrees.
 held-keys-rotate-step = { $keys }+drag: turn it in steps of { $step }°
+held-keys-handle-alone = { $keys }+drag: move this side of the handle alone
+held-keys-handle-step = { $keys }+drag: turn the handle in steps of { $step }°
 held-keys-move-axis = { $keys }+drag: move it straight across or up and down

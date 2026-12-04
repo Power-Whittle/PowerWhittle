@@ -25,7 +25,10 @@ see-also: span_to_bezier, node_edit, move_node, smooth_point
   stays smooth. At a sharp corner the other handle stays where it is.
 - Hold **Alt** while you drag to move one handle on its own: the other stays put, and a
   smooth corner becomes a sharp one. Hold **Shift** to turn the handle in 15° steps round
-  its corner, keeping its length. The side redraws as you drag.
+  its corner, keeping its length. The status bar names what each key does while you hold
+  it over a handle.
+- The side, its corners and both handles redraw as you drag, so you see the curve before you
+  let go.
 - If a handle sits right on its corner, a drag there always moves the corner. To get the
   handle back out, right-click the span, pick [Convert Span to Line](help:span_to_line), then
   [Convert Span to Bezier](help:span_to_bezier) again: the handles return to a third of the

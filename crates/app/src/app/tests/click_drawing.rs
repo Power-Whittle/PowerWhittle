@@ -193,3 +193,54 @@ fn dragging_a_curve_point_pulls_its_handle_out_live_and_shapes_the_curve() {
         "arrives along its mirror: {c2:?}"
     );
 }
+
+#[test]
+fn in_node_edit_a_dragged_handle_redraws_its_curve_live_and_alt_moves_one_side() {
+    let mut h = clicking("draw_curve");
+    click(&mut h, 10.0, 10.0);
+    let (from, to) = (h.at(40.0, 10.0), h.at(50.0, 20.0));
+    h.drag(from, to);
+    click(&mut h, 70.0, 10.0);
+    h.frame(vec![key(Key::Space)]);
+    h.close_form();
+    h.invoke("node_edit");
+    h.frame(vec![]);
+    let node = Point::new(40.0, 10.0);
+    let near =
+        |handles: &[(Point, Point)], p: Point| handles.iter().any(|(_, q)| q.distance(p) < 0.01);
+    let drag = Drag {
+        start: Point::new(50.0, 20.0),
+        end: Point::new(40.0, 30.0),
+        from_center: false,
+        constrain: false,
+    };
+    let crate::view2d::Overlay::Nodes {
+        moving, handles, ..
+    } = h.node_overlay(Some(Gesture::Dragging(drag)), 1.0)
+    else {
+        panic!("the node overlay")
+    };
+    assert_eq!(
+        moving.len(),
+        1,
+        "the curve as it would be, while the drag goes on"
+    );
+    assert!(near(&handles, drag.end), "the handle follows: {handles:?}");
+    // the other side turns with it, in line, keeping its own length (about 14.1)
+    let other = node + (node - drag.end).normalize() * 200f64.sqrt();
+    assert!(near(&handles, other), "{handles:?}");
+    // Alt: that side alone
+    let alone = Drag {
+        from_center: true,
+        ..drag
+    };
+    let crate::view2d::Overlay::Nodes { handles, .. } =
+        h.node_overlay(Some(Gesture::Dragging(alone)), 1.0)
+    else {
+        panic!("the node overlay")
+    };
+    assert!(
+        near(&handles, drag.end) && near(&handles, Point::new(30.0, 0.0)),
+        "{handles:?}"
+    );
+}
