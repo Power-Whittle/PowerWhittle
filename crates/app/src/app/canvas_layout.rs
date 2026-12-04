@@ -359,7 +359,9 @@ impl CutCraftApp {
             .show(ui.ctx(), |ui| {
                 floating(ui).show(ui, |ui| {
                     powerwhittle_bug_report::mark(ui, "Canvas find results");
-                    ui.set_width(edit.rect.width());
+                    // at least as wide as the find box, wider for a longer name
+                    ui.set_min_width(edit.rect.width());
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                     if ids.is_empty() {
                         ui.weak(tr!("layouts-no-tool-has-that-in"));
                     }
@@ -585,7 +587,18 @@ impl CutCraftApp {
         } else {
             0.0
         };
-        let shown = egui::Area::new(egui::Id::unique("canvas_flyout"))
+        // every group shares one list, which would keep the last group's size: a group
+        // with longer names would be cut short, so a new group (or hint box) measures afresh
+        let id = egui::Id::unique("canvas_flyout");
+        let showing = (name.to_owned(), hint_box);
+        let changed = ui.ctx().data_mut(|d| {
+            let last = d.get_temp_mut_or_default::<(String, bool)>(id.with("shows"));
+            let changed = *last != showing;
+            *last = showing;
+            changed
+        });
+        let shown = egui::Area::new(id)
+            .sizing_pass(changed)
             .pivot(pivot)
             .fixed_pos(at)
             .show(ui.ctx(), |ui| {

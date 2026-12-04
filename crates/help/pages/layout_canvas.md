@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-04
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
@@ -21,7 +21,8 @@ it, both at once: the **Modeling** bar on the left, for drawing and modeling, an
    reports and **Save for the Machine**. In a short window a bar goes on to a second
    column, so every group shows.
 2. Point at an icon. The group's tools are listed beside the bar, on the drawing's side,
-   by icon and name. The list is only as big as its tools. Point at a tool to see what it
+   by icon and name. The list is only as big as its tools, and wide enough for the longest
+   name, so no name is cut short. Point at a tool to see what it
    does and what to do first.
 3. Click a tool. Its settings open stuck to the Toolpaths bar, on the side facing the
    middle of the window, and the list closes. Beside a bar running down their top is level
