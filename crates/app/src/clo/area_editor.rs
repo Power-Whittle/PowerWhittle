@@ -16,6 +16,8 @@ pub enum Mode {
     #[default]
     Areas,
     Pins,
+    /// A slab's edge on its photo.
+    Slab,
 }
 
 /// What is being dragged.
@@ -36,6 +38,8 @@ pub struct Editor {
     pub mode: Mode,
     selected: Option<usize>,
     drag: Option<Drag>,
+    /// The slab view's state, for a slab line.
+    pub slab: super::slab_editor::State,
 }
 
 /// What the person asked of the app.
@@ -77,6 +81,9 @@ pub fn show(
     egui::CentralPanel::default().show(ui, |ui| {
         let stock = &mut list.stock[i];
         match (ed.mode, &mut stock.photo) {
+            (Mode::Slab, _) if stock.slab.is_some() => {
+                super::slab_editor::canvas(ui, &mut ed.slab, stock);
+            }
             (Mode::Pins, Some(p)) => pins(ui, ed, &stock.id, p),
             _ => sheet(ui, ed, stock),
         }
@@ -109,7 +116,17 @@ fn side(
             ed.mode = Mode::Areas;
         }
     });
-    if let Some(p) = &mut list.stock[*i].photo {
+    if list.stock[*i].slab.is_some() {
+        // a slab's photo is fitted by its edge: the slab or its areas, no pins
+        if ed.mode == Mode::Pins {
+            ed.mode = Mode::Slab;
+        }
+        ui.horizontal(|ui| {
+            ui.selectable_value(&mut ed.mode, Mode::Slab, tr!("clo-mode-slab"));
+            ui.selectable_value(&mut ed.mode, Mode::Areas, tr!("clo-mode-areas"));
+        });
+        super::slab_editor::side(ui, &mut ed.slab, &mut list.stock[*i], units);
+    } else if let Some(p) = &mut list.stock[*i].photo {
         ui.weak(tr!("clo-photo-only-here"));
         ui.horizontal(|ui| {
             ui.selectable_value(&mut ed.mode, Mode::Pins, tr!("clo-mode-pins"))

@@ -51,6 +51,29 @@ Every area is kept clear by **Keep clear by** in Settings. On the diagrams, scra
 and keep is outlined green; the photo shows under the sheet in this window only. Areas need the
 add-on at version 0.2.0 or later: an older one is asked to update.
 
+## Live-edge slabs: Slab from Photo
+
+For a slab or any odd-shaped board, press **＋ Add Stock ▸ Slab from Photo…** and pick a photo of
+it, taken from straight above on a plain background.
+
+1. The slab's edge is found from the photo's colours and drawn dashed. It is a guide, not the
+   truth: drag any point that is wrong, right-click a point to take it out, or move
+   **Tolerance** (raise it if the edge takes in floor, lower it if it cuts into the slab).
+2. Press **Use This Edge** once it looks right. Until then nothing is planned on the slab's
+   shape.
+3. Size it: press **Draw a Measure Line**, drag a line over something you have measured, and
+   type how long it is. Or type its **overall length × width**; a typed size wins, and the
+   measure line then says what it reads as a check. The slab's length runs along its longer
+   side, whichever way it lies in the photo.
+4. **Trim bark** (1/2 in to start) is taken off all round; the brown line inside the edge is
+   what pieces are planned inside.
+
+A new slab takes any piece (thickness 0, no material) until you set its thickness and wood in
+its row. Pieces are kept wholly inside the trimmed edge; saw cuts may run through the waste
+outside it. The edge shows as a heavy brown line on the diagrams, Print Plan and the Job Sheet,
+and Send to Job draws it on the Saw layer as **Slab edge**. Scrap and keep areas can be drawn
+on a slab too. Slabs need the add-on at version 0.3.0 or later.
+
 ## Send to Job
 
 Press **Send to Job** to put the plan into the job. Each stock sheet becomes a sheet of its own,
