@@ -7,6 +7,7 @@
 mod copies;
 mod favourites;
 pub(crate) mod index;
+mod large;
 mod listing;
 mod missing;
 pub(crate) mod network;
@@ -160,6 +161,8 @@ pub struct Clipart {
     view: shape::View,
     /// The open job's material: width, length and thickness, for Fits my material.
     pub material: Option<[f64; 3]>,
+    /// Open Large: the Library is shown in a large window, not the panel.
+    large_open: bool,
     /// The tile the pointer rests on, and since when: its larger preview waits a moment.
     resting: Option<(PathBuf, Instant)>,
     /// Check This File: the files being read through in the background.
@@ -726,10 +729,16 @@ pub fn panel(
     let taken = clipart.listing.take();
     let none = Listing::default();
     let listing = taken.as_ref().map_or(&none, |(_, _, l)| l);
-    let mut picked = folders(ui, clipart, listing);
-    if !clipart.folders.is_empty() {
-        let reading = taken.is_none();
-        picked = files(ui, clipart, listing, reading, levels).or(picked);
+    let reading = taken.is_none();
+    let mut picked;
+    if clipart.large_open {
+        large::placeholder(ui, clipart);
+        picked = large::window(ui.ctx(), clipart, listing, reading, levels);
+    } else {
+        picked = folders(ui, clipart, listing);
+        if !clipart.folders.is_empty() {
+            picked = files(ui, clipart, listing, reading, levels).or(picked);
+        }
     }
     if clipart.listing.is_none() {
         clipart.listing = taken;
@@ -757,7 +766,10 @@ struct Tree {
 /// them; with Add, Remove and Open Folder.
 fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Option<Picked> {
     let mut picked = None;
-    ui.strong(tr!("clipart-folders"));
+    ui.horizontal(|ui| {
+        ui.strong(tr!("clipart-folders"));
+        large::toggle(ui, clipart);
+    });
     let mut tree = Tree::default();
     if clipart.folders.is_empty() {
         ui.weak(tr!("clipart-no-folders-yet-add-a"));

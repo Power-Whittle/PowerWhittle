@@ -126,3 +126,11 @@ remembers it for that file; **Put Back as It Was** undoes it.
 
 Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
 pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.
+
+## Open Large
+
+To look through a big library, click **Open Large** beside **Folders**. The Library opens in a
+large window of its own, with the folders down the left and room for many more tiles; search,
+the Show list, the ticks and the right-click menu all work the same there. Drag the window's
+edges to size it. Click **Put Back**, or close the window, to bring the Library back to the
+panel.

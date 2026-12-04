@@ -148,3 +148,12 @@ clipart-fits-hint = Only models that, scaled to fill the job's material across, 
 clipart-fits-no-job = Needs a job open, to know the material's size.
 clipart-first-tip = Tip: type in the search box (Ctrl+F) to find files by name, folder or tag; click a tile's ☆ to make it a favourite; right-click for Add Tag.
 clipart-got-it = Got It
+
+## Open Large
+
+clipart-library = Library
+clipart-open-large = Open Large
+clipart-open-large-hint = Shows the Library in a large window of its own, for looking through a big library.
+clipart-put-back = Put Back
+clipart-put-back-hint = Closes the large window and shows the Library here again.
+clipart-in-large-window = The Library is open in its large window.
