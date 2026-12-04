@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -103,6 +103,10 @@ Like every page, the ticks wait for **Apply**.
 **In PowerWhittle's settings folder**, the default, keeps it on this computer only.
 **In each library folder** writes it into a hidden `.powerwhittle-library` folder in each
 library folder, so computers that share a network folder share its tags.
+
+**Options ▸ Library ▸ Group variants** (on by default) shows files named alike but for an
+ending such as `_2` or `_original` as one tile with a count on it. See
+[Variants](help:clipart_library).
 
 ## Snapping Options, Machine Configuration and the Bit Library
 

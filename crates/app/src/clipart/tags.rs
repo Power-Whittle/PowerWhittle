@@ -9,10 +9,37 @@ use std::path::{Path, PathBuf};
 /// The tag that makes a picture a depth map, whatever its colours.
 pub const DEPTH_MAP: &str = "depth map";
 
+/// The tag that makes a file a favourite: kept with its tags (so it follows the file and is
+/// shared like them), but never shown as one, and not one anybody can type.
+const FAVOURITE: &str = "\u{1}favourite";
+
 impl Index {
     /// `file`'s tags, in order.
     pub fn tags_of(&self, file: &Path) -> impl Iterator<Item = &str> {
-        self.tags(file).into_iter().flatten().map(String::as_str)
+        (self.tags(file).into_iter().flatten())
+            .map(String::as_str)
+            .filter(|t| *t != FAVOURITE)
+    }
+
+    /// Whether `file` is a favourite.
+    pub fn is_favourite(&self, file: &Path) -> bool {
+        self.tags(file).is_some_and(|t| t.contains(FAVOURITE))
+    }
+
+    /// Makes each of `files` a favourite (`yes`) or not.
+    pub fn set_favourite(&mut self, files: &[PathBuf], yes: bool) -> Result<(), String> {
+        for file in files {
+            if self.is_favourite(file) != yes {
+                let tags = self.tags_mut(file);
+                if yes {
+                    tags.insert(FAVOURITE.to_owned());
+                } else {
+                    tags.remove(FAVOURITE);
+                }
+                self.tidy(file);
+            }
+        }
+        self.save()
     }
 
     /// The tags any of `files` has, in order, once each.
@@ -98,6 +125,32 @@ mod tests {
         assert_eq!(tags.tags_of(&b).collect::<Vec<_>>(), ["Birds and skulls"]);
         assert!(tags.tag_matches(&b, "skull"));
         assert!(!tags.tag_matches(&b, "eagle"));
+        std::fs::remove_file(at).unwrap();
+    }
+
+    /// A favourite is kept between runs like a tag, but isn't listed or searched as one,
+    /// and a tag typed "favourite" doesn't make one.
+    #[test]
+    fn favourites() {
+        let at = store("favourites");
+        let (a, b) = (PathBuf::from("eagle.stl"), PathBuf::from("skull.stl"));
+        let mut tags = load(&at);
+        tags.add_tag(std::slice::from_ref(&b), "favourite").unwrap();
+        tags.set_favourite(&[a.clone(), b.clone()], true).unwrap();
+        tags.set_favourite(std::slice::from_ref(&b), false).unwrap();
+        let mut tags = load(&at);
+        assert!(tags.is_favourite(&a));
+        assert!(!tags.is_favourite(&b));
+        assert_eq!(tags.tags_of(&a).count(), 0);
+        assert!(!tags.tag_matches(&a, "fav"));
+        assert_eq!(tags.tags_of(&b).collect::<Vec<_>>(), ["favourite"]);
+        tags.set_favourite(std::slice::from_ref(&a), false).unwrap();
+        let waiting = load(&at).saved.waiting;
+        assert_eq!(
+            waiting.len(),
+            1,
+            "nothing left waiting for eagle: {waiting:?}"
+        );
         std::fs::remove_file(at).unwrap();
     }
 

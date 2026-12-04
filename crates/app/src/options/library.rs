@@ -3,7 +3,7 @@
 use super::{Deserialize, JsonSchema, Serialize};
 
 /// The Library tab: its index of your files.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct LibrarySettings {
     /// Where the Library keeps what it knows about each file (its tags), by the file's
     /// contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
@@ -11,12 +11,31 @@ pub struct LibrarySettings {
     #[serde(default)]
     #[schemars(title = "Keep the Library index")]
     pub index: IndexPlace,
+    /// Shows a design's variants (files named alike but for an ending such as _2 or
+    /// _original) as one tile with a count on it; click the count to show them all
+    #[serde(default = "yes")]
+    #[schemars(title = "Group variants")]
+    pub group_variants: bool,
+}
+
+impl Default for LibrarySettings {
+    fn default() -> Self {
+        Self {
+            index: IndexPlace::default(),
+            group_variants: true,
+        }
+    }
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl LibrarySettings {
     /// Hands the setting to the Library.
     pub fn apply(&self) {
         crate::clipart::index::set_place(self.index);
+        crate::clipart::set_grouped(self.group_variants);
     }
 }
 

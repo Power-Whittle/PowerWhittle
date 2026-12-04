@@ -872,3 +872,56 @@ fn missing_and_damaged_tiles() {
     assert_eq!(clipart.index.missing(), [] as [PathBuf; 0]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// Show ▸ Favourites shows the starred; Show ▸ Duplicates shows copies side by side once
+/// read whole, and Show Its Copies only one file's; variants fold into one tile otherwise.
+#[test]
+fn favourites_duplicates_and_variants() {
+    let dir = folder("duplicates");
+    let solid = "solid a\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid a\n";
+    for name in [
+        "bull.stl",
+        "bull copy.stl",
+        "Welcome_1.stl",
+        "Welcome_2.stl",
+    ] {
+        std::fs::write(dir.join(name), solid.replace('a', name)).unwrap();
+    }
+    std::fs::write(dir.join("bull copy.stl"), solid.replace('a', "bull.stl")).unwrap();
+    let stl = importable(&["stl"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&stl);
+    let ctx = egui::Context::default();
+    let names = |clipart: &mut Clipart| -> Vec<String> {
+        let (_, _, listing) = clipart.listing.take().unwrap();
+        let here: Vec<&Entry> = listing.entries.iter().collect();
+        let (shown, _, _) = clipart.shown(&ctx, &here);
+        let names = shown.iter().map(|e| name(&e.file)).collect();
+        clipart.listing = Some((vec![], Instant::now(), listing));
+        names
+    };
+    assert_eq!(
+        names(&mut clipart),
+        ["Welcome_1.stl", "bull copy.stl", "bull.stl"]
+    );
+    clipart
+        .index
+        .set_favourite(&[dir.join("Welcome_2.stl")], true)
+        .unwrap();
+    clipart.show = Show::Favourites;
+    assert_eq!(names(&mut clipart), ["Welcome_2.stl"]);
+    clipart.show = Show::Duplicates;
+    let started = Instant::now();
+    let mut copies = names(&mut clipart);
+    while copies.is_empty() && started.elapsed() < Duration::from_secs(10) {
+        std::thread::sleep(Duration::from_millis(10));
+        copies = names(&mut clipart);
+    }
+    assert_eq!(copies, ["bull copy.stl", "bull.stl"]);
+    clipart.copies_of = Some(dir.join("Welcome_1.stl"));
+    assert_eq!(names(&mut clipart), [] as [String; 0]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

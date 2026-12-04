@@ -490,6 +490,10 @@ setting-in-each-library-folder-shared-63c92a = In each library folder (shared be
 setting-in-a-hidden-powerwhittle-library-6e6abe =
     In a hidden .powerwhittle-library folder in each library folder, one file per
     computer. A folder that can't be written to keeps its part in the settings folder
+setting-group-variants-69afb2 = Group variants
+setting-shows-a-design-s-variants-905718 =
+    Shows a design's variants (files named alike but for an ending such as _2 or
+    _original) as one tile with a count on it; click the count to show them all
 setting-appearance-018b9f = Appearance
 setting-how-powerwhittle-looks-cc6219 = How PowerWhittle looks.
 setting-theme-af7c92 = Theme
