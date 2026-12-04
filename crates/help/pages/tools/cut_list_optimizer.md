@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-04
 see-also: nest_parts, import_cut_list, cut_list, addons, create_job_sheet
 ---
 
@@ -11,14 +11,18 @@ Add-on** where the plan goes. You can add pieces and stock before it is installe
 ## Steps
 
 1. Open **Gadgets ▸ Cut List Optimizer**.
-2. Add the pieces. Press **＋ Add Piece** and type a name, how many and its size; or pick
+2. Pick the **Units** in the toolbar: **Inches**, **Millimetres** or **Same as the job**. The
+   choice is kept for every job, and the printed plan and CSV use it too.
+3. Add the pieces. Press **＋ Add Piece** and type a name, how many and its size; or pick
    shapes in the drawing and press **Add Selected Shapes** (their size then follows the shape);
    or press **Import CSV…** for a cut list made somewhere else.
-3. Add the stock. Press **＋ Add Stock** and pick a store size (4 × 8 ft sheets, 1× and 2×
-   boards and more) or **Your own size**. Set how many you have, or leave it at *as many as
-   needed*, and which way its grain runs.
-4. Pick a **Cut preference** and tick what to **Optimize for**, then press **Optimize**.
-5. Each sheet shows below: saw pieces in tan, CNC blanks in blue, offcuts grey, and the saw cuts
+   Each piece shows its name, how many and its size on one line; open its arrow for the rest
+   (grain, banding, material and more), each with a line on what it does.
+4. Add the stock. Press **＋ Add Stock** and pick a plywood size (4 × 8, 4 × 4, 2 × 4 or 2 × 2
+   ft) or **Your own size**. Set how many you have, or leave it at *as many as needed*. A
+   thickness of 0 takes a piece of any thickness, and a blank material takes any material.
+5. Pick a **Cut preference** and tick what to **Optimize for**, then press **Optimize**.
+6. Each sheet shows below: saw pieces in tan, CNC blanks in blue, offcuts grey, and the saw cuts
    in red, numbered in the order to make them. Sizes read like a tape: inches to the nearest
    1/16, millimetres to the tenth.
 
@@ -46,6 +50,29 @@ sheets gives one up to a line of its own, since each sheet's marks are its own.
 Every area is kept clear by **Keep clear by** in Settings. On the diagrams, scrap is hatched red
 and keep is outlined green; the photo shows under the sheet in this window only. Areas need the
 add-on at version 0.2.0 or later: an older one is asked to update.
+
+## Live-edge slabs: Slab from Photo
+
+For a slab or any odd-shaped board, press **＋ Add Stock ▸ Slab from Photo…** and pick a photo of
+it, taken from straight above on a plain background.
+
+1. The slab's edge is found from the photo's colours and drawn dashed. It is a guide, not the
+   truth: drag any point that is wrong, right-click a point to take it out, or move
+   **Tolerance** (raise it if the edge takes in floor, lower it if it cuts into the slab).
+2. Press **Use This Edge** once it looks right. Until then nothing is planned on the slab's
+   shape.
+3. Size it: press **Draw a Measure Line**, drag a line over something you have measured, and
+   type how long it is. Or type its **overall length × width**; a typed size wins, and the
+   measure line then says what it reads as a check. The slab's length runs along its longer
+   side, whichever way it lies in the photo.
+4. **Trim bark** (1/2 in to start) is taken off all round; the brown line inside the edge is
+   what pieces are planned inside.
+
+A new slab takes any piece (thickness 0, no material) until you set its thickness and wood in
+its row. Pieces are kept wholly inside the trimmed edge; saw cuts may run through the waste
+outside it. The edge shows as a heavy brown line on the diagrams, Print Plan and the Job Sheet,
+and Send to Job draws it on the Saw layer as **Slab edge**. Scrap and keep areas can be drawn
+on a slab too. Slabs need the add-on at version 0.3.0 or later.
 
 ## Send to Job
 
@@ -92,11 +119,13 @@ once banded. **Grain** keeps a piece's length along the grain of the stock, or l
 
 ## Settings
 
-Press **⚙ Settings** for:
+Press **⚙ Settings** for these. Each says what it does under it; **More** says where it is
+used.
 
 - **Saw kerf**: how wide your table saw's blade cuts.
 - **Edge trim**: trimmed off every edge of a sheet first, for a clean factory edge.
-- **Clamp margin**: kept clear round the parts on a CNC blank, for clamps or screws.
+- **Clamp margin**: CNC blanks only. Each blank is cut this much bigger than its parts on every
+  side, for clamps or screws, and the same comes off the machine's bed on every side.
 - **Extra for trimming**: added to both sizes of every saw piece, to trim to size later.
 - **Smallest offcut kept**: smaller leftovers count as scrap.
 - **Keep clear by**: left round every scrap or keep area of a sheet.

@@ -4,10 +4,24 @@
 //! C, its centre, its start, then where it stops, counter-clockwise). A curve takes a click
 //! for each point it passes through, and is finished as a polyline is: a double-click on
 //! its last point, a right-click, Space or Escape leave it open, a click on its first point
-//! or Tab close it. The shape drawn so far follows the pointer until then.
+//! or Tab close it. A drag places a curve's point with its handle pulled out to where the
+//! drag ends, the other side in line with it (Alt: that side alone; Shift: in steps of
+//! [`HANDLE_STEP`]). The shape drawn so far follows the pointer until then.
 
 use powerwhittle_core::geometry::{Path, Point};
 use serde_json::Value;
+
+/// The angle a handle turns by with Shift held, degrees.
+pub const HANDLE_STEP: f64 = 15.0;
+
+/// `to` turned round `about` to the nearest [`HANDLE_STEP`], as far out as it was.
+pub fn stepped(about: Point, to: Point) -> Point {
+    let (dx, dy) = (to.x - about.x, to.y - about.y);
+    let step = HANDLE_STEP.to_radians();
+    let angle = (dy.atan2(dx) / step).round() * step;
+    let far = dx.hypot(dy);
+    Point::new(about.x + far * angle.cos(), about.y + far * angle.sin())
+}
 
 /// The tools drawn with clicks here.
 pub const TOOLS: [&str; 2] = ["draw_arc", "draw_curve"];
@@ -19,6 +33,8 @@ pub struct Clicks {
     pub points: Vec<Point>,
     /// An arc by its centre (C swaps), not through three points on it.
     pub centre: bool,
+    /// A curve's points' own handles, pulled out by dragging.
+    pub handles: Vec<cmd_draw_curve::Handles>,
 }
 
 impl Clicks {
@@ -53,6 +69,30 @@ impl Clicks {
         None
     }
 
+    /// A curve's next point at `at`, its handle pulled out to `handle`: the curve leaves
+    /// along it, and arrives along its mirror unless `alone`.
+    pub fn pull(&mut self, at: Point, handle: Point, alone: bool) {
+        use powerwhittle_core::params::Xy;
+        if self.points.last() != Some(&at) {
+            self.points.push(at);
+        }
+        let point = self.points.len() - 1;
+        let mirror = Point::new(2.0 * at.x - handle.x, 2.0 * at.y - handle.y);
+        self.handles.retain(|h| h.point != point);
+        self.handles.push(cmd_draw_curve::Handles {
+            point,
+            before: (!alone).then(|| Xy::new(mirror.x, mirror.y)),
+            after: Some(Xy::new(handle.x, handle.y)),
+        });
+    }
+
+    /// Backspace: the last point taken back, with its handles.
+    pub fn back(&mut self) {
+        self.points.pop();
+        let n = self.points.len();
+        self.handles.retain(|h| h.point < n);
+    }
+
     /// The curve's settings, closed or not; none with too few points.
     pub fn curve(&self, closed: bool) -> Option<Value> {
         let enough = if closed { 3 } else { 2 };
@@ -62,7 +102,7 @@ impl Clicks {
                 .iter()
                 .map(|p| powerwhittle_core::params::Xy::new(p.x, p.y))
                 .collect();
-            serde_json::json!({ "points": points, "closed": closed })
+            serde_json::json!({ "points": points, "closed": closed, "handles": self.handles })
         })
     }
 
@@ -77,7 +117,9 @@ impl Clicks {
         let mut points = self.points.clone();
         points.extend(pointer.filter(|_| !self.is_empty()));
         match (id, &points[..]) {
-            ("draw_curve", [_, _, ..]) => vec![cmd_draw_curve::path(&points, false)],
+            ("draw_curve", [_, _, ..]) => {
+                vec![cmd_draw_curve::path_with(&points, false, &self.handles)]
+            }
             ("draw_arc", [first, second, last]) => {
                 let arc = self.arc(*last).map(|p| cmd_draw_arc::path(&p));
                 // round the centre: its radius drawn in too
@@ -161,6 +203,42 @@ mod tests {
         curve.click("draw_curve", Point::new(10.0, 10.0));
         let shown = curve.preview("draw_curve", Some(Point::new(20.0, 0.0)));
         assert_eq!(shown[0].segments.len(), 2, "on through the pointer");
+    }
+
+    #[test]
+    fn shift_turns_a_handle_in_steps_keeping_its_reach() {
+        let at = stepped(Point::ZERO, Point::new(10.0, 1.0));
+        assert!(
+            at.distance(Point::new(10.0f64.hypot(1.0), 0.0)) < 1e-9,
+            "{at:?}"
+        );
+        let at = stepped(Point::ZERO, Point::new(10.0, 2.0));
+        let angle = at.y.atan2(at.x).to_degrees();
+        assert!((angle - 15.0).abs() < 1e-9, "{angle}");
+    }
+
+    #[test]
+    fn a_dragged_curve_point_leaves_along_its_handle_and_arrives_along_the_mirror() {
+        use powerwhittle_core::geometry::Segment;
+        let mut c = Clicks::default();
+        c.click("draw_curve", Point::new(0.0, 0.0));
+        c.pull(Point::new(20.0, 0.0), Point::new(25.0, 5.0), false);
+        c.click("draw_curve", Point::new(40.0, 0.0));
+        let p: cmd_draw_curve::Params = serde_json::from_value(c.curve(false).unwrap()).unwrap();
+        let path = cmd_draw_curve::path_with(
+            &p.points.iter().map(|&q| q.into()).collect::<Vec<_>>(),
+            false,
+            &p.handles,
+        );
+        let [Segment::Cubic { c2, .. }, Segment::Cubic { c1, .. }] = path.segments[..] else {
+            panic!("{path:?}");
+        };
+        assert_eq!((c2, c1), (Point::new(15.0, -5.0), Point::new(25.0, 5.0)));
+        // Alt: only the side it leaves along; Backspace takes the point and its handle back
+        c.pull(Point::new(60.0, 0.0), Point::new(60.0, 9.0), true);
+        assert_eq!(c.handles.last().unwrap().before, None);
+        c.back();
+        assert_eq!(c.handles.len(), 1);
     }
 
     #[test]

@@ -24,6 +24,32 @@ struct Brought {
     icons: Vec<(String, PathBuf)>,
     /// Each module's own settings: what Options ▸ Modules shows, and where its tools read them.
     settings: Vec<(Asked, Settings)>,
+    /// Each module's folder, by id, for the pictures it brings for icon themes.
+    folders: Vec<(String, PathBuf)>,
+    /// The Did You Know? tips the modules bring.
+    tips: Vec<Tip>,
+}
+
+/// A Did You Know? tip a module brings, ready to join PowerWhittle's own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tip {
+    /// What it says, in English Markdown.
+    pub text: &'static str,
+    /// Its picture: the key of one drawn for it, or its tool's command id.
+    pub picture: TipPicture,
+    /// The help page its Tell me more opens.
+    pub topic: &'static str,
+    /// Whether it is about a Process tool, so listed with the toolpath tips.
+    pub toolpaths: bool,
+}
+
+/// What a module's tip shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TipPicture {
+    /// A picture drawn for the tip, by its icon key.
+    Scene(&'static str),
+    /// The tool's button icon, by the tool's command id.
+    Tool(&'static str),
 }
 
 /// A module's own settings, as Options ▸ Modules lists them.
@@ -42,11 +68,39 @@ pub fn about(id: &str) -> Option<&'static str> {
     BROUGHT.read().ok()?.abouts.get(id).copied()
 }
 
-/// The pictures of the modules' tools, by icon key, for the icon set to index.
+/// The pictures the modules bring (their tools' icons, form pictures and tip pictures), by
+/// icon key, for the icon set to index.
 pub fn icon_files() -> Vec<(String, PathBuf)> {
     BROUGHT
         .read()
         .map_or_else(|_| Vec::new(), |b| b.icons.clone())
+}
+
+/// Where a module keeps its pictures for an icon theme's set: `themes/<set>/`, laid out as
+/// its own folder (`themes/3d/frame.png` is the 3D set's `frame.png`).
+const THEMES: &str = "themes";
+
+/// The pictures the modules bring for the icon set `set` (as Options keeps it,
+/// `<add-on id>/<set folder>`), by the icon key each draws over.
+pub fn themed_files(set: &str) -> Vec<(String, PathBuf)> {
+    let Some(folder) = set.rsplit('/').next().filter(|f| !f.is_empty()) else {
+        return Vec::new();
+    };
+    let Ok(brought) = BROUGHT.read() else {
+        return Vec::new();
+    };
+    brought
+        .folders
+        .iter()
+        .flat_map(|(id, dir)| pictures_under(&dir.join(THEMES).join(folder), id, &[]))
+        .collect()
+}
+
+/// The modules' Did You Know? tips.
+pub fn tips() -> Vec<Tip> {
+    BROUGHT
+        .read()
+        .map_or_else(|_| Vec::new(), |b| b.tips.clone())
 }
 
 /// The modules loaded, each with the settings it asks for, by name.
@@ -149,6 +203,12 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
         };
         for (tool, placement) in tools.into_iter().zip(placements) {
             let id = placement.command;
+            let (tool, taken) = keep_shortcut_if_free(registry, tool);
+            if let Some(why) = taken {
+                loaded
+                    .problems
+                    .push(format!("The {} module: {why}", module.name));
+            }
             if registry.get(id).is_some() {
                 loaded.problems.push(format!(
                     "The {} module's tool {id} is there twice",
@@ -165,9 +225,6 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
                 let about: &'static str = Box::leak(def.tooltip.clone().into_boxed_str());
                 brought.abouts.insert(id, about);
             }
-            if let Some(icon) = placement.icon.clone() {
-                brought.icons.push(icon);
-            }
             if let Err(why) = place(toolbar, &placement) {
                 loaded
                     .problems
@@ -182,6 +239,12 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
             settings: read.file.settings.clone(),
         };
         brought.settings.push((asked, read.settings.clone()));
+        // every picture in its folder, its help's and its themes' apart (they are found there)
+        brought
+            .icons
+            .extend(pictures_under(&read.folder, &read.id, &[HELP, THEMES]));
+        brought.folders.push((read.id.clone(), read.folder.clone()));
+        brought.tips.extend(tips_of(&read));
         loaded.modules.push(read);
     }
     // added to what is kept, never in place of it: the app reads its modules once
@@ -189,8 +252,100 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
         kept.abouts.extend(brought.abouts);
         kept.icons.extend(brought.icons);
         kept.settings.extend(brought.settings);
+        kept.folders.extend(brought.folders);
+        kept.tips.extend(brought.tips);
     }
     loaded
+}
+
+/// `tool` with the shortcut it suggests, unless that is not a shortcut or another action
+/// already has it; then without, and why, worded for the user.
+fn keep_shortcut_if_free(
+    registry: &Registry,
+    tool: powerwhittle_modules::ModuleTool,
+) -> (powerwhittle_modules::ModuleTool, Option<String>) {
+    use powerwhittle_core::DynCommand as _;
+    let wanted = tool.meta().shortcut;
+    if wanted.is_empty() {
+        return (tool, None);
+    }
+    let Some(keys) = crate::shortcut::parse(wanted) else {
+        let why = format!("{} has no shortcut: \"{wanted}\" is not a key", tool.id());
+        return (tool.without_shortcut(), Some(why));
+    };
+    let commands = registry.iter().map(|c| (c.id(), c.meta().shortcut));
+    let built_ins = crate::app::built_ins::BUILT_INS
+        .iter()
+        .map(|b| (b.id, b.keys));
+    let holder = commands
+        .chain(built_ins)
+        .find(|(_, other)| crate::shortcut::parse(other) == Some(keys))
+        .map(|(id, _)| id);
+    match holder {
+        Some(holder) => {
+            let why = format!(
+                "{} has no shortcut: {wanted} is {holder}'s. Give it one in Edit ▸ Options ▸ \
+                 Mouse and Shortcuts",
+                tool.id()
+            );
+            (tool.without_shortcut(), Some(why))
+        }
+        None => (tool, None),
+    }
+}
+
+/// Module `module`'s tips, its words and pictures made to last as long as the app.
+fn tips_of(module: &Module) -> Vec<Tip> {
+    let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+    module
+        .file
+        .tips
+        .iter()
+        .map(|tip| {
+            let tool = tip
+                .tool
+                .as_ref()
+                .and_then(|t| module.file.tools.iter().find(|d| &d.id == t));
+            let command = tool.map(|t| leak(powerwhittle_modules::command_id(&module.id, &t.id)));
+            let picture = match (&tip.picture, command) {
+                (Some(file), _) => TipPicture::Scene(leak(format!("modules/{}/{file}", module.id))),
+                (None, Some(command)) => TipPicture::Tool(command),
+                (None, None) => TipPicture::Scene(""),
+            };
+            Tip {
+                text: leak(tip.text.clone()),
+                picture,
+                // a tip about no tool says more where modules are explained
+                topic: command.unwrap_or("addons"),
+                toolpaths: tool.is_some_and(|t| t.page == PageKind::Toolpaths),
+            }
+        })
+        .collect()
+}
+
+/// Every picture (`.svg`, `.png`, `.bmp`) under `dir`, but not in the folders named `skip`,
+/// keyed `modules/<id>/<its place under dir>`.
+fn pictures_under(dir: &Path, id: &str, skip: &[&str]) -> Vec<(String, PathBuf)> {
+    every_file_under(dir)
+        .into_iter()
+        .filter(|f| {
+            f.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| matches!(e, "svg" | "png" | "bmp"))
+        })
+        .filter_map(|file| {
+            let rel: Vec<String> = file
+                .strip_prefix(dir)
+                .ok()?
+                .components()
+                .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                .collect();
+            if rel.len() > 1 && skip.contains(&rel[0].as_str()) {
+                return None;
+            }
+            Some((format!("modules/{id}/{}", rel.join("/")), file))
+        })
+        .collect()
 }
 
 /// Where a module keeps its words: `words/<language>.ftl` (`words/en.ftl`, `words/ru.ftl`).

@@ -63,6 +63,7 @@ fn a_modules_tools_join_their_groups_and_are_named_and_described_like_any_tool()
     ]
     .concat();
     let dir = addons_with("placed", &[("frames", true, &tools)]);
+    std::fs::write(dir.join("frames/frame.png"), "picture").unwrap();
     let mut registry = Registry::default();
     let mut toolbar = Toolbar::new();
     let loaded = load(&mut registry, &mut toolbar, &from_addons(&dir));
@@ -259,5 +260,119 @@ fn what_is_typed_in_options_modules_reaches_the_modules_tools() {
     options.modules.set("keyed", "api_key", true, "");
     options.apply();
     assert!(loaded.modules[0].settings.read().unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_module_brings_its_pictures_3d_icons_tips_and_shortcuts_with_it() {
+    let tools = [
+        tool("frame", "design", "Create Vectors", None).replace(
+            "form = \"create\"\n",
+            "form = \"create\"\nshortcut = \"Ctrl+Alt+Shift+F9\"\n",
+        ),
+        tool("bore", "toolpaths", "Holes", None).replace(
+            "form = \"create\"\n",
+            "form = \"create\"\nshortcut = \"Ctrl+Alt+Shift+F9\"\n",
+        ),
+        "[[tip]]\ntext = \"**Frame** draws round anything.\"\ntool = \"frame\"\n\
+         [[tip]]\ntext = \"Bore holes too.\"\ntool = \"bore\"\npicture = \"tips/bore.svg\"\n"
+            .to_owned(),
+    ]
+    .concat();
+    let dir = addons_with("whole", &[("whole", true, &tools)]);
+    let folder = dir.join("whole");
+    for file in [
+        "frame.png",
+        "pictures/gap.svg",
+        "tips/bore.svg",
+        "themes/3d/frame.png",
+    ] {
+        let path = folder.join(file);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "picture").unwrap();
+    }
+    std::fs::create_dir_all(folder.join("help/pictures")).unwrap();
+    std::fs::write(folder.join("help/pictures/step.png"), "picture").unwrap();
+
+    let mut registry = Registry::default();
+    let loaded = load(&mut registry, &mut Toolbar::new(), &from_addons(&dir));
+
+    // every picture it brings is found by its key: icons, form and tip pictures alike
+    let pictures = icon_files();
+    for key in ["frame.png", "pictures/gap.svg", "tips/bore.svg"] {
+        let key = format!("modules/whole/{key}");
+        assert!(pictures.iter().any(|(k, _)| *k == key), "{key}");
+    }
+    assert!(
+        !pictures
+            .iter()
+            .any(|(k, _)| k.contains("whole/help/") || k.contains("whole/themes/")),
+        "help and theme pictures are found where they belong"
+    );
+    assert_eq!(
+        themed_files("icons-3d/3d"),
+        [(
+            "modules/whole/frame.png".to_owned(),
+            folder.join("themes/3d/frame.png")
+        )]
+    );
+    assert_eq!(themed_files("icons-3d/3d-angled"), []);
+
+    // the first takes the key it asks for; the second finds it taken and says so
+    let shortcut = |id: &str| registry.get(id).unwrap().meta().shortcut;
+    assert_eq!(shortcut("module_whole_frame"), "Ctrl+Alt+Shift+F9");
+    assert_eq!(shortcut("module_whole_bore"), "");
+    assert!(
+        loaded
+            .problems
+            .iter()
+            .any(|p| p.contains("module_whole_bore has no shortcut")
+                && p.contains("module_whole_frame's")),
+        "{:?}",
+        loaded.problems
+    );
+
+    let tips: Vec<Tip> = tips()
+        .into_iter()
+        .filter(|t| t.topic.starts_with("module_whole_"))
+        .collect();
+    assert_eq!(
+        tips,
+        [
+            Tip {
+                text: "**Frame** draws round anything.",
+                picture: TipPicture::Tool("module_whole_frame"),
+                topic: "module_whole_frame",
+                toolpaths: false,
+            },
+            Tip {
+                text: "Bore holes too.",
+                picture: TipPicture::Scene("modules/whole/tips/bore.svg"),
+                topic: "module_whole_bore",
+                toolpaths: true,
+            },
+        ]
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_shortcut_a_built_in_action_has_stays_with_it() {
+    let tools = tool("frame", "design", "Create Vectors", None).replace(
+        "form = \"create\"\n",
+        "form = \"create\"\nshortcut = \"F4\"\n",
+    );
+    let dir = addons_with("taken", &[("taken", true, &tools)]);
+    let mut registry = Registry::default();
+    let loaded = load(&mut registry, &mut Toolbar::new(), &from_addons(&dir));
+    assert_eq!(
+        registry.get("module_taken_frame").unwrap().meta().shortcut,
+        ""
+    );
+    assert!(
+        loaded.problems[0].contains("F4 is snap_options's"),
+        "{:?}",
+        loaded.problems
+    );
     let _ = std::fs::remove_dir_all(dir);
 }

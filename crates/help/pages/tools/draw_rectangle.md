@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-04
 see-also: draw_circle, select, profile_toolpath
 ---
 
@@ -29,3 +29,6 @@ Next, make a toolpath for it: a [Profile](help:profile_toolpath) cuts it out, a 
 corner to the opposite one) or **Center** (out from the middle, the same distance each way; see
 [Draw Rectangle from Center](help:draw_rectangle_from_center)). The button opens the way you
 picked last.
+
+While you drag, hold **Shift** for a square, **Alt** to draw out from the middle, or
+**Ctrl** to turn snapping off (on, if it is off).

@@ -238,7 +238,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_node_edit()),
     act("transform", "Transform", "Transform: click an object to move, size or rotate it with handles you drag; click it again to switch between sizing and rotating")
         .run(|a, _| a.toggle_transform()),
-    act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centres as drawing does; hold Shift to place them freely), or click an object to see its size")
+    act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centres as drawing does; hold Ctrl to place them freely), or click an object to see its size")
         .run(|a, _| a.pick_view_tool(ViewTool::Measure)),
     act("print", "Print to PDF", "Print to PDF: opens the 2D view as a PDF in your PDF viewer, to check and print from there").window()
         .run(|a, _| a.print_drawing()),

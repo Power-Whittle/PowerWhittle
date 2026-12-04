@@ -32,7 +32,7 @@ see-also: draw_circle, draw_curve, span_to_arc
 
 6. To change an arc you've drawn, select it on its own. It shows a square on each end and a
    circle half way round instead of the box. Drag any of them: the arc redraws as you go
-   and snaps like drawing does (hold **Shift** to place it freely). The other two stay put.
+   and snaps like drawing does (hold **Ctrl** to place it freely). The other two stay put.
    To move, scale or turn the arc, use [Transform](help:transform).
 
 ## Good to know

@@ -198,6 +198,15 @@ fn planned(doc: &Document, list: &CutList, plan: &Plan) -> Vec<Planned> {
                 name: super::diagram::title(&names, p),
             })
             .collect();
+        // a slab's edge, for reference on the Saw layer
+        if let Some(s) = stock.filter(|s| s.outline.len() >= 3) {
+            let points: Vec<Point> = s.outline.iter().map(|[x, y]| Point::new(*x, *y)).collect();
+            parts.push(Part {
+                paths: vec![Path::polyline(&points, true)],
+                kind: Kind::Saw,
+                name: tr!("clo-slab-edge"),
+            });
+        }
         parts.extend(sheet.blanks.iter().map(|b| Part {
             paths: vec![rectangle(&b.at)],
             kind: Kind::Saw,

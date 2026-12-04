@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-04
 see-also: move_node, node_edit, smooth_point
 ---
 
@@ -19,4 +19,5 @@ same amount, keeping their places to each other.
 ## Good to know
 
 - Shift-click a node to add it to the picked ones.
+- The shape redraws as you drag, so you see where the nodes go before you let go.
 - See [Node Edit](help:node_edit).

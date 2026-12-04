@@ -39,6 +39,14 @@ impl CutCraftApp {
             .map_or(clo::DEFAULT_BIT, |t| t.tool.diameter)
     }
 
+    /// The units the Cut List Optimizer shows lengths in: its own choice, or the job's.
+    fn clo_units(&self) -> powerwhittle_core::document::Units {
+        self.options
+            .cut_list_optimizer
+            .units
+            .resolve(self.doc.job.units)
+    }
+
     /// The active machine's bed, mm, when it gives one.
     fn clo_bed(&self) -> Option<(f64, f64)> {
         self.machines
@@ -60,7 +68,7 @@ impl CutCraftApp {
         };
         let mut settings = self.options.cut_list_optimizer.clone();
         let installed = self.addons.dir().and_then(clo::find).is_some();
-        let (bit, bed, units) = (self.clo_bit(), self.clo_bed(), self.doc.job.units);
+        let (bit, bed, units) = (self.clo_bit(), self.clo_bed(), self.clo_units());
         let out_of_date = self.clo.planned_for.as_ref().is_some_and(|(l, s)| {
             (&l.pieces, &l.stock) != (&list.pieces, &list.stock) || *s != settings
         });
@@ -94,10 +102,21 @@ impl CutCraftApp {
         );
         self.clo.open = open;
         for ask in &asks {
-            if let window::Ask::Areas(i) = ask
-                && let Some(s) = list.stock.get(*i)
-            {
-                self.clo.areas = Some(area_editor::Editor::new(s.id.clone()));
+            match ask {
+                window::Ask::Areas(i) => {
+                    if let Some(s) = list.stock.get(*i) {
+                        self.clo.areas = Some(area_editor::Editor::new(s.id.clone()));
+                    }
+                }
+                window::Ask::SlabFromPhoto(i) => {
+                    if let Some(s) = list.stock.get(*i) {
+                        let mut ed = area_editor::Editor::new(s.id.clone());
+                        ed.mode = area_editor::Mode::Slab;
+                        self.clo_load_photo(&mut ed, &mut list);
+                        self.clo.areas = Some(ed);
+                    }
+                }
+                _ => {}
             }
         }
         self.cut_list_areas_window(ctx, &mut list, settings.area_margin);
@@ -139,7 +158,7 @@ impl CutCraftApp {
             window::Ask::PrintPlan => self.clo_print(),
             window::Ask::ExportCsv => self.clo_export_csv(),
             // opened where the cut list being edited is at hand
-            window::Ask::Areas(_) => {}
+            window::Ask::Areas(_) | window::Ask::SlabFromPhoto(_) => {}
             window::Ask::ShowOnCanvas(id) => {
                 let id = powerwhittle_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
@@ -154,7 +173,7 @@ impl CutCraftApp {
         let Some(mut ed) = self.clo.areas.take() else {
             return;
         };
-        let units = self.doc.job.units;
+        let units = self.clo_units();
         let title = list
             .stock
             .iter()
@@ -204,9 +223,21 @@ impl CutCraftApp {
         {
             Ok(photo) => {
                 let i = list.own_sheet(i);
-                list.stock[i].photo = Some(photo);
-                ed.stock.clone_from(&list.stock[i].id);
-                ed.mode = area_editor::Mode::Pins;
+                let s = &mut list.stock[i];
+                s.photo = Some(photo);
+                ed.stock.clone_from(&s.id);
+                if s.slab.is_some() {
+                    // a slab's edge is found on its new photo straight away
+                    ed.mode = area_editor::Mode::Slab;
+                    if let Some(slab) = &mut s.slab {
+                        slab.edge.clear();
+                        slab.accepted = false;
+                        slab.measure = None;
+                    }
+                    ed.slab.error = clo::slab_editor::find(s).err();
+                } else {
+                    ed.mode = area_editor::Mode::Pins;
+                }
             }
             Err(e) => self
                 .status
@@ -300,7 +331,7 @@ impl CutCraftApp {
             .unwrap_or_else(|| self.doc.cut_list.clone());
         list.plan = Some(plan.clone());
         let html =
-            fmt_create_job_sheet::cut_list_page(&list, self.doc.job.units, &self.options.job_sheet);
+            fmt_create_job_sheet::cut_list_page(&list, self.clo_units(), &self.options.job_sheet);
         let path = std::env::temp_dir().join("powerwhittle-cut-list.html");
         let opened = powerwhittle_core::file::write_atomic(&path, html.as_bytes())
             .map_err(|e| format!("{}: {e}", path.display()))
@@ -324,7 +355,7 @@ impl CutCraftApp {
             .draft
             .clone()
             .unwrap_or_else(|| self.doc.cut_list.clone());
-        let csv = clo::plan_csv(&list, plan, self.doc.job.units);
+        let csv = clo::plan_csv(&list, plan, self.clo_units());
         let Some(path) =
             super::filtered_dialog(super::Dialog::Export("cut_list"), &self.registry).save_file()
         else {
@@ -394,7 +425,7 @@ impl CutCraftApp {
         };
         let read = std::fs::read_to_string(&path)
             .map_err(|e| e.to_string())
-            .and_then(|text| fmt_cut_list::read(&text, self.doc.job.units));
+            .and_then(|text| fmt_cut_list::read(&text, self.clo_units()));
         match read {
             Ok(entries) => {
                 let mut list = self
@@ -426,7 +457,7 @@ impl CutCraftApp {
             return;
         };
         let mut open = true;
-        let (units, bit) = (self.doc.job.units, self.clo_bit());
+        let (units, bit) = (self.clo_units(), self.clo_bit());
         let dirty = draft != self.options.cut_list_optimizer;
         let mut pressed = None;
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(32.0, 20.0));
