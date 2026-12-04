@@ -186,7 +186,7 @@ pub fn gesture_of(
         start: to_job(start)?,
         end: to_job(end)?,
         from_center: modifiers.alt,
-        constrain: modifiers.command,
+        constrain: modifiers.shift,
     };
     if stopped {
         Some(Gesture::Dropped {

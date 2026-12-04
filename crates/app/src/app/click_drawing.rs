@@ -33,6 +33,23 @@ impl CutCraftApp {
         pointer: Option<Point>,
     ) -> Vec<powerwhittle_core::geometry::Path> {
         match gesture {
+            // a curve's point being pulled out: the curve with it, and its handle
+            Some(Gesture::Dragging(drag)) if id == "draw_curve" => {
+                let (at, handle) = pulled(drag);
+                let mut pulling = self.clicks.clone();
+                pulling.pull(at, handle, drag.from_center);
+                let back = pulling
+                    .handles
+                    .last()
+                    .and_then(|h| h.before)
+                    .map(Point::from);
+                let line: Vec<Point> = back.into_iter().chain([at, handle]).collect();
+                pulling
+                    .preview(id, None)
+                    .into_iter()
+                    .chain([powerwhittle_core::geometry::Path::polyline(&line, false)])
+                    .collect()
+            }
             Some(Gesture::Dragging(drag)) if self.clicks.is_empty() => self.preview(id, drag),
             _ => self.clicks.preview(id, pointer),
         }
@@ -64,7 +81,7 @@ impl CutCraftApp {
             return;
         }
         if key(Key::Backspace) {
-            self.clicks.points.pop();
+            self.clicks.back();
         }
         if id != "draw_curve" {
             return;
@@ -91,6 +108,11 @@ impl CutCraftApp {
                 return self.shift_click_shape(id, at, reach);
             }
             Some(Gesture::Click { at, .. }) => at,
+            // a curve's drag places a point with its handle pulled out
+            Some(Gesture::Dropped { drag, .. }) if id == "draw_curve" => {
+                let (at, handle) = pulled(drag);
+                return self.clicks.pull(at, handle, drag.from_center);
+            }
             Some(Gesture::Dropped { drag, .. }) if self.clicks.is_empty() => {
                 return self.draw(id, drag);
             }
@@ -132,4 +154,15 @@ impl CutCraftApp {
             self.status.set_message(&e);
         }
     }
+}
+
+/// Where a drag places a curve's point, and where its handle is pulled to (Shift: turned in
+/// steps round the point).
+fn pulled(drag: super::Drag) -> (Point, Point) {
+    let handle = if drag.constrain {
+        crate::clicked_shape::stepped(drag.start, drag.end)
+    } else {
+        drag.end
+    };
+    (drag.start, handle)
 }

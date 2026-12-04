@@ -121,8 +121,16 @@ impl CutCraftApp {
             at: powerwhittle_core::params::Xy::new(drag.start.x, drag.start.y),
             reach,
         };
-        let to = powerwhittle_core::params::Xy::new(drag.end.x, drag.end.y);
-        Some(serde_json::json!({ "from": from, "to": to }))
+        // Shift: the handle turns in steps round its node, keeping how far out it reaches
+        let node = handle_near(&self.doc.vectors[&vector], drag.start, reach)?.node;
+        let end = if drag.constrain {
+            crate::clicked_shape::stepped(node, drag.end)
+        } else {
+            drag.end
+        };
+        let to = powerwhittle_core::params::Xy::new(end.x, end.y);
+        // Alt: this side alone, a smooth point becoming a corner
+        Some(serde_json::json!({ "from": from, "to": to, "alone": drag.from_center }))
     }
 
     /// Move Nodes' params when `drag` starts on one of two or more picked nodes.

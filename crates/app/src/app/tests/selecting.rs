@@ -397,14 +397,10 @@ fn a_shape_changed_in_its_own_tool_inside_a_group_stays_in_the_group() {
 }
 
 #[test]
-fn dragging_the_move_cross_with_shift_or_ctrl_keeps_to_one_axis_in_select_mode() {
-    // Ctrl as the keyboard gives it: Ctrl, and the command key on this platform
-    let ctrl = Modifiers {
-        ctrl: true,
-        command: true,
-        ..Modifiers::NONE
-    };
-    for held in [Modifiers::SHIFT, ctrl] {
+fn dragging_the_move_cross_with_shift_keeps_to_one_axis_in_select_mode() {
+    // Ctrl flips snapping instead (Matthew, 2026-12-04: the keys most apps use)
+    let held = Modifiers::SHIFT;
+    {
         let mut h = Harness::new();
         h.rectangle(10.0, 10.0, 40.0, 40.0);
         h.frame(vec![]);

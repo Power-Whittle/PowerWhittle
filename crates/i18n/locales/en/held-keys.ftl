@@ -4,6 +4,7 @@
 held-keys-from-centre = { $keys }+drag: draw it out from its centre
 held-keys-square = { $keys }+drag: keep its sides equal
 held-keys-square-from-centre = { $keys }+drag: from its centre, sides equal
+held-keys-snap-flip = { $keys }+click or drag: snapping off while held (on, if it is off)
 held-keys-text-apart = { $keys }+click between letters or lines: move them apart
 held-keys-text-more = { $keys }+click between letters or lines: move them by more
 held-keys-text-every-pair = { $keys }+click between letters: every pair in the block

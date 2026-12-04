@@ -9,7 +9,7 @@ use egui::Modifiers;
 use powerwhittle_bug_report::hint::offer_held;
 use powerwhittle_i18n::tr;
 
-/// The drawing tools whose drag Alt starts from the centre and Ctrl keeps square.
+/// The drawing tools whose drag Alt starts from the centre and Shift keeps square.
 const BOX_DRAWN: [&str; 2] = ["draw_rectangle", "draw_ellipse"];
 
 /// Offers `key` (a Fluent message taking `$keys`) for holding `keys`.
@@ -27,22 +27,24 @@ impl CutCraftApp {
         match self.drawing_tool() {
             Some(id) if BOX_DRAWN.contains(&id) => {
                 offer(ctx, Modifiers::ALT, "held-keys-from-centre");
-                offer(ctx, Modifiers::COMMAND, "held-keys-square");
+                offer(ctx, Modifiers::SHIFT, "held-keys-square");
                 offer(
                     ctx,
-                    Modifiers::COMMAND | Modifiers::ALT,
+                    Modifiers::SHIFT | Modifiers::ALT,
                     "held-keys-square-from-centre",
                 );
+                offer(ctx, Modifiers::COMMAND, "held-keys-snap-flip");
             }
             Some("draw_text") => {
                 offer(ctx, Modifiers::SHIFT, "held-keys-text-apart");
                 offer(ctx, Modifiers::COMMAND, "held-keys-text-more");
                 offer(ctx, Modifiers::ALT, "held-keys-text-every-pair");
             }
+            Some(_) => offer(ctx, Modifiers::COMMAND, "held-keys-snap-flip"),
             None if matches!(self.view_tool, None | Some(ViewTool::Transform)) => {
                 self.offer_handle_keys(ctx, at, reach);
             }
-            _ => {}
+            None => {}
         }
     }
 
@@ -75,7 +77,6 @@ impl CutCraftApp {
             }
             Handle::Move => {
                 offer(ctx, Modifiers::SHIFT, "held-keys-move-axis");
-                offer(ctx, Modifiers::COMMAND, "held-keys-move-axis");
             }
         }
     }

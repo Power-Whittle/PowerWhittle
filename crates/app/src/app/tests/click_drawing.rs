@@ -95,24 +95,22 @@ fn clicking_a_curves_first_point_closes_it_and_double_clicking_the_last_ends_it(
 }
 
 #[test]
-fn dragging_out_an_arc_or_a_curve_shows_it_while_the_drag_goes_on() {
-    for tool in ["draw_arc", "draw_curve"] {
-        let h = clicking(tool);
-        let drag = Drag {
-            start: Point::new(10.0, 10.0),
-            end: Point::new(50.0, 10.0),
-            from_center: false,
-            constrain: false,
-        };
-        let shown = h.clicked_overlay(Some(Gesture::Dragging(drag)), drag.end);
-        assert!(
-            shown.iter().any(|p| p.start.distance(drag.start) < 1e-6
-                || p.segments
-                    .last()
-                    .is_some_and(|s| s.end().distance(drag.start) < 1e-6)),
-            "{tool}: the shape follows the drag: {shown:?}"
-        );
-    }
+fn dragging_out_an_arc_shows_it_while_the_drag_goes_on() {
+    let h = clicking("draw_arc");
+    let drag = Drag {
+        start: Point::new(10.0, 10.0),
+        end: Point::new(50.0, 10.0),
+        from_center: false,
+        constrain: false,
+    };
+    let shown = h.clicked_overlay(Some(Gesture::Dragging(drag)), drag.end);
+    assert!(
+        shown.iter().any(|p| p.start.distance(drag.start) < 1e-6
+            || p.segments
+                .last()
+                .is_some_and(|s| s.end().distance(drag.start) < 1e-6)),
+        "the arc follows the drag: {shown:?}"
+    );
 }
 
 #[test]
@@ -158,4 +156,40 @@ fn a_selected_arc_shows_its_own_handles_and_dragging_one_reshapes_it() {
     assert!(center.distance(Point::new(50.0, 57.5)) < 0.5, "{center:?}");
     // the same drag on a corner of the box it once had moves nothing (no box)
     assert!(!h.on_box_handle(Point::new(40.0, 60.0)), "no box on an arc");
+}
+
+#[test]
+fn dragging_a_curve_point_pulls_its_handle_out_live_and_shapes_the_curve() {
+    let mut h = clicking("draw_curve");
+    click(&mut h, 10.0, 10.0);
+    // pulling the second point's handle: the handle line shows, through the point
+    let drag = Drag {
+        start: Point::new(40.0, 10.0),
+        end: Point::new(50.0, 20.0),
+        from_center: false,
+        constrain: false,
+    };
+    let shown = h.clicked_overlay(Some(Gesture::Dragging(drag)), drag.end);
+    let handle = shown.last().expect("its handle shows");
+    assert!(
+        handle.start.distance(Point::new(30.0, 0.0)) < 1e-6,
+        "{handle:?}"
+    );
+    assert_eq!(handle.segments.last().unwrap().end(), drag.end);
+    let (from, to) = (h.at(40.0, 10.0), h.at(50.0, 20.0));
+    h.drag(from, to);
+    click(&mut h, 70.0, 10.0);
+    h.frame(vec![key(Key::Space)]);
+    let path = h.doc().vectors.values().last().expect("a curve drawn");
+    let [Segment::Cubic { c2, .. }, Segment::Cubic { c1, .. }] = path.segments[..] else {
+        panic!("two Béziers: {path:?}");
+    };
+    assert!(
+        c1.distance(Point::new(50.0, 20.0)) < 0.5,
+        "leaves along it: {c1:?}"
+    );
+    assert!(
+        c2.distance(Point::new(30.0, 0.0)) < 0.5,
+        "arrives along its mirror: {c2:?}"
+    );
 }
