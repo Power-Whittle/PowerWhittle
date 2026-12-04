@@ -35,8 +35,9 @@ says what it means, such as "halfway along a line or curve".
 | Square | **Material** | a corner or the center of the material |
 | Cross | **Guide**, **Lined up**, **Grid** | on a [guide line](help:guide_lines), lined up with a snap point, or on the grid |
 
-- To place a point **freely**, hold **Shift** while you click or drag. Snapping is off
-  while Shift is held.
+- To place a point **freely**, hold **Ctrl** while you click or drag. Snapping is off
+  while Ctrl is held. With every kind of snapping turned off, Ctrl does the opposite: it
+  snaps as the starting choices do, while it is held.
 - **Nearest** starts off because it catches the pointer anywhere along a line, so points
   land a hair from where you meant. Turn it on when you want a point *on* a line but not at
   any particular spot.

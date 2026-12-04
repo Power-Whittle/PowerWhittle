@@ -17,6 +17,24 @@ pub struct Params {
     pub points: Vec<Xy>,
     /// Join the last point back to the first, smoothly
     pub closed: bool,
+    /// Handles pulled out of points while drawing (a drag in the 2D view); a point without
+    /// any leaves and arrives as smoothly as its neighbours lead it
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(skip)]
+    pub handles: Vec<Handles>,
+}
+
+/// A point's own handles: where the curve arrives from and where it leaves towards.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct Handles {
+    /// Which point, counted from 0
+    pub point: usize,
+    /// The handle the curve arrives along, if the point has its own
+    #[serde(default)]
+    pub before: Option<Xy>,
+    /// The handle the curve leaves along, if the point has its own
+    #[serde(default)]
+    pub after: Option<Xy>,
 }
 
 impl Default for Params {
@@ -28,6 +46,7 @@ impl Default for Params {
                 Xy::new(110.0, 10.0),
             ],
             closed: false,
+            handles: vec![],
         }
     }
 }
@@ -53,7 +72,10 @@ impl Command for DrawCurve {
                 "a curve needs at least 2 points (3 to close)".into(),
             ));
         }
-        Ok(Change::add_and_select(doc, path(&pts, p.closed)))
+        Ok(Change::add_and_select(
+            doc,
+            path_with(&pts, p.closed, &p.handles),
+        ))
     }
 }
 
@@ -66,12 +88,25 @@ impl Interactive for DrawCurve {
                 Xy::new(drag.end.x, drag.end.y),
             ],
             closed: current.closed,
+            handles: vec![],
         }
     }
 }
 
 /// The smooth curve through `pts` (at least one), closed back to the first or not.
 pub fn path(pts: &[Point], closed: bool) -> Path {
+    path_with(pts, closed, &[])
+}
+
+/// [`path`], the points with their own `handles` leaving and arriving along them.
+pub fn path_with(pts: &[Point], closed: bool, handles: &[Handles]) -> Path {
+    let own = |i: usize, after: bool| {
+        handles
+            .iter()
+            .find(|h| h.point == i)
+            .and_then(|h| if after { h.after } else { h.before })
+            .map(Point::from)
+    };
     let n = pts.len();
     let at = |i: isize| {
         if closed {
@@ -84,9 +119,10 @@ pub fn path(pts: &[Point], closed: bool) -> Path {
     let segments = (0..spans.cast_signed())
         .map(|i| {
             let (a, b) = (at(i), at(i + 1));
+            let (from, to) = (i.cast_unsigned(), (i.cast_unsigned() + 1) % n);
             Segment::Cubic {
-                c1: a + (b - at(i - 1)) / 6.0,
-                c2: b - (at(i + 2) - a) / 6.0,
+                c1: own(from, true).unwrap_or_else(|| a + (b - at(i - 1)) / 6.0),
+                c2: own(to, false).unwrap_or_else(|| b - (at(i + 2) - a) / 6.0),
                 to: b,
             }
         })
@@ -106,6 +142,27 @@ mod tests {
     powerwhittle_core::contract_tests!(DrawCurve);
 
     #[test]
+    fn a_points_own_handles_shape_the_curve_there() {
+        let p = Params {
+            handles: vec![Handles {
+                point: 1,
+                before: Some(Xy::new(40.0, 70.0)),
+                after: Some(Xy::new(80.0, 50.0)),
+            }],
+            ..Params::default()
+        };
+        let path = drawn_path::<DrawCurve>(&p);
+        let [Segment::Cubic { c2, .. }, Segment::Cubic { c1, .. }] = path.segments[..] else {
+            panic!("two Béziers: {path:?}");
+        };
+        assert_eq!((c2, c1), (Point::new(40.0, 70.0), Point::new(80.0, 50.0)));
+        // old jobs, with no handles, read as before
+        let old: Params =
+            serde_json::from_value(serde_json::json!({ "points": [], "closed": false })).unwrap();
+        assert_eq!(old.handles.len(), 0);
+    }
+
+    #[test]
     fn the_curve_passes_through_every_point() {
         let path = drawn_path::<DrawCurve>(&Params::default());
         assert_eq!(path.segments.len(), 2);
@@ -119,6 +176,7 @@ mod tests {
         let one = Params {
             points: vec![Xy::new(0.0, 0.0)],
             closed: false,
+            handles: vec![],
         };
         assert!(rejection::<DrawCurve>(&one).contains("2 points"));
     }

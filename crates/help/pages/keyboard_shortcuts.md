@@ -102,7 +102,8 @@ start with. It is the one shortcut that can be a left click with Ctrl, Alt or Sh
 
 Hold Ctrl, Alt or Shift (or two of them) and the status bar at the foot of the window says
 what they do where the pointer is: over the drawing with Draw Rectangle open, Alt says
-"Alt+drag: draw it out from its centre"; over a selection's corner handle, it says how the
+"Alt+drag: draw it out from its centre" and Shift keeps its sides equal; with any drawing
+tool, Ctrl turns snapping off while held (on, if it is off); over a selection's corner handle, it says how the
 handle sizes it; over a form's **Close**, it names the click that keeps the form's settings.
 Let go and the status bar goes back to what it said. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
 cut and paste. See [Changing settings](help:settings) for Apply, Cancel and Close.

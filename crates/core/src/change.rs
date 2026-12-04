@@ -728,6 +728,18 @@ impl Change {
         })
     }
 
+    /// Paths this change creates or reshapes, each as it will be, with its id: to preview
+    /// an edit (a node or handle dragged) as well as a new shape.
+    pub fn shaped(&self) -> impl Iterator<Item = (EntityId, &Path)> {
+        self.edits.iter().filter_map(|e| match e {
+            Edit::Add { id, path }
+            | Edit::Replace {
+                id, after: path, ..
+            } => Some((*id, path)),
+            _ => None,
+        })
+    }
+
     /// Replaces `remove` with `add`, selecting what was added: the shape of every boolean,
     /// offset or join result. The results go on the layer of the first original removed (the
     /// current layer when nothing is), and a result identical to an original just keeps it.
