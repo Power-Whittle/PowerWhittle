@@ -39,6 +39,14 @@ impl CutCraftApp {
             .map_or(clo::DEFAULT_BIT, |t| t.tool.diameter)
     }
 
+    /// The units the Cut List Optimizer shows lengths in: its own choice, or the job's.
+    fn clo_units(&self) -> powerwhittle_core::document::Units {
+        self.options
+            .cut_list_optimizer
+            .units
+            .resolve(self.doc.job.units)
+    }
+
     /// The active machine's bed, mm, when it gives one.
     fn clo_bed(&self) -> Option<(f64, f64)> {
         self.machines
@@ -60,7 +68,7 @@ impl CutCraftApp {
         };
         let mut settings = self.options.cut_list_optimizer.clone();
         let installed = self.addons.dir().and_then(clo::find).is_some();
-        let (bit, bed, units) = (self.clo_bit(), self.clo_bed(), self.doc.job.units);
+        let (bit, bed, units) = (self.clo_bit(), self.clo_bed(), self.clo_units());
         let out_of_date = self.clo.planned_for.as_ref().is_some_and(|(l, s)| {
             (&l.pieces, &l.stock) != (&list.pieces, &list.stock) || *s != settings
         });
@@ -154,7 +162,7 @@ impl CutCraftApp {
         let Some(mut ed) = self.clo.areas.take() else {
             return;
         };
-        let units = self.doc.job.units;
+        let units = self.clo_units();
         let title = list
             .stock
             .iter()
@@ -300,7 +308,7 @@ impl CutCraftApp {
             .unwrap_or_else(|| self.doc.cut_list.clone());
         list.plan = Some(plan.clone());
         let html =
-            fmt_create_job_sheet::cut_list_page(&list, self.doc.job.units, &self.options.job_sheet);
+            fmt_create_job_sheet::cut_list_page(&list, self.clo_units(), &self.options.job_sheet);
         let path = std::env::temp_dir().join("powerwhittle-cut-list.html");
         let opened = powerwhittle_core::file::write_atomic(&path, html.as_bytes())
             .map_err(|e| format!("{}: {e}", path.display()))
@@ -324,7 +332,7 @@ impl CutCraftApp {
             .draft
             .clone()
             .unwrap_or_else(|| self.doc.cut_list.clone());
-        let csv = clo::plan_csv(&list, plan, self.doc.job.units);
+        let csv = clo::plan_csv(&list, plan, self.clo_units());
         let Some(path) =
             super::filtered_dialog(super::Dialog::Export("cut_list"), &self.registry).save_file()
         else {
@@ -394,7 +402,7 @@ impl CutCraftApp {
         };
         let read = std::fs::read_to_string(&path)
             .map_err(|e| e.to_string())
-            .and_then(|text| fmt_cut_list::read(&text, self.doc.job.units));
+            .and_then(|text| fmt_cut_list::read(&text, self.clo_units()));
         match read {
             Ok(entries) => {
                 let mut list = self
@@ -426,7 +434,7 @@ impl CutCraftApp {
             return;
         };
         let mut open = true;
-        let (units, bit) = (self.doc.job.units, self.clo_bit());
+        let (units, bit) = (self.clo_units(), self.clo_bit());
         let dirty = draft != self.options.cut_list_optimizer;
         let mut pressed = None;
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(32.0, 20.0));
