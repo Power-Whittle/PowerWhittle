@@ -764,7 +764,10 @@ say "not implemented yet".
   one that clashes with those already kept is refused, naming the one in the way (first
   come, first stay); Auto Constrain's snaps go through the same check. Every snap on a
   shape can be kept, Intersection, Nearest and Extension included. Help: constraints.md.
-  Not done: buttons to add the rules by hand (next).
+  Added by hand from the 2D view's right-click ▸ Constraints (only the rules that fit the
+  selection) or the Constraints ▾ drop-down beside Snaps ▾ (all six, greyed with what to
+  select or the clash reason); with two shapes the one picked last stays still (magenta,
+  Choose Which Stays Still… to change it). Not done: a rotation hold for Fixed shapes.
 - Toolpaths ▸ Create Job Sheet: an HTML page with the job layout, notes, material setup,
   toolpaths summary and each toolpath's tool, feeds and estimated time (the sections of
   Aspire's job setup sheet), with the home position and, double-sided, the side and flip.

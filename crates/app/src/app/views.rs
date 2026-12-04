@@ -759,6 +759,8 @@ impl CutCraftApp {
                     self.snap_toggles(ui, edge, &mut clicked);
                     // left of the toggles, so they stay where they were
                     self.snap_bar(ui);
+                    // and the Constraints drop-down left of Snaps, so it too moves nothing
+                    self.rule_bar(ui);
                 })
                 .response
                 .rect

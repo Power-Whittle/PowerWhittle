@@ -260,6 +260,12 @@ pub const SELECT_COMPONENT: &str = "select_component:";
 /// A guide action: then `props:<index>`, `lock:<index>`, `delete:<index>`, or `insert:h`,
 /// `insert:v` or `insert:a` (a horizontal, vertical or angled guide where the menu opened).
 pub const GUIDE: &str = "guide:";
+/// A constraint put on by hand: then the constraint, as JSON.
+pub const CONSTRAIN: &str = "constrain:";
+/// A constraint that does not fit what is selected: then its kind's label.
+pub const CONSTRAIN_UNFIT: &str = "constrain_unfit:";
+/// Choose which of two shapes a constraint leaves still.
+pub const CHOOSE_RULE_REFERENCE: &str = "choose_rule_reference";
 /// Save as Sculpting Brush on a component: then its id.
 pub const SAVE_BRUSH: &str = "save_brush:";
 

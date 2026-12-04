@@ -118,6 +118,24 @@ impl Harness {
         self.app.menus.selection_menu(&self.app.doc)
     }
 
+    /// The 2D view's right-click menu as it opens with the pointer at `at`: the selection
+    /// menu with the Constraints submenu.
+    pub(in super::super) fn selection_menu_at(&self, at: Option<Point>) -> Vec<gui::MenuItem> {
+        let mut items = self.app.menus.selection_menu(&self.app.doc);
+        self.app.add_rules_submenu(&mut items, at);
+        items
+    }
+
+    /// The Constraints drop-down's rules for the selection.
+    pub(in super::super) fn rule_dropdown(&self) -> Vec<gui::MenuItem> {
+        self.app.rule_items(None, true)
+    }
+
+    /// The shape a rule between two shapes leaves still.
+    pub(in super::super) fn rule_references(&self) -> Vec<EntityId> {
+        self.app.rule_references()
+    }
+
     /// The job as `doc` with `toolpath` picked, and nothing else going on: no undo, form,
     /// view tool or message, as a fresh start on that job.
     pub(in super::super) fn start_over_on(&mut self, doc: Document, toolpath: Option<EntityId>) {

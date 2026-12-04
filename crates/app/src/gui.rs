@@ -391,6 +391,9 @@ pub fn command_ids() -> impl Iterator<Item = &'static str> {
 /// What command `id` does (its crate's first sentence), for its tooltip and the status bar,
 /// in the language in use. See [`crate::tool_names::tooltip`].
 pub fn about(id: &str) -> Option<String> {
+    if id.starts_with(CONSTRAIN) {
+        return crate::app::rule_about(id);
+    }
     english_about(id).map(|english| crate::tool_names::tooltip(id, english))
 }
 

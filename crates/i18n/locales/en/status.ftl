@@ -264,3 +264,14 @@ status-click-to-measure = click a vector, or drag between two points
 ## Drawing tools with no step of their own
 # $about: what the tool does (its tooltip).
 status-drag-in-the-view = { $about }: drag in the view
+status-rule-added = { $kind } added: kept until you free it. To free it, click its mark and press Delete
+rules-select-line = Select one straight line first. On a shape with several sides, right-click the side you mean
+rules-select-two-lines = Select two straight lines first
+rules-select-two-alike = Select two straight lines, or two circles or arcs, first
+rules-select-two-round = Select two circles or arcs first
+rules-select-one = Select one shape first, or one node in Node Edit
+rules-select-two = Select two shapes first
+rules-about = { $kind }: { $means }. Kept until you free it.{ $still }
+rules-about-still = { " " }The magenta shape stays still and the other one moves.
+rules-choose-hover = Click the shape that should stay still. Otherwise the shape you picked last stays still.
+status-choose-rule-reference = Click the shape that should stay still (it turns magenta). Esc stops choosing.
