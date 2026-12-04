@@ -18,6 +18,13 @@ const PIECE: u64 = 64 * 1024;
 #[serde(transparent)]
 pub struct Fingerprint(String);
 
+impl Fingerprint {
+    /// The size of the file it was made from.
+    pub fn size(&self) -> Option<u64> {
+        self.0.split_once('-')?.0.parse().ok()
+    }
+}
+
 /// What a file looked like when it was last fingerprinted: when it changes, the file is
 /// fingerprinted again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,9 +76,9 @@ pub fn of(path: &Path) -> std::io::Result<Fingerprint> {
     Ok(Fingerprint(format!("{size}-{hex}")))
 }
 
-/// A file fingerprinted: where, what it looked like, and its fingerprint (`None`: it
-/// couldn't be read).
-pub type Done = (PathBuf, Seen, Option<Fingerprint>);
+/// A file fingerprinted: where, what it looked like, its fingerprint (`None`: it couldn't
+/// be read), and what the quick check found wrong with it.
+pub type Done = (PathBuf, Seen, Option<Fingerprint>, Option<super::Damage>);
 
 /// The way to the fingerprinting thread: files to fingerprint in, files done out.
 type Work = (mpsc::Sender<(PathBuf, Seen)>, mpsc::Receiver<Done>);
@@ -112,7 +119,7 @@ impl Fingerprinter {
             return vec![];
         };
         let done: Vec<Done> = receive.try_iter().collect();
-        for (file, _, _) in &done {
+        for (file, ..) in &done {
             self.waiting.remove(file);
         }
         done
@@ -143,7 +150,11 @@ fn start(ctx: Option<egui::Context>) -> Option<Work> {
         .spawn(move || {
             for (file, seen) in asked {
                 let fingerprint = of(&file).ok();
-                if send.send((file, seen, fingerprint)).is_err() {
+                let damage = fingerprint
+                    .is_some()
+                    .then(|| super::health::quick(&file))
+                    .flatten();
+                if send.send((file, seen, fingerprint, damage)).is_err() {
                     break;
                 }
                 if let Some(ctx) = &ctx {
@@ -215,8 +226,8 @@ mod tests {
         assert_eq!(
             done,
             [
-                (a.clone(), seen_a, Some(of(&a).unwrap())),
-                (gone, gone_seen, None)
+                (a.clone(), seen_a, Some(of(&a).unwrap()), None),
+                (gone, gone_seen, None, None)
             ]
         );
         assert!(!work.busy());

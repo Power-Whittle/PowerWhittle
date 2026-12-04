@@ -6,6 +6,7 @@
 
 pub(crate) mod index;
 mod listing;
+mod missing;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
@@ -137,9 +138,11 @@ pub struct Clipart {
     pub selected: Vec<PathBuf>,
     /// The file a Shift+click picks from.
     anchor: Option<PathBuf>,
-    /// What is known of each file by its contents: its tags.
+    /// What is known of each file by its contents: its tags, and whether it is damaged.
     index: index::Index,
     fingerprints: index::Fingerprinter,
+    /// Check This File: the files being read through in the background.
+    checking: Option<mpsc::Receiver<missing::Checks>>,
     /// Add Tag: the files being tagged, and the tag as typed so far.
     tagging: Option<(Vec<PathBuf>, String)>,
     /// Kept between readings, so each picture's colours are read once.
@@ -171,15 +174,21 @@ pub enum Show {
     #[default]
     Everything,
     Only(Kind),
+    /// Files the Library knew that are gone.
+    Missing,
+    /// Files a check found damaged.
+    Damaged,
 }
 
 impl Show {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 7] = [
         Self::Everything,
         Self::Only(Kind::Model),
         Self::Only(Kind::Drawing),
         Self::Only(Kind::Picture),
         Self::Only(Kind::DepthMap),
+        Self::Missing,
+        Self::Damaged,
     ];
 
     fn label(self) -> String {
@@ -189,6 +198,8 @@ impl Show {
             Self::Only(Kind::Drawing) => tr!("clipart-show-drawings"),
             Self::Only(Kind::Picture) => tr!("clipart-show-pictures"),
             Self::Only(Kind::DepthMap) => tr!("clipart-show-depth-maps"),
+            Self::Missing => tr!("clipart-show-missing"),
+            Self::Damaged => tr!("clipart-show-damaged"),
         }
     }
 }
@@ -220,6 +231,8 @@ struct Entry {
     kind: Kind,
     /// Its size and when it was changed, for the index; `None` if they can't be read.
     seen: Option<index::Seen>,
+    /// Gone: where the Library last saw a file it knew.
+    missing: bool,
 }
 
 /// What the tab asks the app to do.
@@ -237,6 +250,8 @@ pub enum Picked {
     Locate(PathBuf),
     /// Delete from Disk: these files (models with their pictures), once confirmed.
     Delete(Vec<PathBuf>),
+    /// Find It Again: look for this missing file in a folder to be picked.
+    FindAgain(PathBuf),
 }
 
 /// Which level Add to Level puts clipart on.
@@ -392,6 +407,7 @@ impl Clipart {
     /// Takes in the folders read in the background, and starts reading them again once
     /// they've changed, a file was deleted, or it's been [`RELIST`] since.
     fn refresh(&mut self, ctx: &egui::Context, importable: &Importable) {
+        self.checked();
         if let Err(e) = self.learn() {
             self.trouble = Some(e);
         }
@@ -450,6 +466,14 @@ impl Clipart {
             .collect();
         let read = if listing.full { &[][..] } else { &reached[..] };
         let new = self.index.listed(&listed, read, &roots);
+        let mut listing = listing;
+        // only once every file found is fingerprinted: one moved isn't missing meanwhile
+        if new.is_empty() && !self.fingerprints.busy() {
+            let gone = self.index.missing();
+            let gone = gone.iter().map(|p| missing::here(p, &reached));
+            listing.entries.extend(gone.map(missing::entry));
+            listing.entries.sort_by(|a, b| a.file.cmp(&b.file));
+        }
         // files gone since (deleted or moved elsewhere) are no longer picked
         let there: HashSet<&Path> = (listing.entries.iter()).map(|e| e.file.as_path()).collect();
         self.selected.retain(|f| there.contains(f.as_path()));
@@ -469,8 +493,8 @@ impl Clipart {
         let (reached, shared) = reached(&roots, shared.as_ref());
         let new = self.read((roots, listing, greys, found, reached, shared));
         self.fingerprints.ask(None, new);
-        for (file, seen, fingerprint) in self.fingerprints.wait() {
-            self.index.learn(&file, seen, fingerprint);
+        for (file, seen, fingerprint, damage) in self.fingerprints.wait() {
+            self.index.learn(&file, seen, fingerprint, damage);
         }
     }
 
@@ -478,8 +502,8 @@ impl Clipart {
     /// Options, saving what was learnt now and then.
     fn learn(&mut self) -> Result<(), String> {
         let done = self.fingerprints.done();
-        for (file, seen, fingerprint) in done {
-            self.index.learn(&file, seen, fingerprint);
+        for (file, seen, fingerprint, damage) in done {
+            self.index.learn(&file, seen, fingerprint, damage);
         }
         if self.index.place() != index::place() {
             self.again = true;
@@ -894,7 +918,9 @@ fn files(
     let shown: Vec<&Entry> = (here.iter().copied())
         .filter(|e| match clipart.show {
             Show::Everything => true,
-            Show::Only(kind) => clipart.kind(e) == kind,
+            Show::Only(kind) => !e.missing && clipart.kind(e) == kind,
+            Show::Missing => e.missing,
+            Show::Damaged => clipart.index.damage(&e.file).is_some(),
         })
         .filter(|e| {
             wanted.is_empty()
@@ -1105,8 +1131,15 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     let file = &tile.entry.file;
     let label = name(file);
     ui.set_width(tile.edge);
+    if tile.entry.missing {
+        return missing::tile(ui, clipart, tile);
+    }
     let chosen = clipart.selected.contains(file);
     let (thumbnail, trouble) = thumbnail(ui, &mut clipart.previews, tile.entry, tile.edge, chosen);
+    let damage = clipart.index.damage(file);
+    if damage.is_some() {
+        missing::mark(ui, thumbnail.rect);
+    }
     let thumbnail = thumbnail.interact(egui::Sense::click_and_drag());
     thumbnail.dnd_set_drag_payload(file.clone());
     let caption = ui.add(
@@ -1146,6 +1179,9 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     for response in [thumbnail, caption] {
         response.on_hover_ui(|ui| {
             enlarged(ui, clipart, tile.entry, &tags, trouble.as_deref());
+            if let Some(damage) = damage {
+                ui.colored_label(ui.visuals().error_fg_color, missing::says(damage));
+            }
         });
     }
     if picked.is_some() {
@@ -1252,6 +1288,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     {
         picked = Some(Picked::Locate(tile.entry.file.clone()));
     }
+    missing::check_button(ui, clipart, &files, count("clipart-menu-check"));
     if ui.button(count("clipart-menu-add-tag")).clicked() {
         clipart.tagging = Some((files.clone(), String::new()));
     }

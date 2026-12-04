@@ -41,3 +41,27 @@ library folder**. Each computer then writes its own file into a hidden
 computers change the same file's tags, the later change wins. A folder PowerWhittle can't
 write to keeps its part in the settings folder instead.
 
+
+## Missing and damaged files
+
+When a file the Library knew is gone from a library folder, its tile stays where it was,
+greyed and marked **Missing**, with its tags kept. If the file turns up in any library folder,
+even renamed, the Library finds it by what is in it and the tile comes back by itself.
+Right-click a missing tile for:
+
+- **Find It Again…** to pick a folder to look through. The file is found by what is in it,
+  whatever it is called now. Found outside the library, its folder is added to the library.
+- **Locate Last Folder** to open the folder it was last seen in.
+- **Forget** to let it go, tags and all. Nothing on disk changes.
+
+A network share that can't be reached shows as one message saying so, not as a tile for
+every file on it.
+
+The Library also checks each file quickly as it first sees it. A file that is empty, cut
+short while downloading or copying, has no triangles, or is a picture that won't open gets a
+red **!** in its corner; rest the pointer on it to see what is wrong and how to fix it. To read
+a file all the way through, right-click it and choose **Check This File** (pick several to
+check them all). That also finds models with broken points, and says how many open edges a
+model has: a relief with no back has many, and is fine.
+
+Pick **Missing** or **Damaged** in the Show list above the tiles to see only those.

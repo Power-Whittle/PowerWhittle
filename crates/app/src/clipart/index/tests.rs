@@ -20,7 +20,7 @@ fn read(index: &mut Index, root: &Path) {
     }
     let roots = [root.to_path_buf()];
     for (file, seen) in index.listed(&listed, &roots, &roots) {
-        index.learn(&file, seen, fingerprint::of(&file).ok());
+        index.learn(&file, seen, fingerprint::of(&file).ok(), None);
     }
 }
 
@@ -156,7 +156,7 @@ fn unreadable_files_wait_for_a_change() {
         size: 5,
         modified: 1,
     };
-    index.learn(&file, was, None);
+    index.learn(&file, was, None, None);
     let roots = [root.clone()];
     let asked = index.listed(&[(file.clone(), Some(was))], &roots, &roots);
     assert_eq!(asked, []);
@@ -280,6 +280,7 @@ fn a_folder_not_written_keeps_it_in_settings() {
             modified: 1,
         },
         fingerprint::of(&store).ok(),
+        None,
     );
     index.add_tag(std::slice::from_ref(&file), "bird").unwrap();
     let settings: Saved = serde_json::from_slice(&std::fs::read(&store).unwrap()).unwrap();
