@@ -1,4 +1,4 @@
-- Releases are numbered now: this is Release 1
-- Cut List Optimizer: plan sheets, with photos and scrap areas
-- Click a selected vector again to edit its nodes
-- Tabs, pockets and 3D Roughing cut cleaner and lift less
+- Mark reference shapes with Ctrl+click, and fix Trim with several shapes
+- Show the reference shape magenta, with Choose in the form
+- Library index keeps tags with files by their contents
+- Modules, tools from outside that blend in with PowerWhittle's own
