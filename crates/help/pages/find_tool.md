@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-04
 see-also: finding_help, keyboard_shortcuts, interface_layout
 icon: view/zoom_box.png
 ---

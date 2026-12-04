@@ -40,13 +40,49 @@ fn arc(path: &Path, span: usize) -> Option<(Point, f64)> {
 impl Constraint {
     /// Line span `span` of `vector` kept level: its far end keeps its start's height.
     pub fn horizontal(path: &Path, vector: EntityId, span: usize) -> Option<Self> {
-        Self::on_line(path, vector, span, |node| Anchor::Level { vector, node })
+        Self::level(path, vector, span, true, false)
     }
 
     /// Line span `span` of `vector` kept upright: its far end stays straight above or
     /// below its start.
     pub fn vertical(path: &Path, vector: EntityId, span: usize) -> Option<Self> {
-        Self::on_line(path, vector, span, |node| Anchor::Plumb { vector, node })
+        Self::level(path, vector, span, true, false).map(|c| Self {
+            to: match c.to {
+                Anchor::Level { vector, node } => Anchor::Plumb { vector, node },
+                other => other,
+            },
+            ..c
+        })
+    }
+
+    /// Line span `span` of `vector` kept level (`plumb`: upright) by moving its far end
+    /// (`far`), else its start end, the other end staying where it is.
+    pub fn level(
+        path: &Path,
+        vector: EntityId,
+        span: usize,
+        far: bool,
+        plumb: bool,
+    ) -> Option<Self> {
+        line(path, span)?;
+        let end = span_end_node(path, span)?;
+        let (node, other) = if far { (end, span) } else { (span, end) };
+        let to = if plumb {
+            Anchor::Plumb {
+                vector,
+                node: other,
+            }
+        } else {
+            Anchor::Level {
+                vector,
+                node: other,
+            }
+        };
+        Some(Self {
+            vector,
+            pin: Pin::Node { node },
+            to,
+        })
     }
 
     /// Line span `span` of `vector` kept parallel to line span `other_span` of `other`.
@@ -188,6 +224,34 @@ pub(super) fn place(
         }
         Anchor::Concentric { vector, span } => arc(vectors.get(&vector)?, span).map(|a| a.0),
         _ => None,
+    }
+}
+
+/// The other end of the line a rule on kept node `node` of `c` is about: for Horizontal and
+/// Vertical the node it keeps level with (either end may be the kept one), else the node
+/// before it.
+pub(super) fn other_end(c: &Constraint, path: &Path, node: usize) -> Option<usize> {
+    match c.to {
+        Anchor::Level {
+            vector,
+            node: other,
+        }
+        | Anchor::Plumb {
+            vector,
+            node: other,
+        } if vector == c.vector => Some(other),
+        _ => node_before(path, node),
+    }
+}
+
+/// The span joining nodes `a` and `b` of `path`, either way round.
+pub(super) fn span_between(path: &Path, a: usize, b: usize) -> Option<usize> {
+    if span_end_node(path, a) == Some(b) {
+        Some(a)
+    } else if span_end_node(path, b) == Some(a) {
+        Some(b)
+    } else {
+        None
     }
 }
 

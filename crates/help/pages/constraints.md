@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 see-also: snapping, node_edit, guide_lines
 icon: snapping/geometry_snapping_on.png
 ---
@@ -16,9 +16,31 @@ and nothing is worked out again from a history of steps.
 - **Snaps.** With **Auto Constrain** on (it starts on), a point you draw onto a
   [snap](help:snapping) is kept there: on an end, a middle, a centre, a quadrant, a
   crossing, a point along a line, or on past a line's end.
-- **Rules between shapes.** Horizontal, Vertical, Parallel, Equal, Concentric and Fixed
-  (below) are kept the same way. Buttons to put these on by hand are coming in an update;
-  a job that already has them keeps them.
+- **Rules you put on.** Horizontal, Vertical, Parallel, Equal, Concentric and Fixed
+  (below), from the right-click menu or the **Constraints** ▾ drop-down.
+
+## Putting a rule on
+
+![Two lines picked, then Constraints ▸ Parallel: the line picked last stays still and the other turns to match](pictures/constraints-by-hand.svg)
+
+1. **Select** the shape, or the two shapes, the rule is about. For Parallel, Equal and
+   Concentric, pick the shape that should **stay still last**: it is drawn magenta.
+2. **Right-click** the shape. On a shape with several sides, right-click the side you mean.
+3. Point at **Constraints** and choose a rule. Only the rules that fit what you picked are
+   listed: two lines offer Parallel and Equal, two circles offer Equal and Concentric.
+
+The rule is put on straight away, and the shape moves to obey it. **Undo** takes it off
+again in one step.
+
+The **Constraints** ▾ drop-down at the top right of the 2D view, next to **Snaps** ▾, lists
+all six rules for the selection. A greyed one says why when you point at it: what to select
+first, or the rule already there that it would clash with. Its **Choose Which Stays Still…**
+item lets you click the shape that should stay still instead of the one you picked last.
+
+- **Fixed** holds the whole shape. To hold just one point, pick that node in
+  [Node Edit](help:node_edit) first.
+- **Horizontal** and **Vertical** move a line's far end. If that end is already held, they
+  move the start end instead. If both ends are held, the rule can't be added.
 
 ## The rules
 
@@ -26,7 +48,7 @@ and nothing is worked out again from a history of steps.
 
 | Rule | What it keeps |
 |---|---|
-| **Horizontal** | A straight line level: its far end keeps its start's height. |
+| **Horizontal** | A straight line level: one end keeps the other end's height. |
 | **Vertical** | A straight line straight up and down. |
 | **Parallel** | A straight line running the same way as another. It keeps its own length. |
 | **Equal** | Two straight lines the same length, or two circles or arcs the same size. A circle grows or shrinks about its own centre. |

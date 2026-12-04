@@ -4,8 +4,8 @@
 //! a point or shape another already holds as far as it can be held, or when it does not
 //! suit what it is put on. Those already there never move, pause or go.
 
-use super::held::{is_arc, is_line};
-use super::{Anchor, Constraint, Pin, node_before};
+use super::held::{is_arc, is_line, other_end, span_between};
+use super::{Anchor, Constraint, Pin};
 use crate::document::{Document, EntityId};
 use crate::geometry::Path;
 use std::collections::BTreeMap;
@@ -74,11 +74,11 @@ enum Claim {
     Whole(EntityId),
 }
 
-/// The span running to `node` of `vector`: from the shape when it is here, else (a shape
-/// being drawn) the span just before it.
-fn span_into(vectors: &BTreeMap<EntityId, Path>, vector: EntityId, node: usize) -> Option<usize> {
-    match vectors.get(&vector) {
-        Some(path) => node_before(path, node),
+/// The line span a rule on kept node `node` is about (see [`other_end`]): from the shape
+/// when it is here, else (a shape being drawn) the span just before the node.
+fn rule_span(c: &Constraint, vectors: &BTreeMap<EntityId, Path>, node: usize) -> Option<usize> {
+    match vectors.get(&c.vector) {
+        Some(path) => span_between(path, node, other_end(c, path, node)?),
         None => node.checked_sub(1),
     }
 }
@@ -87,7 +87,7 @@ fn claims(c: &Constraint, vectors: &BTreeMap<EntityId, Path>) -> Vec<Claim> {
     let v = c.vector;
     match c.pin {
         Pin::Node { node } => {
-            let span = span_into(vectors, v, node);
+            let span = rule_span(c, vectors, node);
             let (moves, also) = match c.to {
                 Anchor::Level { .. } | Anchor::Plumb { .. } | Anchor::Parallel { .. } => {
                     (1, span.map(|s| Claim::Direction(v, s)))
@@ -171,7 +171,7 @@ fn line_into(c: &Constraint, vectors: &BTreeMap<EntityId, Path>) -> Option<(Enti
     let Pin::Node { node } = c.pin else {
         return None;
     };
-    Some((c.vector, span_into(vectors, c.vector, node)?))
+    Some((c.vector, rule_span(c, vectors, node)?))
 }
 
 /// Whether `new` can join the job's constraints, or what it clashes with.

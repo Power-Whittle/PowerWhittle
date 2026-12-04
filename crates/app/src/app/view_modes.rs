@@ -502,6 +502,7 @@ impl CutCraftApp {
                     gui::keep_out_menu(&z.label(), machine, self.display.keep_out_labels)
                 });
                 items.extend(self.menus.selection_menu(&self.doc));
+                self.add_rules_submenu(&mut items, pressed);
                 items
             }
         };

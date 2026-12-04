@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -68,6 +68,10 @@ At the top right of the 2D view:
   **Auto Constrain**. Tick and untick as many as you like; the list stays open until you
   click elsewhere. These are the same settings as in Snapping Options, used straight away.
   The snaps on shapes are greyed while Geometry Snapping is off.
+- **Constraints** ▾, left of the snap bar, puts a rule on the selected shapes: keep a line
+  level or upright, two lines parallel or the same length, two circles on one centre or the
+  same size, or a shape where it is. The right-click menu has the same rules under
+  **Constraints**. See [Constraints](help:constraints).
 - **Geometry Snapping** (points on your shapes), **Smart Snapping** (lining up across or up
   and down with those points) and **Grid Snapping** switch the main kinds on and off. A
   pressed-in button is on.

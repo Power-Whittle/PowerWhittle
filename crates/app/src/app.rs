@@ -110,6 +110,10 @@ mod preview;
 mod rail_list;
 mod reach;
 mod reference_choice;
+mod rules_by_hand;
+pub(crate) use rules_by_hand::rule_about;
+#[cfg(test)]
+pub(crate) use rules_by_hand::rule_menu_names;
 mod reveal;
 mod sample;
 mod saving_checks;
@@ -948,6 +952,12 @@ pub(crate) struct CutCraftApp {
     /// Choose pressed in a tool's form: how many shapes the next clicks pick as the ones it
     /// works against (see `reference_choice`).
     choosing_reference: Option<usize>,
+    /// A Constraints menu was drawn this frame for two shapes: the one that stays still is
+    /// drawn magenta (see `rules_by_hand`).
+    rules_shown: std::cell::Cell<bool>,
+    /// Choose pressed in the Constraints drop-down: the shape chosen to stay still is kept
+    /// until a rule is added or the selection changes.
+    keep_rule_reference: bool,
     /// The window's GPU, when it draws with wgpu, for the 3D view to draw on (the headless
     /// tests have none and draw the meshes above).
     gpu_3d: Option<view3d::gpu::Gpu>,

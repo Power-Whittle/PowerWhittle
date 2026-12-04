@@ -221,6 +221,8 @@ impl CutCraftApp {
             placed: Vec::new(),
             picked_constraint: None,
             choosing_reference: None,
+            rules_shown: std::cell::Cell::new(false),
+            keep_rule_reference: false,
             model_tall: std::cell::Cell::new(None),
             notes_ui: super::notes_panel::NotesUi::default(),
             note_vars: std::cell::RefCell::new(None),
@@ -276,6 +278,12 @@ impl CutCraftApp {
             return (action.when)(self);
         }
         match id {
+            id if id.starts_with(gui::CONSTRAIN)
+                || id.starts_with(gui::CONSTRAIN_UNFIT)
+                || id == gui::CHOOSE_RULE_REFERENCE =>
+            {
+                self.rule_available(id)
+            }
             id if id.starts_with("open_recent:") || id.starts_with(gui::EDIT_POLYLINE) => true,
             id if id.starts_with(gui::REIMPORT_MODEL) => self
                 .model_source(id)
@@ -320,6 +328,12 @@ impl CutCraftApp {
     /// picked, something to undo, a job open). "Not implemented yet" only for an action
     /// nothing runs.
     pub(super) fn unavailable_why(&self, id: &str) -> String {
+        if id.starts_with(gui::CONSTRAIN)
+            || id.starts_with(gui::CONSTRAIN_UNFIT)
+            || id == gui::CHOOSE_RULE_REFERENCE
+        {
+            return self.rule_why(id);
+        }
         let key = match id {
             id if built_ins::get(id).is_some_and(|a| !a.why.is_empty()) => {
                 built_ins::get(id).map_or_default(|a| a.why)
@@ -434,6 +448,12 @@ impl CutCraftApp {
     /// file's place, a level...), else a command.
     fn invoke_prefixed(&mut self, ctx: &egui::Context, id: &str) {
         match id {
+            id if id.starts_with(gui::CONSTRAIN)
+                || id.starts_with(gui::CONSTRAIN_UNFIT)
+                || id == gui::CHOOSE_RULE_REFERENCE =>
+            {
+                self.add_rule(id);
+            }
             id if id.starts_with(gui::COMMUNITY) => {
                 let link = id[gui::COMMUNITY.len()..].parse::<usize>().ok();
                 if let Some((_, url, _)) = link.and_then(|n| super::LINKS.get(n)) {

@@ -594,7 +594,9 @@ impl CutCraftApp {
         let (at_pos, pivot) =
             crate::bars::toward_centre(button.rect, strip == Strip::Across, window, gap);
         let mut picked = false;
-        let shown = egui::Area::new(ui.scope_id().with(("toolbar_group", n)))
+        // a size of its own for each group, so a longer group is never kept to a shorter
+        // one's width
+        let shown = egui::Area::new(ui.scope_id().with(("toolbar_group", n, group.name)))
             .order(egui::Order::Foreground)
             .pivot(pivot)
             .fixed_pos(at_pos)
@@ -602,6 +604,8 @@ impl CutCraftApp {
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     powerwhittle_bug_report::mark(ui, "Toolbar group");
+                    // names keep to one line and the list grows to the longest
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                     let title = |ui: &mut egui::Ui| {
                         ui.strong(group_name(group.name));
                     };

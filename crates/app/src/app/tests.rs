@@ -15,6 +15,7 @@ mod canvas;
 mod chrome;
 mod click_drawing;
 mod collisions;
+mod constraints_by_hand;
 mod custom_toolbars;
 mod customize_toolbars;
 mod did_you_know;
