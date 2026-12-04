@@ -14,6 +14,7 @@ pub(crate) mod preview;
 mod properties;
 mod shown;
 mod tags;
+mod thumbs;
 mod variants;
 #[cfg(test)]
 use listing::list;
@@ -152,6 +153,8 @@ pub struct Clipart {
     copies_of: Option<PathBuf>,
     /// The tiles standing for several variants whose variants are all shown.
     opened: HashSet<PathBuf>,
+    /// The tile the pointer rests on, and since when: its larger preview waits a moment.
+    resting: Option<(PathBuf, Instant)>,
     /// Check This File: the files being read through in the background.
     checking: Option<mpsc::Receiver<missing::Checks>>,
     /// Add Tag: the files being tagged, and the tag as typed so far.
@@ -1153,7 +1156,15 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         return missing::tile(ui, clipart, tile);
     }
     let chosen = clipart.selected.contains(file);
-    let (thumbnail, trouble) = thumbnail(ui, &mut clipart.previews, tile.entry, tile.edge, chosen);
+    let asked = clipart.preview_of(tile.entry);
+    let (thumbnail, trouble) = thumbnail(
+        ui,
+        &mut clipart.previews,
+        tile.entry,
+        &asked,
+        tile.edge,
+        chosen,
+    );
     let damage = clipart.index.damage(file);
     if damage.is_some() {
         missing::mark(ui, thumbnail.rect);
@@ -1240,14 +1251,19 @@ fn enlarged(
             entry.picture.as_deref()
         };
         let (rect, _) = ui.allocate_exact_size(square, egui::Sense::hover());
-        let large = match clipart.large.get(&entry.file, source, entry.stamp) {
-            preview::Preview::Ready(texture) => Some(texture.clone()),
-            _ => None,
+        let (stamp, how) = clipart.preview_of(entry);
+        let large = if clipart.rested(&entry.file, ui.ctx()) {
+            match clipart.large.get_as(&entry.file, source, stamp, &how) {
+                preview::Preview::Ready(texture) => Some(texture.clone()),
+                _ => None,
+            }
+        } else {
+            None
         };
         // the tile's own preview, stretched, until the larger one is in
         let shown =
             large.or_else(
-                || match clipart.previews.get(&entry.file, source, entry.stamp) {
+                || match clipart.previews.get_as(&entry.file, source, stamp, &how) {
                     preview::Preview::Ready(texture) => Some(texture.clone()),
                     _ => None,
                 },
@@ -1312,6 +1328,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         picked = Some(Picked::Locate(tile.entry.file.clone()));
     }
     favourites::menu(ui, clipart, &files, count);
+    thumbs::turn_menu(ui, clipart, &files);
     copies::menu(ui, clipart, &files);
     missing::check_button(ui, clipart, &files, count("clipart-menu-check"));
     if ui.button(count("clipart-menu-add-tag")).clicked() {
@@ -1382,6 +1399,7 @@ fn thumbnail(
     ui: &mut egui::Ui,
     previews: &mut preview::Previews,
     entry: &Entry,
+    (stamp, how): &(u64, preview::How),
     edge: f32,
     chosen: bool,
 ) -> (egui::Response, Option<String>) {
@@ -1410,7 +1428,7 @@ fn thumbnail(
     } else {
         entry.picture.as_deref()
     };
-    match previews.get(&entry.file, source, entry.stamp) {
+    match previews.get_as(&entry.file, source, *stamp, how) {
         preview::Preview::Ready(texture) => {
             (pictured(ui, egui::Image::new(texture), size, chosen), None)
         }

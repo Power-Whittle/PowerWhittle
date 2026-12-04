@@ -12,12 +12,14 @@ mod fingerprint;
 pub(crate) mod health;
 mod missing;
 pub(crate) mod shared;
+mod turns;
 
 pub use copies::confirm;
 pub use fingerprint::{Fingerprint, Fingerprinter, Seen, seen};
 pub use health::Damage;
 
 use super::network;
+use super::preview::Turn;
 use crate::options::IndexPlace;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -57,6 +59,9 @@ pub(crate) struct Record {
     /// disagree, the later change wins.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub changed: u64,
+    /// Turn Preview: how its preview is turned.
+    #[serde(default, skip_serializing_if = "Turn::is_none_ref")]
+    pub turn: Turn,
 }
 
 #[allow(

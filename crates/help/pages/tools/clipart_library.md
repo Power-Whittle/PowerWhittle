@@ -41,6 +41,9 @@ library folder**. Each computer then writes its own file into a hidden
 computers change the same file's tags, the later change wins. A folder PowerWhittle can't
 write to keeps its part in the settings folder instead.
 
+Kept that way, the previews are shared too: a preview one computer has drawn is never drawn
+again by another.
+
 
 ## Missing and damaged files
 
@@ -87,3 +90,19 @@ Files named alike but for an ending such as `_1`, `_2` or `_original` (for examp
 `Welcome_1.stl` to `Welcome_4.stl`) are variants of one design, and show as one tile with
 **+4** in its corner. Click the count to show them all, and click it again to fold them back.
 To show every variant as its own tile, turn off **Edit ▸ Options ▸ Library ▸ Group variants**.
+
+## Previews
+
+Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
+or your network share coming back under a different drive or mount, keeps its preview. The
+first time a large folder is shown, previews are drawn in the background, the tiles on screen
+first.
+
+A relief is shown square on to its flat back, from the side its carving is on, even when the
+file was saved standing up, upside down or tilted. Other models are shown from whichever side
+shows the most of them. If a preview still shows a model the wrong way, right-click it and
+choose **Turn Preview**: **Turn Right**, **Turn Left**, or **Show the Other Side**. The Library
+remembers it for that file; **Put Back as It Was** undoes it.
+
+Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
+pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.

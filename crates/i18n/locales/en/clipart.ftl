@@ -119,3 +119,13 @@ clipart-copies-reading = Reading files through to be sure they're copies…
 clipart-variants = +{ $count }
 clipart-variants-open = −{ $count }
 clipart-variants-hint = Variants of one design. Click to show them all, or to fold them back into one tile.
+
+## Turn Preview
+
+clipart-turn-preview = Turn Preview
+clipart-turn-preview-hint = When a preview shows a model the wrong way, turn it here. The Library remembers it for that file.
+clipart-turn-right = Turn Right
+clipart-turn-left = Turn Left
+clipart-turn-over = Show the Other Side
+clipart-turn-over-hint = Shows the model from behind: for a relief seen from its flat back.
+clipart-turn-back = Put Back as It Was

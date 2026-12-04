@@ -480,10 +480,11 @@ setting-how-thick-the-lines-are-480fa5 =
 setting-library-532270 = Library
 setting-the-library-tab-its-index-745fb7 = The Library tab: its index of your files.
 setting-keep-the-library-index-a5fad8 = Keep the Library index
-setting-where-the-library-keeps-what-81da23 =
+setting-where-the-library-keeps-what-704079 =
     Where the Library keeps what it knows about each file (its tags), by the file's
     contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
-    Kept in each library folder, computers that share a network folder share its tags too
+    Kept in each library folder, computers that share a network folder share its tags and
+    previews too
 setting-in-powerwhittle-s-settings-folder-6f831d = In PowerWhittle's settings folder
 setting-each-computer-keeps-its-own-58d2a8 = Each computer keeps its own, and nothing is written beside your files
 setting-in-each-library-folder-shared-63c92a = In each library folder (shared between computers)
