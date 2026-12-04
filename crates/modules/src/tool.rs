@@ -27,6 +27,15 @@ pub fn icon_key(module: &str, file: &str) -> String {
 pub type Settings = Arc<RwLock<Map<String, Value>>>;
 
 /// One module tool, ready to join the [`powerwhittle_core::Registry`] with `add_dyn`.
+/// What does a module's work.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Runner {
+    /// Its own program (`program` in its `addon.toml`), run on its own.
+    Program(PathBuf),
+    /// A plain Lua script (`script` in its `module.toml`), run in PowerWhittle's sandbox.
+    Script(PathBuf),
+}
+
 pub struct ModuleTool {
     id: &'static str,
     meta: Meta,
@@ -36,21 +45,21 @@ pub struct ModuleTool {
     defaults: Value,
     /// The module's name, as the user knows it, for messages.
     module: String,
-    program: PathBuf,
+    runner: Runner,
     folder: PathBuf,
     settings: Settings,
     limit: Duration,
 }
 
 impl ModuleTool {
-    /// The tool `def` of module `module_id` (named `module_name`), run by `program` in
-    /// `folder`; `schema` is its form's settings (an empty one for none).
+    /// The tool `def` of module `module_id` (named `module_name`), run in
+    /// `folder` by `runner`; `schema` is its form's settings (an empty one for none).
     pub fn new(
         module_id: &str,
         module_name: &str,
         def: &ToolDef,
         schema: Value,
-        program: PathBuf,
+        runner: Runner,
         folder: PathBuf,
         settings: Settings,
     ) -> Self {
@@ -78,7 +87,7 @@ impl ModuleTool {
             schema,
             defaults,
             module: module_name.to_owned(),
-            program,
+            runner,
             folder,
             settings,
             limit: protocol::TIME_LIMIT,
@@ -177,13 +186,12 @@ impl DynCommand for ModuleTool {
             return Err(CommandError::NothingSelected);
         }
         let request = self.request(doc, params);
-        let reply = protocol::run(
-            &self.module,
-            &self.program,
-            &self.folder,
-            &request,
-            self.limit,
-        )
+        let reply = match &self.runner {
+            Runner::Program(program) => {
+                protocol::run(&self.module, program, &self.folder, &request, self.limit)
+            }
+            Runner::Script(script) => protocol::run_script(&self.module, script, &request),
+        }
         .map_err(CommandError::Failed)?;
         if reply.vectors.is_empty() {
             return Err(CommandError::Failed(format!(

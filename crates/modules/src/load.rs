@@ -1,7 +1,7 @@
 //! Reads an installed module's folder into the tools it brings.
 
 use crate::manifest::{FILE, ModuleFile, PageKind};
-use crate::tool::{ModuleTool, Settings, icon_key};
+use crate::tool::{ModuleTool, Runner, Settings, icon_key};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,8 @@ pub struct Placement {
 }
 
 /// Reads the module `id` (named `name`) installed in `folder`, whose `addon.toml` names
-/// `program` (without `.exe`, added here on Windows): the module, its tools ready to join the
+/// `program` (without `.exe`, added here on Windows), or whose `module.toml` names a Lua
+/// `script` that does the work instead: the module, its tools ready to join the
 /// registry, and where each goes. Any mistake in it is said in the user's words.
 pub fn read(
     id: &str,
@@ -44,13 +45,21 @@ pub fn read(
         .map_err(|e| format!("The {name} module has no {FILE} ({e}). Install it again"))?;
     let file = ModuleFile::parse(&text).map_err(|why| format!("The {name} module: {why}"))?;
     let settings = Settings::default();
-    let program = program.map(|p| folder.join(format!("{p}{}", std::env::consts::EXE_SUFFIX)));
+    // a script, when it has one, else its program
+    let runner = match (&file.script, program) {
+        (Some(script), _) => Some(Runner::Script(folder.join(script))),
+        (None, Some(p)) => Some(Runner::Program(
+            folder.join(format!("{p}{}", std::env::consts::EXE_SUFFIX)),
+        )),
+        (None, None) => None,
+    };
     let mut tools = Vec::new();
     let mut placements = Vec::new();
     for def in &file.tools {
-        let Some(program) = &program else {
+        let Some(runner) = &runner else {
             return Err(format!(
-                "The {name} module has tools but no program to run them. Install it again"
+                "The {name} module has tools but no program or script to run them. Install it \
+                 again"
             ));
         };
         let schema = match &def.settings {
@@ -64,7 +73,7 @@ pub fn read(
             name,
             def,
             schema,
-            program.clone(),
+            runner.clone(),
             folder.to_path_buf(),
             settings.clone(),
         );

@@ -1,0 +1,17 @@
+# An example module written in Rust (docs/modules.md, "Write it in Rust").
+protocol = 1
+
+[[tool]]
+id = "frame"
+name = "Frame Selection"
+tooltip = "Draws a rectangle around the selected vectors, a gap out from them"
+page = "design"
+group = "Create Vectors"
+after = "draw_star"
+icon = "frame.svg"
+form = "create"
+settings = "frame.schema.json"
+
+[[tip]]
+text = "**Frame Selection** draws a rectangle around whatever you select, as far out as you like."
+tool = "frame"

@@ -1,0 +1,5 @@
+id = "frame-rust"
+name = "Frame (Rust example)"
+kind = "module"
+version = "1.0.0"
+program = "frame-module"
