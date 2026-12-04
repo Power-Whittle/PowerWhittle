@@ -5,6 +5,9 @@
 ## src/addons.rs
 text-add-ons-6cd87f = Add-ons
 
+## src/app/arc_handles.rs
+text-reshaped-the-arc-bd38f8 = Reshaped the arc
+
 ## src/app/canvas_2d.rs
 text-nothing-drawn-yet-226f94 = Nothing drawn yet
 text-draw-a-shape-with-the-189188 = Draw a shape with the tools on the Design page, or drop a picture, SVG or DXF here.
@@ -145,6 +148,8 @@ text-drag-the-selection-to-move-21f50b = Drag the selection to move it, a handle
 text-shift-click-one-this-tool-eb969b = ; Shift-click one this tool drew to edit it
 text-draw-polyline-click-the-first-20a8ee = Draw Polyline: click the first point (drag for a curved span)
 text-click-the-next-point-drag-024c4d = Click the next point (drag for a curved span); click the first point to close it, or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back; or type the next one (20, x,y or 90A 20L) and press Enter
+text-draw-arc-click-its-start-41ea6f = Draw Arc: click its start, its end, then a point it passes through (C: its centre, its start, then where it stops); or drag for half a circle
+text-draw-curve-click-each-point-ceac9b = Draw Curve: click each point it passes through; click the first point to close it, or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back
 text-draw-rectangle-drag-from-one-e999d0 = Draw Rectangle: drag from one corner to the opposite one
 text-draw-circle-drag-from-the-1c15c7 = Draw Circle: drag from the centre out to the radius
 text-draw-ellipse-drag-a-box-65e661 = Draw Ellipse: drag a box for it to fit

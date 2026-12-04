@@ -13,6 +13,7 @@ mod web_api;
 mod calculating;
 mod canvas;
 mod chrome;
+mod click_drawing;
 mod collisions;
 mod constraints_by_hand;
 mod custom_toolbars;

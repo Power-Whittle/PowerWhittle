@@ -13,6 +13,9 @@ impl CutCraftApp {
     /// Transform mode while dragging: the selection as the handle would leave it, else the
     /// selection window.
     pub(super) fn transform_overlay(&self, ui: &egui::Ui, drag: Drag, reach: f64) -> Overlay {
+        if let Some(arc) = self.arc_grip_drag(drag, reach) {
+            return Overlay::Preview(vec![arc]);
+        }
         if let Some(t) = self.handle_drag(ui, drag, reach) {
             let doc = &self.doc;
             let paths = doc
@@ -379,6 +382,14 @@ impl CutCraftApp {
                  or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back; \
                  or type the next one (20, x,y or 90A 20L) and press Enter"
             )),
+            "draw_arc" => drag(&t!(
+                "Draw Arc: click its start, its end, then a point it passes through (C: its centre, \
+                 its start, then where it stops); or drag for half a circle"
+            )),
+            "draw_curve" => Some(t!(
+                "Draw Curve: click each point it passes through; click the first point to close it, \
+                 or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back"
+            )),
             "draw_rectangle" => drag(&t!(
                 "Draw Rectangle: drag from one corner to the opposite one"
             )),
@@ -439,7 +450,8 @@ impl CutCraftApp {
 
     /// Whether `at` is on one of the selection's scale or rotate handles.
     pub(super) fn on_handle(&self, at: Point, reach: f64) -> bool {
-        self.handle_at(at, reach).is_some_and(|h| h != Handle::Move)
+        self.arc_grip_at(at, reach).is_some()
+            || self.handle_at(at, reach).is_some_and(|h| h != Handle::Move)
     }
 
     /// The selection's handles there are, and how far the rotation ones sit beyond its
@@ -455,6 +467,10 @@ impl CutCraftApp {
 
     /// The selection's handle at `at`, if any.
     pub(super) fn handle_at(&self, at: Point, reach: f64) -> Option<Handle> {
+        // a lone arc shows its own handles instead of the box
+        if self.selected_arc().is_some() {
+            return None;
+        }
         let bounds = self.doc.selection_bounds()?;
         let (among, out) = self.selection_handles(reach);
         handles::pick_among(&among, bounds, at, reach, out)
@@ -480,6 +496,9 @@ impl CutCraftApp {
     /// The selection's box and handles: squares scale (the corners and sides), circles beyond
     /// the corners rotate, and a cross in the middle moves.
     pub(super) fn paint_handles(&self, ui: &egui::Ui, canvas: &Canvas) {
+        if self.selected_arc().is_some() {
+            return self.paint_arc_grips(ui, canvas);
+        }
         let Some(bounds) = self.doc.selection_bounds() else {
             return;
         };

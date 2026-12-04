@@ -29,12 +29,20 @@ impl CutCraftApp {
         pointer: Option<Point>,
     ) -> (Option<Gesture>, Option<Snap>, Vec<Snap>) {
         // drawing, node editing and measuring snap (Measure reads from one snap to another)
+        let reach = self.options.snapping.snapping_radius / f64::from(scale);
+        // a selected arc's handle dragged snaps where it goes, as drawing does
+        let arc_grip = gesture
+            .and_then(|g| match g {
+                Gesture::Dragging(d) | Gesture::Dropped { drag: d, .. } => Some(d.start),
+                Gesture::Click { .. } => None,
+            })
+            .is_some_and(|at| self.arc_grip_at(at, reach).is_some());
         let snapping = self.drawing_tool().is_some()
+            || arc_grip
             || matches!(self.view_tool, Some(ViewTool::NodeEdit | ViewTool::Measure));
         if !snapping || ui.input(|i| i.modifiers.shift) {
             return (gesture, None, vec![]);
         }
-        let reach = self.options.snapping.snapping_radius / f64::from(scale);
         // a drawn shape's far end also snaps square onto spans and tangent to arcs; a node
         // dragged starts from the node itself, and a stroke's samples are not a shape's
         // end, so those snap as points
@@ -65,7 +73,7 @@ impl CutCraftApp {
         };
         let mut snap = |mut drag: Drag| {
             let mut first = find(last, drag.start);
-            if handle_at(drag.start).is_some_and(|d| d <= reach) {
+            if arc_grip || handle_at(drag.start).is_some_and(|d| d <= reach) {
                 first = None;
             }
             drag.start = to(first, drag.start);

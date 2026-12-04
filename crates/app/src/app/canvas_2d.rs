@@ -126,8 +126,8 @@ impl CutCraftApp {
             (Some(Gesture::Dragging(drag)), Some(ViewTool::Transform), _) => {
                 self.transform_overlay(ui, drag, reach)
             }
-            (gesture, None, Some("draw_polyline")) => {
-                self.polyline_view(gesture, snap.map(|s| s.at).or(canvas.cursor()))
+            (gesture, None, Some(id)) if Self::drawn_by_clicks(id) => {
+                self.clicked_view(id, gesture, snap.map(|s| s.at).or(canvas.cursor()))
             }
             (Some(Gesture::Dragging(drag)), _, Some(id)) => {
                 Overlay::Preview(match self.text_arc_drag(drag, reach) {
@@ -333,7 +333,8 @@ impl CutCraftApp {
             (Some(Gesture::Dropped { drag, .. }), None, None)
                 if handled && self.on_handle(drag.start, reach) =>
             {
-                if let Some(t) = self.handle_drag(ui, drag, reach) {
+                if self.drop_arc_grip(drag, reach) {
+                } else if let Some(t) = self.handle_drag(ui, drag, reach) {
                     let change = Change::transform_selected(&self.doc, |_| t);
                     self.record(change, "Transformed");
                 }
