@@ -17,6 +17,16 @@ pub struct LibrarySettings {
     #[serde(default = "yes")]
     #[schemars(title = "Group variants")]
     pub group_variants: bool,
+    /// Suggests tags from each file's name and the folders it is in ("0330. Bull.stl" in
+    /// Animals suggests bull and animals). Suggestions are searched at once, and shown
+    /// fainter than your own tags until you keep them
+    #[serde(default = "yes")]
+    #[schemars(title = "Suggest tags from names and folders")]
+    pub suggest_tags: bool,
+    /// Keeps suggested tags as tags as each file is first seen, without asking
+    #[serde(default)]
+    #[schemars(title = "Accept suggested tags automatically")]
+    pub accept_suggestions: bool,
 }
 
 impl Default for LibrarySettings {
@@ -24,6 +34,8 @@ impl Default for LibrarySettings {
         Self {
             index: IndexPlace::default(),
             group_variants: true,
+            suggest_tags: true,
+            accept_suggestions: false,
         }
     }
 }
@@ -37,6 +49,7 @@ impl LibrarySettings {
     pub fn apply(&self) {
         crate::clipart::index::set_place(self.index);
         crate::clipart::set_grouped(self.group_variants);
+        crate::clipart::set_suggestions(self.suggest_tags, self.accept_suggestions);
     }
 }
 

@@ -62,6 +62,10 @@ pub(crate) struct Record {
     /// Turn Preview: how its preview is turned.
     #[serde(default, skip_serializing_if = "Turn::is_none_ref")]
     pub turn: Turn,
+    /// How big it is as its preview shows it: across, up, and deep (a picture's pixels,
+    /// 0 deep), once a preview was made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<[f32; 3]>,
 }
 
 #[allow(

@@ -108,6 +108,11 @@ library folder, so computers that share a network folder share its tags and prev
 ending such as `_2` or `_original` as one tile with a count on it. See
 [Variants](help:clipart_library).
 
+**Options ▸ Library ▸ Suggest tags from names and folders** (on by default) suggests tags from
+each file's name and the folders it is in. **Accept suggested tags automatically** (off by
+default) keeps them as tags as each file is first seen. See
+[Finding files](help:clipart_library).
+
 ## Snapping Options, Machine Configuration and the Bit Library
 
 The other windows that hold settings work the same way:

@@ -30,7 +30,7 @@ const WOOD: [f64; 3] = [222.0, 184.0, 135.0];
 /// A model shown as at least this deep, for its slopes' shading, as a share of its width.
 const DEEPEST: f64 = 0.25;
 /// Bump when previews are drawn differently, so the cached ones are made again.
-const RENDERER: u32 = 3;
+const RENDERER: u32 = 4;
 
 fn name(path: &Path) -> String {
     path.file_name()
@@ -52,11 +52,13 @@ pub fn render(model: &Path) -> Result<RgbaImage, String> {
 /// `model` seen from its best side, `size` pixels square.
 #[cfg(test)]
 pub fn render_at(model: &Path, size: u32) -> Result<RgbaImage, String> {
-    render_turned(model, size, false)
+    render_turned(model, size, false).map(|(image, _)| image)
 }
 
-/// `model` seen from its best side (or the other side, when `over`), `size` pixels square.
-fn render_turned(model: &Path, size: u32, over: bool) -> Result<RgbaImage, String> {
+/// `model` seen from its best side (or the other side, when `over`), `size` pixels square;
+/// and how big it is seen that way (across, up, deep).
+#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
+fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64; 3]), String> {
     let bytes = std::fs::read(model).map_err(|e| {
         tr!(
             "clipart-could-not-read",
@@ -67,11 +69,16 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<RgbaImage, Strin
     let image = if extension(model) == "ccclip" {
         let k = fmt_export_as_3d_clipart::read_clip(&bytes)
             .map_err(|e| format!("{}: {e}", name(model)))?;
-        shade(&from_component(&k, size as usize))
+        let (width, depth) = (k.columns as f64 * k.cell, k.rows as f64 * k.cell);
+        let shown = k.heights.iter().copied().filter(|h| !h.is_nan());
+        let (lo, hi) = shown.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| {
+            (lo.min(h), hi.max(h))
+        });
+        shade(&from_component(&k, size as usize)).map(|i| (i, [width, depth, (hi - lo).max(0.0)]))
     } else {
         let triangles =
             fmt_import_stl::triangles(&bytes).map_err(|e| format!("{}: {e}", name(model)))?;
-        facing::seen(&triangles, size as usize, over).and_then(|h| shade(&h))
+        facing::seen(&triangles, size as usize, over).and_then(|(h, s)| Some((shade(&h)?, s)))
     };
     image.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
 }
@@ -96,7 +103,7 @@ pub fn preview_at(
     cache: Option<&Path>,
     size: u32,
 ) -> Result<RgbaImage, String> {
-    made(model, picture, cache, size, None, &How::default())
+    made(model, picture, cache, size, None, &How::default()).0
 }
 
 /// How a preview is made, beyond its file: turned, and kept in a shared folder too.
@@ -110,7 +117,7 @@ pub struct How {
 }
 
 /// As [`preview_at`], kept by `stamp` (by the source file's [`stamp`] when `None`), made
-/// `how` says.
+/// `how` says; and how big the model (or picture) is as shown, when that was found.
 fn made(
     model: &Path,
     picture: Option<&Path>,
@@ -118,15 +125,34 @@ fn made(
     size: u32,
     stamp: Option<u64>,
     how: &How,
-) -> Result<RgbaImage, String> {
+) -> (Result<RgbaImage, String>, Option<[f64; 3]>) {
     let source = picture.unwrap_or(model);
+    // a picture shown for itself is as big as its pixels; one beside a model says nothing
+    // of the model's size
+    let pixels = || {
+        let (w, h) = image::image_dimensions(source).ok()?;
+        Some([f64::from(w), f64::from(h), 0.0])
+    };
+    let measured = |size: Option<[f64; 3]>| {
+        size.map(|[w, h, d]| {
+            if how.turn.quarters % 2 == 1 {
+                [h, w, d]
+            } else {
+                [w, h, d]
+            }
+        })
+    };
     let file = stamp
         .or_else(|| self::stamp(source))
         .map(|s| cache_name(s, size));
     let shared = (how.shared.as_deref()).and_then(|dir| Some(dir.join(file.as_ref()?)));
     let kept = cache.and_then(|dir| Some(dir.join(file.as_ref()?)));
+    let alone = picture == Some(model);
     if let Some(image) = shared.as_deref().and_then(|p| image::open(p).ok()) {
-        return Ok(image.into_rgba8());
+        return (
+            Ok(image.into_rgba8()),
+            measured(alone.then(pixels).flatten()),
+        );
     }
     if let Some((at, image)) = kept
         .as_deref()
@@ -137,9 +163,12 @@ fn made(
             .write(true)
             .open(at)
             .and_then(|f| f.set_modified(std::time::SystemTime::now()));
-        return Ok(image.into_rgba8());
+        return (
+            Ok(image.into_rgba8()),
+            measured(alone.then(pixels).flatten()),
+        );
     }
-    let image = match picture {
+    let made = match picture {
         Some(p) => image::open(p)
             .map_err(|e| {
                 tr!(
@@ -147,10 +176,19 @@ fn made(
                     name = name(p),
                     error = e.to_string()
                 )
-            })?
-            .thumbnail(size, size)
-            .into_rgba8(),
-        None => render_turned(model, size, how.turn.over)?,
+            })
+            .map(|i| {
+                let size_of = [f64::from(i.width()), f64::from(i.height()), 0.0];
+                (
+                    i.thumbnail(size, size).into_rgba8(),
+                    alone.then_some(size_of),
+                )
+            }),
+        None => render_turned(model, size, how.turn.over).map(|(i, s)| (i, Some(s))),
+    };
+    let (image, model_size) = match made {
+        Ok(made) => made,
+        Err(e) => return (Err(e), None),
     };
     let image = how.turn.apply(image);
     let save = |at: &Path| {
@@ -163,7 +201,7 @@ fn made(
     {
         let _ = save(&kept);
     }
-    Ok(image)
+    (Ok(image), measured(model_size))
 }
 
 /// How many days a cached preview is kept unused unless Options ▸ Advanced says otherwise:
@@ -289,7 +327,7 @@ fn shade_triangles(triangles: &[[DVec3; 3]]) -> Option<RgbaImage> {
 /// `triangles` seen the way they face: see [`facing`].
 #[cfg(test)]
 fn best_view(triangles: &[[DVec3; 3]], pixels: usize) -> Option<Heights> {
-    facing::seen(triangles, pixels, false)
+    facing::seen(triangles, pixels, false).map(|(h, _)| h)
 }
 
 /// The highest of `triangles`, seen along `view` (right, up, towards the viewer), over
@@ -459,12 +497,15 @@ pub struct Previews {
     keep: usize,
     /// Threads making previews at most.
     threads: usize,
+    /// How big each model (or picture) made was found to be, until taken.
+    measured: Vec<(PathBuf, [f64; 3])>,
 }
 
 /// A model, the picture beside it if it has one, the [`stamp`] asked for, and how.
 type Job = (PathBuf, Option<PathBuf>, u64, How);
-/// A model, the [`stamp`] asked for, and its preview or why it has none.
-type Made = (PathBuf, u64, Result<RgbaImage, String>);
+/// A model, the [`stamp`] asked for, its preview or why it has none, and how big it was
+/// found to be.
+type Made = (PathBuf, u64, Result<RgbaImage, String>, Option<[f64; 3]>);
 
 /// Previews waiting to be made, and whether the workers should stop.
 #[derive(Default)]
@@ -524,6 +565,7 @@ impl Previews {
             size,
             keep,
             threads,
+            measured: vec![],
         }
     }
 
@@ -587,7 +629,10 @@ impl Previews {
     /// in. Called once a frame, before the tiles.
     pub fn update(&mut self, ctx: &egui::Context) {
         self.frame += 1;
-        for (model, stamp, made) in self.done.try_iter() {
+        for (model, stamp, made, measured) in self.done.try_iter() {
+            if let Some(measured) = measured {
+                self.measured.push((model.clone(), measured));
+            }
             if self
                 .shown
                 .get(&model)
@@ -630,6 +675,12 @@ impl Previews {
         {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
+    }
+
+    /// How big the models and pictures previewed since last asked were found to be, as
+    /// shown: across, up, and deep (0 for a picture, in pixels).
+    pub fn measured(&mut self) -> Vec<(PathBuf, [f64; 3])> {
+        std::mem::take(&mut self.measured)
     }
 
     /// How many previews have been asked for.
@@ -707,6 +758,11 @@ impl Enlarged {
         self.previews.update(ctx);
     }
 
+    /// As [`Previews::measured`].
+    pub fn measured(&mut self) -> Vec<(PathBuf, [f64; 3])> {
+        self.previews.measured()
+    }
+
     #[cfg(test)]
     pub fn asked(&self) -> usize {
         self.previews.asked()
@@ -753,8 +809,8 @@ fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
             };
         };
         drop(waiting);
-        let made = made(&model, picture.as_deref(), cache, size, Some(stamp), &how);
-        if send.send((model, stamp, made)).is_err() {
+        let (made, measured) = made(&model, picture.as_deref(), cache, size, Some(stamp), &how);
+        if send.send((model, stamp, made, measured)).is_err() {
             return;
         }
     }
@@ -1038,7 +1094,7 @@ mod tests {
         // the old preview, coming in late, is not taken for the new file's
         previews
             .send
-            .send((stl.clone(), before, Ok(RgbaImage::new(1, 1))))
+            .send((stl.clone(), before, Ok(RgbaImage::new(1, 1)), None))
             .unwrap();
         previews.forget_waiting();
         let _ = previews.get(&stl, None, after);
@@ -1096,16 +1152,21 @@ mod tests {
             turn: Turn::default(),
             shared: Some(shared.clone()),
         };
-        let first = made(&stl, None, None, SIZE, Some(7), &how).unwrap();
+        let (first, size) = made(&stl, None, None, SIZE, Some(7), &how);
+        let first = first.unwrap();
+        assert_eq!(size, Some([10.0, 10.0, 5.0]), "the pyramid's size");
         assert!(shared.join(cache_name(7, SIZE)).exists());
         std::fs::remove_file(&stl).unwrap();
-        assert_eq!(made(&stl, None, None, SIZE, Some(7), &how).unwrap(), first);
+        assert_eq!(
+            made(&stl, None, None, SIZE, Some(7), &how).0.unwrap(),
+            first
+        );
         std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
         let turned = How {
             turn: Turn::default().turned(1),
             shared: None,
         };
-        let image = made(&stl, None, None, SIZE, Some(8), &turned).unwrap();
+        let image = made(&stl, None, None, SIZE, Some(8), &turned).0.unwrap();
         assert_eq!(image, image::imageops::rotate90(&first));
         std::fs::remove_dir_all(&dir).unwrap();
     }

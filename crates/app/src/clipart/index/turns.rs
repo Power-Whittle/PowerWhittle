@@ -20,6 +20,30 @@ impl Index {
             .map_or_else(Turn::default, |r| r.turn)
     }
 
+    /// How big `file` is as its preview shows it (across, up, deep), once known.
+    pub fn size_of(&self, file: &Path) -> Option<[f32; 3]> {
+        (self.fingerprint_of(file))
+            .and_then(|f| self.saved.records.get(f))
+            .and_then(|r| r.size)
+    }
+
+    /// Keeps how big `file` was found to be, as its preview shows it.
+    #[expect(clippy::cast_possible_truncation, reason = "sizes, kept roughly")]
+    pub fn set_size(&mut self, file: &Path, size: [f64; 3]) {
+        let size = Some(size.map(|v| v as f32));
+        let Some(fingerprint) = self.fingerprint_of(file).cloned() else {
+            return;
+        };
+        let record = self.saved.records.entry(fingerprint).or_default();
+        if record.size != size {
+            record.size = size;
+            if record.path.as_os_str().is_empty() {
+                record.path = network::kept(file);
+            }
+            self.unsaved.get_or_insert_with(std::time::Instant::now);
+        }
+    }
+
     /// Turns each of `files`' previews by `how`, those fingerprinted (the rest are left
     /// as they are until they are).
     pub fn set_turn(

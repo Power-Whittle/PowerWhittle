@@ -17,6 +17,26 @@ see-also: import_component_3d_model, export_as_3d_clipart, component_properties,
 
    ![Step 3](pictures/clipart_library/step-3.png)
 
+## Finding files
+
+Type in the search box above the tiles to find files by name, by the names of the folders they
+are in, or by tag. Press **Ctrl+F** with the pointer over the Library to jump to the box. Every
+word you type must match, so `eagle carved` finds only files matching both. Put words in quotes
+to match them whole: `"bull"` finds a bull, not a bulldog.
+
+The Library suggests tags from each file's name and folders: `0330. Bull.stl` in an `Animals`
+folder suggests **bull** and **animals**. Suggested tags are searched straight away and show
+fainter than your own when you rest the pointer on a tile. To make them your own, right-click
+and choose **Keep Suggested Tag**, or **Keep All Suggestions**. To keep them all without
+asking, turn on **Edit ▸ Options ▸ Library ▸ Accept suggested tags automatically**; to have
+none, turn off **Suggest tags from names and folders**.
+
+Tick **Wide**, **Tall** or **Square** under the search box to see only files of that shape (as
+their previews show them), and **Fits my material** to see only models that, scaled to fill the
+open job's material across, are no deeper than it is thick. Pictures and drawings always fit.
+Files not measured yet show until their previews are made in the background. The ticks are
+remembered on this computer.
+
 ## Tags follow your files
 
 Right-click a piece and choose **Add Tag** to give it a word to find it by, then type that
