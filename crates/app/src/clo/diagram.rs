@@ -162,6 +162,7 @@ pub fn sheet(
         painter.rect_stroke(fit.rect(k), 0.0, (1.0, keep), egui::StrokeKind::Inside);
     }
     if let Some(s) = stock {
+        super::photo::paint_edge(&painter, &s.outline, |x, y| fit.point(x, y));
         super::photo::paint_areas(&painter, &s.areas, fit.scale, None, |x, y| fit.point(x, y));
     }
     for cut in &sheet.cuts {

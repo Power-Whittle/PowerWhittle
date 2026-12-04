@@ -14,6 +14,12 @@
 //! icon = "ornament.png"    # optional: a picture in the module's folder
 //! form = "create"          # "create" (makes something new) or "apply" (changes the selection)
 //! settings = "ornament.schema.json" # optional: its form's settings, as a JSON schema
+//! shortcut = "Ctrl+Shift+O" # optional: the key it suggests, kept only if nothing has it
+//!
+//! [[tip]]                   # optional: Did You Know? tips about its tools
+//! text = "**Fill with Ornament** draws a border to fit any shape you select."
+//! tool = "ornament"         # optional: the tip shows its icon, and Tell me more its help
+//! picture = "tips/fill.svg" # optional: a picture drawn for the tip instead
 //!
 //! [[setting]]               # the module's own settings, in Settings > Modules > its name
 //! key = "gemini_api_key"
@@ -40,6 +46,8 @@ pub struct ModuleFile {
     pub tools: Vec<ToolDef>,
     #[serde(default, rename = "setting")]
     pub settings: Vec<SettingDef>,
+    #[serde(default, rename = "tip")]
+    pub tips: Vec<TipDef>,
 }
 
 /// One tool a module brings.
@@ -67,6 +75,24 @@ pub struct ToolDef {
     /// tool's. Without one the form has no settings.
     #[serde(default)]
     pub settings: Option<String>,
+    /// The shortcut it suggests (`Ctrl+Shift+O`): kept only when no other action has it.
+    #[serde(default)]
+    pub shortcut: Option<String>,
+}
+
+/// A Did You Know? tip a module brings.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TipDef {
+    /// What it says, in English Markdown; the module's words can translate it.
+    pub text: String,
+    /// The module's tool it is about (its id in the module): its icon is the tip's picture
+    /// and its help page the tip's Tell me more.
+    #[serde(default)]
+    pub tool: Option<String>,
+    /// A picture drawn for the tip, in the module's folder, shown instead of the tool's icon.
+    #[serde(default)]
+    pub picture: Option<String>,
 }
 
 /// Which page a module's tool is with.
@@ -133,6 +159,23 @@ impl ModuleFile {
         if let Some(twice) = first_repeat(file.tools.iter().map(|t| t.id.as_str())) {
             return Err(format!("two tools are called \"{twice}\""));
         }
+        for tip in &file.tips {
+            if tip.text.trim().is_empty() {
+                return Err("a tip has no text".into());
+            }
+            if let Some(tool) = &tip.tool
+                && !file.tools.iter().any(|t| &t.id == tool)
+            {
+                return Err(format!(
+                    "a tip is about tool \"{tool}\", which it does not have"
+                ));
+            }
+            if let Some(picture) = &tip.picture
+                && !plain_file(picture)
+            {
+                return Err(format!("a tip names an odd picture file \"{picture}\""));
+            }
+        }
         for setting in &file.settings {
             check_word("setting key", &setting.key)?;
         }
@@ -190,6 +233,12 @@ after = "draw_star"
 icon = "icons/ornament.png"
 form = "create"
 settings = "ornament.schema.json"
+shortcut = "Ctrl+Shift+O"
+
+[[tip]]
+text = "**Fill with Ornament** fills any shape you select."
+tool = "ornament"
+picture = "tips/fill.svg"
 
 [[setting]]
 key = "gemini_api_key"
@@ -206,6 +255,9 @@ secret = true
         assert_eq!(tool.form, FormKind::Create);
         assert_eq!(tool.after.as_deref(), Some("draw_star"));
         assert_eq!(tool.icon.as_deref(), Some("icons/ornament.png"));
+        assert_eq!(tool.shortcut.as_deref(), Some("Ctrl+Shift+O"));
+        assert_eq!(file.tips[0].tool.as_deref(), Some("ornament"));
+        assert_eq!(file.tips[0].picture.as_deref(), Some("tips/fill.svg"));
         assert_eq!(file.settings[0].key, "gemini_api_key");
         assert!(file.settings[0].secret);
     }
@@ -241,6 +293,14 @@ secret = true
                 "does not read",
             ),
             (format!("{ONE_TOOL}\nsurprise = 1"), "does not read"),
+            (
+                ONE_TOOL.replace("tool = \"ornament\"", "tool = \"lost\""),
+                "does not have",
+            ),
+            (
+                ONE_TOOL.replace("tips/fill.svg", "/etc/x.svg"),
+                "odd picture file",
+            ),
         ];
         for (text, said) in cases {
             let why = ModuleFile::parse(&text).unwrap_err();

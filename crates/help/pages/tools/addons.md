@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -33,8 +33,15 @@ written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and get
 
 A **module** brings tools of its own that work just like PowerWhittle's. Once it's
 installed, close PowerWhittle and open it again: each of its tools is then in its tool group
-with the others, in every layout, with its own icon, tooltip, settings form and help page. **Find Tool**
-finds it, and you can add it to your favourites. Nothing about it says it came from a module.
+with the others, in every layout, with its own icon, tooltip, settings form, measurement
+pictures and help page. **Find Tool** finds it, you can add it to your favourites, and its tips
+join the others in **Help ▸ Did You Know?**. Nothing about it says it came from a module.
+
+A module may draw its icons for an [icon theme](help:icons) too, such as the 3D icons; one
+that doesn't keeps its flat icon. It may also suggest a shortcut key for a tool. If that key
+already does something else in PowerWhittle, the tool has no shortcut, the status bar says
+so when PowerWhittle starts, and you can give it one yourself in **Edit ▸ Options ▸ Mouse and
+Shortcuts** (see [Keyboard shortcuts](help:keyboard_shortcuts)).
 
 A module's tools do their work in a program of the module's own, so a module that goes
 wrong can't close PowerWhittle or lose your job. If it fails, the tool says why, the way any

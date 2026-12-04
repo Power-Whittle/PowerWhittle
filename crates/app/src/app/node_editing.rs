@@ -6,38 +6,24 @@ impl CutCraftApp {
     /// Node handles on the selected vectors, their Bézier handles, and the dragged node's
     /// (or handle's) vector as it would be.
     pub(super) fn node_overlay(&self, gesture: Option<Gesture>, reach: f64) -> Overlay {
-        // the dragged node's vector as it would be, drawn over the old one
-        let mut moving: Vec<Path> = match gesture {
-            Some(Gesture::Dragging(drag)) if self.handle_move(drag, reach).is_some() => self
-                .handle_move(drag, reach)
-                .and_then(|params| {
-                    let cmd = self.registry.get("move_handle")?;
-                    cmd.run_json(&self.doc, &params).ok()
-                })
-                .map_or_default(|change| change.added().cloned().collect()),
-            Some(Gesture::Dragging(drag)) if self.picked_drag(drag, reach).is_some() => self
-                .picked_drag(drag, reach)
-                .and_then(|params| {
-                    let cmd = self.registry.get("move_nodes")?;
-                    cmd.run_json(&self.doc, &params).ok()
-                })
-                .map_or_default(|change| change.added().cloned().collect()),
-            Some(Gesture::Dragging(drag)) => self
-                .node_target(drag.start, reach)
-                .and_then(|t| {
-                    let path = &self.doc.vectors[&t.vector];
-                    let k = powerwhittle_core::nodes::node_near(path, drag.start, reach)?;
-                    Some(powerwhittle_core::nodes::move_node(path, k, drag.end))
-                })
-                .into_iter()
-                .collect(),
+        // the dragged node's (or handle's) vectors as they would be, drawn over the old ones,
+        // their nodes and handles with them
+        let reshaped = match gesture {
+            Some(Gesture::Dragging(drag)) => self.node_drag_preview(drag, reach),
             _ => vec![],
         };
+        let shape = |id: &powerwhittle_core::document::EntityId| {
+            reshaped
+                .iter()
+                .find(|(r, _)| r == id)
+                .map_or(&self.doc.vectors[id], |(_, p)| p)
+        };
+        let mut moving: Vec<Path> = reshaped.iter().map(|(_, p)| p.clone()).collect();
         let at = self
             .doc
             .selection
             .iter()
-            .flat_map(|id| powerwhittle_core::nodes::nodes(&self.doc.vectors[id]))
+            .flat_map(|id| powerwhittle_core::nodes::nodes(shape(id)))
             .collect();
         // the mirror lines, through the selection's middle and past its box
         if let Some(b) = self.doc.selection_bounds() {
@@ -63,7 +49,7 @@ impl CutCraftApp {
             .selection
             .iter()
             .filter(|id| self.doc.editable(**id))
-            .flat_map(|id| powerwhittle_core::nodes::handles(&self.doc.vectors[id]))
+            .flat_map(|id| powerwhittle_core::nodes::handles(shape(id)))
             .map(|h| (h.node, h.at))
             .collect();
         Overlay::Nodes {
@@ -72,6 +58,37 @@ impl CutCraftApp {
             moving,
             handles,
         }
+    }
+
+    /// The vectors a node-edit drag reshapes, as they would be: a handle first, then
+    /// several picked nodes, then the one node under the drag's start.
+    fn node_drag_preview(
+        &self,
+        drag: Drag,
+        reach: f64,
+    ) -> Vec<(powerwhittle_core::document::EntityId, Path)> {
+        let run = |id: &str, params: Value| {
+            let cmd = self.registry.get(id)?;
+            let change = cmd.run_json(&self.doc, &params).ok()?;
+            Some(change.shaped().map(|(i, p)| (i, p.clone())).collect())
+        };
+        if let Some(params) = self.handle_move(drag, reach) {
+            return run("move_handle", params).unwrap_or_default();
+        }
+        if let Some(params) = self.picked_drag(drag, reach) {
+            return run("move_nodes", params).unwrap_or_default();
+        }
+        self.node_target(drag.start, reach)
+            .and_then(|t| {
+                let path = &self.doc.vectors[&t.vector];
+                let k = powerwhittle_core::nodes::node_near(path, drag.start, reach)?;
+                Some((
+                    t.vector,
+                    powerwhittle_core::nodes::move_node(path, k, drag.end),
+                ))
+            })
+            .into_iter()
+            .collect()
     }
 
     /// How far `at` is from the nearest Bézier handle of the selected, editable vectors,
@@ -121,8 +138,16 @@ impl CutCraftApp {
             at: powerwhittle_core::params::Xy::new(drag.start.x, drag.start.y),
             reach,
         };
-        let to = powerwhittle_core::params::Xy::new(drag.end.x, drag.end.y);
-        Some(serde_json::json!({ "from": from, "to": to }))
+        // Shift: the handle turns in steps round its node, keeping how far out it reaches
+        let node = handle_near(&self.doc.vectors[&vector], drag.start, reach)?.node;
+        let end = if drag.constrain {
+            crate::clicked_shape::stepped(node, drag.end)
+        } else {
+            drag.end
+        };
+        let to = powerwhittle_core::params::Xy::new(end.x, end.y);
+        // Alt: this side alone, a smooth point becoming a corner
+        Some(serde_json::json!({ "from": from, "to": to, "alone": drag.from_center }))
     }
 
     /// Move Nodes' params when `drag` starts on one of two or more picked nodes.

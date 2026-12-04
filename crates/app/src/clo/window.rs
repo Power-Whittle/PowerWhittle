@@ -7,8 +7,8 @@ use super::plan::{Note, Plan, Reason};
 use eframe::egui;
 use powerwhittle_bug_report::number::Number;
 use powerwhittle_core::cut_list::{
-    CutList, CutOn, CutPiece, CutSettings, CutStock, Goal, PieceGrain, Preference, SizeIs,
-    StockGrain, presets,
+    CutList, CutOn, CutPiece, CutSettings, CutStock, Goal, PieceGrain, Preference, ShowUnits,
+    SizeIs, StockGrain, presets,
 };
 use powerwhittle_core::document::Units;
 use powerwhittle_i18n::tr;
@@ -27,6 +27,8 @@ pub enum Ask {
     ExportCsv,
     /// The Photo & Areas window for the stock line at this place.
     Areas(usize),
+    /// A photo for the new slab line at this place, then its edge to find.
+    SlabFromPhoto(usize),
 }
 
 /// The window's own state: what is shown, kept while it is open.
@@ -149,8 +151,9 @@ fn toolbar(
             list.pieces.push(CutPiece {
                 id,
                 name: tr!("clo-new-piece-name", number = n),
-                length: 600.0,
-                width: 300.0,
+                // 24 × 12 in
+                length: 609.6,
+                width: 304.8,
                 ..CutPiece::default()
             });
         }
@@ -210,6 +213,16 @@ fn toolbar(
         {
             asks.push(Ask::Settings);
         }
+        ui.separator();
+        ui.label(tr!("clo-units"))
+            .on_hover_text(tr!("clo-units-hint"));
+        pick(
+            ui,
+            "clo-units",
+            &mut settings.units,
+            &[ShowUnits::Inch, ShowUnits::Mm, ShowUnits::Job],
+            units_name,
+        );
     });
 }
 
@@ -301,6 +314,14 @@ fn stock_grain_name(g: StockGrain) -> String {
     }
 }
 
+fn units_name(u: ShowUnits) -> String {
+    match u {
+        ShowUnits::Inch => tr!("clo-units-inch"),
+        ShowUnits::Mm => tr!("clo-units-mm"),
+        ShowUnits::Job => tr!("clo-units-job"),
+    }
+}
+
 fn cut_on_name(c: CutOn) -> String {
     match c {
         CutOn::Saw => tr!("clo-cut-on-saw"),
@@ -332,109 +353,125 @@ fn pieces(ui: &mut egui::Ui, list: &mut CutList, units: Units, asks: &mut Vec<As
         ui.label(tr!("clo-no-pieces"));
         return;
     }
+    ui.weak(tr!("clo-pieces-about"));
     let mut remove = None;
-    egui::Grid::new("clo-pieces-grid")
-        .striped(true)
-        .num_columns(10)
-        .show(ui, |ui| {
-            for h in [
-                "clo-col-name",
-                "clo-col-qty",
-                "clo-col-length",
-                "clo-col-width",
-                "clo-col-size-is",
-                "clo-col-grain",
-                "clo-col-banding",
-                "clo-col-cut-on",
-                "clo-col-material",
-                "",
-            ] {
-                if h.is_empty() {
-                    ui.label("");
-                } else {
-                    ui.strong(tr!(h));
-                }
-            }
-            ui.end_row();
-            for (i, p) in list.pieces.iter_mut().enumerate() {
-                piece_row(ui, i, p, units, asks);
-                if ui
-                    .small_button("×")
-                    .on_hover_text(tr!("clo-remove-piece"))
-                    .clicked()
-                {
+    for (i, p) in list.pieces.iter_mut().enumerate() {
+        let id = ui.make_persistent_id(("clo-piece", i));
+        egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false)
+            .show_header(ui, |ui| {
+                if piece_basics(ui, p, units, asks) {
                     remove = Some(i);
                 }
-                ui.end_row();
-            }
-        });
+            })
+            .body(|ui| piece_details(ui, i, p, units));
+    }
     if let Some(i) = remove {
         list.pieces.remove(i);
     }
 }
 
-fn piece_row(ui: &mut egui::Ui, i: usize, p: &mut CutPiece, units: Units, asks: &mut Vec<Ask>) {
-    ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0));
-        if let Some(shape) = p.shape
-            && ui
-                .small_button("⛓")
-                .on_hover_text(tr!("clo-linked-hint"))
-                .clicked()
-        {
-            asks.push(Ask::ShowOnCanvas(shape));
-        }
-    });
+/// A piece's first line: its name, how many and its size. Returns whether to remove it.
+fn piece_basics(ui: &mut egui::Ui, p: &mut CutPiece, units: Units, asks: &mut Vec<Ask>) -> bool {
+    ui.add(
+        egui::TextEdit::singleline(&mut p.name)
+            .desired_width(110.0)
+            .hint_text(tr!("clo-col-name")),
+    );
+    if let Some(shape) = p.shape
+        && ui
+            .small_button("⛓")
+            .on_hover_text(tr!("clo-linked-hint"))
+            .clicked()
+    {
+        asks.push(Ask::ShowOnCanvas(shape));
+    }
     ui.add(
         Number::new(&mut p.qty)
             .range(1..=999)
+            .prefix("× ")
             .name(tr!("clo-col-qty")),
     );
     let linked = p.shape.is_some();
     ui.add_enabled_ui(!linked, |ui| {
         crate::form::length_edit(ui, &tr!("clo-col-length"), &mut p.length, units, 0.0)
     });
+    ui.label("×");
     ui.add_enabled_ui(!linked, |ui| {
         crate::form::length_edit(ui, &tr!("clo-col-width"), &mut p.width, units, 0.0)
     });
-    pick(
-        ui,
-        ("clo-size-is", i),
-        &mut p.size_is,
-        &[SizeIs::Finished, SizeIs::Cut],
-        |v| match v {
-            SizeIs::Finished => tr!("clo-size-finished"),
-            SizeIs::Cut => tr!("clo-size-cut"),
-        },
-    );
-    pick(
-        ui,
-        ("clo-grain", i),
-        &mut p.grain,
-        &[PieceGrain::Length, PieceGrain::Width, PieceGrain::Either],
-        grain_name,
-    );
-    banding(ui, i, p, units);
-    ui.horizontal(|ui| {
-        pick(
-            ui,
-            ("clo-cut-on", i),
-            &mut p.cut_on,
-            &[CutOn::Preference, CutOn::Saw, CutOn::Cnc],
-            cut_on_name,
-        );
-        if p.shaped {
-            ui.label("◆").on_hover_text(tr!("clo-shaped-hint"));
-        }
-    });
-    ui.horizontal(|ui| {
-        ui.add(
-            egui::TextEdit::singleline(&mut p.material)
-                .desired_width(80.0)
-                .hint_text(tr!("clo-any-material")),
-        );
-        crate::form::length_edit(ui, &tr!("clo-col-thickness"), &mut p.thickness, units, 0.0);
-    });
+    if p.shaped {
+        ui.label("◆").on_hover_text(tr!("clo-shaped-hint"));
+    }
+    ui.small_button("×")
+        .on_hover_text(tr!("clo-remove-piece"))
+        .clicked()
+}
+
+/// A row of the details: what it is, its box, and a line on what it does.
+fn detail(ui: &mut egui::Ui, key: &str, about: &str, add: impl FnOnce(&mut egui::Ui)) {
+    ui.label(tr!(key));
+    add(ui);
+    ui.end_row();
+    ui.label("");
+    ui.add(egui::Label::new(egui::RichText::new(tr!(about)).weak().small()).wrap());
+    ui.end_row();
+}
+
+/// The rest of a piece, opened under its first line, each with what it does.
+fn piece_details(ui: &mut egui::Ui, i: usize, p: &mut CutPiece, units: Units) {
+    egui::Grid::new(("clo-piece-details", i))
+        .num_columns(2)
+        .show(ui, |ui| {
+            detail(ui, "clo-col-size-is", "clo-size-is-about", |ui| {
+                pick(
+                    ui,
+                    ("clo-size-is", i),
+                    &mut p.size_is,
+                    &[SizeIs::Finished, SizeIs::Cut],
+                    |v| match v {
+                        SizeIs::Finished => tr!("clo-size-finished"),
+                        SizeIs::Cut => tr!("clo-size-cut"),
+                    },
+                );
+            });
+            detail(ui, "clo-col-grain", "clo-grain-about", |ui| {
+                pick(
+                    ui,
+                    ("clo-grain", i),
+                    &mut p.grain,
+                    &[PieceGrain::Length, PieceGrain::Width, PieceGrain::Either],
+                    grain_name,
+                );
+            });
+            detail(ui, "clo-col-banding", "clo-banding-short", |ui| {
+                banding(ui, i, p, units);
+            });
+            detail(ui, "clo-col-cut-on", "clo-cut-on-about", |ui| {
+                pick(
+                    ui,
+                    ("clo-cut-on", i),
+                    &mut p.cut_on,
+                    &[CutOn::Preference, CutOn::Saw, CutOn::Cnc],
+                    cut_on_name,
+                );
+            });
+            detail(ui, "clo-col-material", "clo-piece-material-about", |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut p.material)
+                        .desired_width(110.0)
+                        .hint_text(tr!("clo-any-material")),
+                );
+            });
+            detail(ui, "clo-col-thickness", "clo-piece-thickness-about", |ui| {
+                ui.horizontal(|ui| {
+                    let name = tr!("clo-col-thickness");
+                    crate::form::length_edit(ui, &name, &mut p.thickness, units, 0.0);
+                    if p.thickness <= 0.0 {
+                        ui.label(tr!("clo-any-thickness"));
+                    }
+                });
+            });
+        });
 }
 
 /// The banding button: says which edges are banded, and opens the four edges to set.
@@ -469,7 +506,7 @@ fn banding(ui: &mut egui::Ui, i: usize, p: &mut CutPiece, units: Units) {
 }
 
 /// Add Stock: a store size, or one of your own.
-fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
+fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList, asks: &mut Vec<Ask>) {
     ui.menu_button(tr!("clo-add-stock"), |ui| {
         for preset in presets() {
             if ui.button(preset.name).clicked() {
@@ -478,11 +515,7 @@ fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
                     id,
                     length: preset.length,
                     width: preset.width,
-                    thickness: if preset.board {
-                        preset.thickness
-                    } else {
-                        19.05
-                    },
+                    thickness: 19.05,
                     preset: preset.name.to_owned(),
                     ..CutStock::default()
                 });
@@ -494,11 +527,27 @@ fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
             let id = list.new_id("s");
             list.stock.push(CutStock {
                 id,
-                length: 2440.0,
-                width: 1220.0,
-                thickness: 18.0,
+                length: 2438.4,
+                width: 1219.2,
+                thickness: 19.05,
                 ..CutStock::default()
             });
+            ui.close();
+        }
+        if ui
+            .button(tr!("clo-slab-from-photo"))
+            .on_hover_text(tr!("clo-slab-from-photo-hint"))
+            .clicked()
+        {
+            let id = list.new_id("s");
+            // a slab takes any piece until told its thickness and wood
+            list.stock.push(CutStock {
+                id,
+                count: 1,
+                slab: Some(powerwhittle_core::cut_list::Slab::default()),
+                ..CutStock::default()
+            });
+            asks.push(Ask::SlabFromPhoto(list.stock.len() - 1));
             ui.close();
         }
     });
@@ -507,96 +556,98 @@ fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
 fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units, asks: &mut Vec<Ask>) {
     ui.horizontal(|ui| {
         ui.heading(tr!("clo-stock"));
-        add_stock_menu(ui, list);
+        add_stock_menu(ui, list, asks);
     });
     if list.stock.is_empty() {
         ui.label(tr!("clo-no-stock"));
         return;
     }
+    ui.weak(tr!("clo-stock-about"));
     let mut remove = None;
-    egui::Grid::new("clo-stock-grid")
-        .striped(true)
-        .num_columns(8)
+    for (i, s) in list.stock.iter_mut().enumerate() {
+        let id = ui.make_persistent_id(("clo-stock", i));
+        egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false)
+            .show_header(ui, |ui| {
+                if stock_basics(ui, s, units) {
+                    remove = Some(i);
+                }
+            })
+            .body(|ui| stock_details(ui, i, s, asks));
+    }
+    if let Some(i) = remove {
+        list.stock.remove(i);
+    }
+}
+
+/// A stock line's first line: its size, thickness and how many. Returns whether to remove it.
+fn stock_basics(ui: &mut egui::Ui, s: &mut CutStock, units: Units) -> bool {
+    if !s.preset.is_empty() {
+        ui.label(&s.preset);
+    }
+    let (l, w) = (s.length, s.width);
+    crate::form::length_edit(ui, &tr!("clo-col-length"), &mut s.length, units, 0.0);
+    ui.label("×");
+    crate::form::length_edit(ui, &tr!("clo-col-width"), &mut s.width, units, 0.0);
+    if (s.length, s.width) != (l, w) {
+        s.preset.clear();
+    }
+    ui.label("×");
+    crate::form::length_edit(ui, &tr!("clo-col-thickness"), &mut s.thickness, units, 0.0)
+        .on_hover_text(tr!("clo-thickness-any-hint"));
+    if s.thickness <= 0.0 {
+        ui.label(tr!("clo-any-thickness"));
+    }
+    // 0 is as many as needed, said beside the box
+    ui.add(
+        Number::new(&mut s.count)
+            .range(0..=999)
+            .prefix("× ")
+            .name(tr!("clo-col-how-many")),
+    );
+    if s.count == 0 {
+        ui.label(tr!("clo-as-many-as-needed"));
+    }
+    ui.small_button("×")
+        .on_hover_text(tr!("clo-remove-stock"))
+        .clicked()
+}
+
+/// The rest of a stock line, opened under its first line, each with what it does.
+fn stock_details(ui: &mut egui::Ui, i: usize, s: &mut CutStock, asks: &mut Vec<Ask>) {
+    egui::Grid::new(("clo-stock-details", i))
+        .num_columns(2)
         .show(ui, |ui| {
-            for h in [
-                "clo-col-material",
-                "clo-col-size",
-                "clo-col-thickness",
-                "clo-col-how-many",
-                "clo-col-grain-direction",
-            ] {
-                ui.strong(tr!(h));
-            }
-            ui.label("");
-            ui.label("");
-            ui.end_row();
-            for (i, s) in list.stock.iter_mut().enumerate() {
+            detail(ui, "clo-col-material", "clo-stock-material-about", |ui| {
                 ui.add(
                     egui::TextEdit::singleline(&mut s.material)
-                        .desired_width(90.0)
+                        .desired_width(110.0)
                         .hint_text(tr!("clo-any-material")),
                 );
-                ui.horizontal(|ui| {
-                    if !s.preset.is_empty() {
-                        ui.label(&s.preset);
-                    }
-                    let (l, w) = (s.length, s.width);
-                    crate::form::length_edit(ui, &tr!("clo-col-length"), &mut s.length, units, 0.0);
-                    ui.label("×");
-                    crate::form::length_edit(ui, &tr!("clo-col-width"), &mut s.width, units, 0.0);
-                    if (s.length, s.width) != (l, w) {
-                        s.preset.clear();
-                    }
-                });
-                crate::form::length_edit(
-                    ui,
-                    &tr!("clo-col-thickness"),
-                    &mut s.thickness,
-                    units,
-                    0.0,
-                );
-                // 0 is as many as needed, said beside the box
-                ui.horizontal(|ui| {
-                    ui.add(
-                        Number::new(&mut s.count)
-                            .range(0..=999)
-                            .name(tr!("clo-col-how-many")),
+            });
+            detail(
+                ui,
+                "clo-col-grain-direction",
+                "clo-stock-grain-about",
+                |ui| {
+                    pick(
+                        ui,
+                        ("clo-stock-grain", i),
+                        &mut s.grain,
+                        &[StockGrain::Length, StockGrain::Width, StockGrain::None],
+                        stock_grain_name,
                     );
-                    if s.count == 0 {
-                        ui.label(tr!("clo-as-many-as-needed"));
-                    }
-                });
-                pick(
-                    ui,
-                    ("clo-stock-grain", i),
-                    &mut s.grain,
-                    &[StockGrain::Length, StockGrain::Width, StockGrain::None],
-                    stock_grain_name,
-                );
+                },
+            );
+            detail(ui, "clo-col-photo", "clo-photo-areas-hint", |ui| {
                 let words = match s.areas.len() {
                     0 if s.photo.is_none() => tr!("clo-photo-areas"),
                     n => tr!("clo-photo-areas-count", count = n),
                 };
-                if ui
-                    .small_button(words)
-                    .on_hover_text(tr!("clo-photo-areas-hint"))
-                    .clicked()
-                {
+                if ui.button(words).clicked() {
                     asks.push(Ask::Areas(i));
                 }
-                if ui
-                    .small_button("×")
-                    .on_hover_text(tr!("clo-remove-stock"))
-                    .clicked()
-                {
-                    remove = Some(i);
-                }
-                ui.end_row();
-            }
+            });
         });
-    if let Some(i) = remove {
-        list.stock.remove(i);
-    }
 }
 
 /// What each piece is called on the diagrams and in the job.
@@ -754,6 +805,21 @@ pub fn warnings(plan: &Plan, list: &CutList, bed: Option<(f64, f64)>, units: Uni
     out
 }
 
+/// Under a setting: what it does in a line, and where it is used under More.
+fn about(ui: &mut egui::Ui, key: &str, hint: &str) {
+    ui.label("");
+    ui.vertical(|ui| {
+        ui.set_max_width(360.0);
+        ui.add(egui::Label::new(egui::RichText::new(tr!(hint)).weak().small()).wrap());
+        egui::CollapsingHeader::new(egui::RichText::new(tr!("clo-more")).small())
+            .id_salt((key, "more"))
+            .show(ui, |ui| {
+                ui.add(egui::Label::new(tr!(&format!("{key}-more"))).wrap());
+            });
+    });
+    ui.end_row();
+}
+
 /// The add-on's settings, for its Settings window: lengths in `units`. Returns whether any
 /// changed.
 pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: f64) -> bool {
@@ -766,6 +832,7 @@ pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: 
                 ui.label(tr!(key)).on_hover_text(tr!(hint));
                 crate::form::length_edit(ui, &tr!(key), mm, units, 0.0);
                 ui.end_row();
+                about(ui, key, hint);
             };
             row(ui, "clo-set-kerf", "clo-set-kerf-hint", &mut s.saw_kerf);
             row(
@@ -815,6 +882,7 @@ pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: 
                 }
             });
             ui.end_row();
+            about(ui, "clo-set-bit", "clo-set-bit-hint");
             ui.label(tr!("clo-set-add-pieces"))
                 .on_hover_text(tr!("clo-set-add-pieces-hint"));
             ui.horizontal(|ui| {
@@ -831,6 +899,7 @@ pub fn settings_form(ui: &mut egui::Ui, s: &mut CutSettings, units: Units, bit: 
                 );
             });
             ui.end_row();
+            about(ui, "clo-set-add-pieces", "clo-set-add-pieces-hint");
         });
     *s != before
 }

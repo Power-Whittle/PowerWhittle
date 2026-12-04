@@ -64,7 +64,7 @@ impl ModuleTool {
             label: leak(def.name.clone()),
             group: leak(def.group.clone()),
             icon,
-            shortcut: "",
+            shortcut: def.shortcut.clone().map_or("", leak),
             form: match def.form {
                 FormKind::Create => Form::Create,
                 FormKind::Apply => Form::Apply,
@@ -83,6 +83,13 @@ impl ModuleTool {
             settings,
             limit: protocol::TIME_LIMIT,
         }
+    }
+
+    /// The same tool without the shortcut it suggested, when another action has it.
+    #[must_use]
+    pub fn without_shortcut(mut self) -> Self {
+        self.meta.shortcut = "";
+        self
     }
 
     /// The same tool, stopped after `limit` rather than [`protocol::TIME_LIMIT`].

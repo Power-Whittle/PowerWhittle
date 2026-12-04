@@ -55,6 +55,7 @@ pub fn read(
         };
         let schema = match &def.settings {
             Some(file) => read_schema(&folder.join(file))
+                .map(|schema| with_pictures_of(schema, id))
                 .map_err(|why| format!("The {name} module's tool {}: {why}", def.name))?,
             None => serde_json::json!({ "type": "object", "properties": {} }),
         };
@@ -87,6 +88,33 @@ pub fn read(
         settings,
     };
     Ok((module, tools, placements))
+}
+
+/// The keys a form names its pictures by (a measurements picture, a choice's pictures).
+const PICTURE_KEYS: [&str; 2] = ["x-diagram", "x-icon"];
+
+/// `schema` with the pictures it names (files in module `id`'s folder) named the way the
+/// app finds them, `modules/<id>/<file>`, so they are told apart from PowerWhittle's own.
+fn with_pictures_of(mut schema: Value, id: &str) -> Value {
+    fn walk(value: &mut Value, id: &str) {
+        match value {
+            Value::Object(map) => {
+                for (key, inner) in map.iter_mut() {
+                    if PICTURE_KEYS.contains(&key.as_str())
+                        && let Value::String(file) = inner
+                    {
+                        *file = icon_key(id, file);
+                    } else {
+                        walk(inner, id);
+                    }
+                }
+            }
+            Value::Array(items) => items.iter_mut().for_each(|v| walk(v, id)),
+            _ => {}
+        }
+    }
+    walk(&mut schema, id);
+    schema
 }
 
 /// A tool's form settings, as a JSON schema.

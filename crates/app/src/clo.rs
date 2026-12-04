@@ -8,6 +8,7 @@ pub mod diagram;
 pub mod photo;
 pub mod plan;
 pub mod send;
+pub mod slab_editor;
 pub mod window;
 
 pub use csv::plan_csv;
@@ -44,12 +45,14 @@ pub fn request(
 ) -> serde_json::Value {
     let mut s = serde_json::to_value(settings).expect("settings serialise");
     s["bit_diameter"] = serde_json::json!(settings.bit_diameter.unwrap_or(bit));
-    // a sheet's photo stays with the cut list: the add-on gets its areas only
+    // a sheet's photo (and how a slab was found on it) stays with the cut list: the add-on
+    // gets its areas and outline only
     let mut stock = serde_json::to_value(&list.stock).expect("stock serialises");
     if let Some(rows) = stock.as_array_mut() {
         for row in rows {
             if let Some(row) = row.as_object_mut() {
                 row.remove("photo");
+                row.remove("slab");
             }
         }
     }
@@ -64,9 +67,12 @@ pub fn request(
     out
 }
 
-/// Whether `plan` came from an add-on too old to have read the areas `list` has.
+/// Whether `plan` came from an add-on too old to have read the areas (format 2) or slab
+/// outlines (format 3) `list` has.
 pub fn missed_areas(list: &CutList, plan: &plan::Plan) -> bool {
-    plan.format < 2 && list.stock.iter().any(|s| !s.areas.is_empty())
+    let areas = list.stock.iter().any(|s| !s.areas.is_empty());
+    let outlines = list.stock.iter().any(|s| !s.outline.is_empty());
+    (plan.format < 2 && areas) || (plan.format < 3 && outlines)
 }
 
 /// Runs `program` on `request`, waiting for its plan; what it said on failure is the error.
@@ -214,6 +220,22 @@ mod tests {
         let old = plan::Plan::default();
         assert!(missed_areas(&l, &old));
         assert!(!missed_areas(&l, &plan::Plan { format: 2, ..old }));
+    }
+
+    #[test]
+    fn a_slab_s_outline_goes_to_the_add_on_but_not_how_it_was_found() {
+        let mut l = list();
+        l.stock[0].outline = vec![[0.0, 10.0], [500.0, 0.0], [500.0, 300.0], [0.0, 290.0]];
+        l.stock[0].slab = Some(powerwhittle_core::cut_list::Slab::default());
+        let r = request(&l, &CutSettings::default(), 6.35, None);
+        assert_eq!(r["stock"][0]["outline"][1][0], 500.0);
+        assert!(r["stock"][0].get("slab").is_none());
+        let old = plan::Plan {
+            format: 2,
+            ..plan::Plan::default()
+        };
+        assert!(missed_areas(&l, &old));
+        assert!(!missed_areas(&l, &plan::Plan { format: 3, ..old }));
     }
 
     #[test]

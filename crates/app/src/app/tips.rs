@@ -172,14 +172,34 @@ const fn icon(area: Area, icon: &'static str, text: &'static str, topic: &'stati
     }
 }
 
+/// Every tip: PowerWhittle's own, then those the installed modules bring.
+pub(super) fn tips() -> Vec<Tip> {
+    let brought = crate::modules::tips().into_iter().map(|tip| Tip {
+        area: if tip.toolpaths {
+            Area::Toolpaths
+        } else {
+            Area::Drawing
+        },
+        picture: match tip.picture {
+            crate::modules::TipPicture::Scene(key) => Picture::Scene(key),
+            crate::modules::TipPicture::Tool(id) => Picture::Icon(id),
+        },
+        text: tip.text,
+        topic: tip.topic,
+        weight: 1,
+        tries: None,
+    });
+    TIPS.iter().copied().chain(brought).collect()
+}
+
 /// The tip after `n`, starting over after the last.
 pub(super) fn next(n: usize) -> usize {
-    (n + 1) % TIPS.len()
+    (n + 1) % tips().len()
 }
 
 /// The tip before `n`, the last before the first.
 pub(super) fn previous(n: usize) -> usize {
-    (n + TIPS.len() - 1) % TIPS.len()
+    (n + tips().len() - 1) % tips().len()
 }
 
 /// Whether `tip` is for someone in `layout`: one offering to try a layout is not for those
@@ -193,7 +213,8 @@ pub(super) fn offered(tip: &Tip, layout: WindowLayout) -> bool {
 /// is emptied and they all come round again.
 pub(super) fn startup_tip(layout: WindowLayout, seen: &mut Vec<u64>, roll: u64) -> Option<usize> {
     let unseen = |seen: &[u64]| -> Vec<(usize, u32)> {
-        TIPS.iter()
+        tips()
+            .iter()
             .enumerate()
             .filter(|(_, t)| offered(t, layout) && !seen.contains(&t.key()))
             .map(|(n, t)| (n, t.weight))
@@ -226,7 +247,7 @@ pub(super) fn markdown() -> String {
     let more = t!("Tell me more");
     for area in Area::ALL {
         let _ = write!(md, "\n## {}\n\n", area.heading());
-        for tip in TIPS.iter().filter(|t| t.area == area) {
+        for tip in tips().iter().filter(|t| t.area == area) {
             let _ = writeln!(md, "- {} [{more}](help:{})", tip.words(), tip.topic);
         }
     }
@@ -260,7 +281,7 @@ impl CutCraftApp {
 
     /// Help ▸ Did You Know?, or startup: the tips window on `n`.
     pub(super) fn open_tips(&mut self, n: usize) {
-        self.tip = Some(n % TIPS.len());
+        self.tip = Some(n % tips().len());
     }
 
     /// At startup, unless turned off: the announcements due today, else a tip not seen yet,
@@ -288,7 +309,7 @@ impl CutCraftApp {
     fn step_tips(&self, n: usize, step: fn(usize) -> usize) -> usize {
         let layout = self.options.general.layout;
         let mut at = step(n);
-        while at != n && !offered(&TIPS[at], layout) {
+        while at != n && !offered(&tips()[at], layout) {
             at = step(at);
         }
         at
@@ -296,7 +317,7 @@ impl CutCraftApp {
 
     /// Tip `n` was shown: remembered, so startup shows another until all have been seen.
     fn tip_seen(&mut self, n: usize) {
-        let key = TIPS[n].key();
+        let key = tips()[n].key();
         if !self.options.seen_tips.contains(&key) {
             self.options.seen_tips.push(key);
             self.save_options();
@@ -319,7 +340,7 @@ impl CutCraftApp {
         let mut show = self.options.general.show_tips_at_startup;
         let mut press = None;
         let size = egui::vec2(28.0, 20.0) * ctx.global_style().spacing.interact_size.y;
-        let tip = TIPS[n];
+        let tip = tips()[n];
         let key = self.tip_picture(&tip).map(str::to_owned);
         let scene = matches!(tip.picture, Picture::Scene(_));
         let words = tip.words();
@@ -344,7 +365,7 @@ impl CutCraftApp {
                     .show(ui, |ui| {
                         // the next tip fades in
                         super::chrome::fade_in(ui, egui::Id::unique("tip_fade"), n);
-                        ui.weak(tr!("tips-tip-of", number = n + 1, count = TIPS.len()));
+                        ui.weak(tr!("tips-tip-of", number = n + 1, count = tips().len()));
                         // the picture across the top, in a 2:1 space, then the words under it: a scene
                         // fills the space; an icon is shown no bigger than it is drawn, in its middle
                         let wide = ui
@@ -445,11 +466,11 @@ mod tests {
 
     #[test]
     fn startup_skips_seen_tips_and_starts_over_once_all_are() {
-        let mut seen: Vec<u64> = TIPS.iter().skip(1).map(Tip::key).collect();
+        let mut seen: Vec<u64> = tips().iter().skip(1).map(Tip::key).collect();
         for roll in 0..20 {
             assert_eq!(startup_tip(WindowLayout::Ribbon, &mut seen, roll), Some(0));
         }
-        seen.push(TIPS[0].key());
+        seen.push(tips()[0].key());
         assert!(startup_tip(WindowLayout::Ribbon, &mut seen, 1).is_some());
         assert!(seen.is_empty(), "all seen: round again");
     }

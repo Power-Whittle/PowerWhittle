@@ -9,12 +9,26 @@ use egui::Modifiers;
 use powerwhittle_bug_report::hint::offer_held;
 use powerwhittle_i18n::tr;
 
-/// The drawing tools whose drag Alt starts from the centre and Ctrl keeps square.
+/// The drawing tools whose drag Alt starts from the centre and Shift keeps square.
 const BOX_DRAWN: [&str; 2] = ["draw_rectangle", "draw_ellipse"];
 
 /// Offers `key` (a Fluent message taking `$keys`) for holding `keys`.
 fn offer(ctx: &egui::Context, keys: Modifiers, key: &str) {
     offer_held(ctx, keys, &tr!(key, keys = keys_text(keys)));
+}
+
+/// What Alt and Shift do to a curve handle being dragged out or moved.
+fn offer_bezier_keys(ctx: &egui::Context) {
+    offer(ctx, Modifiers::ALT, "held-keys-handle-alone");
+    offer_held(
+        ctx,
+        Modifiers::SHIFT,
+        &tr!(
+            "held-keys-handle-step",
+            keys = keys_text(Modifiers::SHIFT),
+            step = format!("{}", crate::clicked_shape::HANDLE_STEP)
+        ),
+    );
 }
 
 impl CutCraftApp {
@@ -27,22 +41,33 @@ impl CutCraftApp {
         match self.drawing_tool() {
             Some(id) if BOX_DRAWN.contains(&id) => {
                 offer(ctx, Modifiers::ALT, "held-keys-from-centre");
-                offer(ctx, Modifiers::COMMAND, "held-keys-square");
+                offer(ctx, Modifiers::SHIFT, "held-keys-square");
                 offer(
                     ctx,
-                    Modifiers::COMMAND | Modifiers::ALT,
+                    Modifiers::SHIFT | Modifiers::ALT,
                     "held-keys-square-from-centre",
                 );
+                offer(ctx, Modifiers::COMMAND, "held-keys-snap-flip");
             }
             Some("draw_text") => {
                 offer(ctx, Modifiers::SHIFT, "held-keys-text-apart");
                 offer(ctx, Modifiers::COMMAND, "held-keys-text-more");
                 offer(ctx, Modifiers::ALT, "held-keys-text-every-pair");
             }
+            Some("draw_curve") => {
+                offer_bezier_keys(ctx);
+                offer(ctx, Modifiers::COMMAND, "held-keys-snap-flip");
+            }
+            Some(_) => offer(ctx, Modifiers::COMMAND, "held-keys-snap-flip"),
             None if matches!(self.view_tool, None | Some(ViewTool::Transform)) => {
                 self.offer_handle_keys(ctx, at, reach);
             }
-            _ => {}
+            None if self.view_tool == Some(ViewTool::NodeEdit)
+                && self.nearest_handle(at).is_some_and(|d| d <= reach) =>
+            {
+                offer_bezier_keys(ctx);
+            }
+            None => {}
         }
     }
 
@@ -75,7 +100,6 @@ impl CutCraftApp {
             }
             Handle::Move => {
                 offer(ctx, Modifiers::SHIFT, "held-keys-move-axis");
-                offer(ctx, Modifiers::COMMAND, "held-keys-move-axis");
             }
         }
     }

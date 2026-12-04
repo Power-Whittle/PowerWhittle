@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-04
 see-also: draw_circle, draw_rectangle, draw_polygon
 ---
 
@@ -16,3 +16,8 @@ see-also: draw_circle, draw_rectangle, draw_polygon
 3. Drag from the middle out to a corner of the box it fits in, or type the centre, width and height in the form.
 
    ![Step 3](pictures/draw_ellipse/step-3.png)
+
+## Good to know
+
+While you drag, hold **Shift** for a circle, **Alt** to draw out from the middle, or
+**Ctrl** to turn snapping off (on, if it is off).

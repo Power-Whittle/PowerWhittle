@@ -128,6 +128,22 @@ pub fn colour(kind: AreaKind) -> egui::Color32 {
     }
 }
 
+/// A slab's edge colour: a dark brown.
+pub const EDGE: egui::Color32 = egui::Color32::from_rgb(107, 63, 29);
+
+/// Draws a slab's edge (sheet mm) as a heavy brown line; nothing for a sheet.
+pub fn paint_edge(
+    painter: &egui::Painter,
+    outline: &[[f64; 2]],
+    to_screen: impl Fn(f64, f64) -> egui::Pos2,
+) {
+    if outline.len() < 3 {
+        return;
+    }
+    let points = outline.iter().map(|[x, y]| to_screen(*x, *y)).collect();
+    painter.add(egui::Shape::closed_line(points, (2.5, EDGE)));
+}
+
 /// Draws the areas: scrap hatched red, keep outlined green, `selected` thicker. `scale` is
 /// screen points per mm.
 pub fn paint_areas(
