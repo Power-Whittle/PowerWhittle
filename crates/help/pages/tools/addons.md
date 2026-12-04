@@ -44,8 +44,11 @@ so when PowerWhittle starts, and you can give it one yourself in **Edit ▸ Opti
 Shortcuts** (see [Keyboard shortcuts](help:keyboard_shortcuts)).
 
 A module's tools do their work in a program of the module's own, so a module that goes
-wrong can't close PowerWhittle or lose your job. If it fails, the tool says why, the way any
-tool does, and nothing in the job changes.
+wrong can't close PowerWhittle or lose your job. A small module may instead be a short script
+that PowerWhittle runs the way it runs gadgets: it can't open files, run programs or reach the
+internet, and it is stopped if it takes too long (the gadget limits in **Edit ▸ Options ▸
+Advanced** apply). Either way, if it fails, the tool says why, the way any tool does, and
+nothing in the job changes.
 
 Some modules need a setting of their own before their tools work, such as the key for a
 web service a module draws with. Put it in **Edit ▸ Options ▸ Modules**:
