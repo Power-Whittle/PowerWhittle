@@ -379,6 +379,14 @@ impl CutCraftApp {
                  or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back; \
                  or type the next one (20, x,y or 90A 20L) and press Enter"
             )),
+            "draw_arc" => drag(&t!(
+                "Draw Arc: click its start, its end, then a point it passes through (C: its centre, \
+                 its start, then where it stops); or drag for half a circle"
+            )),
+            "draw_curve" => Some(t!(
+                "Draw Curve: click each point it passes through; click the first point to close it, \
+                 or double-click, right-click, Space or Escape to finish it open; Backspace takes a point back"
+            )),
             "draw_rectangle" => drag(&t!(
                 "Draw Rectangle: drag from one corner to the opposite one"
             )),

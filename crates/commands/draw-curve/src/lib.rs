@@ -4,7 +4,7 @@
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Point, Segment};
 use powerwhittle_core::params::Xy;
-use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
+use powerwhittle_core::{Change, Command, CommandError, Drag, Form, Interactive, Meta};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -53,33 +53,48 @@ impl Command for DrawCurve {
                 "a curve needs at least 2 points (3 to close)".into(),
             ));
         }
-        let n = pts.len();
-        let at = |i: isize| {
-            if p.closed {
-                pts[i.rem_euclid(n.cast_signed()).cast_unsigned()]
-            } else {
-                pts[i.clamp(0, n.cast_signed() - 1).cast_unsigned()]
+        Ok(Change::add_and_select(doc, path(&pts, p.closed)))
+    }
+}
+
+impl Interactive for DrawCurve {
+    /// A drag: a curve straight from where it began to where it ended (clicks add more).
+    fn from_drag(drag: Drag, current: &Params) -> Params {
+        Params {
+            points: vec![
+                Xy::new(drag.start.x, drag.start.y),
+                Xy::new(drag.end.x, drag.end.y),
+            ],
+            closed: current.closed,
+        }
+    }
+}
+
+/// The smooth curve through `pts` (at least one), closed back to the first or not.
+pub fn path(pts: &[Point], closed: bool) -> Path {
+    let n = pts.len();
+    let at = |i: isize| {
+        if closed {
+            pts[i.rem_euclid(n.cast_signed()).cast_unsigned()]
+        } else {
+            pts[i.clamp(0, n.cast_signed() - 1).cast_unsigned()]
+        }
+    };
+    let spans = if closed { n } else { n.saturating_sub(1) };
+    let segments = (0..spans.cast_signed())
+        .map(|i| {
+            let (a, b) = (at(i), at(i + 1));
+            Segment::Cubic {
+                c1: a + (b - at(i - 1)) / 6.0,
+                c2: b - (at(i + 2) - a) / 6.0,
+                to: b,
             }
-        };
-        let spans = if p.closed { n } else { n - 1 };
-        let segments = (0..spans.cast_signed())
-            .map(|i| {
-                let (a, b) = (at(i), at(i + 1));
-                Segment::Cubic {
-                    c1: a + (b - at(i - 1)) / 6.0,
-                    c2: b - (at(i + 2) - a) / 6.0,
-                    to: b,
-                }
-            })
-            .collect();
-        Ok(Change::add_and_select(
-            doc,
-            Path {
-                start: pts[0],
-                segments,
-                closed: p.closed,
-            },
-        ))
+        })
+        .collect();
+    Path {
+        start: pts[0],
+        segments,
+        closed,
     }
 }
 

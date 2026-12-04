@@ -41,6 +41,8 @@ status-exported = Exported { $path }
 status-shift-click-to-edit = Shift-click a shape this tool drew to edit it
 status-drawing-curves = Drawing curves (S swaps)
 status-drawing-lines = Drawing straight lines (S swaps)
+status-arc-by-centre = Arc by its centre: click the centre, the start, then where it stops (C swaps)
+status-arc-through-points = Arc through three points: click its start, its end, then a point on it (C swaps)
 # $typed: what has been typed so far.
 status-next-point = Next point: { $typed }
 status-type-a-point = Type a length, x,y, or an angle A length L

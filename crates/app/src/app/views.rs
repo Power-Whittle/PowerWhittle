@@ -409,6 +409,7 @@ impl CutCraftApp {
         self.share_appearance(ctx);
         self.capture_shortcut(ctx);
         self.polyline_keys(ctx);
+        self.click_keys(ctx);
         self.sculpt_keys(ctx);
         self.shaded_image_arrived();
         self.shortcuts(ctx);

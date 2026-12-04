@@ -13,6 +13,7 @@ mod canvas_2d;
 mod canvas_layout;
 mod check_list;
 mod chrome;
+mod click_drawing;
 mod command_form;
 mod commit;
 mod custom_toolbars;
@@ -933,6 +934,8 @@ pub(crate) struct CutCraftApp {
     import_level: Option<u64>,
     /// Draw Line / Polyline's polyline being drawn in the 2D view.
     polyline: crate::polyline::Draft,
+    /// Draw Arc's or Draw Curve's points clicked so far in the 2D view.
+    clicks: crate::clicked_shape::Clicks,
     /// Points the drawing being made was placed on snaps at, and what they snapped to: kept
     /// there once it is made.
     placed: Vec<(

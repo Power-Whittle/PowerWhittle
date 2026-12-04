@@ -217,6 +217,7 @@ impl CutCraftApp {
             preview: super::preview::Preview::default(),
             import_level: None,
             polyline: crate::polyline::Draft::default(),
+            clicks: crate::clicked_shape::Clicks::default(),
             placed: Vec::new(),
             picked_constraint: None,
             choosing_reference: None,

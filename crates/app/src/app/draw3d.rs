@@ -105,6 +105,7 @@ impl CutCraftApp {
     ) -> Vec<Path> {
         match gesture {
             gesture if id == "draw_polyline" => self.polyline_overlay(gesture, pointer),
+            _ if crate::clicked_shape::TOOLS.contains(&id) => self.clicks.preview(id, pointer),
             Some(Gesture::Dragging(drag)) => match self.text_arc_drag(drag, reach) {
                 Some(bent) => self.text_preview(&bent),
                 None => self.preview(id, drag),
