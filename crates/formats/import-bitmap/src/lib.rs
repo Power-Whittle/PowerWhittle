@@ -15,7 +15,7 @@ impl Importer for ImportBitmap {
     const ID: &'static str = "import_bitmap";
     const FORMAT: FileFormat = FileFormat {
         label: "Bitmap",
-        extensions: &["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff"],
+        extensions: &["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp"],
     };
 
     fn import(doc: &Document, bytes: &[u8]) -> Result<Change, CommandError> {
@@ -228,6 +228,25 @@ mod tests {
         doc.apply(&change).unwrap();
         let b = doc.bitmaps.values().next().unwrap();
         assert!((b.rect.max.x - b.rect.min.x - doc.job.width).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_webp_picture_imports_like_any_other() {
+        // pictures saved from the web or a phone are often WebP
+        let picture =
+            image::GrayImage::from_fn(96, 48, |x, _| image::Luma([if x == 0 { 0 } else { 255 }]));
+        let mut bytes = std::io::Cursor::new(vec![]);
+        picture
+            .write_to(&mut bytes, image::ImageFormat::WebP)
+            .unwrap();
+        assert!(ImportBitmap::FORMAT.extensions.contains(&"webp"));
+        let b = imported(&bytes.into_inner());
+        assert_eq!((b.columns, b.rows), (96, 48));
+        assert_eq!(
+            b.darkness(b.rect.min + Point::new(0.1, 1.0)),
+            Some(1.0),
+            "the black first column"
+        );
     }
 
     fn imported(bytes: &[u8]) -> powerwhittle_core::bitmap::Bitmap {

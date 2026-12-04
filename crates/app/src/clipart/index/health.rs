@@ -42,7 +42,7 @@ impl Damage {
 }
 
 /// The extensions of the pictures whose header is read.
-const PICTURES: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff"];
+const PICTURES: [&str; 8] = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp"];
 
 /// What is wrong with `path`, from its size and the start and end of it; `None` if
 /// nothing shows.

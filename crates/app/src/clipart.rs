@@ -45,7 +45,7 @@ const LARGE_ROWS: f32 = 16.0;
 /// memory, nor a huge scan go past the graphics card's largest texture (which stops the app).
 const DRAWN: [&str; 1] = ["svg"];
 /// Pictures made of pixels (a depth map is one of these).
-const BITMAPS: [&str; 7] = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff"];
+const BITMAPS: [&str; 8] = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp"];
 /// Vectric's clipart, which is locked to Vectric's own software: counted, not shown.
 const LOCKED: [&str; 2] = ["3dclip", "v3m"];
 /// How often the folders are read again, for files added, moved or taken away meanwhile,

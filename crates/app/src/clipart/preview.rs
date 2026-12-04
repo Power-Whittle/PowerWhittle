@@ -24,7 +24,7 @@ const MARGIN: f64 = 4.0;
 /// Files previewed as models.
 pub const MODELS: [&str; 3] = ["stl", "obj", "ccclip"];
 /// Pictures that stand in for a model with the same name.
-pub const PICTURES: [&str; 4] = ["png", "jpg", "jpeg", "bmp"];
+pub const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "bmp", "webp"];
 /// The colour of a lit model: a light wood.
 const WOOD: [f64; 3] = [222.0, 184.0, 135.0];
 /// A model shown as at least this deep, for its slopes' shading, as a share of its width.
