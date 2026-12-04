@@ -8,9 +8,12 @@
 //! a network folder share it: see [`shared`].
 
 mod fingerprint;
+pub(crate) mod health;
+mod missing;
 pub(crate) mod shared;
 
 pub use fingerprint::{Fingerprint, Fingerprinter, Seen, seen};
+pub use health::Damage;
 
 use super::network;
 use crate::options::IndexPlace;
@@ -68,6 +71,9 @@ pub(crate) struct Known {
     #[serde(flatten)]
     pub seen: Seen,
     pub fingerprint: Fingerprint,
+    /// What a check found wrong with it, if anything.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage: Option<Damage>,
 }
 
 /// The index as saved.
@@ -100,6 +106,8 @@ pub struct Index {
     unreadable: HashMap<PathBuf, Seen>,
     /// Since when something learnt hasn't been saved.
     unsaved: Option<Instant>,
+    /// The library folders last read in full (as kept), where a file not found is missing.
+    reached: Vec<PathBuf>,
 }
 
 impl Index {
@@ -187,6 +195,7 @@ impl Index {
         self.roots = roots.to_vec();
         let kept: HashSet<PathBuf> = listed.iter().map(|(f, _)| network::kept(f)).collect();
         let read: Vec<PathBuf> = read.iter().map(|r| network::kept(r)).collect();
+        self.reached.clone_from(&read);
         let before = self.saved.files.len();
         // gone, or moved elsewhere: its record stays, with where it was last seen
         (self.saved.files)
@@ -208,7 +217,13 @@ impl Index {
     /// Takes in `file`'s fingerprint, as it was when `seen`: its record is found by its
     /// contents, wherever it was before. Tags waiting for it go onto its record, and a file
     /// changed where it is takes its tags along to its new contents.
-    pub fn learn(&mut self, file: &Path, seen: Seen, fingerprint: Option<Fingerprint>) {
+    pub fn learn(
+        &mut self,
+        file: &Path,
+        seen: Seen,
+        fingerprint: Option<Fingerprint>,
+        damage: Option<Damage>,
+    ) {
         let key = network::kept(file);
         let Some(fingerprint) = fingerprint else {
             self.unreadable.insert(key, seen);
@@ -218,6 +233,7 @@ impl Index {
         let new = Known {
             seen,
             fingerprint: fingerprint.clone(),
+            damage,
         };
         let mut carried = self.saved.waiting.remove(&key).unwrap_or_default();
         if let Some(old) = self.saved.files.insert(key.clone(), new)

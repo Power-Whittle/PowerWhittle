@@ -137,6 +137,7 @@ pub(super) fn list(folder: &Path, importable: &Importable, greys: &mut Greys) ->
             Entry {
                 stamp,
                 seen: index::seen(file),
+                missing: false,
                 file: file.clone(),
                 picture,
                 kind,

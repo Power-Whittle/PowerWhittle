@@ -207,6 +207,7 @@ fn pictures_go_with_their_models() {
         let source = picture.clone().unwrap_or_else(|| dir.join(file));
         Entry {
             seen: index::seen(&dir.join(file)),
+            missing: false,
             file: dir.join(file),
             stamp: preview::stamp(&source).unwrap(),
             picture,
@@ -734,6 +735,7 @@ fn thousands_of_files() {
     std::fs::create_dir_all(root.join("few")).unwrap();
     let entry = |file: PathBuf| Entry {
         seen: index::seen(&file),
+        missing: false,
         file,
         picture: None,
         stamp: 0,
@@ -828,5 +830,45 @@ fn a_renamed_file_keeps_its_tags() {
         clipart.index.tags_of(&renamed).collect::<Vec<_>>(),
         ["bird"]
     );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A file gone from a library folder shows as a missing tile where it was, its tags kept;
+/// one damaged is marked so. Forget lets the missing one go.
+#[test]
+fn missing_and_damaged_tiles() {
+    let dir = folder("missing");
+    let (eagle, empty) = (dir.join("eagle.stl"), dir.join("empty.stl"));
+    std::fs::write(
+        &eagle,
+        "solid eagle\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid eagle\n",
+    )
+    .unwrap();
+    std::fs::write(&empty, "").unwrap();
+    let stl = importable(&["stl"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&stl);
+    assert_eq!(clipart.index.damage(&empty), Some(index::Damage::Empty));
+    assert_eq!(clipart.index.damage(&eagle), None);
+    clipart
+        .index
+        .add_tag(std::slice::from_ref(&eagle), "bird")
+        .unwrap();
+    std::fs::remove_file(&eagle).unwrap();
+    clipart.read_now(&stl);
+    let listing = &clipart.listing.as_ref().unwrap().2;
+    let tiles: Vec<(String, bool)> = (listing.entries.iter())
+        .map(|e| (name(&e.file), e.missing))
+        .collect();
+    assert_eq!(
+        tiles,
+        [("eagle.stl".into(), true), ("empty.stl".into(), false)]
+    );
+    assert_eq!(clipart.index.missing(), std::slice::from_ref(&eagle));
+    clipart.index.forget_missing(&eagle).unwrap();
+    assert_eq!(clipart.index.missing(), [] as [PathBuf; 0]);
     std::fs::remove_dir_all(&dir).unwrap();
 }

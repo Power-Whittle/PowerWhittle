@@ -188,6 +188,12 @@ impl CutCraftApp {
                     self.status.set_message(&e);
                 }
             }
+            Some(Picked::FindAgain(last)) => {
+                if let Some(folder) = super::super::dialogs::file_dialog().pick_folder() {
+                    let said = self.clipart.find_again(&last, &folder);
+                    self.status.set_message(&said);
+                }
+            }
             None => {}
         }
     }
