@@ -7,11 +7,13 @@
 //! index) in a `.powerwhittle-library` folder in each library folder, where computers sharing
 //! a network folder share it: see [`shared`].
 
+mod copies;
 mod fingerprint;
 pub(crate) mod health;
 mod missing;
 pub(crate) mod shared;
 
+pub use copies::confirm;
 pub use fingerprint::{Fingerprint, Fingerprinter, Seen, seen};
 pub use health::Damage;
 

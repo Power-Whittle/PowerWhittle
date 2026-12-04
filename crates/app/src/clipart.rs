@@ -4,18 +4,23 @@
 //! Shift for more), added to the project with a double-click or by dragging, and a
 //! right-click menu adds, locates, tags or deletes the ones picked, or shows one's Properties.
 
+mod copies;
+mod favourites;
 pub(crate) mod index;
 mod listing;
 mod missing;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
+mod shown;
 mod tags;
+mod variants;
 #[cfg(test)]
 use listing::list;
 use listing::read_all;
 #[cfg(test)]
 use listing::read_most;
+pub use variants::set_grouped;
 
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
@@ -141,6 +146,12 @@ pub struct Clipart {
     /// What is known of each file by its contents: its tags, and whether it is damaged.
     index: index::Index,
     fingerprints: index::Fingerprinter,
+    /// Files with the same contents, read whole to be sure.
+    copies: copies::Copies,
+    /// Show Its Copies: only this file's copies are shown.
+    copies_of: Option<PathBuf>,
+    /// The tiles standing for several variants whose variants are all shown.
+    opened: HashSet<PathBuf>,
     /// Check This File: the files being read through in the background.
     checking: Option<mpsc::Receiver<missing::Checks>>,
     /// Add Tag: the files being tagged, and the tag as typed so far.
@@ -178,15 +189,21 @@ pub enum Show {
     Missing,
     /// Files a check found damaged.
     Damaged,
+    /// Files starred.
+    Favourites,
+    /// Files with the same contents as another, together.
+    Duplicates,
 }
 
 impl Show {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 9] = [
         Self::Everything,
         Self::Only(Kind::Model),
         Self::Only(Kind::Drawing),
         Self::Only(Kind::Picture),
         Self::Only(Kind::DepthMap),
+        Self::Favourites,
+        Self::Duplicates,
         Self::Missing,
         Self::Damaged,
     ];
@@ -200,6 +217,8 @@ impl Show {
             Self::Only(Kind::DepthMap) => tr!("clipart-show-depth-maps"),
             Self::Missing => tr!("clipart-show-missing"),
             Self::Damaged => tr!("clipart-show-damaged"),
+            Self::Favourites => tr!("clipart-show-favourites"),
+            Self::Duplicates => tr!("clipart-show-duplicates"),
         }
     }
 }
@@ -914,21 +933,11 @@ fn files(
     };
     let here: Vec<&Entry> = listing.entries.iter().filter(|e| under(&e.file)).collect();
     let locked = listing.locked.iter().filter(|f| under(f)).count();
-    let wanted = clipart.search.trim().to_lowercase();
-    let shown: Vec<&Entry> = (here.iter().copied())
-        .filter(|e| match clipart.show {
-            Show::Everything => true,
-            Show::Only(kind) => !e.missing && clipart.kind(e) == kind,
-            Show::Missing => e.missing,
-            Show::Damaged => clipart.index.damage(&e.file).is_some(),
-        })
-        .filter(|e| {
-            wanted.is_empty()
-                || name(&e.file).to_lowercase().contains(&wanted)
-                || clipart.index.tag_matches(&e.file, &wanted)
-        })
-        .collect();
+    let (shown, variants, busy) = clipart.shown(ui.ctx(), &here);
     filters(ui, clipart, locked, listing.full);
+    if clipart.show == Show::Duplicates {
+        copies::heading(ui, clipart, busy);
+    }
     let place = clipart.open.as_deref().map_or_else(
         || tr!("clipart-place-everywhere"),
         |open| tr!("clipart-place-folder", folder = name(open)),
@@ -956,7 +965,7 @@ fn files(
             place = place
         )
     });
-    grid(ui, clipart, &shown, levels)
+    grid(ui, clipart, &shown, &variants, levels)
 }
 
 /// Search, the Show filter, what is picked, Add Tag's box, and anything gone wrong;
@@ -967,7 +976,12 @@ fn filters(ui: &mut egui::Ui, clipart: &mut Clipart, locked: usize, full: bool) 
             .selected_text(clipart.show.label())
             .show_ui(ui, |ui| {
                 for show in Show::ALL {
-                    ui.selectable_value(&mut clipart.show, show, show.label());
+                    if ui
+                        .selectable_value(&mut clipart.show, show, show.label())
+                        .clicked()
+                    {
+                        clipart.copies_of = None;
+                    }
                 }
             })
             .response
@@ -1036,6 +1050,7 @@ fn grid(
     ui: &mut egui::Ui,
     clipart: &mut Clipart,
     shown: &[&Entry],
+    variants: &HashMap<PathBuf, usize>,
     levels: &[(u64, String)],
 ) -> Option<Picked> {
     let mut picked = None;
@@ -1075,6 +1090,7 @@ fn grid(
                 levels,
                 order: &order,
                 pictures: &pictures,
+                variants: variants.get(&entry.file).copied(),
             };
             if let Some(p) = clip(ui, clipart, &tile) {
                 picked = Some(p);
@@ -1123,6 +1139,8 @@ struct Tile<'a> {
     order: &'a [&'a Path],
     /// Each model's picture beside it, deleted along with it.
     pictures: &'a HashMap<&'a Path, &'a Path>,
+    /// How many variants of one design the tile stands for, if it does.
+    variants: Option<usize>,
 }
 
 /// One file in the grid: its tile and name, to click, double-click, drag or right-click.
@@ -1142,6 +1160,11 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     }
     let thumbnail = thumbnail.interact(egui::Sense::click_and_drag());
     thumbnail.dnd_set_drag_payload(file.clone());
+    let pointed = ui.rect_contains_pointer(thumbnail.rect);
+    favourites::star(ui, clipart, file, thumbnail.rect, pointed);
+    if let Some(variants) = tile.variants {
+        variants::count(ui, clipart, file, thumbnail.rect, variants);
+    }
     let caption = ui.add(
         egui::Label::new(egui::RichText::new(&label).small().strong_if(chosen))
             .truncate()
@@ -1288,6 +1311,8 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     {
         picked = Some(Picked::Locate(tile.entry.file.clone()));
     }
+    favourites::menu(ui, clipart, &files, count);
+    copies::menu(ui, clipart, &files);
     missing::check_button(ui, clipart, &files, count("clipart-menu-check"));
     if ui.button(count("clipart-menu-add-tag")).clicked() {
         clipart.tagging = Some((files.clone(), String::new()));

@@ -102,3 +102,20 @@ clipart-damage-no-end = Cut short: the text file stops before its end. Download 
 clipart-damage-unreadable = Can't be read: check the file's permissions, or whether the drive is failing.
 clipart-damage-bad-picture = The picture won't open: download or copy it again.
 clipart-damage-bad-numbers = Broken points: some points aren't numbers. Export it again from where it was made.
+
+## Favourites, duplicates and variants
+
+clipart-show-favourites = Favourites
+clipart-show-duplicates = Duplicates
+clipart-menu-favourite = Add to Favourites
+clipart-menu-unfavourite = Remove from Favourites
+clipart-favourite-add-hint = Add to Favourites: show it with Show ▸ Favourites.
+clipart-favourite-remove-hint = A favourite: click to take it out of Favourites.
+clipart-show-its-copies = Show Its Copies
+clipart-show-its-copies-hint = Shows the other files with exactly the same contents, wherever they are in the library. Nothing is deleted.
+clipart-copies-of = Copies of { $name }
+clipart-all-copies = All Duplicates
+clipart-copies-reading = Reading files through to be sure they're copies…
+clipart-variants = +{ $count }
+clipart-variants-open = −{ $count }
+clipart-variants-hint = Variants of one design. Click to show them all, or to fold them back into one tile.

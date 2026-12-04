@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-04
 see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings
 ---
 
@@ -65,3 +65,25 @@ check them all). That also finds models with broken points, and says how many op
 model has: a relief with no back has many, and is fine.
 
 Pick **Missing** or **Damaged** in the Show list above the tiles to see only those.
+
+## Favourites
+
+Rest the pointer on a tile and click the **☆** in its top corner to make it a favourite; the
+star stays lit on favourites. To star many at once, pick them, right-click, and choose **Add
+to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
+your files like tags do, and are shared between computers the same way.
+
+## Duplicates
+
+Pick **Duplicates** in the Show list to see files with exactly the same contents side by side,
+whatever they are called and wherever they are in the library. Files that look alike are read
+all the way through first to be sure, which can take a moment on a network share. To see one
+file's copies, right-click it and choose **Show Its Copies**. Nothing is ever deleted for being
+a copy; use **Delete from Disk** on the ones you don't want.
+
+## Variants
+
+Files named alike but for an ending such as `_1`, `_2` or `_original` (for example
+`Welcome_1.stl` to `Welcome_4.stl`) are variants of one design, and show as one tile with
+**+4** in its corner. Click the count to show them all, and click it again to fold them back.
+To show every variant as its own tile, turn off **Edit ▸ Options ▸ Library ▸ Group variants**.
