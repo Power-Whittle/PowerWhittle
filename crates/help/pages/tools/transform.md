@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-21
+reviewed: 2026-12-04
 see-also: move, set_size, rotate, view_3d
 ---
 
@@ -29,7 +29,8 @@ about **Z**, so they are **blue**, the colour Z has everywhere.
 
 ![The move cross with red X and green Y arrows, and the blue turn handles](pictures/transform-axis-handles.png)
 
-To put something back after a drag, use **Undo** (Ctrl+Z): the drag is made when you let go.
+While you drag, in the 2D or the 3D view, the selected shapes are drawn where the drag takes
+them. To put something back after a drag, use **Undo** (Ctrl+Z): the drag is made when you let go.
 Press **Escape** before you let go to cancel the drag with nothing changed. To set an exact
 move or turn instead, use [Move](help:move) or [Rotate](help:rotate).
 
