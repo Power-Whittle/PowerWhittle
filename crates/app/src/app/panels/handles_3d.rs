@@ -226,7 +226,8 @@ impl CutCraftApp {
         self.transform_drag_3d(ui, painter, plane, bounds);
     }
 
-    /// A transform handle's drag in the 3D view: the box as it will be while dragging, the
+    /// A transform handle's drag in the 3D view: the box and the selected vectors as they will
+    /// be while dragging, the
     /// transform applied (one undo) when the pointer is let go over the handles' plane.
     pub(super) fn transform_drag_3d(
         &mut self,
@@ -269,6 +270,11 @@ impl CutCraftApp {
             .map(|c| plane.screen(t.transform_point2(c)))
             .to_vec();
         painter.add(egui::Shape::closed_line(moved, stroke));
+        // the selected vectors themselves, where the drag takes them
+        for line in selection_moved(&self.doc, &t, bounds) {
+            let line = line.into_iter().map(|p| plane.screen(p)).collect();
+            painter.add(egui::Shape::line(line, stroke));
+        }
         if released {
             self.handle_drag.let_go();
             let change = Change::transform_selected(&self.doc, |_| t);
@@ -639,5 +645,45 @@ impl CutCraftApp {
         at: egui::Pos2,
     ) -> Option<EntityId> {
         self.components_at_3d(fit, at).first().copied()
+    }
+}
+
+/// The selected vectors moved by `t`, as lines fine enough for the view of `bounds`.
+fn selection_moved(
+    doc: &powerwhittle_core::document::Document,
+    t: &powerwhittle_core::glam::DAffine2,
+    bounds: powerwhittle_core::geometry::Rect,
+) -> Vec<Vec<powerwhittle_core::geometry::Point>> {
+    let tolerance = bounds.size().max_element().max(1.0) / 500.0;
+    doc.selection
+        .iter()
+        .filter_map(|id| doc.vectors.get(id))
+        .map(|path| path.transformed(t).flatten(tolerance))
+        .collect()
+}
+
+#[cfg(test)]
+mod moved_tests {
+    use super::*;
+    use powerwhittle_core::geometry::{Path, Point, Rect};
+
+    #[test]
+    fn a_transform_drag_shows_the_selected_vectors_where_it_takes_them() {
+        let mut doc = powerwhittle_core::document::Document::default();
+        let mut c = Change::builder(&doc);
+        let id = c.add(Path::polyline(
+            &[Point::new(0.0, 0.0), Point::new(10.0, 0.0)],
+            false,
+        ));
+        c.select([id]);
+        doc.apply(&c.finish()).unwrap();
+        let t = powerwhittle_core::glam::DAffine2::from_translation(
+            powerwhittle_core::glam::DVec2::new(5.0, 5.0),
+        );
+        let bounds = Rect::new(Point::new(0.0, 0.0), Point::new(10.0, 0.0));
+        let lines = selection_moved(&doc, &t, bounds);
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0].first(), Some(&Point::new(5.0, 5.0)));
+        assert_eq!(lines[0].last(), Some(&Point::new(15.0, 5.0)));
     }
 }
