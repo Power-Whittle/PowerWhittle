@@ -21,6 +21,7 @@ after = "draw_star"
 icon = "frame.png"
 form = "create"
 settings = "frame.schema.json"
+shortcut = "Ctrl+Shift+F"
 
 [[tool]]
 id = "no_key"
@@ -55,7 +56,8 @@ secret = true
 const SCHEMA: &str = r#"{
   "type": "object",
   "properties": {
-    "gap": { "type": "number", "title": "Gap", "description": "How far out the frame is", "default": 2.0 }
+    "gap": { "type": "number", "title": "Gap", "description": "How far out the frame is", "default": 2.0,
+             "x-diagram": "pictures/gap.svg", "x-dim": "G" }
   }
 }"#;
 
@@ -107,6 +109,12 @@ fn a_modules_tools_read_like_built_in_ones_and_say_where_they_go() {
     assert_eq!(frame.default_params(), json!({ "gap": 2.0 }));
     assert_eq!(frame.schema()["properties"]["gap"]["title"], "Gap");
     assert_eq!(
+        frame.schema()["properties"]["gap"]["x-diagram"],
+        "modules/frames/pictures/gap.svg",
+        "its measurements picture is found among the module's own"
+    );
+    assert_eq!(meta.shortcut, "Ctrl+Shift+F");
+    assert_eq!(
         tool(&tools, "module_frames_no_key").meta().form,
         Form::Apply
     );
@@ -119,6 +127,12 @@ fn a_modules_tools_read_like_built_in_ones_and_say_where_they_go() {
         Some(("modules/frames/frame.png".into(), dir.join("frame.png")))
     );
     assert_eq!(placements[2].page, PageKind::Toolpaths);
+    let frame = tools.into_iter().next().unwrap().without_shortcut();
+    assert_eq!(
+        frame.meta().shortcut,
+        "",
+        "taken away when another action has it"
+    );
     let _ = std::fs::remove_dir_all(dir);
 }
 

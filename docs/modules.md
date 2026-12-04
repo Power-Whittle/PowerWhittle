@@ -10,6 +10,9 @@ work. ADR 0004 says why it is built this way.
     module.toml          the tools and the module's own settings
     frame.png            each tool's button picture (optional)
     frame.schema.json    each tool's form settings, as a JSON schema (optional)
+    pictures/            its forms' measurement pictures, and any other picture it names
+    tips/                pictures drawn for its tips (optional)
+    themes/3d/           its pictures for an icon theme's set, by the set's folder name
     program              the module's program (program.exe on Windows)
     words/en.ftl         its words (words/ru.ftl and so on for other languages)
     help/<tool id>.md    each tool's help page, written like PowerWhittle's own
@@ -20,6 +23,12 @@ gives its id, name, tooltip, page (`design` or `toolpaths`), the tool group its 
 (by the group's English name, such as `Create Vectors` or `Holes`), the tool it sits after,
 its icon and settings files, and whether its form **Creates** or **Applies**. A tool whose
 group is not there goes in the page's first group, and the status bar says so at start-up.
+
+A `[[tool]]` may also suggest a `shortcut` (`Ctrl+Shift+O`). It is kept only when no built-in
+action or other tool has those keys; otherwise the tool has none, the status bar says whose
+they are, and the user can give it one in Edit ▸ Options ▸ Mouse and Shortcuts. Each `[[tip]]`
+is a Did You Know? tip: its `text` (Markdown), the `tool` it is about (its icon is the tip's
+picture and its help page Tell me more) and an optional `picture` drawn for it.
 
 A tool's command id is `module_<module id>_<tool id>`, with `-` made `_`.
 
@@ -33,6 +42,18 @@ and tooltip from `module.toml` show.
 **Help.** `help/<tool id>.md` is the tool's help page, with the same header as PowerWhittle's
 pages (`reviewed:`, `see-also:`). Its `pictures/<path>` are read from `help/pictures/<path>`. It
 shows in the help browser, its search and side bar, and Help on This Tool, like any tool's.
+
+**Pictures.** Every `.svg`, `.png` and `.bmp` in the module's folder (but `help/` and
+`themes/`) is found by `modules/<module id>/<its path>`, and a form's `x-diagram` and `x-icon`
+name files in the module's folder, made into that key when the module is read. A measurements
+picture is drawn in PowerWhittle's style: magenta hairlines, each letter a
+`<path class="label" data-text="H">` so PowerWhittle draws it at the user's text size, the same
+letter as the setting's `x-dim`.
+
+**Icon themes.** `themes/<set>/` holds the module's own pictures for an icon theme's set, laid
+out as its folder, `<set>` being the set's folder in its theme (what Options keeps after the
+`/`): with the 3D Icons theme's **3D** set picked, `themes/3d/frame.png` draws `frame.png`'s
+button. A picture the set has no version of keeps its flat one.
 
 ## The program
 
@@ -48,8 +69,7 @@ module tests run it.
 
 ## Not built yet
 
-These come in the next pull requests of this work: asking before an unsigned module's program
-runs; module icons in each icon theme.
+Asking before an unsigned module's program runs: until then, only signed modules are used.
 
 A module is packed and released exactly like any other add-on: a `.zip` per platform on its
 GitHub release, signed by the Sign add-ons workflow (repository topic `powerwhittle-addon`).

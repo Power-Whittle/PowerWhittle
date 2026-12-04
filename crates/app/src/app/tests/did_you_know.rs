@@ -8,7 +8,7 @@ fn did_you_know_steps_through_the_tips() {
     assert_eq!(h.tip(), None, "tests start without it");
     // it opens on a tip not seen yet: here, only the first
     h.given_options(|o| {
-        o.seen_tips = super::tips::TIPS[1..]
+        o.seen_tips = super::tips::tips()[1..]
             .iter()
             .map(super::tips::Tip::key)
             .collect();
@@ -18,7 +18,7 @@ fn did_you_know_steps_through_the_tips() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(
-        h.text_at(&format!("Tip 1 of {}", super::tips::TIPS.len()))
+        h.text_at(&format!("Tip 1 of {}", super::tips::tips().len()))
             .is_some()
     );
     let next = h.text_at("Next ▶").unwrap();
@@ -35,7 +35,7 @@ fn did_you_know_steps_through_the_tips() {
     h.frame(vec![]);
     assert_eq!(
         h.tip(),
-        Some(super::tips::TIPS.len() - 1),
+        Some(super::tips::tips().len() - 1),
         "round to the last"
     );
     let show = h.text_at("Show a tip when PowerWhittle starts").unwrap();
@@ -50,10 +50,10 @@ fn did_you_know_steps_through_the_tips() {
 
 #[test]
 fn each_start_shows_a_tip_not_seen_yet_unless_turned_off() {
-    use super::tips::TIPS;
+    let tips = super::tips::tips();
     let mut h = Harness::at_start();
     let mut shown = std::collections::HashSet::new();
-    for _ in 0..TIPS.len() {
+    for _ in 0..tips.len() {
         h.close_tips();
         h.tip_at_startup();
         let n = h.tip().expect("a tip at start");
@@ -61,7 +61,7 @@ fn each_start_shows_a_tip_not_seen_yet_unless_turned_off() {
         assert!(shown.insert(n), "tip {n} came up twice before the rest");
     }
     // tests start in Classic, so the Canvas tip is among them
-    assert_eq!(shown.len(), TIPS.len(), "every tip once");
+    assert_eq!(shown.len(), tips.len(), "every tip once");
     h.close_tips();
     h.tip_at_startup();
     assert!(h.tip().is_some(), "then round again");
@@ -88,7 +88,7 @@ fn paging_through_tips_counts_them_as_seen() {
         h.click(next, Modifiers::NONE);
         h.frame(vec![]);
     }
-    let seen: Vec<u64> = super::tips::TIPS[..4]
+    let seen: Vec<u64> = super::tips::tips()[..4]
         .iter()
         .map(super::tips::Tip::key)
         .collect();
@@ -97,7 +97,7 @@ fn paging_through_tips_counts_them_as_seen() {
 
 /// Where the Canvas tip is in the list.
 fn canvas_tip() -> usize {
-    super::tips::TIPS
+    super::tips::tips()
         .iter()
         .position(|t| t.tries == Some(crate::options::WindowLayout::Canvas))
         .expect("a tip offers Canvas")
@@ -107,7 +107,7 @@ fn canvas_tip() -> usize {
 fn the_canvas_tip_switches_to_canvas_and_is_not_shown_in_canvas() {
     let mut h = Harness::at_start();
     let n = canvas_tip();
-    assert!(super::tips::TIPS[n].weight > 1, "it comes up more often");
+    assert!(super::tips::tips()[n].weight > 1, "it comes up more often");
     h.open_tips(n);
     h.frame(vec![]);
     h.frame(vec![]);
@@ -122,7 +122,7 @@ fn the_canvas_tip_switches_to_canvas_and_is_not_shown_in_canvas() {
     assert_eq!(h.tip(), None, "the tip closes");
     // in Canvas: never at start, and Next and Previous step over it
     h.given_options(|o| o.seen_tips.clear());
-    for _ in 0..super::tips::TIPS.len() {
+    for _ in 0..super::tips::tips().len() {
         h.close_tips();
         h.tip_at_startup();
         assert_ne!(h.tip(), Some(n), "not offered in Canvas");
@@ -156,7 +156,7 @@ fn every_tip_says_something_and_its_more_is_a_help_page() {
         }
     }
     let page = h.help_markdown("tips");
-    assert!(page.contains(super::tips::TIPS[0].text));
+    assert!(page.contains(super::tips::tips()[0].text));
 }
 
 #[test]
