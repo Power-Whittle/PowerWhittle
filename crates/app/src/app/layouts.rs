@@ -675,6 +675,8 @@ impl CutCraftApp {
         ui.add_space((icons_height - used).max(0.0));
         let name = egui::RichText::new(group_label(group.name)).font(group_name_font(ui.style()));
         let response = ui.menu_button(name, |ui| {
+            // names keep to one line and the list grows to the longest
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
             let row = ui.spacing().interact_size.y;
             let mut pin = None;
             egui::Grid::new(("ribbon list", group.name))

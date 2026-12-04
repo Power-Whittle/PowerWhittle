@@ -615,3 +615,19 @@ fn the_hint_box_setting_puts_the_hint_beside_the_list_and_it_still_fits() {
         "as tall as the tools or the hint: {with:?}"
     );
 }
+
+#[test]
+fn a_group_list_grows_to_its_longest_name_after_a_narrower_one() {
+    let mut h = canvas();
+    let narrow = group_list(&mut h, "File Operations");
+    h.close_canvas_group_list();
+    h.frame(vec![]);
+    let wide = group_list(&mut h, "Select and Edit");
+    for name in ["Vector Validator", "Fit Curves to Vectors"] {
+        let at = h
+            .text_at(name)
+            .unwrap_or_else(|| panic!("{name} shown whole, not cut short"));
+        assert!(wide.contains(at), "{wide:?} holds {name} at {at:?}");
+    }
+    assert!(wide.width() > narrow.width(), "{narrow:?} then {wide:?}");
+}
