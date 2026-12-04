@@ -4,6 +4,7 @@
 mod action_runs;
 mod actions;
 mod app_icon;
+mod arc_handles;
 mod background;
 mod backups;
 mod bars;

@@ -5,6 +5,9 @@
 ## src/addons.rs
 text-add-ons-6cd87f = Add-ons
 
+## src/app/arc_handles.rs
+text-reshaped-the-arc-bd38f8 = Reshaped the arc
+
 ## src/app/canvas_2d.rs
 text-nothing-drawn-yet-226f94 = Nothing drawn yet
 text-draw-a-shape-with-the-189188 = Draw a shape with the tools on the Design page, or drop a picture, SVG or DXF here.

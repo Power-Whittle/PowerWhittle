@@ -55,6 +55,12 @@ impl Harness {
         self.app.polyline_overlay(gesture, None)
     }
 
+    /// Whether `at` is on one of the selection box's handles (in job units, a millimetre's
+    /// reach).
+    pub(in super::super) fn on_box_handle(&self, at: Point) -> bool {
+        self.app.handle_at(at, 1.0).is_some()
+    }
+
     /// What the 2D view draws of Draw Arc's or Draw Curve's clicks and `gesture`, with the
     /// pointer at `pointer`.
     pub(in super::super) fn clicked_overlay(

@@ -332,7 +332,8 @@ impl CutCraftApp {
             (Some(Gesture::Dropped { drag, .. }), None, None)
                 if handled && self.on_handle(drag.start, reach) =>
             {
-                if let Some(t) = self.handle_drag(ui, drag, reach) {
+                if self.drop_arc_grip(drag, reach) {
+                } else if let Some(t) = self.handle_drag(ui, drag, reach) {
                     let change = Change::transform_selected(&self.doc, |_| t);
                     self.record(change, "Transformed");
                 }

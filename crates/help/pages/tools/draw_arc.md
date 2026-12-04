@@ -30,6 +30,11 @@ see-also: draw_circle, draw_curve, span_to_arc
 
    ![Step 3](pictures/draw_arc/step-3.png)
 
+6. To change an arc you've drawn, select it on its own. It shows a square on each end and a
+   circle half way round instead of the box. Drag any of them: the arc redraws as you go
+   and snaps like drawing does (hold **Shift** to place it freely). The other two stay put.
+   To move, scale or turn the arc, use [Transform](help:transform).
+
 ## Good to know
 
 To turn a straight span of a vector into an arc, see [Span to Arc](help:span_to_arc).

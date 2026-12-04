@@ -129,3 +129,33 @@ fn after_the_first_click_the_arc_and_curve_run_on_to_the_pointer() {
         );
     }
 }
+
+#[test]
+fn a_selected_arc_shows_its_own_handles_and_dragging_one_reshapes_it() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.snapping.smart_snapping = false);
+    h.given_options(|o| o.snapping.geometry_snapping = false);
+    // a half circle over the top, from (60, 50) round to (40, 50)
+    let arc = serde_json::json!({
+        "center": { "x": 50.0, "y": 50.0 }, "radius": 10.0, "start_angle": 0.0, "end_angle": 180.0
+    });
+    h.run("draw_arc", &arc).unwrap();
+    h.close_form();
+    h.frame(vec![]);
+    let id = *h.doc().vectors.keys().next().unwrap();
+    assert_eq!(h.doc().selection.iter().copied().collect::<Vec<_>>(), [id]);
+    // the bend, at the top, pulled up: a taller arc on the same ends
+    let (from, to) = (h.at(50.0, 60.0), h.at(50.0, 70.0));
+    h.drag(from, to);
+    let path = &h.doc().vectors[&id];
+    let ends = [path.start, path.segments[0].end()];
+    assert!(ends[0].distance(Point::new(60.0, 50.0)) < 0.5, "{path:?}");
+    assert!(ends[1].distance(Point::new(40.0, 50.0)) < 0.5, "{path:?}");
+    let Segment::Arc { center, .. } = path.segments[0] else {
+        panic!("still an arc: {path:?}")
+    };
+    // through (60, 50), (40, 50) and (50, 70): centre at y = 57.5, radius 12.5
+    assert!(center.distance(Point::new(50.0, 57.5)) < 0.5, "{center:?}");
+    // the same drag on a corner of the box it once had moves nothing (no box)
+    assert!(!h.on_box_handle(Point::new(40.0, 60.0)), "no box on an arc");
+}
