@@ -55,6 +55,20 @@ impl Harness {
         self.app.polyline_overlay(gesture, None)
     }
 
+    /// What the 2D view draws of Draw Arc's or Draw Curve's clicks and `gesture`, with the
+    /// pointer at `pointer`.
+    pub(in super::super) fn clicked_overlay(
+        &self,
+        gesture: Option<Gesture>,
+        pointer: Point,
+    ) -> Vec<Path> {
+        let id = self.app.drawing_tool().expect("a drawing tool is open");
+        match self.app.clicked_view(id, gesture, Some(pointer)) {
+            crate::view2d::Overlay::Preview(paths) => paths,
+            _ => panic!("not a preview"),
+        }
+    }
+
     /// Whether the polyline being drawn makes curves (C) instead of straight lines.
     pub(in super::super) fn polyline_curved(&self) -> bool {
         self.app.polyline.curved

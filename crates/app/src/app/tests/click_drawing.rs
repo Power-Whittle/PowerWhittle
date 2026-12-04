@@ -93,3 +93,39 @@ fn clicking_a_curves_first_point_closes_it_and_double_clicking_the_last_ends_it(
     assert!(!open.closed);
     assert_eq!(open.segments.len(), 1);
 }
+
+#[test]
+fn dragging_out_an_arc_or_a_curve_shows_it_while_the_drag_goes_on() {
+    for tool in ["draw_arc", "draw_curve"] {
+        let h = clicking(tool);
+        let drag = Drag {
+            start: Point::new(10.0, 10.0),
+            end: Point::new(50.0, 10.0),
+            from_center: false,
+            constrain: false,
+        };
+        let shown = h.clicked_overlay(Some(Gesture::Dragging(drag)), drag.end);
+        assert!(
+            shown.iter().any(|p| p.start.distance(drag.start) < 1e-6
+                || p.segments
+                    .last()
+                    .is_some_and(|s| s.end().distance(drag.start) < 1e-6)),
+            "{tool}: the shape follows the drag: {shown:?}"
+        );
+    }
+}
+
+#[test]
+fn after_the_first_click_the_arc_and_curve_run_on_to_the_pointer() {
+    for tool in ["draw_arc", "draw_curve"] {
+        let mut h = clicking(tool);
+        click(&mut h, 10.0, 10.0);
+        let shown = h.clicked_overlay(None, Point::new(40.0, 30.0));
+        assert_eq!(shown.len(), 1, "{tool}: {shown:?}");
+        let end = shown[0].segments.last().unwrap().end();
+        assert!(
+            end.distance(Point::new(40.0, 30.0)) < 1e-6,
+            "{tool}: {end:?}"
+        );
+    }
+}

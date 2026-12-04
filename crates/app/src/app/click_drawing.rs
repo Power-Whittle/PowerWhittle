@@ -20,7 +20,21 @@ impl CutCraftApp {
         if id == "draw_polyline" {
             self.polyline_view(gesture, pointer)
         } else {
-            Overlay::Preview(self.clicks.preview(id, pointer))
+            Overlay::Preview(self.clicked_preview(id, gesture, pointer))
+        }
+    }
+
+    /// Draw Arc's or Curve's shape as it would be: while a drag with nothing clicked yet
+    /// goes on, what the drag makes; else the clicks so far on to `pointer`.
+    pub(super) fn clicked_preview(
+        &self,
+        id: &str,
+        gesture: Option<Gesture>,
+        pointer: Option<Point>,
+    ) -> Vec<powerwhittle_core::geometry::Path> {
+        match gesture {
+            Some(Gesture::Dragging(drag)) if self.clicks.is_empty() => self.preview(id, drag),
+            _ => self.clicks.preview(id, pointer),
         }
     }
 
