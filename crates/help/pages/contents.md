@@ -24,6 +24,7 @@ a CNC machine cuts them with.
 - [Moving around the 2D view](help:view_2d): zooming and moving with the mouse, F2 and F3.
 - [Number fields](help:number_fields): the arrows, dragging, and typing sums such as W/2.
 - [Snapping](help:snapping) and [Guide lines](help:guide_lines): lining things up exactly.
+- [Constraints](help:constraints): shapes that stay joined, level or parallel until you free them.
 - [Window layouts](help:interface_layout): [Ribbon](help:layout_ribbon),
   [Rail](help:layout_rail), [Canvas](help:layout_canvas) or [Classic](help:layout_classic),
   and how to switch.

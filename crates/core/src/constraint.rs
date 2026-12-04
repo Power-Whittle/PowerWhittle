@@ -1,10 +1,17 @@
-//! Snaps that stay: a point placed on a snap (the end or middle of a line, the centre of a
-//! circle, where a line touches a curve or meets it square on, a corner of the material)
-//! is kept there. When the thing it snapped to moves or changes, the point follows; when the
+//! Constraints: snaps that stay, and rules between shapes that hold until freed.
+//!
+//! A point placed on a snap (the end or middle of a line, the centre of a circle, where a
+//! line touches a curve or meets it square on, where two cross, a point along one, a
+//! corner of the material) is kept there. When the thing it snapped to moves or changes, the point follows; when the
 //! shape it is part of is reshaped on its own, the point is put back on its snap. A shape
 //! the person moves whole on its own (drag, Move, arrow keys) goes where it is put and lets
 //! go of its snaps. The person also frees a point by picking its snap mark and pressing
 //! Delete.
+//!
+//! Rules between shapes (Horizontal, Vertical, Parallel, Equal, Concentric, Fixed; see
+//! [`Constraint::horizontal`] and the rest) are kept until the person frees them: moving or
+//! reshaping either shape puts them right again. A new constraint is only added when
+//! [`can_add`] says it does not clash with those already there: first come, first stay.
 //!
 //! Every change goes through [`keeping`] before it is applied (see
 //! [`History::apply`](crate::History::apply)): it adds the edits that keep each constraint,
@@ -14,13 +21,22 @@ use crate::change::{Change, Edit};
 use crate::document::{Document, EntityId};
 use crate::geometry::{Path, Point, Rect, Segment, polyline_distance};
 use crate::nodes::{move_node, nodes};
-use crate::snap::{SnapKind, material_points, quadrants, span_mid, touch_and_square};
+use crate::snap::{
+    SnapKind, heading_past, material_points, quadrants, span_at, span_crossings, span_mid,
+    touch_and_square,
+};
 use glam::DAffine2;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub use clash::{Clash, ClashWhy, can_add, can_add_to};
+pub use held::span_end_node;
+
+mod clash;
+mod held;
+
 /// What a point is kept on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "on", rename_all = "snake_case")]
 pub enum Anchor {
     /// A node (where a span starts or ends) of a vector
@@ -45,6 +61,41 @@ pub enum Anchor {
         span: usize,
         quarter: u8,
     },
+    /// Where a span crosses a span of another vector (or another of its own)
+    Intersection {
+        vector: EntityId,
+        span: usize,
+        other: EntityId,
+        other_span: usize,
+    },
+    /// A point `t` of the way along a span (Nearest): by length on a line, by angle round
+    /// an arc
+    Along {
+        vector: EntityId,
+        span: usize,
+        t: f64,
+    },
+    /// `past` mm on past a span's end (`at_end`) or back past its start, the way it heads
+    Extension {
+        vector: EntityId,
+        span: usize,
+        at_end: bool,
+        past: f64,
+    },
+    /// Level with a node (Horizontal: the point keeps that node's height)
+    Level { vector: EntityId, node: usize },
+    /// Straight above or below a node (Vertical: the point keeps that node's across)
+    Plumb { vector: EntityId, node: usize },
+    /// The line to the point, from the node before it, runs parallel to a line span
+    Parallel { vector: EntityId, span: usize },
+    /// The line to the point, from the node before it, is as long as a line span
+    EqualLength { vector: EntityId, span: usize },
+    /// The arc the point is on is as big round as an arc span (with [`Pin::Radius`])
+    EqualRadius { vector: EntityId, span: usize },
+    /// The arc's centre is on an arc span's centre (with [`Pin::Center`])
+    Concentric { vector: EntityId, span: usize },
+    /// Held where it is
+    Fixed { at: Point },
 }
 
 impl Anchor {
@@ -57,9 +108,42 @@ impl Anchor {
             | Self::ShapeCenter { vector }
             | Self::Tangent { vector, .. }
             | Self::Perpendicular { vector, .. }
-            | Self::Quadrant { vector, .. } => Some(vector),
-            Self::Material { .. } => None,
+            | Self::Quadrant { vector, .. }
+            | Self::Intersection { vector, .. }
+            | Self::Along { vector, .. }
+            | Self::Extension { vector, .. }
+            | Self::Level { vector, .. }
+            | Self::Plumb { vector, .. }
+            | Self::Parallel { vector, .. }
+            | Self::EqualLength { vector, .. }
+            | Self::EqualRadius { vector, .. }
+            | Self::Concentric { vector, .. } => Some(vector),
+            Self::Material { .. } | Self::Fixed { .. } => None,
         }
+    }
+
+    /// Every vector it is on: the vector, and the other one a crossing is on.
+    pub fn vectors(self) -> impl Iterator<Item = EntityId> {
+        let other = match self {
+            Self::Intersection { other, .. } => Some(other),
+            _ => None,
+        };
+        self.vector().into_iter().chain(other)
+    }
+
+    /// Whether it is a rule held until the person frees it (Horizontal, Fixed…), rather
+    /// than a snap: a shape moved whole on its own does not let go of it.
+    pub fn held(self) -> bool {
+        matches!(
+            self,
+            Self::Level { .. }
+                | Self::Plumb { .. }
+                | Self::Parallel { .. }
+                | Self::EqualLength { .. }
+                | Self::EqualRadius { .. }
+                | Self::Concentric { .. }
+                | Self::Fixed { .. }
+        )
     }
 
     /// The snap it was made from, for its mark and its name.
@@ -73,12 +157,28 @@ impl Anchor {
             Self::Tangent { .. } => SnapKind::Tangent,
             Self::Perpendicular { .. } => SnapKind::Perpendicular,
             Self::Quadrant { .. } => SnapKind::Quadrant,
+            Self::Intersection { .. } => SnapKind::Intersection,
+            Self::Along { .. } => SnapKind::Nearest,
+            Self::Extension { .. } => SnapKind::Extension,
+            Self::Level { .. } => SnapKind::Horizontal,
+            Self::Plumb { .. } => SnapKind::Vertical,
+            Self::Parallel { .. } => SnapKind::Parallel,
+            Self::EqualLength { .. } | Self::EqualRadius { .. } => SnapKind::Equal,
+            Self::Concentric { .. } => SnapKind::Concentric,
+            Self::Fixed { .. } => SnapKind::Fixed,
         }
     }
 
-    /// Whether the point is placed by the line that runs to it (tangent, perpendicular).
+    /// Whether the point is placed by the line that runs to it (tangent, perpendicular,
+    /// parallel, equal length).
     fn needs_line(self) -> bool {
-        matches!(self, Self::Tangent { .. } | Self::Perpendicular { .. })
+        matches!(
+            self,
+            Self::Tangent { .. }
+                | Self::Perpendicular { .. }
+                | Self::Parallel { .. }
+                | Self::EqualLength { .. }
+        )
     }
 }
 
@@ -91,6 +191,11 @@ pub enum Pin {
     /// A point `offset` from the centre of the vector's outline box: kept by moving the
     /// whole shape, which keeps its size (a circle drawn from a snapped centre)
     Whole { offset: Point },
+    /// The centre of the vector's arc span `span`: kept by moving the whole shape
+    Center { span: usize },
+    /// The start of the vector's arc span `span`: kept by growing or shrinking the whole
+    /// shape about that arc's centre, so the arc's size changes and its centre stays
+    Radius { span: usize },
 }
 
 /// A point kept on what it was snapped to.
@@ -108,9 +213,26 @@ impl Constraint {
         pin_at(vectors.get(&self.vector)?, self.pin)
     }
 
+    /// Where its mark is drawn: on the point it keeps, or for a rule on a line, along that
+    /// line (its middle, or a third of the way for Equal so the two marks stay apart).
+    pub fn mark_at(&self, vectors: &BTreeMap<EntityId, Path>) -> Option<Point> {
+        let at = self.at(vectors)?;
+        let along = match self.to {
+            Anchor::Level { .. } | Anchor::Plumb { .. } | Anchor::Parallel { .. } => 0.5,
+            Anchor::EqualLength { .. } => 1.0 / 3.0,
+            _ => return Some(at),
+        };
+        let Pin::Node { node } = self.pin else {
+            return Some(at);
+        };
+        let own = vectors.get(&self.vector)?;
+        let from = nodes(own)[node_before(own, node)?];
+        Some(from.lerp(at, along))
+    }
+
     /// The vectors it ties together.
     fn ties(&self, id: EntityId) -> bool {
-        self.vector == id || self.to.vector() == Some(id)
+        self.vector == id || self.to.vectors().any(|v| v == id)
     }
 }
 
@@ -118,6 +240,14 @@ fn pin_at(path: &Path, pin: Pin) -> Option<Point> {
     match pin {
         Pin::Node { node } => nodes(path).get(node).copied(),
         Pin::Whole { offset } => Some(path.bounds().center() + offset),
+        Pin::Center { span } => match path.segments.get(span)? {
+            Segment::Arc { center, .. } => Some(*center),
+            _ => None,
+        },
+        Pin::Radius { span } => match path.segments.get(span)? {
+            Segment::Arc { .. } => span_start(path, span),
+            _ => None,
+        },
     }
 }
 
@@ -170,6 +300,35 @@ fn place(
                 .map(|q| q.1)
         }
         Anchor::Material { corner } => material_points(material).get(usize::from(corner)).copied(),
+        Anchor::Intersection {
+            vector,
+            span: k,
+            other,
+            other_span,
+        } => {
+            let ((sa, a), (sb, b)) = (span(vector, k)?, span(other, other_span)?);
+            span_crossings(sa, a, sb, b)
+                .into_iter()
+                .min_by(|p, q| p.distance(near).total_cmp(&q.distance(near)))
+        }
+        Anchor::Along { vector, span: k, t } => span(vector, k).map(|(s, seg)| span_at(s, seg, t)),
+        Anchor::Extension {
+            vector,
+            span: k,
+            at_end,
+            past,
+        } => {
+            let (start, seg) = span(vector, k)?;
+            let origin = if at_end { seg.end() } else { start };
+            Some(origin + heading_past(start, seg, at_end)? * past)
+        }
+        Anchor::Fixed { at } => Some(at),
+        Anchor::Level { .. }
+        | Anchor::Plumb { .. }
+        | Anchor::Parallel { .. }
+        | Anchor::EqualLength { .. }
+        | Anchor::EqualRadius { .. }
+        | Anchor::Concentric { .. } => held::place(c, vectors, near),
         Anchor::Tangent { vector, span: k } | Anchor::Perpendicular { vector, span: k } => {
             let Pin::Node { node } = c.pin else {
                 return None;
@@ -204,9 +363,24 @@ fn translated(before: &Path, after: &Path) -> bool {
 fn moved(path: &Path, pin: Pin, to: Point) -> Path {
     match pin {
         Pin::Node { node } => move_node(path, node, to),
-        Pin::Whole { offset } => {
-            let by = to - (path.bounds().center() + offset);
-            path.transformed(&DAffine2::from_translation(by))
+        Pin::Whole { .. } | Pin::Center { .. } => match pin_at(path, pin) {
+            Some(now) => path.transformed(&DAffine2::from_translation(to - now)),
+            None => path.clone(),
+        },
+        Pin::Radius { span } => {
+            let (Some(now), Some(Segment::Arc { center, .. })) =
+                (pin_at(path, pin), path.segments.get(span))
+            else {
+                return path.clone();
+            };
+            let was = now.distance(*center);
+            if was < 1e-12 {
+                return path.clone();
+            }
+            let grow = DAffine2::from_translation(*center)
+                * DAffine2::from_scale(glam::DVec2::splat(to.distance(*center) / was))
+                * DAffine2::from_translation(-*center);
+            path.transformed(&grow)
         }
     }
 }
@@ -217,6 +391,7 @@ fn broken(c: &Constraint) -> String {
         Anchor::Tangent { .. } => "a line no longer touches its curve (tangent)",
         Anchor::Perpendicular { .. } => "a line can no longer meet its line square on",
         Anchor::Material { .. } => "a point is no longer on the material's corner",
+        Anchor::Intersection { .. } => "two lines no longer cross where a point was kept",
         _ => "a point lost what it was snapped to",
     };
     format!("{what}, so that snap was let go; draw it again to snap it again")
@@ -314,7 +489,7 @@ impl After {
         };
         let before = self.constraints.len();
         self.constraints
-            .retain(|c| !renumbered(c.vector) && c.to.vector().is_none_or(|v| !renumbered(v)));
+            .retain(|c| !renumbered(c.vector) && !c.to.vectors().any(renumbered));
         if self.constraints.len() < before {
             notes.push(
                 "A snapped shape's nodes were added or taken away, so its snaps were let go"
@@ -342,6 +517,7 @@ impl After {
         let count = self.constraints.len();
         self.constraints.retain(|c| {
             made.contains(c)
+                || c.to.held()
                 || !moved.contains(&c.vector)
                 || c.at(vectors).is_some_and(|now| {
                     place(c, vectors, material, now).is_some_and(|to| to.distance(now) <= 1e-6)
@@ -369,7 +545,7 @@ impl After {
                     || made.contains(c);
                 // a vector on another sheet: left as it is until it is back
                 let here = self.vectors.contains_key(&c.vector)
-                    && c.to.vector().is_none_or(|v| self.vectors.contains_key(&v));
+                    && c.to.vectors().all(|v| self.vectors.contains_key(&v));
                 if !stirred || !here {
                     keep.push(*c);
                     continue;
@@ -378,7 +554,16 @@ impl After {
                     .at(&self.vectors)
                     .and_then(|now| Some((now, place(c, &self.vectors, self.material, now)?)));
                 let Some((now, to)) = placed else {
-                    notes.push(broken(c));
+                    // a rule is held until freed, even while it cannot be met
+                    if c.to.held() {
+                        notes.push(powerwhittle_i18n::tr!(
+                            "constraint-held-not-met",
+                            kind = c.to.kind().label().to_lowercase()
+                        ));
+                        keep.push(*c);
+                    } else {
+                        notes.push(broken(c));
+                    }
                     continue;
                 };
                 if to.distance(now) > TOLERANCE {
@@ -468,7 +653,7 @@ pub fn pins(
     let points = nodes(path);
     for &(at, to) in snaps {
         // never onto itself
-        if to.vector() == Some(vector) {
+        if to.vectors().any(|v| v == vector) {
             continue;
         }
         if stretch {
@@ -514,8 +699,12 @@ pub fn merged(existing: &[Constraint], made: Vec<Constraint>) -> Vec<Constraint>
     let same = |a: &Constraint, b: &Constraint| {
         a.vector == b.vector
             && match (a.pin, b.pin) {
-                (Pin::Node { node: x }, Pin::Node { node: y }) => x == y,
-                (Pin::Whole { .. }, Pin::Whole { .. }) => true,
+                (Pin::Node { node: x }, Pin::Node { node: y })
+                | (Pin::Radius { span: x }, Pin::Radius { span: y }) => x == y,
+                (
+                    Pin::Whole { .. } | Pin::Center { .. },
+                    Pin::Whole { .. } | Pin::Center { .. },
+                ) => true,
                 _ => false,
             }
     };
@@ -535,503 +724,12 @@ impl Document {
         self.constraints
             .iter()
             .enumerate()
-            .filter_map(|(i, c)| Some((i, c.at(&self.vectors)?, c.to.kind())))
+            .filter_map(|(i, c)| Some((i, c.mark_at(&self.vectors)?, c.to.kind())))
             .collect()
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::History;
-    use crate::testing::{document_with, square};
-
-    fn p(x: f64, y: f64) -> Point {
-        Point::new(x, y)
-    }
-
-    fn ids(doc: &Document) -> Vec<EntityId> {
-        doc.vectors.keys().copied().collect()
-    }
-
-    fn constrain(doc: &mut Document, history: &mut History, c: Vec<Constraint>) {
-        let mut b = Change::builder(doc);
-        b.set_constraints(c);
-        history.apply(doc, b.finish()).unwrap();
-    }
-
-    fn move_by(doc: &mut Document, history: &mut History, id: EntityId, by: Point) {
-        let mut b = Change::builder(doc);
-        let path = doc.vectors[&id].transformed(&DAffine2::from_translation(by));
-        b.replace(id, path);
-        history.apply(doc, b.finish()).unwrap();
-    }
-
-    #[test]
-    fn a_line_end_snapped_to_a_corner_follows_the_square_when_it_moves() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::polyline(&[p(0.0, 0.0), p(30.0, 30.0)], false),
-        ]);
-        let [sq, line] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        let to = Anchor::End {
-            vector: sq,
-            node: 2,
-        };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin: Pin::Node { node: 1 },
-                to,
-            }],
-        );
-        move_by(&mut doc, &mut h, sq, p(5.0, -3.0));
-        assert_eq!(nodes(&doc.vectors[&line]), [p(0.0, 0.0), p(35.0, 27.0)]);
-        assert_eq!(doc.constraints.len(), 1, "still kept");
-        // undo takes the square and the line back together
-        h.undo(&mut doc);
-        assert_eq!(nodes(&doc.vectors[&line]), [p(0.0, 0.0), p(30.0, 30.0)]);
-    }
-
-    #[test]
-    fn a_line_moved_on_its_own_moves_freely_and_lets_go_of_its_snap() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::polyline(&[p(0.0, 0.0), p(30.0, 30.0)], false),
-        ]);
-        let [sq, line] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        let to = Anchor::End {
-            vector: sq,
-            node: 2,
-        };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin: Pin::Node { node: 1 },
-                to,
-            }],
-        );
-        move_by(&mut doc, &mut h, line, p(-5.0, 0.0));
-        assert_eq!(
-            nodes(&doc.vectors[&line]),
-            [p(-5.0, 0.0), p(25.0, 30.0)],
-            "moved whole, not stretched"
-        );
-        assert_eq!(doc.constraints, [], "its snap let go");
-        // the square moving no longer drags it
-        move_by(&mut doc, &mut h, sq, p(5.0, 5.0));
-        assert_eq!(nodes(&doc.vectors[&line]), [p(-5.0, 0.0), p(25.0, 30.0)]);
-        // undo brings the tie back with the line
-        h.undo(&mut doc);
-        h.undo(&mut doc);
-        assert_eq!(doc.constraints.len(), 1);
-    }
-
-    #[test]
-    fn a_shape_drawn_from_the_material_corner_moves_where_it_is_put() {
-        let mut doc = document_with(vec![square(0.0, 0.0, 20.0)]);
-        let [sq] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: sq,
-                pin: Pin::Whole {
-                    offset: p(-10.0, -10.0),
-                },
-                to: Anchor::Material { corner: 0 },
-            }],
-        );
-        move_by(&mut doc, &mut h, sq, p(30.0, 40.0));
-        assert_eq!(
-            doc.vectors[&sq].bounds().min,
-            p(30.0, 40.0),
-            "not sprung back"
-        );
-        assert_eq!(doc.constraints, []);
-    }
-
-    #[test]
-    fn a_shape_moved_with_what_it_snapped_to_keeps_its_snap() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::polyline(&[p(0.0, 0.0), p(30.0, 30.0)], false),
-        ]);
-        let [sq, line] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        let to = Anchor::End {
-            vector: sq,
-            node: 2,
-        };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin: Pin::Node { node: 1 },
-                to,
-            }],
-        );
-        let by = DAffine2::from_translation(p(3.0, 4.0));
-        let mut b = Change::builder(&doc);
-        b.replace(sq, doc.vectors[&sq].transformed(&by));
-        b.replace(line, doc.vectors[&line].transformed(&by));
-        let change = b.finish();
-        h.apply(&mut doc, change).unwrap();
-        assert_eq!(
-            doc.constraints.len(),
-            1,
-            "still on the corner, so still kept"
-        );
-    }
-
-    #[test]
-    fn a_tangent_line_stays_tangent_when_the_circle_moves() {
-        let mut doc = document_with(vec![
-            Path::circle(p(50.0, 70.0), 10.0),
-            Path::polyline(&[p(70.0, 70.0), p(55.0, 70.0 - 75.0_f64.sqrt())], false),
-        ]);
-        let [circle, line] = ids(&doc)[..] else {
-            panic!()
-        };
-        let mut h = History::default();
-        let to = Anchor::Tangent {
-            vector: circle,
-            span: 0,
-        };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin: Pin::Node { node: 1 },
-                to,
-            }],
-        );
-        move_by(&mut doc, &mut h, circle, p(0.0, 5.0));
-        let [from, end] = nodes(&doc.vectors[&line])[..] else {
-            panic!()
-        };
-        assert_eq!(from, p(70.0, 70.0), "the free end stays");
-        let c = p(50.0, 75.0);
-        assert!(
-            (end.distance(c) - 10.0).abs() < 1e-9,
-            "on the circle: {end}"
-        );
-        assert!((end - c).dot(end - from).abs() < 1e-6, "touching it: {end}");
-    }
-
-    #[test]
-    fn a_snap_that_can_no_longer_be_kept_is_let_go_with_a_note() {
-        let mut doc = document_with(vec![
-            Path::circle(p(50.0, 70.0), 10.0),
-            Path::polyline(&[p(70.0, 70.0), p(55.0, 70.0 - 75.0_f64.sqrt())], false),
-        ]);
-        let [circle, line] = ids(&doc)[..] else {
-            panic!()
-        };
-        let mut h = History::default();
-        let to = Anchor::Tangent {
-            vector: circle,
-            span: 0,
-        };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin: Pin::Node { node: 1 },
-                to,
-            }],
-        );
-        // the circle moved over the line's free end: no line from inside can touch it
-        let mut b = Change::builder(&doc);
-        b.replace(circle, Path::circle(p(68.0, 70.0), 10.0));
-        let change = keeping(&doc, b.finish());
-        assert!(
-            change.notes.iter().any(|n| n.contains("tangent")),
-            "{:?}",
-            change.notes
-        );
-        h.apply(&mut doc, change).unwrap();
-        assert_eq!(doc.constraints, []);
-    }
-
-    #[test]
-    fn a_circle_drawn_on_a_corner_moves_whole_with_it_and_deleting_lets_go() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::circle(p(30.0, 30.0), 4.0),
-        ]);
-        let [sq, circle] = ids(&doc)[..] else {
-            panic!()
-        };
-        let mut h = History::default();
-        let made = pins(
-            &doc.vectors[&circle],
-            circle,
-            &[(
-                p(30.0, 30.0),
-                Anchor::End {
-                    vector: sq,
-                    node: 2,
-                },
-            )],
-            false,
-        );
-        assert_eq!(made.len(), 1);
-        constrain(&mut doc, &mut h, made);
-        move_by(&mut doc, &mut h, sq, p(-10.0, 0.0));
-        let b = doc.vectors[&circle].bounds();
-        assert!(
-            b.center().distance(p(20.0, 30.0)) < 1e-9,
-            "same size, moved: {b:?}"
-        );
-        assert!((b.size().x - 8.0).abs() < 1e-9);
-        // the square deleted: the snap goes with it
-        let mut c = Change::builder(&doc);
-        c.remove(sq);
-        let c = c.finish();
-        h.apply(&mut doc, c).unwrap();
-        assert_eq!(doc.constraints, []);
-        h.undo(&mut doc);
-        assert_eq!(doc.constraints.len(), 1, "undo brings it back");
-    }
-
-    #[test]
-    fn switching_sheets_keeps_the_snaps_of_what_is_put_away() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::polyline(&[p(0.0, 0.0), p(30.0, 30.0)], false),
-        ]);
-        let [sq, line] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        let to = Anchor::End {
-            vector: sq,
-            node: 2,
-        };
-        let pin = Pin::Node { node: 1 };
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![Constraint {
-                vector: line,
-                pin,
-                to,
-            }],
-        );
-        // the vectors go onto the sheet being left: removed here, kept there
-        let mut sheets = doc.sheets.clone();
-        sheets.push(crate::document::Sheet::new("Two", doc.job));
-        for id in [sq, line] {
-            let path = doc.vectors[&id].clone();
-            let stored = crate::document::StoredVector {
-                path,
-                layer: None,
-                group: None,
-            };
-            sheets[0].objects.vectors.insert(id, stored);
-        }
-        let mut c = Change::builder(&doc);
-        for id in [sq, line] {
-            c.remove(id);
-        }
-        c.set_sheets(sheets, 1);
-        let c = c.finish();
-        h.apply(&mut doc, c).unwrap();
-        assert_eq!(doc.constraints.len(), 1, "kept for when the sheet is back");
-    }
-
-    #[test]
-    fn a_chain_of_snaps_follows_through() {
-        // line a ends on the square's corner, line b ends on a's middle
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::polyline(&[p(0.0, 0.0), p(30.0, 30.0)], false),
-            Path::polyline(&[p(0.0, 30.0), p(15.0, 15.0)], false),
-        ]);
-        let [sq, a, b] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        constrain(
-            &mut doc,
-            &mut h,
-            vec![
-                Constraint {
-                    vector: a,
-                    pin: Pin::Node { node: 1 },
-                    to: Anchor::End {
-                        vector: sq,
-                        node: 2,
-                    },
-                },
-                Constraint {
-                    vector: b,
-                    pin: Pin::Node { node: 1 },
-                    to: Anchor::Mid { vector: a, span: 0 },
-                },
-            ],
-        );
-        move_by(&mut doc, &mut h, sq, p(10.0, 10.0));
-        assert_eq!(nodes(&doc.vectors[&a])[1], p(40.0, 40.0));
-        assert_eq!(nodes(&doc.vectors[&b])[1], p(20.0, 20.0));
-    }
-
-    #[test]
-    fn a_line_end_on_a_material_corner_follows_a_bigger_material() {
-        let mut doc = document_with(vec![Path::polyline(&[p(10.0, 10.0), p(0.0, 0.0)], false)]);
-        let [line] = ids(&doc)[..] else { panic!() };
-        let mut h = History::default();
-        let top_right = material_points(doc.job.area())[1];
-        let snapped = pins(
-            &doc.vectors[&line],
-            line,
-            &[(p(0.0, 0.0), Anchor::Material { corner: 0 })],
-            true,
-        );
-        constrain(&mut doc, &mut h, snapped);
-        let mut job = doc.job;
-        job.width += 100.0;
-        let mut c = Change::builder(&doc);
-        c.set_job(job);
-        let c = c.finish();
-        h.apply(&mut doc, c).unwrap();
-        assert_eq!(nodes(&doc.vectors[&line])[1], doc.job.area().min);
-        assert_ne!(top_right, material_points(doc.job.area())[1]);
-    }
-
-    #[test]
-    fn constraints_are_saved_with_the_job() {
-        let mut doc = document_with(vec![
-            square(10.0, 10.0, 20.0),
-            Path::circle(p(30.0, 30.0), 4.0),
-        ]);
-        let [sq, circle] = ids(&doc)[..] else {
-            panic!()
-        };
-        doc.constraints = pins(
-            &doc.vectors[&circle],
-            circle,
-            &[(
-                p(30.0, 30.0),
-                Anchor::End {
-                    vector: sq,
-                    node: 2,
-                },
-            )],
-            false,
-        );
-        let back = crate::file::load_job(&crate::file::save_job(&doc)).unwrap();
-        assert_eq!(back.constraints, doc.constraints);
-        assert_eq!(back.constraint_marks(), [(0, p(30.0, 30.0), SnapKind::End)]);
-    }
-
-    #[test]
-    fn snapping_a_point_again_replaces_its_old_snap() {
-        let pin = Pin::Node { node: 1 };
-        let old = Constraint {
-            vector: EntityId(1),
-            pin,
-            to: Anchor::Material { corner: 0 },
-        };
-        let other = Constraint {
-            pin: Pin::Node { node: 0 },
-            ..old
-        };
-        let new = Constraint {
-            to: Anchor::Material { corner: 1 },
-            ..old
-        };
-        assert_eq!(merged(&[old, other], vec![new]), [other, new]);
-    }
-
-    #[test]
-    fn a_shape_is_only_tied_to_snaps_on_it() {
-        let circle = Path::circle(p(50.0, 50.0), 10.0);
-        let to = Anchor::Material { corner: 0 };
-        // a click that drew nothing, far from the circle typed in later: no tie
-        assert_eq!(pins(&circle, EntityId(1), &[(p(0.0, 0.0), to)], false), []);
-        // its centre, a point on its edge: tied
-        for at in [
-            p(50.0, 50.0),
-            p(60.0, 50.0),
-            p(50.0 + 50.0_f64.sqrt(), 50.0 + 50.0_f64.sqrt()),
-        ] {
-            assert_eq!(
-                pins(&circle, EntityId(1), &[(at, to)], false).len(),
-                1,
-                "{at:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_star_is_tied_to_a_snap_at_its_own_middle() {
-        // a five-point star around (50, 50): the middle of its box is lower down
-        let points: Vec<Point> = (0..10)
-            .map(|k| {
-                let r = if k % 2 == 0 { 20.0 } else { 8.0 };
-                let a = std::f64::consts::FRAC_PI_2 + f64::from(k) * std::f64::consts::PI / 5.0;
-                p(50.0 + r * a.cos(), 50.0 + r * a.sin())
-            })
-            .collect();
-        let star = Path::polyline(&points, true);
-        assert!(star.bounds().center().distance(p(50.0, 50.0)) > 0.1);
-        let to = Anchor::Material { corner: 0 };
-        let made = pins(&star, EntityId(1), &[(p(50.0, 50.0), to)], false);
-        assert_eq!(made.len(), 1);
-    }
-
-    #[test]
-    fn tangent_and_perpendicular_need_the_line_before_the_point() {
-        let line = Path::polyline(&[p(0.0, 0.0), p(10.0, 0.0)], false);
-        let to = Anchor::Tangent {
-            vector: EntityId(99),
-            span: 0,
-        };
-        let made = pins(
-            &line,
-            EntityId(1),
-            &[(p(0.0, 0.0), to), (p(10.0, 0.0), to)],
-            true,
-        );
-        assert_eq!(made.len(), 1, "only the end the line runs to");
-        assert_eq!(made[0].pin, Pin::Node { node: 1 });
-        assert_eq!(pins(&line, EntityId(1), &[(p(0.0, 0.0), to)], false), []);
-    }
-
-    #[test]
-    fn a_line_end_on_a_circles_quarter_point_follows_it() {
-        let mut doc = document_with(vec![
-            Path::circle(p(50.0, 50.0), 10.0),
-            Path::polyline(&[p(0.0, 0.0), p(50.0, 60.0)], false),
-        ]);
-        let [circle, line] = ids(&doc)[..] else {
-            panic!()
-        };
-        let mut h = History::default();
-        // the top of the circle is the first arc's 90° point
-        let to = Anchor::Quadrant {
-            vector: circle,
-            span: 0,
-            quarter: 1,
-        };
-        let made = pins(&doc.vectors[&line], line, &[(p(50.0, 60.0), to)], true);
-        assert_eq!(made.len(), 1);
-        constrain(&mut doc, &mut h, made);
-        move_by(&mut doc, &mut h, circle, p(5.0, -5.0));
-        let end = doc.vectors[&line].segments[0].end();
-        assert!(end.distance(p(55.0, 55.0)) < 1e-9, "{end:?}");
-        assert_eq!(doc.constraint_marks()[0].2, SnapKind::Quadrant);
-        // saved and read back
-        let json = serde_json::to_string(&doc.constraints).unwrap();
-        let back: Vec<Constraint> = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, doc.constraints);
-    }
-}
+mod tests;
+#[cfg(test)]
+mod tests_rules;

@@ -758,6 +758,13 @@ say "not implemented yet".
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
   snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap,
   Intersection snaps, and a menu to show or hide the marks.
+- Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
+  arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
+  kept snaps and put right after every change until freed (pick the mark, Delete). A new
+  one that clashes with those already kept is refused, naming the one in the way (first
+  come, first stay); Auto Constrain's snaps go through the same check. Every snap on a
+  shape can be kept, Intersection, Nearest and Extension included. Help: constraints.md.
+  Not done: buttons to add the rules by hand (next).
 - Toolpaths ▸ Create Job Sheet: an HTML page with the job layout, notes, material setup,
   toolpaths summary and each toolpath's tool, feeds and estimated time (the sections of
   Aspire's job setup sheet), with the home position and, double-sided, the side and flip.

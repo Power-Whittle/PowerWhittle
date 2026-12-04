@@ -137,10 +137,18 @@ impl CutCraftApp {
                 revision: self.history.revision(),
             });
             let kind = snap.to.kind();
-            self.status.set_message(&powerwhittle_i18n::tr!(
-                "status-snap-picked",
-                kind = kind.label().to_lowercase()
-            ));
+            let key = if snap.to.held() {
+                "status-rule-picked"
+            } else {
+                "status-snap-picked"
+            };
+            let words = if snap.to.held() {
+                kind.label().to_owned()
+            } else {
+                kind.label().to_lowercase()
+            };
+            self.status
+                .set_message(&powerwhittle_i18n::tr!(key, kind = words));
             return;
         }
         // on a rotary job, a click on a ghost past a seam picks the vector it copies

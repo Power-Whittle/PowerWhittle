@@ -5,6 +5,8 @@ views-2d = 2D
 views-3d = 3D
 views-snaps = Snaps
     .tooltip = Snaps: tick what the pointer snaps to as you draw, and whether a snapped point stays tied there (Auto Constrain)
+# $kind: a constraint, such as Horizontal. $means: what it does.
+views-rule-mark-hint = { $kind }: { $means }, until you free it. Click the mark and press Delete to free it.
 views-snaps-geometry-off = Geometry Snapping is off: turn it on (the button to the right) to snap to points on shapes
 views-a-horizontal-guide-its-position = A horizontal guide: its position is where it crosses the Y axis
 views-a-locked-guide-cannot-be = A locked guide cannot be dragged

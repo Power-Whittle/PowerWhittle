@@ -166,6 +166,35 @@ fn a_line_drawn_to_a_snapped_corner_stays_on_it_until_its_mark_is_deleted() {
 }
 
 #[test]
+fn a_held_point_dragged_onto_another_snap_stays_held_first_come_first_stay() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 20.0, 10.0);
+    h.rectangle(50.0, 40.0, 10.0, 10.0);
+    h.invoke("draw_polyline");
+    h.frame(vec![]);
+    let near = 2.0 / f64::from(h.zoom_2d());
+    h.click(h.at(60.0, 0.0), Modifiers::SHIFT);
+    h.click(h.at(30.0 + near, 20.0 - near), Modifiers::NONE);
+    h.finish_polyline();
+    h.close_form();
+    h.frame(vec![]);
+    let line = *h.doc().vectors.keys().last().unwrap();
+    let first = h.doc().constraints.clone();
+    assert_eq!(first.len(), 1, "kept on the first corner");
+    // its end dragged onto the other square's corner: the old snap stays, no new one
+    h.select([line]);
+    h.invoke("node_edit");
+    h.frame(vec![]);
+    h.drag(h.at(30.0, 20.0), h.at(50.0 + near, 40.0 - near));
+    h.frame(vec![]);
+    assert_eq!(h.doc().constraints, first, "first come, first stay");
+    let end = h.doc().vectors[&line].segments[0].end();
+    assert_eq!(end, Point::new(30.0, 20.0), "still on the first corner");
+    let said = h.status_message();
+    assert!(said.contains("already held"), "{said}");
+}
+
+#[test]
 fn with_auto_constrain_off_a_snap_only_places_the_point() {
     let mut h = Harness::new();
     h.given_options(|o| o.snapping.auto_constrain = false);
