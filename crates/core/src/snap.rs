@@ -7,7 +7,7 @@
 //! or just touch a curve (Tangent). Each snap says what kind it is, so the view can mark it.
 
 use crate::constraint::Anchor;
-use crate::document::Document;
+use crate::document::{Document, EntityId};
 use crate::geometry::{Point, Segment};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -23,7 +23,7 @@ pub struct SnapOptions {
     pub grid_spacing: f64,
     #[schemars(title = "Snap to job center and corners")]
     pub job_center_and_corners: bool,
-    /// Snap to points on the vectors (the next five)
+    /// Snap to points on the vectors (the ones below)
     pub geometry_snapping: bool,
     /// The middle of each shape's outline box
     pub object_centers: bool,
@@ -35,15 +35,38 @@ pub struct SnapOptions {
     pub span_mid_points: bool,
     /// The centre of each circle and arc (a plus marker)
     pub arc_centers: bool,
-    /// While drawing a line, where it would just touch a circle or curve without crossing it
-    /// (Tangent, a circle marker), or meet a line or curve at a right angle (Perpendicular,
-    /// a right-angle marker)
+    /// The top, bottom, left and right of each circle and arc (a diamond marker)
     #[serde(default = "on")]
-    #[schemars(title = "Tangent and perpendicular")]
-    pub tangent_and_perpendicular: bool,
+    #[schemars(title = "Quadrants")]
+    pub quadrants: bool,
+    /// Where two lines or curves cross (a circled X marker)
+    #[serde(default = "on")]
+    #[schemars(title = "Intersections")]
+    pub intersections: bool,
+    /// Anywhere along a line or curve, when no other point is near (an hourglass marker).
+    /// Off to start with, as it makes points land a hair off where you meant
+    #[serde(default)]
+    pub nearest: bool,
+    /// While drawing a line, where it would just touch a circle or curve without crossing
+    /// it (a circle marker)
+    #[serde(default = "on")]
+    pub tangent: bool,
+    /// While drawing a line, where it would meet a line or curve at a right angle (a
+    /// right-angle marker)
+    #[serde(default = "on")]
+    pub perpendicular: bool,
+    /// Straight on past the end of a line or curve, the way it was heading (a
+    /// three-dot marker)
+    #[serde(default = "on")]
+    pub extension: bool,
     /// Line the pointer up with the snap points, across or up and down, when none is near
     #[serde(default = "on")]
     pub smart_snapping: bool,
+    /// Keep a point drawn on a snap tied there, so it follows when what it snapped to
+    /// moves. Off, a snap only places the point
+    #[serde(default = "on")]
+    #[schemars(title = "Auto Constrain")]
+    pub auto_constrain: bool,
     /// How near, in screen pixels, the pointer must come to a point to snap to it
     #[schemars(range(min = 1, max = 50), extend("x-unit" = "px"))]
     pub snapping_radius: f64,
@@ -138,8 +161,14 @@ impl Default for SnapOptions {
             span_end_points: true,
             span_mid_points: true,
             arc_centers: true,
-            tangent_and_perpendicular: true,
+            quadrants: true,
+            intersections: true,
+            nearest: false,
+            tangent: true,
+            perpendicular: true,
+            extension: true,
             smart_snapping: true,
+            auto_constrain: true,
             // ponytail: the slider runs Small to Large; 8 px is our middle [inf]
             snapping_radius: 8.0,
             fixed_nudge: nudge(),
@@ -168,13 +197,39 @@ pub enum SnapKind {
     Perpendicular,
     /// On a guide line
     Guide,
-    /// Lined up with a snap point, or running on along a span's end
+    /// The top, bottom, left or right of a circle or arc
+    Quadrant,
+    /// Where two spans cross
+    Intersection,
+    /// The point on a span nearest the pointer
+    Nearest,
+    /// Running on past a span's end, the way it was heading
+    Extension,
+    /// Lined up with a snap point, square to a span's end, or on along it back over it
     Aligned,
     /// A point of the snap grid
     Grid,
 }
 
 impl SnapKind {
+    /// Every kind.
+    pub const ALL: [Self; 14] = [
+        Self::End,
+        Self::Mid,
+        Self::ArcCenter,
+        Self::ObjectCenter,
+        Self::JobPoint,
+        Self::Tangent,
+        Self::Perpendicular,
+        Self::Quadrant,
+        Self::Intersection,
+        Self::Nearest,
+        Self::Extension,
+        Self::Guide,
+        Self::Aligned,
+        Self::Grid,
+    ];
+
     /// A word or two for the marker's label.
     pub fn label(self) -> &'static str {
         match self {
@@ -185,6 +240,10 @@ impl SnapKind {
             Self::JobPoint => "Material",
             Self::Tangent => "Tangent",
             Self::Perpendicular => "Perpendicular",
+            Self::Quadrant => "Quadrant",
+            Self::Intersection => "Intersection",
+            Self::Nearest => "Nearest",
+            Self::Extension => "Extension",
             Self::Guide => "Guide",
             Self::Aligned => "Lined up",
             Self::Grid => "Grid",
@@ -201,6 +260,10 @@ impl SnapKind {
             Self::JobPoint => "a corner or the center of the material",
             Self::Tangent => "the line just touches the curve here without crossing it",
             Self::Perpendicular => "the line meets this one at a right angle",
+            Self::Quadrant => "the top, bottom, left or right of a circle or arc",
+            Self::Intersection => "where two lines or curves cross",
+            Self::Nearest => "the nearest point on a line or curve",
+            Self::Extension => "straight on past the end of a line or curve",
             Self::Guide => "on a guide line",
             Self::Aligned => "in line with a snap point, or running on from a line's end",
             Self::Grid => "a point of the snap grid",
@@ -235,6 +298,20 @@ impl Snap {
 }
 
 impl SnapOptions {
+    /// Saved options (`saved`, as JSON) made ready to read: the one Tangent and
+    /// perpendicular tick of older versions becomes the Tangent and the Perpendicular
+    /// ticks, so one left off turns both off.
+    pub fn upgrade(saved: &mut serde_json::Value) {
+        let Some(map) = saved.as_object_mut() else {
+            return;
+        };
+        if let Some(both) = map.remove("tangent_and_perpendicular") {
+            for key in ["tangent", "perpendicular"] {
+                map.entry(key).or_insert_with(|| both.clone());
+            }
+        }
+    }
+
     /// The angles a rotate drag snaps to with Shift and Ctrl.
     pub fn steps(&self) -> crate::handles::Steps {
         crate::handles::Steps {
@@ -263,12 +340,16 @@ impl SnapOptions {
         if let Some(from) = from {
             points.extend(self.square_and_tangent(doc, from));
         }
+        points.extend(self.crossings(doc, at, reach));
         let near = points
             .into_iter()
             .map(|s| (s, s.at.distance(at)))
             .filter(|(_, d)| *d <= reach)
             .min_by(|a, b| a.1.total_cmp(&b.1));
         if let Some((s, _)) = near {
+            return Some(s);
+        }
+        if let Some(s) = self.nearest_on(doc, at, reach) {
             return Some(s);
         }
         if let Some(s) = self.lined(doc, at, reach) {
@@ -279,6 +360,53 @@ impl SnapOptions {
             let origin = doc.job.area().min;
             Snap::free(origin + ((at - origin) / g).round() * g, SnapKind::Grid)
         })
+    }
+
+    /// Where spans cross near `at` (Intersection). A crossing at a span's end is that
+    /// end's own snap.
+    fn crossings(&self, doc: &Document, at: Point, reach: f64) -> Vec<Snap> {
+        if !(self.geometry_snapping && self.intersections) {
+            return vec![];
+        }
+        let chords = chords_near(doc, at, reach);
+        let mut out = vec![];
+        for (k, a) in chords.iter().enumerate() {
+            for b in &chords[k + 1..] {
+                if a.0 == b.0 {
+                    continue;
+                }
+                let Some(p) = chords_cross(a.1, b.1) else {
+                    continue;
+                };
+                let at_an_end = a.2.iter().chain(&b.2).any(|e| e.distance(p) <= 1e-6);
+                if !at_an_end {
+                    out.push(Snap::free(p, SnapKind::Intersection));
+                }
+            }
+        }
+        // TODO(PR 2): an Anchor for a crossing, so Auto Constrain can keep a point on it
+        out
+    }
+
+    /// The point on a span nearest `at`, within `reach` (Nearest).
+    fn nearest_on(&self, doc: &Document, at: Point, reach: f64) -> Option<Snap> {
+        if !(self.geometry_snapping && self.nearest) {
+            return None;
+        }
+        // TODO(PR 2): an Anchor for a point along a span, so Auto Constrain can keep it there
+        // the nearest point is where a line from the pointer meets the span square on, or
+        // one of its ends
+        shown_spans(doc)
+            .flat_map(|(_, _, start, span)| {
+                let feet = touch_and_square(start, span, at)
+                    .into_iter()
+                    .filter(|q| q.1 == SnapKind::Perpendicular)
+                    .map(|q| q.0);
+                feet.chain([start, span.end()])
+            })
+            .filter(|p| p.distance(at) <= reach)
+            .min_by(|a, b| a.distance(at).total_cmp(&b.distance(at)))
+            .map(|p| Snap::free(p, SnapKind::Nearest))
     }
 
     /// With no point near: the lines the pointer is pulled onto: guides (with geometry
@@ -332,11 +460,10 @@ impl SnapOptions {
             .chain(lined)
             .min_by(|a, b| a.at.distance(at).total_cmp(&b.at.distance(at)));
         // a span's tangent where it ends, or the line square to it, when nearer
-        let along = self
-            .smart_snapping
+        let along = (self.smart_snapping || self.extension)
             .then(|| self.tangent_snap(doc, at, reach))
             .flatten()
-            .map(|p| Snap::free(p, SnapKind::Aligned));
+            .map(|(p, kind)| Snap::free(p, kind));
         match (lined, along) {
             (Some(l), Some(t)) if t.at.distance(at) < l.at.distance(at) => Some(t),
             (Some(l), _) => Some(l),
@@ -348,7 +475,7 @@ impl SnapOptions {
     /// (Perpendicular), or just touch a curve (Tangent).
     fn square_and_tangent(&self, doc: &Document, from: Point) -> Vec<Snap> {
         let mut out = Vec::new();
-        if !(self.tangent_and_perpendicular && self.geometry_snapping) {
+        if !((self.tangent || self.perpendicular) && self.geometry_snapping) {
             return out;
         }
         for (id, path) in &doc.vectors {
@@ -358,6 +485,14 @@ impl SnapOptions {
             let mut start = path.start;
             for (k, span) in path.segments.iter().enumerate() {
                 for (at, kind) in touch_and_square(start, *span, from) {
+                    let wanted = if kind == SnapKind::Tangent {
+                        self.tangent
+                    } else {
+                        self.perpendicular
+                    };
+                    if !wanted {
+                        continue;
+                    }
                     let anchor = if kind == SnapKind::Tangent {
                         Anchor::Tangent {
                             vector: *id,
@@ -378,41 +513,51 @@ impl SnapOptions {
     }
 
     /// The nearest point within `reach` of `at` on a line through a span's end along the
-    /// span's direction there (its tangent), or square to it.
-    fn tangent_snap(&self, doc: &Document, at: Point, reach: f64) -> Option<Point> {
-        let mut best: Option<(Point, f64)> = None;
-        for (id, path) in &doc.vectors {
-            if !doc.shown(*id) || !self.geometry_snapping {
-                continue;
-            }
-            let mut from = path.start;
-            for s in &path.segments {
-                let to = s.end();
-                // the span's direction leaving its start and arriving at its end
-                let (out_dir, in_dir) = match *s {
-                    Segment::Line { .. } => (to - from, to - from),
-                    Segment::Cubic { c1, c2, .. } => (c1 - from, to - c2),
-                    Segment::Arc { center, ccw, .. } => {
-                        let turn = |r: Point| if ccw { r.perp() } else { -r.perp() };
-                        (turn(from - center), turn(to - center))
-                    }
+    /// span's direction there (its tangent), or square to it: running on past the end is
+    /// [`SnapKind::Extension`] (its own tick), the rest lining up (Smart snapping's).
+    fn tangent_snap(&self, doc: &Document, at: Point, reach: f64) -> Option<(Point, SnapKind)> {
+        let mut best: Option<(Point, SnapKind, f64)> = None;
+        if !self.geometry_snapping {
+            return None;
+        }
+        for (_, _, from, s) in shown_spans(doc) {
+            let to = s.end();
+            // the span's direction leaving its start and arriving at its end
+            let (out_dir, in_dir) = match s {
+                Segment::Line { .. } => (to - from, to - from),
+                Segment::Cubic { c1, c2, .. } => (c1 - from, to - c2),
+                Segment::Arc { center, ccw, .. } => {
+                    let turn = |r: Point| if ccw { r.perp() } else { -r.perp() };
+                    (turn(from - center), turn(to - center))
+                }
+            };
+            // past the start runs back against its direction; past the end, along it
+            for (origin, dir, past) in [(from, out_dir, -1.0), (to, in_dir, 1.0)] {
+                let Some(dir) = dir.try_normalize() else {
+                    continue;
                 };
-                for (origin, dir) in [(from, out_dir), (to, in_dir)] {
-                    let Some(dir) = dir.try_normalize() else {
-                        continue;
+                for (d, along) in [(dir, true), (dir.perp(), false)] {
+                    let t = (at - origin).dot(d);
+                    let kind = if along && t * past > 0.0 {
+                        SnapKind::Extension
+                    } else {
+                        SnapKind::Aligned
                     };
-                    for d in [dir, dir.perp()] {
-                        let foot = origin + d * (at - origin).dot(d);
-                        let gap = foot.distance(at);
-                        if gap <= reach && best.is_none_or(|b| gap < b.1) {
-                            best = Some((foot, gap));
-                        }
+                    let wanted = if kind == SnapKind::Extension {
+                        self.extension
+                    } else {
+                        self.smart_snapping
+                    };
+                    let foot = origin + d * t;
+                    let gap = foot.distance(at);
+                    if wanted && gap <= reach && best.is_none_or(|b| gap < b.2) {
+                        best = Some((foot, kind, gap));
                     }
                 }
-                from = to;
             }
         }
-        best.map(|b| b.0)
+        // TODO(PR 2): an Anchor for an extension, so Auto Constrain can keep a point on it
+        best.map(|b| (b.0, b.1))
     }
 
     fn points(&self, doc: &Document) -> Vec<Snap> {
@@ -452,6 +597,16 @@ impl SnapOptions {
                     let on = Some(Anchor::Center { vector, span });
                     put(*center, SnapKind::ArcCenter, on);
                 }
+                if self.quadrants {
+                    for (quarter, at) in quadrants(from, *s) {
+                        let on = Some(Anchor::Quadrant {
+                            vector,
+                            span,
+                            quarter,
+                        });
+                        put(at, SnapKind::Quadrant, on);
+                    }
+                }
                 from = to;
             }
             // after the spans, so a circle's own centre names it where the two meet
@@ -462,6 +617,79 @@ impl SnapOptions {
         }
         out
     }
+}
+
+/// Each shown vector's spans: its id, the span's number, where the span starts, and the
+/// span.
+fn shown_spans(doc: &Document) -> impl Iterator<Item = (EntityId, usize, Point, Segment)> + '_ {
+    doc.vectors
+        .iter()
+        .filter(|(id, _)| doc.shown(**id))
+        .flat_map(|(&id, path)| {
+            let starts = std::iter::once(path.start).chain(path.segments.iter().map(Segment::end));
+            path.segments
+                .iter()
+                .zip(starts)
+                .enumerate()
+                .map(move |(k, (s, start))| (id, k, start, *s))
+        })
+}
+
+/// The spans `at` is within `reach` of, cut into chords that pass within `reach`: each
+/// with the number of its span (in the order [`shown_spans`] gives them) and the span's
+/// two ends.
+fn chords_near(doc: &Document, at: Point, reach: f64) -> Vec<(usize, [Point; 2], [Point; 2])> {
+    // ponytail: chords a hundred-thousandth of a mm off the curve; exact solving for
+    // arcs and curves if anyone ever needs better than that
+    const SAG: f64 = 1e-5;
+    let mut out = vec![];
+    for (i, (_, _, start, span)) in shown_spans(doc).enumerate() {
+        let b = span.bounds(start);
+        let pad = glam::DVec2::splat(reach);
+        if !crate::geometry::Rect::new(b.min - pad, b.max + pad).contains(at) {
+            continue;
+        }
+        let one = crate::geometry::Path {
+            start,
+            segments: vec![span],
+            closed: false,
+        };
+        let ends = [start, span.end()];
+        for w in one.flatten(SAG).windows(2) {
+            if crate::geometry::polyline_distance(w, at) <= reach {
+                out.push((i, [w[0], w[1]], ends));
+            }
+        }
+    }
+    out
+}
+
+/// Where the chords `a` and `b` cross, if they do.
+fn chords_cross([a0, a1]: [Point; 2], [b0, b1]: [Point; 2]) -> Option<Point> {
+    let (da, db) = (a1 - a0, b1 - b0);
+    let denom = da.perp_dot(db);
+    if denom.abs() < 1e-18 {
+        return None;
+    }
+    let t = (b0 - a0).perp_dot(db) / denom;
+    let u = (b0 - a0).perp_dot(da) / denom;
+    ((0.0..=1.0).contains(&t) && (0.0..=1.0).contains(&u)).then(|| a0 + da * t)
+}
+
+/// An arc span's points at 0°, 90°, 180° and 270° round its centre that lie on it,
+/// numbered by quarter turn (0 right, 1 top, 2 left, 3 bottom); none for other spans.
+pub(crate) fn quadrants(from: Point, span: Segment) -> Vec<(u8, Point)> {
+    use crate::geometry::{angle, in_sweep};
+    let Segment::Arc { center, ccw, to } = span else {
+        return vec![];
+    };
+    let r = from.distance(center);
+    let (a0, a1) = (angle(from - center), angle(to - center));
+    (0..4u8)
+        .map(|q| (q, f64::from(q) * std::f64::consts::FRAC_PI_2))
+        .filter(|&(_, a)| in_sweep(a0, a1, ccw, a))
+        .map(|(q, a)| (q, center + glam::DVec2::from_angle(a) * r))
+        .collect()
 }
 
 /// The material's corners and centre, in the order [`Anchor::Material`] numbers them.
@@ -647,7 +875,8 @@ mod tests {
         assert!(got.distance(tangent) < 1e-9, "{got:?}");
         let off = SnapOptions {
             smart_snapping: false,
-            tangent_and_perpendicular: false,
+            tangent: false,
+            perpendicular: false,
             ..SnapOptions::default()
         };
         assert_eq!(off.snap_from(&doc, from, at, 1.0), at);
@@ -702,7 +931,8 @@ mod tests {
         let got = s.snap_from(&doc, Point::new(70.0, 70.0), Point::new(55.3, 61.6), 1.0);
         assert!(got.distance(tangent) < 1e-9, "{got:?}");
         let off = SnapOptions {
-            tangent_and_perpendicular: false,
+            tangent: false,
+            perpendicular: false,
             ..s
         };
         assert_eq!(
@@ -820,6 +1050,7 @@ mod tests {
         );
         let off = SnapOptions {
             smart_snapping: false,
+            extension: false,
             ..s
         };
         assert_eq!(
@@ -842,8 +1073,10 @@ mod tests {
             Point::new(45.0, 20.0),
             "level with the centre"
         );
+        // the right side runs on up to there too: its own tick
         let off = SnapOptions {
             smart_snapping: false,
+            extension: false,
             ..SnapOptions::default()
         };
         assert_eq!(
@@ -896,5 +1129,245 @@ mod tests {
             s.snap(&doc, Point::new(50.2, 50.2), 1.0),
             Point::new(50.0, 50.0)
         );
+    }
+
+    #[test]
+    fn options_saved_before_the_new_snaps_load_with_their_defaults() {
+        let s = SnapOptions::default();
+        assert!(s.auto_constrain, "Auto Constrain starts on");
+        assert!(s.quadrants && s.intersections && s.extension && s.tangent && s.perpendicular);
+        assert!(!s.nearest, "Nearest starts off");
+        let mut old = serde_json::to_value(&s).expect("serialises");
+        let map = old.as_object_mut().expect("an object");
+        for key in [
+            "auto_constrain",
+            "quadrants",
+            "intersections",
+            "nearest",
+            "extension",
+            "tangent",
+            "perpendicular",
+        ] {
+            map.remove(key);
+        }
+        map.insert("tangent_and_perpendicular".into(), true.into());
+        SnapOptions::upgrade(&mut old);
+        let loaded: SnapOptions = serde_json::from_value(old).expect("loads");
+        assert_eq!(loaded, s);
+    }
+
+    #[test]
+    fn an_old_tangent_and_perpendicular_tick_left_off_turns_both_off() {
+        let mut old = serde_json::to_value(SnapOptions::default()).expect("serialises");
+        let map = old.as_object_mut().expect("an object");
+        map.remove("tangent");
+        map.remove("perpendicular");
+        map.insert("tangent_and_perpendicular".into(), false.into());
+        SnapOptions::upgrade(&mut old);
+        assert!(
+            old.get("tangent_and_perpendicular").is_none(),
+            "the old key goes"
+        );
+        let loaded: SnapOptions = serde_json::from_value(old).expect("loads");
+        assert!(!loaded.tangent && !loaded.perpendicular);
+        // a file already split keeps its own ticks
+        let mut new = serde_json::to_value(SnapOptions {
+            tangent: false,
+            ..SnapOptions::default()
+        })
+        .expect("serialises");
+        SnapOptions::upgrade(&mut new);
+        let loaded: SnapOptions = serde_json::from_value(new).expect("loads");
+        assert!(!loaded.tangent && loaded.perpendicular);
+    }
+
+    #[test]
+    fn tangent_and_perpendicular_have_their_own_ticks() {
+        let doc = document_with(vec![
+            square(10.0, 10.0, 20.0),
+            crate::geometry::Path::circle(Point::new(50.0, 70.0), 10.0),
+        ]);
+        let plain = SnapOptions {
+            smart_snapping: false,
+            extension: false,
+            ..SnapOptions::default()
+        };
+        let kind = |s: &SnapOptions, from, at| s.find(&doc, Some(from), at, 1.0).map(|k| k.kind);
+        let (square_from, square_at) = (Point::new(50.0, 14.0), Point::new(30.4, 14.5));
+        let (touch_from, touch_at) = (Point::new(70.0, 70.0), Point::new(55.3, 61.6));
+        let no_tangent = SnapOptions {
+            tangent: false,
+            ..plain.clone()
+        };
+        assert_eq!(kind(&no_tangent, touch_from, touch_at), None);
+        assert_eq!(
+            kind(&no_tangent, square_from, square_at),
+            Some(SnapKind::Perpendicular)
+        );
+        let no_square = SnapOptions {
+            perpendicular: false,
+            ..plain
+        };
+        assert_eq!(
+            kind(&no_square, touch_from, touch_at),
+            Some(SnapKind::Tangent)
+        );
+        assert_eq!(kind(&no_square, square_from, square_at), None);
+    }
+
+    /// Snapping with only the geometry's own points: no lining up, no material points.
+    fn bare() -> SnapOptions {
+        SnapOptions {
+            job_center_and_corners: false,
+            smart_snapping: false,
+            extension: false,
+            ..SnapOptions::default()
+        }
+    }
+
+    #[test]
+    fn an_arc_snaps_to_its_quarter_points_within_its_sweep() {
+        use std::f64::consts::FRAC_1_SQRT_2;
+        let c = Point::new(50.0, 50.0);
+        // from 45° round to 225°: the 90° and 180° points are on it, 0° and 270° are not
+        let arc = crate::geometry::Path {
+            start: c + Point::new(FRAC_1_SQRT_2, FRAC_1_SQRT_2) * 10.0,
+            segments: vec![Segment::Arc {
+                to: c - Point::new(FRAC_1_SQRT_2, FRAC_1_SQRT_2) * 10.0,
+                center: c,
+                ccw: true,
+            }],
+            closed: false,
+        };
+        let doc = document_with(vec![arc]);
+        let s = bare();
+        let hit = s
+            .find(&doc, None, Point::new(40.3, 50.2), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Quadrant);
+        assert!(hit.at.distance(Point::new(40.0, 50.0)) < 1e-9, "{hit:?}");
+        let id = *doc.vectors.keys().next().expect("the arc");
+        assert_eq!(
+            hit.on,
+            Some(Anchor::Quadrant {
+                vector: id,
+                span: 0,
+                quarter: 2
+            })
+        );
+        let top = s
+            .find(&doc, None, Point::new(50.2, 59.7), 1.0)
+            .expect("a snap");
+        assert_eq!(top.kind, SnapKind::Quadrant);
+        assert_eq!(
+            s.find(&doc, None, Point::new(60.2, 50.1), 1.0),
+            None,
+            "off the arc"
+        );
+        let off = SnapOptions {
+            quadrants: false,
+            ..s
+        };
+        assert_eq!(off.find(&doc, None, Point::new(40.3, 50.2), 1.0), None);
+    }
+
+    #[test]
+    fn crossing_spans_snap_to_where_they_cross() {
+        use crate::geometry::Path;
+        let doc = document_with(vec![
+            Path::polyline(&[Point::new(0.0, 10.0), Point::new(40.0, 10.0)], false),
+            Path::polyline(&[Point::new(10.0, 0.0), Point::new(10.0, 40.0)], false),
+            Path::circle(Point::new(70.0, 50.0), 10.0),
+            Path::polyline(&[Point::new(50.0, 55.0), Point::new(90.0, 55.0)], false),
+        ]);
+        let s = SnapOptions {
+            object_centers: false,
+            ..bare()
+        };
+        let hit = s
+            .find(&doc, None, Point::new(10.3, 9.6), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Intersection);
+        assert!(hit.at.distance(Point::new(10.0, 10.0)) < 1e-9, "{hit:?}");
+        // a line across a circle: within a ten-thousandth of a millimetre
+        let cross = Point::new(70.0 - 75.0_f64.sqrt(), 55.0);
+        let hit = s
+            .find(&doc, None, cross + Point::new(0.4, 0.3), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Intersection);
+        assert!(hit.at.distance(cross) < 1e-4, "{hit:?}");
+        // where a line ends on another is its end, not a crossing
+        let t = document_with(vec![
+            Path::polyline(&[Point::new(0.0, 10.0), Point::new(40.0, 10.0)], false),
+            Path::polyline(&[Point::new(30.0, 10.0), Point::new(30.0, 40.0)], false),
+        ]);
+        let hit = s
+            .find(&t, None, Point::new(30.2, 10.2), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::End);
+        let off = SnapOptions {
+            intersections: false,
+            ..s
+        };
+        assert_eq!(off.find(&doc, None, Point::new(10.3, 9.6), 1.0), None);
+    }
+
+    #[test]
+    fn nearest_snaps_onto_a_span_when_no_point_is_near_and_starts_off() {
+        let doc = document_with(vec![crate::geometry::Path::circle(
+            Point::new(50.0, 50.0),
+            10.0,
+        )]);
+        let at = Point::new(57.4, 57.4);
+        assert_eq!(bare().find(&doc, None, at, 1.0), None, "off by default");
+        let s = SnapOptions {
+            nearest: true,
+            ..bare()
+        };
+        let hit = s.find(&doc, None, at, 1.0).expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Nearest);
+        let on = Point::new(50.0, 50.0) + Point::new(1.0, 1.0).normalize() * 10.0;
+        assert!(hit.at.distance(on) < 1e-4, "{hit:?}");
+        // a point snap near by wins
+        let hit = s
+            .find(&doc, None, Point::new(59.8, 50.5), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::End);
+    }
+
+    #[test]
+    fn extension_runs_on_past_a_spans_end_with_its_own_tick() {
+        let doc = document_with(vec![crate::geometry::Path::polyline(
+            &[Point::new(0.0, 0.0), Point::new(10.0, 10.0)],
+            false,
+        )]);
+        let s = SnapOptions {
+            extension: true,
+            ..bare()
+        };
+        let hit = s
+            .find(&doc, None, Point::new(20.3, 19.8), 1.0)
+            .expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Extension);
+        assert!(hit.at.distance(Point::new(20.05, 20.05)) < 1e-9, "{hit:?}");
+        // back past the start too
+        let back = s
+            .find(&doc, None, Point::new(-5.2, -4.9), 1.0)
+            .expect("a snap");
+        assert_eq!(back.kind, SnapKind::Extension);
+        // square to the end is lining up, which is Smart snapping's
+        assert_eq!(s.find(&doc, None, Point::new(16.1, 3.8), 1.0), None);
+        let off = SnapOptions {
+            extension: false,
+            ..s
+        };
+        assert_eq!(off.find(&doc, None, Point::new(20.3, 19.8), 1.0), None);
+    }
+
+    #[test]
+    fn every_kind_has_a_label_and_words() {
+        for k in SnapKind::ALL {
+            assert!(!k.label().is_empty() && !k.explain().is_empty(), "{k:?}");
+        }
     }
 }

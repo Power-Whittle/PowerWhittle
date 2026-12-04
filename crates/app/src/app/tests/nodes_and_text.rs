@@ -51,8 +51,12 @@ fn node_editing_drags_a_corner_and_offers_its_menu() {
     let id = *h.doc().selection.iter().next().unwrap();
     h.invoke("node_edit");
     assert_eq!(h.view_tool(), Some(ViewTool::NodeEdit));
-    // smart snapping would line the corner up with the other top corner
-    h.given_options(|o| o.snapping.smart_snapping = false);
+    // smart snapping would line the corner up with the other top corner, and Extension
+    // would run it on along the top side
+    h.given_options(|o| {
+        o.snapping.smart_snapping = false;
+        o.snapping.extension = false;
+    });
     let (from, to) = (h.at(30.0, 20.0), h.at(40.0, 25.0));
     h.drag(from, to);
     let corners = powerwhittle_core::nodes::nodes(&h.doc().vectors[&id]);

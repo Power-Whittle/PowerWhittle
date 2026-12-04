@@ -365,13 +365,16 @@ impl CutCraftApp {
 
     /// `change` with the points it placed on snaps kept there: a drawn shape's snapped
     /// points (a line's nodes stretch to stay, other shapes move whole), or a node dragged
-    /// onto a snap. Only for the drawing tool in use, or Node Editing's Move Node.
+    /// onto a snap. Only for the drawing tool in use, or Node Editing's Move Node, and only
+    /// while Auto Constrain is on.
     pub(super) fn kept_on_snaps(&mut self, id: &str, mut change: Change) -> Change {
         use powerwhittle_core::Edit;
         use powerwhittle_core::constraint::{merged, pins};
         let placed = std::mem::take(&mut self.placed);
         let drawn = self.drawing_tool() == Some(id) && id != "draw_text";
-        if placed.is_empty() || !(drawn || id == "move_node") {
+        // Auto Constrain off: a snap only placed the point
+        let keep = self.options.snapping.auto_constrain;
+        if !keep || placed.is_empty() || !(drawn || id == "move_node") {
             return change;
         }
         let stretch = matches!(id, "draw_polyline" | "move_node");

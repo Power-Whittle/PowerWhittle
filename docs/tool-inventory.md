@@ -736,12 +736,19 @@ say "not implemented yet".
   pixels; Shift holds snapping off. Guides and smart snapping (see the top bar) snap too.
   While drawing, a line's far end (and a polyline's next point) also snaps Tangent to a
   circle, arc or curve and Perpendicular onto a line or curve, from where it starts
-  (Tangent and Perpendicular check box, on by default). Polyline clicks snap; the view marks
-  each snap with its own shape and name (square End, triangle Middle, circle Tangent, right
-  angle Perpendicular, plus Center) and the status bar says what it means. Drawing tools
+  (a Tangent and a Perpendicular tick, each on by default; an older options file's one
+  tick sets both). Quadrants (an arc's 0/90/180/270° points), Intersections (where spans
+  cross) and Extension (on past a span's end, apart from Smart snapping's lining up) are
+  on by default; Nearest (any point along a span) is off. The Snaps drop-down (the snap
+  bar) on the 2D view's top bar has a tick for each, plus Auto Constrain (on: snapped
+  points stay tied, as below; off: a snap only places the point), the same settings as
+  Snapping Options. Polyline clicks snap; the view marks each snap with its own shape and
+  name (square End, triangle Middle, circle Tangent, right angle Perpendicular, plus
+  Center, diamond Quadrant, circled X Intersection, hourglass Nearest, three dots
+  Extension) and the status bar says what it means. Drawing tools
   show a crosshair pointer. Fixed Nudge Distance moves the selection with Ctrl and an arrow key (the arrows alone,
-  with Shift, or with Ctrl and Shift move by the grid, half or a tenth). Intersections and
-  cursor text are not done; the options last for the session.
+  with Shift, or with Ctrl and Shift move by the grid, half or a tenth). Cursor text is not
+  done; the options last for the session.
 - Snaps that stay (PowerWhittle's own, not in Aspire): a point placed on an End, Middle,
   Center, Shape center, material corner, Tangent or Perpendicular snap is kept there, saved
   with the job. When what it snapped to moves or changes, it follows; a Draw Line/Polyline

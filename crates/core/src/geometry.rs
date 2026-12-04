@@ -84,7 +84,7 @@ impl Segment {
         }
     }
 
-    fn bounds(&self, from: Point) -> Rect {
+    pub(crate) fn bounds(&self, from: Point) -> Rect {
         match *self {
             Self::Line { to } => Rect::new(from, to),
             Self::Arc { to, center, ccw } => {

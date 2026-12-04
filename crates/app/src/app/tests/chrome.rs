@@ -151,6 +151,8 @@ fn a_long_sheet_name_never_covers_the_snapping_toggles() {
         .expect("the picture-in-picture split");
     let drop_downs: Vec<Rect> = widgets(&mut h, egui::accesskit::Role::ComboBox)
         .into_iter()
+        // the snap bar sits with the toggles, named by its tooltip
+        .filter(|(n, _)| *n != powerwhittle_i18n::tr!("views-snaps.tooltip"))
         .map(|(_, r)| r)
         .filter(|r| r.y_range().contains(toggle.center().y))
         .collect();

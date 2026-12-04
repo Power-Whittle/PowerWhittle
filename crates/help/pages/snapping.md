@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-03
 see-also: guide_lines, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -15,21 +15,57 @@ makes shapes meet exactly, with no tiny gaps that spoil a toolpath.
 
 ## What you see
 
-A small marker shows where the point will land, with a word beside it: **End**,
-**Middle**, **Center**, **Shape center**, **Material**, **Tangent**, **Perpendicular**,
-**Guide**, **Lined up** or **Grid**. The status bar says what it means, such as "halfway
-along a line or curve".
+A small green marker shows where the point will land, with a word beside it. The status bar
+says what it means, such as "halfway along a line or curve".
+
+![Each snap's marker: a square on an end, a triangle on a middle, a plus on a center, a diamond on a quadrant, a circled X where lines cross, an hourglass on the nearest point, a circle where a line touches a curve, a right angle where it meets a line square on, and three dots running on past an end](pictures/snap-kinds.svg)
+
+| Marker | Name | Where the point lands |
+|---|---|---|
+| Square | **End** | where a line or curve starts or ends |
+| Triangle | **Middle** | halfway along a line or curve |
+| Plus | **Center** | the center of a circle or arc |
+| Plus | **Shape center** | the middle of a shape's outline box |
+| Diamond | **Quadrant** | the top, bottom, left or right of a circle or arc |
+| Circled X | **Intersection** | where two lines or curves cross |
+| Hourglass | **Nearest** | the point on a line or curve nearest the pointer (off to start with) |
+| Circle | **Tangent** | while drawing a line: where it just touches a curve without crossing it |
+| Right angle | **Perpendicular** | while drawing a line: where it meets a line or curve square on |
+| Three dots | **Extension** | straight on past the end of a line or curve, the way it was heading |
+| Square | **Material** | a corner or the center of the material |
+| Cross | **Guide**, **Lined up**, **Grid** | on a [guide line](help:guide_lines), lined up with a snap point, or on the grid |
 
 - To place a point **freely**, hold **Shift** while you click or drag. Snapping is off
   while Shift is held.
-- A point that snapped onto a shape stays on it: move that shape and the point goes with
-  it, until you move the point on its own.
+- **Nearest** starts off because it catches the pointer anywhere along a line, so points
+  land a hair from where you meant. Turn it on when you want a point *on* a line but not at
+  any particular spot.
+
+## Auto Constrain: snapped points stay joined
+
+With **Auto Constrain** on (it starts on), a point drawn onto a snap stays tied to it: move
+the shape it snapped to and the point goes with it, so a line drawn to a rectangle's corner
+stays joined to that corner. Each tied point shows a small blue mark.
+
+1. To free one point, click its blue mark and press **Delete**.
+2. To stop new points being tied at all, untick **Auto Constrain** in the snap bar (below).
+   Snaps then only *place* the point, and nothing follows anything. Points already tied stay
+   tied, in this job and in saved ones.
+
+Quadrant points can be kept like ends and middles. A point placed on an Intersection,
+Nearest or Extension snap lands exactly there but is not kept there yet.
 
 ## Turning snapping on and off
 
-Three buttons at the top right of the 2D view switch the main kinds on and off straight
-away: **Geometry Snapping** (points on your shapes), **Smart Snapping** (lining up across
-or up and down with those points) and **Grid Snapping**. A pressed-in button is on.
+At the top right of the 2D view:
+
+- **Snaps** ▾ is the **snap bar**: click it for a tick box for each snap above and one for
+  **Auto Constrain**. Tick and untick as many as you like; the list stays open until you
+  click elsewhere. These are the same settings as in Snapping Options, used straight away.
+  The snaps on shapes are greyed while Geometry Snapping is off.
+- **Geometry Snapping** (points on your shapes), **Smart Snapping** (lining up across or up
+  and down with those points) and **Grid Snapping** switch the main kinds on and off. A
+  pressed-in button is on.
 
 ## Snapping Options (F4)
 
@@ -40,12 +76,13 @@ or up and down with those points) and **Grid Snapping**. A pressed-in button is 
 - **Snap to grid** and its **Grid spacing**: points land on a grid of that size. Off to
   start with. The arrow keys nudge the selection by one square of it.
 - **Snap to job center and corners**: the material's corners and middle.
-- **Geometry snapping**, and the points it uses: **Object centers** (the middle of each
-  shape's outline box), **End points**, **Middle points**, **Arc centers**, and **Tangent
-  and perpendicular** (while drawing a line, where it just touches a curve, or meets a line
-  square on).
+- **Geometry snapping**, and the points it uses: **Object centers**, **End points**,
+  **Middle points**, **Arc centers**, **Quadrants**, **Intersections**, **Nearest**,
+  **Tangent**, **Perpendicular** and **Extension** (see the table above). The snap bar has
+  the same ticks.
 - **Smart snapping**: lines the pointer up with the snap points, across or up and down,
   when none is near.
+- **Auto Constrain**: keeps a snapped point tied to what it snapped to (see above).
 - **Snapping radius**: how near, in screen pixels, the pointer must come to a point to snap
   to it. Raise it if snapping is hard to catch, lower it if points jump about.
 - **Fixed nudge distance**: how far **Ctrl** and an arrow key move the selection.
