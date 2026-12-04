@@ -932,7 +932,10 @@ fn favourites_duplicates_and_variants() {
 fn search_folders_suggestions_and_shape() {
     let dir = folder("search");
     std::fs::create_dir_all(dir.join("Animals")).unwrap();
-    let (bull, sign) = (dir.join("Animals/0330. Bull.png"), dir.join("Welcome sign.png"));
+    let (bull, sign) = (
+        dir.join("Animals/0330. Bull.png"),
+        dir.join("Welcome sign.png"),
+    );
     image::RgbaImage::new(40, 20).save(&bull).unwrap();
     image::RgbaImage::new(20, 20).save(&sign).unwrap();
     let png = importable(&["png"]);
@@ -955,7 +958,9 @@ fn search_folders_suggestions_and_shape() {
     assert_eq!(names(&mut clipart, "animals sign"), [] as [String; 0]);
     assert_eq!(names(&mut clipart, "\"bull\""), ["0330. Bull.png"]);
     assert_eq!(clipart.suggested(&bull), ["animals", "bull"]);
-    clipart.keep_suggestions(std::slice::from_ref(&bull)).unwrap();
+    clipart
+        .keep_suggestions(std::slice::from_ref(&bull))
+        .unwrap();
     assert_eq!(
         clipart.index.tags_of(&bull).collect::<Vec<_>>(),
         ["animals", "bull"]
