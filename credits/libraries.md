@@ -8042,7 +8042,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [fdeflate 0.3.7](https://crates.io/crates/fdeflate), [image 0.25.10](https://crates.io/crates/image)
+Used by: [fdeflate 0.3.7](https://crates.io/crates/fdeflate), [image-webp 0.2.5](https://crates.io/crates/image-webp), [image 0.25.10](https://crates.io/crates/image)
 
 ```
 MIT License
