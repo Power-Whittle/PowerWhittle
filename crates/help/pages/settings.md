@@ -108,6 +108,10 @@ library folder, so computers that share a network folder share its tags and prev
 ending such as `_2` or `_original` as one tile with a count on it. See
 [Variants](help:clipart_library).
 
+**Options ▸ Library ▸ Group variants** (on by default) shows files named alike but for an
+ending such as `_2` or `_original` as one tile with a count on it. See
+[Variants](help:clipart_library).
+
 ## Snapping Options, Machine Configuration and the Bit Library
 
 The other windows that hold settings work the same way:
