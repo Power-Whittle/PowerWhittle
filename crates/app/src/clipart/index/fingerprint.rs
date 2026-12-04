@@ -19,6 +19,11 @@ const PIECE: u64 = 64 * 1024;
 pub struct Fingerprint(String);
 
 impl Fingerprint {
+    /// As written down.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
     /// The size of the file it was made from.
     pub fn size(&self) -> Option<u64> {
         self.0.split_once('-')?.0.parse().ok()

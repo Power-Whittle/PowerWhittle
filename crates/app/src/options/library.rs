@@ -7,7 +7,8 @@ use super::{Deserialize, JsonSchema, Serialize};
 pub struct LibrarySettings {
     /// Where the Library keeps what it knows about each file (its tags), by the file's
     /// contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
-    /// Kept in each library folder, computers that share a network folder share its tags too
+    /// Kept in each library folder, computers that share a network folder share its tags and
+    /// previews too
     #[serde(default)]
     #[schemars(title = "Keep the Library index")]
     pub index: IndexPlace,
