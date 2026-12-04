@@ -33,7 +33,7 @@ impl CutCraftApp {
             (self.job_epoch, self.history.revision()),
             &look.lines(dark),
         );
-        canvas.paint_references(ui, &self.doc, &self.form_references());
+        canvas.paint_references(ui, &self.doc, &self.shown_references());
         if self.options.snapping.snap_to_grid {
             canvas.paint_grid(
                 ui,
@@ -56,6 +56,7 @@ impl CutCraftApp {
     /// A group stepped into that has gone, and a tool's chosen shapes once its form closed.
     fn forget_stale_picks(&mut self) {
         self.forget_gone_group();
+        self.forget_rule_reference();
         self.forget_chosen_references();
     }
 

@@ -29,9 +29,11 @@ use glam::DAffine2;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub use by_hand::{HAND_KINDS, Offer, Picked, Refused, offers, span_of};
 pub use clash::{Clash, ClashWhy, can_add, can_add_to};
 pub use held::span_end_node;
 
+mod by_hand;
 mod clash;
 mod held;
 
@@ -226,7 +228,7 @@ impl Constraint {
             return Some(at);
         };
         let own = vectors.get(&self.vector)?;
-        let from = nodes(own)[node_before(own, node)?];
+        let from = nodes(own)[held::other_end(self, own, node)?];
         Some(from.lerp(at, along))
     }
 
@@ -731,5 +733,7 @@ impl Document {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_by_hand;
 #[cfg(test)]
 mod tests_rules;

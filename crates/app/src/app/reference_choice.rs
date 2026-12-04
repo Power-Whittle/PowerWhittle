@@ -26,7 +26,10 @@ impl CutCraftApp {
     /// The form's line saying which shape the tool works against, with Choose beside it.
     pub(super) fn reference_choice(&mut self, ui: &mut egui::Ui) {
         if self.form.is_none() {
-            self.choosing_reference = None;
+            // the Constraints drop-down's Choose goes on without a form
+            if !self.keep_rule_reference {
+                self.choosing_reference = None;
+            }
             return;
         }
         let references = self.form_references();
@@ -64,7 +67,7 @@ impl CutCraftApp {
     }
 
     /// Choose pressed: the next `count` clicks pick the shapes to work against, afresh.
-    fn start_choosing(&mut self, count: usize) {
+    pub(super) fn start_choosing(&mut self, count: usize) {
         self.doc.selection.clear_marks();
         self.choosing_reference = Some(count);
         self.status.set_message(&tr!("status-choose-reference"));
@@ -103,7 +106,7 @@ impl CutCraftApp {
 
     /// With no form open, no choice is kept: every tool starts from pick order again.
     pub(super) fn forget_chosen_references(&mut self) {
-        if self.form.is_none() {
+        if self.form.is_none() && !self.keep_rule_reference {
             self.choosing_reference = None;
             if !self.doc.selection.marks().is_empty() {
                 self.doc.selection.clear_marks();
