@@ -350,6 +350,14 @@ impl SnapOptions {
     }
 
     /// The angles a rotate drag snaps to with Shift and Ctrl.
+    /// Whether anything snaps at all: the grid, the material's points, shapes or lining up.
+    pub fn anything_on(&self) -> bool {
+        self.snap_to_grid
+            || self.job_center_and_corners
+            || self.geometry_snapping
+            || self.smart_snapping
+    }
+
     pub fn steps(&self) -> crate::handles::Steps {
         crate::handles::Steps {
             shift: self.rotate_step.degrees(),

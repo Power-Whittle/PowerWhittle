@@ -48,6 +48,10 @@ pub struct HandleParams {
     pub from: NodeAt,
     /// Where it goes
     pub to: Xy,
+    /// Move only this side (Alt held while dragging): the handle across the node stays put,
+    /// so a smooth point becomes a corner
+    #[serde(default)]
+    pub alone: bool,
 }
 
 pub struct MoveHandle;
@@ -78,7 +82,11 @@ impl Command for MoveHandle {
         let mut c = Change::builder(doc);
         c.replace(
             p.from.vector,
-            nodes::move_handle(path, h.span, h.second, p.to.into()),
+            if p.alone {
+                nodes::move_handle_alone(path, h.span, h.second, p.to.into())
+            } else {
+                nodes::move_handle(path, h.span, h.second, p.to.into())
+            },
         );
         Ok(c.finish())
     }
@@ -132,6 +140,7 @@ mod tests {
                     reach: 1.0,
                 },
                 to: Xy::new(h.at.x, h.at.y - 6.0),
+                alone: false,
             };
             run_on::<MoveHandle>(&mut doc, &p);
             let Segment::Cubic { c2, .. } = doc.vectors[&id].segments[0] else {

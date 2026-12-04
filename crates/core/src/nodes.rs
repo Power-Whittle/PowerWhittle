@@ -366,6 +366,18 @@ pub fn handle_near(path: &Path, at: Point, reach: f64) -> Option<Handle> {
 /// turns to stay opposite, keeping its length. A span that is not a Bézier is left alone.
 #[must_use]
 pub fn move_handle(path: &Path, span: usize, second: bool, to: Point) -> Path {
+    turn_handle(path, span, second, to, true)
+}
+
+/// `path` with handle `second` of span `span` moved to `to` on its own: the handle on the
+/// node's other side stays where it is, so a smooth node becomes a corner (Alt held).
+#[must_use]
+pub fn move_handle_alone(path: &Path, span: usize, second: bool, to: Point) -> Path {
+    turn_handle(path, span, second, to, false)
+}
+
+/// [`move_handle`], turning the other side's handle to stay opposite only when `keep_smooth`.
+fn turn_handle(path: &Path, span: usize, second: bool, to: Point, keep_smooth: bool) -> Path {
     let mut out = path.clone();
     let n = path.segments.len();
     let Some(Segment::Cubic { c1, c2, to: end }) = path.segments.get(span).copied() else {
@@ -389,6 +401,9 @@ pub fn move_handle(path: &Path, span: usize, second: bool, to: Point) -> Path {
             to: end,
         }
     };
+    if !keep_smooth {
+        return out;
+    }
     // the span on the node's other side, if it is a Bézier
     let other = if second {
         (span + 1 < n)
@@ -734,5 +749,13 @@ mod tests {
             (after[1].at.distance(node) - at_node[1].at.distance(node)).abs() < 1e-9,
             "the other keeps its length"
         );
+        // with Alt, the handle moves alone and the other stays where it was: a corner now
+        let alone = move_handle_alone(&smooth, h.span, h.second, node + Point::new(0.0, -5.0));
+        let other: Vec<_> = handles(&alone)
+            .into_iter()
+            .filter(|h| h.node.distance(node) < 1e-9)
+            .collect();
+        assert_eq!(other[0].at, node + Point::new(0.0, -5.0));
+        assert_eq!(other[1].at, at_node[1].at, "the other side stays put");
     }
 }

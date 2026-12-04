@@ -168,9 +168,12 @@ fn holding_alt_while_drawing_a_rectangle_says_it_draws_from_the_centre() {
         said.contains("Alt+drag: draw it out from its centre"),
         "{said}"
     );
+    h.frame_holding(Modifiers::SHIFT, vec![]);
+    let said = powerwhittle_bug_report::hint::held(&h.ctx).unwrap_or_default();
+    assert!(said.contains("Shift+drag: keep its sides equal"), "{said}");
     h.frame_holding(Modifiers::CTRL | Modifiers::COMMAND, vec![]);
     let said = powerwhittle_bug_report::hint::held(&h.ctx).unwrap_or_default();
-    assert!(said.contains("Ctrl+drag: keep its sides equal"), "{said}");
+    assert!(said.contains("snapping off while held"), "{said}");
     h.frame(vec![]);
     assert_eq!(
         powerwhittle_bug_report::hint::held(&h.ctx),

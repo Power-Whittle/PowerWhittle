@@ -3108,6 +3108,10 @@ setting-where-it-goes-56ac09 = Where it goes
 ## Move Handle (move_handle)
 setting-move-handle-s-settings-which-acfdf5 = Move Handle's settings: which handle, and where it goes.
 setting-the-handle-to-move-the-f01c52 = The handle to move: the one of `vector` nearest `at`, within `reach`
+setting-alone-d3c104 = Alone
+setting-move-only-this-side-alt-124ca3 =
+    Move only this side (Alt held while dragging): the handle across the node stays put,
+    so a smooth point becomes a corner
 
 ## Insert Point (insert_point)
 setting-where-a-node-editing-command-023736 =

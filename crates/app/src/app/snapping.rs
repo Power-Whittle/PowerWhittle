@@ -40,7 +40,14 @@ impl CutCraftApp {
         let snapping = self.drawing_tool().is_some()
             || arc_grip
             || matches!(self.view_tool, Some(ViewTool::NodeEdit | ViewTool::Measure));
-        if !snapping || ui.input(|i| i.modifiers.shift) {
+        // Ctrl flips snapping for as long as it is held: off when it is on, on when it is off
+        let flipped = ui.input(|i| i.modifiers.command);
+        let options = match (flipped, self.options.snapping.anything_on()) {
+            (false, _) => self.options.snapping.clone(),
+            (true, false) => powerwhittle_core::snap::SnapOptions::default(),
+            (true, true) => return (gesture, None, vec![]),
+        };
+        if !snapping {
             return (gesture, None, vec![]);
         }
         // a drawn shape's far end also snaps square onto spans and tangent to arcs; a node
@@ -54,8 +61,7 @@ impl CutCraftApp {
             .flatten();
         // on a rotary job the ghosts past each seam snap too, as the drawing they copy
         let wrap = self.wrap();
-        let plain =
-            |from: Option<Point>, at: Point| self.options.snapping.find(&self.doc, from, at, reach);
+        let plain = |from: Option<Point>, at: Point| options.find(&self.doc, from, at, reach);
         let find = |from: Option<Point>, at: Point| match wrap {
             Some(w) => w.snap(at, from, plain),
             None => plain(from, at),
@@ -396,7 +402,7 @@ impl CutCraftApp {
     /// without it.
     pub(super) fn snap_hint(hit: Snap) -> String {
         format!(
-            "snapped to {}: {} (Shift places it freely)",
+            "snapped to {}: {} (Ctrl places it freely)",
             hit.kind.label(),
             hit.kind.explain()
         )

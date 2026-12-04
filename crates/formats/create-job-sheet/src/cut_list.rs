@@ -16,6 +16,7 @@ const OFFCUT: &str = "#c8beaf";
 const CUT: &str = "#e63c3c";
 const SCRAP: &str = "#dc2828";
 const KEEP: &str = "#1ea03c";
+const EDGE: &str = "#6b3f1d";
 
 /// The section for `list`'s plan, or nothing when it has none.
 pub fn section(list: &CutList, units: Units) -> String {
@@ -66,10 +67,14 @@ pub fn section(list: &CutList, units: Units) -> String {
         }
         svg.grain(&whole, sheet.grain);
         svg.marks(&sheet.kept, stock.map_or(&[][..], |s| &s.areas[..]));
+        svg.edge(stock.map_or(&[][..], |s| &s.outline[..]));
         for c in &sheet.cuts {
             svg.cut(c.order, (c.x1, c.y1), (c.x2, c.y2));
         }
         h.push_str(&svg.finish());
+        if stock.is_some_and(|s| !s.outline.is_empty()) {
+            h.push_str("<p>The heavy brown line is the slab's edge, bark trimmed off.</p>");
+        }
         if stock.is_some_and(|s| !s.areas.is_empty()) {
             h.push_str(
                 "<p>Hatched red: scrap (a knot or split), which cuts may run through. \
@@ -288,6 +293,23 @@ impl Svg {
         }
     }
 
+    /// A slab's edge, as a heavy brown line; nothing when there is none.
+    fn edge(&mut self, outline: &[[f64; 2]]) {
+        if outline.len() < 3 {
+            return;
+        }
+        let points: Vec<String> = outline
+            .iter()
+            .map(|[x, y]| format!("{x:.1},{:.1}", self.y(*y)))
+            .collect();
+        let _ = write!(
+            self.out,
+            "<polygon points=\"{}\" fill=\"none\" stroke=\"{EDGE}\" stroke-width=\"{:.2}\"/>",
+            points.join(" "),
+            self.text / 4.0,
+        );
+    }
+
     /// A rectangle's edge only.
     fn outline(&mut self, r: &Rect, colour: &str) {
         let _ = write!(
@@ -428,5 +450,10 @@ mod tests {
         assert!(h.contains("<polygon points=") && h.contains(KEEP));
         assert!(h.contains(">knot</text>") && h.contains("Hatched red: scrap"));
         assert!(!h.contains("PHOTOBYTES"));
+        assert!(!h.contains(EDGE), "a sheet has no slab edge");
+        let mut slab = list;
+        slab.stock[0].outline = vec![[0.0, 100.0], [2440.0, 0.0], [2440.0, 1220.0], [0.0, 1120.0]];
+        let h = section(&slab, Units::Mm);
+        assert!(h.contains(EDGE) && h.contains("the slab's edge"));
     }
 }

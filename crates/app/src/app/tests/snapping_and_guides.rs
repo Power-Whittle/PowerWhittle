@@ -114,9 +114,9 @@ fn a_polyline_click_snaps_to_an_end_marked_and_named_under_a_crosshair() {
     assert!(hint.contains("snapped to End"), "{hint}");
     h.click(corner, Modifiers::NONE);
     assert_eq!(h.polyline_drawn(), vec![Point::new(30.0, 20.0)]);
-    // Shift places it freely
+    // Ctrl places it freely
     let other = h.at(10.0 + near, 10.0 + near);
-    h.click(other, Modifiers::SHIFT);
+    h.click(other, Modifiers::CTRL | Modifiers::COMMAND);
     let last = *h.polyline_drawn().last().unwrap();
     assert!(last.distance(Point::new(10.0, 10.0)) > 1e-6, "{last:?}");
 }
@@ -449,12 +449,12 @@ fn measure_snaps_both_ends_to_vector_corners() {
         "{}",
         h.status_message()
     );
-    // Shift places the ends freely
+    // Ctrl places the ends freely
     let (from, to) = (
         h.at(10.0 + near, 10.0 - near),
         h.at(40.0 - near, 50.0 + near),
     );
-    let shift = Modifiers::SHIFT;
+    let shift = Modifiers::CTRL | Modifiers::COMMAND;
     h.frame_holding(shift, vec![Event::PointerMoved(from)]);
     h.press(from, true, shift);
     h.frame_holding(shift, vec![Event::PointerMoved(from.lerp(to, 0.5))]);
@@ -816,4 +816,32 @@ fn guides_are_inserted_from_the_menu_and_their_properties_turn_lock_and_add_para
     assert!(h.doc().guides[0].locked);
     let menu = gui::guide_menu(0, true);
     assert_eq!(menu[1].name, "Unlock Guide");
+}
+
+#[test]
+fn ctrl_turns_snapping_on_while_held_when_everything_is_off() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 20.0, 10.0);
+    h.given_options(|o| {
+        o.snapping.snap_to_grid = false;
+        o.snapping.job_center_and_corners = false;
+        o.snapping.geometry_snapping = false;
+        o.snapping.smart_snapping = false;
+    });
+    h.invoke("draw_polyline");
+    h.frame(vec![]);
+    let near = 2.0 / f64::from(h.zoom_2d());
+    let corner = h.at(30.0 + near, 20.0 - near);
+    h.click(corner, Modifiers::NONE);
+    assert!(
+        h.polyline_drawn()[0].distance(Point::new(30.0, 20.0)) > 1e-6,
+        "free"
+    );
+    let other = h.at(10.0 + near, 10.0 + near);
+    h.click(other, Modifiers::CTRL | Modifiers::COMMAND);
+    let last = *h.polyline_drawn().last().unwrap();
+    assert!(
+        last.distance(Point::new(10.0, 10.0)) < 1e-6,
+        "snapped: {last:?}"
+    );
 }

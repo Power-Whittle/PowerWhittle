@@ -8,8 +8,10 @@
 
 pub mod areas;
 pub mod plan;
+pub mod slab;
 
 pub use areas::{Area, AreaKind, AreaShape, SheetPhoto};
+pub use slab::{Measure, Slab};
 
 use serde::{Deserialize, Serialize};
 
@@ -182,6 +184,39 @@ pub struct CutStock {
     /// the add-on.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub photo: Option<SheetPhoto>,
+    /// A slab's edge, trimmed, sheet millimetres from its corner (Y up): nothing is placed
+    /// outside it. Empty for a sheet.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<[f64; 2]>,
+    /// How a slab line was made from its photo; kept with the cut list only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slab: Option<Slab>,
+}
+
+impl CutStock {
+    /// Sizes a slab line from its slab and photo: its length and width, its outline and its
+    /// photo fitted to it. Until the edge is checked and in use, and the slab has a size, the
+    /// line has no outline.
+    pub fn apply_slab(&mut self) {
+        let (Some(slab), Some(photo)) = (&self.slab, &mut self.photo) else {
+            return;
+        };
+        if !slab.accepted {
+            self.outline.clear();
+            return;
+        }
+        let Some(shaped) = slab.shaped(photo.pixels) else {
+            return;
+        };
+        self.length = shaped.length;
+        self.width = shaped.width;
+        self.outline = shaped.outline;
+        self.count = 1;
+        photo.corners = shaped.corners;
+        photo.shift = [0.0, 0.0];
+        photo.scale = 1.0;
+        photo.angle = 0.0;
+    }
 }
 
 impl Default for CutStock {
@@ -197,6 +232,8 @@ impl Default for CutStock {
             preset: String::new(),
             areas: Vec::new(),
             photo: None,
+            outline: Vec::new(),
+            slab: None,
         }
     }
 }
@@ -231,6 +268,31 @@ pub struct CutSettings {
     /// Kept clear round every area on a sheet, on top of the area.
     pub area_margin: f64,
     pub add_pieces: AddPieces,
+    /// The units the window, the plan and its printout show lengths in.
+    pub units: ShowUnits,
+}
+
+/// Which units the Cut List Optimizer shows lengths in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShowUnits {
+    /// Whatever the job is in.
+    Job,
+    #[default]
+    Inch,
+    Mm,
+}
+
+impl ShowUnits {
+    /// The units to show in a job that is in `job`.
+    pub fn resolve(self, job: crate::document::Units) -> crate::document::Units {
+        use crate::document::Units;
+        match self {
+            Self::Job => job,
+            Self::Inch => Units::Inch,
+            Self::Mm => Units::Mm,
+        }
+    }
 }
 
 impl Default for CutSettings {
@@ -246,6 +308,7 @@ impl Default for CutSettings {
             min_offcut: 304.8,
             area_margin: 6.35,
             add_pieces: AddPieces::WhenSent,
+            units: ShowUnits::default(),
         }
     }
 }
@@ -280,65 +343,39 @@ pub enum AddPieces {
     StraightAway,
 }
 
-/// A stock size most stores carry.
+/// A plywood sheet size most stores carry.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Preset {
-    /// As stores name it ("4 × 8 ft", "1 × 6 × 8 ft").
+    /// As stores name it ("4 × 8 ft").
     pub name: &'static str,
     /// Its real size, mm.
     pub length: f64,
     pub width: f64,
-    /// Its real thickness, mm, for boards; 0 for sheets (thickness comes from the material).
-    pub thickness: f64,
-    pub board: bool,
 }
 
 const FT: f64 = 304.8;
-const IN: f64 = 25.4;
 
 const fn sheet(name: &'static str, length: f64, width: f64) -> Preset {
     Preset {
         name,
         length,
         width,
-        thickness: 0.0,
-        board: false,
     }
 }
 
-/// Sheets, then boards (nominal name, real size), the sizes most stores carry.
+/// The plywood basics: a full sheet and the part sheets stores cut it into.
 pub fn presets() -> &'static [Preset] {
     static PRESETS: std::sync::OnceLock<Vec<Preset>> = std::sync::OnceLock::new();
     PRESETS.get_or_init(make_presets)
 }
 
 fn make_presets() -> Vec<Preset> {
-    // Nominal 1x and 2x widths and their real widths, inches.
-    const WIDTHS: [(u32, f64); 5] = [(4, 3.5), (6, 5.5), (8, 7.25), (10, 9.25), (12, 11.25)];
-    let mut out = vec![
+    vec![
         sheet("4 × 8 ft", 8.0 * FT, 4.0 * FT),
         sheet("4 × 4 ft", 4.0 * FT, 4.0 * FT),
         sheet("2 × 4 ft", 4.0 * FT, 2.0 * FT),
         sheet("2 × 2 ft", 2.0 * FT, 2.0 * FT),
-        sheet("1220 × 2440 mm", 2440.0, 1220.0),
-        sheet("2500 × 1250 mm", 2500.0, 1250.0),
-    ];
-    for (nominal, thick) in [(1, 0.75), (2, 1.5)] {
-        for (w, real) in WIDTHS {
-            for feet in [6, 8, 10, 12] {
-                let name: &'static str =
-                    Box::leak(format!("{nominal} × {w} × {feet} ft").into_boxed_str());
-                out.push(Preset {
-                    name,
-                    length: f64::from(feet) * FT,
-                    width: real * IN,
-                    thickness: thick * IN,
-                    board: true,
-                });
-            }
-        }
-    }
-    out
+    ]
 }
 
 /// A length as a shop tape reads it, without its unit: `11 3/4` in inches (nearest 1/16),
@@ -401,6 +438,44 @@ pub fn shop_size(length: f64, width: f64, units: crate::document::Units) -> Stri
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_slab_line_takes_its_size_and_edge_once_the_edge_is_in_use() {
+        let mut s = CutStock {
+            count: 3,
+            photo: Some(SheetPhoto {
+                pixels: [600, 400],
+                ..SheetPhoto::default()
+            }),
+            slab: Some(Slab {
+                edge: vec![
+                    [100.0, 100.0],
+                    [500.0, 100.0],
+                    [500.0, 300.0],
+                    [100.0, 300.0],
+                ],
+                overall: [1000.0, 500.0],
+                bark: 10.0,
+                ..Slab::default()
+            }),
+            ..CutStock::default()
+        };
+        s.apply_slab();
+        assert!(
+            s.outline.is_empty() && s.length == 0.0,
+            "a guide only until it is in use"
+        );
+        s.slab.as_mut().unwrap().accepted = true;
+        s.apply_slab();
+        assert_eq!((s.length, s.width, s.count), (1000.0, 500.0, 1));
+        assert_eq!(s.outline.len(), 4);
+        assert!(
+            s.outline
+                .iter()
+                .all(|[x, y]| (10.0..=990.0).contains(x) && (10.0..=490.0).contains(y))
+        );
+        assert_eq!(s.photo.unwrap().corners[2], [500.0 / 600.0, 100.0 / 400.0]);
+    }
+
+    #[test]
     fn a_line_of_several_sheets_gives_one_up_for_its_own_areas() {
         use super::{CutList, CutStock};
         let mut list = CutList {
@@ -459,14 +534,18 @@ mod tests {
     }
 
     #[test]
-    fn boards_are_their_real_size_not_their_nominal_one() {
-        let p = presets();
-        let b = p.iter().find(|p| p.name == "1 × 6 × 8 ft").unwrap();
-        assert!(b.board);
-        assert!((b.width - 5.5 * IN).abs() < 1e-9);
-        assert!((b.thickness - 0.75 * IN).abs() < 1e-9);
-        let two = p.iter().find(|p| p.name == "2 × 4 × 8 ft").unwrap();
-        assert!((two.width - 3.5 * IN).abs() < 1e-9 && (two.thickness - 1.5 * IN).abs() < 1e-9);
+    fn the_store_sizes_are_the_plywood_basics_only() {
+        let names: Vec<_> = presets().iter().map(|p| p.name).collect();
+        assert_eq!(names, ["4 × 8 ft", "4 × 4 ft", "2 × 4 ft", "2 × 2 ft"]);
+    }
+
+    #[test]
+    fn the_units_shown_follow_the_choice_or_the_job() {
+        use crate::document::Units;
+        assert_eq!(CutSettings::default().units, ShowUnits::Inch);
+        assert_eq!(ShowUnits::Job.resolve(Units::Mm), Units::Mm);
+        assert_eq!(ShowUnits::Inch.resolve(Units::Mm), Units::Inch);
+        assert_eq!(ShowUnits::Mm.resolve(Units::Inch), Units::Mm);
     }
 
     #[test]
