@@ -27,6 +27,8 @@ pub enum Ask {
     ExportCsv,
     /// The Photo & Areas window for the stock line at this place.
     Areas(usize),
+    /// A photo for the new slab line at this place, then its edge to find.
+    SlabFromPhoto(usize),
 }
 
 /// The window's own state: what is shown, kept while it is open.
@@ -504,7 +506,7 @@ fn banding(ui: &mut egui::Ui, i: usize, p: &mut CutPiece, units: Units) {
 }
 
 /// Add Stock: a store size, or one of your own.
-fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
+fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList, asks: &mut Vec<Ask>) {
     ui.menu_button(tr!("clo-add-stock"), |ui| {
         for preset in presets() {
             if ui.button(preset.name).clicked() {
@@ -532,13 +534,29 @@ fn add_stock_menu(ui: &mut egui::Ui, list: &mut CutList) {
             });
             ui.close();
         }
+        if ui
+            .button(tr!("clo-slab-from-photo"))
+            .on_hover_text(tr!("clo-slab-from-photo-hint"))
+            .clicked()
+        {
+            let id = list.new_id("s");
+            // a slab takes any piece until told its thickness and wood
+            list.stock.push(CutStock {
+                id,
+                count: 1,
+                slab: Some(powerwhittle_core::cut_list::Slab::default()),
+                ..CutStock::default()
+            });
+            asks.push(Ask::SlabFromPhoto(list.stock.len() - 1));
+            ui.close();
+        }
     });
 }
 
 fn stock(ui: &mut egui::Ui, list: &mut CutList, units: Units, asks: &mut Vec<Ask>) {
     ui.horizontal(|ui| {
         ui.heading(tr!("clo-stock"));
-        add_stock_menu(ui, list);
+        add_stock_menu(ui, list, asks);
     });
     if list.stock.is_empty() {
         ui.label(tr!("clo-no-stock"));

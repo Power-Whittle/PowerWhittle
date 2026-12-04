@@ -102,10 +102,21 @@ impl CutCraftApp {
         );
         self.clo.open = open;
         for ask in &asks {
-            if let window::Ask::Areas(i) = ask
-                && let Some(s) = list.stock.get(*i)
-            {
-                self.clo.areas = Some(area_editor::Editor::new(s.id.clone()));
+            match ask {
+                window::Ask::Areas(i) => {
+                    if let Some(s) = list.stock.get(*i) {
+                        self.clo.areas = Some(area_editor::Editor::new(s.id.clone()));
+                    }
+                }
+                window::Ask::SlabFromPhoto(i) => {
+                    if let Some(s) = list.stock.get(*i) {
+                        let mut ed = area_editor::Editor::new(s.id.clone());
+                        ed.mode = area_editor::Mode::Slab;
+                        self.clo_load_photo(&mut ed, &mut list);
+                        self.clo.areas = Some(ed);
+                    }
+                }
+                _ => {}
             }
         }
         self.cut_list_areas_window(ctx, &mut list, settings.area_margin);
@@ -147,7 +158,7 @@ impl CutCraftApp {
             window::Ask::PrintPlan => self.clo_print(),
             window::Ask::ExportCsv => self.clo_export_csv(),
             // opened where the cut list being edited is at hand
-            window::Ask::Areas(_) => {}
+            window::Ask::Areas(_) | window::Ask::SlabFromPhoto(_) => {}
             window::Ask::ShowOnCanvas(id) => {
                 let id = powerwhittle_core::document::EntityId(id);
                 if self.doc.vectors.contains_key(&id) {
@@ -212,9 +223,21 @@ impl CutCraftApp {
         {
             Ok(photo) => {
                 let i = list.own_sheet(i);
-                list.stock[i].photo = Some(photo);
-                ed.stock.clone_from(&list.stock[i].id);
-                ed.mode = area_editor::Mode::Pins;
+                let s = &mut list.stock[i];
+                s.photo = Some(photo);
+                ed.stock.clone_from(&s.id);
+                if s.slab.is_some() {
+                    // a slab's edge is found on its new photo straight away
+                    ed.mode = area_editor::Mode::Slab;
+                    if let Some(slab) = &mut s.slab {
+                        slab.edge.clear();
+                        slab.accepted = false;
+                        slab.measure = None;
+                    }
+                    ed.slab.error = clo::slab_editor::find(s).err();
+                } else {
+                    ed.mode = area_editor::Mode::Pins;
+                }
             }
             Err(e) => self
                 .status

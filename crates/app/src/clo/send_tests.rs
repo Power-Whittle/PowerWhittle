@@ -223,3 +223,18 @@ fn the_open_sheet_is_never_rewritten() {
     let kept = doc.cut_list.clone();
     assert!(send(&doc, &kept, &plan()).is_err());
 }
+
+#[test]
+fn a_slab_s_edge_goes_on_the_saw_layer() {
+    let mut doc = Document::default();
+    let mut list = list();
+    list.stock[0].outline = vec![[0.0, 100.0], [2440.0, 0.0], [2440.0, 1220.0], [0.0, 1120.0]];
+    sent(&mut doc, &list, &plan());
+    let stock = sheet(&doc, "Sheet 1: Birch ply 2440 × 1220");
+    let saw = on(&doc, stock, Kind::Saw);
+    assert_eq!(saw.len(), 4);
+    assert!(
+        saw.iter()
+            .any(|v| doc.part_names[&v.group.unwrap()] == "Slab edge")
+    );
+}
