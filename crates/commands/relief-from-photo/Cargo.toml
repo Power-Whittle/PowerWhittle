@@ -13,6 +13,8 @@ serde.workspace = true
 
 [dev-dependencies]
 powerwhittle-core = { workspace = true, features = ["testing"] }
+# the cut-simulation test finishes a relief with the toolpath that carves it
+cmd-3d-finishing-toolpath = { path = "../3d-finishing-toolpath" }
 
 [lints]
 workspace = true

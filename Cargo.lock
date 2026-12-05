@@ -1889,6 +1889,7 @@ dependencies = [
 name = "cmd-relief-from-photo"
 version = "2.0.0"
 dependencies = [
+ "cmd-3d-finishing-toolpath",
  "powerwhittle-core",
  "schemars",
  "serde",
