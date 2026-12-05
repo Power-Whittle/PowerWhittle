@@ -74,8 +74,8 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Rename, Properties | - | every kind | each kind's properties form |
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
-| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ |
-| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ (no node editing yet) |
+| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
+| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ after 1.0 (no node editing yet) |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
 item either runs a tool by id or is `run:<command>:<json>` (apply it with those params) or
@@ -988,13 +988,13 @@ say "not implemented yet".
 **Not built yet.** (Probe 2026-11-01: every menu item run, those that say "not
 implemented yet" listed.)
 - File ▸ Import ▸ Import Toolpaths of Vectric's PhotoVCarve / Machinist / Cut3D files (it
-  reads G-code now).
-- Gadgets beyond the rotary layouts and Celtic Weave.
+  reads G-code now). After 1.0.
+- Gadgets beyond the rotary layouts and Celtic Weave. After 1.0.
 - Feeds and speeds: cutting data per machine (it is per material now), Lua-scripted posts;
-  toolpath forms still show feeds in mm/min or in/min, not the tool's own units.
+  toolpath forms still show feeds in mm/min or in/min, not the tool's own units. After 1.0.
 - Double-sided jobs: Zero off same side is kept but not yet used by the posts; an animated
-  preview plays this side only (the other side is cut at once).
-- Sketch Carving's Selected Level boundary.
+  preview plays this side only (the other side is cut at once). After 1.0.
+- Sketch Carving's Selected Level boundary. After 1.0.
 
 **Known problems and stand-ins.**
 - Split Component takes closed vectors only (Aspire also extends open ones to the edges).
