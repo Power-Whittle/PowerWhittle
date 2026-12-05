@@ -44,6 +44,31 @@ It fails only on gaps not listed in `crates/app/help/coverage-baseline.txt`. Whe
 gap, delete its line there. The Help coverage workflow keeps one GitHub issue (label
 `help-coverage`) listing every gap still open.
 
+## Logging
+
+Log where something crosses a boundary, not on every line. A bug report is only as good as the
+story in the log, so every new tool and job follows these rules:
+
+- **Info:** what the user did (a click, a tool, a menu item) and the start and end of every job,
+  with how it ended and how long it took. Use `logs::step` for actions and `logs::doing` for jobs.
+- **Info, or Error if it failed:** anything that leaves the app: opening, saving, importing and
+  exporting files, the updater, bug reports, the Web API, Google AI, and sending G-code to a
+  machine. Say what it did and whether it worked.
+- **Error:** every failure the user sees, with its cause.
+- **Warn:** something went wrong but the app recovered, for example by falling back to a default.
+- **Debug:** a job's stages and the settings it used.
+- **Trace:** detail inside a calculation (passes, segments, intersections), only where it helps
+  chase a bug.
+
+Pure maths functions and per-frame drawing never log, even at Trace: they run thousands of times
+a second, and the job around them already says what went in and what came out. Never log a secret;
+register any new key or token with `logs::redact`.
+
+To watch the log while you work, run `powerwhittle -n -v 3` (`-n` shows it in the terminal, `-v`
+sets 0 Error, 1 Warn, 2 Info (the default), 3 Debug, 4 Debug with Trace for calculations, 5
+Debug with Trace for calculations, tools and UI). `POWERWHITTLE_LOG` sets levels per area, such as
+`info,toolpaths=trace`.
+
 ## Rotary tests
 
 Rotary work (the turning axis, the rotary toolpaths, the posts that write A, and the

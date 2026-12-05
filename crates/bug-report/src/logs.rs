@@ -4,7 +4,9 @@
 //! start offers to report.
 //!
 //! How much is written is set per area (tools, UI, toolpaths, G-code, reliefs, files) by
-//! `POWERWHITTLE_LOG`, read by [`Levels::parse`]. Whatever is written, the last 20,000 Debug
+//! `POWERWHITTLE_LOG`, read by [`Levels::parse`], or for one run by `-v N`
+//! ([`Levels::verbosity`]); `-n` shows the lines on the terminal too, which is quiet otherwise.
+//! Whatever is written, the last 20,000 Debug
 //! lines and up are kept in memory, and saved as `error-<time>.log` when an error is
 //! logged, the app panics, or a bug is reported, so the file shows what led up to it.
 //!
@@ -16,7 +18,7 @@ use log::{Level, LevelFilter};
 use std::collections::VecDeque;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -286,6 +288,22 @@ impl Levels {
         (levels, ignored)
     }
 
+    /// The levels `-v n` asks for, 0 to 5: errors, warnings, news (the usual), detail, then
+    /// detail with the `trace` preset, then with `trace+tools`. Others' lines stay at Warn, or
+    /// quieter. `None` past 5.
+    pub fn verbosity(n: u8) -> Option<Self> {
+        let spec = [
+            "error",
+            "warn",
+            "info",
+            "debug",
+            "debug,trace",
+            "debug,trace+tools",
+        ]
+        .get(usize::from(n))?;
+        Some(Self::parse(spec).0)
+    }
+
     /// The level lines from `target` are written to the log at.
     fn of(&self, target: &str) -> LevelFilter {
         let base = if ours(target) { self.ours } else { self.others };
@@ -306,6 +324,8 @@ impl Levels {
 
 /// The levels set at [`install`].
 static LEVELS: OnceLock<Levels> = OnceLock::new();
+/// Whether the lines written are shown on the terminal too (`-n`); quiet otherwise.
+static ECHO: AtomicBool = AtomicBool::new(false);
 
 fn levels() -> Levels {
     LEVELS.get().copied().unwrap_or_default()
@@ -351,7 +371,7 @@ impl log::Log for Logger {
                 );
             }
             let line = format!("{stamp} {said}");
-            if to.file {
+            if to.file && ECHO.load(Ordering::Relaxed) {
                 eprintln!("{line}");
             }
             keep(line, to);
@@ -550,10 +570,18 @@ fn prune_details(dir: &Path) {
 
 /// Starts the log (in `dir`, when there is one) at the levels `POWERWHITTLE_LOG` asks for,
 /// and the crash log for a panic. Once, at startup.
-pub fn install(dir: Option<&Path>) {
+pub fn install(dir: Option<&Path>, echo: bool, verbosity: Option<u8>) {
+    if let Some(levels) = verbosity.and_then(Levels::verbosity) {
+        start(dir, levels, echo);
+        log::info!(
+            "log level -v {} for this run",
+            verbosity.unwrap_or_default()
+        );
+        return;
+    }
     let spec = std::env::var("POWERWHITTLE_LOG").unwrap_or_default();
     let (levels, ignored) = Levels::parse(&spec);
-    start(dir, levels);
+    start(dir, levels, echo);
     if !spec.trim().is_empty() {
         log::info!("POWERWHITTLE_LOG={spec}");
     }
@@ -568,7 +596,8 @@ pub fn install(dir: Option<&Path>) {
 }
 
 /// [`install`] with `levels` given; tests call it, each in a process of its own (nextest).
-fn start(dir: Option<&Path>, levels: Levels) {
+fn start(dir: Option<&Path>, levels: Levels, echo: bool) {
+    ECHO.store(echo, Ordering::Relaxed);
     let _ = LEVELS.set(levels);
     if log::set_logger(&Logger).is_ok() {
         log::set_max_level(levels.finest());
@@ -821,7 +850,11 @@ mod tests {
     #[test]
     fn a_line_below_its_area_s_level_is_not_written() {
         let dir = scratch("areas");
-        start(Some(&dir), Levels::parse("toolpaths=warn,ui=debug").0);
+        start(
+            Some(&dir),
+            Levels::parse("toolpaths=warn,ui=debug").0,
+            false,
+        );
         assert_eq!(log::max_level(), LevelFilter::Debug);
         log::info!(target: "cmd_pocket_toolpath", "pocket under its level");
         log::warn!(target: "cmd_pocket_toolpath", "pocket at its level");
@@ -835,9 +868,79 @@ mod tests {
     }
 
     #[test]
+    fn each_verbosity_writes_more_than_the_one_before() {
+        let at = |n: u8, target: &str| Levels::verbosity(n).unwrap().of(target);
+        let (ours, tool, pocket, wgpu) = (
+            "powerwhittle::view3d",
+            TRACE,
+            "cmd_pocket_toolpath",
+            "wgpu_core::device",
+        );
+        assert_eq!(at(0, ours), LevelFilter::Error);
+        assert_eq!(at(0, wgpu), LevelFilter::Error);
+        assert_eq!(at(1, ours), LevelFilter::Warn);
+        assert_eq!(Levels::verbosity(2), Some(Levels::default()));
+        assert_eq!(at(3, ours), LevelFilter::Debug);
+        assert_eq!(at(3, wgpu), LevelFilter::Warn, "others' Debug is a flood");
+        assert_eq!(at(4, pocket), LevelFilter::Trace);
+        assert_eq!(at(4, tool), LevelFilter::Debug);
+        assert_eq!(at(5, tool), LevelFilter::Trace);
+        assert_eq!(at(5, ours), LevelFilter::Trace, "the UI too");
+        assert_eq!(at(5, wgpu), LevelFilter::Warn);
+        assert_eq!(Levels::verbosity(6), None);
+    }
+
+    #[test]
+    fn verbosity_3_writes_debug_lines_to_the_run_s_log() {
+        let dir = scratch("verbosity");
+        start(Some(&dir), Levels::verbosity(3).unwrap(), false);
+        log::debug!(target: "powerwhittle::app", "asked for in detail");
+        assert!(read(&dir.join(LOG_FILE)).contains("asked for in detail"));
+    }
+
+    /// Run alone by the test below, in a process of its own, `PW_ECHO` set or not.
+    #[test]
+    #[ignore = "run by log_lines_reach_the_terminal_only_with_no_quiet"]
+    fn log_a_line_for_the_terminal() {
+        let echo = std::env::var_os("PW_ECHO").is_some();
+        start(Some(&scratch("echo")), Levels::default(), echo);
+        log::info!(target: "powerwhittle::app", "a line for the terminal");
+    }
+
+    #[test]
+    fn log_lines_reach_the_terminal_only_with_no_quiet() {
+        for echo in [false, true] {
+            let mut test = std::process::Command::new(std::env::current_exe().unwrap());
+            test.args([
+                "--exact",
+                "logs::tests::log_a_line_for_the_terminal",
+                "--ignored",
+                "--nocapture",
+            ]);
+            if echo {
+                test.env("PW_ECHO", "1");
+            } else {
+                test.env_remove("PW_ECHO");
+            }
+            let out = test.output().unwrap();
+            let terminal = String::from_utf8_lossy(&out.stderr);
+            assert!(out.status.success(), "{terminal}");
+            assert!(
+                String::from_utf8_lossy(&out.stdout).contains("1 passed"),
+                "the line was logged"
+            );
+            assert_eq!(
+                terminal.contains("a line for the terminal"),
+                echo,
+                "-n {echo}: {terminal}"
+            );
+        }
+    }
+
+    #[test]
     fn debug_lines_reach_disk_only_in_an_error_file_once_an_error_is_logged() {
         let dir = scratch("detail");
-        start(Some(&dir), Levels::default());
+        start(Some(&dir), Levels::default(), false);
         log::debug!(target: "powerwhittle::app", "the detail before it");
         log::trace!(target: "powerwhittle::app", "too fine to keep");
         assert!(!read(&dir.join(LOG_FILE)).contains("the detail before it"));
@@ -868,7 +971,7 @@ mod tests {
     #[test]
     fn a_secret_never_reaches_a_log_a_crash_log_or_an_error_file() {
         let dir = scratch("secret");
-        start(Some(&dir), Levels::default());
+        start(Some(&dir), Levels::default(), false);
         let token = "0123456789abcdef0123456789abcdef0123456789abcdef";
         let key = "AIzaSyTheGoogleKeyForTheTest0123456789";
         redact(token);
