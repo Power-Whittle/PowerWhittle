@@ -1,6 +1,6 @@
 use super::*;
 
-fn importable(extensions: &[&str]) -> Importable {
+pub(super) fn importable(extensions: &[&str]) -> Importable {
     extensions.iter().map(|&e| e.to_owned()).collect()
 }
 
@@ -310,7 +310,7 @@ fn previews_only_on_screen() {
     assert!(asked > 0 && asked < 50, "{asked} previews asked for");
 }
 
-fn folder(name: &str) -> PathBuf {
+pub(super) fn folder(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("cut-craft-library-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

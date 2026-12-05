@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-04
-see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings
+reviewed: 2026-12-05
+see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings, addons
 ---
 
 ## Steps
@@ -134,3 +134,27 @@ large window of its own, with the folders down the left and room for many more t
 the Show list, the ticks and the right-click menu all work the same there. Drag the window's
 edges to size it. Click **Put Back**, or close the window, to bring the Library back to the
 panel.
+
+## Tags from pictures (ADV-Lib and Tag)
+
+Install the **ADV-Lib and Tag** add-on (**Gadgets ▸ Add-ons**, see [Add-ons](help:addons)) and
+the Library also looks at each file's picture and suggests tags for what it shows: **eagle**,
+**snowman**, **Celtic knot**, **lettering**. It runs on your own computer, works offline and
+sends nothing anywhere. Tags name what a piece shows, never what it is made of.
+
+- **Auto Tag.** Each file is looked at once, in the background, a few at a time, as you look
+  through the Library. Its suggestions join the ones from its name, fainter than your own tags
+  until you keep them (right-click ▸ **Keep Suggested Tag**). With **Accept suggested tags
+  automatically** on, they are kept as they come.
+- **Retag.** Right-click a tile (or several picked) and choose **Retag** to look at the
+  picture again, for example after **Turn Preview**. Tags you gave are kept.
+- **Search by meaning.** Files whose pictures look like what you typed show after those whose
+  names or tags match, marked **looks like**. Search `snowman` and snowmen nobody tagged turn
+  up too.
+
+What the add-on sees in a picture is kept by the file's contents, like its other tags, so it
+looks at each file only once even if you rename or move it. With the index kept in the library
+folders, computers sharing them share what it saw. To stop it looking at pictures, turn off
+**Edit ▸ Options ▸ Library ▸ Suggest tags from pictures**.
+
+Without the add-on the Library works just the same: these three simply aren't there.

@@ -4,6 +4,10 @@ use super::{Deserialize, JsonSchema, Serialize};
 
 /// The Library tab: its index of your files.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is one tick in Options ▸ Library"
+)]
 pub struct LibrarySettings {
     /// Where the Library keeps what it knows about each file (its tags), by the file's
     /// contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
@@ -27,6 +31,12 @@ pub struct LibrarySettings {
     #[serde(default)]
     #[schemars(title = "Accept suggested tags automatically")]
     pub accept_suggestions: bool,
+    /// With the ADV-Lib and Tag add-on installed: looks at each file's picture once, in the
+    /// background, and suggests tags for what it shows (eagle, snowman, lettering). Off, no
+    /// pictures are looked at, and search by meaning uses only those already looked at
+    #[serde(default = "yes")]
+    #[schemars(title = "Suggest tags from pictures")]
+    pub tag_pictures: bool,
 }
 
 impl Default for LibrarySettings {
@@ -36,6 +46,7 @@ impl Default for LibrarySettings {
             group_variants: true,
             suggest_tags: true,
             accept_suggestions: false,
+            tag_pictures: true,
         }
     }
 }
@@ -50,6 +61,7 @@ impl LibrarySettings {
         crate::clipart::index::set_place(self.index);
         crate::clipart::set_grouped(self.group_variants);
         crate::clipart::set_suggestions(self.suggest_tags, self.accept_suggestions);
+        crate::clipart::set_from_pictures(self.tag_pictures);
     }
 }
 

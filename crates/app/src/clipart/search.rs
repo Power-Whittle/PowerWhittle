@@ -27,6 +27,11 @@ pub fn accepting() -> bool {
     SUGGEST.load(Ordering::Relaxed) && ACCEPT.load(Ordering::Relaxed)
 }
 
+/// Whether suggested tags are kept as tags as they come, from names or from pictures.
+pub fn accepting_all() -> bool {
+    ACCEPT.load(Ordering::Relaxed)
+}
+
 /// Words too common in file and folder names to be worth a tag.
 const COMMON: [&str; 40] = [
     "the",
@@ -160,14 +165,20 @@ impl Clipart {
             .map(PathBuf::as_path)
     }
 
-    /// The tags suggested for `file` that it hasn't been given (none when suggestions are
-    /// turned off).
+    /// The tags suggested for `file` that it hasn't been given: from its names and folders,
+    /// and from its picture (with the ADV-Lib and Tag add-on), each as Options say.
     pub(super) fn suggested(&self, file: &Path) -> Vec<String> {
-        if !SUGGEST.load(Ordering::Relaxed) {
-            return vec![];
+        let mut suggested = BTreeSet::new();
+        if SUGGEST.load(Ordering::Relaxed) {
+            suggested = suggest(&names(file, self.root_of(file)));
+        }
+        if super::recognise::from_pictures()
+            && let Some(pictured) = self.index.pictured_of(file)
+        {
+            suggested.extend(pictured.iter().cloned());
         }
         let given: Vec<String> = self.index.tags_of(file).map(str::to_lowercase).collect();
-        suggest(&names(file, self.root_of(file)))
+        suggested
             .into_iter()
             .filter(|s| !given.contains(s))
             .collect()

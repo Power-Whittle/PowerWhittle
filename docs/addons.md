@@ -19,7 +19,7 @@ engine in `crates/scripting`.
 
 | `kind`    | What it is | How it appears in PowerWhittle | Installs today? |
 |-----------|------------|-----------------------------|-----------------|
-| `tool`    | A helper program (and its data) that a PowerWhittle tool runs behind the scenes | Through a PowerWhittle tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons PowerWhittle has a tool for (`addons::TOOLS`: `depth`, `borders` and `clo`) |
+| `tool`    | A helper program (and its data) that a PowerWhittle tool runs behind the scenes | Through a PowerWhittle tool built for it, such as Relief from Photo's Estimate Depth | Only add-ons PowerWhittle has a tool for (`addons::TOOLS`: `depth`, `borders`, `clo` and `adv-lib-tag`) |
 | `gadget`  | One or more Lua gadgets | Items in the Gadgets menu, each with a PowerWhittle settings form | Yes |
 | `content` | A content pack: clipart, models, textures and so on | Files in the Library | Not yet. See [content-packs.md](content-packs.md) (PR #200); `addons::usable` gains a `content` arm when the Library side lands |
 

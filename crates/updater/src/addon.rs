@@ -69,6 +69,14 @@ pub const OFFICIAL: &[Official] = &[
                 the CNC, with a printed breakdown. About 1 MB.",
         repo: "Power-Whittle/CLO",
     },
+    Official {
+        id: "adv-lib-tag",
+        name: "ADV-Lib and Tag",
+        about: "Looks at the pictures of your Library's files and suggests tags for what they \
+                show, and finds files by meaning: search \"snowman\" and untagged snowmen show \
+                up. Works offline. About 800 MB.",
+        repo: "Power-Whittle/PowerWhittle-ADV-Lib-and-Tag",
+    },
 ];
 
 /// The repository every language pack is published on: each release carries one

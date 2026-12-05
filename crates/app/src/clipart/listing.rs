@@ -1,9 +1,7 @@
 //! Reading the Library's folders: every file something imports in them and the folders in
 //! them, what kind each is, and a model's picture beside it.
 
-use super::{
-    BITMAPS, Entry, Greys, Importable, Kind, LOCKED, Listing, index, limits, outermost, preview,
-};
+use super::{BITMAPS, Entry, Greys, Importable, Kind, LOCKED, Listing, index, limits, preview};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -149,4 +147,17 @@ pub(super) fn list(folder: &Path, importable: &Importable, greys: &mut Greys) ->
         locked,
         ..Listing::default()
     }
+}
+
+/// `folders` without any inside another of them (or the same again): each is in the
+/// library once, as part of the outermost, which keeps its place.
+pub(super) fn outermost(folders: &[PathBuf]) -> Vec<PathBuf> {
+    let inside = |i: usize, folder: &PathBuf| {
+        (folders.iter().enumerate())
+            .any(|(j, other)| j != i && folder.starts_with(other) && (folder != other || j < i))
+    };
+    (folders.iter().enumerate())
+        .filter(|&(i, f)| !inside(i, f))
+        .map(|(_, f)| f.clone())
+        .collect()
 }

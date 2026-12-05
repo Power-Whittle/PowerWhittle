@@ -628,6 +628,7 @@ pub const TOOLS: &[&str] = &[
     crate::depth::ADDON_ID,
     crate::borders::ADDON_ID,
     crate::clo::ADDON_ID,
+    crate::clipart::ADV_LIB_TAG,
 ];
 
 /// Whether this PowerWhittle can use the add-on `m` describes, or why not, said before it is

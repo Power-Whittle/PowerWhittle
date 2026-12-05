@@ -204,6 +204,24 @@ fn made(
     (Ok(image), measured(model_size))
 }
 
+/// The file of `model`'s preview `size` pixels across, kept by `stamp` and made `how`
+/// says: made first if it isn't kept yet. For the ADV-Lib and Tag add-on, which reads it.
+pub fn kept_file(
+    model: &Path,
+    picture: Option<&Path>,
+    cache: Option<&Path>,
+    size: u32,
+    stamp: u64,
+    how: &How,
+) -> Result<PathBuf, String> {
+    made(model, picture, cache, size, Some(stamp), how).0?;
+    let file = cache_name(stamp, size);
+    (how.shared.as_deref().map(|d| d.join(&file)))
+        .filter(|p| p.is_file())
+        .or_else(|| cache.map(|d| d.join(&file)).filter(|p| p.is_file()))
+        .ok_or_else(|| tr!("clipart-preview-not-kept", name = name(model)))
+}
+
 /// How many days a cached preview is kept unused unless Options ▸ Advanced says otherwise:
 /// one of a file deleted, moved or changed since is never used again.
 pub const UNUSED_DAYS: u64 = 60;

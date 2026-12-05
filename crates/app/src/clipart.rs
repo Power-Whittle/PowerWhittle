@@ -13,6 +13,7 @@ mod missing;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
+mod recognise;
 mod search;
 mod shape;
 mod shown;
@@ -21,9 +22,11 @@ mod thumbs;
 mod variants;
 #[cfg(test)]
 use listing::list;
+use listing::outermost;
 use listing::read_all;
 #[cfg(test)]
 use listing::read_most;
+pub use recognise::{ADDON_ID as ADV_LIB_TAG, set_from_pictures};
 pub use search::set_suggestions;
 pub use variants::set_grouped;
 
@@ -163,6 +166,8 @@ pub struct Clipart {
     pub material: Option<[f64; 3]>,
     /// Open Large: the Library is shown in a large window, not the panel.
     large_open: bool,
+    /// The ADV-Lib and Tag add-on: Auto Tag, Retag and search by meaning, when installed.
+    recognition: recognise::Recognition,
     /// The tile the pointer rests on, and since when: its larger preview waits a moment.
     resting: Option<(PathBuf, Instant)>,
     /// Check This File: the files being read through in the background.
@@ -353,6 +358,10 @@ impl Clipart {
             index: index::Index::load(
                 crate::files::library_index_path(),
                 crate::files::library_tags_path().as_deref(),
+            ),
+            recognition: recognise::Recognition::load(
+                crate::files::library_vectors_path(),
+                crate::files::config_dir(),
             ),
             ..Self::kept(crate::files::clipart_folders_path())
         }
@@ -684,19 +693,6 @@ fn reached(
 /// is found mounted).
 fn there(folder: &Path) -> bool {
     !network::is_location(folder) && folder.is_dir()
-}
-
-/// `folders` without any inside another of them (or the same again): each is in the
-/// library once, as part of the outermost, which keeps its place.
-fn outermost(folders: &[PathBuf]) -> Vec<PathBuf> {
-    let inside = |i: usize, folder: &PathBuf| {
-        (folders.iter().enumerate())
-            .any(|(j, other)| j != i && folder.starts_with(other) && (folder != other || j < i))
-    };
-    (folders.iter().enumerate())
-        .filter(|&(i, f)| !inside(i, f))
-        .map(|(_, f)| f.clone())
-        .collect()
 }
 
 /// Where the folder looked in last is kept, beside the folders kept at `store`.
@@ -1199,6 +1195,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     thumbnail.dnd_set_drag_payload(file.clone());
     let pointed = ui.rect_contains_pointer(thumbnail.rect);
     favourites::star(ui, clipart, file, thumbnail.rect, pointed);
+    recognise::badge(ui, clipart, file, thumbnail.rect);
     if let Some(variants) = tile.variants {
         variants::count(ui, clipart, file, thumbnail.rect, variants);
     }
@@ -1365,6 +1362,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         clipart.tagging = Some((files.clone(), String::new()));
     }
     search::keep_menu(ui, clipart, &files);
+    recognise::menu(ui, clipart, &files);
     let tags = clipart.index.tags_of_all(&files);
     if !tags.is_empty() {
         ui.menu_button(tr!("clipart-remove-tag"), |ui| {

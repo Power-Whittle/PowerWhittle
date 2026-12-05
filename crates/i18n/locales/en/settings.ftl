@@ -502,6 +502,11 @@ setting-suggests-tags-from-each-file-96e589 =
     fainter than your own tags until you keep them
 setting-accept-suggested-tags-automatically-d4dace = Accept suggested tags automatically
 setting-keeps-suggested-tags-as-tags-f0a7b1 = Keeps suggested tags as tags as each file is first seen, without asking
+setting-suggest-tags-from-pictures-700bfd = Suggest tags from pictures
+setting-with-the-adv-lib-and-e55dbe =
+    With the ADV-Lib and Tag add-on installed: looks at each file's picture once, in the
+    background, and suggests tags for what it shows (eagle, snowman, lettering). Off, no
+    pictures are looked at, and search by meaning uses only those already looked at
 setting-appearance-018b9f = Appearance
 setting-how-powerwhittle-looks-cc6219 = How PowerWhittle looks.
 setting-theme-af7c92 = Theme
