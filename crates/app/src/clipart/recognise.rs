@@ -162,7 +162,7 @@ impl Recognition {
     }
 
     /// Recognition with the program at `program`, previews kept in `previews` (tests).
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub fn with_program(program: PathBuf, previews: PathBuf) -> Self {
         Self {
             program: Some(program),

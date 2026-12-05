@@ -1,5 +1,7 @@
 use super::*;
+#[cfg(unix)]
 use crate::clipart::Entry;
+#[cfg(unix)]
 use crate::clipart::tests::{folder, importable};
 
 /// A stand-in for the add-on's program: every picture is an eagle, "bird" looks like
