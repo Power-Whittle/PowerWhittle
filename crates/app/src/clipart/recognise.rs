@@ -465,6 +465,8 @@ fn talk(
         let _ = std::fs::create_dir_all(keep);
         command.env("POWERWHITTLE_ADV_LIB_TAG_CACHE", keep);
     }
+    // tagging runs in the background: half the cores, so the computer stays responsive
+    command.env("RAYON_NUM_THREADS", threads().to_string());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -564,6 +566,11 @@ fn said_by(child: &mut std::process::Child) -> String {
         "" => tr!("clipart-adv-lib-tag-ended"),
         said => said.to_owned(),
     }
+}
+
+/// How many threads the add-on's program may use: half the computer's cores, at least one.
+fn threads() -> usize {
+    (powerwhittle_core::work::cores() / 2).max(1)
 }
 
 /// `text` on one line, as the program reads requests.

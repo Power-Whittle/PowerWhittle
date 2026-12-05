@@ -143,7 +143,7 @@ the Library also looks at each file's picture and suggests tags for what it show
 sends nothing anywhere. Tags name what a piece shows, never what it is made of.
 
 - **Auto Tag.** Each file is looked at once, in the background, a few at a time, as you look
-  through the Library. Its suggestions join the ones from its name, fainter than your own tags
+  through the Library, using half your computer's cores so it stays responsive. Its suggestions join the ones from its name, fainter than your own tags
   until you keep them (right-click ▸ **Keep Suggested Tag**). With **Accept suggested tags
   automatically** on, they are kept as they come.
 - **Retag.** Right-click a tile (or several picked) and choose **Retag** to look at the
