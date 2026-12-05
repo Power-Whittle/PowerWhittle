@@ -849,6 +849,12 @@ pub fn library_index_path() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("library-index.json"))
 }
 
+/// Where the Library keeps each file's picture vector, for search by meaning (with the
+/// ADV-Lib and Tag add-on).
+pub fn library_vectors_path() -> Option<PathBuf> {
+    config_dir().map(|dir| dir.join("library-vectors.bin"))
+}
+
 /// Where the Library tab keeps the previews it has made of models.
 pub fn clipart_previews_path() -> Option<PathBuf> {
     cache_dir().map(|dir| dir.join("clipart-previews"))

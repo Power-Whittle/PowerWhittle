@@ -1,5 +1,5 @@
-//! Which of the files where the Library looks are shown: the Show filter, the search, and
-//! variants folded into one tile.
+//! Which of the files where the Library looks are shown: the Show filter, the search (by
+//! meaning too, with the ADV-Lib and Tag add-on), and variants folded into one tile.
 
 use super::{Clipart, Entry, Show, search, variants};
 use eframe::egui;
@@ -20,8 +20,9 @@ impl Clipart {
             (HashMap::new(), false)
         };
         self.measure(here);
+        self.recognise(ctx, here);
         let words = search::words(&self.search);
-        let mut shown: Vec<&Entry> = (here.iter().copied())
+        let (mut shown, rest): (Vec<&Entry>, Vec<&Entry>) = (here.iter().copied())
             .filter(|e| match self.show {
                 Show::Everything => true,
                 Show::Only(kind) => !e.missing && self.kind(e) == kind,
@@ -30,8 +31,12 @@ impl Clipart {
                 Show::Favourites => self.index.is_favourite(&e.file),
                 Show::Duplicates => copies.contains_key(&e.file),
             })
-            .filter(|e| self.searched_for(&e.file, &words) && self.shaped(e))
-            .collect();
+            .filter(|e| self.shaped(e))
+            .partition(|e| self.searched_for(&e.file, &words));
+        // then those whose pictures look like what was searched for (with ADV-Lib and Tag)
+        if !words.is_empty() {
+            shown.extend(self.looking_like(rest));
+        }
         if self.show == Show::Duplicates {
             // copies side by side, each one's set kept together
             shown.sort_by_key(|e| copies.get(&e.file));

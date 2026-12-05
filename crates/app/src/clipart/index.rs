@@ -11,6 +11,7 @@ mod copies;
 mod fingerprint;
 pub(crate) mod health;
 mod missing;
+mod pictured;
 pub(crate) mod shared;
 mod turns;
 
@@ -66,6 +67,9 @@ pub(crate) struct Record {
     /// 0 deep), once a preview was made.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<[f32; 3]>,
+    /// The tags the ADV-Lib and Tag add-on suggested from its picture, once it has looked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pictured: Option<BTreeSet<String>>,
 }
 
 #[allow(
@@ -291,10 +295,18 @@ impl Index {
         for (fingerprint, mut record) in saved.records {
             record.path = at(record.path);
             match self.saved.records.get_mut(&fingerprint) {
-                Some(mine) if mine.changed >= record.changed => {}
+                Some(mine) if mine.changed >= record.changed => {
+                    // looking at a picture isn't a change of tags: whoever looked, it's kept
+                    if mine.pictured.is_none() {
+                        mine.pictured = record.pictured;
+                    }
+                }
                 Some(mine) => {
                     mine.tags = record.tags;
                     mine.changed = record.changed;
+                    if mine.pictured.is_none() {
+                        mine.pictured = record.pictured;
+                    }
                 }
                 None => {
                     self.saved.records.insert(fingerprint, record);

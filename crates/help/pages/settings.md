@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-05
 see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -112,6 +112,11 @@ ending such as `_2` or `_original` as one tile with a count on it. See
 each file's name and the folders it is in. **Accept suggested tags automatically** (off by
 default) keeps them as tags as each file is first seen. See
 [Finding files](help:clipart_library).
+
+**Options ▸ Library ▸ Suggest tags from pictures** (on by default) matters only with the
+ADV-Lib and Tag add-on installed: it looks at each file's picture once, in the background, and
+suggests tags for what it shows. Off, no pictures are looked at. See
+[Tags from pictures](help:clipart_library).
 
 ## Snapping Options, Machine Configuration and the Bit Library
 

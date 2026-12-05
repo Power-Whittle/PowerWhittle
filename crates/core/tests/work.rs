@@ -363,7 +363,7 @@ fn the_gauge_says_the_pace_once_a_second_while_calculating() {
 /// Code allowed to start its own threads, and why: each waits on the network, a disk or a
 /// device rather than working the processor, so it neither needs a core limit nor counts as
 /// a calculation.
-const OWN_THREADS: [(&str, &str); 14] = [
+const OWN_THREADS: [(&str, &str); 15] = [
     (
         "core/src/work.rs",
         "the one place calculations' threads start",
@@ -392,6 +392,10 @@ const OWN_THREADS: [(&str, &str); 14] = [
         "writes the weekly settings backup to disk",
     ),
     ("app/src/clipart.rs", "reads the Library's folders"),
+    (
+        "app/src/clipart/recognise.rs",
+        "waits on the ADV-Lib and Tag add-on's program, which does the work in its own process",
+    ),
     (
         "app/src/clipart/index/fingerprint.rs",
         "reads a few pieces of each Library file, waiting on the disk",

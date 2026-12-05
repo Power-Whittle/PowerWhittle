@@ -157,3 +157,12 @@ clipart-open-large-hint = Shows the Library in a large window of its own, for lo
 clipart-put-back = Put Back
 clipart-put-back-hint = Closes the large window and shows the Library here again.
 clipart-in-large-window = The Library is open in its large window.
+
+## ADV-Lib and Tag add-on: Auto Tag, Retag, search by meaning
+
+clipart-looks-like = looks like
+clipart-retag = Retag
+clipart-retag-hint = Looks at the picture again and suggests tags for what it shows. Tags you gave are kept.
+clipart-adv-lib-tag-stopped = ADV-Lib and Tag stopped, so pictures aren't being tagged for now: { $error } Remove it in Gadgets ▸ Add-ons and install it again if this keeps happening.
+clipart-adv-lib-tag-ended = the add-on's program ended without saying why.
+clipart-preview-not-kept = The preview of { $name } could not be kept, so it can't be looked at for tags.

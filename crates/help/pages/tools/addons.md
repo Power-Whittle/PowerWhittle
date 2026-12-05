@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-05
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -7,6 +7,11 @@ see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, con
 add-on that [Relief from Photo](help:relief_from_photo) uses, and gadgets other people have
 written. Everything you install is listed in **Gadgets ▸ My Gadgets**, and gets a
 **Gadgets** section among the tool buttons.
+
+Some add-ons add operations to a part of PowerWhittle rather than a tool of their own: the
+**ADV-Lib and Tag** add-on, for one, lets the [Library](help:clipart_library) suggest tags from
+each file's picture and find files by meaning. Once installed, those show in the Library by
+themselves.
 
 ## Steps
 
