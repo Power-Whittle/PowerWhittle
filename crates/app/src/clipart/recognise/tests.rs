@@ -54,6 +54,7 @@ fn pictures_are_tagged_and_found_by_meaning() {
     clipart.read_now(&png);
     let ctx = egui::Context::default();
     let shown = |clipart: &mut Clipart, search: &str| -> Vec<String> {
+        clipart.follow_tagging(&ctx, &png);
         clipart.search = search.into();
         let (_, _, listing) = clipart.listing.take().unwrap();
         let here: Vec<&Entry> = listing.entries.iter().collect();
@@ -98,6 +99,64 @@ fn pictures_are_tagged_and_found_by_meaning() {
         std::thread::sleep(Duration::from_millis(20));
     }
     assert_eq!(clipart.suggested(&one), ["eagle"]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Tagging goes on with the Library closed: once a frame takes in what was answered and
+/// asks for the rest of the whole Library, the program works through it with no frames
+/// meanwhile (a minimised window draws none), and the status bar's count follows.
+#[cfg(unix)]
+#[test]
+fn tagging_goes_on_with_the_library_closed() {
+    let dir = folder("recognise-closed");
+    let library = dir.join("library");
+    std::fs::create_dir_all(library.join("inner")).unwrap();
+    let files = [
+        library.join("0001.png"),
+        library.join("inner").join("0002.png"),
+        library.join("inner").join("0003.png"),
+        library.join("inner").join("0004.png"),
+        library.join("inner").join("0005.png"),
+    ];
+    for (i, file) in files.iter().enumerate() {
+        let shade = u8::try_from(i * 40).unwrap();
+        image::RgbaImage::from_pixel(8, 8, image::Rgba([shade, 10, 10, 255]))
+            .save(file)
+            .unwrap();
+    }
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![library.clone()],
+        // looking in one folder doesn't limit tagging to it
+        open: Some(library.join("inner")),
+        recognition: Recognition::with_program(stand_in(&dir), dir.join("previews")),
+        ..Clipart::default()
+    };
+    let ctx = egui::Context::default();
+    // the Library has never been shown: the frames list it and send every picture
+    let started = Instant::now();
+    while clipart.recognition.asked.len() < files.len() && started.elapsed().as_secs() < 20 {
+        clipart.follow_tagging(&ctx, &png);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(clipart.recognition.asked.len(), files.len());
+    assert!(
+        clipart
+            .tagging()
+            .is_some_and(|(_, total)| total == files.len())
+    );
+    // no frames while the program works through them all
+    std::thread::sleep(Duration::from_secs(3));
+    clipart.follow_tagging(&ctx, &png);
+    for file in &files {
+        // (with "inner", from the folder's name, for those in it)
+        assert!(
+            clipart.suggested(file).contains(&"eagle".to_owned()),
+            "{}",
+            file.display()
+        );
+    }
+    assert_eq!(clipart.tagging(), None);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

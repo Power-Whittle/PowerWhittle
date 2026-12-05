@@ -8,6 +8,10 @@
 //! The add-on's program runs in its own process, started when first needed and kept while
 //! PowerWhittle runs. It is sent one request a line (`picture <file>`, `text <words>`) and
 //! answers each with one JSON line; this module's one thread does nothing but wait on it.
+//! Tagging follows the whole Library once a frame whether the Library is shown or not
+//! ([`Clipart::follow_tagging`]): every picture still to look at is handed over at once, and
+//! the thread works through them with no frames needed (a minimised window draws none),
+//! answering a search first.
 
 mod vectors;
 
@@ -17,20 +21,19 @@ use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint as _;
 use powerwhittle_i18n::tr;
 use serde::Deserialize;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashSet, VecDeque};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 pub use vectors::Vectors;
 
 /// The add-on's id: its folder under the add-ons folder.
 pub const ADDON_ID: &str = "adv-lib-tag";
 
-/// Pictures sent to the program and not yet answered, at most: few, so a search typed
-/// meanwhile is answered soon.
-const AHEAD: usize = 3;
+/// How often the Library is gone through for pictures still to look at.
+const SCAN_EVERY: Duration = Duration::from_secs(1);
 /// How often to look again for the add-on, when it isn't installed.
 const LOOK_EVERY: Duration = Duration::from_secs(10);
 /// How long after the program stopped to try starting it again.
@@ -147,6 +150,10 @@ pub struct Recognition {
     query: Option<(String, Option<Vec<f32>>)>,
     /// The files shown because their pictures look like the search.
     pub looks_like: HashSet<PathBuf>,
+    /// When the Library was last gone through for pictures to look at, and how many it
+    /// has to look at in all.
+    scanned: Option<Instant>,
+    pictures: usize,
 }
 
 impl Recognition {
@@ -224,47 +231,64 @@ impl Recognition {
 }
 
 impl Clipart {
-    /// Takes in what the add-on answered, and asks it to look at the pictures of `here`
-    /// not looked at yet. Called once a frame, before the tiles are chosen.
-    pub(super) fn recognise(&mut self, ctx: &egui::Context, here: &[&Entry]) {
+    /// Tagging, once a frame whether the Library is shown or not: takes in what the add-on
+    /// answered, and hands it every picture in the Library not looked at yet. The Library
+    /// is read here too when it hasn't been shown.
+    pub fn follow_tagging(&mut self, ctx: &egui::Context, importable: &super::Importable) {
         let done: Vec<Done> = (self.recognition.worker.as_ref())
             .map_or_else(Vec::new, |w| w.done.try_iter().collect());
         for done in done {
             self.took(done);
         }
-        if !self.recognition.installed() {
-            return;
-        }
-        if from_pictures() {
-            self.ask_pictures(here);
-        }
-        if !self.recognition.asked.is_empty()
-            || self
-                .recognition
-                .query
-                .as_ref()
-                .is_some_and(|(_, v)| v.is_none())
-        {
-            ctx.request_repaint_after(Duration::from_millis(200));
+        let waiting = |r: &Recognition| {
+            !r.asked.is_empty() || r.query.as_ref().is_some_and(|(_, v)| v.is_none())
+        };
+        if waiting(&self.recognition) {
+            ctx.request_repaint_after(Duration::from_millis(500));
         }
         self.recognition.vectors.save_now_and_then();
-        if let Err(e) = self.index.save_learnt(false) {
+        if !from_pictures() || self.folders.is_empty() || !self.recognition.installed() {
+            return;
+        }
+        // the Library tab reads the folders while it's shown; before that, read them here
+        if self.listing.is_none() || self.reading.is_some() {
+            self.refresh(ctx, importable);
+        } else if let Err(e) = self.learn() {
             self.trouble = Some(e);
+        }
+        if (self.recognition.scanned).is_none_or(|t| t.elapsed() >= SCAN_EVERY)
+            && let Some((roots, at, listing)) = self.listing.take()
+        {
+            self.recognition.scanned = Some(Instant::now());
+            let all: Vec<&Entry> = listing.entries.iter().collect();
+            self.ask_pictures(&all);
+            self.listing = Some((roots, at, listing));
+        }
+        if waiting(&self.recognition) {
+            ctx.request_repaint_after(Duration::from_millis(500));
         }
     }
 
-    /// Sends the pictures of `here` that haven't been looked at, a few at a time.
-    fn ask_pictures(&mut self, here: &[&Entry]) {
-        for entry in here {
-            if self.recognition.asked.len() >= AHEAD {
-                break;
+    /// While pictures are being looked at: how many of the Library's are done, of all.
+    pub fn tagging(&self) -> Option<(usize, usize)> {
+        let r = &self.recognition;
+        (!r.asked.is_empty()).then(|| (r.pictures.saturating_sub(r.asked.len()), r.pictures))
+    }
+
+    /// Hands over every picture of `all` that hasn't been looked at, and counts them all.
+    fn ask_pictures(&mut self, all: &[&Entry]) {
+        let mut pictures = 0;
+        for entry in all {
+            if entry.missing || !pictured(entry) {
+                continue;
             }
-            let Some(fingerprint) = self.unlooked(entry) else {
+            let Some(fingerprint) = self.index.current_fingerprint(&entry.file, entry.seen) else {
                 continue;
             };
-            if !pictured(entry) {
+            pictures += 1;
+            let Some(fingerprint) = self.unlooked(entry, fingerprint) else {
                 continue;
-            }
+            };
             let (stamp, how) = self.preview_of(entry);
             let look = Look {
                 file: entry.file.clone(),
@@ -278,14 +302,11 @@ impl Clipart {
             }
             self.recognition.asked.insert(fingerprint);
         }
+        self.recognition.pictures = pictures;
     }
 
-    /// `entry`'s fingerprint, when its picture hasn't been looked at and isn't being.
-    fn unlooked(&self, entry: &Entry) -> Option<Fingerprint> {
-        if entry.missing {
-            return None;
-        }
-        let fingerprint = self.index.current_fingerprint(&entry.file, entry.seen)?;
+    /// `entry`'s `fingerprint`, when its picture hasn't been looked at and isn't being.
+    fn unlooked(&self, entry: &Entry, fingerprint: &Fingerprint) -> Option<Fingerprint> {
         let looked = self.index.pictured_of(&entry.file).is_some()
             && self.recognition.vectors.get(fingerprint).is_some();
         (!looked && !self.recognition.asked.contains(fingerprint)).then(|| fingerprint.clone())
@@ -508,7 +529,8 @@ impl Running<'_> {
         let ready: Ready = serde_json::from_str(&line).map_err(|e| e.to_string())?;
         let _ = self.tell.send(Done::Ready(ready));
         // the jobs end when PowerWhittle closes
-        for job in jobs {
+        let mut pictures = VecDeque::new();
+        while let Some(job) = next(jobs, &mut pictures) {
             let request = match &job {
                 Job::Picture(look) => match preview::kept_file(
                     &look.file,
@@ -553,6 +575,23 @@ impl Running<'_> {
         }
         let _ = input.write_all(b"quit\n");
         Ok(())
+    }
+}
+
+/// The next job: a search before any picture, then the pictures in the order handed over.
+/// `None` once PowerWhittle closes.
+fn next(jobs: &Receiver<Job>, pictures: &mut VecDeque<Look>) -> Option<Job> {
+    loop {
+        match jobs.try_recv() {
+            Ok(Job::Picture(look)) => pictures.push_back(look),
+            Ok(text) => return Some(text),
+            Err(TryRecvError::Disconnected) => return None,
+            Err(TryRecvError::Empty) => break,
+        }
+    }
+    match pictures.pop_front() {
+        Some(look) => Some(Job::Picture(look)),
+        None => jobs.recv().ok(),
     }
 }
 

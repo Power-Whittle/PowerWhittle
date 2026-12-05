@@ -81,6 +81,9 @@ panels-components-of-sheet = Components ({ $sheet })
 panels-switch-to-inches = Switch to inches (Edit ▸ Units)
 panels-switch-to-millimetres = Switch to millimetres (Edit ▸ Units)
 panels-current-tool = Tool: { $tool }
+# The status bar while the ADV-Lib and Tag add-on looks at the Library's pictures.
+panels-tagging-pictures = Tagging pictures: { $done } of { $all }
+panels-tagging-pictures-help = The ADV-Lib and Tag add-on is looking at your Library's pictures and suggesting tags, in the background. It carries on while you work, with the Library open or not, and each picture is looked at only once.
 # A layer in the Layers list: how many vectors are on it.
 panels-layer-vectors = { $count ->
     [one] { $count } vector

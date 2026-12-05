@@ -142,8 +142,12 @@ the Library also looks at each file's picture and suggests tags for what it show
 **snowman**, **Celtic knot**, **lettering**. It runs on your own computer, works offline and
 sends nothing anywhere. Tags name what a piece shows, never what it is made of.
 
-- **Auto Tag.** Each file is looked at once, in the background, a few at a time, as you look
-  through the Library, using half your computer's cores so it stays responsive. Its suggestions join the ones from its name, fainter than your own tags
+- **Auto Tag.** Every file in the Library is looked at once, in the background, whether the
+  Library is open or not, using half your computer's cores so it stays responsive. While it
+  works the status bar says how far it has got, for example **Tagging pictures: 539 of 898**.
+  What is done is kept: closing PowerWhittle midway loses nothing, and it carries on next time.
+  Drawings (SVG, DXF) have no picture to look at and are left out. Its suggestions join the
+  ones from its name, fainter than your own tags
   until you keep them (right-click ▸ **Keep Suggested Tag**). With **Accept suggested tags
   automatically** on, they are kept as they come.
 - **Retag.** Right-click a tile (or several picked) and choose **Retag** to look at the

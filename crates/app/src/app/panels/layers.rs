@@ -150,14 +150,26 @@ impl CutCraftApp {
         }
     }
 
+    /// The file types the Library lists: those PowerWhittle can import.
+    fn importable(&self) -> crate::clipart::Importable {
+        (self.registry.importers())
+            .flat_map(|i| i.format.extensions)
+            .map(|e| e.to_lowercase())
+            .collect()
+    }
+
+    /// The ADV-Lib and Tag add-on's tagging, once a frame whether the Library tab is shown
+    /// or not.
+    pub(in super::super) fn follow_library_tagging(&mut self, ctx: &egui::Context) {
+        let importable = self.importable();
+        self.clipart.follow_tagging(ctx, &importable);
+    }
+
     /// The Library tab: its folders, and the chosen folder's clipart to add to the project.
     pub(in super::super) fn clipart_panel(&mut self, ui: &mut egui::Ui) {
         use crate::clipart::Picked;
         powerwhittle_bug_report::mark(ui, "Library tab");
-        let importable: crate::clipart::Importable = (self.registry.importers())
-            .flat_map(|i| i.format.extensions)
-            .map(|e| e.to_lowercase())
-            .collect();
+        let importable = self.importable();
         let levels: Vec<(u64, String)> = (self.doc.levels.iter())
             .map(|(&id, l)| (id, l.name.clone()))
             .collect();
