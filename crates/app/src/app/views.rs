@@ -82,6 +82,8 @@ impl CutCraftApp {
         // Generate Border's border, started or made
         self.follow_border(ui.ctx());
         self.follow_google_ai();
+        // the ADV-Lib and Tag add-on looking at the Library's pictures, its tab shown or not
+        self.follow_library_tagging(ctx);
         self.draw_window(ui);
         // a form closed having left toolpaths out of date: recalculate them all?
         self.ask_to_recalculate(ctx);

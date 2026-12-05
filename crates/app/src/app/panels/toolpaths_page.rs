@@ -872,6 +872,12 @@ impl CutCraftApp {
                 if self.web_api_indicator(ui) {
                     ui.separator();
                 }
+                // while the ADV-Lib and Tag add-on looks at the Library's pictures, how far
+                if let Some((done, all)) = self.clipart.tagging() {
+                    ui.weak(tr!("panels-tagging-pictures", done = done, all = all))
+                        .on_hover_hint(tr!("panels-tagging-pictures-help"));
+                    ui.separator();
+                }
                 // while a calculation runs, how briskly: Crawl, Walk, Run or Sprint
                 if self.pace_indicator(ui) {
                     ui.separator();

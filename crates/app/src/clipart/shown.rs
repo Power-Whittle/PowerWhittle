@@ -20,7 +20,6 @@ impl Clipart {
             (HashMap::new(), false)
         };
         self.measure(here);
-        self.recognise(ctx, here);
         let words = search::words(&self.search);
         let (mut shown, rest): (Vec<&Entry>, Vec<&Entry>) = (here.iter().copied())
             .filter(|e| match self.show {
