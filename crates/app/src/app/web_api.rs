@@ -90,6 +90,8 @@ impl CutCraftApp {
             }
             return;
         }
+        // a call's address could carry the token, and the server logs each call
+        powerwhittle_bug_report::logs::redact(&self.options.web_api.token);
         // the old one goes first, so a restart on the same port finds it free
         api.server = None;
         api.waiting.clear();

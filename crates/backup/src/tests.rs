@@ -39,7 +39,9 @@ fn settings_folder(name: &str) -> PathBuf {
     // never backed up
     put(&dir, "recent.json", r#"["/home/me/job.ccjob"]"#);
     put(&dir, "recovery.ccjob", "unsaved work");
-    put(&dir, "cut-craft.log", "log");
+    put(&dir, "powerwhittle.log", "log");
+    put(&dir, "powerwhittle.1.log", "the run before");
+    put(&dir, "error-2026-12-05-120000.000.log", "detail");
     put(&dir, "last-crash.log", "crash");
     dir
 }

@@ -61,16 +61,19 @@ impl KeyStore {
             && let Some(key) = Self::entry().and_then(|e| e.get_password().ok())
             && !key.trim().is_empty()
         {
+            powerwhittle_bug_report::logs::redact(&key);
             return Some(key.trim().to_owned());
         }
         let key = std::fs::read_to_string(self.file()?).ok()?;
         let key = key.trim();
+        powerwhittle_bug_report::logs::redact(key);
         (!key.is_empty()).then(|| key.to_owned())
     }
 
     /// Keeps `key` (trimmed), in the password store when there is one.
     pub fn save(&self, key: &str) -> Result<Kept, String> {
         let key = key.trim();
+        powerwhittle_bug_report::logs::redact(key);
         if key.is_empty() {
             return self.forget().map(|()| Kept::PasswordStore);
         }

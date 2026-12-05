@@ -21,13 +21,13 @@ $env:APPDATA = Join-Path $env:RUNNER_TEMP 'start-check-appdata'
 Remove-Item -Recurse -Force $env:APPDATA -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 $folder = Join-Path $env:APPDATA 'powerwhittle'
-$log = Join-Path $folder 'cut-craft.log'
+$log = Join-Path $folder 'powerwhittle.log'
 $crash = Join-Path $folder 'crash.log'
 
 $process = Start-Process -FilePath $Exe -PassThru
 Start-Sleep -Seconds $Seconds
 $process.Refresh()
-if (Test-Path $log) { Write-Host "--- cut-craft.log"; Get-Content $log }
+if (Test-Path $log) { Write-Host "--- powerwhittle.log"; Get-Content $log }
 if ($process.HasExited) {
     if (Test-Path $crash) { Write-Host "--- crash.log"; Get-Content $crash }
     Write-Error "PowerWhittle stopped within $Seconds s (exit code $($process.ExitCode))"

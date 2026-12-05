@@ -740,6 +740,8 @@ impl Reporter {
         let (tx, rx) = mpsc::channel();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
+            // the Debug lines before it, beside the run's log, for when the report needs more
+            let _ = logs::save_detail("a bug was reported");
             let open = |target: &std::ffi::OsStr| github::open_with_platform(target);
             let sending = send::Sending {
                 route,
