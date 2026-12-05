@@ -384,7 +384,7 @@ fn borders_installed(app: &mut CutCraftApp) {
     // a key box of its own, empty: never the computer's password store
     let key = dir.join("google-key");
     let _ = std::fs::remove_file(&key);
-    app.border.keys = Some(crate::borders::KeyStore::File(key));
+    app.google_ai.keys = Some(crate::google_ai::KeyStore::File(key));
     app.addons = crate::addons::Addons::new(Some(dir));
     app.refresh_installed();
 }

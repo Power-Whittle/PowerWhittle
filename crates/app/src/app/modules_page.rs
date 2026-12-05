@@ -21,8 +21,13 @@ pub(super) fn show(
     for module in modules {
         ui.add_space(4.0);
         ui.strong(&module.name);
+        if module.uses_google_ai {
+            ui.label(tr!("modules-uses-google-ai"));
+        }
         if module.settings.is_empty() {
-            ui.weak(tr!("modules-no-settings"));
+            if !module.uses_google_ai {
+                ui.weak(tr!("modules-no-settings"));
+            }
             continue;
         }
         egui::Grid::new(("module_settings", &module.id))

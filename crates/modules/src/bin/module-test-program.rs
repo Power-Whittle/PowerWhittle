@@ -6,6 +6,9 @@
 //!   a web service would.
 //! - `crash`: fails, saying why on standard error.
 //! - `slow`: takes far too long.
+//! - `picture`: as a module that draws with Google AI: refuses unless PowerWhittle handed it
+//!   the Google AI key, then frames the selection and says it asked Google for 2 pictures.
+//! - `picture_fails`: asks Google for 1 picture, then says it could make nothing of it.
 
 use powerwhittle_core::geometry::{Path, Point};
 use powerwhittle_modules::protocol::{Reply, Request};
@@ -27,6 +30,19 @@ fn main() {
             ..Reply::default()
         },
         "frame" | "no_key" => frame(&request),
+        "picture" if request.settings.get("google_ai_key").is_none() => Reply {
+            error: Some("No Google AI key was handed over.".into()),
+            ..Reply::default()
+        },
+        "picture" => Reply {
+            ai_pictures_made: 2,
+            ..frame(&request)
+        },
+        "picture_fails" => Reply {
+            error: Some("Google drew nothing usable; try other words.".into()),
+            ai_pictures_made: 1,
+            ..Reply::default()
+        },
         "crash" => {
             eprintln!("warming up\nthe picture service is down");
             std::process::exit(3);
@@ -66,6 +82,6 @@ fn frame(request: &Request) -> Reply {
     ];
     Reply {
         vectors: vec![Path::polyline(&corners, true)],
-        error: None,
+        ..Reply::default()
     }
 }

@@ -1,0 +1,20 @@
+# src/app/google_ai_page.rs: Edit ▸ Options ▸ Google AI, below its daily limit
+google-ai-key-title = Your Google AI key
+google-ai-what-is-sent = One key for every tool that draws with Google: Generate Border, and any module that says it uses it. They send their words to Google, which draws the picture and bills it to your own Google account. Pictures need billing turned on for the key; Google gives no free pictures. The key is kept in this computer's password store, never in your jobs, settings, backups or bug reports.
+google-ai-key = Google AI key
+    .tooltip = Your own Google AI Studio API key, pasted whole
+google-ai-save-key = Save Key
+    .tooltip = Keep this key in this computer's password store for every tool that draws with Google
+google-ai-key-saved = Key saved in this computer's password store.
+google-ai-key-saved-file = This computer has no password store, so the key is saved in a private file in PowerWhittle's settings folder.
+google-ai-key-kept = Your Google AI key is saved on this computer.
+google-ai-test-key = Test Key
+    .tooltip = Ask Google whether it takes this key. Nothing is drawn and nothing is billed, so this can't tell whether billing is turned on
+google-ai-forget-key = Forget Key
+    .tooltip = Remove the key from this computer. You can paste it in again at any time
+google-ai-get-key = Get a Google AI key (Google AI Studio)
+google-ai-checking = Asking Google about the key…
+google-ai-key-works = Google takes this key. Pictures also need billing turned on for it in Google AI Studio.
+google-ai-today = Pictures asked for today: { $made } of { $limit }.
+google-ai-today-no-limit = Pictures asked for today: { $made } (no daily limit).
+google-ai-this-month = Pictures asked for this month: { $made }.

@@ -82,6 +82,22 @@ it in a job file:
     { "start": [0, 0], "closed": true,
       "segments": [ { "kind": "line", "to": [10, 0] }, { "kind": "line", "to": [10, 20] } ] }
 
+## Drawing with Google AI
+
+A module whose tools ask Google AI for pictures names the person's shared key instead of
+asking for one of its own: `uses = ["google_ai_key"]` at the top of `module.toml`. The key is
+saved once in Edit ▸ Options ▸ Google AI (in the computer's password store) for every tool that
+draws with Google. With it, the request's `settings` also hold:
+
+- `google_ai_key`: the key. A tool is not run at all while none is saved; PowerWhittle says
+  where to add it.
+- `ai_pictures_left`: how many pictures it may still ask for today under the person's daily
+  limit, or `null` for no limit. A tool is not run once none are left.
+
+The reply says how many pictures it asked Google for in `ai_pictures_made`, even when it then
+answers with an `error`: they count against the day. Ask for no more than `ai_pictures_left`.
+No module may name `google_ai_key` or `ai_pictures_left` as a setting of its own.
+
 ## Write it in Lua
 
 1. Copy `crates/modules/examples/frame-lua` and change `id` and `name` in `addon.toml` (no

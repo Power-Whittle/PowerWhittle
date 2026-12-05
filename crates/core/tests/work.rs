@@ -380,6 +380,10 @@ const OWN_THREADS: [(&str, &str); 15] = [
     ),
     ("app/src/spacemouse.rs", "waits on the SpaceMouse"),
     (
+        "app/src/app/google_ai_page.rs",
+        "Test Key waits on Google's answer",
+    ),
+    (
         "modules/src/protocol.rs",
         "waits on a module's program, which does the work in its own process",
     ),

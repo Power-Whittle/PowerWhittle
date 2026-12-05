@@ -42,6 +42,7 @@ icons-set-missing = The icon set you chose is not installed any more, so the fla
 # The Modules page.
 modules-none-installed = No modules are installed. Modules bring more tools; get them in Gadgets ▸ Add-ons.
 modules-no-settings = This module has no settings.
+modules-uses-google-ai = Draws with Google AI using your Google AI key, saved once on the Google AI page.
 modules-secret = Typed hidden
     .tooltip = Kept on this computer only: never shown in full, and left out of job files, bug reports and backups unless you ask
 modules-get-more = Get Modules…

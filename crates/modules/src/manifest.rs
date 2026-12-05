@@ -4,6 +4,7 @@
 //! ```toml
 //! protocol = 1
 //! script = "ornament.lua"   # optional: its tools run as this plain Lua script, not a program
+//! uses = ["google_ai_key"]  # optional: what of PowerWhittle's own it needs handed to it
 //!
 //! [[tool]]
 //! id = "ornament"
@@ -23,10 +24,15 @@
 //! picture = "tips/fill.svg" # optional: a picture drawn for the tip instead
 //!
 //! [[setting]]               # the module's own settings, in Settings > Modules > its name
-//! key = "gemini_api_key"
-//! name = "Gemini API key"
-//! secret = true             # never shown in full, never in job files or bug reports
+//! key = "style"
+//! name = "Drawing style"
+//! secret = false            # true for a password: never shown in full, never in job files
 //! ```
+//!
+//! `uses = ["google_ai_key"]`: the person's Google AI key, set once in Options ▸ Google AI
+//! for every tool that draws with Google, is handed to its program as the setting
+//! `google_ai_key`, with how many pictures it may still make today as `ai_pictures_left`
+//! ([`crate::ai`]). A module never asks for that key as a setting of its own.
 
 use serde::Deserialize;
 
@@ -47,6 +53,9 @@ pub struct ModuleFile {
     /// sandbox; without one, the program its `addon.toml` names does.
     #[serde(default)]
     pub script: Option<String>,
+    /// What of PowerWhittle's own the module needs handed to it.
+    #[serde(default)]
+    pub uses: Vec<Uses>,
     #[serde(default, rename = "tool")]
     pub tools: Vec<ToolDef>,
     #[serde(default, rename = "setting")]
@@ -98,6 +107,15 @@ pub struct TipDef {
     /// A picture drawn for the tip, in the module's folder, shown instead of the tool's icon.
     #[serde(default)]
     pub picture: Option<String>,
+}
+
+/// Something of PowerWhittle's own a module may ask for by name in `uses`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Uses {
+    /// The person's Google AI key (Options ▸ Google AI) and today's picture allowance
+    /// ([`crate::ai`]).
+    GoogleAiKey,
 }
 
 /// Which page a module's tool is with.
@@ -188,6 +206,13 @@ impl ModuleFile {
         }
         for setting in &file.settings {
             check_word("setting key", &setting.key)?;
+            if crate::ai::HANDED.contains(&setting.key.as_str()) {
+                return Err(format!(
+                    "its setting \"{}\" is PowerWhittle's own: ask for it with \
+                     uses = [\"google_ai_key\"] instead",
+                    setting.key
+                ));
+            }
         }
         if let Some(twice) = first_repeat(file.settings.iter().map(|s| s.key.as_str())) {
             return Err(format!("two settings are called \"{twice}\""));
@@ -315,6 +340,25 @@ secret = true
         for (text, said) in cases {
             let why = ModuleFile::parse(&text).unwrap_err();
             assert!(why.contains(said), "{said}: {why}");
+        }
+    }
+
+    #[test]
+    fn a_module_asks_for_the_shared_google_key_by_name() {
+        let file = ModuleFile::parse("protocol = 1\nuses = [\"google_ai_key\"]").unwrap();
+        assert_eq!(file.uses, [Uses::GoogleAiKey]);
+        assert_eq!(
+            ModuleFile::parse("protocol = 1").unwrap().uses,
+            [] as [Uses; 0]
+        );
+        let why = ModuleFile::parse("protocol = 1\nuses = [\"bank_card\"]").unwrap_err();
+        assert!(why.contains("does not read"), "{why}");
+        for own in ["google_ai_key", "ai_pictures_left"] {
+            let why = ModuleFile::parse(&format!(
+                "protocol = 1\n[[setting]]\nkey = \"{own}\"\nname = \"Key\"\nsecret = true"
+            ))
+            .unwrap_err();
+            assert!(why.contains("PowerWhittle's own"), "{own}: {why}");
         }
     }
 

@@ -39,6 +39,36 @@ impl Default for Updates {
     }
 }
 
+/// Options ▸ Google AI's key.
+pub const GOOGLE_AI: &str = "google_ai";
+
+/// Options ▸ Google AI: the tools that draw with Google (Generate Border, and modules that
+/// use it) share one key, kept in this computer's password store (not here), and a daily
+/// limit on the pictures they ask for.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct GoogleAi {
+    /// The most pictures the tools that draw with Google may ask for in one day, so a slip
+    /// can't run up a bill: Google charges your account for every picture. Generate Border
+    /// asks for two (the picture and its depth), or one when the Depth add-on works out the
+    /// depth. 0 means no limit
+    #[serde(default = "pictures_a_day")]
+    #[schemars(title = "Pictures a day, at most", range(min = 0, max = 1000))]
+    pub daily_limit: u32,
+}
+
+/// The daily limit a new copy of PowerWhittle starts with.
+pub(super) fn pictures_a_day() -> u32 {
+    25
+}
+
+impl Default for GoogleAi {
+    fn default() -> Self {
+        Self {
+            daily_limit: pictures_a_day(),
+        }
+    }
+}
+
 /// Options ▸ Web API: lets a script, a test or Claude drive PowerWhittle over HTTP, the way you
 /// do with the mouse. Off until switched on.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]

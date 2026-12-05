@@ -1,6 +1,7 @@
-//! Generate Border's form, beyond its settings: the person's own Google key, how to get the
-//! Borders add-on, and Generate, which runs it in the background (`crate::borders`) and
-//! adds the border it saves to the Library, under Generated ▸ Borders.
+//! Generate Border's form, beyond its settings: whether the shared Google AI key is kept
+//! (Options ▸ Google AI) and how many pictures today's limit leaves, how to get the Borders
+//! add-on, and Generate, which runs it in the background (`crate::borders`) and adds the
+//! border it saves to the Library, under Generated ▸ Borders.
 
 use super::CutCraftApp;
 use eframe::egui;
@@ -12,42 +13,32 @@ use serde_json::Value;
 pub(super) const ID: &str = "generate_border";
 
 /// Generate Border's state between frames.
-/// The key kept, as last read.
-#[derive(Default)]
-enum Key {
-    #[default]
-    NotRead,
-    None,
-    Kept(String),
-}
-
 #[derive(Default)]
 pub(super) struct BorderForm {
-    /// Where the key is kept (none in tests).
-    pub keys: Option<crate::borders::KeyStore>,
-    /// The key kept, once read.
-    key: Key,
-    /// The key being typed in, before Save Key.
-    typed: String,
-    /// What the last Save Key or Generate said, and whether it went wrong.
+    /// What the last Generate said, and whether it went wrong.
     note: Option<(String, bool)>,
     generating: Option<crate::borders::Generating>,
+    /// The pictures asked of Google for the border being made: the picture, and its depth
+    /// when Google works that out.
+    asking: u32,
     /// Generate pressed, its settings: started on the next frame.
     pub pending: Option<Value>,
 }
 
-impl BorderForm {
-    fn key(&mut self) -> Option<&str> {
-        if matches!(self.key, Key::NotRead) {
-            self.key = match self.keys.as_ref().and_then(crate::borders::KeyStore::load) {
-                Some(key) => Key::Kept(key),
-                None => Key::None,
-            };
-        }
-        match &self.key {
-            Key::Kept(key) => Some(key),
-            _ => None,
-        }
+/// The pictures Google is asked for to make a border with depth from `depth_from`.
+fn pictures_for(depth_from: cmd_generate_border::DepthFrom) -> u32 {
+    match depth_from {
+        cmd_generate_border::DepthFrom::Google => 2,
+        cmd_generate_border::DepthFrom::DepthAddOn => 1,
+    }
+}
+
+/// Of the `asking` pictures, those Google had drawn once a generation stopped at `stage`.
+fn pictures_drawn(asking: u32, stage: crate::borders::Stage) -> u32 {
+    match stage {
+        crate::borders::Stage::Picture => 0,
+        crate::borders::Stage::Depth => 1,
+        crate::borders::Stage::Saving => asking,
     }
 }
 
@@ -71,9 +62,18 @@ impl CutCraftApp {
         let Some(program) = self.addons.dir().and_then(crate::borders::find) else {
             return refuse(self, tr!("border-needs-addon"));
         };
-        let Some(key) = self.border.key().map(str::to_owned) else {
+        let Some(key) = self.google_ai.key() else {
             return refuse(self, tr!("border-needs-key"));
         };
+        let asking = pictures_for(params.depth_from);
+        if let Some(left) = self.google_ai.left(self.options.google_ai.daily_limit)
+            && left < asking
+        {
+            return refuse(
+                self,
+                tr!("border-limit-reached", left = left, asking = asking),
+            );
+        }
         let depth = self.addons.dir().and_then(crate::depth::find);
         if params.depth_from == cmd_generate_border::DepthFrom::DepthAddOn && depth.is_none() {
             return refuse(self, tr!("border-needs-depth-addon"));
@@ -103,6 +103,7 @@ impl CutCraftApp {
             Ok(running) => {
                 self.border.note = None;
                 self.border.generating = Some(running);
+                self.border.asking = asking;
             }
             Err(e) => self.border.note = Some((e, true)),
         }
@@ -114,15 +115,24 @@ impl CutCraftApp {
         if let Some(params) = self.border.pending.take() {
             self.generate_border(params, ctx);
         }
-        let Some(answer) = self
-            .border
-            .generating
-            .as_ref()
-            .and_then(crate::borders::Generating::answer)
-        else {
+        let Some(running) = self.border.generating.as_ref() else {
+            return;
+        };
+        // how far it got, read before the answer: a failure stops where it was
+        let stage = running.stage();
+        let Some(answer) = running.answer() else {
             return;
         };
         self.border.generating = None;
+        let drawn = match &answer {
+            Ok(_) => self.border.asking,
+            Err(_) => pictures_drawn(self.border.asking, stage),
+        };
+        if drawn > 0
+            && let Err(e) = self.google_ai.add(drawn)
+        {
+            self.status.set_message(&e);
+        }
         match answer {
             Ok(files) => {
                 let name = files
@@ -145,14 +155,15 @@ impl CutCraftApp {
         }
     }
 
-    /// Under Generate Border's settings: what is sent where, the key, and how it is going.
+    /// Under Generate Border's settings: what is sent where, whether the key is kept, and
+    /// how it is going.
     pub(super) fn border_section(&mut self, ui: &mut egui::Ui) {
         let installed = self.addons.dir().and_then(crate::borders::find).is_some();
         ui.group(|ui| {
             ui.set_width(ui.available_width());
             ui.strong(tr!("border-google-title"));
             ui.label(tr!("border-sent-to-google"));
-            self.border_key_box(ui);
+            self.border_key_line(ui);
         });
         if !installed {
             ui.group(|ui| {
@@ -176,50 +187,27 @@ impl CutCraftApp {
         }
     }
 
-    /// The Google key box: Save Key keeps what was typed in the password store; once one is
-    /// kept, only that it is (never the key itself), and Forget Key.
-    fn border_key_box(&mut self, ui: &mut egui::Ui) {
-        let Some(keys) = self.border.keys.clone() else {
-            return;
-        };
-        if self.border.key().is_some() {
-            ui.horizontal(|ui| {
-                ui.label(tr!("border-key-kept"));
-                if ui
-                    .button(tr!("border-forget-key"))
-                    .on_hover_hint(tr!("border-forget-key.tooltip"))
-                    .clicked()
-                {
-                    self.border.note = keys.forget().err().map(|e| (e, true));
-                    self.border.key = Key::NotRead;
-                }
-            });
+    /// Whether the shared Google AI key is kept (never the key itself), what today's limit
+    /// leaves, and Google AI Settings… to change either.
+    fn border_key_line(&mut self, ui: &mut egui::Ui) {
+        if self.google_ai.keys.is_none() {
             return;
         }
-        ui.horizontal(|ui| {
-            ui.label(tr!("border-key"));
-            ui.add(
-                egui::TextEdit::singleline(&mut self.border.typed)
-                    .password(true)
-                    .desired_width(ui.available_width() * 0.6),
-            )
-            .on_hover_hint(tr!("border-key.tooltip"));
-            let typed = !self.border.typed.trim().is_empty();
-            if ui
-                .add_enabled(typed, egui::Button::new(tr!("border-save-key")))
-                .on_hover_hint(tr!("border-save-key.tooltip"))
-                .clicked()
-            {
-                let typed = std::mem::take(&mut self.border.typed);
-                self.border.key = Key::NotRead;
-                self.border.note = Some(match keys.save(&typed) {
-                    Ok(crate::borders::Kept::PasswordStore) => (tr!("border-key-saved"), false),
-                    Ok(crate::borders::Kept::PrivateFile) => (tr!("border-key-saved-file"), false),
-                    Err(e) => (e, true),
-                });
-            }
+        ui.label(if self.google_ai.is_kept() {
+            tr!("border-key-kept")
+        } else {
+            tr!("border-no-key")
         });
-        ui.hyperlink_to(tr!("border-get-key"), crate::borders::KEY_PAGE);
+        if let Some(left) = self.google_ai.left(self.options.google_ai.daily_limit) {
+            ui.label(tr!("border-pictures-left", left = left));
+        }
+        if ui
+            .button(tr!("border-google-settings"))
+            .on_hover_hint(tr!("border-google-settings.tooltip"))
+            .clicked()
+        {
+            self.open_google_ai_options(ui.ctx());
+        }
     }
 
     /// Install Borders Add-on, or how its install is going.
@@ -251,5 +239,30 @@ impl CutCraftApp {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::borders::Stage;
+    use cmd_generate_border::DepthFrom;
+
+    #[test]
+    fn a_border_counts_the_pictures_google_drew_for_it() {
+        assert_eq!(
+            pictures_for(DepthFrom::Google),
+            2,
+            "the picture and its depth"
+        );
+        assert_eq!(pictures_for(DepthFrom::DepthAddOn), 1, "the picture alone");
+        assert_eq!(
+            pictures_drawn(2, Stage::Picture),
+            0,
+            "stopped before any came"
+        );
+        assert_eq!(pictures_drawn(2, Stage::Depth), 1, "the picture came");
+        assert_eq!(pictures_drawn(2, Stage::Saving), 2);
+        assert_eq!(pictures_drawn(1, Stage::Saving), 1);
     }
 }

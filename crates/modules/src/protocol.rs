@@ -58,6 +58,10 @@ pub struct Reply {
     /// error, and nothing is changed.
     #[serde(default)]
     pub error: Option<String>,
+    /// How many pictures it asked Google AI for, whether or not it then made anything:
+    /// counted against the day's limit (only for a module that `uses` the key).
+    #[serde(default)]
+    pub ai_pictures_made: u32,
 }
 
 /// The whole of a module's program written in Rust, on the program's side: when started with
@@ -90,11 +94,11 @@ pub fn serve(answer: impl FnOnce(&Request) -> Result<Vec<Path>, String>) -> std:
     let reply = match answer(&request) {
         Ok(vectors) => Reply {
             vectors,
-            error: None,
+            ..Reply::default()
         },
         Err(why) => Reply {
-            vectors: Vec::new(),
             error: Some(why),
+            ..Reply::default()
         },
     };
     match serde_json::to_string(&reply) {
@@ -111,7 +115,8 @@ pub fn serve(answer: impl FnOnce(&Request) -> Result<Vec<Path>, String>) -> std:
 
 /// Runs the plain Lua `script` on `request`, in the sandbox gadgets run in (no files,
 /// programs or network): its `function run(request)` returns the reply as a table, or calls
-/// `error("…", 0)` with why, worded for the user. `name` is the module's name.
+/// `error("…", 0)` with why, worded for the user. `name` is the module's name. A reply that
+/// says why it made nothing (`error`) is still a reply, for what it counted.
 pub fn run_script(
     name: &str,
     script: &std::path::Path,
@@ -143,12 +148,8 @@ pub fn run_script(
         }
         ScriptError::TooManyCommands(_) => failed(e.to_string()),
     })?;
-    let reply: Reply = serde_json::from_value(json_lists(answer))
-        .map_err(|e| failed(format!("its script answered with something odd ({e})")))?;
-    match reply.error {
-        Some(why) => Err(why),
-        None => Ok(reply),
-    }
+    serde_json::from_value(json_lists(answer))
+        .map_err(|e| failed(format!("its script answered with something odd ({e})")))
 }
 
 /// Lua has one kind of table, so an empty list arrives as `{}`: made a list again.
@@ -164,7 +165,8 @@ fn json_lists(value: Value) -> Value {
 }
 
 /// Runs `program` (in `folder`) on `request` and reads its reply, or says why there is none,
-/// worded for the user. `name` is the module's name, as the user knows it.
+/// worded for the user. `name` is the module's name, as the user knows it. A reply that says
+/// why it made nothing (`error`) is still a reply, for what it counted.
 pub fn run(
     name: &str,
     program: &std::path::Path,
@@ -230,10 +232,8 @@ pub fn run(
     let said = String::from_utf8_lossy(&err);
     let said = last_line(&said);
     match serde_json::from_slice::<Reply>(&out) {
-        Ok(Reply {
-            error: Some(why), ..
-        }) => Err(why),
-        Ok(reply) if status.success() => Ok(reply),
+        // its own words, for the tool to show once it has counted what it made
+        Ok(reply) if reply.error.is_some() || status.success() => Ok(reply),
         _ if !status.success() => Err(match said {
             Some(said) => format!("The {name} module failed: {said}"),
             None => format!("The {name} module failed ({status}) without saying why"),

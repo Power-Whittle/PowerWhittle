@@ -3,6 +3,7 @@
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Path, Point};
 use powerwhittle_core::{CommandError, DynCommand, Form};
+use powerwhittle_modules::ai::{AiShare, AiState};
 use powerwhittle_modules::{ModuleTool, PageKind, read};
 use serde_json::json;
 use std::path::PathBuf;
@@ -43,6 +44,22 @@ form = "create"
 id = "slow"
 name = "Slow"
 tooltip = "Takes far too long every time"
+page = "design"
+group = "Create Vectors"
+form = "create"
+
+[[tool]]
+id = "picture"
+name = "Picture"
+tooltip = "Frames the selection after asking Google AI for two pictures"
+page = "design"
+group = "Create Vectors"
+form = "create"
+
+[[tool]]
+id = "picture_fails"
+name = "Picture Fails"
+tooltip = "Asks Google AI for a picture, then makes nothing of it"
 page = "design"
 group = "Create Vectors"
 form = "create"
@@ -240,6 +257,75 @@ fn a_broken_module_says_what_is_wrong_in_the_users_words() {
     assert!(
         missing.starts_with("The Frames module has no module.toml"),
         "{missing}"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Module `dir`'s tool `id`, read afresh.
+fn taken(dir: &std::path::Path, id: &str) -> ModuleTool {
+    let (_, tools, _) = read("frames", "Frames", dir, Some("program")).unwrap();
+    tools.into_iter().find(|t| t.id() == id).unwrap()
+}
+
+#[test]
+fn a_module_that_uses_the_google_key_is_handed_it_and_counted_against_the_day() {
+    let dir = installed("google");
+    let doc = job_with_a_box();
+    let failed = |tool: &ModuleTool| match tool.run_json(&doc, &json!({})).unwrap_err() {
+        CommandError::Failed(why) => why,
+        other => panic!("{other:?}"),
+    };
+    // a module that doesn't ask for the key is never handed it
+    assert_eq!(
+        failed(&taken(&dir, "module_frames_picture")),
+        "No Google AI key was handed over."
+    );
+    std::fs::write(
+        dir.join("module.toml"),
+        MODULE.replacen(
+            "protocol = 1",
+            "protocol = 1\nuses = [\"google_ai_key\"]",
+            1,
+        ),
+    )
+    .unwrap();
+    let ai = AiShare::default();
+    let picture = taken(&dir, "module_frames_picture").with_ai(ai.clone());
+    let fails = taken(&dir, "module_frames_picture_fails").with_ai(ai.clone());
+    *ai.write().unwrap() = AiState {
+        key: None,
+        pictures_left: Some(3),
+        pictures_made: 0,
+    };
+    let no_key = failed(&picture);
+    assert!(
+        no_key.contains("Edit ▸ Options ▸ Google AI") && no_key.contains("Frames"),
+        "{no_key}"
+    );
+    ai.write().unwrap().key = Some("abc".into());
+    let change = picture.run_json(&doc, &json!({})).unwrap();
+    assert_eq!(change.added().count(), 1);
+    assert_eq!(ai.read().unwrap().pictures_left, Some(1));
+    assert_eq!(
+        failed(&fails),
+        "Google drew nothing usable; try other words.",
+        "its own words"
+    );
+    let state = ai.read().unwrap().clone();
+    assert_eq!(
+        (state.pictures_left, state.pictures_made),
+        (Some(0), 3),
+        "what it asked for is counted though it made nothing"
+    );
+    let limit = failed(&picture);
+    assert!(limit.contains("limit"), "{limit}");
+    assert_eq!(ai.read().unwrap().pictures_made, 3, "not run at all");
+    ai.write().unwrap().pictures_left = None;
+    picture.run_json(&doc, &json!({})).unwrap();
+    assert_eq!(
+        ai.write().unwrap().take_made(),
+        5,
+        "no limit: still counted"
     );
     let _ = std::fs::remove_dir_all(dir);
 }

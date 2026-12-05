@@ -9,6 +9,7 @@
 //! program, started for each run ([`protocol`]): it never runs inside PowerWhittle, so a crash
 //! in it cannot close PowerWhittle with the job open.
 
+pub mod ai;
 pub mod load;
 pub mod manifest;
 pub mod protocol;

@@ -1,6 +1,6 @@
 //! Reads an installed module's folder into the tools it brings.
 
-use crate::manifest::{FILE, ModuleFile, PageKind};
+use crate::manifest::{FILE, ModuleFile, PageKind, Uses};
 use crate::tool::{ModuleTool, Runner, Settings, icon_key};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -68,7 +68,7 @@ pub fn read(
                 .map_err(|why| format!("The {name} module's tool {}: {why}", def.name))?,
             None => serde_json::json!({ "type": "object", "properties": {} }),
         };
-        let tool = ModuleTool::new(
+        let mut tool = ModuleTool::new(
             id,
             name,
             def,
@@ -77,6 +77,9 @@ pub fn read(
             folder.to_path_buf(),
             settings.clone(),
         );
+        if file.uses.contains(&Uses::GoogleAiKey) {
+            tool = tool.with_ai(crate::ai::shared());
+        }
         placements.push(Placement {
             command: powerwhittle_core::DynCommand::id(&tool),
             page: def.page,

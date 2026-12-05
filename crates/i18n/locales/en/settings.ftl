@@ -689,6 +689,17 @@ setting-invert-zoom-push-pull-033093 = Invert zoom (push / pull)
 setting-invert-tilt-8c75e4 = Invert tilt
 setting-invert-spin-bcac0f = Invert spin
 setting-invert-roll-free-rotation-only-2cb4ad = Invert roll (Free rotation only)
+setting-google-ai-961b80 = Google AI
+setting-options-google-ai-the-tools-d83b94 =
+    Options ▸ Google AI: the tools that draw with Google (Generate Border, and modules that
+    use it) share one key, kept in this computer's password store (not here), and a daily
+    limit on the pictures they ask for.
+setting-pictures-a-day-at-most-201359 = Pictures a day, at most
+setting-the-most-pictures-the-tools-4b1c78 =
+    The most pictures the tools that draw with Google may ask for in one day, so a slip
+    can't run up a bill: Google charges your account for every picture. Generate Border
+    asks for two (the picture and its depth), or one when the Depth add-on works out the
+    depth. 0 means no limit
 setting-updates-3075a5 = Updates
 setting-help-check-for-updates-and-827231 = Help ▸ Check for Updates, and the check at startup.
 setting-check-for-updates-when-powerwhittle-1a2b5d = Check for updates when PowerWhittle starts

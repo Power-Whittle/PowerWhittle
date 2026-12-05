@@ -59,6 +59,8 @@ pub struct Asked {
     pub name: String,
     /// What its `module.toml` asks for; none for a module without settings.
     pub settings: Vec<SettingDef>,
+    /// It draws with Google AI, using the shared key (Options ▸ Google AI).
+    pub uses_google_ai: bool,
 }
 
 static BROUGHT: LazyLock<RwLock<Brought>> = LazyLock::new(RwLock::default);
@@ -237,6 +239,10 @@ pub fn load(registry: &mut Registry, toolbar: &mut Toolbar, found: &[Found]) -> 
             id: read.id.clone(),
             name: read.name.clone(),
             settings: read.file.settings.clone(),
+            uses_google_ai: read
+                .file
+                .uses
+                .contains(&powerwhittle_modules::manifest::Uses::GoogleAiKey),
         };
         brought.settings.push((asked, read.settings.clone()));
         // every picture in its folder, its help's and its themes' apart (they are found there)

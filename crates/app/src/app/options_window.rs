@@ -118,6 +118,13 @@ impl CutCraftApp {
         let find = &mut self.shortcut_find;
         let mut shortcut_edit = None;
         let mut web_api_pressed = None;
+        let google_ai = &mut self.google_ai;
+        let google_ai_limit = self
+            .options_editor
+            .window
+            .shown(&self.options)
+            .google_ai
+            .daily_limit;
         let unsigned_remembered = self.trust.remembered();
         let mut forget_unsigned = false;
         let mut customize = false;
@@ -240,6 +247,9 @@ impl CutCraftApp {
                     }
                     if category.key == BACKUPS {
                         backups_pressed = super::backups::list_ui(ui, &backups_listed);
+                    }
+                    if category.key == crate::options::GOOGLE_AI {
+                        super::google_ai_page::section(ui, google_ai, google_ai_limit);
                     }
                     if category.key == "web_api" {
                         web_api_pressed =

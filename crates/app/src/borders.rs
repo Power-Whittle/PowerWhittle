@@ -1,6 +1,5 @@
-//! The Borders add-on, seen from the app: whether it is installed, the person's own Google
-//! key (kept in the computer's password store, never in a job, a setting or a crash
-//! report), where generated borders are saved, and Generate Border's Generate, which runs
+//! The Borders add-on, seen from the app: whether it is installed, how the person's Google
+//! AI key (`crate::google_ai`) reaches it, where generated borders are saved, and Generate Border's Generate, which runs
 //! the add-on in the background and saves what comes back to the Library under
 //! Generated ▸ Borders as a depth map, its photo and its recipe
 //! (`powerwhittle_border_tile`).
@@ -19,8 +18,6 @@ pub const ADDON_ID: &str = "borders";
 /// other programs could read it). Add-ons made before the rename read it under its old names
 /// (`powerwhittle_env::names`), so it is handed over under every one.
 pub const KEY_VARIABLE: &str = "POWERWHITTLE_GOOGLE_API_KEY";
-/// Where people get a key of their own.
-pub const KEY_PAGE: &str = "https://aistudio.google.com/apikey";
 
 /// The add-on's program file name on this system.
 pub fn program_name() -> String {
@@ -44,117 +41,6 @@ pub fn folder(root: &Path) -> PathBuf {
     tile::FOLDER
         .iter()
         .fold(root.to_path_buf(), |p, f| p.join(f))
-}
-
-/// Where the person's Google key is kept.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum KeyStore {
-    /// The computer's password store (Windows Credential Manager, the macOS Keychain, the
-    /// Linux Secret Service), falling back to `file` when it has none.
-    System { file: Option<PathBuf> },
-    /// Only this file: tests and the help's pictures, never the computer's own password
-    /// store.
-    File(PathBuf),
-}
-
-/// Where a key was kept, for the form to say.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Kept {
-    PasswordStore,
-    PrivateFile,
-}
-
-const SERVICE: &str = "Cut Craft";
-const ACCOUNT: &str = "Google AI Studio key";
-
-impl KeyStore {
-    /// The computer's password store, with a private file in PowerWhittle's settings folder
-    /// if it has none.
-    pub fn system() -> Self {
-        Self::System {
-            file: crate::files::config_dir().map(|d| d.join("google-key")),
-        }
-    }
-
-    fn entry() -> Option<keyring::Entry> {
-        keyring::Entry::new(SERVICE, ACCOUNT).ok()
-    }
-
-    fn file(&self) -> Option<&Path> {
-        match self {
-            Self::System { file } => file.as_deref(),
-            Self::File(file) => Some(file),
-        }
-    }
-
-    /// The key kept, if any.
-    pub fn load(&self) -> Option<String> {
-        if matches!(self, Self::System { .. })
-            && let Some(key) = Self::entry().and_then(|e| e.get_password().ok())
-            && !key.trim().is_empty()
-        {
-            return Some(key.trim().to_owned());
-        }
-        let key = std::fs::read_to_string(self.file()?).ok()?;
-        let key = key.trim();
-        (!key.is_empty()).then(|| key.to_owned())
-    }
-
-    /// Keeps `key` (trimmed), in the password store when there is one.
-    pub fn save(&self, key: &str) -> Result<Kept, String> {
-        let key = key.trim();
-        if key.is_empty() {
-            return self.forget().map(|()| Kept::PasswordStore);
-        }
-        if matches!(self, Self::System { .. })
-            && let Some(entry) = Self::entry()
-            && entry.set_password(key).is_ok()
-        {
-            // only one copy: none left behind in a file from before
-            if let Some(file) = self.file() {
-                let _ = std::fs::remove_file(file);
-            }
-            return Ok(Kept::PasswordStore);
-        }
-        let file = self
-            .file()
-            .ok_or("this computer has nowhere to keep the key")?;
-        write_private(file, key)?;
-        Ok(Kept::PrivateFile)
-    }
-
-    /// Forgets the key, wherever it was kept.
-    pub fn forget(&self) -> Result<(), String> {
-        if matches!(self, Self::System { .. })
-            && let Some(entry) = Self::entry()
-        {
-            let _ = entry.delete_credential();
-        }
-        match self.file() {
-            Some(file) if file.exists() => std::fs::remove_file(file)
-                .map_err(|e| format!("cannot remove {}: {e}", file.display())),
-            _ => Ok(()),
-        }
-    }
-}
-
-/// `text` written to `file` so only this user can read it.
-fn write_private(file: &Path, text: &str) -> Result<(), String> {
-    use std::io::Write as _;
-    if let Some(dir) = file.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| format!("cannot make {}: {e}", dir.display()))?;
-    }
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    options
-        .open(file)
-        .and_then(|mut f| f.write_all(text.as_bytes()))
-        .map_err(|e| format!("cannot save the key in {}: {e}", file.display()))
 }
 
 /// What a generation needs, gathered before it starts.
@@ -472,27 +358,6 @@ mod tests {
     fn borders_go_under_generated_borders() {
         let root = Path::new("/home/me/Documents/PowerWhittle");
         assert_eq!(folder(root), root.join("Generated").join("Borders"));
-    }
-
-    #[test]
-    fn a_key_kept_in_a_file_is_private_and_can_be_forgotten() {
-        let dir = temp("key");
-        let store = KeyStore::File(dir.join("google-key"));
-        assert_eq!(store.load(), None);
-        assert_eq!(store.save("  my-key \n"), Ok(Kept::PrivateFile));
-        assert_eq!(store.load().as_deref(), Some("my-key"));
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let mode = std::fs::metadata(dir.join("google-key"))
-                .unwrap()
-                .permissions()
-                .mode();
-            assert_eq!(mode & 0o077, 0, "only its owner may read it");
-        }
-        store.forget().unwrap();
-        assert_eq!(store.load(), None);
-        std::fs::remove_dir_all(dir).unwrap();
     }
 
     fn job(folder: &Path, depth_from: DepthFrom) -> Job {
