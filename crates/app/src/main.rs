@@ -42,6 +42,7 @@ mod form_sets;
 mod frame_rate;
 mod gadgets;
 mod generated;
+mod google_ai;
 mod gui;
 mod hints;
 mod icon_themes;

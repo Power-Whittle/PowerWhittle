@@ -23,6 +23,7 @@ powerwhittle-modules.workspace = true
 # every word the app shows, in the language picked, English where a pack has none
 powerwhittle-i18n.workspace = true
 powerwhittle-updater = { path = "../updater" }
+ureq = { version = "3", features = ["platform-verifier"] }
 powerwhittle-backup.workspace = true
 powerwhittle-machines = { path = "../machines" }
 powerwhittle-post = { path = "../post" }

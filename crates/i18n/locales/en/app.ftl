@@ -225,19 +225,15 @@ depth-addon-install = Install Depth Add-on
     .disabled = PowerWhittle has no settings folder to put it in
 
 # Generate Border: a repeating border made with the Borders add-on and the person's own Google key.
-border-google-title = Your Google key
+border-google-title = Google AI
 border-sent-to-google = Generate sends the style and your Details to Google, which draws the border and bills it to your own Google account. Nothing else from your job is sent.
-border-key = Google key
-    .tooltip = Your own Google AI Studio API key. It is kept in this computer's password store, never in your jobs or settings
-border-save-key = Save Key
-    .tooltip = Keep this key in this computer's password store for next time
-border-key-saved = Key saved in this computer's password store.
-border-key-saved-file = This computer has no password store, so the key is saved in a private file in PowerWhittle's settings folder.
-border-key-kept = Your Google key is saved on this computer.
-border-forget-key = Forget Key
-    .tooltip = Remove the key from this computer. You can type it in again at any time
-border-get-key = Get a free Google key
-border-needs-key = Type your Google key above and press Save Key first. Get one free from Google AI Studio.
+border-key-kept = Uses your Google AI key, saved on this computer.
+border-no-key = No Google AI key is saved yet. Add yours in Google AI Settings.
+border-pictures-left = Pictures left today: { $left }. Each border takes 2 (1 with the Depth add-on).
+border-google-settings = Google AI Settings…
+    .tooltip = Open Edit ▸ Options ▸ Google AI: your key, and how many pictures a day the tools may ask for
+border-needs-key = Add your Google AI key first: press Google AI Settings… above.
+border-limit-reached = Today's limit of Google AI pictures leaves { $left }, and this border needs { $asking }. Raise the limit in Google AI Settings…, or try again tomorrow.
 border-needs-addon = Generate Border needs the free Borders add-on (about 5 MB, downloaded once).
 border-needs-depth-addon = Depth from is set to the Depth add-on, which is not installed. Install it from Gadgets ▸ Add-ons, or set Depth from to Google.
 border-no-documents = This computer has no Documents folder to save the border in.

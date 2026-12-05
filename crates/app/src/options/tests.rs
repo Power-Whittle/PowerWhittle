@@ -294,6 +294,7 @@ fn they_load_back_as_saved_and_fill_gaps_with_defaults() {
             "Appearance",
             "Mouse and Shortcuts",
             "SpaceMouse",
+            "Google AI",
             "Updates",
             "Backups",
             "Bug Reports",

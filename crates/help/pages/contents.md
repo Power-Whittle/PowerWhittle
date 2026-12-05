@@ -70,6 +70,8 @@ a CNC machine cuts them with.
   taken out when you save, and how the bit gets across instead.
 - [Web API](help:web_api): let a program or script drive PowerWhittle, off until you
   switch it on in Options.
+- [Your Google AI key](help:google_ai): one key for every tool that draws with Google, kept
+  in your computer's password store, and a daily limit on the pictures they ask for.
 - [How long the job takes to cut](help:cutting_time): what the machining time counts, and
   the machine settings that make it match your machine.
 - [Keeping the computer responsive](help:performance): how much of the computer

@@ -39,6 +39,7 @@ mod form_tab_strip;
 mod gcode_view;
 mod generate_border;
 mod gestures_2d;
+mod google_ai_page;
 mod guide;
 mod handle_drag;
 mod held_keys;
@@ -730,6 +731,8 @@ pub(crate) struct CutCraftApp {
     photo_depth: photo_depth::PhotoDepth,
     /// Generate Border's key, and the border it is generating.
     border: generate_border::BorderForm,
+    /// The shared Google AI key and the day's picture tally (Options ▸ Google AI).
+    google_ai: google_ai_page::GoogleAiState,
     /// A slow job running off the window's thread, its progress shown over the window.
     busy: Option<crate::busy::Busy<CutCraftApp>>,
     /// How long a job may take before its progress is shown; quicker ones finish as if

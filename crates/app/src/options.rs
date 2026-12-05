@@ -75,6 +75,9 @@ pub struct Options {
     #[schemars(title = "SpaceMouse", extend("x-section" = true))]
     pub space_mouse: SpaceMouse,
     #[serde(default)]
+    #[schemars(title = "Google AI", extend("x-section" = true))]
+    pub google_ai: GoogleAi,
+    #[serde(default)]
     #[schemars(title = "Updates", extend("x-section" = true))]
     pub updates: Updates,
     #[serde(default)]
@@ -334,6 +337,7 @@ impl Default for Options {
             yagni: Yagni::default(),
             controls: Controls::default(),
             space_mouse: SpaceMouse::default(),
+            google_ai: GoogleAi::default(),
             updates: Updates::default(),
             backups: Backups::default(),
             bug_reports: BugReports::default(),

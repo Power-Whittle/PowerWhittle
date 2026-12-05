@@ -122,6 +122,7 @@ impl CutCraftApp {
             },
             photo_depth: super::photo_depth::PhotoDepth::default(),
             border: super::generate_border::BorderForm::default(),
+            google_ai: super::google_ai_page::GoogleAiState::default(),
             busy: None,
             wait_before_showing: crate::busy::SHOW_AFTER,
             addons: crate::addons::Addons::new(None),

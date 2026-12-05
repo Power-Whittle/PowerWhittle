@@ -1,6 +1,7 @@
 //! A module's tool as a command, like any built-in one: named, filed in its group, with a
 //! settings form, run by the module's program ([`crate::protocol`]).
 
+use crate::ai::AiShare;
 use crate::manifest::{FormKind, ToolDef};
 use crate::protocol::{self, Material, Request};
 use powerwhittle_core::document::{Document, Units};
@@ -49,6 +50,8 @@ pub struct ModuleTool {
     folder: PathBuf,
     settings: Settings,
     limit: Duration,
+    /// The shared Google AI key and allowance, for a module that `uses` them.
+    ai: Option<AiShare>,
 }
 
 impl ModuleTool {
@@ -91,7 +94,15 @@ impl ModuleTool {
             folder,
             settings,
             limit: protocol::TIME_LIMIT,
+            ai: None,
         }
+    }
+
+    /// The same tool, handed the Google AI key and allowance in `ai` on every run.
+    #[must_use]
+    pub fn with_ai(mut self, ai: AiShare) -> Self {
+        self.ai = Some(ai);
+        self
     }
 
     /// The same tool without the shortcut it suggested, when another action has it.
@@ -135,6 +146,36 @@ impl ModuleTool {
             .to_owned(),
             selection,
         }
+    }
+}
+
+impl ModuleTool {
+    /// The key and today's allowance put in `settings` for the program, or why the tool
+    /// can't run yet, before anything is sent anywhere.
+    fn hand_ai(&self, ai: &AiShare, settings: &mut Map<String, Value>) -> Result<(), CommandError> {
+        let state = ai
+            .read()
+            .map_or_else(|_| crate::ai::AiState::default(), |s| s.clone());
+        let Some(key) = state.key else {
+            return Err(CommandError::Failed(format!(
+                "The {} module draws with Google AI, so it needs your Google AI key. Add it in \
+                 Edit ▸ Options ▸ Google AI, then try again",
+                self.module
+            )));
+        };
+        if state.pictures_left == Some(0) {
+            return Err(CommandError::Failed(
+                "Today's limit of Google AI pictures is used up. Raise it in Edit ▸ Options ▸ \
+                 Google AI, or try again tomorrow"
+                    .into(),
+            ));
+        }
+        settings.insert(crate::ai::KEY.into(), Value::String(key));
+        settings.insert(
+            crate::ai::PICTURES_LEFT.into(),
+            state.pictures_left.map_or(Value::Null, Value::from),
+        );
+        Ok(())
     }
 }
 
@@ -185,7 +226,10 @@ impl DynCommand for ModuleTool {
         if self.meta.form == Form::Apply && picked.is_empty() {
             return Err(CommandError::NothingSelected);
         }
-        let request = self.request(doc, params);
+        let mut request = self.request(doc, params);
+        if let Some(ai) = &self.ai {
+            self.hand_ai(ai, &mut request.settings)?;
+        }
         let reply = match &self.runner {
             Runner::Program(program) => {
                 protocol::run(&self.module, program, &self.folder, &request, self.limit)
@@ -193,6 +237,16 @@ impl DynCommand for ModuleTool {
             Runner::Script(script) => protocol::run_script(&self.module, script, &request),
         }
         .map_err(CommandError::Failed)?;
+        // what it asked Google for is counted even when it then made nothing
+        if let Some(ai) = &self.ai
+            && reply.ai_pictures_made > 0
+            && let Ok(mut state) = ai.write()
+        {
+            state.made(reply.ai_pictures_made);
+        }
+        if let Some(why) = reply.error {
+            return Err(CommandError::Failed(why));
+        }
         if reply.vectors.is_empty() {
             return Err(CommandError::Failed(format!(
                 "The {} module made nothing. Check its settings and what is selected, and try \

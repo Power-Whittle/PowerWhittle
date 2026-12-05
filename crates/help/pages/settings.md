@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-05
 see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -7,8 +7,8 @@ see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, pe
 
 **Edit ▸ Options** holds PowerWhittle's settings, page by page down the left: how it looks,
 the mouse and shortcuts, toolpath previews, the [language](help:language), the
-[icons](help:icons), the settings of the [modules](help:addons) you installed, the Web
-API and more.
+[icons](help:icons), the settings of the [modules](help:addons) you installed, your
+[Google AI key](help:google_ai), the Web API and more.
 
 A change you make there does **not** take effect straight away. It waits until you press
 **Apply**, so you can try a few changes, look them over, and still back out.

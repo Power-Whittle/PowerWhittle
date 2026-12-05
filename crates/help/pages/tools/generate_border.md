@@ -1,11 +1,11 @@
 ---
-reviewed: 2026-12-03
-see-also: ornament, clipart_library, orientate_3d_model, decorative_relief, relief_from_photo, addons
+reviewed: 2026-12-05
+see-also: google_ai, ornament, clipart_library, orientate_3d_model, decorative_relief, relief_from_photo, addons
 ---
 
 ## Steps
 
-1. Generate Border makes one repeating length of picture-frame moulding in a style you pick, ready to carve. It needs the free Borders add-on and a Google key of your own.
+1. Generate Border makes one repeating length of picture-frame moulding in a style you pick, ready to carve. It needs the free Borders add-on and your own [Google AI key](help:google_ai), with billing turned on.
 
    ![Step 1](pictures/generate_border/step-1.png)
 
@@ -17,7 +17,7 @@ see-also: ornament, clipart_library, orientate_3d_model, decorative_relief, reli
 
    ![Step 3](pictures/generate_border/step-3.png)
 
-4. Type your Google key, press **Save Key**, then press **Generate**. It takes about half a minute.
+4. The first time, press **Google AI Settings…** and save your Google AI key there (see [Your Google AI key](help:google_ai)). Then press **Generate**. It takes about half a minute.
 
    ![Step 4](pictures/generate_border/step-4.png)
 
@@ -64,17 +64,15 @@ Under **Depth**:
 - **Smoothing**: smooths the small steps between greys so the carving isn't terraced.
 - **Seam blend**: how far in from each end the two ends are blended to meet.
 
-## Your Google key
+## Your Google AI key
 
-The pictures are drawn by Google's image model, using a key of your own. Get one free from
-Google AI Studio (the form's **Get a free Google key** link opens the page), paste it into the
-**Google key** box and press **Save Key**.
+The pictures are drawn by Google's image model, using your own key. Every tool that draws with
+Google shares one key, saved in **Edit ▸ Options ▸ Google AI**: the form's
+**Google AI Settings…** button opens that page. See [Your Google AI key](help:google_ai) for
+how to get one, where it is kept, and Test Key.
 
-- The key is kept in your computer's password store (Windows Credential Manager, the macOS
-  Keychain, or the Linux keyring). If the computer has none, it goes in a private file in
-  PowerWhittle's settings folder that only you can read.
-- It is never saved in your jobs, your settings, exports or bug reports.
-- **Forget Key** removes it from this computer.
+- The form says whether a key is saved, and how many pictures today's limit leaves. A border
+  takes two (the picture and its depth), or one when the Depth add-on works out the depth.
 - Generating sends Google only the style and your Details. Google bills what you generate
   to your own account; PowerWhittle charges nothing.
 
@@ -88,6 +86,8 @@ use [Add-ons](help:addons).
 
 What went wrong shows in red at the foot of the form. The usual ones:
 
-- **No key**: type your key and press Save Key.
+- **No key**: press Google AI Settings… and save your key there.
+- **Today's limit is used up**: raise Pictures a day, at most, in Google AI Settings…, or try
+  again tomorrow.
 - **Google turned the key down**: check it in Google AI Studio, then save it again.
 - **Google would not draw it**: some words are refused. Change your Details and try again.
