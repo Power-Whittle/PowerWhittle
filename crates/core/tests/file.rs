@@ -176,7 +176,7 @@ fn a_bring_over_cut_short_is_finished_next_start_keeping_what_the_new_folder_has
     // a start that failed part way, after which the log made the new folder, and a pack
     // copied in by hand before the first start
     std::fs::create_dir_all(new.join("addons/ru")).unwrap();
-    std::fs::write(new.join("cut-craft.log"), "log").unwrap();
+    std::fs::write(new.join("powerwhittle.log"), "log").unwrap();
     std::fs::write(new.join("addons/ru/main.ftl"), "new pack").unwrap();
     assert!(bring_over_settings(&base).unwrap());
     assert_eq!(

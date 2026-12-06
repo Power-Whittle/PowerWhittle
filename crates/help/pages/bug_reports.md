@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-05
 see-also: settings, updates, contents, language
 ---
 
@@ -94,6 +94,37 @@ off and press **Apply**, and:
   for one report), and
 - a crash log sent by itself carries only the crash and its log. It says whether the
   computer runs Windows, macOS or Linux, and nothing more about it.
+
+## Where the log is kept
+
+PowerWhittle writes what it does to `powerwhittle.log` in its settings folder:
+
+| Computer | Folder |
+| --- | --- |
+| Windows | `%APPDATA%\powerwhittle` |
+| Mac | `~/Library/Application Support/powerwhittle` |
+| Linux | `~/.config/powerwhittle` (`$XDG_CONFIG_HOME/powerwhittle` if you set `XDG_CONFIG_HOME`) |
+
+The last five runs are kept: this run's in `powerwhittle.log`, the one before in
+`powerwhittle.1.log`, and so on up to `powerwhittle.4.log`. When something goes wrong (an
+error, a crash, or a bug you report), PowerWhittle also saves an `error-<date and time>.log`
+beside them with more detail about what led up to it; the newest ten are kept. Access tokens
+and keys, such as the Web API's token and your Google AI key, are never written to any of
+them.
+
+## Watching the log
+
+Started from a terminal, PowerWhittle keeps quiet there. Two options change that, for that
+run only:
+
+- `-n` (or `--no-quiet`) shows the log in the terminal as it is written.
+- `-v N` (or `--verbosity N`) sets how much is written, from 0 to 5: 0 errors only, 1
+  warnings too, 2 what PowerWhittle does (the usual), 3 more detail, 4 that and every step of
+  the toolpath, G-code and relief calculations, 5 that and every step of the tools and
+  screens too.
+
+For example, `powerwhittle -n -v 3` shows the detail as you work. `powerwhittle --help` lists
+every option.
 
 ## Related
 

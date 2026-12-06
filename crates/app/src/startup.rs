@@ -24,8 +24,46 @@ pub enum Start {
     App(Option<PathBuf>),
 }
 
-/// What the arguments after the program's name ask for.
-pub fn parse(mut args: impl Iterator<Item = String>) -> Start {
+/// How the log runs, from the command line.
+#[derive(Debug, Default, PartialEq)]
+pub struct Logging {
+    /// `-n`, `--no-quiet`: log lines shown on the terminal as they come, not only written.
+    pub echo: bool,
+    /// `-v N`, `--verbosity N`: how much is written this run, 0 (errors) to 5 (the tools'
+    /// and calculations' every step); `None` leaves it to `POWERWHITTLE_LOG`.
+    pub verbosity: Option<u8>,
+}
+
+/// The highest `-v`.
+pub const MOST_VERBOSE: u8 = 5;
+
+/// What the arguments after the program's name ask for, and how the log runs; or what is
+/// wrong with them (to print with the usage).
+pub fn parse(mut args: impl Iterator<Item = String>) -> Result<(Start, Logging), String> {
+    let mut logging = Logging::default();
+    let mut rest = Vec::new();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "-n" | "--no-quiet" => logging.echo = true,
+            "-v" | "--verbosity" => {
+                let n = args.next().unwrap_or_default();
+                logging.verbosity = Some(
+                    n.parse()
+                        .ok()
+                        .filter(|n| *n <= MOST_VERBOSE)
+                        .ok_or_else(|| {
+                            format!("{arg} takes a number from 0 to {MOST_VERBOSE}, not \"{n}\"")
+                        })?,
+                );
+            }
+            _ => rest.push(arg),
+        }
+    }
+    Ok((start(rest.into_iter()), logging))
+}
+
+/// What the arguments other than the log's ask for.
+fn start(mut args: impl Iterator<Item = String>) -> Start {
     match args.next().as_deref() {
         Some("--version" | "-V") => Start::Version,
         Some("--help" | "-h") => Start::Help,
@@ -56,10 +94,15 @@ pub fn version() -> String {
 /// What `--help` prints.
 pub fn help() -> String {
     format!(
-        "{}\n\nUsage: cut-craft [OPTION | FILE]\n\n  \
+        "{}\n\nUsage: powerwhittle [-n] [-v N] [OPTION | FILE]\n\n  \
          (nothing)            open PowerWhittle\n  \
-         FILE                 open PowerWhittle with FILE (a job opens; a drawing is imported\n  \
-                              into a new job, made with Job Setup)\n  \
+         FILE                 open PowerWhittle with FILE (a job opens; a drawing is imported\n                       \
+         into a new job, made with Job Setup)\n  \
+         -n, --no-quiet       show the log on the terminal as it is written\n  \
+         -v, --verbosity N    write this much to the log, this run only: 0 errors, 1 warnings,\n                       \
+         2 news (the usual), 3 detail, 4 the toolpath, G-code and relief\n                       \
+         calculations' every step, 5 the tools' and screens' too\n                       \
+         (overrides POWERWHITTLE_LOG)\n  \
          -V, --version        print the version and stop\n  \
          -h, --help           print this and stop\n  \
          --screenshots [DIR]  save the README's pictures in DIR (docs/screenshots)\n  \
@@ -256,6 +299,66 @@ mod tests {
             .map(ToString::to_string)
             .collect::<Vec<_>>()
             .into_iter()
+    }
+
+    /// What `args` start, the log's options aside.
+    fn parse(args: impl Iterator<Item = String>) -> Start {
+        super::parse(args).unwrap().0
+    }
+
+    #[test]
+    fn no_quiet_and_verbosity_set_the_log_beside_anything_else() {
+        assert_eq!(
+            super::parse(args(&[])),
+            Ok((Start::App(None), Logging::default())),
+            "quiet, and the level left to POWERWHITTLE_LOG"
+        );
+        for no_quiet in ["-n", "--no-quiet"] {
+            assert_eq!(
+                super::parse(args(&[no_quiet, "drawing.ccjob"])),
+                Ok((
+                    Start::App(Some("drawing.ccjob".into())),
+                    Logging {
+                        echo: true,
+                        verbosity: None
+                    }
+                ))
+            );
+        }
+        for n in 0..=MOST_VERBOSE {
+            let n = n.to_string();
+            for verbosity in ["-v", "--verbosity"] {
+                assert_eq!(
+                    super::parse(args(&[verbosity, &n])).map(|(_, l)| l.verbosity),
+                    Ok(n.parse().ok()),
+                    "{verbosity} {n}"
+                );
+            }
+        }
+        assert_eq!(
+            super::parse(args(&["--screenshots", "out", "-v", "3", "-n"])),
+            Ok((
+                Start::Screenshots("out".into()),
+                Logging {
+                    echo: true,
+                    verbosity: Some(3)
+                }
+            ))
+        );
+    }
+
+    #[test]
+    fn a_verbosity_out_of_range_or_missing_is_refused() {
+        for bad in [
+            &["-v", "6"][..],
+            &["-v", "-1"],
+            &["--verbosity", "loud"],
+            &["-v"],
+        ] {
+            let why = super::parse(args(bad)).expect_err(&format!("{bad:?}"));
+            assert!(why.contains("a number from 0 to 5"), "{why}");
+        }
+        assert!(help().contains("--verbosity N") && help().contains("--no-quiet"));
     }
 
     #[test]

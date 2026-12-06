@@ -71,7 +71,14 @@ mod words;
 fn main() {
     // the command line first: --version and --help print and stop, touching nothing (a closed
     // pipe or, on Windows, no console to print to is no reason to panic)
-    let (shots, open) = match startup::parse(std::env::args().skip(1)) {
+    let (start, logging) = match startup::parse(std::env::args().skip(1)) {
+        Ok(parsed) => parsed,
+        Err(why) => {
+            eprint!("{why}\n\n{}", startup::help());
+            std::process::exit(2);
+        }
+    };
+    let (shots, open) = match start {
         startup::Start::Version => return startup::print(&format!("{}\n", startup::version())),
         startup::Start::Help => return startup::print(&startup::help()),
         startup::Start::Screenshots(dir) => (Some(app::Pictures::Readme(dir)), None),
@@ -82,7 +89,11 @@ fn main() {
     // anything reads them (the log saying how comes once the log is set up)
     let brought = powerwhittle_core::file::bring_over_old_settings();
     // the log and, on a panic, the crash log the next start offers to report
-    powerwhittle_bug_report::logs::install(files::config_dir().as_deref());
+    powerwhittle_bug_report::logs::install(
+        files::config_dir().as_deref(),
+        logging.echo,
+        logging.verbosity,
+    );
     match brought {
         Ok(true) => log::info!("settings brought over from the Cut Craft settings folder"),
         Ok(false) => {}
