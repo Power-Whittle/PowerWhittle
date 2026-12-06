@@ -375,7 +375,7 @@ fn pausing_for_tools_swaps_a_tool_changer_for_a_stop_to_change_by_hand() {
     // one without any bit change gets one
     let plain = Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-             begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
+             begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
              begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
     )
     .unwrap();
@@ -510,7 +510,7 @@ fn a_post_writing_its_own_letters_still_gets_them_at_a_pause() {
         "POST_NAME = \"Bare (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
          VAR X_POSITION = [X|C||1.3]\nVAR Y_POSITION = [Y|C||1.3]\nVAR Z_POSITION = [Z|C||1.3]\n\
          VAR DWELL_TIME = [DWELL|A||1.1]\n\
-         begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 X[X] Y[Y] Z[Z]\"\n\
+         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 X[X] Y[Y] Z[Z]\"\n\
          begin FEED_MOVE\n\"G1 X[X] Y[Y] Z[Z]\"\n",
     )
     .unwrap();
@@ -531,7 +531,7 @@ fn the_spin_up_waits_after_spindle_on_when_the_tool_change_does_not_start_it() {
     let post = Post::parse(
         "POST_NAME = \"Own pause (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
          VAR SPINDLE_SPEED = [S|A|S|1.0]\n\
-         begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
+         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
          begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n\
          begin TOOLCHANGE\n\"M5\"\n\"(change to [TOOLNAME])\"\n\"M0\"\n\
          begin SPINDLE_ON\n\"[S] M3\"\n",
@@ -560,6 +560,7 @@ fn the_spin_up_waits_after_spindle_on_when_the_tool_change_does_not_start_it() {
 fn inch_posts_convert_positions_and_feeds() {
     let post = BASIC
         .replace(r#"UNITS = "MM""#, r#"UNITS = "INCHES""#)
+        .replace("G21 G90", "G20 G90")
         .replace("[X|A|X|1.3]", "[X|A|X|1.4]");
     let lines = render(&post, vec![toolpath("P", "T")]);
     assert!(
@@ -748,7 +749,7 @@ fn posts_may_define_blocks_cut_craft_never_writes() {
 
 #[test]
 fn variables_without_a_var_line_print_in_default_formats() {
-    let post = "POST_NAME = \"Bare\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\nLINE_ENDING = \"[13][10]\"\nbegin HEADER\n\"[S] M3 [XLENGTH]\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\nbegin FEED_MOVE\n\"G1 [X] [Y] [Z] [F]\"\n";
+    let post = "POST_NAME = \"Bare\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\nLINE_ENDING = \"[13][10]\"\nbegin HEADER\n\"[S] M3 [XLENGTH]\"\n\"G21 G90\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\nbegin FEED_MOVE\n\"G1 [X] [Y] [Z] [F]\"\n";
     let lines = render(post, vec![toolpath("P", "T")]);
     assert_eq!(
         lines[0], "18000 M3 600.000",
@@ -825,7 +826,7 @@ fn notes_go_under_the_header_as_comments_only_when_asked() {
     );
     assert_eq!(at[notes + 1..notes + 3], ["(Setup)", "(- clamp [corners])"]);
     // a post whose header comments with ; gets ; comments
-    let post = "POST_NAME = \"Semi\"\nFILE_EXTENSION = \"gcode\"\nUNITS = \"MM\"\nLINE_ENDING = \"[13][10]\"\nbegin HEADER\n\"; top\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\nbegin FEED_MOVE\n\"G1 [X] [Y] [Z] [F]\"\n";
+    let post = "POST_NAME = \"Semi\"\nFILE_EXTENSION = \"gcode\"\nUNITS = \"MM\"\nLINE_ENDING = \"[13][10]\"\nbegin HEADER\n\"; top\"\n\"G21 G90 M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\nbegin FEED_MOVE\n\"G1 [X] [Y] [Z] [F]\"\n";
     let text = render(post, &doc, &lines);
     assert!(text.contains("; Job notes:\r\n; Setup\r\n"), "{text}");
 }

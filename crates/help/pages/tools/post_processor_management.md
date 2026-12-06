@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-23
+reviewed: 2026-12-05
 see-also: save_toolpaths, check_tool_changer, job_setup, rotary_firmware
 ---
 
@@ -57,6 +57,22 @@ name or notes mention. If that is wrong, or it names no controller (it then show
 
 This only changes how the filters see the post, never the post itself. Corrections are kept
 in `capabilities.json` in your custom posts' folder.
+
+### When a post is refused
+
+PowerWhittle refuses a post, and says why, if its G-code could move the machine somewhere the
+preview does not show. Its **HEADER** block must do three things before the first cut:
+
+- **Set the units its `UNITS` line names:** `G21` for millimetres, `G20` for inches. A
+  millimetre post with `G20` anywhere in it would make every move 25.4 times too long.
+- **Set absolute positions:** `G90`. A block that switches to `G91` (incremental) must switch
+  back to `G90` before it ends. `G91.1`, for arc centres, is fine.
+- **Start the spindle:** `M3` or `M4`, with its speed. A **TOOLCHANGE** that stops the
+  spindle (`M5`) must start it again, or leave that to a **SPINDLE_ON** block. A laser post may
+  start in its **JET_TOOL_ON** block instead.
+
+To use a refused post, open it in a text editor, add the missing line to its **HEADER**, and
+install it again.
 
 Saving with the post your machine uses is covered in [Save Toolpaths](help:save_toolpaths); a
 rotary job is set up in [Job Setup](help:job_setup).

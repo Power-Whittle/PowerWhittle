@@ -451,7 +451,7 @@ fn saved_files_are_named_per_toolpath_and_need_a_tool_changing_post_for_two_tool
     // a post without bit changes refuses a file mixing end mill and V-bit
     let no_changes = Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-             begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
+             begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
              begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
     )
     .unwrap();
@@ -730,7 +730,7 @@ fn export_writes_the_format() {
     assert!(fs::read_to_string(&path).unwrap().contains("<svg"));
 }
 
-const POST: &str = "POST_NAME = \"Test post\"\nFILE_EXTENSION = \"tap\"\nVAR X_POSITION = [X|A|X|1.1]\nbegin RAPID_MOVE\n\"G0 [X]\"\nbegin FEED_MOVE\n\"G1 [X]\"\n";
+const POST: &str = "POST_NAME = \"Test post\"\nFILE_EXTENSION = \"tap\"\nVAR X_POSITION = [X|A|X|1.1]\nbegin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X]\"\nbegin FEED_MOVE\n\"G1 [X]\"\n";
 
 #[test]
 fn recent_files_put_the_latest_first_once_and_keep_four() {
