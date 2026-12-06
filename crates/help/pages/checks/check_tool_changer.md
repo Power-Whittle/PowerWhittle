@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-05
 see-also: checks_before_cutting, check_tool_numbers
 ---
 
@@ -24,7 +24,7 @@ controllers, carry on with whatever bit it is holding.
 ## How to fix it
 
 Load the bit into a slot in **Machine Configuration**. If you change bits by hand, pick
-**Separate file for each bit** or **One file, pause to change the bit** instead. If the
+**Separate file for each bit** or **One file, the sender changes the bit (M6)** instead. If the
 bit is no longer in the Bit Library, pick it again with the toolpath's **Select…**.
 
 Without a tool changer this check says *not checked: you change the bits*.

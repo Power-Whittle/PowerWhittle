@@ -1,6 +1,6 @@
-+ PowerWhittle's post for hobby routers on grbl (grbl 1.1, grblHAL), inches, tools changed
-+ by hand: grbl refuses M6, so a tool change stops the spindle and pauses (M0) for the
-+ new tool, to be resumed from the sender once it is in and zeroed.
++ PowerWhittle's post for hobby routers on grbl (grbl 1.1, grblHAL), inches. A bit change is
++ M6 with the bit number, carried out by the sender or controller (gSender's tool change
++ options, grblHAL's tool change mode): standard grbl does not carry out M6 itself.
 + Straight: lines only, for controllers without arcs.
 + Made from this controller's Arcs post: change the two together.
 
@@ -9,6 +9,7 @@
 + ========== ========== ==========================================
 + PowerWhittle  2026-10-27 First version: arcs, tool change by hand (M0)
 + PowerWhittle  2026-10-31 Dwell written as G4
++ PowerWhittle  2026-12-05 Bit change is M6 for the sender or controller; no spin-up wait
 
 POST_NAME = "PowerWhittle GRBL Straight (inch) (*.nc)"
 FILE_EXTENSION = "nc"
@@ -43,7 +44,6 @@ begin HEADER
 "(First tool [T]: [TOOLNAME], fitted and zeroed before starting)"
 "(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
 "[S] M3"
-"G4 P3"
 
 begin INITIAL_RAPID_MOVE
 "G0 [X] [Y]"
@@ -61,11 +61,9 @@ begin FEED_MOVE
 begin TOOLCHANGE
 "G0 [SAFEZ]"
 "M5"
-"(Change to [T]: [TOOLNAME], zero it, then resume)"
-"M0"
+"M6 [T]"
 "(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
 "[S] M3"
-"G4 P3"
 
 begin NEW_SEGMENT
 "(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"

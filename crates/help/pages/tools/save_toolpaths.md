@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-05
 see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, rotary_machining_toolpath
 ---
 
@@ -62,18 +62,24 @@ Under **Bit Changes**, Save Toolpaths offers three ways to save a job that uses 
   setting Z zero between files.
 - **Tool changer (ATC)**: one file, and the tool changer swaps the bits. You can only pick
   it when the machine has a tool changer set up in Machine Configuration.
-- **One file, pause to change the bit**: one file that lifts the bit, stops the spindle and
-  pauses (`M0`) at each change. Change the bit, set Z zero, then resume. Standard GRBL cannot
-  jog while paused, so use separate files there.
+- **One file, the sender changes the bit (M6)**: one file, and each bit change is the post's
+  own, `M6` with the bit number. Your sender or controller carries it out: it stops, says
+  which bit to fit, and lets you set Z zero (gSender's settings for bit changes, a FluidNC macro
+  for `M6`). Standard GRBL refuses `M6` itself, so use this there only with a sender that
+  carries out bit changes.
+
+PowerWhittle writes what to cut and with which bit; how the machine does it is the
+machine's. The file has no wait for the spindle to come up to speed (set it in your
+controller, such as FluidNC's `spinup_ms`) and no trip to a bit change position (your sender
+or controller takes the head there), so the same file runs on any machine with that post.
 
 The toolpaths are cut in the order they are listed, unless **Group by bit** is on for the
 machine: then each bit's toolpaths are cut together, and the checks before cutting list the new
-order for you to look over before cutting. A new file (or a pause) starts each time the bit
-changes, so toolpaths next to each other that use the same bit share it.
+order for you to look over before cutting. A new file (or a bit change) starts each time the
+bit changes, so toolpaths next to each other that use the same bit share it.
 
-What Save Toolpaths starts on, where a pause takes the head, how long the spindle gets to come
-up to speed, and **Group by bit** (cut each bit's toolpaths together) are set for each machine
-in **Machine ▸ Machine Configuration ▸ Bit Changes**. See
+What Save Toolpaths starts on and **Group by bit** (cut each bit's toolpaths together) are set
+for each machine in **Machine ▸ Machine Configuration ▸ Bit Changes**. See
 [Bit changes you can make](help:check_bit_changes) for each setting and for what the checks
 remind you about.
 

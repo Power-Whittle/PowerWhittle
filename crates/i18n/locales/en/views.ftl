@@ -45,7 +45,7 @@ views-machine-files = Machine Files…
 views-machine-and-post-processor = Machine and post-processor
 views-merge-toolpaths-in-a-row = Merge toolpaths in a row that use the same bit
 views-new-jobs-start-with-these = New jobs start with these settings
-views-one-file-pause-to-change = One file, pause to change the bit
+views-one-file-the-sender-changes = One file, the sender changes the bit (M6)
 views-one-file-the-machine-s = One file; the machine's tool changer changes the bits
 views-open-labels-to-print = Open Labels to Print
 views-opens-the-labels-in-your = Opens the labels in your web browser; print them from there
@@ -94,7 +94,7 @@ views-move-the-earlier-files-into = Move the earlier files into a dated folder u
 views-no-tool-changer-is-set = No tool changer is set up: pick or add your machine, and give it the tool changer's slots in Machine Configuration
 views-on-a-label-printer-turn = On a label printer, turn off the browser's headers and footers and set the margins to None when printing.
 views-save-the-files-straight-onto = Save the files straight onto the machine, in this project's own folder there
-views-the-machine-stops-m0-at = The machine stops (M0) at each bit change; change the bit, set Z zero, then resume. Some controllers (GRBL among them) cannot jog while stopped, which makes setting Z zero hard: use separate files there
+views-each-bit-change-is-m6 = Each bit change is the post's M6 with the bit number. Your sender or controller carries it out and says when to change the bit and set Z zero (gSender's settings for bit changes, a FluidNC macro for M6)
 views-the-project-s-sheet-to = The project's sheet to print or keep by the machine: material, origin, bits, toolpaths in order and the files to run, saved beside them
 views-toolpaths-next-to-each-other = Toolpaths next to each other in the list that use the same bit go in one file. The cutting order never changes
 # Save Toolpaths' files. $number counts from 1; $toolpaths is their names, with their bits.

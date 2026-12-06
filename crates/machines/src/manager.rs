@@ -4,7 +4,7 @@
 
 use crate::capabilities::{Capabilities, CapabilityDb, Family, Filter, Moves};
 use crate::library::{Entry, Library, Source};
-use crate::machine::{ChangePosition, Firmware, HandChanges, Machine, Machines, NO_A_AXIS};
+use crate::machine::{Firmware, HandChanges, Machine, Machines, NO_A_AXIS};
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_bug_report::number::Number;
@@ -967,14 +967,13 @@ pub fn tool_changer(
 }
 
 /// Bit Changes: how a job with several bits is saved without a tool changer (a file for
-/// each bit, or one file that pauses), where a pause takes the head and how long the
-/// spindle gets to come up to speed, and Group by bit, which cuts each bit's toolpaths
-/// together. Folded to one line saying how bits are changed.
+/// each bit, or one file whose bit changes the sender carries out), and Group by bit, which
+/// cuts each bit's toolpaths together. Folded to one line saying how bits are changed.
 fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
     let how = match (machine.slots.is_empty(), machine.hand_changes) {
         (false, _) => "by the tool changer",
         (true, HandChanges::SeparateFiles) => "a separate file for each bit",
-        (true, HandChanges::Pause) => "one file that pauses",
+        (true, HandChanges::BySender) => "one file, the sender changes them",
     };
     let grouped = if machine.group_by_bit { "yes" } else { "no" };
     egui::CollapsingHeader::new(powerwhittle_i18n::tr!(
@@ -988,25 +987,9 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
             hand_changes(ui, machine);
         } else {
             ui.weak(powerwhittle_i18n::t!(
-                "The tool changer changes the bits; a pause chosen in Save Toolpaths uses these:"
+                "The tool changer changes the bits: each change is the post's M6"
             ));
         }
-        change_position(ui, machine);
-        ui.horizontal(|ui| {
-            ui.label(powerwhittle_i18n::t!("Spindle spin-up after a pause"));
-            ui.add(
-                Number::new(&mut machine.spin_up)
-                    .range(0.0..=120.0)
-                    .max_decimals(1)
-                    .suffix(" s")
-                    .name("Spindle spin-up"),
-            )
-            .on_hover_hint(powerwhittle_i18n::t!(
-                "How long the machine waits for the spindle to come up to speed before \
-                     cutting again; 0 keeps the post's own wait (3 s in PowerWhittle's posts). \
-                     It is written in the units the post gives its dwells"
-            ));
-        });
         ui.checkbox(
             &mut machine.group_by_bit,
             powerwhittle_i18n::t!("Group by bit"),
@@ -1020,7 +1003,8 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
 }
 
 /// What Save Toolpaths starts on for a job with several bits on a machine without a tool
-/// changer: a file for each bit, or one file that pauses (warned on standard GRBL).
+/// changer: a file for each bit, or one file whose bit changes (the post's M6) the sender
+/// carries out (warned on standard GRBL, which refuses M6 itself).
 fn hand_changes(ui: &mut egui::Ui, machine: &mut Machine) {
     ui.label(powerwhittle_i18n::t!(
         "When a job uses more than one bit, save it as:"
@@ -1036,75 +1020,23 @@ fn hand_changes(ui: &mut egui::Ui, machine: &mut Machine) {
     ));
     ui.radio_value(
         &mut machine.hand_changes,
-        HandChanges::Pause,
-        powerwhittle_i18n::t!("One file that pauses at each bit change"),
+        HandChanges::BySender,
+        powerwhittle_i18n::t!("One file, the sender changes the bits (M6)"),
     )
     .on_hover_hint(powerwhittle_i18n::t!(
-        "The machine stops (M0) at each change; change the bit, set Z zero, then resume. \
-         Standard GRBL cannot jog while paused, so use separate files there"
+        "Each bit change is the post's M6 with the bit number. Your sender or controller \
+         carries it out and says when to change the bit and set Z zero (gSender's settings \
+         for bit changes, a FluidNC macro for M6)"
     ));
-    if machine.hand_changes == HandChanges::Pause && machine.cannot_jog_when_paused() {
+    if machine.hand_changes == HandChanges::BySender && machine.refuses_m6() {
         ui.colored_label(
             ui.visuals().warn_fg_color,
             powerwhittle_i18n::t!(
-                "⚠ Standard GRBL cannot jog while paused, so setting Z zero at a pause is hard. \
+                "⚠ Standard GRBL refuses M6 itself: set your sender to carry out bit changes. \
              Pick the firmware above if yours is not standard GRBL"
             ),
         );
     }
-}
-
-/// Go to a bit change position at each pause, and where: X and Y from the job's X0 Y0, Z
-/// above the material.
-fn change_position(ui: &mut egui::Ui, machine: &mut Machine) {
-    let (per, unit) = if machine.inches {
-        (INCH, " in")
-    } else {
-        (1.0, " mm")
-    };
-    let mut moving = machine.change_position.is_some();
-    if ui
-        .checkbox(
-            &mut moving,
-            powerwhittle_i18n::t!("Go to a bit change position at each pause"),
-        )
-        .on_hover_hint(powerwhittle_i18n::t!(
-            "Off: the bit lifts straight up to the safe Z, often over the work. On: the head \
-             also goes to this spot, out of the way, to change the bit"
-        ))
-        .changed()
-    {
-        machine.change_position = moving.then(|| ChangePosition {
-            z: 50.0,
-            ..ChangePosition::default()
-        });
-    }
-    let Some(position) = machine.change_position.as_mut() else {
-        return;
-    };
-    egui::Grid::new("bit_change_position")
-        .num_columns(2)
-        .show(ui, |ui| {
-            let across = "From the job's X0 Y0";
-            let up = "Above the top of the material; never lower than the safe Z";
-            for (label, value, hint) in [
-                ("X", &mut position.x, across),
-                ("Y", &mut position.y, across),
-                ("Z", &mut position.z, up),
-            ] {
-                ui.label(label).on_hover_hint(hint);
-                let mut shown = *value / per;
-                let field = Number::new(&mut shown)
-                    .speed(1.0 / per)
-                    .max_decimals(3)
-                    .suffix(unit)
-                    .name(label);
-                if ui.add(field).on_hover_hint(hint).changed() {
-                    *value = shown * per;
-                }
-                ui.end_row();
-            }
-        });
 }
 
 /// Keep-Out Zones: rectangles of the bed no toolpath of any job may pass over, such as

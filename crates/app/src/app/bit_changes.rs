@@ -1,7 +1,8 @@
 //! Checks before cutting for a job's bit changes (Bit changes you can make): Z zero set
-//! again with each bit changed by hand, a pause the controller can be zeroed at, and the
-//! cutting order Group by bit makes. Worked out from the job, the machine and the plan,
-//! beside the checks [`powerwhittle_core::preflight`] makes of the cutting itself.
+//! again with each bit changed by hand, a controller that refuses the post's bit change
+//! (`M6`) left to the sender, and the cutting order Group by bit makes. Worked out from the
+//! job, the machine and the plan, beside the checks [`powerwhittle_core::preflight`] makes of
+//! the cutting itself.
 
 use super::{EntityId, files};
 use powerwhittle_core::document::{Document, ZZero};
@@ -42,8 +43,8 @@ pub(super) fn findings(
         ZZero::MachineBed if doc.job.rotary.is_some() => "on the turning axis",
         ZZero::MachineBed => "on the bed",
     };
-    let how = if changes == files::ToolChanges::Pause {
-        "at each pause"
+    let how = if changes == files::ToolChanges::BySender {
+        "at each bit change"
     } else {
         "before running each file"
     };
@@ -57,14 +58,14 @@ pub(super) fn findings(
             bits.join(", then ")
         ),
     ));
-    if changes == files::ToolChanges::Pause && machine.is_some_and(Machine::cannot_jog_when_paused)
-    {
+    if changes == files::ToolChanges::BySender && machine.is_some_and(Machine::refuses_m6) {
         found.push(Finding::warning(
             Check::BitChanges,
-            "One file that pauses is chosen, but standard GRBL cannot jog while paused at \
-             M0, so you cannot move the new bit down to set Z zero. Choose Separate file \
-             for each tool, or pick the controller's firmware in Machine Configuration if \
-             it is not standard GRBL"
+            "One file is chosen, with each bit change the post's M6, but standard GRBL \
+             refuses M6 itself: set your sender to carry out bit changes (gSender's \
+             settings for bit changes) before running it. Or choose Separate file for each tool, or \
+             pick the controller's firmware in Machine Configuration if it is not standard \
+             GRBL"
                 .to_owned(),
         ));
     }

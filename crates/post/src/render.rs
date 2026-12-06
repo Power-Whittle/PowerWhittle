@@ -83,14 +83,14 @@ impl Post {
             v.tool(&toolpath.tool, number(&toolpath.tool.name));
             match previous_tool {
                 Some(t) if t != toolpath.tool.name => {
+                    // the post's own bit change, carried out by the controller or sender;
+                    // how long the spindle takes to come up to speed is the machine's to say
                     out.block("TOOLCHANGE", &v);
                     out.block("SPINDLE_ON", &v);
-                    // a pause whose bit change leaves starting the spindle to SPINDLE_ON
-                    // waits for it here, once it is turning
-                    out.block(super::AFTER_SPINDLE_ON, &v);
-                    // the new bit has just been zeroed by hand, so the machine's height is
-                    // unknown: print every value again, Z above all, rather than leave the
-                    // first rapid to travel sideways at whatever height the bit was left
+                    // the new bit may have been zeroed again, or the controller or sender
+                    // may have moved the head, so the machine's height is unknown: print
+                    // every value again, Z above all, rather than leave the first rapid to
+                    // travel sideways at whatever height the bit was left
                     out.last.clear();
                     // lift straight up to the height the last toolpath left at before any
                     // sideways move: only Z changes, so print X and Y only if the post
@@ -104,12 +104,10 @@ impl Post {
                     out.value("X", &v);
                     out.value("Y", &v);
                     out.block("RAPID_MOVE", &v);
-                    // the pause took the head to the change position, not where the last
-                    // toolpath ended: the next move prints X and Y whatever they were
-                    if self.park.is_some() {
-                        out.last.remove("X");
-                        out.last.remove("Y");
-                    }
+                    // the controller or sender may have taken the head elsewhere to change
+                    // the bit: the next move prints X and Y whatever they were
+                    out.last.remove("X");
+                    out.last.remove("Y");
                 }
                 Some(_) => {
                     out.block("NEW_SEGMENT", &v);
@@ -621,15 +619,6 @@ impl Post {
         ] {
             v.numbers.insert(label, value);
         }
-        // a bit change's position: never below the safe Z, so going there clears the work
-        if let Some([x, y, z]) = self.park {
-            v.numbers.insert("PARKX", x);
-            v.numbers.insert("PARKY", y);
-            v.numbers.insert("PARKZ", job.machine_z(z).max(safe));
-        }
-        v.numbers.insert("SPINUP", self.spin_up);
-        v.texts
-            .insert("SPINUP_SECONDS", super::seconds(self.spin_up));
         let text = |s: Option<&std::ffi::OsStr>| s.map(|s| s.to_string_lossy().into_owned());
         let shown = |p: Option<&Path>| p.map(|p| p.display().to_string());
         for (label, value) in [
