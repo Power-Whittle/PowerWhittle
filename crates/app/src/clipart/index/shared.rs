@@ -1,5 +1,5 @@
-//! The index kept in each library folder (Options ▸ Library ▸ Keep the Library index ▸ In
-//! each library folder), so computers sharing a network folder share it. Each computer
+//! The index kept in each library folder's sidecar (always, now), so it goes with the folder
+//! and computers sharing a network folder share it. Each computer
 //! writes only its own file, `.powerwhittle-library/<computer name>.json`, and reads
 //! everyone's, so no two write the same file over the network; where two disagree about a
 //! file's tags, the later change wins. Paths in it are kept from the library folder, with

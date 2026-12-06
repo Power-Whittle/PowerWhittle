@@ -32,9 +32,11 @@ use std::time::{Duration, Instant};
 /// the index after every file.
 const SAVE_EVERY: Duration = Duration::from_secs(5);
 
-static IN_FOLDERS: AtomicBool = AtomicBool::new(false);
+/// Where the index is kept: always in each library folder's sidecar (Folders). Settings is
+/// left for tests, and is where a folder that can't be written to keeps its part.
+static IN_FOLDERS: AtomicBool = AtomicBool::new(true);
 
-/// Options ▸ Library ▸ Keep the Library index, as set (from Options).
+/// Where the index is to be kept (Options always says Folders now).
 pub fn set_place(place: IndexPlace) {
     IN_FOLDERS.store(place == IndexPlace::Folders, Ordering::Relaxed);
 }
@@ -152,6 +154,16 @@ impl Index {
         };
         index.merge(saved, None);
         index
+    }
+
+    /// As [`Self::load`], kept only in the settings folder: as a library folder that can't be
+    /// written to keeps its part, for tests of that.
+    #[cfg(test)]
+    pub(crate) fn load_in_settings(store: Option<PathBuf>, old_tags: Option<&Path>) -> Self {
+        Self {
+            place: IndexPlace::Settings,
+            ..Self::load(store, old_tags)
+        }
     }
 
     /// Where it is kept now.

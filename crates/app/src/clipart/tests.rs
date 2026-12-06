@@ -1176,3 +1176,53 @@ fn the_tag_strip_shows_the_picked_files_tags_and_how_many_have_each() {
     assert!(!shown.iter().any(|t| t == "eagle 1/2"), "{shown:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// The sidecar goes with the library folder: tags and when a file was used come back after
+/// a reinstall (nothing left in the settings folder), and after the whole library folder is
+/// moved somewhere else and added again.
+#[test]
+fn the_sidecar_survives_a_reinstall_and_a_moved_library_folder() {
+    let dir = std::env::temp_dir().join(format!("pw-sidecar-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let library = dir.join("Models");
+    std::fs::create_dir_all(library.join("Birds")).unwrap();
+    let eagle = library.join("Birds/eagle.png");
+    image::RgbImage::from_pixel(8, 8, image::Rgb([1, 2, 3]))
+        .save(&eagle)
+        .unwrap();
+    let png = importable(&["png"]);
+    let open = |settings: &str, folder: &Path| {
+        let store = dir.join(settings).join("library-index.json");
+        std::fs::create_dir_all(store.parent().unwrap()).unwrap();
+        let mut clipart = Clipart {
+            folders: vec![folder.to_path_buf()],
+            index: index::Index::load(Some(store), None),
+            ..Clipart::default()
+        };
+        clipart.read_now(&png);
+        clipart
+    };
+    let mut first = open("install-1", &library);
+    first
+        .index
+        .add_tag(std::slice::from_ref(&eagle), "bird")
+        .unwrap();
+    first.note_used(&eagle);
+    first.index.save().unwrap();
+    assert!(
+        library.join(".powerwhittle-library").is_dir(),
+        "kept in the library folder's sidecar"
+    );
+    // a reinstall: a new, empty settings folder
+    let again = open("install-2", &library);
+    assert_eq!(again.index.tags_of(&eagle).collect::<Vec<_>>(), ["bird"]);
+    assert!(again.index.used(&eagle).is_some());
+    // the whole library folder moved, and added again where it is now
+    let moved = dir.join("Moved Models");
+    std::fs::rename(&library, &moved).unwrap();
+    let there = moved.join("Birds/eagle.png");
+    let after = open("install-3", &moved);
+    assert_eq!(after.index.tags_of(&there).collect::<Vec<_>>(), ["bird"]);
+    assert!(after.index.used(&there).is_some());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

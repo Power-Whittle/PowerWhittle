@@ -87,7 +87,7 @@ mod tests {
                 index.learn(&f, s, fingerprint::of(&f).ok(), None);
             }
         };
-        let mut index = Index::load(Some(store.clone()), None);
+        let mut index = Index::load_in_settings(Some(store.clone()), None);
         learn(&mut index, &eagle);
         assert!(index.current_fingerprint(&eagle, seen(&eagle)).is_some());
         let stale = Some(Seen {
@@ -101,7 +101,7 @@ mod tests {
         index
             .set_turn(std::slice::from_ref(&eagle), Turn::turned_over)
             .unwrap();
-        let mut index = Index::load(Some(store), None);
+        let mut index = Index::load_in_settings(Some(store), None);
         let renamed = root.join("bald eagle.stl");
         std::fs::rename(&eagle, &renamed).unwrap();
         learn(&mut index, &renamed);

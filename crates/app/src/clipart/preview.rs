@@ -145,9 +145,12 @@ fn made(
     let file = stamp
         .or_else(|| self::stamp(source))
         .map(|s| cache_name(s, size));
-    let shared = (how.shared.as_deref()).and_then(|dir| Some(dir.join(file.as_ref()?)));
+    let shared = (how.shared.as_deref()).and_then(|dir| Some(sharded(dir, file.as_deref()?)));
     let kept = cache.and_then(|dir| Some(dir.join(file.as_ref()?)));
     let alone = picture == Some(model);
+    if let (Some(dir), Some(name), Some(at)) = (how.shared.as_deref(), &file, &shared) {
+        move_in(&dir.join(name), kept.as_deref(), at);
+    }
     if let Some(image) = shared.as_deref().and_then(|p| image::open(p).ok()) {
         return (
             Ok(image.into_rgba8()),
@@ -216,7 +219,7 @@ pub fn kept_file(
 ) -> Result<PathBuf, String> {
     made(model, picture, cache, size, Some(stamp), how).0?;
     let file = cache_name(stamp, size);
-    (how.shared.as_deref().map(|d| d.join(&file)))
+    (how.shared.as_deref().map(|d| sharded(d, &file)))
         .filter(|p| p.is_file())
         .or_else(|| cache.map(|d| d.join(&file)).filter(|p| p.is_file()))
         .ok_or_else(|| tr!("clipart-preview-not-kept", name = name(model)))
@@ -241,6 +244,39 @@ pub fn prune(cache: &Path, unused: std::time::Duration) {
             let _ = std::fs::remove_file(path);
         }
     }
+}
+
+/// Where preview `name` is kept in sidecar folder `dir`: in a folder named for its first two
+/// characters (`previews/a3/a3f9….png`), so no one folder holds tens of thousands of files,
+/// which slows file managers and network shares.
+fn sharded(dir: &Path, name: &str) -> PathBuf {
+    dir.join(name.get(..2).unwrap_or("00")).join(name)
+}
+
+/// Brings a preview into the sidecar at `at`, once, if it isn't there: from where it was kept
+/// in the sidecar before previews went into folders (`flat`, moved), or from this computer's
+/// own cache (`kept`, copied, so nothing has to be drawn again). Nothing is lost if it can't
+/// be: the preview is read from where it is, or drawn again.
+fn move_in(flat: &Path, kept: Option<&Path>, at: &Path) {
+    if at.is_file() {
+        return;
+    }
+    let from = if flat.is_file() {
+        Some((flat, true))
+    } else {
+        kept.filter(|k| k.is_file()).map(|k| (k, false))
+    };
+    let Some((from, moved)) = from else {
+        return;
+    };
+    if std::fs::create_dir_all(at.parent().unwrap_or(Path::new("."))).is_err() {
+        return;
+    }
+    let _ = if moved {
+        std::fs::rename(from, at)
+    } else {
+        std::fs::copy(from, at).map(|_| ())
+    };
 }
 
 /// The cached preview's file name for a [`stamp`] at `size` (the size in it when it isn't
@@ -1173,7 +1209,11 @@ mod tests {
         let (first, size) = made(&stl, None, None, SIZE, Some(7), &how);
         let first = first.unwrap();
         assert_eq!(size, Some([10.0, 10.0, 5.0]), "the pyramid's size");
-        assert!(shared.join(cache_name(7, SIZE)).exists());
+        assert!(sharded(&shared, &cache_name(7, SIZE)).exists());
+        assert!(
+            shared.join(&cache_name(7, SIZE)[..2]).is_dir(),
+            "in its own folder"
+        );
         std::fs::remove_file(&stl).unwrap();
         assert_eq!(
             made(&stl, None, None, SIZE, Some(7), &how).0.unwrap(),
@@ -1186,6 +1226,43 @@ mod tests {
         };
         let image = made(&stl, None, None, SIZE, Some(8), &turned).0.unwrap();
         assert_eq!(image, image::imageops::rotate90(&first));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Previews made before the sidecar always held them come in without being drawn again:
+    /// one from this computer's own cache is copied in, and one kept flat in the sidecar
+    /// (before its two-letter folders) is moved into its folder.
+    #[test]
+    fn old_previews_move_into_the_sidecar() {
+        let dir = temp("move-in");
+        let stl = dir.join("pyramid.stl");
+        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
+        let (cache, shared) = (dir.join("cache"), dir.join("sidecar"));
+        let alone = How::default();
+        let first = made(&stl, None, Some(&cache), SIZE, Some(9), &alone)
+            .0
+            .unwrap();
+        let name = cache_name(9, SIZE);
+        assert!(
+            cache.join(&name).is_file(),
+            "made into this computer's cache"
+        );
+        // the model gone: only a preview kept somewhere can be shown
+        std::fs::remove_file(&stl).unwrap();
+        let how = How {
+            turn: Turn::default(),
+            shared: Some(shared.clone()),
+        };
+        let from_cache = made(&stl, None, Some(&cache), SIZE, Some(9), &how).0;
+        assert_eq!(from_cache.unwrap(), first);
+        assert!(sharded(&shared, &name).is_file(), "copied into the sidecar");
+        // one kept flat in the sidecar, from before its folders
+        let flat = cache_name(10, SIZE);
+        first.save(shared.join(&flat)).unwrap();
+        let from_flat = made(&stl, None, None, SIZE, Some(10), &how).0;
+        assert_eq!(from_flat.unwrap(), first);
+        assert!(sharded(&shared, &flat).is_file(), "moved into its folder");
+        assert!(!shared.join(&flat).exists(), "and not left flat");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

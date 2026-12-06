@@ -9,12 +9,11 @@ use super::{Deserialize, JsonSchema, Serialize};
     reason = "each is one tick in Options ▸ Library"
 )]
 pub struct LibrarySettings {
-    /// Where the Library keeps what it knows about each file (its tags), by the file's
-    /// contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
-    /// Kept in each library folder, computers that share a network folder share its tags and
-    /// previews too
-    #[serde(default)]
-    #[schemars(title = "Keep the Library index")]
+    /// Retired: the Library's index and previews are always kept in each library folder's
+    /// sidecar now, so they go wherever the folder goes. Read so an older settings file
+    /// still loads; never written, and not shown.
+    #[serde(default, skip_serializing)]
+    #[schemars(skip)]
     pub index: IndexPlace,
     /// Shows a design's variants (files named alike but for an ending such as _2 or
     /// _original) as one tile with a count on it; click the count to show them all
@@ -58,23 +57,25 @@ fn yes() -> bool {
 impl LibrarySettings {
     /// Hands the setting to the Library.
     pub fn apply(&self) {
-        crate::clipart::index::set_place(self.index);
+        // always the sidecar, whatever an older settings file says
+        crate::clipart::index::set_place(IndexPlace::Folders);
         crate::clipart::set_grouped(self.group_variants);
         crate::clipart::set_suggestions(self.suggest_tags, self.accept_suggestions);
         crate::clipart::set_from_pictures(self.tag_pictures);
     }
 }
 
-/// Where the Library's index is kept.
+/// Where the Library's index is kept: always Folders now (the sidecar); Settings is where a
+/// library folder that can't be written to keeps its part.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum IndexPlace {
     /// Each computer keeps its own, and nothing is written beside your files
-    #[default]
     #[schemars(title = "In PowerWhittle's settings folder")]
     Settings,
     /// In a hidden .powerwhittle-library folder in each library folder, one file per
     /// computer. A folder that can't be written to keeps its part in the settings folder
     #[schemars(title = "In each library folder (shared between computers)")]
+    #[default]
     Folders,
 }

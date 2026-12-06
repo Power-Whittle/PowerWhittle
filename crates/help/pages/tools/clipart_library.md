@@ -57,18 +57,23 @@ The Library reads a few small pieces of each file the first time it sees it, in 
 background, so a large folder on a network share may take a minute before tags given by
 name show on moved files.
 
-## Sharing tags between computers
+## The sidecar folder
 
-By default each computer keeps its own Library index in PowerWhittle's settings folder, and
-nothing is written beside your files. To share tags between computers that use the same
-network folder, set **Edit ▸ Options ▸ Library ▸ Keep the Library index** to **In each
-library folder**. Each computer then writes its own file into a hidden
-`.powerwhittle-library` folder in each library folder, and reads the others'. When two
-computers change the same file's tags, the later change wins. A folder PowerWhittle can't
-write to keeps its part in the settings folder instead.
+Everything the Library knows about your files (tags, favourites, previews, and when you last
+used each one) is kept in a hidden `.powerwhittle-library` folder inside each library folder,
+not in PowerWhittle's settings. So it comes back by itself after a reinstall, and after you
+move the whole library folder somewhere else and add it again. Your own files are never
+written to.
 
-Kept that way, the previews are shared too: a preview one computer has drawn is never drawn
-again by another.
+Previews in it are named by what is in each file and sorted into small folders by the first
+two letters of that name, so even a library of tens of thousands of files opens quickly. A
+preview one computer has drawn is never drawn again, by it or by another computer sharing the
+folder. Previews drawn before this was always on move in by themselves the first time they are
+shown.
+
+Computers that share a network folder share its sidecar. Each writes its own file there and
+reads the others'. When two computers change the same file's tags, the later change wins. A
+folder PowerWhittle can't write to keeps its part in the settings folder instead.
 
 
 ## Missing and damaged files

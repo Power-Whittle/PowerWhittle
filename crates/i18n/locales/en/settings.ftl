@@ -479,18 +479,6 @@ setting-how-thick-the-lines-are-480fa5 =
     wants a hairline, so set it thin for those
 setting-library-532270 = Library
 setting-the-library-tab-its-index-745fb7 = The Library tab: its index of your files.
-setting-keep-the-library-index-a5fad8 = Keep the Library index
-setting-where-the-library-keeps-what-704079 =
-    Where the Library keeps what it knows about each file (its tags), by the file's
-    contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
-    Kept in each library folder, computers that share a network folder share its tags and
-    previews too
-setting-in-powerwhittle-s-settings-folder-6f831d = In PowerWhittle's settings folder
-setting-each-computer-keeps-its-own-58d2a8 = Each computer keeps its own, and nothing is written beside your files
-setting-in-each-library-folder-shared-63c92a = In each library folder (shared between computers)
-setting-in-a-hidden-powerwhittle-library-6e6abe =
-    In a hidden .powerwhittle-library folder in each library folder, one file per
-    computer. A folder that can't be written to keeps its part in the settings folder
 setting-group-variants-69afb2 = Group variants
 setting-shows-a-design-s-variants-905718 =
     Shows a design's variants (files named alike but for an ending such as _2 or
