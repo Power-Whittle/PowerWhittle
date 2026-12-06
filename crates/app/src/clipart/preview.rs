@@ -575,6 +575,11 @@ pub struct Previews {
     send: Sender<Made>,
     /// Workers started so far (started as they are first needed).
     workers: usize,
+    /// Previews already kept on disk, only to be read back: a lane of their own, so they
+    /// never wait behind a big model being drawn for the first time.
+    kept: Arc<Jobs>,
+    /// Workers reading kept previews started so far.
+    kept_workers: usize,
     /// Where previews are kept between runs; `None` makes them again each run.
     cache: Option<PathBuf>,
     /// Counts the frames drawn, so the least recently shown pictures are let go first.
@@ -621,6 +626,9 @@ pub enum Preview<'a> {
     Failed(&'a str),
 }
 
+/// Threads reading kept previews back: a few, as each is quick.
+const KEPT_THREADS: usize = 4;
+
 /// Pictures kept on the graphics card at most unless Options ▸ Advanced says otherwise; ones
 /// scrolled past come back from the cache.
 pub const KEEP: usize = 400;
@@ -648,6 +656,8 @@ impl Previews {
             done,
             send,
             workers: 0,
+            kept: Arc::default(),
+            kept_workers: 0,
             cache,
             frame: 0,
             size,
@@ -687,30 +697,42 @@ impl Previews {
 
     fn ask(&mut self, model: &Path, picture: Option<&Path>, stamp: u64, how: &How) {
         self.shown.insert(model.to_owned(), (stamp, Shown::Waiting));
-        let mut waiting = self
-            .jobs
-            .waiting
-            .lock()
-            .expect("no worker panics holding it");
-        waiting.jobs.push((
+        let job = (
             model.to_owned(),
             picture.map(Path::to_owned),
             stamp,
             how.clone(),
-        ));
-        drop(waiting);
-        self.jobs.ready.notify_one();
-        if self.workers < self.threads {
-            self.workers += 1;
-            let (jobs, send, cache) = (self.jobs.clone(), self.send.clone(), self.cache.clone());
+        );
+        let kept = self.is_kept(stamp, how);
+        let (jobs, workers, most) = if kept {
+            (self.kept.clone(), &mut self.kept_workers, KEPT_THREADS)
+        } else {
+            (self.jobs.clone(), &mut self.workers, self.threads)
+        };
+        (jobs.waiting.lock().expect("no worker panics holding it"))
+            .jobs
+            .push(job);
+        jobs.ready.notify_one();
+        if *workers < most {
+            *workers += 1;
+            let (send, cache) = (self.send.clone(), self.cache.clone());
             let size = self.size;
             let spawned = powerwhittle_core::work::background("clipart previews", move || {
                 work(&jobs, &send, cache.as_deref(), size);
             });
             if spawned.is_err() {
-                self.workers -= 1;
+                *workers -= 1;
             }
         }
+    }
+
+    /// Whether the preview kept by `stamp`, made `how` says, is already on disk: in the
+    /// sidecar, where it was before the sidecar was sharded, or in the settings' cache.
+    fn is_kept(&self, stamp: u64, how: &How) -> bool {
+        let name = cache_name(stamp, self.size);
+        let shared = (how.shared.as_deref())
+            .is_some_and(|d| sharded(d, &name).is_file() || d.join(&name).is_file());
+        shared || (self.cache.as_deref()).is_some_and(|c| c.join(&name).is_file())
     }
 
     /// Takes in the previews made since the last frame; repaints until all asked for are
@@ -787,6 +809,18 @@ impl Previews {
 
     /// Drops the previews still waiting (another folder is being looked in).
     pub fn forget_waiting(&mut self) {
+        // taken out under the lock, which is let go before the next
+        let kept: Vec<Job> = std::mem::take(
+            &mut self
+                .kept
+                .waiting
+                .lock()
+                .expect("no worker panics holding it")
+                .jobs,
+        );
+        for (model, ..) in kept {
+            self.shown.remove(&model);
+        }
         let mut waiting = self
             .jobs
             .waiting
@@ -870,10 +904,12 @@ impl Default for Enlarged {
 
 impl Drop for Previews {
     fn drop(&mut self) {
-        if let Ok(mut waiting) = self.jobs.waiting.lock() {
-            waiting.stop = true;
+        for jobs in [&self.jobs, &self.kept] {
+            if let Ok(mut waiting) = jobs.waiting.lock() {
+                waiting.stop = true;
+            }
+            jobs.ready.notify_all();
         }
-        self.jobs.ready.notify_all();
     }
 }
 
@@ -1102,6 +1138,38 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A preview already kept is read back on a lane of its own: it comes in even while
+    /// every thread drawing new previews is busy (here, while there are none at all).
+    #[test]
+    fn kept_previews_never_wait_behind_new_ones() {
+        let dir = temp("kept-lane");
+        let cache = dir.join("cache");
+        std::fs::create_dir_all(&cache).unwrap();
+        let (kept, new) = (dir.join("kept.stl"), dir.join("new.stl"));
+        for model in [&kept, &new] {
+            std::fs::write(model, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
+        }
+        RgbaImage::new(SIZE, SIZE)
+            .save(cache.join(cache_name(7, SIZE)))
+            .unwrap();
+        // no threads for drawing new previews: only the kept lane can answer
+        let mut previews = Previews::sized(Some(cache), SIZE, 10, 0);
+        let ctx = egui::Context::default();
+        let _ = previews.get(&new, None, 8);
+        let start = std::time::Instant::now();
+        while !matches!(previews.get(&kept, None, 7), Preview::Ready(_)) {
+            previews.update(&ctx);
+            assert!(
+                start.elapsed().as_secs() < 10,
+                "the kept preview never came"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(matches!(previews.get(&new, None, 8), Preview::Waiting));
+        drop(previews);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A model changed while the tab is open (its stamp changes) is previewed again, and a
