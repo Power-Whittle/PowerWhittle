@@ -612,6 +612,7 @@ fn checks_that_cannot_be_made_say_why() {
         max_rate: [5000.0, 5000.0, 1000.0],
         spindle: [10000.0, 24000.0],
         slots: vec![Some("6 mm End Mill".into())],
+        numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: Some(std::collections::BTreeMap::new()),
         holding: crate::collision::Holding::default(),
@@ -949,6 +950,7 @@ fn the_machine_limits_are_checked() {
         max_rate: [1000.0, 1200.0, 300.0],
         spindle: [10000.0, 16000.0],
         slots: vec![Some("3 mm Ball Nose".into()), None],
+        numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: None,
         holding: crate::collision::Holding::default(),
@@ -1403,5 +1405,65 @@ fn bits_differ_by_shape_not_by_name_feeds_or_number() {
     assert_eq!(
         tool().shape_differences(&quarter_inch_bit(), inches),
         ["diameter 0.236 in here, 0.250 in".to_owned()]
+    );
+}
+
+#[test]
+fn a_bit_not_in_the_magazine_must_be_fixed_unless_auto_numbering_is_on() {
+    use crate::bit_numbers::BitNumbers;
+    let cut = slot("Slot", 50.0, 20.0, 180.0, 3.0);
+    let slots = vec![Some("3 mm Ball Nose".into()), None];
+    let limits = |auto: bool| Limits {
+        name: "Shop ATC".into(),
+        slots: slots.clone(),
+        numbers: BitNumbers::new([&cut], &slots, auto),
+        ..Limits::default()
+    };
+    let off = check(&job(), &[&cut], &limits(false));
+    let changer: Vec<&Finding> = off
+        .iter()
+        .filter(|f| f.check == Check::ToolChanger)
+        .collect();
+    assert_eq!(changer.len(), 1, "one finding, not a warning too: {off:?}");
+    assert_eq!(changer[0].severity, Severity::Error);
+    let said = &changer[0].message;
+    for part in [
+        "Slot",
+        "6 mm End Mill",
+        "magazine of Shop ATC",
+        "Load it in a slot",
+    ] {
+        assert!(said.contains(part), "{part} in {said}");
+    }
+    // ticked: numbered past the last slot, and only the warning that it is changed by hand
+    let on = check(&job(), &[&cut], &limits(true));
+    let changer: Vec<&Finding> = on
+        .iter()
+        .filter(|f| f.check == Check::ToolChanger)
+        .collect();
+    assert_eq!(changer.len(), 1, "{on:?}");
+    assert_eq!(changer[0].severity, Severity::Warning);
+    assert!(
+        changer[0].message.contains("saved as T3"),
+        "{}",
+        changer[0].message
+    );
+}
+
+#[test]
+fn a_bit_not_in_the_magazine_is_refused_whichever_way_the_bits_are_changed() {
+    use crate::bit_numbers::BitNumbers;
+    let cut = slot("Slot", 50.0, 20.0, 180.0, 3.0);
+    // a file for each bit: the tool changer's slots are not checked, its numbers still are
+    let limits = Limits {
+        numbers: BitNumbers::new([&cut], &[Some("3 mm Ball Nose".into())], false),
+        ..Limits::default()
+    };
+    let found = check(&job(), &[&cut], &limits);
+    assert!(
+        found
+            .iter()
+            .any(|f| f.check == Check::ToolChanger && f.severity == Severity::Error),
+        "{found:?}"
     );
 }

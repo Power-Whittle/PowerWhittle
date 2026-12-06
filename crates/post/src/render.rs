@@ -3,7 +3,7 @@
 use super::{
     CLOSE_ENOUGH, DVec3, Document, File, Format, HashMap, Job, LARGEST_ARC, LENGTHS, MM_PER_INCH,
     MoveKind, Output, Path, Post, Step, Toolpath, Values, arcs, dwell, notes_lines, parts,
-    tool_numbers, tools_used, winding, xy_origin, z_origin,
+    tools_used, winding, xy_origin, z_origin,
 };
 
 impl Post {
@@ -19,7 +19,14 @@ impl Post {
         };
         let tools = tools_used(&toolpaths);
         self.can_write(doc, &toolpaths)?;
-        let number = tool_numbers(&tools, file.slots);
+        // each bit's number for the whole job, not this file alone: a bit with none (not in
+        // the tool changer, auto numbering off) is not written
+        let mut numbered: HashMap<&str, u32> = HashMap::new();
+        for &tool in &tools {
+            numbered.insert(tool, file.numbers.number(tool)?);
+        }
+        // every bit of this file was numbered just above
+        let number = |name: &str| numbered.get(name).copied().unwrap_or_default();
         let mut out = Output {
             post: self,
             text: String::new(),
@@ -35,10 +42,8 @@ impl Post {
             _ => self.wrapped(&doc.job, label, flat),
         };
         let mut v = self.job_values(doc, file);
-        v.lists.insert(
-            "TOOLS_USED",
-            tools.iter().map(|&(t, _)| t.to_owned()).collect(),
-        );
+        v.lists
+            .insert("TOOLS_USED", tools.iter().map(|&t| t.to_owned()).collect());
         v.lists.insert(
             "TOOLPATHS_OUTPUT",
             toolpaths.iter().map(|t| t.name.clone()).collect(),

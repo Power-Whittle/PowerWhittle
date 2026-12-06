@@ -267,7 +267,7 @@ fn a_rotary_toolpath_whose_across_list_does_not_match_its_moves_is_refused() {
         path: std::path::Path::new("/jobs/face.nc"),
         job: None,
         made: chrono::NaiveDateTime::default(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let refused = post.render(&doc, &file).unwrap_err();
@@ -367,7 +367,7 @@ fn a_bit_held_off_the_axis_is_written_as_a_held_still_and_the_across_axis_moving
                 path: std::path::Path::new("/jobs/face.nc"),
                 job: None,
                 made: chrono::NaiveDateTime::default(),
-                slots: &[],
+                numbers: &BitNumbers::of_job(&doc, &[], false),
                 notes: &[],
             },
         )
@@ -498,7 +498,7 @@ fn a_wrapping_post_needs_a_rotary_job() {
         path: std::path::Path::new("/out.nc"),
         job: None,
         made: chrono::NaiveDateTime::default(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let why = Post::parse(&post).unwrap().render(&doc, &file).unwrap_err();

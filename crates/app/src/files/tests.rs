@@ -845,7 +845,8 @@ fn toolpaths_save_through_the_post() {
     let change = made.run_json(&doc, &params).unwrap();
     doc.apply(&change).unwrap();
     let out = temp("out.tap");
-    save_through(&post, &[], &doc, &out, None).unwrap();
+    let numbers = powerwhittle_post::BitNumbers::of_job(&doc, &[], false);
+    save_through(&post, &numbers, &doc, &out, None).unwrap();
     assert!(
         fs::read_to_string(&out)
             .unwrap()

@@ -8,6 +8,7 @@ mod preamble;
 mod winding;
 
 pub use built_in::BUILT_IN;
+pub use powerwhittle_core::bit_numbers::BitNumbers;
 mod render;
 
 /// The name one of the app's own posts has now, given a name it had before (machines keep
@@ -264,10 +265,10 @@ pub struct File<'a> {
     pub job: Option<&'a Path>,
     /// When it was made, local time.
     pub made: chrono::NaiveDateTime,
-    /// The machine's tool changer: the tool loaded in each slot by name, slot 1 first. A
-    /// tool prints its slot as `[T]`; every tool used must be loaded. Empty for a machine
-    /// without one: tools are numbered in the order they are first used.
-    pub slots: &'a [Option<String>],
+    /// The number each bit prints as `[T]`, worked out once for the whole job
+    /// ([`BitNumbers::of_job`]) so every file of a save, and every save, numbers a bit the
+    /// same; a bit given no number (not in the tool changer, auto numbering off) is refused.
+    pub numbers: &'a BitNumbers,
     /// The job's notes, variables filled in, as lines safe in a comment
     /// (`powerwhittle_core::notes::gcode_lines`): `[FILE_NOTES]`, and comment lines under the
     /// header when the job asks for them (Notes ▸ Put these notes at the top of the G-code).
@@ -752,50 +753,12 @@ fn parts(toolpath: &Toolpath) -> Vec<(Option<&BankHit>, std::borrow::Cow<'_, Too
         .collect()
 }
 
-/// Each tool's name once, in the order the toolpaths use them.
-/// Each tool's `[T]`: on a machine with a tool changer its holder, or 0 for a bit not in
-/// the magazine (changed by hand); without one, its own bit number, else the order it is
-/// first used.
-fn tool_numbers<'a>(
-    tools: &[(&str, u32)],
-    slots: &'a [Option<String>],
-) -> impl Fn(&str) -> u32 + 'a {
-    let order: Vec<(String, u32)> = tools.iter().map(|&(t, n)| (t.to_owned(), n)).collect();
-    move |name: &str| {
-        if slots.is_empty() {
-            return order
-                .iter()
-                .position(|(t, _)| t == name)
-                .map_or(1, |i| match order[i].1 {
-                    0 => u32::try_from(i + 1).unwrap_or(1),
-                    own => own,
-                });
-        }
-        slots
-            .iter()
-            .position(|s| s.as_deref() == Some(name))
-            .and_then(|i| u32::try_from(i + 1).ok())
-            .unwrap_or(0)
-    }
-}
-
-/// Each tool `toolpaths` use, in the order first used, with the `[T]` a post writes for it
-/// on a machine with these tool changer `slots` (empty for none): its slot, or 0 for a bit
-/// changed by hand; without a changer its own number, else the order it is first used.
-pub fn tools_and_numbers(toolpaths: &[&Toolpath], slots: &[Option<String>]) -> Vec<(String, u32)> {
-    let tools = tools_used(toolpaths);
-    let number = tool_numbers(&tools, slots);
-    tools
-        .iter()
-        .map(|&(name, _)| (name.to_owned(), number(name)))
-        .collect()
-}
-
-fn tools_used<'a>(toolpaths: &[&'a powerwhittle_core::toolpath::Toolpath]) -> Vec<(&'a str, u32)> {
-    let mut tools: Vec<(&str, u32)> = vec![];
+/// Each bit's name once, in the order `toolpaths` use them (`[TOOLS_USED]`).
+fn tools_used<'a>(toolpaths: &[&'a Toolpath]) -> Vec<&'a str> {
+    let mut tools: Vec<&str> = vec![];
     for t in toolpaths {
-        if !tools.iter().any(|(name, _)| *name == t.tool.name) {
-            tools.push((&t.tool.name, t.tool.number));
+        if !tools.contains(&t.tool.name.as_str()) {
+            tools.push(&t.tool.name);
         }
     }
     tools
@@ -1042,15 +1005,3 @@ fn labels(line: &str) -> impl Iterator<Item = &str> {
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-#[test]
-fn without_a_tool_changer_a_tool_writes_its_own_number_else_its_order() {
-    let tools = [("6 mm End Mill", 7), ("V-Bit", 0)];
-    let number = tool_numbers(&tools, &[]);
-    assert_eq!((number("6 mm End Mill"), number("V-Bit")), (7, 2));
-    // with a changer the holder wins, and a tool not in it is changed by hand: 0
-    let slots = [None, Some("V-Bit".to_owned())];
-    let number = tool_numbers(&tools, &slots);
-    assert_eq!((number("6 mm End Mill"), number("V-Bit")), (0, 2));
-}

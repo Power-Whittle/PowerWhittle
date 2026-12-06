@@ -118,6 +118,7 @@ impl CutCraftApp {
                 .to_owned(),
             outputs: vec![],
             slots: machine.map_or_default(|m| m.slots.clone()),
+            auto_numbers: machine.is_some_and(|m| m.auto_numbers),
             printed: chrono::Local::now().format("%Y-%m-%d %H:%M").to_string(),
             motion: self.motion(),
             scale: self.summary.scale,
@@ -520,6 +521,9 @@ impl CutCraftApp {
         let change = self.kept_on_snaps(id, change?);
         let change = self.remembering_the_maker(id, params, change);
         if let Some(why) = self.keep_out_refusal(&change) {
+            return Err(why);
+        }
+        if let Some(why) = self.magazine_refusal(&change) {
             return Err(why);
         }
         let cmd = self

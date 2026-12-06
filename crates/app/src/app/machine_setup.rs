@@ -10,6 +10,18 @@ impl CutCraftApp {
         self.machines.active().map_or_default(|m| m.slots.clone())
     }
 
+    /// Machine Configuration's "Allow auto tool numbering for bits not in the magazine" on
+    /// the active machine (off without one).
+    pub(super) fn auto_numbers(&self) -> bool {
+        self.machines.active().is_some_and(|m| m.auto_numbers)
+    }
+
+    /// The number each bit of the job is saved with on the active machine, the same for every
+    /// file and every save: see [`powerwhittle_post::BitNumbers`].
+    pub(super) fn bit_numbers(&self) -> powerwhittle_post::BitNumbers {
+        powerwhittle_post::BitNumbers::of_job(&self.doc, &self.slots(), self.auto_numbers())
+    }
+
     /// Reads the machines and finds the custom posts, kept in the config folder.
     pub(super) fn load_machines(&mut self) {
         let dir = files::config_dir();

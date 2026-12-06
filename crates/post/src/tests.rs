@@ -91,24 +91,6 @@ fn mv(kind: MoveKind, x: f64, y: f64, z: f64) -> Move {
     }
 }
 
-#[test]
-fn the_tools_used_are_listed_once_each_with_their_number() {
-    let (first, v) = (
-        toolpath("Profile", "6 mm End Mill"),
-        toolpath("Carve", "V-Bit"),
-    );
-    let toolpaths = [&first, &v, &first];
-    let names = |numbers: [u32; 2]| {
-        vec![
-            ("6 mm End Mill".to_owned(), numbers[0]),
-            ("V-Bit".to_owned(), numbers[1]),
-        ]
-    };
-    assert_eq!(tools_and_numbers(&toolpaths, &[]), names([1, 2]));
-    let slots = [None, None, Some("V-Bit".to_owned())];
-    assert_eq!(tools_and_numbers(&toolpaths, &slots), names([0, 3]));
-}
-
 fn toolpath(name: &str, tool: &str) -> Toolpath {
     Toolpath {
         name: name.into(),
@@ -172,7 +154,7 @@ fn render_with(
         path: std::path::Path::new("/jobs/sign/front.nc"),
         job: Some(std::path::Path::new("/jobs/sign.ccjob")),
         made,
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let text = post.render(&doc, &file).unwrap();
@@ -224,7 +206,7 @@ fn a_post_without_laser_support_refuses_laser_toolpaths() {
         path: Path::new("x.nc"),
         job: None,
         made: chrono::NaiveDateTime::default(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let why = Post::parse(BASIC).unwrap().render(&doc, &file).unwrap_err();
@@ -538,7 +520,7 @@ fn render_default(job: powerwhittle_core::document::Job, toolpaths: Vec<Toolpath
         path: std::path::Path::new("/out.nc"),
         job: None,
         made: chrono::NaiveDateTime::default(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     Post::default_for(&doc.job).render(&doc, &file).unwrap()
@@ -578,7 +560,7 @@ fn a_dwelling_drill_waits_after_each_plunge_where_the_post_can() {
             .unwrap()
             .and_hms_opt(0, 0, 0)
             .unwrap(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let plain = Post::parse(BASIC).unwrap();
@@ -696,7 +678,7 @@ fn notes_go_under_the_header_as_comments_only_when_asked() {
             path: std::path::Path::new("/out.nc"),
             job: None,
             made: chrono::NaiveDateTime::default(),
-            slots: &[],
+            numbers: &BitNumbers::of_job(doc, &[], false),
             notes,
         };
         Post::parse(post).unwrap().render(doc, &file).unwrap()
@@ -732,7 +714,7 @@ fn notes_go_under_the_header_as_comments_only_when_asked() {
 }
 
 #[test]
-fn a_tool_changer_numbers_tools_by_their_slot_and_a_manual_bit_0() {
+fn a_tool_changer_numbers_bits_by_their_slot_and_refuses_a_bit_not_loaded() {
     let post = BASIC.replace("begin TOOLCHANGE\n", "begin TOOLCHANGE\n\"M6 T[T]\"\n");
     let mut doc = Document::default();
     let mut c = Change::builder(&doc);
@@ -740,22 +722,68 @@ fn a_tool_changer_numbers_tools_by_their_slot_and_a_manual_bit_0() {
         c.add_toolpath(t);
     }
     doc.apply(&c.finish()).unwrap();
-    let slots = [None, Some("3 mm".to_owned()), None, Some("6 mm".to_owned())];
-    let file = |slots| File {
-        path: std::path::Path::new("/out.nc"),
-        job: None,
-        made: chrono::NaiveDateTime::default(),
-        slots,
-        notes: &[],
+    let render = |slots: &[Option<String>], auto: bool| {
+        let numbers = BitNumbers::of_job(&doc, slots, auto);
+        let file = File {
+            path: std::path::Path::new("/out.nc"),
+            job: None,
+            made: chrono::NaiveDateTime::default(),
+            numbers: &numbers,
+            notes: &[],
+        };
+        Post::parse(&post).unwrap().render(&doc, &file)
     };
-    let post = Post::parse(&post).unwrap();
-    let text = post.render(&doc, &file(&slots)).unwrap();
+    let slots = [None, Some("3 mm".to_owned()), None, Some("6 mm".to_owned())];
+    let text = render(&slots, false).unwrap();
     assert!(text.contains("M6 T2"), "3 mm is in slot 2: {text}");
     let unloaded = [Some("6 mm".to_owned())];
-    let text = post.render(&doc, &file(&unloaded)).unwrap();
-    assert!(text.contains("M6 T0"), "3 mm is changed by hand: {text}");
-    // no tool changer: numbered in the order used
-    assert!(post.render(&doc, &file(&[])).unwrap().contains("M6 T2"));
+    let why = render(&unloaded, false).unwrap_err();
+    assert!(
+        why.contains("3 mm") && why.contains("magazine") && why.contains("Load it in a slot"),
+        "refused, saying what to do: {why}"
+    );
+    let text = render(&unloaded, true).unwrap();
+    assert!(
+        text.contains("M6 T2"),
+        "3 mm numbered past the last slot: {text}"
+    );
+    // no tool changer: own numbers, else the next free one
+    assert!(render(&[], false).unwrap().contains("M6 T2"));
+}
+
+#[test]
+fn files_of_one_save_never_give_two_bits_the_same_number() {
+    let post = BASIC.replace("begin HEADER\n", "begin HEADER\n\"M6 T[T]\"\n");
+    let post = Post::parse(&post).unwrap();
+    let mut job = Document::default();
+    let mut c = Change::builder(&job);
+    for t in [toolpath("A", "6 mm"), toolpath("B", "3 mm")] {
+        c.add_toolpath(t);
+    }
+    job.apply(&c.finish()).unwrap();
+    // a file for each bit, numbered with the whole job
+    let numbers = BitNumbers::of_job(&job, &[], false);
+    let header_numbers: Vec<String> = job
+        .toolpaths
+        .iter()
+        .map(|(&id, _)| {
+            let mut one = job.clone();
+            one.toolpaths.retain(|&other, _| other == id);
+            let file = File {
+                path: std::path::Path::new("/out.nc"),
+                job: None,
+                made: chrono::NaiveDateTime::default(),
+                numbers: &numbers,
+                notes: &[],
+            };
+            let text = post.render(&one, &file).unwrap();
+            text.lines()
+                .find(|l| l.starts_with("M6 "))
+                .unwrap_or_default()
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(header_numbers, ["M6 T1", "M6 T2"], "not T1 in both files");
 }
 
 #[test]
@@ -973,7 +1001,7 @@ fn a_post_without_drill_bank_blocks_refuses_drill_bank_toolpaths() {
         path: Path::new("x.nc"),
         job: None,
         made: chrono::NaiveDateTime::default(),
-        slots: &[],
+        numbers: &BitNumbers::of_job(&doc, &[], false),
         notes: &[],
     };
     let why = Post::parse(BASIC).unwrap().render(&doc, &file).unwrap_err();

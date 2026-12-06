@@ -189,6 +189,10 @@ pub struct Limits {
     pub spindle: [f64; 2],
     /// The tool loaded in each tool changer slot; empty without a tool changer.
     pub slots: Vec<Option<String>>,
+    /// The number each bit of the job is saved with, as the machine's tool changer and its
+    /// "Allow auto tool numbering for bits not in the magazine" give them, whichever way this
+    /// save changes the bits: a bit given none is never saved. Empty: nothing is refused.
+    pub numbers: crate::bit_numbers::BitNumbers,
     /// Material left behind is mentioned only where it is more than this, mm (Options ▸
     /// Confirmation Choices); `None` for the usual [`crate::checks::LEFT`].
     pub left: Option<f64>,
@@ -234,6 +238,7 @@ pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Fi
         zeroing(doc, &mut found);
         machine(doc, toolpaths, limits, &mut found);
         keep_out(doc, toolpaths, limits, &mut found);
+        magazine::check(toolpaths, limits, &mut found);
         tool_numbers(toolpaths, &mut found);
         bit_shapes::check(toolpaths, limits, doc.job.units, &mut found);
         rotary_setup(doc, toolpaths, limits, &mut found);
@@ -494,18 +499,24 @@ fn on_machine(
             ),
         ));
     }
+    // a bit given no number (auto numbering off) is refused by `magazine::check` instead
+    let refused = limits.numbers.not_numbered().contains(&tool.name.as_str());
     if !limits.slots.is_empty()
+        && !refused
         && !limits
             .slots
             .iter()
             .any(|s| s.as_deref() == Some(tool.name.as_str()))
     {
+        let saved_as = limits.numbers.of(&tool.name).map_or_else(String::new, |n| {
+            format!(" It is saved as T{n}, past the last slot.")
+        });
         found.push(Finding::warning(
             Check::ToolChanger,
             format!(
                 "{name}: {} is not loaded in the tool changer of {}, so the machine will stop \
-             and ask for it. Load it in a slot in Machine Configuration; if it is no longer \
-             in the Bit Library, pick a tool again with the toolpath's Select…",
+             and ask for it.{saved_as} Load it in a slot in Machine Configuration; if it is no \
+             longer in the Bit Library, pick a tool again with the toolpath's Select…",
                 tool.name, limits.name
             ),
         ));
@@ -1470,5 +1481,6 @@ fn cut_before(material: &Material, at: DVec3, n: u32) -> bool {
 }
 
 mod bit_shapes;
+mod magazine;
 #[cfg(test)]
 mod tests;
