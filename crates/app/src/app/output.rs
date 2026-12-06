@@ -69,25 +69,18 @@ impl Output<'_> {
         self.machine.map_or_default(|m| m.slots.clone())
     }
 
-    /// The post the form saves through: the one picked, else the machine's default, with
-    /// its bit changes made pauses when the form says to pause, or tools are changed by
-    /// hand between files on a machine without a tool changer.
+    /// The post the form saves through: the one picked, else the machine's default, written
+    /// as it is. G-code says what, the machine decides how: its bit changes (`M6`), where the
+    /// head goes for them and how long the spindle takes to come up to speed are the
+    /// controller's and the sender's to carry out, so the same file runs on any machine
+    /// with that post.
     pub(super) fn post(&self, form: &SaveForm) -> Result<Post, String> {
-        let post = powerwhittle_machines::post_for(
+        powerwhittle_machines::post_for(
             self.machine,
             &self.doc.job,
             self.posts,
             form.post.as_deref(),
-        )?;
-        let changer = self.has_tool_changer();
-        // where the machine's pauses take the head, and the spindle's time to speed
-        let pause = self.machine.map_or_else(Default::default, Machine::pause);
-        Ok(match form.changes {
-            files::ToolChanges::Pause => post.with_pauses(pause),
-            // changed by hand between files: no tool changer call (M6) for the first tool
-            files::ToolChanges::SeparateFiles if !changer => post.with_pauses(pause),
-            _ => post,
-        })
+        )
     }
 
     /// The form's toolpaths, file by file: a file for each tool in turn unless the tool

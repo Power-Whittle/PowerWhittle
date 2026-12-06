@@ -73,13 +73,17 @@ pub struct Machine {
     /// deep a cut may go into the spoilboard.
     pub protect: powerwhittle_core::preflight::Protect,
     /// How a job with several bits is saved when the machine has no tool changer: a file
-    /// for each bit (the default), or one file pausing at each change.
+    /// for each bit (the default), or one file whose bit changes the sender carries out.
     pub hand_changes: HandChanges,
-    /// Where the head goes for a bit to be changed at a pause, from the job's X0 Y0 and
-    /// above the top of the material, mm; `None` lifts straight up to the safe Z.
-    pub change_position: Option<ChangePosition>,
-    /// How long the spindle is given to come up to speed after a pause, seconds; 0 keeps
-    /// the post's own wait (3 seconds in PowerWhittle's posts).
+    /// No longer read: where the head goes for a bit change is the controller's or the
+    /// sender's to say, not the G-code's. Kept so machines saved by older versions load
+    /// without a word about it.
+    #[serde(default, skip_serializing)]
+    pub change_position: serde_json::Value,
+    /// No longer read: how long the spindle takes to come up to speed is set in the
+    /// controller (FluidNC's `spinup_ms`), not waited for in the G-code. Kept so machines
+    /// saved by older versions load without a word about it.
+    #[serde(default, skip_serializing)]
     pub spin_up: f64,
     /// Group by bit: toolpaths using the same bit are cut together, saving bit changes,
     /// though the order they are listed in changes. Off: always cut in list order.
@@ -90,20 +94,15 @@ pub struct Machine {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HandChanges {
     /// A file for each bit, run one after another: change the bit and set Z zero between
-    /// files. The safest, and the only way on controllers that cannot jog while paused.
+    /// files. The safest, and the only way when neither the controller nor the sender
+    /// carries out the post's bit change (`M6`).
     #[default]
     SeparateFiles,
-    /// One file that stops (M0) at each bit change, to be resumed once the bit is changed.
-    Pause,
-}
-
-/// Where the head waits for a bit change at a pause: X and Y from the job's X0 Y0, and Z
-/// above the top of the material, mm.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct ChangePosition {
-    pub x: f64,
-    pub y: f64,
-    pub z: f64,
+    /// One file with the post's own bit change (`M6` and the bit number), carried out by
+    /// the sender or controller: gSender's settings for bit changes, a FluidNC macro for M6.
+    /// Saved as `Pause`, its name when PowerWhittle wrote a stop (`M0`) there instead.
+    #[serde(rename = "Pause")]
+    BySender,
 }
 
 /// The firmware a machine's controller runs: it decides whether the machine can have a 4th
@@ -195,18 +194,9 @@ impl Machine {
             .unwrap_or_else(|| Firmware::guess(&self.controller))
     }
 
-    /// How its pauses for a bit change are written: where the head goes, and how long the
-    /// spindle is given to come up to speed.
-    pub fn pause(&self) -> powerwhittle_post::Pause {
-        powerwhittle_post::Pause {
-            spin_up: (self.spin_up > 0.0).then_some(self.spin_up),
-            park: self.change_position.map(|p| [p.x, p.y, p.z]),
-        }
-    }
-
-    /// Whether its controller cannot jog while paused (standard GRBL holds at `M0` and
-    /// refuses to jog), which makes setting Z zero at a pause hard.
-    pub fn cannot_jog_when_paused(&self) -> bool {
+    /// Whether its controller refuses a bit change (`M6`) itself, so the sender must carry
+    /// it out: standard GRBL does; grblHAL, FluidNC and Mach3 have their own.
+    pub fn refuses_m6(&self) -> bool {
         self.firmware() == Firmware::Grbl
     }
 
@@ -796,5 +786,50 @@ mod rotary_tests {
         assert_eq!(new.rotary_axis.turning, Turning::Free);
         let again: Machine = serde_json::from_str(&serde_json::to_string(&new).unwrap()).unwrap();
         assert_eq!(again.rotary_axis, RotaryAxis::default());
+    }
+}
+
+#[cfg(test)]
+mod bit_change_tests {
+    use super::{HandChanges, Machine};
+
+    #[test]
+    fn a_machine_saved_with_the_old_pause_settings_still_loads() {
+        // saved before the controller or sender was left to change bits and wait for the
+        // spindle: the bit change position and the spin-up are read and let go, the rest kept
+        let old = r#"{
+            "name": "Old router",
+            "controller": "grbl",
+            "width": 800.0,
+            "hand_changes": "Pause",
+            "change_position": {"x": 10.0, "y": 250.0, "z": 60.0},
+            "spin_up": 7.5,
+            "group_by_bit": true
+        }"#;
+        let machine: Machine = serde_json::from_str(old).expect("an old machine loads");
+        assert_eq!(machine.name, "Old router");
+        assert!((machine.width - 800.0).abs() < f64::EPSILON);
+        assert_eq!(machine.hand_changes, HandChanges::BySender);
+        assert!(machine.group_by_bit);
+        // saved again: one file still, and neither retired setting written
+        let saved = serde_json::to_value(&machine).unwrap();
+        assert_eq!(saved["hand_changes"], "Pause");
+        assert!(saved.get("change_position").is_none(), "{saved}");
+        assert!(saved.get("spin_up").is_none(), "{saved}");
+        let again: Machine = serde_json::from_value(saved).unwrap();
+        assert_eq!(again.hand_changes, HandChanges::BySender);
+        // and through the machines file, as the app keeps them
+        let path = std::env::temp_dir().join(format!(
+            "cut-craft-machines-old-pause-{}.json",
+            std::process::id()
+        ));
+        std::fs::write(&path, format!(r#"{{"machines": [{old}], "active": 0}}"#)).unwrap();
+        let machines = super::Machines::load(&path);
+        let _ = std::fs::remove_file(&path);
+        let machines = machines.expect("the machines file loads");
+        assert_eq!(
+            machines.active().map(|m| m.name.as_str()),
+            Some("Old router")
+        );
     }
 }

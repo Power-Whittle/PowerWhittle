@@ -156,7 +156,7 @@ fn the_tool_changer_chosen_without_one_set_up_is_warned_about() {
         f.output().no_tool_changer_for(ToolChanges::ToolChanger),
         Some(no_tool_changer())
     );
-    assert_eq!(f.output().no_tool_changer_for(ToolChanges::Pause), None);
+    assert_eq!(f.output().no_tool_changer_for(ToolChanges::BySender), None);
 }
 
 #[test]

@@ -439,7 +439,7 @@ fn the_job_sheet_names_the_file_machine_post_and_slots() {
 }
 
 #[test]
-fn tool_changes_go_to_files_of_their_own_the_tool_changer_or_a_pause() {
+fn tool_changes_go_to_files_of_their_own_the_tool_changer_or_the_sender() {
     use crate::files::{SaveMode, ToolChanges};
     let mut h = Harness::new();
     two_tools(&mut h);
@@ -461,17 +461,22 @@ fn tool_changes_go_to_files_of_their_own_the_tool_changer_or_a_pause() {
     let done = save(&h, ToolChanges::SeparateFiles, "apart.nc");
     assert!(done.starts_with("Saved 2 toolpath files"), "{done}");
     assert!(dir.join("apart_1_6 mm End Mill.nc").exists());
+    // each file is the post's as written: its own header, never a stop or a wait added
     let gcode = std::fs::read_to_string(dir.join("apart_2_3 mm End Mill.nc")).unwrap();
-    assert!(!gcode.contains("M6"), "no bit change in a file: {gcode}");
-    // the tool changer: one file, M6
-    save(&h, ToolChanges::ToolChanger, "atc.nc");
-    let gcode = std::fs::read_to_string(dir.join("atc.nc")).unwrap();
-    assert!(gcode.contains("M6"), "{gcode}");
-    // a pause: one file, M0 and no M6
-    save(&h, ToolChanges::Pause, "pause.nc");
-    let gcode = std::fs::read_to_string(dir.join("pause.nc")).unwrap();
-    assert!(gcode.contains("\nM0") && !gcode.contains("M6"), "{gcode}");
-    assert!(gcode.contains("Change to"), "{gcode}");
+    assert!(!gcode.contains("\nM0") && !gcode.contains("G4"), "{gcode}");
+    // the tool changer, or the sender: one file, the post's own M6 either way
+    for (changes, name) in [
+        (ToolChanges::ToolChanger, "atc.nc"),
+        (ToolChanges::BySender, "sender.nc"),
+    ] {
+        save(&h, changes, name);
+        let gcode = std::fs::read_to_string(dir.join(name)).unwrap();
+        assert!(gcode.contains("\nM6 T2"), "{name}: {gcode}");
+        assert!(
+            !gcode.contains("\nM0") && !gcode.contains("G4"),
+            "{name}: {gcode}"
+        );
+    }
     let _ = std::fs::remove_dir_all(dir);
 }
 

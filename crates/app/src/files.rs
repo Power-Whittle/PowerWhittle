@@ -150,8 +150,9 @@ pub enum ToolChanges {
     SeparateFiles,
     /// One file; the machine's tool changer changes them (its post's `TOOLCHANGE`).
     ToolChanger,
-    /// One file; the machine stops at each change for the tool to be changed by hand.
-    Pause,
+    /// One file with the post's own bit change (`M6` and the bit number) at each change,
+    /// carried out by the sender or controller, which says when to change the bit.
+    BySender,
 }
 
 /// How Save Toolpaths splits the toolpaths into files (Save Toolpaths form).

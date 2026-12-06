@@ -301,9 +301,16 @@ mod tests {
             let log = Library::change_log(&text);
             assert!(log.len() > 1, "{}: {log:?}", entry.name);
             assert!(log[0].starts_with("Who"), "{log:?}");
+            // the posts whose bit change or spin-up wait went to the machine were changed
+            // last on 2026-12-05; Mach3's already left both to it
+            let last = if entry.name.contains("Mach3") {
+                "2026-10-31"
+            } else {
+                "2026-12-05"
+            };
             assert_eq!(
                 Library::version(&text).as_deref(),
-                Some("2026-10-31"),
+                Some(last),
                 "{}",
                 entry.name
             );
