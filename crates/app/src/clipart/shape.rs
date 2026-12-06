@@ -25,6 +25,8 @@ pub struct View {
     pub fits: bool,
     /// The first-open tip was closed.
     pub tip_seen: bool,
+    /// The thumbnails' edge, in rows, as Ctrl+wheel left it; `None`: the usual size.
+    pub thumbnail: Option<f32>,
 }
 
 impl View {
@@ -36,7 +38,7 @@ impl View {
             .unwrap_or_default()
     }
 
-    fn save(&self, store: Option<&Path>) {
+    pub(super) fn save(&self, store: Option<&Path>) {
         if let Some(path) = store.map(view_path)
             && let Ok(bytes) = serde_json::to_vec_pretty(self)
         {
@@ -206,6 +208,7 @@ mod tests {
             wide: true,
             fits: true,
             tip_seen: true,
+            thumbnail: Some(6.5),
             ..View::default()
         };
         view.save(Some(&store));

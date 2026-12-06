@@ -127,6 +127,10 @@ remembers it for that file; **Put Back as It Was** undoes it.
 Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
 pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.
 
+Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
+a touchpad does the same). The Library keeps the size for next time. The wheel on its own
+still scrolls.
+
 ## Open Large
 
 To look through a big library, click **Open Large** beside **Folders**. The Library opens in a

@@ -1027,3 +1027,53 @@ fn opened_large() {
     assert!(!shown.iter().any(|t| t == &tr!("clipart-in-large-window")));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn ctrl_wheel_sizes_the_thumbnails_and_the_size_is_kept() {
+    let dir = std::env::temp_dir().join(format!("pw-zoom-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["a.png", "b.png"] {
+        image::RgbImage::new(8, 8).save(dir.join(name)).unwrap();
+    }
+    let store = dir.join("library-folders.json");
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        store: Some(store.clone()),
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let ctx = egui::Context::default();
+    let frame = |clipart: &mut Clipart, events: Vec<egui::Event>| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(600.0, 800.0),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                panel(ui, clipart, &png, &[]);
+            });
+        });
+        out.textures_delta.clear();
+    };
+    let over = egui::Event::PointerMoved(egui::pos2(200.0, 300.0));
+    frame(&mut clipart, vec![over.clone()]);
+    assert_eq!(clipart.view.thumbnail, None, "no zoom yet: the usual size");
+    frame(&mut clipart, vec![over.clone(), egui::Event::Zoom(1.5)]);
+    assert_eq!(clipart.view.thumbnail, Some(THUMBNAIL_ROWS * 1.5));
+    // far past the largest: kept to it
+    for _ in 0..10 {
+        frame(&mut clipart, vec![over.clone(), egui::Event::Zoom(2.0)]);
+    }
+    assert_eq!(clipart.view.thumbnail, Some(THUMBNAIL_RANGE.1));
+    // and the next run starts at that size
+    assert_eq!(
+        shape::View::load(Some(&store)).thumbnail,
+        Some(THUMBNAIL_RANGE.1)
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}

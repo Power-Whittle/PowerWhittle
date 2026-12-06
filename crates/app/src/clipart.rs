@@ -17,6 +17,7 @@ mod recognise;
 mod search;
 mod shape;
 mod shown;
+mod sizing;
 mod tags;
 mod thumbs;
 mod variants;
@@ -38,9 +39,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-/// A thumbnail's edge, in rows of the theme's interactive height.
-// ponytail: one size; the three view sizes can come with a setting
+/// A thumbnail's edge, in rows of the theme's interactive height, until Ctrl+wheel changes it.
 const THUMBNAIL_ROWS: f32 = 4.0;
+/// The smallest and largest thumbnails Ctrl+wheel makes, in rows.
+const THUMBNAIL_RANGE: (f32, f32) = (2.0, 12.0);
 /// The pop-up preview's edge, in rows of buttons.
 const LARGE_ROWS: f32 = 16.0;
 /// Pictures drawn as themselves (at the tile's size); the rest ([`BITMAPS`]) are shrunk
@@ -1083,7 +1085,7 @@ fn grid(
     let pictures: HashMap<&Path, &Path> = (shown.iter())
         .filter_map(|e| Some((e.file.as_path(), e.picture.as_deref()?)))
         .collect();
-    let edge = ui.spacing().interact_size.y * THUMBNAIL_ROWS;
+    let edge = ui.spacing().interact_size.y * sizing::thumbnail_rows(ui, clipart);
     let cell = egui::vec2(edge, edge + ui.spacing().interact_size.y);
     let gap = ui.spacing().item_spacing;
     let step = cell + gap;
