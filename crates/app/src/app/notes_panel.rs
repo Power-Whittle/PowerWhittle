@@ -76,7 +76,7 @@ impl super::CutCraftApp {
         let now = chrono::Local::now();
         let ctx = self.notes_context(&now);
         let key = format!(
-            "{}|{}|{:?}|{}|{}|{:?}|{}|{}|{:?}|{}|{:?}|{}|{:?}",
+            "{}|{}|{:?}|{}|{}|{:?}|{}|{}|{:?}|{}|{:?}|{}|{}|{:?}",
             self.job_epoch,
             self.history.revision(),
             ctx.model_height,
@@ -88,6 +88,7 @@ impl super::CutCraftApp {
             ctx.motion,
             ctx.job_file,
             ctx.slots,
+            ctx.auto_numbers,
             ctx.scale,
             ctx.holding,
         );
@@ -120,6 +121,7 @@ impl super::CutCraftApp {
                 .to_owned(),
             bed: machine.map_or([0.0; 2], |m| [m.width, m.height]),
             slots: self.slots(),
+            auto_numbers: self.auto_numbers(),
             date: now.format("%Y-%m-%d").to_string(),
             time: now.format("%H:%M").to_string(),
             motion: self.motion(),

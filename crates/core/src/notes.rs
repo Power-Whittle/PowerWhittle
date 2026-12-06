@@ -63,6 +63,9 @@ pub struct Context {
     pub bed: [f64; 2],
     /// The machine's tool changer: the tool in each slot by name; empty for none.
     pub slots: Vec<Option<String>>,
+    /// Machine Configuration's "Allow auto tool numbering for bits not in the magazine": a
+    /// bit not loaded in the tool changer gets its own number past the last slot.
+    pub auto_numbers: bool,
     /// Today's date and the time, as they are shown.
     pub date: String,
     pub time: String,
@@ -85,6 +88,7 @@ impl Default for Context {
             post: String::new(),
             bed: [0.0; 2],
             slots: vec![],
+            auto_numbers: false,
             date: String::new(),
             time: String::new(),
             motion: crate::cut_time::Motion::default(),
@@ -157,9 +161,16 @@ fn shape_name(shape: ToolShape) -> &'static str {
     }
 }
 
-/// Each tool the toolpaths use, in the order first used, with its number: its slot on a
-/// machine with a tool changer (0: changed by hand), else its own number, else its place.
-pub fn tools_used<'a>(doc: &'a Document, slots: &[Option<String>]) -> Vec<(u32, &'a Tool)> {
+/// Each bit the toolpaths use, in the order first used, with the number it is saved with
+/// ([`crate::bit_numbers::BitNumbers`]): its slot on a machine with a tool changer, a number
+/// past the last slot for one changed by hand when `auto_numbers`, else none; without a tool
+/// changer its own number, else the lowest no other bit has.
+pub fn tools_used<'a>(
+    doc: &'a Document,
+    slots: &[Option<String>],
+    auto_numbers: bool,
+) -> Vec<(Option<u32>, &'a Tool)> {
+    let numbers = crate::bit_numbers::BitNumbers::of_job(doc, slots, auto_numbers);
     let mut tools: Vec<&Tool> = vec![];
     for t in doc.toolpaths.values() {
         if !tools.iter().any(|known| known.name == t.tool.name) {
@@ -167,23 +178,8 @@ pub fn tools_used<'a>(doc: &'a Document, slots: &[Option<String>]) -> Vec<(u32, 
         }
     }
     tools
-        .iter()
-        .enumerate()
-        .map(|(place, tool)| {
-            let number = if slots.is_empty() {
-                match tool.number {
-                    0 => u32::try_from(place + 1).unwrap_or(1),
-                    own => own,
-                }
-            } else {
-                slots
-                    .iter()
-                    .position(|s| s.as_deref() == Some(tool.name.as_str()))
-                    .and_then(|i| u32::try_from(i + 1).ok())
-                    .unwrap_or(0)
-            };
-            (number, *tool)
-        })
+        .into_iter()
+        .map(|tool| (numbers.of(&tool.name), tool))
         .collect()
 }
 
@@ -503,13 +499,12 @@ pub fn variables(doc: &Document, ctx: &Context) -> Vec<Variable> {
     );
 
     // Tools
-    let tools = tools_used(doc, &ctx.slots);
-    let number = |n: u32| {
-        if n == 0 {
-            "by hand".to_owned()
-        } else {
-            format!("T{n}")
-        }
+    let tools = tools_used(doc, &ctx.slots, ctx.auto_numbers);
+    let last_slot = u32::try_from(ctx.slots.len()).unwrap_or(u32::MAX);
+    let number = |n: Option<u32>| match n {
+        None => "not in the magazine".to_owned(),
+        Some(n) if !ctx.slots.is_empty() && n > last_slot => format!("T{n}, by hand"),
+        Some(n) => format!("T{n}"),
     };
     add(
         "Bits",
@@ -654,7 +649,7 @@ pub fn variables(doc: &Document, ctx: &Context) -> Vec<Variable> {
         tools
             .iter()
             .find(|(_, t)| t.name == name)
-            .map_or(0, |(n, _)| *n)
+            .and_then(|(n, _)| *n)
     };
     let paths: Vec<&Toolpath> = doc.toolpaths.values().collect();
     let (times, total) = job_minutes(doc, ctx);

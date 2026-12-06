@@ -253,15 +253,25 @@ fn toolpaths_and_tools_are_numbered_and_listed() {
             .unwrap()
             .starts_with("1. Pocket (T1, 6 mm End Mill)")
     );
-    // on a machine with a tool changer, a tool's number is its slot
+    // on a machine with a tool changer, a bit's number is its slot; one not loaded has none
+    // unless auto numbering gives it one past the last slot
     let ctx = Context {
         slots: vec![None, Some("3 mm End Mill".into())],
         ..Context::default()
     };
     let vars = variables(&doc, &ctx);
     assert_eq!(value(&vars, "toolpath.2.tool_number"), Some("T2"));
-    assert_eq!(value(&vars, "toolpath.1.tool_number"), Some("by hand"));
+    assert_eq!(
+        value(&vars, "toolpath.1.tool_number"),
+        Some("not in the magazine")
+    );
     assert_eq!(value(&vars, "machine.tool_changer"), Some("2 slots"));
+    let ctx = Context {
+        auto_numbers: true,
+        ..ctx
+    };
+    let vars = variables(&doc, &ctx);
+    assert_eq!(value(&vars, "toolpath.1.tool_number"), Some("T3, by hand"));
 }
 
 #[test]

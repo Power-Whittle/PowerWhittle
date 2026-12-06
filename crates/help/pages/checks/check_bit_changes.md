@@ -62,6 +62,12 @@ Group by bit saves bit changes, but it can cut a part free before the work insid
   (M6)**: what Save Toolpaths starts on for this machine.
 - **Group by bit**: off by default, so the toolpaths are cut in list order.
 
+On a machine with a tool changer, a bit that is not in one of its slots is changed by hand
+only when **Allow auto tool numbering for bits not in the magazine** is ticked under
+**Automatic Tool Changer**: it then gets its own number after the last slot, and the machine
+stops for you to fit it. Unticked, it is refused: see
+[Bits loaded in the tool changer](help:check_tool_changer).
+
 Where the head goes for a bit change and how long the spindle gets to come up to speed are
 not set here: they belong to your sender and controller. A machine set up in an older
 version keeps every other setting; those two are no longer used.
