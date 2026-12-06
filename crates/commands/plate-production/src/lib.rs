@@ -890,17 +890,20 @@ mod tests {
             (t.name.as_str(), t.strategy.as_str()),
             ("S1 - Profile", "profile_toolpath")
         );
+        // the template ends down in the cut, so the bit lifts to safe Z before crossing to
+        // the next plate
         assert_eq!(
             t.moves.len(),
-            2 * moves.len(),
-            "the template's moves on each plate"
+            2 * moves.len() + 1,
+            "the template's moves on each plate, and the lift between them"
         );
+        assert_eq!(t.moves[moves.len()].to.z, doc.job.clearance);
         assert_eq!(t.vectors.len(), 2, "the two plates' borders");
         assert!(t.vectors.iter().all(|v| doc.vectors.contains_key(v)));
         // each plate's cut is the template's, shifted where the plate went
         let shift = t.moves[1].to - moves[1].to;
         assert!(shift.z.abs() < 1e-9 && (t.moves[2].to - moves[2].to - shift).length() < 1e-9);
-        let second = t.moves[moves.len() + 1].to - moves[1].to;
+        let second = t.moves[moves.len() + 2].to - moves[1].to;
         assert!(second != shift && second.z.abs() < 1e-9);
         // the template's own cut is not one of the plates
         assert!(

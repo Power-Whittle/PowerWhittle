@@ -47,6 +47,7 @@ pub mod progress;
 pub mod random;
 pub mod reach;
 pub mod rest;
+pub mod retract;
 pub mod rotary_axis;
 pub mod rotary_upgrade;
 pub mod selection;
