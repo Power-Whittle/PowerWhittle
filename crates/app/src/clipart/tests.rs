@@ -1320,3 +1320,67 @@ fn tidy(dir: &Path) {
         std::thread::sleep(Duration::from_millis(20));
     }
 }
+
+/// Only the tiles scroll: the search box and the Tags row stay at the top of the Library
+/// however far down the tiles are scrolled.
+#[test]
+fn the_search_and_tags_stay_at_the_top_as_the_tiles_scroll() {
+    let dir = folder("pinned");
+    for i in 0..200 {
+        std::fs::write(dir.join(format!("{i:03}.stl")), "").unwrap();
+    }
+    let stl = importable(&["stl"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&stl);
+    let ctx = egui::Context::default();
+    let mut time = 0.0;
+    let mut frame = |clipart: &mut Clipart, events: Vec<egui::Event>| {
+        time += 0.1;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 600.0),
+            )),
+            time: Some(time),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                panel(ui, clipart, &stl, &[]);
+            });
+        });
+        out.textures_delta.clear();
+        let tags = text_at(&out.shapes, &tr!("clipart-tag-strip-tags"));
+        let first = texts(out.shapes.iter().map(|c| &c.shape))
+            .into_iter()
+            .find(|(t, _, _)| t.starts_with("000"))
+            .map(|(_, rect, _)| rect.center());
+        (tags, first)
+    };
+    let over = egui::Event::PointerMoved(egui::pos2(200.0, 550.0));
+    let (tags, first) = frame(&mut clipart, vec![over.clone()]);
+    let tags = tags.expect("the Tags row is shown");
+    assert!(first.is_some(), "the first tile is shown before scrolling");
+    let mut after = (None, None);
+    for _ in 0..30 {
+        let wheel = egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -400.0),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
+            modifiers: egui::Modifiers::NONE,
+        };
+        after = frame(&mut clipart, vec![over.clone(), wheel]);
+    }
+    tidy(&dir);
+    assert_eq!(after.0, Some(tags), "the Tags row stays where it was");
+    assert!(
+        after.1.is_none(),
+        "the tiles scrolled past the first: {:?}",
+        after.1
+    );
+}

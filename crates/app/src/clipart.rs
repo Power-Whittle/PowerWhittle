@@ -978,7 +978,12 @@ fn files(
             place = place
         )
     });
-    grid(ui, clipart, &shown, &variants, levels)
+    // only the tiles scroll: folders, search, ticks and the tag strip stay at the top
+    egui::ScrollArea::vertical()
+        .id_salt("library_files")
+        .auto_shrink([false, false])
+        .show(ui, |ui| grid(ui, clipart, &shown, &variants, levels))
+        .inner
 }
 
 /// Search, the Show filter, what is picked, Add Tag's box, and anything gone wrong;

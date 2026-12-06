@@ -167,7 +167,7 @@ pointer stops, so moving across the tiles doesn't keep the computer busy drawing
 
 Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
 a touchpad does the same). The Library keeps the size for next time. The wheel on its own
-still scrolls.
+still scrolls. Only the tiles scroll: the folders, search box, ticks and **Tags** row stay at the top.
 
 ## Open Large
 

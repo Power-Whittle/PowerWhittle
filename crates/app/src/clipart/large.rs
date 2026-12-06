@@ -55,13 +55,8 @@ pub(super) fn window(
                 if clipart.folders.is_empty() {
                     return;
                 }
-                egui::ScrollArea::vertical()
-                    .id_salt("library_large_files")
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        let files = super::files(ui, clipart, listing, reading, levels);
-                        picked = files.or(picked.take());
-                    });
+                let files = super::files(ui, clipart, listing, reading, levels);
+                picked = files.or(picked.take());
             });
         });
     if !open {
