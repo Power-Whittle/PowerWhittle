@@ -51,7 +51,7 @@ fn tags_follow_a_renamed_file() {
     let (root, store) = folder("renamed");
     let eagle = root.join("eagle.stl");
     std::fs::write(&eagle, b"solid eagle").unwrap();
-    let mut index = Index::load(Some(store.clone()), None);
+    let mut index = Index::load_in_settings(Some(store.clone()), None);
     read(&mut index, &root);
     index.add_tag(std::slice::from_ref(&eagle), "bird").unwrap();
     std::fs::create_dir(root.join("birds")).unwrap();
@@ -61,7 +61,7 @@ fn tags_follow_a_renamed_file() {
     assert_eq!(tags(&index, &moved), ["bird"]);
     assert!(!index.knows(&eagle));
     index.save_learnt(true).unwrap();
-    let index = Index::load(Some(store), None);
+    let index = Index::load_in_settings(Some(store), None);
     assert_eq!(tags(&index, &moved), ["bird"]);
     tidy(&root);
 }
@@ -73,7 +73,7 @@ fn tags_given_before_fingerprinting_wait() {
     let (root, store) = folder("waiting");
     let eagle = root.join("eagle.stl");
     std::fs::write(&eagle, b"solid eagle").unwrap();
-    let mut index = Index::load(Some(store), None);
+    let mut index = Index::load_in_settings(Some(store), None);
     index.add_tag(std::slice::from_ref(&eagle), "bird").unwrap();
     assert_eq!(tags(&index, &eagle), ["bird"]);
     read(&mut index, &root);
@@ -91,7 +91,7 @@ fn a_changed_file_keeps_its_tags() {
     let (root, store) = folder("changed");
     let sign = root.join("sign.svg");
     std::fs::write(&sign, b"<svg/>").unwrap();
-    let mut index = Index::load(Some(store), None);
+    let mut index = Index::load_in_settings(Some(store), None);
     read(&mut index, &root);
     index
         .add_tag(std::slice::from_ref(&sign), "lettering")
@@ -110,7 +110,7 @@ fn copies_share_their_tags() {
     let (a, b) = (root.join("skull.stl"), root.join("skull_1.stl"));
     std::fs::write(&a, b"solid skull").unwrap();
     std::fs::write(&b, b"solid skull").unwrap();
-    let mut index = Index::load(Some(store), None);
+    let mut index = Index::load_in_settings(Some(store), None);
     read(&mut index, &root);
     index.add_tag(std::slice::from_ref(&a), "skull").unwrap();
     assert_eq!(tags(&index, &b), ["skull"]);
@@ -130,7 +130,7 @@ fn a_file_gone_keeps_its_record() {
     let (root, store) = folder("gone");
     let eagle = root.join("eagle.stl");
     std::fs::write(&eagle, b"solid eagle").unwrap();
-    let mut index = Index::load(Some(store), None);
+    let mut index = Index::load_in_settings(Some(store), None);
     read(&mut index, &root);
     index.add_tag(std::slice::from_ref(&eagle), "bird").unwrap();
     let roots = [root.clone()];
@@ -151,7 +151,7 @@ fn a_file_gone_keeps_its_record() {
 fn unreadable_files_wait_for_a_change() {
     let (root, store) = folder("unreadable");
     let file = root.join("locked.stl");
-    let mut index = Index::load(Some(store), None);
+    let mut index = Index::load_in_settings(Some(store), None);
     let was = Seen {
         size: 5,
         modified: 1,
@@ -182,7 +182,7 @@ fn tags_kept_by_path_move_over() {
     let mount = "/run/user/1000/kio-fuse-AAAAAA/smb/nas/STL/skull.stl";
     let kept = BTreeMap::from([(eagle.clone(), ["bird"]), (PathBuf::from(mount), ["skull"])]);
     std::fs::write(&old, serde_json::to_vec(&kept).unwrap()).unwrap();
-    let mut index = Index::load(Some(store.clone()), Some(&old));
+    let mut index = Index::load_in_settings(Some(store.clone()), Some(&old));
     let later = PathBuf::from("/run/user/1000/kio-fuse-BBBBBB/smb/nas/STL/skull.stl");
     assert_eq!(tags(&index, &later), ["skull"]);
     read(&mut index, &root);
@@ -192,7 +192,7 @@ fn tags_kept_by_path_move_over() {
     // moved over once: the index is read from now on
     std::fs::write(&old, b"{}").unwrap();
     assert_eq!(
-        tags(&Index::load(Some(store), Some(&old)), &eagle),
+        tags(&Index::load_in_settings(Some(store), Some(&old)), &eagle),
         ["bird"]
     );
     tidy(&root);
@@ -207,7 +207,7 @@ fn shared_between_computers() {
     let eagle = root.join("birds/eagle.stl");
     std::fs::create_dir(root.join("birds")).unwrap();
     std::fs::write(&eagle, b"solid eagle").unwrap();
-    let mut here = Index::load(Some(store.clone()), None);
+    let mut here = Index::load_in_settings(Some(store.clone()), None);
     here.move_to(IndexPlace::Folders).unwrap();
     read(&mut here, &root);
     here.add_tag(std::slice::from_ref(&eagle), "bird").unwrap();
@@ -270,7 +270,7 @@ fn a_folder_not_written_keeps_it_in_settings() {
     let (root, store) = folder("unwritten");
     let missing = root.join("not there");
     let file = missing.join("eagle.stl");
-    let mut index = Index::load(Some(store.clone()), None);
+    let mut index = Index::load_in_settings(Some(store.clone()), None);
     index.move_to(IndexPlace::Folders).unwrap();
     index.listed(&[], &[], &[missing]);
     index.learn(

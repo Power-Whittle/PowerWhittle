@@ -178,6 +178,8 @@ impl CutCraftApp {
     pub(super) fn browser_list(&mut self, ui: &mut egui::Ui, tab: &str) {
         match tab {
             "Toolpaths" => self.toolpath_list(ui, false),
+            // the Library scrolls its tiles itself, under its search and tags
+            "Library" => self.clipart_panel(ui),
             tab => {
                 egui::ScrollArea::vertical().show(ui, |ui| match tab {
                     "Sheets" => self.sheets_panel(ui),

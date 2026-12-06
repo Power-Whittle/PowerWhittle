@@ -32,9 +32,11 @@ use std::time::{Duration, Instant};
 /// the index after every file.
 const SAVE_EVERY: Duration = Duration::from_secs(5);
 
-static IN_FOLDERS: AtomicBool = AtomicBool::new(false);
+/// Where the index is kept: always in each library folder's sidecar (Folders). Settings is
+/// left for tests, and is where a folder that can't be written to keeps its part.
+static IN_FOLDERS: AtomicBool = AtomicBool::new(true);
 
-/// Options ▸ Library ▸ Keep the Library index, as set (from Options).
+/// Where the index is to be kept (Options always says Folders now).
 pub fn set_place(place: IndexPlace) {
     IN_FOLDERS.store(place == IndexPlace::Folders, Ordering::Relaxed);
 }
@@ -70,6 +72,10 @@ pub(crate) struct Record {
     /// The tags the ADV-Lib and Tag add-on suggested from its picture, once it has looked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pictured: Option<BTreeSet<String>>,
+    /// When it was last brought into a job, in milliseconds since 1970 (0: never). Where
+    /// two computers' indexes disagree, the later use wins.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub used: u64,
 }
 
 #[allow(
@@ -148,6 +154,16 @@ impl Index {
         };
         index.merge(saved, None);
         index
+    }
+
+    /// As [`Self::load`], kept only in the settings folder: as a library folder that can't be
+    /// written to keeps its part, for tests of that.
+    #[cfg(test)]
+    pub(crate) fn load_in_settings(store: Option<PathBuf>, old_tags: Option<&Path>) -> Self {
+        Self {
+            place: IndexPlace::Settings,
+            ..Self::load(store, old_tags)
+        }
     }
 
     /// Where it is kept now.
@@ -294,6 +310,9 @@ impl Index {
         let at = |p: PathBuf| root.map_or_else(|| p.clone(), |r| shared::absolute(r, &p));
         for (fingerprint, mut record) in saved.records {
             record.path = at(record.path);
+            if let Some(mine) = self.saved.records.get_mut(&fingerprint) {
+                mine.used = mine.used.max(record.used);
+            }
             match self.saved.records.get_mut(&fingerprint) {
                 Some(mine) if mine.changed >= record.changed => {
                     // looking at a picture isn't a change of tags: whoever looked, it's kept

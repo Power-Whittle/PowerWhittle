@@ -14,7 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 
+mod drawing;
 mod facing;
+pub use drawing::DRAWINGS;
 pub use facing::Turn;
 
 /// A preview's edge, in pixels.
@@ -57,16 +59,34 @@ pub fn render_at(model: &Path, size: u32) -> Result<RgbaImage, String> {
 
 /// `model` seen from its best side (or the other side, when `over`), `size` pixels square;
 /// and how big it is seen that way (across, up, deep).
-#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
 fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64; 3]), String> {
-    let bytes = std::fs::read(model).map_err(|e| {
-        tr!(
-            "clipart-could-not-read",
-            name = name(model),
-            error = e.to_string()
-        )
-    })?;
-    let image = if extension(model) == "ccclip" {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::drawn(&read(model)?, size)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
+    let (heights, measured) = seen_turned(model, size, over)?;
+    let image =
+        shade(&heights).ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))?;
+    Ok((image, measured))
+}
+
+/// How big `model` is seen from its best side (or the other side, when `over`): across,
+/// up and deep, as its preview shows it, without drawing the preview. For the shape ticks.
+pub fn measure(model: &Path, over: bool) -> Result<[f64; 3], String> {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::size(&read(model)?)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
+    // at the tile's size, so it is found facing the way its preview shows it
+    seen_turned(model, SIZE, over).map(|(_, size)| size)
+}
+
+/// `model`'s heights seen from its best side (or the other side, when `over`), `size`
+/// pixels square, and how big it is seen that way.
+#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
+fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]), String> {
+    let bytes = read(model)?;
+    let seen = if extension(model) == "ccclip" {
         let k = fmt_export_as_3d_clipart::read_clip(&bytes)
             .map_err(|e| format!("{}: {e}", name(model)))?;
         let (width, depth) = (k.columns as f64 * k.cell, k.rows as f64 * k.cell);
@@ -74,13 +94,27 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64
         let (lo, hi) = shown.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| {
             (lo.min(h), hi.max(h))
         });
-        shade(&from_component(&k, size as usize)).map(|i| (i, [width, depth, (hi - lo).max(0.0)]))
+        Some((
+            from_component(&k, size as usize),
+            [width, depth, (hi - lo).max(0.0)],
+        ))
     } else {
         let triangles =
             fmt_import_stl::triangles(&bytes).map_err(|e| format!("{}: {e}", name(model)))?;
-        facing::seen(&triangles, size as usize, over).and_then(|(h, s)| Some((shade(&h)?, s)))
+        facing::seen(&triangles, size as usize, over)
     };
-    image.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+    seen.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+}
+
+/// `file`'s bytes, or why they can't be read.
+fn read(file: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(file).map_err(|e| {
+        tr!(
+            "clipart-could-not-read",
+            name = name(file),
+            error = e.to_string()
+        )
+    })
 }
 
 /// The preview of `model` for a tile, [`SIZE`] pixels square at most.
@@ -145,9 +179,12 @@ fn made(
     let file = stamp
         .or_else(|| self::stamp(source))
         .map(|s| cache_name(s, size));
-    let shared = (how.shared.as_deref()).and_then(|dir| Some(dir.join(file.as_ref()?)));
+    let shared = (how.shared.as_deref()).and_then(|dir| Some(sharded(dir, file.as_deref()?)));
     let kept = cache.and_then(|dir| Some(dir.join(file.as_ref()?)));
     let alone = picture == Some(model);
+    if let (Some(dir), Some(name), Some(at)) = (how.shared.as_deref(), &file, &shared) {
+        move_in(&dir.join(name), kept.as_deref(), at);
+    }
     if let Some(image) = shared.as_deref().and_then(|p| image::open(p).ok()) {
         return (
             Ok(image.into_rgba8()),
@@ -216,7 +253,7 @@ pub fn kept_file(
 ) -> Result<PathBuf, String> {
     made(model, picture, cache, size, Some(stamp), how).0?;
     let file = cache_name(stamp, size);
-    (how.shared.as_deref().map(|d| d.join(&file)))
+    (how.shared.as_deref().map(|d| sharded(d, &file)))
         .filter(|p| p.is_file())
         .or_else(|| cache.map(|d| d.join(&file)).filter(|p| p.is_file()))
         .ok_or_else(|| tr!("clipart-preview-not-kept", name = name(model)))
@@ -241,6 +278,39 @@ pub fn prune(cache: &Path, unused: std::time::Duration) {
             let _ = std::fs::remove_file(path);
         }
     }
+}
+
+/// Where preview `name` is kept in sidecar folder `dir`: in a folder named for its first two
+/// characters (`previews/a3/a3f9….png`), so no one folder holds tens of thousands of files,
+/// which slows file managers and network shares.
+fn sharded(dir: &Path, name: &str) -> PathBuf {
+    dir.join(name.get(..2).unwrap_or("00")).join(name)
+}
+
+/// Brings a preview into the sidecar at `at`, once, if it isn't there: from where it was kept
+/// in the sidecar before previews went into folders (`flat`, moved), or from this computer's
+/// own cache (`kept`, copied, so nothing has to be drawn again). Nothing is lost if it can't
+/// be: the preview is read from where it is, or drawn again.
+fn move_in(flat: &Path, kept: Option<&Path>, at: &Path) {
+    if at.is_file() {
+        return;
+    }
+    let from = if flat.is_file() {
+        Some((flat, true))
+    } else {
+        kept.filter(|k| k.is_file()).map(|k| (k, false))
+    };
+    let Some((from, moved)) = from else {
+        return;
+    };
+    if std::fs::create_dir_all(at.parent().unwrap_or(Path::new("."))).is_err() {
+        return;
+    }
+    let _ = if moved {
+        std::fs::rename(from, at)
+    } else {
+        std::fs::copy(from, at).map(|_| ())
+    };
 }
 
 /// The cached preview's file name for a [`stamp`] at `size` (the size in it when it isn't
@@ -505,6 +575,11 @@ pub struct Previews {
     send: Sender<Made>,
     /// Workers started so far (started as they are first needed).
     workers: usize,
+    /// Previews already kept on disk, only to be read back: a lane of their own, so they
+    /// never wait behind a big model being drawn for the first time.
+    kept: Arc<Jobs>,
+    /// Workers reading kept previews started so far.
+    kept_workers: usize,
     /// Where previews are kept between runs; `None` makes them again each run.
     cache: Option<PathBuf>,
     /// Counts the frames drawn, so the least recently shown pictures are let go first.
@@ -551,6 +626,9 @@ pub enum Preview<'a> {
     Failed(&'a str),
 }
 
+/// Threads reading kept previews back: a few, as each is quick.
+const KEPT_THREADS: usize = 4;
+
 /// Pictures kept on the graphics card at most unless Options ▸ Advanced says otherwise; ones
 /// scrolled past come back from the cache.
 pub const KEEP: usize = 400;
@@ -578,6 +656,8 @@ impl Previews {
             done,
             send,
             workers: 0,
+            kept: Arc::default(),
+            kept_workers: 0,
             cache,
             frame: 0,
             size,
@@ -617,30 +697,42 @@ impl Previews {
 
     fn ask(&mut self, model: &Path, picture: Option<&Path>, stamp: u64, how: &How) {
         self.shown.insert(model.to_owned(), (stamp, Shown::Waiting));
-        let mut waiting = self
-            .jobs
-            .waiting
-            .lock()
-            .expect("no worker panics holding it");
-        waiting.jobs.push((
+        let job = (
             model.to_owned(),
             picture.map(Path::to_owned),
             stamp,
             how.clone(),
-        ));
-        drop(waiting);
-        self.jobs.ready.notify_one();
-        if self.workers < self.threads {
-            self.workers += 1;
-            let (jobs, send, cache) = (self.jobs.clone(), self.send.clone(), self.cache.clone());
+        );
+        let kept = self.is_kept(stamp, how);
+        let (jobs, workers, most) = if kept {
+            (self.kept.clone(), &mut self.kept_workers, KEPT_THREADS)
+        } else {
+            (self.jobs.clone(), &mut self.workers, self.threads)
+        };
+        (jobs.waiting.lock().expect("no worker panics holding it"))
+            .jobs
+            .push(job);
+        jobs.ready.notify_one();
+        if *workers < most {
+            *workers += 1;
+            let (send, cache) = (self.send.clone(), self.cache.clone());
             let size = self.size;
             let spawned = powerwhittle_core::work::background("clipart previews", move || {
                 work(&jobs, &send, cache.as_deref(), size);
             });
             if spawned.is_err() {
-                self.workers -= 1;
+                *workers -= 1;
             }
         }
+    }
+
+    /// Whether the preview kept by `stamp`, made `how` says, is already on disk: in the
+    /// sidecar, where it was before the sidecar was sharded, or in the settings' cache.
+    fn is_kept(&self, stamp: u64, how: &How) -> bool {
+        let name = cache_name(stamp, self.size);
+        let shared = (how.shared.as_deref())
+            .is_some_and(|d| sharded(d, &name).is_file() || d.join(&name).is_file());
+        shared || (self.cache.as_deref()).is_some_and(|c| c.join(&name).is_file())
     }
 
     /// Takes in the previews made since the last frame; repaints until all asked for are
@@ -717,6 +809,18 @@ impl Previews {
 
     /// Drops the previews still waiting (another folder is being looked in).
     pub fn forget_waiting(&mut self) {
+        // taken out under the lock, which is let go before the next
+        let kept: Vec<Job> = std::mem::take(
+            &mut self
+                .kept
+                .waiting
+                .lock()
+                .expect("no worker panics holding it")
+                .jobs,
+        );
+        for (model, ..) in kept {
+            self.shown.remove(&model);
+        }
         let mut waiting = self
             .jobs
             .waiting
@@ -800,10 +904,12 @@ impl Default for Enlarged {
 
 impl Drop for Previews {
     fn drop(&mut self) {
-        if let Ok(mut waiting) = self.jobs.waiting.lock() {
-            waiting.stop = true;
+        for jobs in [&self.jobs, &self.kept] {
+            if let Ok(mut waiting) = jobs.waiting.lock() {
+                waiting.stop = true;
+            }
+            jobs.ready.notify_all();
         }
-        self.jobs.ready.notify_all();
     }
 }
 
@@ -1034,6 +1140,38 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// A preview already kept is read back on a lane of its own: it comes in even while
+    /// every thread drawing new previews is busy (here, while there are none at all).
+    #[test]
+    fn kept_previews_never_wait_behind_new_ones() {
+        let dir = temp("kept-lane");
+        let cache = dir.join("cache");
+        std::fs::create_dir_all(&cache).unwrap();
+        let (kept, new) = (dir.join("kept.stl"), dir.join("new.stl"));
+        for model in [&kept, &new] {
+            std::fs::write(model, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
+        }
+        RgbaImage::new(SIZE, SIZE)
+            .save(cache.join(cache_name(7, SIZE)))
+            .unwrap();
+        // no threads for drawing new previews: only the kept lane can answer
+        let mut previews = Previews::sized(Some(cache), SIZE, 10, 0);
+        let ctx = egui::Context::default();
+        let _ = previews.get(&new, None, 8);
+        let start = std::time::Instant::now();
+        while !matches!(previews.get(&kept, None, 7), Preview::Ready(_)) {
+            previews.update(&ctx);
+            assert!(
+                start.elapsed().as_secs() < 10,
+                "the kept preview never came"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(matches!(previews.get(&new, None, 8), Preview::Waiting));
+        drop(previews);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A model changed while the tab is open (its stamp changes) is previewed again, and a
     /// preview made from the old file is not shown for the new one.
     /// A larger preview is drawn at its own size, not the tile's stretched, and kept apart
@@ -1173,7 +1311,11 @@ mod tests {
         let (first, size) = made(&stl, None, None, SIZE, Some(7), &how);
         let first = first.unwrap();
         assert_eq!(size, Some([10.0, 10.0, 5.0]), "the pyramid's size");
-        assert!(shared.join(cache_name(7, SIZE)).exists());
+        assert!(sharded(&shared, &cache_name(7, SIZE)).exists());
+        assert!(
+            shared.join(&cache_name(7, SIZE)[..2]).is_dir(),
+            "in its own folder"
+        );
         std::fs::remove_file(&stl).unwrap();
         assert_eq!(
             made(&stl, None, None, SIZE, Some(7), &how).0.unwrap(),
@@ -1186,6 +1328,43 @@ mod tests {
         };
         let image = made(&stl, None, None, SIZE, Some(8), &turned).0.unwrap();
         assert_eq!(image, image::imageops::rotate90(&first));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Previews made before the sidecar always held them come in without being drawn again:
+    /// one from this computer's own cache is copied in, and one kept flat in the sidecar
+    /// (before its two-letter folders) is moved into its folder.
+    #[test]
+    fn old_previews_move_into_the_sidecar() {
+        let dir = temp("move-in");
+        let stl = dir.join("pyramid.stl");
+        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
+        let (cache, shared) = (dir.join("cache"), dir.join("sidecar"));
+        let alone = How::default();
+        let first = made(&stl, None, Some(&cache), SIZE, Some(9), &alone)
+            .0
+            .unwrap();
+        let name = cache_name(9, SIZE);
+        assert!(
+            cache.join(&name).is_file(),
+            "made into this computer's cache"
+        );
+        // the model gone: only a preview kept somewhere can be shown
+        std::fs::remove_file(&stl).unwrap();
+        let how = How {
+            turn: Turn::default(),
+            shared: Some(shared.clone()),
+        };
+        let from_cache = made(&stl, None, Some(&cache), SIZE, Some(9), &how).0;
+        assert_eq!(from_cache.unwrap(), first);
+        assert!(sharded(&shared, &name).is_file(), "copied into the sidecar");
+        // one kept flat in the sidecar, from before its folders
+        let flat = cache_name(10, SIZE);
+        first.save(shared.join(&flat)).unwrap();
+        let from_flat = made(&stl, None, None, SIZE, Some(10), &how).0;
+        assert_eq!(from_flat.unwrap(), first);
+        assert!(sharded(&shared, &flat).is_file(), "moved into its folder");
+        assert!(!shared.join(&flat).exists(), "and not left flat");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

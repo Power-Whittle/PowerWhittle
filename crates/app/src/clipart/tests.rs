@@ -35,7 +35,7 @@ fn thumbnails_wrap() {
     });
     // no renderer takes a headless frame's texture changes
     out.textures_delta.clear();
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
     assert!(used.width() <= 300.0, "{used:?} is wider than the panel");
 }
 
@@ -102,7 +102,7 @@ fn long_names_are_cut_short() {
         std::thread::sleep(Duration::from_millis(10));
     }
     let out = frame(&mut clipart);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
     let captions: Vec<_> = texts(out.shapes.iter().map(|c| &c.shape))
         .into_iter()
         .filter(|(text, ..)| text.starts_with("035"))
@@ -169,7 +169,7 @@ fn hovering_shows_it_larger() {
         std::thread::sleep(Duration::from_millis(10));
         out = frame(&mut clipart, None);
     }
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
     assert_eq!(clipart.large.asked(), 1, "only the tile hovered");
     assert_eq!(clipart.large.ready(), 1);
     let whole = texts(out.shapes.iter().map(|c| &c.shape))
@@ -242,7 +242,7 @@ fn pictures_go_with_their_models() {
         stamp(&list(&dir, &importable, &mut HashMap::new()), "lonely.obj"),
         before
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// A picture's tile is a preview shrunk from it, not the picture itself: a scan 16 604
@@ -270,7 +270,7 @@ fn pictures_are_shrunk() {
     });
     out.textures_delta.clear();
     assert_eq!(clipart.previews.asked(), 2, "both made into previews");
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Only the tiles on screen ask for previews: a folder of a thousand models opens at
@@ -305,7 +305,7 @@ fn previews_only_on_screen() {
         });
     });
     out.textures_delta.clear();
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
     let asked = clipart.previews.asked();
     assert!(asked > 0 && asked < 50, "{asked} previews asked for");
 }
@@ -355,7 +355,7 @@ fn a_generated_border_is_one_model_with_its_own_picture() {
     assert_eq!((&e.file, e.picture.as_ref()), (&f.depth, Some(&f.picture)));
     assert_eq!(clipart.kind(e), Kind::Model);
     assert!(takes_a_level(std::slice::from_ref(&f.depth)));
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Each file is a kind the Show filter picks: a greyscale picture, or one tagged so, is
@@ -396,7 +396,7 @@ fn kinds_of_file() {
             ("tagged.png".into(), Kind::DepthMap),
         ]
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// A click picks one; Ctrl+click adds or takes one away; Shift+click picks everything
@@ -445,7 +445,7 @@ fn deleting() {
     assert!(!stl.exists() && !png.exists());
     assert_eq!(clipart.selected, [dir.join("other.stl")]);
     assert_eq!(clipart.index.tags_of(&stl).count(), 0);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// The Library opens on its folders as they were: kept between runs, looking in the
@@ -481,7 +481,7 @@ fn opens_where_it_was() {
     );
     assert_eq!(Clipart::kept(Some(store.clone())).folders, [b]);
     assert_eq!(Clipart::kept(Some(store)).open, None);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// A folder is in the library once: one added inside another already there is looked
@@ -535,7 +535,7 @@ fn no_folder_twice() {
         Clipart::kept(Some(store)).folders,
         std::slice::from_ref(&dir)
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Where `text` is drawn in `shapes`, if it is.
@@ -628,7 +628,7 @@ fn properties_from_the_menu() {
     };
     frame(&mut clipart, vec![escape]);
     assert!(clipart.properties.is_none(), "Escape closes it");
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// A folder added from a network share's FUSE mount (as KDE's file dialog gives it) is
@@ -706,7 +706,7 @@ fn folders_in_folders() {
         None,
         "nothing in it: not in the tree"
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Listing stops at the most files Options ▸ Advanced allows, and says so.
@@ -724,7 +724,7 @@ fn listing_stops_at_the_most_files_allowed() {
     let read = read_most(std::slice::from_ref(&dir), &stl, &mut HashMap::new(), 1);
     assert!(read.full, "stopped");
     assert!(read.entries.len() < 3, "{}", read.entries.len());
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Thousands of files open at once: only the tiles on screen are drawn. Looking in a
@@ -830,7 +830,7 @@ fn a_renamed_file_keeps_its_tags() {
         clipart.index.tags_of(&renamed).collect::<Vec<_>>(),
         ["bird"]
     );
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// A file gone from a library folder shows as a missing tile where it was, its tags kept;
@@ -870,7 +870,7 @@ fn missing_and_damaged_tiles() {
     assert_eq!(clipart.index.missing(), std::slice::from_ref(&eagle));
     clipart.index.forget_missing(&eagle).unwrap();
     assert_eq!(clipart.index.missing(), [] as [PathBuf; 0]);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Show ▸ Favourites shows the starred; Show ▸ Duplicates shows copies side by side once
@@ -923,7 +923,7 @@ fn favourites_duplicates_and_variants() {
     assert_eq!(copies, ["bull copy.stl", "bull.stl"]);
     clipart.copies_of = Some(dir.join("Welcome_1.stl"));
     assert_eq!(names(&mut clipart), [] as [String; 0]);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// The search finds files by their folders' names and suggested tags, every word matching;
@@ -975,7 +975,7 @@ fn search_folders_suggestions_and_shape() {
         std::thread::sleep(Duration::from_millis(10));
     }
     assert_eq!(names(&mut clipart, ""), ["0330. Bull.png"]);
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
 }
 
 /// Open Large shows the Library's tiles in a large window, the panel saying so; closing it
@@ -1025,5 +1025,362 @@ fn opened_large() {
     clipart.large_open = false;
     let shown = frame(&mut clipart);
     assert!(!shown.iter().any(|t| t == &tr!("clipart-in-large-window")));
-    std::fs::remove_dir_all(&dir).unwrap();
+    tidy(&dir);
+}
+
+#[test]
+fn ctrl_wheel_sizes_the_thumbnails_and_the_size_is_kept() {
+    let dir = std::env::temp_dir().join(format!("pw-zoom-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["a.png", "b.png"] {
+        image::RgbImage::new(8, 8).save(dir.join(name)).unwrap();
+    }
+    let store = dir.join("library-folders.json");
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        store: Some(store.clone()),
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let ctx = egui::Context::default();
+    let frame = |clipart: &mut Clipart, events: Vec<egui::Event>| {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(600.0, 800.0),
+            )),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                panel(ui, clipart, &png, &[]);
+            });
+        });
+        out.textures_delta.clear();
+    };
+    let over = egui::Event::PointerMoved(egui::pos2(200.0, 300.0));
+    frame(&mut clipart, vec![over.clone()]);
+    assert_eq!(clipart.view.thumbnail, None, "no zoom yet: the usual size");
+    frame(&mut clipart, vec![over.clone(), egui::Event::Zoom(1.5)]);
+    assert_eq!(clipart.view.thumbnail, Some(THUMBNAIL_ROWS * 1.5));
+    // far past the largest: kept to it
+    for _ in 0..10 {
+        frame(&mut clipart, vec![over.clone(), egui::Event::Zoom(2.0)]);
+    }
+    assert_eq!(clipart.view.thumbnail, Some(THUMBNAIL_RANGE.1));
+    // and the next run starts at that size
+    assert_eq!(
+        shape::View::load(Some(&store)).thumbnail,
+        Some(THUMBNAIL_RANGE.1)
+    );
+    tidy(&dir);
+}
+
+#[test]
+fn a_file_brought_into_a_job_shows_a_clock_and_its_use_follows_it_when_renamed() {
+    let dir = std::env::temp_dir().join(format!("pw-used-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (used, other) = (dir.join("used.png"), dir.join("other.png"));
+    image::RgbImage::new(8, 8).save(&used).unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([200, 10, 10]))
+        .save(&other)
+        .unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    assert_eq!(clipart.index.used(&used), None, "never used yet");
+    clipart.note_used(&used);
+    assert!(clipart.index.used(&used).is_some());
+    assert_eq!(clipart.index.used(&other), None);
+    // the tiles draw, the used one with its clock
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    // renamed: known by its contents, still used
+    let renamed = dir.join("renamed.png");
+    std::fs::rename(&used, &renamed).unwrap();
+    clipart.read_now(&png);
+    assert!(
+        clipart.index.used(&renamed).is_some(),
+        "use follows the file"
+    );
+    // older than the days set: no longer recent
+    let long_ago = Some(1);
+    assert!(!used::recent(
+        long_ago,
+        400 * 24 * 3_600_000,
+        limits::recent()
+    ));
+    tidy(&dir);
+}
+
+#[test]
+fn the_tag_strip_shows_the_picked_files_tags_and_how_many_have_each() {
+    let dir = std::env::temp_dir().join(format!("pw-strip-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (a, b) = (dir.join("a.png"), dir.join("b.png"));
+    image::RgbImage::new(8, 8).save(&a).unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([9, 9, 9]))
+        .save(&b)
+        .unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let both = vec![a.clone(), b.clone()];
+    clipart.index.add_tag(&both, "bird").unwrap();
+    clipart
+        .index
+        .add_tag(std::slice::from_ref(&a), "eagle")
+        .unwrap();
+    let counts = tag_strip::counted(&clipart.index, &both);
+    assert_eq!(counts.get("bird"), Some(&2));
+    assert_eq!(counts.get("eagle"), Some(&1));
+    clipart.selected = both.clone();
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(shown.iter().any(|t| t == "bird"), "{shown:?}");
+    assert!(shown.iter().any(|t| t == "eagle 1/2"), "{shown:?}");
+    // nothing picked: no strip
+    clipart.selected.clear();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(!shown.iter().any(|t| t == "eagle 1/2"), "{shown:?}");
+    tidy(&dir);
+}
+
+/// The sidecar goes with the library folder: tags and when a file was used come back after
+/// a reinstall (nothing left in the settings folder), and after the whole library folder is
+/// moved somewhere else and added again.
+#[test]
+fn the_sidecar_survives_a_reinstall_and_a_moved_library_folder() {
+    let dir = std::env::temp_dir().join(format!("pw-sidecar-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let library = dir.join("Models");
+    std::fs::create_dir_all(library.join("Birds")).unwrap();
+    let eagle = library.join("Birds/eagle.png");
+    image::RgbImage::from_pixel(8, 8, image::Rgb([1, 2, 3]))
+        .save(&eagle)
+        .unwrap();
+    let png = importable(&["png"]);
+    let open = |settings: &str, folder: &Path| {
+        let store = dir.join(settings).join("library-index.json");
+        std::fs::create_dir_all(store.parent().unwrap()).unwrap();
+        let mut clipart = Clipart {
+            folders: vec![folder.to_path_buf()],
+            index: index::Index::load(Some(store), None),
+            ..Clipart::default()
+        };
+        clipart.read_now(&png);
+        clipart
+    };
+    let mut first = open("install-1", &library);
+    first
+        .index
+        .add_tag(std::slice::from_ref(&eagle), "bird")
+        .unwrap();
+    first.note_used(&eagle);
+    first.index.save().unwrap();
+    assert!(
+        library.join(".powerwhittle-library").is_dir(),
+        "kept in the library folder's sidecar"
+    );
+    // a reinstall: a new, empty settings folder
+    let again = open("install-2", &library);
+    assert_eq!(again.index.tags_of(&eagle).collect::<Vec<_>>(), ["bird"]);
+    assert!(again.index.used(&eagle).is_some());
+    // the whole library folder moved, and added again where it is now
+    let moved = dir.join("Moved Models");
+    std::fs::rename(&library, &moved).unwrap();
+    let there = moved.join("Birds/eagle.png");
+    let after = open("install-3", &moved);
+    assert_eq!(after.index.tags_of(&there).collect::<Vec<_>>(), ["bird"]);
+    assert!(after.index.used(&there).is_some());
+    tidy(&dir);
+}
+
+/// My Folders sort files without touching them: a file put in one stays where it is on
+/// disk, unchanged; looking in the folder shows only what is in it; one file can be in two;
+/// a folder renamed keeps its files, and one deleted leaves them all where they were.
+#[test]
+fn my_folders_hold_files_without_moving_them() {
+    let dir = std::env::temp_dir().join(format!("pw-my-folders-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (star, tree) = (dir.join("star.png"), dir.join("tree.png"));
+    image::RgbImage::from_pixel(8, 8, image::Rgb([200, 200, 0]))
+        .save(&star)
+        .unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([0, 120, 0]))
+        .save(&tree)
+        .unwrap();
+    let before = (std::fs::read(&star).unwrap(), std::fs::read(&tree).unwrap());
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let both = [star.clone(), tree.clone()];
+    clipart
+        .index
+        .put_in_folder(&both, "Christmas", true)
+        .unwrap();
+    clipart
+        .index
+        .put_in_folder(std::slice::from_ref(&star), "Gifts", true)
+        .unwrap();
+    assert_eq!(
+        clipart.index.folders(),
+        ["Christmas", "Gifts"].map(String::from).into()
+    );
+    assert_eq!(
+        clipart.index.folders_of(&star).collect::<Vec<_>>(),
+        ["Christmas", "Gifts"]
+    );
+    assert_eq!(
+        clipart.index.tags_of(&star).count(),
+        0,
+        "a folder is not shown as a tag"
+    );
+    // looking in Gifts shows the star only
+    clipart.my_folder = Some("Gifts".into());
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(shown.iter().any(|t| t.starts_with("star")), "{shown:?}");
+    assert!(!shown.iter().any(|t| t.starts_with("tree")), "{shown:?}");
+    // renamed, then deleted: the files stay, unchanged, where they were
+    clipart
+        .index
+        .rename_folder("Christmas", Some("Holidays"))
+        .unwrap();
+    assert!(clipart.index.in_folder(&tree, "Holidays"));
+    assert!(!clipart.index.in_folder(&tree, "Christmas"));
+    clipart.index.rename_folder("Holidays", None).unwrap();
+    assert_eq!(clipart.index.folders(), ["Gifts"].map(String::from).into());
+    assert_eq!(
+        (std::fs::read(&star).unwrap(), std::fs::read(&tree).unwrap()),
+        before,
+        "the files on disk are never touched"
+    );
+    let on_disk: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| !n.starts_with('.'))
+        .collect();
+    assert_eq!(on_disk.len(), 2, "nothing copied or moved: {on_disk:?}");
+    tidy(&dir);
+}
+
+/// Deletes a test's folder. Previews still being made may write into its sidecar as it
+/// goes, so it is tried again, and a folder left in the temporary folder is no failure.
+fn tidy(dir: &Path) {
+    for _ in 0..10 {
+        if std::fs::remove_dir_all(dir).is_ok() || !dir.exists() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// Only the tiles scroll: the search box and the Tags row stay at the top of the Library
+/// however far down the tiles are scrolled.
+#[test]
+fn the_search_and_tags_stay_at_the_top_as_the_tiles_scroll() {
+    let dir = folder("pinned");
+    for i in 0..200 {
+        std::fs::write(dir.join(format!("{i:03}.stl")), "").unwrap();
+    }
+    let stl = importable(&["stl"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&stl);
+    let ctx = egui::Context::default();
+    let mut time = 0.0;
+    let mut frame = |clipart: &mut Clipart, events: Vec<egui::Event>| {
+        time += 0.1;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(400.0, 600.0),
+            )),
+            time: Some(time),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                panel(ui, clipart, &stl, &[]);
+            });
+        });
+        out.textures_delta.clear();
+        let tags = text_at(&out.shapes, &tr!("clipart-tag-strip-tags"));
+        let first = texts(out.shapes.iter().map(|c| &c.shape))
+            .into_iter()
+            .find(|(t, _, _)| t.starts_with("000"))
+            .map(|(_, rect, _)| rect.center());
+        (tags, first)
+    };
+    let over = egui::Event::PointerMoved(egui::pos2(200.0, 550.0));
+    let (tags, first) = frame(&mut clipart, vec![over.clone()]);
+    let tags = tags.expect("the Tags row is shown");
+    assert!(first.is_some(), "the first tile is shown before scrolling");
+    let mut after = (None, None);
+    for _ in 0..30 {
+        let wheel = egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -400.0),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
+            modifiers: egui::Modifiers::NONE,
+        };
+        after = frame(&mut clipart, vec![over.clone(), wheel]);
+    }
+    tidy(&dir);
+    assert_eq!(after.0, Some(tags), "the Tags row stays where it was");
+    assert!(
+        after.1.is_none(),
+        "the tiles scrolled past the first: {:?}",
+        after.1
+    );
 }

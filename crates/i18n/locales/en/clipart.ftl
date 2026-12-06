@@ -110,6 +110,20 @@ clipart-menu-favourite = Add to Favourites
 clipart-menu-unfavourite = Remove from Favourites
 clipart-favourite-add-hint = Add to Favourites: show it with Show ▸ Favourites.
 clipart-favourite-remove-hint = A favourite: click to take it out of Favourites.
+clipart-tag-strip-tags = Tags:
+clipart-tag-strip-none = none yet
+clipart-tag-strip-pick = pick files to see and change their tags
+clipart-tag-strip-some-hint = { $count ->
+    [one] Only one of the files picked has this tag: click to give it to all of them.
+   *[other] Only { $count } of the files picked have this tag: click to give it to all of them.
+}
+clipart-tag-strip-remove-hint = Takes "{ $tag }" off every file picked.
+clipart-tag-strip-add-hint = Adds a new tag to every file picked.
+clipart-used-recently-hint = { $days ->
+    [0] Used in a job today.
+    [one] Used in a job yesterday.
+   *[other] Used in a job { $days } days ago.
+}
 clipart-show-its-copies = Show Its Copies
 clipart-show-its-copies-hint = Shows the other files with exactly the same contents, wherever they are in the library. Nothing is deleted.
 clipart-copies-of = Copies of { $name }
@@ -166,3 +180,20 @@ clipart-retag-hint = Looks at the picture again and suggests tags for what it sh
 clipart-adv-lib-tag-stopped = ADV-Lib and Tag stopped, so pictures aren't being tagged for now: { $error } Remove it in Gadgets ▸ Add-ons and install it again if this keeps happening.
 clipart-adv-lib-tag-ended = the add-on's program ended without saying why.
 clipart-preview-not-kept = The preview of { $name } could not be kept, so it can't be looked at for tags.
+clipart-my-folders = My Folders
+clipart-my-folders-hint = Folders of your own, to sort files into. The files stay where they are on disk: putting one in a folder here never moves, copies or renames it, and one file can be in several.
+clipart-my-folders-none = None yet: click New Folder, then drop tiles on it.
+clipart-new-folder = New Folder
+clipart-new-folder-hint = Folder name, then Enter
+clipart-my-folder-hint = Click to see what is in it. Drop tiles on it to put them in.
+clipart-rename-folder = Rename
+clipart-delete-my-folder = Delete Folder
+clipart-delete-my-folder-hint = Deletes this folder of My Folders only. The files in it stay where they are on disk.
+clipart-put-in-my-folder = Put in My Folder
+clipart-take-out-of-my-folder = Take Out of { $folder }
+clipart-take-out-of-my-folder-hint = Takes it out of this folder of My Folders only. The file stays where it is on disk.
+clipart-measuring = { $count ->
+    [one] measuring 1 file…
+   *[other] measuring { $count } files…
+}
+clipart-measuring-hint = Each file is measured once, the first time a shape tick needs it, and the size is kept. Until a file is measured it is shown whatever the ticks say.

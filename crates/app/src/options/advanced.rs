@@ -78,6 +78,18 @@ pub struct Advanced {
         range(min = 50, max = 5000)
     )]
     pub previews_on_card: u32,
+    /// A Library tile shows a clock when its file was brought into a job within this many
+    /// days, to find what you used lately
+    #[serde(
+        default = "library_recent_days",
+        skip_serializing_if = "is_library_recent_days"
+    )]
+    #[schemars(
+        title = "Library: clock on files used within",
+        extend("x-unit" = "days"),
+        range(min = 1, max = 3650)
+    )]
+    pub library_recent_days: u32,
     /// How closely curves are followed by the straight pieces offsets, pockets and profiles
     /// are cut from, and by the arcs written to G-code. Coarser shows as flats on curved cuts;
     /// finer makes toolpaths slower to work out and G-code files bigger
@@ -214,6 +226,11 @@ advanced_default!(
     u32::try_from(crate::clipart::preview::KEEP).expect("a count that fits")
 );
 advanced_default!(
+    library_recent_days,
+    is_library_recent_days,
+    u32::try_from(crate::clipart::RECENT_DAYS).expect("a count of days")
+);
+advanced_default!(
     curve_accuracy,
     is_curve_accuracy,
     micrometres(powerwhittle_core::accuracy::CURVE)
@@ -286,6 +303,7 @@ impl Default for Advanced {
             library_most_files: library_most_files(),
             preview_cache_days: preview_cache_days(),
             previews_on_card: previews_on_card(),
+            library_recent_days: library_recent_days(),
             curve_accuracy: curve_accuracy(),
             roughing_3d_accuracy: roughing_3d_accuracy(),
             finishing_3d_accuracy: finishing_3d_accuracy(),
@@ -310,6 +328,7 @@ impl Advanced {
         powerwhittle_core::import_settings::set_spline_samples(self.dxf_spline_detail);
         let (relist, most, unused_days, keep) = self.library_limits();
         crate::clipart::limits::set(relist, most, unused_days, keep);
+        crate::clipart::limits::set_recent(u64::from(self.library_recent_days.clamp(1, 3650)));
         powerwhittle_core::accuracy::set(self.accuracy());
         powerwhittle_scripting::set_gadget_limits(self.gadget_limits());
     }

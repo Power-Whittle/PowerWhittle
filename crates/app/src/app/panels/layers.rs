@@ -233,6 +233,7 @@ impl CutCraftApp {
                 if level.is_some() {
                     self.import_clipart(&path, None, level);
                 } else {
+                    self.clipart.note_used(&path);
                     self.import_file(&path);
                 }
             } else {
@@ -254,6 +255,7 @@ impl CutCraftApp {
         at: Option<powerwhittle_core::geometry::Point>,
         level: Option<crate::clipart::ToLevel>,
     ) {
+        self.clipart.note_used(path);
         let name = path
             .file_stem()
             .map_or_else(|| "Clipart".into(), |s| s.to_string_lossy().into_owned());

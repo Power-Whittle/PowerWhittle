@@ -479,18 +479,6 @@ setting-how-thick-the-lines-are-480fa5 =
     wants a hairline, so set it thin for those
 setting-library-532270 = Library
 setting-the-library-tab-its-index-745fb7 = The Library tab: its index of your files.
-setting-keep-the-library-index-a5fad8 = Keep the Library index
-setting-where-the-library-keeps-what-704079 =
-    Where the Library keeps what it knows about each file (its tags), by the file's
-    contents, so a file renamed, moved, or on a share mounted somewhere else keeps them.
-    Kept in each library folder, computers that share a network folder share its tags and
-    previews too
-setting-in-powerwhittle-s-settings-folder-6f831d = In PowerWhittle's settings folder
-setting-each-computer-keeps-its-own-58d2a8 = Each computer keeps its own, and nothing is written beside your files
-setting-in-each-library-folder-shared-63c92a = In each library folder (shared between computers)
-setting-in-a-hidden-powerwhittle-library-6e6abe =
-    In a hidden .powerwhittle-library folder in each library folder, one file per
-    computer. A folder that can't be written to keeps its part in the settings folder
 setting-group-variants-69afb2 = Group variants
 setting-shows-a-design-s-variants-905718 =
     Shows a design's variants (files named alike but for an ending such as _2 or
@@ -810,6 +798,10 @@ setting-how-many-library-previews-are-5db573 =
     How many Library previews are kept on the graphics card at once. More scrolls back
     faster, but uses more video memory, which can run out on built-in graphics (from the
     next start)
+setting-library-clock-on-files-used-1cf336 = Library: clock on files used within
+setting-a-library-tile-shows-a-dce32c =
+    A Library tile shows a clock when its file was brought into a job within this many
+    days, to find what you used lately
 setting-curve-accuracy-for-toolpaths-f32c40 = Curve accuracy for toolpaths
 setting-how-closely-curves-are-followed-f60769 =
     How closely curves are followed by the straight pieces offsets, pockets and profiles

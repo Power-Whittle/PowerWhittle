@@ -34,7 +34,10 @@ none, turn off **Suggest tags from names and folders**.
 Tick **Wide**, **Tall** or **Square** under the search box to see only files of that shape (as
 their previews show them), and **Fits my material** to see only models that, scaled to fill the
 open job's material across, are no deeper than it is thick. Pictures and drawings always fit.
-Files not measured yet show until their previews are made in the background. The ticks are
+The first time a tick needs them, files are measured in the background and **measuring N
+files…** shows beside the ticks; until a file is measured it is shown whatever the ticks say.
+The tiles on screen are still drawn first, so the Library stays quick even on a large
+library of big models. Each file is measured once and the size is kept. The ticks are
 remembered on this computer.
 
 ## Tags follow your files
@@ -47,22 +50,33 @@ saved again with changes keeps its tags too.
 
 Two copies of the same file share their tags. Deleting one copy keeps the other's.
 
+The **Tags** row above the pieces shows the tags of the pieces you have picked. A tag every
+picked piece has is shown plainly. A tag only some have is shown faintly with how many, such
+as `eagle 2/5`; click it to give it to all of them. Click **×** beside a tag to take it off
+every picked piece, and **+** to add a new tag to all of them. The row stays one line high,
+so picking a piece never moves the pieces under the pointer.
+
 The Library reads a few small pieces of each file the first time it sees it, in the
 background, so a large folder on a network share may take a minute before tags given by
 name show on moved files.
 
-## Sharing tags between computers
+## The sidecar folder
 
-By default each computer keeps its own Library index in PowerWhittle's settings folder, and
-nothing is written beside your files. To share tags between computers that use the same
-network folder, set **Edit ▸ Options ▸ Library ▸ Keep the Library index** to **In each
-library folder**. Each computer then writes its own file into a hidden
-`.powerwhittle-library` folder in each library folder, and reads the others'. When two
-computers change the same file's tags, the later change wins. A folder PowerWhittle can't
-write to keeps its part in the settings folder instead.
+Everything the Library knows about your files (tags, favourites, previews, and when you last
+used each one) is kept in a hidden `.powerwhittle-library` folder inside each library folder,
+not in PowerWhittle's settings. So it comes back by itself after a reinstall, and after you
+move the whole library folder somewhere else and add it again. Your own files are never
+written to.
 
-Kept that way, the previews are shared too: a preview one computer has drawn is never drawn
-again by another.
+Previews in it are named by what is in each file and sorted into small folders by the first
+two letters of that name, so even a library of tens of thousands of files opens quickly. A
+preview one computer has drawn is never drawn again, by it or by another computer sharing the
+folder. Previews drawn before this was always on move in by themselves the first time they are
+shown.
+
+Computers that share a network folder share its sidecar. Each writes its own file there and
+reads the others'. When two computers change the same file's tags, the later change wins. A
+folder PowerWhittle can't write to keeps its part in the settings folder instead.
 
 
 ## Missing and damaged files
@@ -96,6 +110,30 @@ star stays lit on favourites. To star many at once, pick them, right-click, and 
 to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
 your files like tags do, and are shared between computers the same way.
 
+## My Folders
+
+**My Folders**, below your library folders, are folders of your own for sorting files. Your
+files stay exactly where they are on disk: putting one in a folder here never moves, copies
+or renames it, and one file can be in several folders at once.
+
+- Click **New Folder**, type a name, and press Enter.
+- Drag tiles onto a folder to put them in. Dragging one of several picked tiles puts all the
+  picked ones in. You can also right-click a tile and choose **Put in My Folder**.
+- Click a folder to see what is in it. Looking in a folder, right-click a tile and choose
+  **Take Out of** to take it out again.
+- Right-click a folder to **Rename** it, or **Delete Folder**. Deleting a folder leaves its
+  files where they are.
+
+Like tags, My Folders are kept in the library folder's sidecar by what is in each file. So a
+file renamed on disk stays in its folders, and computers sharing the library share them.
+
+## Recently used
+
+A file you brought into a job in the last 90 days shows a small clock beside its star. Rest
+the pointer on the clock to see how many days ago. Change the 90 days in **Edit ▸ Options ▸
+Advanced ▸ Library: clock on files used within**. Like tags, the Library knows when a file
+was used by what is in it, so renaming the file keeps its clock.
+
 ## Duplicates
 
 Pick **Duplicates** in the Show list to see files with exactly the same contents side by side,
@@ -113,7 +151,7 @@ To show every variant as its own tile, turn off **Edit ▸ Options ▸ Library �
 
 ## Previews
 
-Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
+A DXF drawing shows its lines, dark on a white card. Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
 or your network share coming back under a different drive or mount, keeps its preview. The
 first time a large folder is shown, previews are drawn in the background, the tiles on screen
 first.
@@ -126,6 +164,10 @@ remembers it for that file; **Put Back as It Was** undoes it.
 
 Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
 pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.
+
+Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
+a touchpad does the same). The Library keeps the size for next time. The wheel on its own
+still scrolls. Only the tiles scroll: the folders, search box, ticks and **Tags** row stay at the top.
 
 ## Open Large
 

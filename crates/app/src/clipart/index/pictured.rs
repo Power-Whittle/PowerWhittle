@@ -53,7 +53,7 @@ mod tests {
         let file = dir.join("0330. Bull.stl");
         std::fs::write(&file, b"solid bull").unwrap();
         let store = dir.join("index.json");
-        let mut index = Index::load(Some(store.clone()), None);
+        let mut index = Index::load_in_settings(Some(store.clone()), None);
         let roots = [dir.clone()];
         for (f, s) in index.listed(&[(file.clone(), seen(&file))], &roots, &roots) {
             index.learn(&f, s, fingerprint::of(&f).ok(), None);
@@ -64,7 +64,7 @@ mod tests {
         index.set_pictured(&print, &file, tags.clone());
         assert_eq!(index.pictured_of(&file), Some(&tags));
         index.save_learnt(true).unwrap();
-        let mut again = Index::load(Some(store), None);
+        let mut again = Index::load_in_settings(Some(store), None);
         assert_eq!(again.pictured_of(&file), Some(&tags));
         again.forget_pictured(std::slice::from_ref(&file)).unwrap();
         assert_eq!(again.pictured_of(&file), None);
