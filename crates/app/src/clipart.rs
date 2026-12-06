@@ -18,6 +18,7 @@ mod search;
 mod shape;
 mod shown;
 mod sizing;
+mod tag_strip;
 mod tags;
 mod thumbs;
 mod used;
@@ -993,14 +994,7 @@ fn filters(ui: &mut egui::Ui, clipart: &mut Clipart, locked: usize, full: bool) 
         let most = limits::most();
         ui.weak(tr!("clipart-too-many-files", most = most));
     }
-    if clipart.selected.len() > 1 {
-        ui.horizontal(|ui| {
-            ui.label(tr!("clipart-picked", count = clipart.selected.len()));
-            if ui.small_button(tr!("clipart-clear")).clicked() {
-                clipart.selected.clear();
-            }
-        });
-    }
+    tag_strip::strip(ui, clipart);
     let mut done = None;
     if let Some((files, tag)) = &mut clipart.tagging {
         ui.horizontal(|ui| {

@@ -110,6 +110,15 @@ clipart-menu-favourite = Add to Favourites
 clipart-menu-unfavourite = Remove from Favourites
 clipart-favourite-add-hint = Add to Favourites: show it with Show ▸ Favourites.
 clipart-favourite-remove-hint = A favourite: click to take it out of Favourites.
+clipart-tag-strip-tags = Tags:
+clipart-tag-strip-none = none yet
+clipart-tag-strip-pick = pick files to see and change their tags
+clipart-tag-strip-some-hint = { $count ->
+    [one] Only one of the files picked has this tag: click to give it to all of them.
+   *[other] Only { $count } of the files picked have this tag: click to give it to all of them.
+}
+clipart-tag-strip-remove-hint = Takes "{ $tag }" off every file picked.
+clipart-tag-strip-add-hint = Adds a new tag to every file picked.
 clipart-used-recently-hint = { $days ->
     [0] Used in a job today.
     [one] Used in a job yesterday.

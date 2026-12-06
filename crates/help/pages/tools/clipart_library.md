@@ -47,6 +47,12 @@ saved again with changes keeps its tags too.
 
 Two copies of the same file share their tags. Deleting one copy keeps the other's.
 
+The **Tags** row above the pieces shows the tags of the pieces you have picked. A tag every
+picked piece has is shown plainly. A tag only some have is shown faintly with how many, such
+as `eagle 2/5`; click it to give it to all of them. Click **×** beside a tag to take it off
+every picked piece, and **+** to add a new tag to all of them. The row stays one line high,
+so picking a piece never moves the pieces under the pointer.
+
 The Library reads a few small pieces of each file the first time it sees it, in the
 background, so a large folder on a network share may take a minute before tags given by
 name show on moved files.

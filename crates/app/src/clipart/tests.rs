@@ -1122,3 +1122,57 @@ fn a_file_brought_into_a_job_shows_a_clock_and_its_use_follows_it_when_renamed()
     ));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn the_tag_strip_shows_the_picked_files_tags_and_how_many_have_each() {
+    let dir = std::env::temp_dir().join(format!("pw-strip-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (a, b) = (dir.join("a.png"), dir.join("b.png"));
+    image::RgbImage::new(8, 8).save(&a).unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([9, 9, 9]))
+        .save(&b)
+        .unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let both = vec![a.clone(), b.clone()];
+    clipart.index.add_tag(&both, "bird").unwrap();
+    clipart
+        .index
+        .add_tag(std::slice::from_ref(&a), "eagle")
+        .unwrap();
+    let counts = tag_strip::counted(&clipart.index, &both);
+    assert_eq!(counts.get("bird"), Some(&2));
+    assert_eq!(counts.get("eagle"), Some(&1));
+    clipart.selected = both.clone();
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(shown.iter().any(|t| t == "bird"), "{shown:?}");
+    assert!(shown.iter().any(|t| t == "eagle 1/2"), "{shown:?}");
+    // nothing picked: no strip
+    clipart.selected.clear();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(!shown.iter().any(|t| t == "eagle 1/2"), "{shown:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
