@@ -230,6 +230,61 @@ pub fn registry() -> Registry {
 mod tests {
     use std::path::Path;
 
+    /// Whichever tool makes a toolpath, every rapid that travels sideways does it at or above
+    /// safe Z once the toolpath is in the document: on a flat job and a rotary one, every
+    /// toolpath command that runs on the sample shapes is checked.
+    #[test]
+    fn every_toolpath_crosses_at_safe_z() {
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::document::{Along, Document, Job};
+        use powerwhittle_core::retract::{low_rapid, safe_z};
+        let registry = super::registry();
+        let mut checked = 0;
+        let flat = powerwhittle_core::testing::sample_document();
+        let mut round = flat.clone();
+        round.job.rotary = Job::rotary(300.0, 40.0, Along::X).rotary;
+        // a 3D model on a flat job, for the 3D toolpaths
+        let domed = powerwhittle_core::testing::domed();
+        // a turned bead on a rotary job, for the rotary toolpaths
+        let mut beaded = Document {
+            job: Job::rotary(60.0, 40.0, Along::X),
+            ..Document::default()
+        };
+        let area = beaded.job.area();
+        let bead = Component::from_fn("Bead", Combine::Add, area, 0.25, |p| {
+            Some(20.0 - 5.0 * (std::f64::consts::PI * p.x / 60.0).sin())
+        });
+        let mut c = powerwhittle_core::Change::builder(&beaded);
+        c.add_new_component(bead);
+        beaded.apply(&c.finish()).unwrap();
+        for doc in [flat, round, domed, beaded] {
+            for command in registry.iter() {
+                if !command.id().ends_with("_toolpath") {
+                    continue;
+                }
+                let Ok(change) = command.run_json(&doc, &command.default_params()) else {
+                    continue;
+                };
+                let mut after = doc.clone();
+                if after.apply(&change).is_err() {
+                    continue;
+                }
+                let safe = safe_z(&after.job);
+                for toolpath in after.toolpaths.values() {
+                    checked += 1;
+                    if let Some(i) = low_rapid(&toolpath.moves, safe) {
+                        panic!(
+                            "{} made a rapid across below safe Z ({safe} mm) at move {i}: {:?}",
+                            command.id(),
+                            &toolpath.moves[i.saturating_sub(1)..=i]
+                        );
+                    }
+                }
+            }
+        }
+        assert!(checked > 20, "only {checked} toolpaths were made to check");
+    }
+
     /// A crate is one command named after it, or a family (`align`, `select`,
     /// `convert-span`) whose commands the registry lists by the crate's name.
     #[test]

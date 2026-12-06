@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-05
 see-also: setup_material, material_setup, settings, air_removal, draw_rectangle, rotary_firmware, check_rotary_setup, rotary_machining_toolpath, view_2d
 ---
 
@@ -29,7 +29,7 @@ see-also: setup_material, material_setup, settings, air_removal, draw_rectangle,
 
 Pick what the board is under **Material** (Pine, Hard Maple, MDF…), from the Materials Library. Toolpaths over the 3D model take their bits' feeds for it. Layers name their own material in [Layer Properties](help:layer_properties): a layer left without one cuts as the hardest class, so name it on each layer you cut (see [Toolpaths](help:toolpaths)).
 
-The **clearance** height under More settings is how high the bit lifts between cuts. [Air removal](help:air_removal) lifts to it too, when it takes a pass through air out of a saved toolpath.
+The **clearance** height under More settings is how high the bit lifts between cuts. Every fast move sideways happens at this height or above: the bit always lifts to it first, whichever toolpath it is in. [Air removal](help:air_removal) lifts to it too, when it takes a pass through air out of a saved toolpath.
 
 ## The same settings for every new job
 
