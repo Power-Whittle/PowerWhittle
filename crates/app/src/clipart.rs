@@ -9,6 +9,7 @@ mod favourites;
 pub(crate) mod index;
 mod large;
 mod listing;
+mod measuring;
 mod missing;
 mod my_folders;
 pub(crate) mod network;
@@ -111,6 +112,8 @@ pub struct Clipart {
     previews: preview::Previews,
     /// Larger previews, for the pop-up over the tile the pointer rests on.
     large: preview::Enlarged,
+    /// Files measured for the shape ticks, on threads of their own.
+    measuring: measuring::Measuring,
     /// Everything in the folders as last read: which folders, when, and what.
     listing: Option<(Vec<PathBuf>, Instant, Listing)>,
     /// The folders being read in the background.

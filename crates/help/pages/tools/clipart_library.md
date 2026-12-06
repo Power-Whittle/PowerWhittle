@@ -34,7 +34,10 @@ none, turn off **Suggest tags from names and folders**.
 Tick **Wide**, **Tall** or **Square** under the search box to see only files of that shape (as
 their previews show them), and **Fits my material** to see only models that, scaled to fill the
 open job's material across, are no deeper than it is thick. Pictures and drawings always fit.
-Files not measured yet show until their previews are made in the background. The ticks are
+The first time a tick needs them, files are measured in the background and **measuring N
+files…** shows beside the ticks; until a file is measured it is shown whatever the ticks say.
+The tiles on screen are still drawn first, so the Library stays quick even on a large
+library of big models. Each file is measured once and the size is kept. The ticks are
 remembered on this computer.
 
 ## Tags follow your files

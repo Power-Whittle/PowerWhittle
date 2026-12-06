@@ -110,10 +110,13 @@ impl Clipart {
         shape && material
     }
 
-    /// Takes in the sizes found as previews were made; while a tick needs them, asks for
-    /// the previews of `here` not measured yet, so they are measured in the background.
+    /// Takes in the sizes found as previews were made and as files were measured; while a
+    /// tick needs them, asks for the files of `here` not measured yet to be measured, on a
+    /// few threads of their own (see [`super::measuring`]), so the tiles on screen come first.
     pub(super) fn measure(&mut self, here: &[&Entry]) {
-        let found = (self.previews.measured().into_iter()).chain(self.large.measured());
+        let found = (self.previews.measured().into_iter())
+            .chain(self.large.measured())
+            .chain(self.measuring.take());
         for (file, size) in found.collect::<Vec<_>>() {
             self.index.set_size(&file, size);
         }
@@ -124,18 +127,17 @@ impl Clipart {
             let extension = preview::extension(&entry.file);
             let picture = super::BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
             let model = preview::MODELS.contains(&extension.as_str());
-            if entry.missing || !(model || picture) || self.index.size_of(&entry.file).is_some() {
+            // kept by its contents: not until it is known by them
+            if entry.missing
+                || !(model || picture)
+                || self.index.size_of(&entry.file).is_some()
+                || self.index.fingerprint_of(&entry.file).is_none()
+            {
                 continue;
             }
-            let (stamp, how) = self.preview_of(entry);
-            let source = if picture {
-                Some(entry.file.as_path())
-            } else {
-                entry.picture.as_deref()
-            };
             // a model with a picture beside it is measured from the model
-            let source = if model { None } else { source };
-            let _ = self.previews.get_as(&entry.file, source, stamp, &how);
+            let turn = self.index.turn_of(&entry.file);
+            self.measuring.ask(&entry.file, model, turn);
         }
     }
 }
@@ -158,6 +160,15 @@ pub(super) fn ticks(ui: &mut egui::Ui, clipart: &mut Clipart) {
         )
         .on_hover_hint(tr!("clipart-fits-hint"))
         .on_disabled_hover_text(tr!("clipart-fits-no-job"));
+        // the first time, a big library takes a while to measure: say so, and show it fill in
+        let left = clipart.measuring.left();
+        if left > 0 && (clipart.view.shaped() || clipart.view.fits) {
+            ui.spinner();
+            ui.weak(tr!("clipart-measuring", count = left))
+                .on_hover_hint(tr!("clipart-measuring-hint"));
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(250));
+        }
     });
     if clipart.view != before {
         clipart.view.save(clipart.store.as_deref());

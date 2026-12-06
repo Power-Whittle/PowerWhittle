@@ -192,3 +192,8 @@ clipart-delete-my-folder-hint = Deletes this folder of My Folders only. The file
 clipart-put-in-my-folder = Put in My Folder
 clipart-take-out-of-my-folder = Take Out of { $folder }
 clipart-take-out-of-my-folder-hint = Takes it out of this folder of My Folders only. The file stays where it is on disk.
+clipart-measuring = { $count ->
+    [one] measuring 1 file…
+   *[other] measuring { $count } files…
+}
+clipart-measuring-hint = Each file is measured once, the first time a shape tick needs it, and the size is kept. Until a file is measured it is shown whatever the ticks say.

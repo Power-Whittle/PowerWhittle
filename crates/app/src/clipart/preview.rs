@@ -57,8 +57,24 @@ pub fn render_at(model: &Path, size: u32) -> Result<RgbaImage, String> {
 
 /// `model` seen from its best side (or the other side, when `over`), `size` pixels square;
 /// and how big it is seen that way (across, up, deep).
-#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
 fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64; 3]), String> {
+    let (heights, measured) = seen_turned(model, size, over)?;
+    let image =
+        shade(&heights).ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))?;
+    Ok((image, measured))
+}
+
+/// How big `model` is seen from its best side (or the other side, when `over`): across,
+/// up and deep, as its preview shows it, without drawing the preview. For the shape ticks.
+pub fn measure(model: &Path, over: bool) -> Result<[f64; 3], String> {
+    // at the tile's size, so it is found facing the way its preview shows it
+    seen_turned(model, SIZE, over).map(|(_, size)| size)
+}
+
+/// `model`'s heights seen from its best side (or the other side, when `over`), `size`
+/// pixels square, and how big it is seen that way.
+#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
+fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]), String> {
     let bytes = std::fs::read(model).map_err(|e| {
         tr!(
             "clipart-could-not-read",
@@ -66,7 +82,7 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64
             error = e.to_string()
         )
     })?;
-    let image = if extension(model) == "ccclip" {
+    let seen = if extension(model) == "ccclip" {
         let k = fmt_export_as_3d_clipart::read_clip(&bytes)
             .map_err(|e| format!("{}: {e}", name(model)))?;
         let (width, depth) = (k.columns as f64 * k.cell, k.rows as f64 * k.cell);
@@ -74,13 +90,16 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64
         let (lo, hi) = shown.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| {
             (lo.min(h), hi.max(h))
         });
-        shade(&from_component(&k, size as usize)).map(|i| (i, [width, depth, (hi - lo).max(0.0)]))
+        Some((
+            from_component(&k, size as usize),
+            [width, depth, (hi - lo).max(0.0)],
+        ))
     } else {
         let triangles =
             fmt_import_stl::triangles(&bytes).map_err(|e| format!("{}: {e}", name(model)))?;
-        facing::seen(&triangles, size as usize, over).and_then(|(h, s)| Some((shade(&h)?, s)))
+        facing::seen(&triangles, size as usize, over)
     };
-    image.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+    seen.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
 }
 
 /// The preview of `model` for a tile, [`SIZE`] pixels square at most.
