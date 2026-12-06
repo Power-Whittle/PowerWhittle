@@ -107,6 +107,23 @@ star stays lit on favourites. To star many at once, pick them, right-click, and 
 to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
 your files like tags do, and are shared between computers the same way.
 
+## My Folders
+
+**My Folders**, below your library folders, are folders of your own for sorting files. Your
+files stay exactly where they are on disk: putting one in a folder here never moves, copies
+or renames it, and one file can be in several folders at once.
+
+- Click **New Folder**, type a name, and press Enter.
+- Drag tiles onto a folder to put them in. Dragging one of several picked tiles puts all the
+  picked ones in. You can also right-click a tile and choose **Put in My Folder**.
+- Click a folder to see what is in it. Looking in a folder, right-click a tile and choose
+  **Take Out of** to take it out again.
+- Right-click a folder to **Rename** it, or **Delete Folder**. Deleting a folder leaves its
+  files where they are.
+
+Like tags, My Folders are kept in the library folder's sidecar by what is in each file. So a
+file renamed on disk stays in its folders, and computers sharing the library share them.
+
 ## Recently used
 
 A file you brought into a job in the last 90 days shows a small clock beside its star. Rest

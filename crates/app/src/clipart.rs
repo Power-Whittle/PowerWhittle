@@ -10,6 +10,7 @@ pub(crate) mod index;
 mod large;
 mod listing;
 mod missing;
+mod my_folders;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
@@ -98,6 +99,12 @@ pub struct Clipart {
     pub folders: Vec<PathBuf>,
     /// The folder looked in, with the folders in it; `None`: all of them.
     pub open: Option<PathBuf>,
+    /// The folder of My Folders looked in, if one is: then `open` is `None`.
+    pub my_folder: Option<String>,
+    /// New Folder: the name as typed so far.
+    naming: Option<String>,
+    /// Rename: the folder of My Folders renamed, and its new name as typed so far.
+    renaming: Option<(String, String)>,
     /// Where the folders are kept; `None` keeps them only for this run.
     store: Option<PathBuf>,
     /// Models' and pictures' previews, made in the background.
@@ -366,6 +373,7 @@ impl Clipart {
     /// Looks in `folder` and the folders in it (`None`: in all of them), and remembers it
     /// for next time.
     pub fn choose(&mut self, folder: Option<PathBuf>) {
+        self.my_folder = None;
         if self.open != folder {
             self.previews.forget_waiting();
             self.selected.clear();
@@ -748,7 +756,7 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
             .show(ui, |ui| {
                 let all = tr!("clipart-all-folders", count = listing.entries.len());
                 if ui
-                    .selectable_label(clipart.open.is_none(), all)
+                    .selectable_label(clipart.open.is_none() && clipart.my_folder.is_none(), all)
                     .on_hover_hint(tr!("clipart-shows-what-s-in-every"))
                     .clicked()
                 {
@@ -802,6 +810,9 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
             picked = Some(Picked::ShowFolder(open.clone()));
         }
     });
+    if !clipart.folders.is_empty() {
+        my_folders::section(ui, clipart, listing);
+    }
     ui.separator();
     if tree.all {
         clipart.choose(None);
@@ -924,9 +935,10 @@ fn files(
         }
         return None;
     }
-    let under = |f: &Path| match &clipart.open {
-        Some(open) => f.starts_with(open),
-        None => clipart.folders.iter().any(|root| f.starts_with(root)),
+    let under = |f: &Path| match (&clipart.my_folder, &clipart.open) {
+        (Some(mine), _) => clipart.index.in_folder(f, mine),
+        (None, Some(open)) => f.starts_with(open),
+        (None, None) => clipart.folders.iter().any(|root| f.starts_with(root)),
     };
     let here: Vec<&Entry> = listing.entries.iter().filter(|e| under(&e.file)).collect();
     let locked = listing.locked.iter().filter(|f| under(f)).count();
@@ -935,10 +947,11 @@ fn files(
     if clipart.show == Show::Duplicates {
         copies::heading(ui, clipart, busy);
     }
-    let place = clipart.open.as_deref().map_or_else(
-        || tr!("clipart-place-everywhere"),
-        |open| tr!("clipart-place-folder", folder = name(open)),
-    );
+    let place = match (&clipart.my_folder, clipart.open.as_deref()) {
+        (Some(mine), _) => tr!("clipart-place-folder", folder = mine.as_str()),
+        (None, Some(open)) => tr!("clipart-place-folder", folder = name(open)),
+        (None, None) => tr!("clipart-place-everywhere"),
+    };
     if shown.is_empty() {
         if reading {
             ui.horizontal(|ui| {
@@ -1319,6 +1332,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         picked = Some(Picked::Locate(tile.entry.file.clone()));
     }
     favourites::menu(ui, clipart, &files, count);
+    my_folders::menu(ui, clipart, &files);
     thumbs::turn_menu(ui, clipart, &files);
     copies::menu(ui, clipart, &files);
     missing::check_button(ui, clipart, &files, count("clipart-menu-check"));

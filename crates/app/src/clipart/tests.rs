@@ -1226,3 +1226,86 @@ fn the_sidecar_survives_a_reinstall_and_a_moved_library_folder() {
     assert!(after.index.used(&there).is_some());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// My Folders sort files without touching them: a file put in one stays where it is on
+/// disk, unchanged; looking in the folder shows only what is in it; one file can be in two;
+/// a folder renamed keeps its files, and one deleted leaves them all where they were.
+#[test]
+fn my_folders_hold_files_without_moving_them() {
+    let dir = std::env::temp_dir().join(format!("pw-my-folders-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (star, tree) = (dir.join("star.png"), dir.join("tree.png"));
+    image::RgbImage::from_pixel(8, 8, image::Rgb([200, 200, 0]))
+        .save(&star)
+        .unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([0, 120, 0]))
+        .save(&tree)
+        .unwrap();
+    let before = (std::fs::read(&star).unwrap(), std::fs::read(&tree).unwrap());
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    let both = [star.clone(), tree.clone()];
+    clipart
+        .index
+        .put_in_folder(&both, "Christmas", true)
+        .unwrap();
+    clipart
+        .index
+        .put_in_folder(std::slice::from_ref(&star), "Gifts", true)
+        .unwrap();
+    assert_eq!(
+        clipart.index.folders(),
+        ["Christmas", "Gifts"].map(String::from).into()
+    );
+    assert_eq!(
+        clipart.index.folders_of(&star).collect::<Vec<_>>(),
+        ["Christmas", "Gifts"]
+    );
+    assert_eq!(
+        clipart.index.tags_of(&star).count(),
+        0,
+        "a folder is not shown as a tag"
+    );
+    // looking in Gifts shows the star only
+    clipart.my_folder = Some("Gifts".into());
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    let shown: Vec<String> = texts(out.shapes.iter().map(|c| &c.shape))
+        .into_iter()
+        .map(|(t, ..)| t)
+        .collect();
+    assert!(shown.iter().any(|t| t.starts_with("star")), "{shown:?}");
+    assert!(!shown.iter().any(|t| t.starts_with("tree")), "{shown:?}");
+    // renamed, then deleted: the files stay, unchanged, where they were
+    clipart
+        .index
+        .rename_folder("Christmas", Some("Holidays"))
+        .unwrap();
+    assert!(clipart.index.in_folder(&tree, "Holidays"));
+    assert!(!clipart.index.in_folder(&tree, "Christmas"));
+    clipart.index.rename_folder("Holidays", None).unwrap();
+    assert_eq!(clipart.index.folders(), ["Gifts"].map(String::from).into());
+    assert_eq!(
+        (std::fs::read(&star).unwrap(), std::fs::read(&tree).unwrap()),
+        before,
+        "the files on disk are never touched"
+    );
+    let on_disk: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| !n.starts_with('.'))
+        .collect();
+    assert_eq!(on_disk.len(), 2, "nothing copied or moved: {on_disk:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

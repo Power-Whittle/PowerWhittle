@@ -27,6 +27,9 @@ pub struct View {
     pub tip_seen: bool,
     /// The thumbnails' edge, in rows, as Ctrl+wheel left it; `None`: the usual size.
     pub thumbnail: Option<f32>,
+    /// Folders of My Folders made here and not filled yet (a filled one is kept with its
+    /// files, in the sidecar).
+    pub made_folders: std::collections::BTreeSet<String>,
 }
 
 impl View {
