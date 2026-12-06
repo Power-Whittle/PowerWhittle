@@ -151,7 +151,7 @@ To show every variant as its own tile, turn off **Edit ▸ Options ▸ Library �
 
 ## Previews
 
-Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
+A DXF drawing shows its lines, dark on a white card. Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
 or your network share coming back under a different drive or mount, keeps its preview. The
 first time a large folder is shown, previews are drawn in the background, the tiles on screen
 first.

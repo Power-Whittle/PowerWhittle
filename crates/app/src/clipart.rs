@@ -1242,7 +1242,9 @@ fn enlarged(
     let extension = preview::extension(&entry.file);
     // a generated border's depth map is a model shown by its own picture
     let picture = BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
-    let model = preview::MODELS.contains(&extension.as_str()) || entry.picture.is_some();
+    let model = preview::MODELS.contains(&extension.as_str())
+        || preview::DRAWINGS.contains(&extension.as_str())
+        || entry.picture.is_some();
     if DRAWN.contains(&extension.as_str()) {
         let uri = format!("file://{}", entry.file.display());
         let (rect, _) = ui.allocate_exact_size(square, egui::Sense::hover());
@@ -1420,7 +1422,9 @@ fn thumbnail(
         return (pictured(ui, image, size, chosen), None);
     }
     // a generated border's depth map is a model shown by its own picture
-    let model = preview::MODELS.contains(&extension.as_str()) || entry.picture.is_some();
+    let model = preview::MODELS.contains(&extension.as_str())
+        || preview::DRAWINGS.contains(&extension.as_str())
+        || entry.picture.is_some();
     let picture = BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
     let on_screen = ui.is_rect_visible(egui::Rect::from_min_size(ui.cursor().min, size));
     let kind = if model {

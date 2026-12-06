@@ -14,7 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 
+mod drawing;
 mod facing;
+pub use drawing::DRAWINGS;
 pub use facing::Turn;
 
 /// A preview's edge, in pixels.
@@ -58,6 +60,10 @@ pub fn render_at(model: &Path, size: u32) -> Result<RgbaImage, String> {
 /// `model` seen from its best side (or the other side, when `over`), `size` pixels square;
 /// and how big it is seen that way (across, up, deep).
 fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64; 3]), String> {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::drawn(&read(model)?, size)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
     let (heights, measured) = seen_turned(model, size, over)?;
     let image =
         shade(&heights).ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))?;
@@ -67,6 +73,10 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64
 /// How big `model` is seen from its best side (or the other side, when `over`): across,
 /// up and deep, as its preview shows it, without drawing the preview. For the shape ticks.
 pub fn measure(model: &Path, over: bool) -> Result<[f64; 3], String> {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::size(&read(model)?)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
     // at the tile's size, so it is found facing the way its preview shows it
     seen_turned(model, SIZE, over).map(|(_, size)| size)
 }
@@ -75,13 +85,7 @@ pub fn measure(model: &Path, over: bool) -> Result<[f64; 3], String> {
 /// pixels square, and how big it is seen that way.
 #[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
 fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]), String> {
-    let bytes = std::fs::read(model).map_err(|e| {
-        tr!(
-            "clipart-could-not-read",
-            name = name(model),
-            error = e.to_string()
-        )
-    })?;
+    let bytes = read(model)?;
     let seen = if extension(model) == "ccclip" {
         let k = fmt_export_as_3d_clipart::read_clip(&bytes)
             .map_err(|e| format!("{}: {e}", name(model)))?;
@@ -100,6 +104,17 @@ fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]
         facing::seen(&triangles, size as usize, over)
     };
     seen.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+}
+
+/// `file`'s bytes, or why they can't be read.
+fn read(file: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(file).map_err(|e| {
+        tr!(
+            "clipart-could-not-read",
+            name = name(file),
+            error = e.to_string()
+        )
+    })
 }
 
 /// The preview of `model` for a tile, [`SIZE`] pixels square at most.

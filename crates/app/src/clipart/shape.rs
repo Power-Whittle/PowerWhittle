@@ -126,7 +126,8 @@ impl Clipart {
         for entry in here {
             let extension = preview::extension(&entry.file);
             let picture = super::BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
-            let model = preview::MODELS.contains(&extension.as_str());
+            let model = preview::MODELS.contains(&extension.as_str())
+                || preview::DRAWINGS.contains(&extension.as_str());
             // kept by its contents: not until it is known by them
             if entry.missing
                 || !(model || picture)
