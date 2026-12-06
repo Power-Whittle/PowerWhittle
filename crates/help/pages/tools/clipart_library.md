@@ -96,6 +96,13 @@ star stays lit on favourites. To star many at once, pick them, right-click, and 
 to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
 your files like tags do, and are shared between computers the same way.
 
+## Recently used
+
+A file you brought into a job in the last 90 days shows a small clock beside its star. Rest
+the pointer on the clock to see how many days ago. Change the 90 days in **Edit ▸ Options ▸
+Advanced ▸ Library: clock on files used within**. Like tags, the Library knows when a file
+was used by what is in it, so renaming the file keeps its clock.
+
 ## Duplicates
 
 Pick **Duplicates** in the Show list to see files with exactly the same contents side by side,

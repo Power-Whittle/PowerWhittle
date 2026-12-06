@@ -1077,3 +1077,48 @@ fn ctrl_wheel_sizes_the_thumbnails_and_the_size_is_kept() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_file_brought_into_a_job_shows_a_clock_and_its_use_follows_it_when_renamed() {
+    let dir = std::env::temp_dir().join(format!("pw-used-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (used, other) = (dir.join("used.png"), dir.join("other.png"));
+    image::RgbImage::new(8, 8).save(&used).unwrap();
+    image::RgbImage::from_pixel(9, 9, image::Rgb([200, 10, 10]))
+        .save(&other)
+        .unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&png);
+    assert_eq!(clipart.index.used(&used), None, "never used yet");
+    clipart.note_used(&used);
+    assert!(clipart.index.used(&used).is_some());
+    assert_eq!(clipart.index.used(&other), None);
+    // the tiles draw, the used one with its clock
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
+            panel(ui, &mut clipart, &png, &[]);
+        });
+    });
+    out.textures_delta.clear();
+    // renamed: known by its contents, still used
+    let renamed = dir.join("renamed.png");
+    std::fs::rename(&used, &renamed).unwrap();
+    clipart.read_now(&png);
+    assert!(
+        clipart.index.used(&renamed).is_some(),
+        "use follows the file"
+    );
+    // older than the days set: no longer recent
+    let long_ago = Some(1);
+    assert!(!used::recent(
+        long_ago,
+        400 * 24 * 3_600_000,
+        limits::recent()
+    ));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

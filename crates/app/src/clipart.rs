@@ -20,6 +20,7 @@ mod shown;
 mod sizing;
 mod tags;
 mod thumbs;
+mod used;
 mod variants;
 #[cfg(test)]
 use listing::list;
@@ -61,48 +62,14 @@ const RETRY: Duration = Duration::from_secs(30);
 /// At most this many files are listed, so a folder as big as a whole drive can't swamp it,
 /// unless Options ▸ Advanced says otherwise.
 pub const MOST: usize = 100_000;
+/// A tile shows a clock when its file was brought into a job within this many days, unless
+/// Options ▸ Advanced says otherwise.
+pub const RECENT_DAYS: u64 = 90;
 
 /// What Options ▸ Advanced sets for the Library, read wherever it is used; the app sets them
 /// when the options load or change.
-pub mod limits {
-    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-    use std::time::Duration;
+pub mod limits;
 
-    static RELIST: AtomicU64 = AtomicU64::new(super::RELIST.as_secs());
-    static MOST: AtomicUsize = AtomicUsize::new(super::MOST);
-    static UNUSED_DAYS: AtomicU64 = AtomicU64::new(super::preview::UNUSED_DAYS);
-    static KEEP: AtomicUsize = AtomicUsize::new(super::preview::KEEP);
-
-    /// Sets how often the folders are read again, the most files listed, how many days an
-    /// unused preview is kept, and how many previews stay on the graphics card; each at
-    /// least 1.
-    pub fn set(relist_seconds: u64, most: usize, unused_days: u64, keep: usize) {
-        RELIST.store(relist_seconds.max(1), Ordering::Relaxed);
-        MOST.store(most.max(1), Ordering::Relaxed);
-        UNUSED_DAYS.store(unused_days.max(1), Ordering::Relaxed);
-        KEEP.store(keep.max(1), Ordering::Relaxed);
-    }
-
-    /// How often the folders are read again.
-    pub fn relist() -> Duration {
-        Duration::from_secs(RELIST.load(Ordering::Relaxed))
-    }
-
-    /// The most files listed.
-    pub fn most() -> usize {
-        MOST.load(Ordering::Relaxed)
-    }
-
-    /// How long an unused preview is kept.
-    pub fn unused() -> Duration {
-        Duration::from_hours(24 * UNUSED_DAYS.load(Ordering::Relaxed))
-    }
-
-    /// How many previews stay on the graphics card.
-    pub fn keep() -> usize {
-        KEEP.load(Ordering::Relaxed)
-    }
-}
 /// The folder tree's height at most, in rows of the theme's interactive height.
 const TREE_ROWS: f32 = 10.0;
 
@@ -1197,6 +1164,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     thumbnail.dnd_set_drag_payload(file.clone());
     let pointed = ui.rect_contains_pointer(thumbnail.rect);
     favourites::star(ui, clipart, file, thumbnail.rect, pointed);
+    used::clock(ui, clipart, file, thumbnail.rect);
     recognise::badge(ui, clipart, file, thumbnail.rect);
     if let Some(variants) = tile.variants {
         variants::count(ui, clipart, file, thumbnail.rect, variants);

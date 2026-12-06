@@ -110,6 +110,11 @@ clipart-menu-favourite = Add to Favourites
 clipart-menu-unfavourite = Remove from Favourites
 clipart-favourite-add-hint = Add to Favourites: show it with Show ▸ Favourites.
 clipart-favourite-remove-hint = A favourite: click to take it out of Favourites.
+clipart-used-recently-hint = { $days ->
+    [0] Used in a job today.
+    [one] Used in a job yesterday.
+   *[other] Used in a job { $days } days ago.
+}
 clipart-show-its-copies = Show Its Copies
 clipart-show-its-copies-hint = Shows the other files with exactly the same contents, wherever they are in the library. Nothing is deleted.
 clipart-copies-of = Copies of { $name }

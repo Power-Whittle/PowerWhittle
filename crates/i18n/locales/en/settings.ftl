@@ -810,6 +810,10 @@ setting-how-many-library-previews-are-5db573 =
     How many Library previews are kept on the graphics card at once. More scrolls back
     faster, but uses more video memory, which can run out on built-in graphics (from the
     next start)
+setting-library-clock-on-files-used-1cf336 = Library: clock on files used within
+setting-a-library-tile-shows-a-dce32c =
+    A Library tile shows a clock when its file was brought into a job within this many
+    days, to find what you used lately
 setting-curve-accuracy-for-toolpaths-f32c40 = Curve accuracy for toolpaths
 setting-how-closely-curves-are-followed-f60769 =
     How closely curves are followed by the straight pieces offsets, pockets and profiles
