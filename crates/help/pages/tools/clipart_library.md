@@ -191,7 +191,8 @@ tile was drawn before this draws its larger picture the first time you rest on i
 it.
 
 Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
-a touchpad does the same). The Library keeps the size for next time. The wheel on its own
+a touchpad does the same). Larger tiles get sharper pictures a moment later, so a big tile
+is never a blurred small one stretched. The Library keeps the size for next time. The wheel on its own
 still scrolls. Only the tiles scroll: the folders, search box, ticks and **Tags** row stay at the top.
 
 ## The Library window

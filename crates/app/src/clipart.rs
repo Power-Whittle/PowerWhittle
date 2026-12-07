@@ -1038,6 +1038,8 @@ fn grid(
         .filter_map(|e| Some((e.file.as_path(), e.picture.as_deref()?)))
         .collect();
     let edge = ui.spacing().interact_size.y * sizing::thumbnail_rows(ui, clipart);
+    // previews as sharp as the tiles are on the screen
+    clipart.previews.want(edge * ui.pixels_per_point());
     let cell = egui::vec2(edge, edge + ui.spacing().interact_size.y);
     let gap = ui.spacing().item_spacing;
     let step = cell + gap;
