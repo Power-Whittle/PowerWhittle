@@ -1378,3 +1378,52 @@ fn the_search_and_tags_stay_at_the_top_as_the_tiles_scroll() {
         after.1
     );
 }
+
+/// The Library window's left pane keeps its width: a New Folder name box open in it, or a
+/// very long folder name, never widens it frame by frame.
+#[test]
+fn the_left_pane_does_not_grow() {
+    let dir = folder("a folder with a very long name indeed, far too long to fit in any pane");
+    std::fs::write(dir.join("0.svg"), "<svg/>").unwrap();
+    let svg = importable(&["svg"]);
+    let mut clipart = Clipart {
+        folders: vec![dir.clone()],
+        ..Clipart::default()
+    };
+    clipart.read_now(&svg);
+    clipart.open_window();
+    clipart.naming = Some(String::new());
+    let ctx = egui::Context::default();
+    // where the tiles start: the left edge of the search box's hint
+    let mut tiles_at = || {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1600.0, 1000.0),
+            )),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            window(ui.ctx(), &mut clipart, &svg, &[]);
+        });
+        out.textures_delta.clear();
+        let hint = tr!("clipart-search-names-folders-and-tags");
+        texts(out.shapes.iter().map(|s| &s.shape))
+            .into_iter()
+            .find(|(t, ..)| *t == hint)
+            .map(|(_, rect, _)| rect.left())
+    };
+    for _ in 0..3 {
+        tiles_at();
+    }
+    let first = tiles_at().expect("the search box is shown");
+    for _ in 0..30 {
+        tiles_at();
+    }
+    let later = tiles_at().expect("the search box is shown");
+    assert!(
+        (later - first).abs() < 1.0,
+        "the pane grew: {first} → {later}"
+    );
+    tidy(&dir);
+}

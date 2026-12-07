@@ -295,50 +295,57 @@ fn folder_label(
 /// says the name is done, `Some(false)` once Esc or ✖ says to forget it. The box has the
 /// keys when it first shows, and keeps them only while it has them: grabbing them back every
 /// frame would undo the Enter that lets them go.
+/// The ✔ and ✖ are laid out first, from the right, so the box takes only the room left: a
+/// box reaching past its column would widen the pane it is in a little every frame.
 fn name_box(ui: &mut egui::Ui, name: &mut String, hint: &str) -> Option<bool> {
     let mut done = None;
-    ui.horizontal(|ui| {
-        let field = ui.add(
-            egui::TextEdit::singleline(name)
-                .hint_text(hint)
-                .desired_width((ui.available_width() - 60.0).max(80.0)),
-        );
-        let shown_before =
-            ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(field.id, false), true));
-        if !shown_before {
-            field.request_focus();
-        }
-        let (enter, escape) = ui.input(|i| {
-            (
-                i.key_pressed(egui::Key::Enter),
-                i.key_pressed(egui::Key::Escape),
-            )
-        });
-        if (field.lost_focus() || field.has_focus()) && enter {
-            done = Some(true);
-        }
-        if (field.lost_focus() || field.has_focus()) && escape {
-            done = Some(false);
-        }
-        if ui
-            .small_button("✔")
-            .on_hover_hint(tr!("clipart-name-ok"))
-            .clicked()
-        {
-            done = Some(true);
-        }
-        if ui
-            .small_button("✖")
-            .on_hover_hint(tr!("clipart-name-cancel"))
-            .clicked()
-        {
-            done = Some(false);
-        }
-        if done.is_some() {
-            // the next box starts with the keys again
-            ui.data_mut(|d| d.remove::<bool>(field.id));
-        }
-    });
+    let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(
+        row,
+        egui::Layout::right_to_left(egui::Align::Center),
+        |ui| {
+            if ui
+                .small_button("✖")
+                .on_hover_hint(tr!("clipart-name-cancel"))
+                .clicked()
+            {
+                done = Some(false);
+            }
+            if ui
+                .small_button("✔")
+                .on_hover_hint(tr!("clipart-name-ok"))
+                .clicked()
+            {
+                done = Some(true);
+            }
+            let field = ui.add(
+                egui::TextEdit::singleline(name)
+                    .hint_text(hint)
+                    .desired_width(ui.available_width()),
+            );
+            let shown_before =
+                ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(field.id, false), true));
+            if !shown_before {
+                field.request_focus();
+            }
+            let (enter, escape) = ui.input(|i| {
+                (
+                    i.key_pressed(egui::Key::Enter),
+                    i.key_pressed(egui::Key::Escape),
+                )
+            });
+            if (field.lost_focus() || field.has_focus()) && enter {
+                done = Some(true);
+            }
+            if (field.lost_focus() || field.has_focus()) && escape {
+                done = Some(false);
+            }
+            if done.is_some() {
+                // the next box starts with the keys again
+                ui.data_mut(|d| d.remove::<bool>(field.id));
+            }
+        },
+    );
     done
 }
 

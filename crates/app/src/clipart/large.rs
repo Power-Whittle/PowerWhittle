@@ -41,6 +41,8 @@ fn shown(
                 .resizable(true)
                 .default_size(ui.available_width() * 0.25)
                 .show(ui, |ui| {
+                    // a long folder or tag name is cut short (…), not let widen the pane
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
                     picked = super::folders(ui, clipart, listing).or(picked.take());
                 });
             egui::CentralPanel::default().show(ui, |ui| {
