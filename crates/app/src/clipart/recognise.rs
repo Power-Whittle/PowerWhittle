@@ -541,8 +541,8 @@ impl Running<'_> {
         while let Some(job) = next(jobs, &mut pictures) {
             // pictures wait while a calculation someone is waiting on runs (a search's words don't:
             // someone is waiting on those too)
-            while matches!(job, Job::Picture(_)) && powerwhittle_core::work::waited_on() {
-                powerwhittle_core::work::waiting(|| std::thread::sleep(Duration::from_millis(250)));
+            if matches!(job, Job::Picture(_)) {
+                powerwhittle_core::work::give_way();
             }
             let request = match &job {
                 // drawn, if not kept, in turn with the Library's other file work

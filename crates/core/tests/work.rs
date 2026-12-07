@@ -503,3 +503,29 @@ fn a_thread_only_waiting_is_not_counted_as_running() {
         "uncounted while waiting, counted again after"
     );
 }
+
+/// Background work gives way while a calculation someone is waiting on runs, and goes on
+/// once it ends.
+#[test]
+fn background_work_gives_way_to_a_calculation_waited_on() {
+    use powerwhittle_core::work;
+    let waited_on = work::WaitedOn::start();
+    let (send, went_on) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        work::give_way();
+        let _ = send.send(());
+    });
+    assert!(
+        went_on
+            .recv_timeout(std::time::Duration::from_millis(600))
+            .is_err(),
+        "went on while the calculation ran"
+    );
+    drop(waited_on);
+    assert!(
+        went_on
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .is_ok(),
+        "never went on"
+    );
+}

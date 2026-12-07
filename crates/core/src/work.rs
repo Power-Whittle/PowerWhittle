@@ -192,6 +192,14 @@ pub fn waited_on() -> bool {
     WAITED_ON.load(Ordering::Relaxed) > 0
 }
 
+/// Background work's turn: returns once no calculation someone is waiting on is running,
+/// waiting meanwhile (not counted as calculating).
+pub fn give_way() {
+    while waited_on() {
+        waiting(|| std::thread::sleep(Duration::from_millis(250)));
+    }
+}
+
 thread_local! {
     /// Whether this thread is a calculation thread counted in [`RUNNING`].
     static COUNTED: Cell<bool> = const { Cell::new(false) };

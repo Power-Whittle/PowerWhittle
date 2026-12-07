@@ -327,6 +327,9 @@ impl SurfaceGpu {
         }
         let (wrap, sides, ctx) = (self.key.wrap, self.key.sides, ctx.clone());
         let job = powerwhittle_core::work::background("3d view detail", move || {
+            // the view draws the level it has meanwhile: a calculation someone is waiting on
+            // comes first
+            powerwhittle_core::work::give_way();
             let level = level_of(&view3d::coarse(&fine, cells), cells, wrap, sides, solid);
             ctx.request_repaint();
             level
