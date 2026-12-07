@@ -166,6 +166,32 @@ pub fn cores() -> usize {
 /// Calculation threads running now, not counting one waiting on its own workers.
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
 
+/// How many calculations someone is waiting on are running ([`waited_on`]).
+static WAITED_ON: AtomicUsize = AtomicUsize::new(0);
+
+/// A calculation someone is waiting on (one behind a progress bar), running until dropped:
+/// background work (the Library's previews, picture tagging) gives way meanwhile, so the cores
+/// the limit allows go to it rather than to both.
+pub struct WaitedOn(());
+
+impl WaitedOn {
+    pub fn start() -> Self {
+        WAITED_ON.fetch_add(1, Ordering::Relaxed);
+        Self(())
+    }
+}
+
+impl Drop for WaitedOn {
+    fn drop(&mut self) {
+        WAITED_ON.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
+/// Whether a calculation someone is waiting on is running: background work gives way.
+pub fn waited_on() -> bool {
+    WAITED_ON.load(Ordering::Relaxed) > 0
+}
+
 thread_local! {
     /// Whether this thread is a calculation thread counted in [`RUNNING`].
     static COUNTED: Cell<bool> = const { Cell::new(false) };

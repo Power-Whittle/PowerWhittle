@@ -500,12 +500,8 @@ fn talk(
     }
     // tagging runs in the background: half the cores, so the computer stays responsive
     command.env("RAYON_NUM_THREADS", threads().to_string());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
+    // lowered as a whole, on every system: it gives way to the desktop and to PowerWhittle
+    powerwhittle_priority::lower_program(&mut command);
     let mut child = command.spawn().map_err(|e| e.to_string())?;
     let said = Running {
         child: &mut child,
@@ -543,6 +539,11 @@ impl Running<'_> {
         // the jobs end when PowerWhittle closes
         let mut pictures = VecDeque::new();
         while let Some(job) = next(jobs, &mut pictures) {
+            // pictures wait while a calculation someone is waiting on runs (a search's words don't:
+            // someone is waiting on those too)
+            while matches!(job, Job::Picture(_)) && powerwhittle_core::work::waited_on() {
+                powerwhittle_core::work::waiting(|| std::thread::sleep(Duration::from_millis(250)));
+            }
             let request = match &job {
                 // drawn, if not kept, in turn with the Library's other file work
                 Job::Picture(look) => match super::limits::in_turn(|| {

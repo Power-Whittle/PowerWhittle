@@ -69,16 +69,29 @@ impl Drop for Done {
     }
 }
 
-/// Runs `work` on a file once fewer than [`AT_ONCE`] are being worked on, waiting (not
+/// Files worked on at once now: [`AT_ONCE`], or one while a calculation someone is waiting on
+/// runs ([`powerwhittle_core::work::waited_on`]), so the cores go to it.
+fn at_once() -> usize {
+    if powerwhittle_core::work::waited_on() {
+        1
+    } else {
+        AT_ONCE
+    }
+}
+
+/// Runs `work` on a file once fewer than [`at_once`] are being worked on, waiting (not
 /// counted as calculating) until then.
 pub fn in_turn<T>(work: impl FnOnce() -> T) -> T {
     {
         let mut working = WORKING
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        while *working >= AT_ONCE {
-            working = powerwhittle_core::work::waiting(|| ONE_DONE.wait(working))
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
+        while *working >= at_once() {
+            // looked at again now and then: a calculation ending lets more in at once
+            working = powerwhittle_core::work::waiting(|| {
+                ONE_DONE.wait_timeout(working, Duration::from_millis(250))
+            })
+            .map_or_else(|e| e.into_inner().0, |(w, _)| w);
         }
         *working += 1;
     }
@@ -115,5 +128,31 @@ mod tests {
         }
         assert!(MOST.load(Ordering::SeqCst) <= AT_ONCE);
         assert!(MOST.load(Ordering::SeqCst) > 1, "they do run side by side");
+    }
+
+    /// While a calculation someone is waiting on runs, the Library works on one file at a time,
+    /// and every one still gets its turn.
+    #[test]
+    fn one_at_a_time_while_a_calculation_is_waited_on() {
+        static NOW: AtomicUsize = AtomicUsize::new(0);
+        static MOST: AtomicUsize = AtomicUsize::new(0);
+        let waited_on = powerwhittle_core::work::WaitedOn::start();
+        let threads: Vec<_> = (0..AT_ONCE * 2)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    in_turn(|| {
+                        let now = NOW.fetch_add(1, Ordering::SeqCst) + 1;
+                        MOST.fetch_max(now, Ordering::SeqCst);
+                        std::thread::sleep(Duration::from_millis(10));
+                        NOW.fetch_sub(1, Ordering::SeqCst);
+                    });
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap();
+        }
+        drop(waited_on);
+        assert_eq!(MOST.load(Ordering::SeqCst), 1);
     }
 }

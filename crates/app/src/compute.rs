@@ -14,6 +14,9 @@ use powerwhittle_core::geometry::Point;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::simulation::Material;
 use powerwhittle_core::toolpath::{Move, Tool, ToolShape};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use wgpu::util::DeviceExt;
 
 /// How far the card's answers (f32) may stray from the CPU's (f64): a micrometre, a
@@ -34,6 +37,14 @@ const MOST_GROUPS: u32 = 65_535;
 /// reaching 67 cells round, 31 billion visits) runs for seconds, which can stall the
 /// desktop drawn on the same card, or have the driver reset the card.
 const MOST_WORK: f64 = 1.0e8;
+/// The most shares' work ([`MOST_WORK`]) one item alone may be: a share always holds at least
+/// one, so an item past this (a very long move of a wide bit over a fine grid) would be one
+/// dispatch running near the second a driver allows before resetting the card. Such a call
+/// goes to the CPU.
+const ITEM_MOST: f64 = 10.0;
+/// The longest the card is waited on for one share or the answer: a share takes tens of
+/// milliseconds, so a card silent this long is lost or hung, and the CPU takes over.
+const WAIT_MOST: Duration = Duration::from_secs(30);
 /// Where the `first` item sits in the `Params` uniform, bytes.
 const FIRST_BYTE: usize = 72;
 /// The shaders' "no answer" (the overcut of a move over no cell is minus infinity).
@@ -50,6 +61,8 @@ pub struct GpuCompute {
     most_work: f64,
     /// When the card is free for the next share, kept from one call to the next.
     rests: std::sync::Mutex<powerwhittle_core::work::Rests>,
+    /// Whether the card was lost or stopped answering: every call goes to the CPU from then.
+    lost: AtomicBool,
     /// The tests' smaller limits than the card's.
     #[cfg(test)]
     limits: Option<wgpu::Limits>,
@@ -77,6 +90,7 @@ impl GpuCompute {
             overcut: pipeline("overcut_main"),
             most_work: MOST_WORK,
             rests: std::sync::Mutex::default(),
+            lost: AtomicBool::new(false),
             #[cfg(test)]
             limits: None,
             device,
@@ -103,6 +117,11 @@ impl GpuCompute {
     /// the next, so no one dispatch keeps the card (which also draws the desktop) busy for
     /// long, with a rest after each while calculations are limited
     /// ([`powerwhittle_core::work::Rests`]), owed on into the next call.
+    ///
+    /// `None` when the card should not take it, for the CPU to do instead: one item alone
+    /// is more than one dispatch may be given (more than [`ITEM_MOST`] shares' work, which
+    /// no cut into shares can shorten), or the card was lost or stopped answering (from then
+    /// on, every call goes to the CPU).
     fn run(
         &self,
         pipeline: &wgpu::ComputePipeline,
@@ -111,7 +130,12 @@ impl GpuCompute {
         (input_binding, input): (u32, &[u8]),
         (count, cost): (usize, &dyn Fn(usize) -> f64),
         out: Option<usize>,
-    ) -> Vec<f32> {
+    ) -> Option<Vec<f32>> {
+        if self.lost.load(Ordering::Relaxed)
+            || (0..count).any(|i| cost(i) > self.most_work * ITEM_MOST)
+        {
+            return None;
+        }
         #[expect(clippy::cast_possible_truncation, reason = "the GPU takes f32")]
         let heights: Vec<u8> = grid
             .heights
@@ -137,17 +161,15 @@ impl GpuCompute {
                 mapped_at_creation: false,
             })
         });
-        let wait = || {
-            self.device
-                .poll(wgpu::PollType::wait_indefinitely())
-                .expect("the card finishes");
-        };
         // each share waited for, then rested after as Options ▸ Performance asks
         let mut rests = self
             .rests
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         rests.paced(shares(count, cost, self.most_work), |share| {
+            if self.lost.load(Ordering::Relaxed) {
+                return;
+            }
             let mut params = params.to_vec();
             params[FIRST_BYTE..FIRST_BYTE + 4]
                 .copy_from_slice(&u32::try_from(share.start).expect("fits u32").to_ne_bytes());
@@ -183,9 +205,31 @@ impl GpuCompute {
                 pass.dispatch_workgroups(groups.min(MOST_GROUPS), groups.div_ceil(MOST_GROUPS), 1);
             }
             self.queue.submit([encoder.finish()]);
-            wait();
+            self.wait();
         });
-        let source = read.as_ref().unwrap_or(&grid);
+        drop(rests);
+        if self.lost.load(Ordering::Relaxed) {
+            return None;
+        }
+        self.read_back(read.as_ref().unwrap_or(&grid))
+    }
+
+    /// Waits for the card to finish what it was given. A card that stops answering (lost,
+    /// or reset by its driver) is given up on rather than waited on for ever: from then on
+    /// the CPU calculates.
+    fn wait(&self) {
+        let waited = self.device.poll(wgpu::PollType::Wait {
+            submission_index: None,
+            timeout: Some(WAIT_MOST),
+        });
+        if let Err(e) = waited {
+            log::warn!("the graphics card stopped answering ({e}): calculating on the CPU");
+            self.lost.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// `source`'s f32s, read back from the card; `None` if they could not be.
+    fn read_back(&self, source: &wgpu::Buffer) -> Option<Vec<f32>> {
         let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("compute staging"),
             size: source.size(),
@@ -199,10 +243,19 @@ impl GpuCompute {
             });
         encoder.copy_buffer_to_buffer(source, 0, &staging, 0, source.size());
         self.queue.submit([encoder.finish()]);
-        staging.slice(..).map_async(wgpu::MapMode::Read, |result| {
-            result.expect("the readback maps");
-        });
-        wait();
+        let mapped = Arc::new(AtomicBool::new(false));
+        let told = Arc::clone(&mapped);
+        staging
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, move |result| {
+                told.store(result.is_ok(), Ordering::Relaxed);
+            });
+        self.wait();
+        if !mapped.load(Ordering::Relaxed) {
+            log::warn!("the graphics card's answer could not be read: calculating on the CPU");
+            self.lost.store(true, Ordering::Relaxed);
+            return None;
+        }
         let answers = {
             let view = staging.get_mapped_range(..).expect("mapped");
             view.as_chunks::<4>()
@@ -212,7 +265,7 @@ impl GpuCompute {
                 .collect()
         };
         staging.unmap();
-        answers
+        Some(answers)
     }
 }
 
@@ -361,17 +414,17 @@ impl Compute for GpuCompute {
         if !self.fits(&[grid.heights.len() * 4, input.len(), n * 4]) {
             return Cpu.drop_at(grid, tool, points);
         }
-        self.run(
+        let Some(tips) = self.run(
             &self.drop,
             &params(grid, tool, n, false),
             grid,
             (3, &input),
             (n, &|_| around(grid.cell, tool.reach())),
             Some(n),
-        )
-        .into_iter()
-        .map(f64::from)
-        .collect()
+        ) else {
+            return Cpu.drop_at(grid, tool, points);
+        };
+        tips.into_iter().map(f64::from).collect()
     }
 
     fn drop_everywhere(&self, grid: &Material, tool: &Tool) -> Vec<f64> {
@@ -386,17 +439,17 @@ impl Compute for GpuCompute {
         if !self.fits(&[n * 4, n * 4]) {
             return Cpu.drop_everywhere(grid, tool);
         }
-        self.run(
+        let Some(tips) = self.run(
             &self.drop,
             &params(grid, tool, n, true),
             grid,
             (3, &[0; 8]),
             (n, &|_| around(grid.cell, tool.reach())),
             Some(n),
-        )
-        .into_iter()
-        .map(f64::from)
-        .collect()
+        ) else {
+            return Cpu.drop_everywhere(grid, tool);
+        };
+        tips.into_iter().map(f64::from).collect()
     }
 
     fn overcut_along(&self, grid: &Material, tool: &Tool, moves: &[(DVec3, DVec3)]) -> Vec<f64> {
@@ -412,23 +465,26 @@ impl Compute for GpuCompute {
         if !self.fits(&[grid.heights.len() * 4, records.len(), n * 4]) {
             return Cpu.overcut_along(grid, tool, moves);
         }
-        self.run(
+        let Some(worst) = self.run(
             &self.overcut,
             &params(grid, tool, n, false),
             grid,
             (4, &records),
             (n, &|i| along(grid.cell, tool.reach(), moves[i])),
             Some(n),
-        )
-        .into_iter()
-        .map(|worst| {
-            if worst <= -NONE {
-                f64::NEG_INFINITY
-            } else {
-                f64::from(worst)
-            }
-        })
-        .collect()
+        ) else {
+            return Cpu.overcut_along(grid, tool, moves);
+        };
+        worst
+            .into_iter()
+            .map(|worst| {
+                if worst <= -NONE {
+                    f64::NEG_INFINITY
+                } else {
+                    f64::from(worst)
+                }
+            })
+            .collect()
     }
 
     fn cut_along(&self, material: &mut Material, tool: &Tool, moves: &[Move]) {
@@ -444,7 +500,7 @@ impl Compute for GpuCompute {
         if !self.fits(&[material.heights.len() * 4, records.len()]) {
             return Cpu.cut_along(material, tool, moves);
         }
-        let heights = self.run(
+        let Some(heights) = self.run(
             &self.sweep,
             &params(material, tool, pairs.len(), false),
             material,
@@ -453,7 +509,9 @@ impl Compute for GpuCompute {
                 along(material.cell, tool.reach(), pairs[i])
             }),
             None,
-        );
+        ) else {
+            return Cpu.cut_along(material, tool, moves);
+        };
         material.heights = heights.into_iter().map(f64::from).collect();
     }
 }
@@ -749,6 +807,30 @@ mod tests {
         assert_eq!(shares(3, &|_| 10.0, 5.0), vec![0..1, 1..2, 2..3]);
         assert_eq!(shares(5, &|_| 1.0, 2.0), vec![0..2, 2..4, 4..5]);
         assert_eq!(shares(0, &|_| 1.0, 2.0).len(), 0);
+    }
+
+    /// An item too dear for one dispatch (here every one), or a card that was lost, sends the
+    /// call to the CPU: its answers, exactly (the card's go through f32).
+    #[test]
+    fn too_much_for_one_dispatch_or_a_lost_card_goes_to_the_cpu() {
+        let Some(mut gpu) = gpu() else {
+            eprintln!("no GPU: skipped");
+            return;
+        };
+        let grid = relief();
+        let pairs: Vec<(DVec3, DVec3)> = path().windows(2).map(|w| (w[0].to, w[1].to)).collect();
+        let tool = tools().remove(0);
+        let on_cpu = |gpu: &GpuCompute| {
+            gpu.drop_everywhere(&grid, &tool) == Cpu.drop_everywhere(&grid, &tool)
+                && gpu.overcut_along(&grid, &tool, &pairs)
+                    == Cpu.overcut_along(&grid, &tool, &pairs)
+        };
+        assert!(!on_cpu(&gpu), "the card answers in f32");
+        gpu.most_work = 0.01;
+        assert!(on_cpu(&gpu), "an item past ITEM_MOST shares");
+        gpu.most_work = MOST_WORK;
+        gpu.lost.store(true, Ordering::Relaxed);
+        assert!(on_cpu(&gpu), "a lost card");
     }
 
     #[test]
