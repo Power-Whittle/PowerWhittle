@@ -465,6 +465,7 @@ impl Clipart {
             let spawned = std::thread::Builder::new()
                 .name("library reading".into())
                 .spawn(move || {
+                    powerwhittle_priority::lower_this_thread();
                     let found = if look { look_for(&roots) } else { Vec::new() };
                     let listing = read_all(&roots, &importable, &mut greys);
                     let (reached, shared) = reached(&roots, shared.as_ref());
@@ -1419,9 +1420,15 @@ fn thumbnail(
     } else {
         entry.picture.as_deref()
     };
+    let drawing = previews.drawing(&entry.file);
     match previews.get_as(&entry.file, source, *stamp, how) {
         preview::Preview::Ready(texture) => {
             (pictured(ui, egui::Image::new(texture), size, chosen), None)
+        }
+        // only those being drawn spin: the rest wait their turn, still
+        preview::Preview::Waiting if !drawing => {
+            let button = egui::Button::new(kind).selected(chosen);
+            (ui.add_sized(size, button), None)
         }
         preview::Preview::Waiting => {
             let button = ui.add_sized(size, egui::Button::new("").selected(chosen));

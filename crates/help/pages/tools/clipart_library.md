@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-06
+reviewed: 2026-12-07
 see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings, addons
 ---
 
@@ -190,6 +190,11 @@ kept along with the tile's own, the one time the model is read, so it shows stra
 tile was drawn before this draws its larger picture the first time you rest on it, then keeps
 it.
 
+The Library reads at most four files at a time, at low priority, so the rest of your computer
+stays quick. A tile spins while its picture is being drawn; tiles waiting their turn show what
+kind of file they are (**3D**) until it comes. Every tile on screen keeps its picture, however
+low **Edit ▸ Options ▸ Advanced ▸ Library: previews kept on the graphics card** is set.
+
 Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
 a touchpad does the same). Larger tiles get sharper pictures a moment later, so a big tile
 is never a blurred small one stretched. The Library keeps the size for next time. The wheel on its own
@@ -212,6 +217,8 @@ sends nothing anywhere. Tags name what a piece shows, never what it is made of.
 - **Auto Tag.** Every file in the Library is looked at once, in the background, whether the
   Library is open or not, using half your computer's cores so it stays responsive. While it
   works the status bar says how far it has got, for example **Tagging pictures: 539 of 898**.
+  A picture it can't read is skipped, not tried again, until the file changes or you choose
+  **Retag**.
   What is done is kept: closing PowerWhittle midway loses nothing, and it carries on next time.
   Drawings (SVG, DXF) have no picture to look at and are left out. Its suggestions join the
   ones from its name, fainter than your own tags

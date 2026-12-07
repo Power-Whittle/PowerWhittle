@@ -512,3 +512,50 @@ fn tiles_shown_larger_get_sharper_previews() {
     assert_eq!(width(&mut previews), Some(LARGE as usize));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// More tiles on screen than previews kept on the graphics card (Options ▸ Advanced): those
+/// shown stay, rather than pushing each other out and being read again every frame.
+#[test]
+fn tiles_on_screen_are_never_let_go() {
+    let dir = temp("on-screen");
+    let cache = dir.join("cache");
+    std::fs::create_dir_all(&cache).unwrap();
+    let models: Vec<PathBuf> = (1..=5u64)
+        .map(|i| {
+            RgbaImage::new(SIZE, SIZE)
+                .save(cache.join(cache_name(i, SIZE)))
+                .unwrap();
+            dir.join(format!("{i}.stl"))
+        })
+        .collect();
+    // two kept, five shown
+    let mut previews = Previews::sized(Some(cache), SIZE, 2, 0);
+    let ctx = egui::Context::default();
+    let frame = |previews: &mut Previews| {
+        previews.update(&ctx);
+        (models.iter().zip(1u64..))
+            .filter(|(m, i)| matches!(previews.get(m, None, *i), Preview::Ready(_)))
+            .count()
+    };
+    let start = std::time::Instant::now();
+    while frame(&mut previews) < models.len() {
+        assert!(
+            start.elapsed().as_secs() < 10,
+            "the tiles never all came in"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    for _ in 0..20 {
+        assert_eq!(
+            frame(&mut previews),
+            models.len(),
+            "a tile on screen was let go"
+        );
+    }
+    // scrolled away (none shown for a frame): down to the two kept again
+    previews.update(&ctx);
+    previews.update(&ctx);
+    assert_eq!(previews.ready(), 2);
+    drop(previews);
+    let _ = std::fs::remove_dir_all(&dir);
+}

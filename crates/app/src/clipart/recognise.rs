@@ -142,6 +142,9 @@ pub struct Recognition {
     ready: Option<Ready>,
     /// The files whose pictures were sent and not yet answered, by their contents.
     asked: HashSet<Fingerprint>,
+    /// The files whose pictures it couldn't look at, by their contents: not sent again
+    /// every scan (a changed file is new contents, and is), only on Retag.
+    failed: HashSet<Fingerprint>,
     /// When the program last stopped, and why: it isn't started again until [`RETRY`].
     stopped: Option<(Instant, String)>,
     /// Each file's picture vector, by its contents.
@@ -309,7 +312,10 @@ impl Clipart {
     fn unlooked(&self, entry: &Entry, fingerprint: &Fingerprint) -> Option<Fingerprint> {
         let looked = self.index.pictured_of(&entry.file).is_some()
             && self.recognition.vectors.get(fingerprint).is_some();
-        (!looked && !self.recognition.asked.contains(fingerprint)).then(|| fingerprint.clone())
+        (!looked
+            && !self.recognition.asked.contains(fingerprint)
+            && !self.recognition.failed.contains(fingerprint))
+        .then(|| fingerprint.clone())
     }
 
     /// Takes in one answer.
@@ -322,7 +328,10 @@ impl Clipart {
                 // one picture it can't read is said on its tile's pop-up next time; the
                 // rest go on
                 let (vector, tags) = answer.unwrap_or_default();
-                if !vector.is_empty() {
+                if vector.is_empty() {
+                    // not looked at again each scan
+                    recognition.failed.insert(look.fingerprint.clone());
+                } else {
                     recognition.vectors.insert(&look.fingerprint, vector);
                 }
                 let accept = search::accepting_all() && !tags.is_empty();
@@ -438,6 +447,7 @@ pub(super) fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, files: &[PathBuf]) 
         for file in files {
             if let Some(f) = clipart.index.fingerprint_of(file).cloned() {
                 clipart.recognition.vectors.remove(&f);
+                clipart.recognition.failed.remove(&f);
             }
         }
         clipart.recognition.stopped = None;
@@ -455,6 +465,8 @@ fn start(program: PathBuf, keep: Option<PathBuf>, previews: Option<PathBuf>) -> 
     let spawned = std::thread::Builder::new()
         .name("adv-lib-tag".into())
         .spawn(move || {
+            // the Library's work gives way to everything else
+            powerwhittle_priority::lower_this_thread();
             let why = talk(&program, keep.as_deref(), previews.as_deref(), &jobs, &tell)
                 .err()
                 .unwrap_or_else(|| tr!("clipart-adv-lib-tag-ended"));
@@ -532,15 +544,18 @@ impl Running<'_> {
         let mut pictures = VecDeque::new();
         while let Some(job) = next(jobs, &mut pictures) {
             let request = match &job {
-                Job::Picture(look) => match preview::kept_file(
-                    &look.file,
-                    look.picture.as_deref(),
-                    self.previews,
-                    // the larger preview the tiles keep: the program fits it to its own size
-                    ready.picture_size.max(preview::LARGE),
-                    look.stamp,
-                    &look.how,
-                ) {
+                // drawn, if not kept, in turn with the Library's other file work
+                Job::Picture(look) => match super::limits::in_turn(|| {
+                    preview::kept_file(
+                        &look.file,
+                        look.picture.as_deref(),
+                        self.previews,
+                        // the larger preview the tiles keep: the program fits it to its own size
+                        ready.picture_size.max(preview::LARGE),
+                        look.stamp,
+                        &look.how,
+                    )
+                }) {
                     Ok(file) => format!("picture {}\n", file.display()),
                     Err(e) => {
                         if let Job::Picture(look) = job {

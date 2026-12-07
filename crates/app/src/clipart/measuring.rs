@@ -97,6 +97,8 @@ impl Measuring {
 
 /// Measures jobs from `queue` until the app ends, sending each size (or `None`) on `send`.
 fn work(queue: &Queue, send: &Sender<(PathBuf, Option<[f64; 3]>)>) {
+    // the Library's work gives way to everything else
+    powerwhittle_priority::lower_this_thread();
     loop {
         let job = {
             let Ok(mut jobs) = queue.jobs.lock() else {

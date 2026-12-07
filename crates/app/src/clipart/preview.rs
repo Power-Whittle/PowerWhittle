@@ -9,7 +9,7 @@ use image::{Rgba, RgbaImage};
 use powerwhittle_core::component::Component;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_i18n::tr;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
@@ -655,6 +655,8 @@ pub struct Previews {
     /// Whether drawing a preview waits its turn with the Library's other file work
     /// ([`super::limits::in_turn`]): the tiles', not the one pop-up preview's.
     gated: bool,
+    /// The models being drawn this moment (not those waiting their turn): their tiles spin.
+    working: Arc<Mutex<HashSet<PathBuf>>>,
     /// How big each model (or picture) made was found to be, until taken.
     measured: Vec<(PathBuf, [f64; 3])>,
 }
@@ -743,6 +745,7 @@ impl Previews {
             want: size,
             keep,
             threads,
+            working: Arc::default(),
             gated: false,
             measured: vec![],
         }
@@ -814,11 +817,12 @@ impl Previews {
         if *workers < most {
             *workers += 1;
             let (send, cache) = (self.send.clone(), self.cache.clone());
+            let working = self.working.clone();
             let size = self.size;
             // a kept one is only read back, quickly: it never waits behind one being drawn
             let gated = self.gated && !kept;
             let spawned = powerwhittle_core::work::background("clipart previews", move || {
-                work(&jobs, &send, cache.as_deref(), size, gated);
+                work(&jobs, &send, cache.as_deref(), size, gated, &working);
             });
             if spawned.is_err() {
                 *workers -= 1;
@@ -878,7 +882,10 @@ impl Previews {
                 })
                 .collect();
             seen.sort();
-            for (_, p) in &seen[..seen.len() - self.keep] {
+            // the oldest go, never one on screen (shown last frame): with more tiles shown
+            // than kept, those would push each other out and be read again every frame
+            let on_screen = self.frame.saturating_sub(1);
+            for (_, p) in (seen[..seen.len() - self.keep].iter()).filter(|(s, _)| *s < on_screen) {
                 self.shown.remove(p);
             }
         }
@@ -909,6 +916,13 @@ impl Previews {
         (self.shown.values())
             .filter(|(_, s)| matches!(s, Shown::Ready(..)))
             .count()
+    }
+
+    /// Whether `model`'s preview is being drawn this moment, rather than waiting its turn.
+    pub fn drawing(&self, model: &Path) -> bool {
+        (self.working.lock())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(model)
     }
 
     /// Drops the previews still waiting (another folder is being looked in).
@@ -1039,8 +1053,40 @@ impl Drop for Previews {
     }
 }
 
+/// A model marked as being drawn until dropped, however the drawing ends.
+struct Drawing<'a> {
+    working: &'a Mutex<HashSet<PathBuf>>,
+    model: &'a Path,
+}
+
+impl<'a> Drawing<'a> {
+    fn start(working: &'a Mutex<HashSet<PathBuf>>, model: &'a Path) -> Self {
+        let mut now = working
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        now.insert(model.to_owned());
+        Self { working, model }
+    }
+}
+
+impl Drop for Drawing<'_> {
+    fn drop(&mut self) {
+        let mut now = (self.working.lock()).unwrap_or_else(std::sync::PoisonError::into_inner);
+        now.remove(self.model);
+    }
+}
+
 /// A worker: makes the newest asked-for preview until told to stop.
-fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32, gated: bool) {
+fn work(
+    jobs: &Jobs,
+    send: &Sender<Made>,
+    cache: Option<&Path>,
+    size: u32,
+    gated: bool,
+    working: &Mutex<HashSet<PathBuf>>,
+) {
+    // the Library's work gives way to everything else
+    powerwhittle_priority::lower_this_thread();
     loop {
         let Ok(mut waiting) = jobs.waiting.lock() else {
             return;
@@ -1060,6 +1106,8 @@ fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32, gated
         };
         drop(waiting);
         let draw = || {
+            // spinning on its tile while drawn, not while it waits its turn
+            let _drawing = Drawing::start(working, &model);
             if px > size {
                 // sharper than kept: cut from the larger one (kept, else made and kept now)
                 let (large, measured) =
