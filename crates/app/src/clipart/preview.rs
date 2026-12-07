@@ -652,6 +652,9 @@ pub struct Previews {
     keep: usize,
     /// Threads making previews at most.
     threads: usize,
+    /// Whether drawing a preview waits its turn with the Library's other file work
+    /// ([`super::limits::in_turn`]): the tiles', not the one pop-up preview's.
+    gated: bool,
     /// How big each model (or picture) made was found to be, until taken.
     measured: Vec<(PathBuf, [f64; 3])>,
 }
@@ -698,7 +701,7 @@ pub enum Preview<'a> {
 }
 
 /// Threads reading kept previews back: a few, as each is quick.
-const KEPT_THREADS: usize = 4;
+const KEPT_THREADS: usize = 2;
 
 /// Pictures kept on the graphics card at most unless Options ▸ Advanced says otherwise; ones
 /// scrolled past come back from the cache.
@@ -713,8 +716,13 @@ impl Default for Previews {
 impl Previews {
     /// Tiles' previews, [`SIZE`] pixels across.
     pub fn new(cache: Option<PathBuf>) -> Self {
-        let threads = powerwhittle_core::work::cores().saturating_sub(1).max(1);
-        Self::sized(cache, SIZE, super::limits::keep(), threads)
+        // as many as may work at once: more would only wait
+        let threads = super::limits::AT_ONCE
+            .min(powerwhittle_core::work::cores())
+            .max(1);
+        let mut previews = Self::sized(cache, SIZE, super::limits::keep(), threads);
+        previews.gated = true;
+        previews
     }
 
     /// Previews `size` pixels across, at most `keep` of them on the graphics card, made by
@@ -735,6 +743,7 @@ impl Previews {
             want: size,
             keep,
             threads,
+            gated: false,
             measured: vec![],
         }
     }
@@ -806,8 +815,10 @@ impl Previews {
             *workers += 1;
             let (send, cache) = (self.send.clone(), self.cache.clone());
             let size = self.size;
+            // a kept one is only read back, quickly: it never waits behind one being drawn
+            let gated = self.gated && !kept;
             let spawned = powerwhittle_core::work::background("clipart previews", move || {
-                work(&jobs, &send, cache.as_deref(), size);
+                work(&jobs, &send, cache.as_deref(), size, gated);
             });
             if spawned.is_err() {
                 *workers -= 1;
@@ -1029,7 +1040,7 @@ impl Drop for Previews {
 }
 
 /// A worker: makes the newest asked-for preview until told to stop.
-fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
+fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32, gated: bool) {
     loop {
         let Ok(mut waiting) = jobs.waiting.lock() else {
             return;
@@ -1048,22 +1059,29 @@ fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
             };
         };
         drop(waiting);
-        let (made, measured) = if px > size {
-            // sharper than kept: cut from the larger one (kept, else made and kept now)
-            let (large, measured) =
-                made(&model, picture.as_deref(), cache, LARGE, Some(stamp), &how);
-            let cut = large.map(|l| {
-                if px < l.width().max(l.height()) {
-                    image::DynamicImage::ImageRgba8(l)
-                        .resize(px, px, image::imageops::FilterType::CatmullRom)
-                        .into_rgba8()
-                } else {
-                    l
-                }
-            });
-            (cut, measured)
+        let draw = || {
+            if px > size {
+                // sharper than kept: cut from the larger one (kept, else made and kept now)
+                let (large, measured) =
+                    made(&model, picture.as_deref(), cache, LARGE, Some(stamp), &how);
+                let cut = large.map(|l| {
+                    if px < l.width().max(l.height()) {
+                        image::DynamicImage::ImageRgba8(l)
+                            .resize(px, px, image::imageops::FilterType::CatmullRom)
+                            .into_rgba8()
+                    } else {
+                        l
+                    }
+                });
+                (cut, measured)
+            } else {
+                made(&model, picture.as_deref(), cache, size, Some(stamp), &how)
+            }
+        };
+        let (made, measured) = if gated {
+            super::limits::in_turn(draw)
         } else {
-            made(&model, picture.as_deref(), cache, size, Some(stamp), &how)
+            draw()
         };
         if send.send((model, stamp, made, measured, px)).is_err() {
             return;

@@ -37,8 +37,10 @@ pub(super) struct Measuring {
 
 impl Default for Measuring {
     fn default() -> Self {
-        // a quarter of the cores: the previews on screen have the rest
-        let threads = (powerwhittle_core::work::cores() / 4).max(1);
+        // no more than may read models at once (pictures, read only for their size, are quick)
+        let threads = super::limits::AT_ONCE
+            .min(powerwhittle_core::work::cores())
+            .max(1);
         let (send, done) = channel();
         Self {
             asked: HashSet::new(),
@@ -110,7 +112,12 @@ fn work(queue: &Queue, send: &Sender<(PathBuf, Option<[f64; 3]>)>) {
                 jobs = waited;
             }
         };
-        let size = measured(&job);
+        // a model is read whole: in turn with the previews
+        let size = if job.model {
+            super::limits::in_turn(|| measured(&job))
+        } else {
+            measured(&job)
+        };
         if send.send((job.file, size)).is_err() {
             return;
         }

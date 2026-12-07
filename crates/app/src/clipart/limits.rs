@@ -46,3 +46,74 @@ pub fn set_recent(days: u64) {
 pub fn recent() -> Duration {
     Duration::from_hours(24 * RECENT_DAYS.load(Ordering::Relaxed))
 }
+
+/// Library files read and drawn at once, across every lane that reads them whole (previews
+/// drawn, models measured): more only fights over the disk and the cores, and the tiles fill
+/// no sooner.
+pub const AT_ONCE: usize = 4;
+
+/// Files being worked on now, and the wait for one to finish.
+static WORKING: std::sync::Mutex<usize> = std::sync::Mutex::new(0);
+static ONE_DONE: std::sync::Condvar = std::sync::Condvar::new();
+
+/// One file's turn, let go when dropped.
+struct Done;
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        let mut working = WORKING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *working = working.saturating_sub(1);
+        ONE_DONE.notify_one();
+    }
+}
+
+/// Runs `work` on a file once fewer than [`AT_ONCE`] are being worked on, waiting (not
+/// counted as calculating) until then.
+pub fn in_turn<T>(work: impl FnOnce() -> T) -> T {
+    {
+        let mut working = WORKING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        while *working >= AT_ONCE {
+            working = powerwhittle_core::work::waiting(|| ONE_DONE.wait(working))
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+        }
+        *working += 1;
+    }
+    // let go however `work` ends, a panic too
+    let _done = Done;
+    work()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicUsize;
+
+    /// However many threads ask at once, no more than [`AT_ONCE`] work at a time, and every
+    /// one gets its turn.
+    #[test]
+    fn no_more_than_at_once_work_at_a_time() {
+        static NOW: AtomicUsize = AtomicUsize::new(0);
+        static MOST: AtomicUsize = AtomicUsize::new(0);
+        let threads: Vec<_> = (0..4 * AT_ONCE)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    in_turn(|| {
+                        let now = NOW.fetch_add(1, Ordering::SeqCst) + 1;
+                        MOST.fetch_max(now, Ordering::SeqCst);
+                        std::thread::sleep(Duration::from_millis(20));
+                        NOW.fetch_sub(1, Ordering::SeqCst);
+                    });
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap();
+        }
+        assert!(MOST.load(Ordering::SeqCst) <= AT_ONCE);
+        assert!(MOST.load(Ordering::SeqCst) > 1, "they do run side by side");
+    }
+}
