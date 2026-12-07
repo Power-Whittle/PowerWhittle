@@ -134,12 +134,17 @@ file renamed on disk stays in its folders, and computers sharing the library sha
 
 ## The tag tree
 
-**Tags**, below My Folders, lists every tag your files have, your own and suggested ones,
-with how many files have each. A `/` in a tag puts it inside another, so a file tagged
-`animals/birds/eagle` is counted in **animals**, in **birds** inside it, and in **eagle**
-inside that. Click a tag to see only its files (and those of the tags inside it), wherever
-you are looking in the folders; click it again, **All Tags**, or the **✖** beside **Tags** to
-see every file again. In the Library panel the tree starts folded, to leave room for the
+**Tags**, below My Folders, sorts every tag your files have, your own and suggested ones,
+into families, with how many files are in each. An **eagle** is in **Animals ▸ Birds** and
+also in **Patriotic and Military**, so a file can be in several places at once, and
+**eagles** counts with **eagle**. Click a family or a tag to see only its files, wherever you
+are looking in the folders; click it again, **All Tags**, or the **✖** beside **Tags** to see
+every file again.
+
+A tag no family knows yet is under **Unsorted**. Right-click any tag and choose **Also Put
+Under** to put it in another family too, or type a new one (`Gifts/Kids`) and press Enter;
+**Take Out of** takes it out of the family it is shown in. Files keep their tags either way.
+A tag typed with a `/` in it, such as `gifts/kids`, is its own place as typed. In the Library panel the tree starts folded, to leave room for the
 tiles; in **Open Large** it starts open.
 
 ## Recently used

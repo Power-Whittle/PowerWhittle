@@ -6,6 +6,7 @@
 
 mod copies;
 mod favourites;
+mod genus;
 pub(crate) mod index;
 mod large;
 mod listing;

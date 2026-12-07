@@ -30,6 +30,8 @@ pub struct View {
     /// Folders of My Folders made here and not filled yet (a filled one is kept with its
     /// files, in the sidecar).
     pub made_folders: std::collections::BTreeSet<String>,
+    /// Where tags were put in the tag tree here, beyond the places PowerWhittle knows.
+    pub genus: super::genus::Placed,
 }
 
 impl View {

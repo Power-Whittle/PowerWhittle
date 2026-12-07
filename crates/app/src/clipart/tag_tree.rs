@@ -1,9 +1,10 @@
 //! The Library's tags as a tree, below My Folders: every tag the files have (given or
-//! suggested), nested by `/` (`animals/birds/eagle` sits in **animals ▸ birds**), each with
-//! how many files have it or one inside it. Click a tag to see only those files, wherever
-//! the folders are looked in; click it again, or **All Tags**, to see them all.
+//! suggested) in each of its places in the family tree ([`genus`]: an eagle in Animals ▸
+//! Birds and in Patriotic and Military), each place and tag with how many files are in it.
+//! Click one to see only those files, wherever the folders are looked in; click it again, or
+//! **All Tags**, to see them all. Right-click a tag to put it in another place too.
 
-use super::{Clipart, Listing, TREE_ROWS};
+use super::{Clipart, Listing, TREE_ROWS, genus};
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint as _;
 use powerwhittle_i18n::tr;
@@ -25,13 +26,12 @@ pub(super) struct State {
     counted: Option<(Instant, usize, BTreeMap<String, usize>)>,
 }
 
-/// `tags`, each with the tags it is nested in (`a/b/c` also gives `a/b` and `a`), lower case
-/// and without spaces round each `/`.
+/// `places`, each with the places it is in (`a/b/c` also gives `a/b` and `a`).
 fn with_parents<'a>(tags: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
     let mut all = BTreeSet::new();
     for tag in tags {
-        let parts: Vec<String> = (tag.split('/'))
-            .map(|p| p.trim().to_lowercase())
+        let parts: Vec<&str> = (tag.split('/'))
+            .map(str::trim)
             .filter(|p| !p.is_empty())
             .collect();
         for end in 1..=parts.len() {
@@ -65,11 +65,14 @@ fn under<'a>(tags: impl Iterator<Item = &'a str>, picked: &str) -> bool {
 }
 
 impl Clipart {
-    /// `file`'s tags, given and suggested.
+    /// Where `file`'s tags, given and suggested, sit in the tree: each tag in each of its
+    /// places ([`genus::places`]).
     fn every_tag(&self, file: &Path) -> Vec<String> {
         let mut tags: Vec<String> = self.index.tags_of(file).map(str::to_owned).collect();
         tags.extend(self.suggested(file));
-        tags
+        (tags.iter())
+            .flat_map(|t| genus::places(t, &self.view.genus))
+            .collect()
     }
 
     /// Whether `file` is shown for the tag picked in the tree (any file, when none is).
@@ -102,7 +105,7 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
     let id = ui.make_persistent_id(("library_tags", large));
     let state =
         egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, large);
-    let mut picked = None;
+    let mut pressed = Pressed::default();
     state
         .show_header(ui, |ui| {
             ui.strong(tr!("clipart-tag-tree"))
@@ -114,7 +117,7 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
                     .on_hover_hint(tr!("clipart-tag-tree-clear"))
                     .clicked()
                 {
-                    picked = Some(String::new());
+                    pressed.picked = Some(String::new());
                 }
             }
         })
@@ -141,25 +144,102 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
                         .selectable_label(now.is_none(), tr!("clipart-all-tags"))
                         .clicked()
                     {
-                        picked = Some(String::new());
+                        pressed.picked = Some(String::new());
                     }
-                    branch(ui, &counts, "", now, &mut picked);
+                    let places = (genus::known_places().into_iter())
+                        .chain(clipart.view.genus.places())
+                        .collect();
+                    let tree = Tree {
+                        counts: &counts,
+                        now,
+                        places: &places,
+                    };
+                    branch(ui, &tree, "", &mut pressed);
                 });
         });
-    if let Some(picked) = picked {
+    if let Some(picked) = pressed.picked {
         clipart.tag_tree.picked = Some(picked).filter(|p| !p.is_empty());
+    }
+    if let Some((tag, place, yes)) = pressed.moved {
+        clipart.view.genus.put(&tag, &place, yes);
+        clipart.view.save(clipart.store.as_deref());
+        // seen in its new place straight away
+        clipart.tag_tree.counted = None;
+    }
+}
+
+/// What the tree shows: each place and tag with its count, the one picked, and every place
+/// a tag can be put in.
+struct Tree<'a> {
+    counts: &'a BTreeMap<String, usize>,
+    now: Option<&'a str>,
+    places: &'a BTreeSet<String>,
+}
+
+/// What was done in the tree.
+#[derive(Default)]
+struct Pressed {
+    /// The place or tag clicked: empty for none (All Tags, or the one picked clicked again).
+    picked: Option<String>,
+    /// A tag put in a place too (`true`), or taken out of one.
+    moved: Option<(String, String, bool)>,
+}
+
+/// A tag's menu: Also Put Under any place (or a new one typed), and Take Out of the place
+/// it is shown in.
+fn tag_menu(
+    ui: &mut egui::Ui,
+    tree: &Tree<'_>,
+    tag: &str,
+    parent: &str,
+    moved: &mut Option<(String, String, bool)>,
+) {
+    ui.menu_button(tr!("clipart-tag-put-under"), |ui| {
+        egui::ScrollArea::vertical()
+            .max_height(400.0)
+            .show(ui, |ui| {
+                for place in tree.places.iter().filter(|p| *p != parent) {
+                    if ui.button(place.replace('/', " ▸ ")).clicked() {
+                        *moved = Some((tag.to_owned(), place.clone(), true));
+                        ui.close();
+                    }
+                }
+            });
+        ui.separator();
+        let id = ui.make_persistent_id("new_tag_place");
+        let mut typed: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
+        let field = ui.add(
+            egui::TextEdit::singleline(&mut typed).hint_text(tr!("clipart-tag-new-place-hint")),
+        );
+        let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+        let place = (typed.split('/'))
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+            .collect::<Vec<_>>()
+            .join("/");
+        if (field.lost_focus() || field.has_focus()) && enter && !place.is_empty() {
+            *moved = Some((tag.to_owned(), place, true));
+            typed.clear();
+            ui.close();
+        }
+        ui.data_mut(|d| d.insert_temp(id, typed));
+    });
+    if !parent.is_empty()
+        && ui
+            .button(tr!(
+                "clipart-tag-take-out",
+                place = parent.replace('/', " ▸ ")
+            ))
+            .on_hover_hint(tr!("clipart-tag-take-out-hint"))
+            .clicked()
+    {
+        *moved = Some((tag.to_owned(), parent.to_owned(), false));
     }
 }
 
 /// The tags directly in `parent` ("" for the top), each with those in it folded under it.
-/// `picked` is set to the tag clicked: empty for none (All Tags, or the one picked again).
-fn branch(
-    ui: &mut egui::Ui,
-    counts: &BTreeMap<String, usize>,
-    parent: &str,
-    now: Option<&str>,
-    picked: &mut Option<String>,
-) {
+fn branch(ui: &mut egui::Ui, tree: &Tree<'_>, parent: &str, pressed: &mut Pressed) {
+    let (counts, now) = (tree.counts, tree.now);
     let prefix = if parent.is_empty() {
         String::new()
     } else {
@@ -178,7 +258,11 @@ fn branch(
         let on = now == Some(tag.as_str());
         let mut click = |label: egui::Response| {
             if label.clicked() {
-                *picked = Some(if on { String::new() } else { tag.clone() });
+                pressed.picked = Some(if on { String::new() } else { tag.clone() });
+            }
+            // a tag (not a place): put it somewhere else too, or take it out of here
+            if !nested {
+                label.context_menu(|ui| tag_menu(ui, tree, name, parent, &mut pressed.moved));
             }
         };
         if nested {
@@ -195,7 +279,7 @@ fn branch(
             }
             state
                 .show_header(ui, |ui| click(ui.selectable_label(on, words)))
-                .body(|ui| branch(ui, counts, tag, now, picked));
+                .body(|ui| branch(ui, tree, tag, pressed));
         } else {
             ui.horizontal(|ui| {
                 // lined up with the names of those that fold
@@ -211,39 +295,41 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
+    /// Each file counted once in each place its tags lead to: an eagle in Animals ▸ Birds
+    /// and in Patriotic and Military, a typed nesting as typed, an unknown tag in Unsorted.
     #[test]
-    fn a_nested_tag_counts_in_the_tags_it_is_in() {
+    fn a_file_counts_once_in_every_place_its_tags_lead() {
         let files = [
-            (
-                PathBuf::from("eagle.stl"),
-                vec!["Animals/Birds/Eagle", "usa"],
-            ),
-            (PathBuf::from("owl.stl"), vec!["animals / birds / owl"]),
-            (PathBuf::from("bear.stl"), vec!["animals/bear", "animals"]),
+            (PathBuf::from("eagle.stl"), vec!["Eagle", "eagles", "usa"]),
+            (PathBuf::from("owl.stl"), vec!["owl"]),
+            (PathBuf::from("box.stl"), vec!["Gifts / Kids", "0330"]),
         ];
         let tags_of = |f: &Path| {
             let (_, tags) = files.iter().find(|(p, _)| p == f).unwrap();
-            tags.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>()
+            (tags.iter())
+                .flat_map(|t| genus::places(t, &genus::Placed::default()))
+                .collect::<Vec<_>>()
         };
         let counts = count(files.iter().map(|(p, _)| p.as_path()), tags_of);
         let of = |t: &str| counts.get(t).copied();
-        assert_eq!(of("animals"), Some(3), "each file once, however many tags");
-        assert_eq!(of("animals/birds"), Some(2));
-        assert_eq!(of("animals/birds/eagle"), Some(1));
-        assert_eq!(of("animals/bear"), Some(1));
-        assert_eq!(of("usa"), Some(1));
-        assert_eq!(counts.len(), 6);
+        assert_eq!(of("Animals"), Some(2));
+        assert_eq!(of("Animals/Birds"), Some(2));
+        assert_eq!(of("Animals/Birds/eagle"), Some(1), "eagle and eagles, once");
+        assert_eq!(of("Animals/Birds/eagles"), None);
+        assert_eq!(of("Patriotic and Military"), Some(1), "the eagle, in both");
+        assert_eq!(of("gifts/kids"), Some(1));
+        assert_eq!(of("Unsorted/0330"), Some(1));
     }
 
     #[test]
-    fn picking_a_tag_shows_the_files_in_it_and_those_nested_in_it() {
-        let eagle = ["Animals/Birds/Eagle"];
-        assert!(under(eagle.into_iter(), "animals"));
-        assert!(under(eagle.into_iter(), "animals/birds"));
-        assert!(under(eagle.into_iter(), "animals/birds/eagle"));
-        assert!(!under(eagle.into_iter(), "birds"), "only from the top");
+    fn picking_a_place_shows_the_files_in_it_and_those_inside_it() {
+        let eagle = ["Animals/Birds/eagle"];
+        assert!(under(eagle.into_iter(), "Animals"));
+        assert!(under(eagle.into_iter(), "Animals/Birds"));
+        assert!(under(eagle.into_iter(), "Animals/Birds/eagle"));
+        assert!(!under(eagle.into_iter(), "Birds"), "only from the top");
         assert!(
-            !under(eagle.into_iter(), "animals/bird"),
+            !under(eagle.into_iter(), "Animals/Bird"),
             "whole names only"
         );
     }
