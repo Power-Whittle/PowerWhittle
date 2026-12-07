@@ -301,3 +301,44 @@ fn relative_paths() {
         None
     );
 }
+
+/// Where tags are put in the tag tree by hand is the library's: written into the library
+/// folder's sidecar (not the settings), read by another computer sharing it, and the later
+/// change wins.
+#[test]
+fn families_are_kept_in_the_sidecar_and_shared() {
+    let (root, store) = folder("families");
+    std::fs::write(root.join("eagle.stl"), b"solid eagle").unwrap();
+    let mut here = Index::load_in_settings(Some(store.clone()), None);
+    here.move_to(IndexPlace::Folders).unwrap();
+    read(&mut here, &root);
+    here.put_in_family("eagle", "Gifts", true).unwrap();
+    let written = std::fs::read_to_string(shared::own_file(&root)).unwrap();
+    assert!(written.contains("\"Gifts\""), "{written}");
+    let settings: Saved = serde_json::from_slice(&std::fs::read(&store).unwrap()).unwrap();
+    assert!(settings.families.is_empty(), "not in the settings");
+
+    // another computer sharing the folder sees it
+    let mut there = Index {
+        place: IndexPlace::Folders,
+        ..Index::default()
+    };
+    let roots = [root.clone()];
+    there.take_shared(shared::read_changed(&roots, &there.read));
+    let eagle = crate::clipart::genus::places("eagle", there.families());
+    assert!(eagle.contains(&"Gifts/eagle".to_owned()), "{eagle:?}");
+
+    // they change it later: that wins here
+    std::thread::sleep(Duration::from_millis(5));
+    there.put_in_family("eagle", "Gifts", false).unwrap();
+    let theirs = Saved {
+        families: there.families().clone(),
+        ..Saved::default()
+    };
+    let file = root.join(shared::FOLDER).join("other-computer.json");
+    std::fs::write(&file, serde_json::to_vec(&theirs).unwrap()).unwrap();
+    here.take_shared(shared::read_changed(&roots, &here.read));
+    let eagle = crate::clipart::genus::places("eagle", here.families());
+    assert!(!eagle.contains(&"Gifts/eagle".to_owned()), "{eagle:?}");
+    tidy(&root);
+}

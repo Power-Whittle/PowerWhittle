@@ -108,6 +108,12 @@ pub(crate) struct Saved {
     /// index), by path: they go onto the file's record once it is.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub waiting: BTreeMap<PathBuf, BTreeSet<String>>,
+    /// Where tags were put in the tag tree by hand: the library's, so in every folder's file.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::clipart::genus::Placed::is_empty"
+    )]
+    pub families: crate::clipart::genus::Placed,
 }
 
 /// The index, and where it is kept.
@@ -335,6 +341,9 @@ impl Index {
         for (file, known) in saved.files {
             self.saved.files.entry(at(file)).or_insert(known);
         }
+        if saved.families.changed > self.saved.families.changed {
+            self.saved.families = saved.families;
+        }
         for (file, tags) in saved.waiting {
             // kept by a share's mount, before shares were kept by their location
             let file = network::kept(&at(file));
@@ -367,6 +376,19 @@ impl Index {
         powerwhittle_core::file::write_atomic(store, &bytes).map_err(|e| {
             powerwhittle_i18n::tr!("clipart-could-not-save-tags", error = e.to_string())
         })
+    }
+
+    /// Where tags were put in the tag tree by hand.
+    pub fn families(&self) -> &crate::clipart::genus::Placed {
+        &self.saved.families
+    }
+
+    /// Puts `tag` in family `place` too (`yes`), or takes it out, and saves it.
+    pub fn put_in_family(&mut self, tag: &str, place: &str, yes: bool) -> Result<(), String> {
+        let families = &mut self.saved.families;
+        families.put(tag, place, yes);
+        families.changed = now();
+        self.save()
     }
 
     /// Whether `file` has a fingerprint now.

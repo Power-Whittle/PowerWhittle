@@ -109,7 +109,9 @@ pub(super) fn save(index: &mut Index) -> Saved {
         files: index.saved.files.clone(),
         records: index.saved.records.clone(),
         waiting: index.saved.waiting.clone(),
+        families: index.saved.families.clone(),
     };
+    let mut wrote_any = false;
     for root in index.roots.clone() {
         if network::is_location(&root) || !root.is_dir() {
             continue;
@@ -118,6 +120,7 @@ pub(super) fn save(index: &mut Index) -> Saved {
         let file = own_file(&root);
         let written = serde_json::to_vec_pretty(&mine)
             .is_ok_and(|b| powerwhittle_core::file::write_atomic(&file, &b).is_ok());
+        wrote_any |= written;
         if written {
             if let Some(seen) = super::seen(&file) {
                 index.read.insert(file, seen);
@@ -127,12 +130,20 @@ pub(super) fn save(index: &mut Index) -> Saved {
             give_back(&mut rest, mine, &root);
         }
     }
+    // the library's families are in the folders written; else kept in the settings
+    if wrote_any {
+        rest.families = super::super::genus::Placed::default();
+    }
     rest
 }
 
 /// Takes out of `all` what is in library folder `root`, kept from it.
 fn take_in(all: &mut Saved, root: &Path) -> Saved {
-    let mut mine = Saved::default();
+    // the library's, not one folder's: written into every folder's file
+    let mut mine = Saved {
+        families: all.families.clone(),
+        ..Saved::default()
+    };
     let inside = |p: &Path| relative(root, p);
     let files: Vec<PathBuf> = all
         .files

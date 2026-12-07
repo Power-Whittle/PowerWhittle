@@ -71,7 +71,7 @@ impl Clipart {
         let mut tags: Vec<String> = self.index.tags_of(file).map(str::to_owned).collect();
         tags.extend(self.suggested(file));
         (tags.iter())
-            .flat_map(|t| genus::places(t, &self.view.genus))
+            .flat_map(|t| genus::places(t, self.index.families()))
             .collect()
     }
 
@@ -147,7 +147,7 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
                         pressed.picked = Some(String::new());
                     }
                     let places = (genus::known_places().into_iter())
-                        .chain(clipart.view.genus.places())
+                        .chain(clipart.index.families().places())
                         .collect();
                     let tree = Tree {
                         counts: &counts,
@@ -161,8 +161,9 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
         clipart.tag_tree.picked = Some(picked).filter(|p| !p.is_empty());
     }
     if let Some((tag, place, yes)) = pressed.moved {
-        clipart.view.genus.put(&tag, &place, yes);
-        clipart.view.save(clipart.store.as_deref());
+        if let Err(e) = clipart.index.put_in_family(&tag, &place, yes) {
+            clipart.trouble = Some(e);
+        }
         // seen in its new place straight away
         clipart.tag_tree.counted = None;
     }

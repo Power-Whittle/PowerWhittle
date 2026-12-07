@@ -144,6 +144,8 @@ every file again.
 A tag no family knows yet is under **Unsorted**. Right-click any tag and choose **Also Put
 Under** to put it in another family too, or type a new one (`Gifts/Kids`) and press Enter;
 **Take Out of** takes it out of the family it is shown in. Files keep their tags either way.
+Where you put tags is kept in the library's sidecar folder with the tags, so it goes with the
+library, and computers sharing the library share it (the later change wins).
 A tag typed with a `/` in it, such as `gifts/kids`, is its own place as typed. In the Library panel the tree starts folded, to leave room for the
 tiles; in **Open Large** it starts open.
 

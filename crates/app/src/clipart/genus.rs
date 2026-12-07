@@ -41,15 +41,23 @@ pub fn known_places() -> BTreeSet<String> {
 }
 
 /// Where tags were put by hand: each tag's places beyond those PowerWhittle knows, and the
-/// known places it was taken out of.
+/// known places it was taken out of. Kept in the library's sidecar with the tags, so it goes
+/// with the library and computers sharing it share it; where two disagree, the later wins.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Placed {
     pub added: BTreeMap<String, BTreeSet<String>>,
     pub taken_out: BTreeMap<String, BTreeSet<String>>,
+    /// When it last changed, in milliseconds since 1970.
+    pub changed: u64,
 }
 
 impl Placed {
+    /// Whether nothing was ever put anywhere by hand (and so not written down).
+    pub fn is_empty(&self) -> bool {
+        self.added.is_empty() && self.taken_out.is_empty() && self.changed == 0
+    }
+
     /// Puts `tag` in `place` too (`yes`), or takes it out.
     pub fn put(&mut self, tag: &str, place: &str, yes: bool) {
         let tag = word(tag);
