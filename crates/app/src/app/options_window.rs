@@ -91,11 +91,17 @@ impl CutCraftApp {
         let on_modules = fields
             .get(self.options_editor.page)
             .is_some_and(|f| f.key == crate::options::MODULES);
-        let modules = on_modules
-            .then(crate::modules::with_settings)
-            .unwrap_or_default();
+        let (modules, installed, updates) = self.addons_page_state(ctx, on_modules);
+        let addons_busy = self.addons.busy();
         let edited_modules = self.edited_options().modules.clone();
         let mut modules_edited = None;
+        let mut addons_pressed = None;
+        let page_name = |key: &str| {
+            fields
+                .iter()
+                .find(|f| f.key == key)
+                .map(|f| f.label.clone())
+        };
         let on_backups = fields
             .get(self.options_editor.page)
             .is_some_and(|f| f.key == BACKUPS);
@@ -128,8 +134,9 @@ impl CutCraftApp {
         let unsigned_remembered = self.trust.remembered();
         let mut forget_unsigned = false;
         let mut customize = false;
-        // Get Language Packs…, Get Icon Themes… or Get Modules…: Gadgets ▸ Add-ons opens
+        // Get Language Packs…, Get Icon Themes… or Get More Add-ons…: Gadgets ▸ Add-ons opens
         let mut get_addons = false;
+        let addons = &self.addons;
         let mut job_edited = false;
         let (icons, materials) = (&self.icons, &self.materials);
         let registry = &self.registry;
@@ -231,12 +238,21 @@ impl CutCraftApp {
                             super::icons_page::show(ui, &icon_sets, &chosen_icons, &mut get_addons);
                     }
                     if category.key == crate::options::MODULES {
-                        modules_edited = super::modules_page::show(
+                        let listed = super::addons_page::Listed {
+                            installed: &installed,
+                            modules: &modules,
+                            updates: &updates,
+                            busy: addons_busy,
+                            page_name: &page_name,
+                            tool_name: &tool_name,
+                        };
+                        modules_edited = super::addons_page::show(
                             ui,
-                            &modules,
+                            &listed,
                             &edited_modules,
-                            &mut get_addons,
+                            &mut addons_pressed,
                         );
+                        addons.progress(ui);
                     }
                     if category.key == "advanced" {
                         yagni_edited =
@@ -324,9 +340,7 @@ impl CutCraftApp {
         if customize {
             self.open_customize();
         }
-        if get_addons {
-            self.invoke(ctx, "addons");
-        }
+        self.addons_page_pressed(ctx, addons_pressed, get_addons);
         if let Some(pressed) = web_api_pressed {
             self.web_api_pressed(pressed);
         }
@@ -352,6 +366,50 @@ impl CutCraftApp {
         let mut options = changed.unwrap_or_else(|| self.edited_options().clone());
         options.yagni = yagni;
         Some(options)
+    }
+
+    /// What the Add-ons page lists, while it is the page shown (`on`): the modules loaded,
+    /// every add-on installed, and the newer version of each with one out. Being shown, it
+    /// asks once for newer versions.
+    fn addons_page_state(
+        &mut self,
+        ctx: &egui::Context,
+        on: bool,
+    ) -> (
+        Vec<crate::modules::Asked>,
+        Vec<crate::addons::Installed>,
+        std::collections::HashMap<String, String>,
+    ) {
+        if !on {
+            return Default::default();
+        }
+        self.addons.check_updates(ctx);
+        let installed = self
+            .addons
+            .dir()
+            .map_or_default(crate::addons::installed_all);
+        let updates = (self.addons.updates.iter())
+            .map(|(id, offer)| (id.clone(), offer.release.version.to_string()))
+            .collect();
+        (crate::modules::with_settings(), installed, updates)
+    }
+
+    /// Does what was pressed on the Add-ons page, and opens Gadgets ▸ Add-ons when that or
+    /// another page's Get… button (`get_addons`) asked for it.
+    fn addons_page_pressed(
+        &mut self,
+        ctx: &egui::Context,
+        pressed: Option<super::addons_page::Press>,
+        get_addons: bool,
+    ) {
+        use super::addons_page::Press;
+        match pressed {
+            Some(Press::Update(id)) => self.addons.update(ctx, &id),
+            Some(Press::Page(key)) => self.options_editor.open_at(key),
+            Some(Press::GetMore) => self.invoke(ctx, "addons"),
+            None if get_addons => self.invoke(ctx, "addons"),
+            None => {}
+        }
     }
 
     /// `changed` with the module settings `modules`, when those were changed.

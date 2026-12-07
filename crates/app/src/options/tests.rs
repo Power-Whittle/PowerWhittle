@@ -286,7 +286,7 @@ fn they_load_back_as_saved_and_fill_gaps_with_defaults() {
             "Performance",
             "Language",
             "Icons",
-            "Modules",
+            "Add-ons",
             "Job Defaults",
             "Confirmation Choices",
             "Importing and Exporting",

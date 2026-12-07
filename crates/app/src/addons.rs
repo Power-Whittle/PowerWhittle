@@ -70,6 +70,8 @@ pub struct Addons {
     languages: Languages,
     /// The languages with a pack to download, once asked: each its own install.
     offered: Option<Result<Vec<String>, String>>,
+    /// Whether newer releases of what is installed were asked for since PowerWhittle started.
+    checked: bool,
     /// How much of PowerWhittle each installed language pack covers, by id, with the version it
     /// was worked out for: read once, not every frame.
     coverage: std::cell::RefCell<HashMap<String, (String, u32)>>,
@@ -89,6 +91,7 @@ impl Addons {
             find: addon::find,
             languages: addon::languages_offered,
             offered: None,
+            checked: false,
             coverage: std::cell::RefCell::default(),
             install: |dir, offer, progress| addon::install(dir, offer, &usable, progress),
             newer: addon::update_for,
@@ -168,6 +171,20 @@ impl Addons {
                 ctx.request_repaint();
             });
         }
+        self.ask_newer(ctx);
+    }
+
+    /// Looks for newer releases of what is installed, in the background, unless that was
+    /// done since PowerWhittle started: for Edit ▸ Options ▸ Add-ons.
+    pub fn check_updates(&mut self, ctx: &egui::Context) {
+        if !self.checked {
+            self.ask_newer(ctx);
+        }
+    }
+
+    /// Asks for each installed add-on's newest release, each on a thread of its own.
+    fn ask_newer(&mut self, ctx: &egui::Context) {
+        self.checked = true;
         let Some(dir) = self.dir.clone() else { return };
         for record_id in installed_ids(&dir) {
             let (tx, ctx, newer, dir) = (self.tx.clone(), ctx.clone(), self.newer, dir.clone());
@@ -176,6 +193,29 @@ impl Addons {
                 let _ = tx.send(Msg::Newer(record_id, answer));
                 ctx.request_repaint();
             });
+        }
+    }
+
+    /// Updates installed add-on `id` to its newer release, found by [`Self::check_updates`].
+    /// One not signed opens the Add-ons window to ask first.
+    pub fn update(&mut self, ctx: &egui::Context, id: &str) {
+        if self.busy() {
+            return;
+        }
+        self.press(ctx, Press::Update(id.to_owned()));
+        if matches!(self.phase, Phase::Asking(_)) {
+            self.open = true;
+        }
+    }
+
+    /// Where an update or install has got to, for showing outside the Add-ons window:
+    /// nothing while idle, or while waiting for an answer in the window.
+    pub fn progress(&self, ui: &mut egui::Ui) {
+        if matches!(
+            self.phase,
+            Phase::Finding(_) | Phase::Installing { .. } | Phase::Done(_) | Phase::Failed(_)
+        ) {
+            let _ = self.phase_view(ui);
         }
     }
 
@@ -700,6 +740,39 @@ pub fn installed_tools(dir: &Path) -> Vec<(String, Option<&'static str>, bool)> 
                 .then(|| (manifest.name, tool_of(&id), signed))
         })
         .collect()
+}
+
+/// An installed add-on, as Edit ▸ Options ▸ Add-ons lists it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Installed {
+    pub id: String,
+    pub name: String,
+    /// Its kind: `tool`, `module`, `icons`, `language` or `gadget`.
+    pub kind: String,
+    pub version: String,
+    /// Signed with PowerWhittle's release key.
+    pub signed: bool,
+}
+
+/// Every add-on installed in `dir`, of every kind, by name.
+pub fn installed_all(dir: &Path) -> Vec<Installed> {
+    let mut all: Vec<Installed> = installed_ids(dir)
+        .into_iter()
+        .filter_map(|id| {
+            let text = std::fs::read_to_string(dir.join(&id).join(addon::MANIFEST)).ok()?;
+            let manifest = Manifest::parse(&text).ok()?;
+            let record = addon::installed(dir, &id)?;
+            Some(Installed {
+                id,
+                name: manifest.name,
+                kind: manifest.kind,
+                version: record.version,
+                signed: record.signed,
+            })
+        })
+        .collect();
+    all.sort_by_key(|a| a.name.to_lowercase());
+    all
 }
 
 /// The ids of the add-ons installed in `dir` (folders with an install record).
