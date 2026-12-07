@@ -536,7 +536,8 @@ impl Running<'_> {
                     &look.file,
                     look.picture.as_deref(),
                     self.previews,
-                    ready.picture_size,
+                    // the larger preview the tiles keep: the program fits it to its own size
+                    ready.picture_size.max(preview::LARGE),
                     look.stamp,
                     &look.how,
                 ) {

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-06
 see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings, addons
 ---
 
@@ -162,8 +162,11 @@ shows the most of them. If a preview still shows a model the wrong way, right-cl
 choose **Turn Preview**: **Turn Right**, **Turn Left**, or **Show the Other Side**. The Library
 remembers it for that file; **Put Back as It Was** undoes it.
 
-Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
-pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.
+Rest the pointer on a tile for a moment to see it larger. The larger picture is drawn and
+kept along with the tile's own, the one time the model is read, so it shows straight away;
+**ADV-Lib and Tag** looks at that same picture rather than drawing its own. A model whose
+tile was drawn before this draws its larger picture the first time you rest on it, then keeps
+it.
 
 Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
 a touchpad does the same). The Library keeps the size for next time. The wheel on its own

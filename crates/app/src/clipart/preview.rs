@@ -21,7 +21,7 @@ pub use facing::Turn;
 
 /// A preview's edge, in pixels.
 pub const SIZE: u32 = 128;
-/// The clear border round a model, in pixels.
+/// The clear border round a model, in pixels of a tile's preview (more in a larger one).
 const MARGIN: f64 = 4.0;
 /// Files previewed as models.
 pub const MODELS: [&str; 3] = ["stl", "obj", "ccclip"];
@@ -221,6 +221,33 @@ fn made(
                     alone.then_some(size_of),
                 )
             }),
+        // reading a model is the slow part: drawn once at the larger size, and kept at both,
+        // so resting the pointer on its tile later shows it at once
+        None if size < LARGE => match kept_large(stamp.or_else(|| self::stamp(source)), cache, how)
+            .map_or_else(
+                || render_turned(model, LARGE, how.turn.over).map(|(i, s)| (i, Some(s), true)),
+                |large| Ok((large, None, false)),
+            ) {
+            Ok((large, s, drawn)) => {
+                if !drawn {
+                    let small = image::DynamicImage::ImageRgba8(large)
+                        .resize(size, size, image::imageops::FilterType::Triangle)
+                        .into_rgba8();
+                    return keep_made(small, shared.as_deref(), kept, None);
+                }
+                let s = s.unwrap_or_default();
+                let large = how.turn.apply(large);
+                if let Some(name) = stamp.or_else(|| self::stamp(source)) {
+                    keep(&large, how, cache, &cache_name(name, LARGE));
+                }
+                let small = image::DynamicImage::ImageRgba8(large)
+                    .resize(size, size, image::imageops::FilterType::Triangle)
+                    .into_rgba8();
+                // turned already
+                return keep_made(small, shared.as_deref(), kept, measured(Some(s)));
+            }
+            Err(e) => Err(e),
+        },
         None => render_turned(model, size, how.turn.over).map(|(i, s)| (i, Some(s))),
     };
     let (image, model_size) = match made {
@@ -228,17 +255,47 @@ fn made(
         Err(e) => return (Err(e), None),
     };
     let image = how.turn.apply(image);
-    let save = |at: &Path| {
-        std::fs::create_dir_all(at.parent().unwrap_or(Path::new(".")))
-            .and_then(|()| image.save(at).map_err(std::io::Error::other))
-    };
-    // a preview that can't be kept is made again next time: nothing is lost
-    if shared.as_deref().is_none_or(|at| save(at).is_err())
+    keep_made(image, shared.as_deref(), kept, measured(model_size))
+}
+
+/// `image` as made, kept in the sidecar at `shared`, else in the settings' cache at `kept`.
+/// A preview that can't be kept is made again next time: nothing is lost.
+fn keep_made(
+    image: RgbaImage,
+    shared: Option<&Path>,
+    kept: Option<PathBuf>,
+    measured: Option<[f64; 3]>,
+) -> (Result<RgbaImage, String>, Option<[f64; 3]>) {
+    if shared.is_none_or(|at| save(&image, at).is_err())
         && let Some(kept) = kept
     {
-        let _ = save(&kept);
+        let _ = save(&image, &kept);
     }
-    (Ok(image), measured(model_size))
+    (Ok(image), measured)
+}
+
+/// The larger preview kept by `stamp`, made `how` says (turned already), if there is one.
+fn kept_large(stamp: Option<u64>, cache: Option<&Path>, how: &How) -> Option<RgbaImage> {
+    let name = cache_name(stamp?, LARGE);
+    let shared = (how.shared.as_deref()).map(|dir| sharded(dir, &name));
+    let at = (shared.filter(|p| p.is_file())).or_else(|| cache.map(|d| d.join(&name)))?;
+    Some(image::open(at).ok()?.into_rgba8())
+}
+
+/// Keeps `image` as preview `name`, made `how` says: in the sidecar, else in `cache`.
+fn keep(image: &RgbaImage, how: &How, cache: Option<&Path>, name: &str) {
+    let shared = (how.shared.as_deref()).map(|dir| sharded(dir, name));
+    if shared.as_deref().is_none_or(|at| save(image, at).is_err())
+        && let Some(dir) = cache
+    {
+        let _ = save(image, &dir.join(name));
+    }
+}
+
+/// Writes `image` to `at`, making its folder first.
+fn save(image: &RgbaImage, at: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(at.parent().unwrap_or(Path::new(".")))
+        .and_then(|()| image.save(at).map_err(std::io::Error::other))
 }
 
 /// The file of `model`'s preview `size` pixels across, kept by `stamp` and made `how`
@@ -386,7 +443,9 @@ fn fit(width: f64, depth: f64, pixels: usize) -> Option<(f64, f64, f64)> {
     if span.is_nan() || span <= 0.0 {
         return None;
     }
-    let room = pixels as f64 - 2.0 * MARGIN;
+    // the same share of the picture at any size, so a larger one shrunk to a tile keeps it
+    let margin = MARGIN * (pixels as f64 / f64::from(SIZE)).max(1.0);
+    let room = pixels as f64 - 2.0 * margin;
     let scale = room / span;
     Some((
         scale,
@@ -1025,6 +1084,27 @@ mod tests {
         assert!(shade_triangles(&[]).is_none());
     }
 
+    /// Reading a model is the slow part, so a tile's preview keeps the larger one shown when
+    /// the pointer rests on it too; and a tile's preview is made from a larger one kept.
+    #[test]
+    fn a_tiles_preview_keeps_the_larger_one_too() {
+        let dir = temp("large-too");
+        let stl = dir.join("pyramid.stl");
+        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
+        let cache = dir.join("cache");
+        let small = preview_at(&stl, None, Some(&cache), SIZE).unwrap();
+        assert_eq!(small.dimensions(), (SIZE, SIZE));
+        let kept = stamp(&stl).unwrap();
+        let large = cache.join(cache_name(kept, LARGE));
+        assert_eq!(image::image_dimensions(&large).unwrap(), (LARGE, LARGE));
+        // the model unreadable, its tile's preview comes from the larger one
+        std::fs::remove_file(cache.join(cache_name(kept, SIZE))).unwrap();
+        std::fs::write(&stl, b"no longer a model").unwrap();
+        let from_large = made(&stl, None, Some(&cache), SIZE, Some(kept), &How::default());
+        assert_eq!(from_large.0.unwrap().dimensions(), (SIZE, SIZE));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     fn renders_stl_and_clipart_files() {
         use powerwhittle_core::component::{Combine, Component};
@@ -1070,8 +1150,13 @@ mod tests {
         let stl = dir.join("pyramid.stl");
         std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
         let first = preview(&stl, None, Some(&cache)).unwrap();
-        let kept: Vec<_> = std::fs::read_dir(&cache).unwrap().flatten().collect();
-        assert_eq!(kept.len(), 1);
+        let mut kept: Vec<_> = std::fs::read_dir(&cache).unwrap().flatten().collect();
+        assert_eq!(kept.len(), 2, "the tile's, and the larger one");
+        kept.retain(|f| {
+            !f.file_name()
+                .to_string_lossy()
+                .contains(&format!("-{LARGE}"))
+        });
         // the cached picture is what is shown, even when the renderer would now fail
         std::fs::write(kept[0].path(), {
             let mut marked = first.clone();
