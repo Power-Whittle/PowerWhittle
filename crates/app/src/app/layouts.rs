@@ -80,12 +80,15 @@ impl CutCraftApp {
     }
 
     /// The available tools offered on the active machine whose names, or other words they are
-    /// known by, contain `text` (any case), in group order.
+    /// known by, contain `text` (any case), in group order: each once, though it be in two
+    /// groups (Clipart Library is in File Operations and Import).
     pub(super) fn search_matches(&self, text: &str) -> Vec<(&'static str, String)> {
+        let mut seen = std::collections::HashSet::new();
         self.tool_model()
             .all_groups()
             .iter()
             .flat_map(|g| g.tools.iter().copied())
+            .filter(|id| seen.insert(*id))
             .filter(|id| self.available(id) && self.offered(id))
             .map(|id| (id, self.tool_label(id)))
             .filter(|(id, label)| crate::tool_names::found_by(id, label, text))

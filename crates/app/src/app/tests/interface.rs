@@ -1440,3 +1440,20 @@ fn find_tool_adds_a_tool_to_favourites() {
     h.click(star, Modifiers::NONE);
     assert_eq!(h.design_favourites(), [] as [&str; 0]);
 }
+
+/// A tool in two groups (Clipart Library: File Operations and Import) is found once.
+#[test]
+fn find_tool_lists_a_tool_in_two_groups_once() {
+    let h = Harness::new();
+    let ids: Vec<_> = h
+        .find_tools("library")
+        .into_iter()
+        .map(|(id, _)| id)
+        .collect();
+    let library = ids.iter().filter(|id| **id == "clipart_library").count();
+    assert_eq!(library, 1, "{ids:?}");
+    let mut once = ids.clone();
+    once.sort_unstable();
+    once.dedup();
+    assert_eq!(once.len(), ids.len(), "{ids:?}");
+}
