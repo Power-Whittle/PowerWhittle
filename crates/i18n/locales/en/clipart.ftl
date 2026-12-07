@@ -166,11 +166,6 @@ clipart-got-it = Got It
 ## Open Large
 
 clipart-library = Library
-clipart-open-large = Open Large
-clipart-open-large-hint = Shows the Library in a large window of its own, for looking through a big library.
-clipart-put-back = Put Back
-clipart-put-back-hint = Closes the large window and shows the Library here again.
-clipart-in-large-window = The Library is open in its large window.
 
 ## ADV-Lib and Tag add-on: Auto Tag, Retag, search by meaning
 

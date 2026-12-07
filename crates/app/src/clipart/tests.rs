@@ -978,10 +978,10 @@ fn search_folders_suggestions_and_shape() {
     tidy(&dir);
 }
 
-/// Open Large shows the Library's tiles in a large window, the panel saying so; closing it
-/// puts the Library back in the panel.
+/// The Library is a window of its own: nothing until Clipart Library opens it, its tiles
+/// while open, nothing again once closed.
 #[test]
-fn opened_large() {
+fn the_library_is_a_window_of_its_own() {
     let dir = folder("large");
     for i in 0..3 {
         std::fs::write(dir.join(format!("{i}.svg")), "<svg/>").unwrap();
@@ -1002,9 +1002,7 @@ fn opened_large() {
             ..Default::default()
         };
         let mut out = ctx.run_ui(input, |ui| {
-            egui::Panel::left("panel").show(ui, |ui| {
-                panel(ui, clipart, &svg, &[]);
-            });
+            window(ui.ctx(), clipart, &svg, &[]);
         });
         out.textures_delta.clear();
         texts(out.shapes.iter().map(|s| &s.shape))
@@ -1012,19 +1010,15 @@ fn opened_large() {
             .map(|(t, ..)| t)
             .collect::<Vec<_>>()
     };
-    clipart.large_open = true;
+    assert!(frame(&mut clipart).is_empty(), "nothing until opened");
+    clipart.open_window();
     // a frame to place the window, one to draw it
     frame(&mut clipart);
     let shown = frame(&mut clipart);
-    assert!(
-        shown.iter().any(|t| t == &tr!("clipart-in-large-window")),
-        "{shown:?}"
-    );
     assert!(shown.iter().any(|t| t == "0.svg"), "{shown:?}");
     assert_eq!(clipart.drawn, 3);
     clipart.large_open = false;
-    let shown = frame(&mut clipart);
-    assert!(!shown.iter().any(|t| t == &tr!("clipart-in-large-window")));
+    assert!(frame(&mut clipart).is_empty(), "closed");
     tidy(&dir);
 }
 

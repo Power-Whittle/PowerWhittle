@@ -165,18 +165,18 @@ impl CutCraftApp {
         self.clipart.follow_tagging(ctx, &importable);
     }
 
-    /// The Library tab: its folders, and the chosen folder's clipart to add to the project.
-    pub(in super::super) fn clipart_panel(&mut self, ui: &mut egui::Ui) {
+    /// The Library's window, while open: its folders, and the clipart in them to add to the
+    /// project.
+    pub(in super::super) fn clipart_window(&mut self, ctx: &egui::Context) {
         use crate::clipart::Picked;
-        powerwhittle_bug_report::mark(ui, "Library tab");
         let importable = self.importable();
         let levels: Vec<(u64, String)> = (self.doc.levels.iter())
             .map(|(&id, l)| (id, l.name.clone()))
             .collect();
         let job = &self.doc.job;
         self.clipart.material = Some([job.width, job.height, job.thickness]);
-        match crate::clipart::panel(ui, &mut self.clipart, &importable, &levels) {
-            Some(Picked::AddFolder) => self.invoke(ui.ctx(), "add_clipart_folder"),
+        match crate::clipart::window(ctx, &mut self.clipart, &importable, &levels) {
+            Some(Picked::AddFolder) => self.invoke(ctx, "add_clipart_folder"),
             Some(Picked::ShowFolder(folder)) => {
                 if let Err(e) = files::show_folder(&folder) {
                     self.status.set_message(&powerwhittle_i18n::tr!(

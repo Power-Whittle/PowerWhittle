@@ -184,9 +184,9 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.open_clipart_folder()),
     act("component_levels", "Component Levels", "Component Levels: opens the Components tab, where the 3D model's levels and components are listed. A new component goes on the level of the component picked there, else on the top shown level")
         .run(|a, _| a.open_design_tab("Components")),
-    act("clipart_library", "Clipart Library", "Open the Library tab: your folders of ready-made drawings, pictures and 3D clipart, \
+    act("clipart_library", "Clipart Library", "Open the Library: your folders of ready-made drawings, pictures and 3D clipart, \
          to drag onto the job")
-        .run(|a, _| a.open_design_tab("Library")),
+        .run(|a, _| a.clipart.open_window()),
     act("edit_toolpath", "Edit Toolpath", "Edit Toolpath: opens the selected toolpath's form, to change its settings and calculate it again")
         .when(|a| a.toolpath_pick.picked().is_some(), "actions-why-pick-toolpath")
         .run(|a, _| a.edit_toolpath()),

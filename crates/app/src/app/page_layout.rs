@@ -264,17 +264,6 @@ impl CutCraftApp {
         }
         // room kept at the foot for a tool's red note, so the icons above never move for it
         let note = self.tool_note_height(ui);
-        // the Library scrolls its tiles itself, so its search and tags stay in view
-        if tab == "Library" {
-            ui.allocate_ui(
-                egui::vec2(ui.available_width(), ui.available_height() - note),
-                |ui| {
-                    self.clipart_panel(ui);
-                },
-            );
-            self.tool_note_label(ui);
-            return;
-        }
         egui::ScrollArea::vertical()
             .max_height(ui.available_height() - note)
             .show(ui, |ui| {
@@ -291,7 +280,6 @@ impl CutCraftApp {
                         }
                     }
                     "Sheets" => self.sheets_panel(ui),
-                    "Library" => self.clipart_panel(ui),
                     "Layers" => self.layers_panel(ui),
                     "Components" => self.component_list(ui),
                     tab => {

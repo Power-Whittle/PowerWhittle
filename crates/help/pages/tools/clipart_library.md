@@ -146,8 +146,7 @@ Under** to put it in another family too, or type a new one (`Gifts/Kids`) and pr
 **Take Out of** takes it out of the family it is shown in. Files keep their tags either way.
 Where you put tags is kept in the library's sidecar folder with the tags, so it goes with the
 library, and computers sharing the library share it (the later change wins).
-A tag typed with a `/` in it, such as `gifts/kids`, is its own place as typed. In the Library panel the tree starts folded, to leave room for the
-tiles; in **Open Large** it starts open.
+A tag typed with a `/` in it, such as `gifts/kids`, is its own place as typed.
 
 ## Recently used
 
@@ -194,13 +193,12 @@ Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or sma
 a touchpad does the same). The Library keeps the size for next time. The wheel on its own
 still scrolls. Only the tiles scroll: the folders, search box, ticks and **Tags** row stay at the top.
 
-## Open Large
+## The Library window
 
-To look through a big library, click **Open Large** beside **Folders**. The Library opens in a
-large window of its own, with the folders down the left and room for many more tiles; search,
-the Show list, the ticks and the right-click menu all work the same there. Drag the window's
-edges to size it. Click **Put Back**, or close the window, to bring the Library back to the
-panel.
+The Library opens in a large window of its own, with the folders, My Folders and tags down the
+left and the tiles filling the rest. Drag its edges to size it and its title to move it; close
+it when you are done. Drag a tile out of it onto any part of the job you can see, or
+double-click the tile to add it to the job.
 
 ## Tags from pictures (ADV-Lib and Tag)
 

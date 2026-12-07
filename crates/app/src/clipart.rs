@@ -148,7 +148,7 @@ pub struct Clipart {
     view: shape::View,
     /// The open job's material: width, length and thickness, for Fits my material.
     pub material: Option<[f64; 3]>,
-    /// Open Large: the Library is shown in a large window, not the panel.
+    /// Whether the Library's window is open.
     large_open: bool,
     /// The ADV-Lib and Tag add-on: Auto Tag, Retag and search by meaning, when installed.
     recognition: recognise::Recognition,
@@ -690,45 +690,9 @@ fn name(path: &Path) -> String {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
-/// Draws the tab; what was asked for, if anything. `levels` are the job's, by id and name,
-/// for the Add to Level menu. A tile dragged out carries its file, for the views to import
-/// where it is dropped.
-pub fn panel(
-    ui: &mut egui::Ui,
-    clipart: &mut Clipart,
-    importable: &Importable,
-    levels: &[(u64, String)],
-) -> Option<Picked> {
-    clipart.previews.update(ui.ctx());
-    clipart.large.update(ui.ctx());
-    clipart.refresh(ui.ctx(), importable);
-    #[cfg(test)]
-    {
-        clipart.drawn = 0;
-    }
-    // taken out while drawn, so the tiles can change the rest of the tab
-    let taken = clipart.listing.take();
-    let none = Listing::default();
-    let listing = taken.as_ref().map_or(&none, |(_, _, l)| l);
-    let reading = taken.is_none();
-    let mut picked;
-    if clipart.large_open {
-        large::placeholder(ui, clipart);
-        picked = large::window(ui.ctx(), clipart, listing, reading, levels);
-    } else {
-        picked = folders(ui, clipart, listing);
-        if !clipart.folders.is_empty() {
-            picked = files(ui, clipart, listing, reading, levels).or(picked);
-        }
-    }
-    if clipart.listing.is_none() {
-        clipart.listing = taken;
-    }
-    match properties::window(ui.ctx(), &mut clipart.properties) {
-        Some(properties::Asked::Locate(file)) => Some(Picked::Locate(file)),
-        None => picked,
-    }
-}
+#[cfg(test)]
+use large::panel;
+pub use large::window;
 
 /// What the folder tree asks for.
 #[derive(Default)]
@@ -749,7 +713,6 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
     let mut picked = None;
     ui.horizontal(|ui| {
         ui.strong(tr!("clipart-folders"));
-        large::toggle(ui, clipart);
     });
     let mut tree = Tree::default();
     if clipart.folders.is_empty() {

@@ -98,13 +98,12 @@ impl Clipart {
 }
 
 /// The tree: **Tags**, All Tags, and each tag at the top with those nested in it folded under.
-/// Folded at first in the Library panel, where the tiles need the room, and open in Open
-/// Large; the tag picked shows beside **Tags** either way, with ✖ to see every file again.
+/// Open at first; the tag picked shows beside **Tags** folded or not, with ✖ to see every
+/// file again.
 pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) {
-    let large = clipart.large_open;
-    let id = ui.make_persistent_id(("library_tags", large));
+    let id = ui.make_persistent_id("library_tags");
     let state =
-        egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, large);
+        egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, true);
     let mut pressed = Pressed::default();
     state
         .show_header(ui, |ui| {
@@ -128,12 +127,7 @@ pub(super) fn section(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listin
                 ui.weak(tr!("clipart-tag-tree-none"));
                 return;
             }
-            let most = if large {
-                ui.available_height()
-                    .max(ui.spacing().interact_size.y * TREE_ROWS)
-            } else {
-                ui.spacing().interact_size.y * TREE_ROWS
-            };
+            let most = (ui.available_height()).max(ui.spacing().interact_size.y * TREE_ROWS);
             egui::ScrollArea::vertical()
                 .id_salt("library_tag_tree")
                 .max_height(most)
