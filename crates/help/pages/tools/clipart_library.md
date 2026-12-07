@@ -116,7 +116,12 @@ your files like tags do, and are shared between computers the same way.
 files stay exactly where they are on disk: putting one in a folder here never moves, copies
 or renames it, and one file can be in several folders at once.
 
-- Click **New Folder**, type a name, and press Enter.
+- Click **New Folder**, type a name, and press Enter or click **✔** (Esc or **✖** to
+  forget it).
+- To put a folder inside another, right-click the outer one and choose **New Folder Inside**,
+  or type a `/` in the name: `Gifts/Christmas` is **Christmas** inside **Gifts**. Click the
+  arrow beside a folder to show or hide the folders inside it. Looking in a folder shows the
+  files in the folders inside it too, and renaming or deleting it takes them along.
 - Drag tiles onto a folder to put them in. Dragging one of several picked tiles puts all the
   picked ones in. You can also right-click a tile and choose **Put in My Folder**.
 - Click a folder to see what is in it. Looking in a folder, right-click a tile and choose
@@ -126,6 +131,16 @@ or renames it, and one file can be in several folders at once.
 
 Like tags, My Folders are kept in the library folder's sidecar by what is in each file. So a
 file renamed on disk stays in its folders, and computers sharing the library share them.
+
+## The tag tree
+
+**Tags**, below My Folders, lists every tag your files have, your own and suggested ones,
+with how many files have each. A `/` in a tag puts it inside another, so a file tagged
+`animals/birds/eagle` is counted in **animals**, in **birds** inside it, and in **eagle**
+inside that. Click a tag to see only its files (and those of the tags inside it), wherever
+you are looking in the folders; click it again, **All Tags**, or the **✖** beside **Tags** to
+see every file again. In the Library panel the tree starts folded, to leave room for the
+tiles; in **Open Large** it starts open.
 
 ## Recently used
 

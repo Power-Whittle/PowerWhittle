@@ -21,6 +21,7 @@ mod shape;
 mod shown;
 mod sizing;
 mod tag_strip;
+mod tag_tree;
 mod tags;
 mod thumbs;
 mod used;
@@ -102,6 +103,8 @@ pub struct Clipart {
     pub open: Option<PathBuf>,
     /// The folder of My Folders looked in, if one is: then `open` is `None`.
     pub my_folder: Option<String>,
+    /// The tag tree: the tag looked in, and the tags counted.
+    tag_tree: tag_tree::State,
     /// New Folder: the name as typed so far.
     naming: Option<String>,
     /// Rename: the folder of My Folders renamed, and its new name as typed so far.
@@ -815,6 +818,7 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
     });
     if !clipart.folders.is_empty() {
         my_folders::section(ui, clipart, listing);
+        tag_tree::section(ui, clipart, listing);
     }
     ui.separator();
     if tree.all {
@@ -939,11 +943,13 @@ fn files(
         return None;
     }
     let under = |f: &Path| match (&clipart.my_folder, &clipart.open) {
-        (Some(mine), _) => clipart.index.in_folder(f, mine),
+        (Some(mine), _) => clipart.index.in_folder_or_inside(f, mine),
         (None, Some(open)) => f.starts_with(open),
         (None, None) => clipart.folders.iter().any(|root| f.starts_with(root)),
     };
-    let here: Vec<&Entry> = listing.entries.iter().filter(|e| under(&e.file)).collect();
+    let here: Vec<&Entry> = (listing.entries.iter())
+        .filter(|e| under(&e.file) && clipart.in_picked_tag(&e.file))
+        .collect();
     let locked = listing.locked.iter().filter(|f| under(f)).count();
     let (shown, variants, busy) = clipart.shown(ui.ctx(), &here);
     filters(ui, clipart, locked, listing.full);

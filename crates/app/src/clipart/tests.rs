@@ -539,7 +539,7 @@ fn no_folder_twice() {
 }
 
 /// Where `text` is drawn in `shapes`, if it is.
-fn text_at(shapes: &[egui::epaint::ClippedShape], text: &str) -> Option<egui::Pos2> {
+pub(super) fn text_at(shapes: &[egui::epaint::ClippedShape], text: &str) -> Option<egui::Pos2> {
     shapes.iter().find_map(|c| match &c.shape {
         egui::Shape::Text(t) if t.galley.text() == text => Some(t.pos + t.galley.size() / 2.0),
         _ => None,
@@ -1060,7 +1060,7 @@ fn ctrl_wheel_sizes_the_thumbnails_and_the_size_is_kept() {
         });
         out.textures_delta.clear();
     };
-    let over = egui::Event::PointerMoved(egui::pos2(200.0, 300.0));
+    let over = egui::Event::PointerMoved(egui::pos2(200.0, 700.0));
     frame(&mut clipart, vec![over.clone()]);
     assert_eq!(clipart.view.thumbnail, None, "no zoom yet: the usual size");
     frame(&mut clipart, vec![over.clone(), egui::Event::Zoom(1.5)]);
@@ -1284,8 +1284,8 @@ fn my_folders_hold_files_without_moving_them() {
         .into_iter()
         .map(|(t, ..)| t)
         .collect();
-    assert!(shown.iter().any(|t| t.starts_with("star")), "{shown:?}");
-    assert!(!shown.iter().any(|t| t.starts_with("tree")), "{shown:?}");
+    assert!(shown.iter().any(|t| t == "star.png"), "{shown:?}");
+    assert!(!shown.iter().any(|t| t == "tree.png"), "{shown:?}");
     // renamed, then deleted: the files stay, unchanged, where they were
     clipart
         .index
