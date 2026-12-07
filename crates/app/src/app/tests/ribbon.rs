@@ -29,11 +29,26 @@ fn a_ribbon_group_shows_as_many_tools_as_fit_under_its_name_until_pinned() {
     assert_eq!(starter_columns(200.0, 60.0), 3);
     let tools = ["a", "b", "c", "d", "e", "f"];
     let mut pins = std::collections::BTreeMap::new();
-    assert_eq!(on_ribbon(&tools, &pins, 4), tools[..4]);
+    assert_eq!(on_ribbon("", &tools, &pins, 4), tools[..4]);
     // pinned by hand, in its place; unpinned by hand, gone
     pins.insert("f".to_owned(), true);
     pins.insert("b".to_owned(), false);
-    assert_eq!(on_ribbon(&tools, &pins, 4), ["a", "c", "d", "f"]);
+    assert_eq!(on_ribbon("", &tools, &pins, 4), ["a", "c", "d", "f"]);
+    // the Library shows in the Design tab's File Operations from the start, in the last of its
+    // starting places (the group no wider for it), not in Import too nor on the Toolpaths tab;
+    // unpinned by hand, the place is the next tool's again
+    let file = ["new", "open", "save", "export", "x", "clipart_library"];
+    let none = std::collections::BTreeMap::new();
+    let shown = |place: &str, pins| on_ribbon(place, &file, pins, 4);
+    let first = ["new", "open", "save", "export"];
+    assert_eq!(
+        shown("Design/File Operations", &none),
+        ["new", "open", "save", "clipart_library"]
+    );
+    assert_eq!(shown("Design/Import", &none), first);
+    assert_eq!(shown("Toolpaths/File Operations", &none), first);
+    let off = [("clipart_library".to_owned(), false)].into();
+    assert_eq!(shown("Design/File Operations", &off), first);
 }
 
 #[test]

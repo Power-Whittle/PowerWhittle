@@ -28,6 +28,16 @@ impl Harness {
         self.app.search.as_deref()
     }
 
+    /// Types `text` into Find Tool's box, as if typed there.
+    pub(in super::super) fn type_in_find_tool(&mut self, text: &str) {
+        self.app.search = Some(text.to_owned());
+    }
+
+    /// The Design page's favourites, in order.
+    pub(in super::super) fn design_favourites(&self) -> &[String] {
+        &self.app.options.favourites.design
+    }
+
     /// The tool pages' groups: the Design page's drawing and modeling, and the Toolpaths
     /// page's.
     pub(in super::super) fn toolbar(&self) -> &gui::Toolbar {

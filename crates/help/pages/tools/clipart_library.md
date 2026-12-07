@@ -9,7 +9,8 @@ see-also: import_component_3d_model, export_as_3d_clipart, component_properties,
 
    ![Step 1](pictures/clipart_library/step-1.png)
 
-2. On the Design page, press **Clipart Library** (under Import).
+2. Press **Clipart Library** on the toolbar, at the end of **File Operations** (it is under
+   **Import** too).
 
    ![Step 2](pictures/clipart_library/step-2.png)
 

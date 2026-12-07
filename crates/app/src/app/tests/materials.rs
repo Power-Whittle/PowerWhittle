@@ -637,7 +637,8 @@ fn setup_material_takes_job_setups_place_in_file_operations() {
             "paste_in_place",
             "open_folder",
             "setup_material",
-            "notes"
+            "notes",
+            "clipart_library"
         ],
         "in Job Setup's place, so nothing moves"
     );

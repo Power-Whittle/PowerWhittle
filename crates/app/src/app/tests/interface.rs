@@ -1421,3 +1421,22 @@ fn after_updating_the_question_offers_ribbon_and_keep_leaves_the_layout() {
     assert_eq!(h.options().general.layout, WindowLayout::Classic);
     assert!(h.options().layout_asked);
 }
+
+/// A tool found in Find Tool has its ☆ beside it: click it to add the tool to Favourites
+/// without hunting for its button, and the ★ to take it off again.
+#[test]
+fn find_tool_adds_a_tool_to_favourites() {
+    let mut h = Harness::new();
+    h.invoke("find_tool");
+    h.type_in_find_tool("clipart libr");
+    // a new window is laid out unseen on its first frame
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let star = h.text_at("☆").expect("a ☆ beside the tool found");
+    h.click(star, Modifiers::NONE);
+    assert_eq!(h.design_favourites(), ["clipart_library"]);
+    h.frame(vec![]);
+    let star = h.text_at("★").expect("★ once a favourite");
+    h.click(star, Modifiers::NONE);
+    assert_eq!(h.design_favourites(), [] as [&str; 0]);
+}
