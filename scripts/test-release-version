@@ -50,7 +50,7 @@ grep -q 'foo = { version = "1.0" }' "$repo/Cargo.toml" || fail "a dependency's v
 # the new version has no tag yet: a release pull request is already waiting, so refuse
 out=$(run) && fail "moved 1.0.0 again before it was released: $out"
 [[ $(version_now) == 1.0.0 ]] || fail "an untagged version was moved to $(version_now)"
-[[ $out == *"v1.0.0"* ]] || fail "the refusal doesn't name the missing tag: $out"
+[[ $out == *"release-1"* ]] || fail "the refusal doesn't name the missing tag: $out"
 [[ $out == *"chore: release 1"* ]] || fail "the refusal doesn't name the waiting pull request: $out"
 
 # once Release 1 is out, the next is Release 2: only the first number moves
@@ -88,6 +88,17 @@ g add crates && g commit -qm "fix: a test and a help page (#312)"
 out=$(run)
 [[ $out == *"README pictures still match"* ]] || fail "unchanged screens still mark the pictures stale: $out"
 [[ $out != *"docs/screenshots"* ]] || fail "the steps ask for pictures nothing changed: $out"
+
+# Release 3 on is tagged release-N: the next release counts its changes from that tag
+g checkout -q Cargo.toml
+sed -i 's/^version = ".*"/version = "3.0.0"/' "$repo/Cargo.toml"
+g commit -qam "chore: release 3 (#320)" && g tag -a release-3 -m "PowerWhittle Release 3"
+work "feat: a fourth thing (#321)"
+out=$(run)
+[[ $(version_now) == 4.0.0 ]] || fail "after release-3: version is $(version_now), want 4.0.0"
+[[ $out == *"Merged since release-3"* ]] || fail "changes aren't counted from release-3: $out"
+[[ $out == *"- a fourth thing"* && $out != *"a test and a help page"* ]] || fail "wrong changes since release-3: $out"
+[[ $out == *"Release tag tags release-4"* ]] || fail "the steps don't name the release-4 tag: $out"
 
 [[ $failed == 0 ]] && echo "release-version: all tests pass"
 exit $failed

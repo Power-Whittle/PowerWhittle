@@ -11,6 +11,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 program=${1:-target/release/powerwhittle}
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+# the packages' own Version stays the number (3.0.0), which apt and dnf compare; only the
+# file names carry the release's name: release-3 (scripts/release-tag)
+label=$(scripts/release-tag "$version")
 maintainer=${MAINTAINER:-PowerWhittle <6624403+NoobyNull@users.noreply.github.com>}
 home=https://github.com/Power-Whittle/PowerWhittle
 summary="Design in 2D and 3D and make CNC router toolpaths"
@@ -54,7 +57,7 @@ $(sed 's/^$/./; s/^/ /' LICENSE)
 EOF
 # Debian asks every package for a changelog; this one points at the release notes
 printf '%s\n' "powerwhittle ($version) stable; urgency=medium" "" \
-    "  * PowerWhittle $version: $home/releases/tag/v$version" "" \
+    "  * PowerWhittle $label: $home/releases/tag/$label" "" \
     " -- $maintainer  $(date -uR)" | gzip -9n >"$work/changelog.gz"
 install -Dm644 "$work/changelog.gz" "$deb/usr/share/doc/powerwhittle/changelog.gz"
 mkdir -p "$deb/DEBIAN"
@@ -77,7 +80,7 @@ Description: $summary
  model it in 3D, choose your bits and make toolpaths, then save G-code for
  your machine. Free for people and one-person businesses, even to make things to sell (see LICENSE).
 EOF
-dpkg-deb --root-owner-group -Zxz --build "$deb" "dist/powerwhittle_${version}_amd64.deb"
+dpkg-deb --root-owner-group -Zxz --build "$deb" "dist/powerwhittle_${label}_amd64.deb"
 
 # .rpm: the library names rpm knows on every distribution (Fedora's and openSUSE's
 # package names differ), for the libraries the window loads while it opens
@@ -128,4 +131,4 @@ EOF
 rpmbuild -bb --quiet --define "_topdir $rpmroot/build" --define "_rpmdir $PWD/dist" \
     --define "_build_name_fmt %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm" \
     "$rpmroot/powerwhittle.spec"
-ls -l "dist/powerwhittle_${version}_amd64.deb" "dist/powerwhittle-${version}-1.x86_64.rpm"
+ls -l "dist/powerwhittle_${label}_amd64.deb" "dist/powerwhittle-${label}-1.x86_64.rpm"

@@ -37,12 +37,11 @@ use std::time::Duration;
 /// through GitHub's redirect.
 pub const HOMES: [&str; 1] = ["Power-Whittle/PowerWhittle"];
 
-/// The newest releases of `home`, test builds among them (left out when read). Not
-/// `/releases/latest`: each computer's builds are attached as they finish, so the newest
-/// release may not have this computer's yet, and the one before it is what this computer
-/// is offered meanwhile.
+/// The newest published release of `home` (GitHub's "latest", which is never the nightly).
+/// Its tag can be anything; only its release number counts. Each computer's builds are
+/// attached as they finish, so until this computer's is there, it is told it is up to date.
 pub fn releases_url(home: &str) -> String {
-    format!("https://api.github.com/repos/{home}/releases?per_page=20")
+    format!("https://api.github.com/repos/{home}/releases/latest")
 }
 /// Where releases are listed, for downloading by hand.
 pub const RELEASES_PAGE: &str = "https://github.com/Power-Whittle/PowerWhittle/releases";
@@ -92,7 +91,11 @@ impl Found {
             powerwhittle_build_name::BuildName::of_version(&release.version.to_string()).text();
         let ready = match install {
             Install::Packaged { why } | Install::Elsewhere { why } => Err(why.clone()),
-            Install::Flatpak => Err(Install::flatpak_steps(&release.version)),
+            Install::Flatpak => Err(Install::flatpak_steps(
+                release
+                    .asset("x86_64.flatpak")
+                    .map_or("the .flatpak file", |a| a.name.as_str()),
+            )),
             _ => match install.asset_suffix().and_then(|s| release.asset(s)) {
                 None => Err(format!(
                     "{name} has no download for this kind of install. Download it from \
@@ -119,8 +122,8 @@ pub fn check(install: &Install, current: &Version) -> Result<Found, String> {
     Ok(pick(install, std::env::consts::OS, &releases, current))
 }
 
-/// The releases of every one of `homes` (such as [`HOMES`]), preferred home's first, asked
-/// of `get`. A home
+/// The newest release of every one of `homes` (such as [`HOMES`]), preferred home's first,
+/// asked of `get`. A home
 /// with no releases (or no repository) is passed over; one that does not answer otherwise
 /// (offline, too many checks) is said at once when it is the first asked, and passed over
 /// after one has answered.
@@ -132,7 +135,7 @@ fn gather(
     let mut none = None;
     for home in homes {
         match get(&releases_url(home)) {
-            Ok(text) => releases.extend(Release::parse_list(&text)?),
+            Ok(text) => releases.push(Release::parse(&text)?),
             Err(e) if releases.is_empty() && !e.contains("no releases") => return Err(e),
             Err(e) => none = Some(e),
         }
@@ -529,68 +532,68 @@ mod tests {
                 .collect(),
         };
         let releases = [
-            signed("v0.5.1", Version::new(0, 5, 1), &["c-linux-x86_64.tar.gz"]),
             signed(
-                "v0.5.0",
-                Version::new(0, 5, 0),
+                "release-5",
+                Version::new(5, 0, 0),
+                &["c-linux-x86_64.tar.gz"],
+            ),
+            signed(
+                "release-4",
+                Version::new(4, 0, 0),
                 &["c-linux-x86_64.tar.gz", "c-windows-x86_64.zip", "c.dmg"],
             ),
         ];
-        let current = Version::new(0, 4, 9);
+        let current = Version::new(3, 0, 0);
         let offered = |install: &Install, os| match pick(install, os, &releases, &current) {
             Found::Release { release, .. } => Some(release.tag),
             Found::UpToDate => None,
         };
-        assert_eq!(offered(&LINUX, "linux").as_deref(), Some("v0.5.1"));
+        assert_eq!(offered(&LINUX, "linux").as_deref(), Some("release-5"));
         let windows = Install::Archive {
             exe: PathBuf::new(),
             windows: true,
         };
-        assert_eq!(offered(&windows, "windows").as_deref(), Some("v0.5.0"));
+        assert_eq!(offered(&windows, "windows").as_deref(), Some("release-4"));
         let mac = Install::Elsewhere { why: "dmg".into() };
-        assert_eq!(offered(&mac, "macos").as_deref(), Some("v0.5.0"));
-        // a Windows copy already on 0.5.0 waits for 0.5.1's Windows build
+        assert_eq!(offered(&mac, "macos").as_deref(), Some("release-4"));
+        // a Windows copy already on Release 4 waits for Release 5's Windows build
         assert_eq!(
-            pick(&windows, "windows", &releases, &Version::new(0, 5, 0)),
+            pick(&windows, "windows", &releases, &Version::new(4, 0, 0)),
             Found::UpToDate
         );
         // a Flatpak is told to install the release's .flatpak, so it waits for that file
         let flatpak = Install::Flatpak;
         assert_eq!(offered(&flatpak, "linux"), None);
         let with_bundle = [signed(
-            "v0.5.2",
-            Version::new(0, 5, 2),
+            "release-6",
+            Version::new(6, 0, 0),
             &["c-linux-x86_64.tar.gz", "c-x86_64.flatpak"],
         )];
         assert!(matches!(
             pick(&flatpak, "linux", &with_bundle, &current),
-            Found::Release { release, .. } if release.tag == "v0.5.2"
+            Found::Release { release, .. } if release.tag == "release-6"
         ));
         assert_eq!(platform_suffix("macos"), ".dmg");
         assert_eq!(platform_suffix("windows"), "windows-x86_64.zip");
         assert_eq!(platform_suffix("linux"), "linux-x86_64.tar.gz");
     }
 
-    /// `home`'s release list as the GitHub API sends it: each `(tag, files)`, signed.
-    fn listed(home: &str, releases: &[(&str, &[&str])]) -> String {
-        let list: Vec<_> = releases
+    /// `home`'s newest release as the GitHub API sends it (`/releases/latest`): `tag`, with
+    /// each of `files` signed.
+    fn latest(home: &str, tag: &str, files: &[&str]) -> String {
+        let assets: Vec<_> = files
             .iter()
-            .map(|(tag, files)| {
-                let assets: Vec<_> = files
-                    .iter()
-                    .flat_map(|f| [f.to_string(), format!("{f}.minisig")])
-                    .map(|name| {
-                        serde_json::json!({"name": name, "size": 1, "digest": "sha256:00",
-                            "browser_download_url":
-                                format!("https://github.com/{home}/releases/download/{tag}/{name}")})
-                    })
-                    .collect();
-                serde_json::json!({"tag_name": tag,
-                    "html_url": format!("https://github.com/{home}/releases/tag/{tag}"),
-                    "assets": assets})
+            .flat_map(|f| [f.to_string(), format!("{f}.minisig")])
+            .map(|name| {
+                serde_json::json!({"name": name, "size": 1, "digest": "sha256:00",
+                    "browser_download_url":
+                        format!("https://github.com/{home}/releases/download/{tag}/{name}")})
             })
             .collect();
-        serde_json::Value::Array(list).to_string()
+        serde_json::json!({"tag_name": tag,
+            "html_url": format!("https://github.com/{home}/releases/tag/{tag}"),
+            "assets": assets})
+        .to_string()
     }
 
     #[test]
@@ -620,7 +623,7 @@ mod tests {
         assert_eq!(HOMES, ["Power-Whittle/PowerWhittle"]);
         assert_eq!(
             releases_url("Power-Whittle/PowerWhittle"),
-            "https://api.github.com/repos/Power-Whittle/PowerWhittle/releases?per_page=20"
+            "https://api.github.com/repos/Power-Whittle/PowerWhittle/releases/latest"
         );
     }
 
@@ -630,7 +633,7 @@ mod tests {
         const NN: &str = "NoobyNull/Cut-Craft";
         const LINUX_FILE: &str = "cut-craft-linux-x86_64.tar.gz";
         const WINDOWS_FILE: &str = "cut-craft-windows-x86_64.zip";
-        let current = Version::new(0, 7, 0);
+        let current = Version::new(2, 0, 0);
         let both = |power: Result<String, String>, nooby: Result<String, String>| {
             let asked = std::cell::RefCell::new(Vec::new());
             let found = gather(&[PW, NN], &|url: &str| {
@@ -651,13 +654,16 @@ mod tests {
         let no_repo = || Err("GitHub has no releases of PowerWhittle yet".to_owned());
 
         // before the mirror exists: NoobyNull answers
-        let (found, asked) = both(no_repo(), Ok(listed(NN, &[("v0.7.6", &[LINUX_FILE])])));
-        assert_eq!(tag_of(&found), "v0.7.6");
+        let (found, asked) = both(no_repo(), Ok(latest(NN, "release-3", &[LINUX_FILE])));
+        assert_eq!(tag_of(&found), "release-3");
         assert!(asked[0].contains("/Power-Whittle/"), "{asked:?}");
+        assert!(asked[0].ends_with("/releases/latest"), "{asked:?}");
 
         // both have it: it comes from Power-Whittle
-        let release = [("v0.7.6", &[LINUX_FILE][..])];
-        let (found, _) = both(Ok(listed(PW, &release)), Ok(listed(NN, &release)));
+        let (found, _) = both(
+            Ok(latest(PW, "release-3", &[LINUX_FILE])),
+            Ok(latest(NN, "release-3", &[LINUX_FILE])),
+        );
         let Ok(Found::Release { release, .. }) = &found else {
             panic!("{found:?}")
         };
@@ -667,17 +673,22 @@ mod tests {
             "{release:?}"
         );
 
-        // the mirror is behind, or has only another computer's build yet: NoobyNull's counts
-        let behind = listed(
-            PW,
-            &[("v0.7.7", &[WINDOWS_FILE]), ("v0.7.6", &[LINUX_FILE])],
-        );
-        let ahead = listed(NN, &[("v0.7.7", &[LINUX_FILE, WINDOWS_FILE])]);
-        assert_eq!(tag_of(&both(Ok(behind), Ok(ahead)).0), "v0.7.7");
+        // the mirror has only another computer's build yet: NoobyNull's counts
+        let behind = latest(PW, "release-4", &[WINDOWS_FILE]);
+        let ahead = latest(NN, "release-4", &[LINUX_FILE, WINDOWS_FILE]);
+        assert_eq!(tag_of(&both(Ok(behind), Ok(ahead)).0), "release-4");
 
-        // later, NoobyNull stops getting releases (or is gone): Power-Whittle's still count
-        let (found, _) = both(Ok(listed(PW, &[("v0.8.0", &[LINUX_FILE])])), no_repo());
-        assert_eq!(tag_of(&found), "v0.8.0");
+        // this computer's build is not on the newest release yet anywhere: up to date for now
+        let (found, _) = both(Ok(latest(PW, "release-4", &[WINDOWS_FILE])), no_repo());
+        assert_eq!(found, Ok(Found::UpToDate));
+
+        // a release tagged the old way still counts by its number
+        let (found, _) = both(Ok(latest(PW, "v3.0.0", &[LINUX_FILE])), no_repo());
+        assert_eq!(tag_of(&found), "v3.0.0");
+
+        // the newest release is the one this copy is: nothing to offer
+        let (found, _) = both(Ok(latest(PW, "release-2", &[LINUX_FILE])), no_repo());
+        assert_eq!(found, Ok(Found::UpToDate));
 
         // offline or too many checks: said at once, without asking again
         let (found, asked) = both(Err("Could not reach GitHub".into()), no_repo());

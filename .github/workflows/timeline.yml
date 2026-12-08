@@ -8,8 +8,8 @@
 # Drafts wait until they're ready for review. Forks and pull requests closed without merging are
 # left alone. Adding an item that's already on the board returns the existing one.
 #
-# Releases: after each Release tag run, a "Released vX.Y.Z" entry (Done, dated the day the tag
-# was made) for each of the three newest v* tags that isn't on the board yet. "Run workflow"
+# Releases: after each Release tag run, a "Released Release N" entry (Done, dated the day the
+# tag was made) for each of the three newest release tags that isn't on the board yet. "Run workflow"
 # adds one named tag instead.
 #
 # Dates are Pacific time. PROJECT_TOKEN is a classic token of NoobyNull's with only the "project"
@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The v* tag to put on the timeline as released
+        description: The release tag (release-N) to put on the timeline as released
         required: true
 
 permissions:
@@ -87,7 +87,7 @@ jobs:
           if [ -n "$TAG" ]; then
             tags=$TAG
           else
-            tags=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -3)
+            tags=$(git tag -l 'release-[0-9]*' 'v[0-9]*' --sort=-creatordate | head -3)
           fi
           for tag in $tags; do
             when=$(git for-each-ref --format='%(creatordate:iso-strict)' "refs/tags/$tag")

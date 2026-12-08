@@ -87,8 +87,11 @@ const SCENES: &[Scene] = &[
         );
     }),
     ("update-by-hand", |app, _| {
-        let version = next_version();
-        let steps = powerwhittle_updater::Install::flatpak_steps(&version);
+        let bundle = format!(
+            "powerwhittle-release-{}-x86_64.flatpak",
+            next_version().major
+        );
+        let steps = powerwhittle_updater::Install::flatpak_steps(&bundle);
         update_window(app, update_offer(Err(steps)));
     }),
     // Help: 3D View ▸ Changing a model's height (each builds on the one before)
