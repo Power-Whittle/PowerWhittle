@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-07
 see-also: document_variables, print_job_sheet, create_job_sheet, post_processor_management
 ---
 
@@ -52,7 +52,7 @@ The **Variable Explorer** lists every variable by where it comes from:
   feeds and speed, stepover, pass depth, run time and its own notes from the Toolpath
   Summary, plus a list of them all and the total run time.
 - **Document Variables**: the ones you set in Edit ▸ Document Variables.
-- **System**: today's date, the time and the PowerWhittle version.
+- **System**: today's date, the time and the PowerWhittle release you are running, such as Release 2.
 
 Each row shows a name and its value now; point at it for what it is and how to type it.
 To put one in the notes:

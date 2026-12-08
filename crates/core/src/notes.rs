@@ -814,9 +814,9 @@ pub fn variables(doc: &Document, ctx: &Context) -> Vec<Variable> {
         "System",
         "",
         "app.version".into(),
-        "CutCraft version",
-        "The version of CutCraft in use",
-        env!("CARGO_PKG_VERSION").into(),
+        "PowerWhittle release",
+        "The release of PowerWhittle in use, such as Release 2",
+        powerwhittle_build_name::this_name(),
     );
     out
 }

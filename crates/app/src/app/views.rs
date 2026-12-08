@@ -362,7 +362,7 @@ impl CutCraftApp {
         [
             format!(
                 "PowerWhittle {} ({}), {}",
-                env!("CARGO_PKG_VERSION"),
+                powerwhittle_build_name::this_name(),
                 option_env!("POWERWHITTLE_COMMIT").unwrap_or("unknown commit"),
                 std::env::consts::OS
             ),
