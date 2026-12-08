@@ -2,7 +2,7 @@
 //! A value may be a number or a sum of numbers, the material (`thickness`, `width`,
 //! `height`) and other variables: `depth = thickness - 2`, `pocket = depth / 2`. A name
 //! starts with a letter and then has letters, digits and underscores, and is not one of the
-//! material's own (`t`, `width`, `pi`…).
+//! material's own words (`width`, `thickness`, `pi`…); a single letter such as `x` may be one.
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta, calc};
@@ -42,7 +42,8 @@ fn number_or_sum<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Er
 /// number field by typing its name, alone or in a sum: depth, depth/2 or depth + 1.5. A sum
 /// in a field is worked out when it is entered, so changing a variable here changes the
 /// fields filled in after, not those already done. A name starts with a letter, then
-/// letters, digits or _; the material's own names (t, w, h, width, thickness, pi…) are taken.
+/// letters, digits or _. width, height, thickness and pi are the material's; a single letter is
+/// free, and a variable named x or t is used in place of the material's letter.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     /// Every variable; one taken off the list is deleted
@@ -210,7 +211,7 @@ mod tests {
             });
             assert!(why.contains("starts with a letter"), "{bad}: {why}");
         }
-        for taken in ["t", "W", "thickness", "pi"] {
+        for taken in ["Width", "thickness", "pi"] {
             let why = rejection::<DocumentVariables>(&Params {
                 variables: vec![var(taken, "1")],
             });

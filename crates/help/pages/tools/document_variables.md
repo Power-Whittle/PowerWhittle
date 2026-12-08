@@ -34,8 +34,10 @@ The order of the list does not matter: each one is worked out from those it uses
 that uses the material follows it, so after a change to the thickness in Job Setup, `depth`
 is 2 less than the new thickness.
 
-`width`, `height` and `thickness` (or **W**, **H**, **T**) are the material's, and `pi` is
-π, so a variable can't have those names. Two variables that use each other (`a` is `b + 1`
+`width`, `height` and `thickness` are the material's, and `pi` is π, so a variable can't
+have those names. Single letters are free: make variables `X` and `y`, then `Z` as `X + y`
+and `A` as `Z + y`. A variable named like one of the material's letters (**W**, **T**…) is
+used in its place. Two variables that use each other (`a` is `b + 1`
 and `b` is `a * 2`) can't be worked out, and **Apply** says so, as it does for a name that
 isn't a variable.
 
