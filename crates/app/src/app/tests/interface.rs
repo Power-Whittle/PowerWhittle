@@ -487,6 +487,8 @@ fn a_page_links_the_names_of_other_pages_in_its_words() {
 #[test]
 fn the_performance_page_limits_calculations_with_a_share_slider() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.invoke("options");
     h.frame(vec![]);
     h.frame(vec![]);
@@ -504,8 +506,39 @@ fn the_performance_page_limits_calculations_with_a_share_slider() {
 }
 
 #[test]
+fn find_a_setting_opens_its_page_with_the_setting_ringed_in_sight() {
+    let mut h = Harness::new();
+    h.invoke("options");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let find = h.text_at("🔍 Find a setting…").expect("Find over the list");
+    h.click(find, Modifiers::NONE);
+    h.frame(vec![Event::Text("rotary mode".into())]);
+    h.frame(vec![]);
+    // found, with its page over it (the page open is another)
+    assert!(h.text_at("Toolpath Settings").is_some(), "its page");
+    let hit = h.text_at("Advanced rotary mode").expect("found");
+    h.click(hit, Modifiers::NONE);
+    assert!(crate::marks::spotlit(&h.ctx, "field:advanced_rotary"));
+    // far down its page: scrolled to, which slides over a few frames
+    for _ in 0..10 {
+        if h.text_at("Advanced rotary mode").is_some() {
+            break;
+        }
+        h.frame(vec![]);
+    }
+    assert!(h.text_at("Advanced rotary mode").is_some(), "in sight");
+    assert!(h.text_at("〰").is_some(), "the page's own picture over it");
+    // Find is empty again, and the pages are listed again
+    assert!(h.text_at("🔍 Find a setting…").is_some());
+    assert!(h.text_at("HOW IT LOOKS").is_some());
+}
+
+#[test]
 fn advanced_options_show_only_once_ticked_and_warn_first() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.invoke("options");
     h.frame(vec![]);
     h.frame(vec![]);

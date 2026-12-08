@@ -94,10 +94,12 @@ mod machine_setup;
 mod meshes_3d;
 mod modules_page;
 mod motion_3d;
+mod new_settings;
 mod node_editing;
 mod notes_panel;
 mod options_apply;
 mod options_editor;
+mod options_guide;
 mod options_window;
 mod output;
 mod pace;
@@ -757,6 +759,8 @@ pub(crate) struct CutCraftApp {
     first_run: Option<first_run::Setup>,
     /// The window layout question, while it is open.
     layout_question: Option<layout_choice::LayoutQuestion>,
+    /// The New Settings window, while it is open.
+    new_settings: Option<new_settings::Offer>,
     post_window: Option<powerwhittle_machines::PostManager>,
     tools: ToolDatabase,
     /// Where `tools` is saved, and whether its file could not be read at start.

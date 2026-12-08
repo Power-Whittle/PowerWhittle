@@ -9,12 +9,25 @@
 setting-3d-view-settings-f58828 = 3D View Settings
 setting-what-the-3d-view-draws-fca750 = What the 3D view draws when PowerWhittle starts.
 setting-draw-origin-5a6fbb = Draw origin
+setting-a-small-marker-where-x0-fb8c8e = A small marker where X0 Y0 Z0 is, so you can see where the machine will measure from
+setting-what-the-view-shows-009a93 = What the view shows
 setting-draw-material-block-c31ae5 = Draw material block
+setting-the-block-of-material-drawn-7f65bf =
+    The block of material drawn under and round the model, so you can see how much is
+    left uncut
 setting-draw-vectors-in-3d-view-b510fa = Draw vectors in 3D view
 setting-the-vectors-drawn-over-the-5eda5a = The vectors drawn over the model (the 3D view's Vectors button)
 setting-use-color-shaded-view-35f7db = Use color shaded view
-setting-use-shaded-background-c7d401 = Use shaded background
+setting-the-model-drawn-in-the-adddb9 =
+    The model drawn in the material's own colour, with a wood's grain; off draws it plain
+    grey, which can show small details better
 setting-light-follows-viewer-ab17e1 = Light follows viewer
+setting-the-light-shines-from-where-c143cb =
+    The light shines from where you are looking, so the side facing you is never in the
+    dark; off keeps it fixed above the job, like a lamp over the bench
+setting-use-shaded-background-c7d401 = Use shaded background
+setting-a-soft-colour-or-a-8e1f1c = A soft colour or a picture behind the job instead of a plain one
+setting-background-fc0abd = Background
 setting-shaded-background-style-0e89a7 = Shaded background style
 setting-what-fills-the-3d-view-350325 = What fills the 3D view behind the material, when the shaded background is on
 setting-solid-fbec94 = Solid
@@ -26,43 +39,40 @@ setting-gradient-background-color-38dc2c = Gradient background color
 setting-the-bottom-of-a-gradient-9c6781 = The bottom of a gradient
 setting-image-file-path-b64fef = Image file path
 setting-the-picture-behind-an-image-8ff460 = The picture behind an Image background
-setting-anti-aliasing-mode-040747 = Anti-aliasing mode
-setting-smooths-the-edges-of-everything-90b990 = Smooths the edges of everything drawn (from the next start)
-setting-none-4ff7fb = None
-setting-4x-e362e1 = 4X
-setting-simplify-the-model-while-the-861731 = Simplify the model while the view moves
-setting-draw-the-model-coarser-while-cbfd75 =
-    Draw the model coarser while the view turns or zooms, and at full detail once it is
-    still: smoother on a slow computer, blockier while moving
 setting-rotation-32777f = Rotation
 setting-how-dragging-turns-the-view-5de2ce =
     How dragging turns the view: about the job's vertical with its up kept up, or any
     way without stops
+setting-turning-and-zooming-a60492 = Turning and zooming
 setting-turntable-9aaeee = Turntable
 setting-spin-about-the-job-s-1684e1 =
     Spin about the job's vertical, tilt between straight down and straight up: the job's
     up stays up, as on a machine bed
 setting-free-5c36fb = Free
 setting-any-way-without-stops-the-0b28ca = Any way, without stops: the job can roll and turn upside down
+setting-turn-smoothly-to-new-views-219bec = Turn smoothly to new views
+setting-the-view-cube-its-buttons-2c9b26 =
+    The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
+    smoothly to the new view, so you see which way the job turned, rather than jumping
+    there at once
+setting-auto-rotate-speed-1888c5 = Auto-rotate speed
+setting-how-quickly-the-3d-view-c851ce =
+    How quickly the 3D view's Auto-rotate button turns the job round, degrees a second:
+    slower to look closely, faster for a quick look all round
+setting-perspective-angle-c57ce6 = Perspective angle
+setting-how-wide-the-perspective-view-530631 =
+    How wide the Perspective view sees, as a camera lens does: wider makes near things
+    look larger and far ones smaller, narrower looks flatter
 setting-click-reach-e67c10 = Click reach
 setting-how-near-the-pointer-must-119e01 =
     How near the pointer must be to the model, in screen pixels, for a click to pick a
     point on it (drawing on the model, placing a fade's anchor). Larger is easier to hit,
     smaller is more exact
-setting-perspective-angle-c57ce6 = Perspective angle
-setting-how-wide-the-perspective-view-530631 =
-    How wide the Perspective view sees, as a camera lens does: wider makes near things
-    look larger and far ones smaller, narrower looks flatter
-setting-wait-before-drawing-full-detail-f5d493 = Wait before drawing full detail
-setting-how-long-the-view-must-1f861c = How long the view must be still before it is drawn at the detail when still again
-setting-auto-rotate-speed-1888c5 = Auto-rotate speed
-setting-how-quickly-the-3d-view-c851ce =
-    How quickly the 3D view's Auto-rotate button turns the job round, degrees a second:
-    slower to look closely, faster for a quick look all round
 setting-view-cube-style-b670f8 = View cube style
 setting-how-the-view-cube-in-bcfb92 =
     How the view cube in the 3D view's corner is drawn: flat and light reads best small,
     shaded looks like a solid block
+setting-view-cube-509dbd = View cube
 setting-flat-170fba = Flat
 setting-light-grey-with-crisp-bevels-991662 = Light grey with crisp bevels: easiest to read small
 setting-shaded-eb28ca = Shaded
@@ -72,11 +82,17 @@ setting-how-big-the-view-cube-359918 = How big the view cube and the buttons rou
 setting-small-80662c = Small
 setting-medium-be5f96 = Medium
 setting-large-8b9f54 = Large
-setting-turn-smoothly-to-new-views-219bec = Turn smoothly to new views
-setting-the-view-cube-its-buttons-2c9b26 =
-    The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
-    smoothly to the new view, so you see which way the job turned, rather than jumping
-    there at once
+setting-anti-aliasing-mode-040747 = Anti-aliasing mode
+setting-smooths-the-edges-of-everything-90b990 = Smooths the edges of everything drawn (from the next start)
+setting-speed-and-smoothness-df21de = Speed and smoothness
+setting-none-4ff7fb = None
+setting-4x-e362e1 = 4X
+setting-simplify-the-model-while-the-861731 = Simplify the model while the view moves
+setting-draw-the-model-coarser-while-cbfd75 =
+    Draw the model coarser while the view turns or zooms, and at full detail once it is
+    still: smoother on a slow computer, blockier while moving
+setting-wait-before-drawing-full-detail-f5d493 = Wait before drawing full detail
+setting-how-long-the-view-must-dcdf80 = How long the view must be still before it is drawn at full detail again
 setting-toolpath-settings-6e771d = Toolpath Settings
 setting-toolpath-settings-fa8b29 = Toolpath settings.
 setting-auto-open-3d-view-f6563e = Auto open 3D view

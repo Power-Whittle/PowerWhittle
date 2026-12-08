@@ -131,6 +131,12 @@ pub struct Options {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[schemars(skip)]
     pub first_run_done: bool,
+    /// Every setting this computer has had, as `page.setting`: any in the Options window not
+    /// among them is new since, offered at start ([`crate::app`]'s New Settings window).
+    /// Empty until the first start that keeps them, which marks them all.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(skip)]
+    pub settings_seen: Vec<String>,
     /// Whether the window layout question was answered (or closed), in first-time setup or
     /// once after updating to a version that asks it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -344,6 +350,7 @@ impl Default for Options {
             web_api: WebApi::default(),
             default_job: None,
             first_run_done: false,
+            settings_seen: vec![],
             layout_asked: false,
             next_tip: 0,
             seen_tips: Vec::new(),

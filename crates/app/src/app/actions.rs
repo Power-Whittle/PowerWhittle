@@ -135,6 +135,7 @@ impl CutCraftApp {
             machine_window: None,
             first_run: None,
             layout_question: None,
+            new_settings: None,
             post_window: None,
             tools: ToolDatabase::starter(),
             tools_file: super::library_file::LibraryFile::default(),

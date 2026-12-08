@@ -87,6 +87,8 @@ fn a_whole_shortcut_typed_finds_only_that_shortcut() {
 #[test]
 fn press_a_key_finds_what_it_runs() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.open_shortcut_options();
     h.frame(vec![]);
     h.look_up_a_key();
@@ -118,6 +120,8 @@ fn press_a_key_finds_what_it_runs() {
 #[test]
 fn the_groups_start_folded_but_mouse_and_view() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.open_shortcut_options();
     h.frame(vec![]);
     h.frame(vec![]);
@@ -157,6 +161,8 @@ fn the_groups_start_folded_but_mouse_and_view() {
 #[test]
 fn one_list_shows_every_action_with_no_groups() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.given_options(|o| o.controls.shortcut_list = crate::options::ShortcutLayout::OneList);
     h.open_shortcut_options();
     h.frame(vec![]);

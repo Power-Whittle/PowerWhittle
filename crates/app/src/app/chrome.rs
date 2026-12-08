@@ -24,7 +24,7 @@ fn transitions_id() -> egui::Id {
 
 /// Whether screens, pages and tabs fade in as they change (see [`set_transitions`]); off
 /// until it is set, so a window drawn on its own (a test, a screenshot) never fades.
-fn transitions(ctx: &egui::Context) -> bool {
+pub(super) fn transitions(ctx: &egui::Context) -> bool {
     ctx.data(|d| d.get_temp(transitions_id())).unwrap_or(false)
 }
 

@@ -47,3 +47,54 @@ modules-secret = Typed hidden
     .tooltip = Kept on this computer only: never shown in full, and left out of job files, bug reports and backups unless you ask
 modules-get-more = Get Modules…
     .tooltip = Opens Gadgets ▸ Add-ons, where modules are found and installed
+
+# The list of pages, its chapters and Find (src/app/options_guide.rs).
+options-chapter-looks = How it looks
+options-chapter-working = How you work
+options-chapter-files = Files and add-ons
+options-chapter-connections = Internet and privacy
+options-chapter-inside = Under the hood
+options-find-hint = 🔍 Find a setting…
+options-find-nothing = No setting has those words. Try fewer, or another word for it.
+options-tell-me-more = Tell me more
+options-new = New
+# $count: how many settings on the page are new, 2 or more.
+options-new-count = { $count } new
+
+# Under each page's name: what the page is for, in a line.
+options-page-appearance = Colours, light or dark, text size and how busy the window looks.
+options-page-view-3d = What the 3D view draws, what is behind the job, and how the view turns.
+options-page-language = The language PowerWhittle's words are in.
+options-page-icons = The pictures on PowerWhittle's buttons.
+options-page-general = How the window is laid out, what PowerWhittle does as it starts, and the tips.
+options-page-job-defaults = What every new job starts with: the material, where zero is, and safe heights.
+options-page-toolpaths = How toolpaths are worked out, previewed and saved for the machine.
+options-page-controls = What the mouse, trackpad and keys do, and every shortcut.
+options-page-space-mouse = Moving the 3D view with a 3D mouse.
+options-page-confirmations = The questions PowerWhittle asks before doing something, and the answers you told it to keep.
+options-page-import = How drawings, pictures and models come in, and how they go out.
+options-page-library = Where your Library keeps its models and pictures, and how it looks for new ones.
+options-page-backups = The copies PowerWhittle keeps of your settings and jobs, so a mistake can be undone.
+options-page-modules = The add-on tools you have installed, and their own settings.
+options-page-updates = Checking for a newer PowerWhittle, and the team's announcements.
+options-page-bug-reports = What PowerWhittle may send to help fix a crash. Nothing goes without you saying so.
+options-page-google-ai = Asking Google's AI for pictures and ideas, with your own key.
+options-page-web-api = Letting other programs on this computer drive PowerWhittle.
+options-page-performance = How hard PowerWhittle works your computer, and how fine previews are.
+options-page-advanced = Settings for how exactly things are worked out. Change these only if you know why.
+
+# The New Settings window, at the first start after an update that added settings
+# (src/app/new_settings.rs).
+new-settings-title = New settings to try
+# $count: how many settings are new.
+new-settings-intro = { $count ->
+    [one] This version of PowerWhittle adds a setting. Here it is, with what it does. Change it now, or leave it as it is.
+   *[other] This version of PowerWhittle adds { $count } settings. Here they are, with what each one does. Change any of them now, or leave them as they are.
+}
+new-settings-use = Use these settings
+    .tooltip = Keep the settings as they are shown here, and carry on.
+new-settings-show-in-options = Show me in Options
+    .tooltip = Open Edit ▸ Options at the first new setting. Each new one is marked New there until PowerWhittle closes.
+new-settings-later = Ask me next time
+    .tooltip = Change nothing now and show this again the next time PowerWhittle starts.
+new-settings-used = New settings kept. Change them any time in Edit ▸ Options.

@@ -407,7 +407,9 @@ pub(super) fn grid(
             let red = said.as_ref().is_some_and(|(_, past)| *past);
             let label_rect = ui
                 .add_enabled_ui(enabled, |ui| {
-                    ui.horizontal(|ui| {
+                    // in Options, New after the name and what it does under it
+                    let help = f.help.as_deref();
+                    super::explain::name_column(ui, &f.key, help, names_width, |ui| {
                         if let Some(picture) = picture {
                             let edge = ui.spacing().interact_size.y * FIELD_PICTURE_ROWS;
                             ui.add(picture.fit_to_exact_size(egui::vec2(edge, edge)));
