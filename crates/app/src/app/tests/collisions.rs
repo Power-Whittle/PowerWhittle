@@ -492,17 +492,19 @@ fn a_machine_with_a_tool_changer_uses_it_by_default_and_one_without_saves_files_
 fn a_cut_deeper_than_the_material_asks_first() {
     use super::depth::too_deep;
     let thickness = 18.0;
+    let depth = |id: &str, p: &serde_json::Value| too_deep(id, p, thickness).map(|d| d.depth);
     let deep = serde_json::json!({ "depth": 20.0 });
-    assert_eq!(too_deep("profile_toolpath", &deep, thickness), Some(20.0));
+    assert_eq!(depth("profile_toolpath", &deep), Some(20.0));
     let exact = serde_json::json!({ "depth": 18.0 });
     assert_eq!(
-        too_deep("profile_toolpath", &exact, thickness),
+        depth("profile_toolpath", &exact),
         None,
         "right through, not past"
     );
     let projected = serde_json::json!({ "depth": 20.0, "project_onto_model": true });
-    assert_eq!(too_deep("profile_toolpath", &projected, thickness), None);
-    assert_eq!(too_deep("pocket_toolpath", &deep, thickness), None);
+    assert_eq!(depth("profile_toolpath", &projected), None);
+    assert_eq!(depth("pocket_toolpath", &deep), Some(20.0));
+    assert_eq!(depth("unknown_toolpath", &deep), None);
     assert!(
         super::depth::warning(20.0, 18.0, Units::Mm)
             .contains("20 mm deep, 2 mm past the bottom of the 18 mm thick material")
@@ -545,6 +547,105 @@ fn a_cut_deeper_than_the_material_asks_first() {
     assert!(!h.asking_deeper_cut());
     assert_eq!(h.form_value("depth").as_f64(), Some(thickness));
     assert!(h.form_id().is_some(), "still on the form");
+}
+
+/// Every toolpath with a depth below the surface, and the setting that sets its bottom.
+const BOTTOMS: [(&str, &str); 17] = [
+    ("profile_toolpath", "depth"),
+    ("pocket_toolpath", "depth"),
+    ("drilling_toolpath", "depth"),
+    ("drill_bank_toolpath", "depth"),
+    ("quick_engrave_toolpath", "depth"),
+    ("surfacing_toolpath", "depth"),
+    ("vcarve_engrave_toolpath", "depth"),
+    ("fluting_toolpath", "flute_depth"),
+    ("sketch_carving_toolpath", "cut_depth"),
+    ("inlay_toolpath", "cut_depth"),
+    ("thread_milling_toolpath", "max_depth"),
+    ("prism_toolpath", "prism_depth"),
+    ("photo_vcarve_toolpath", "max_carving_depth"),
+    ("keyhole_toolpath", "slot_depth"),
+    ("vcarve_inlay_toolpath", "pocket_depth"),
+    ("texture_toolpath", "max_cut_depth"),
+    ("chamfer_toolpath", "start_depth"),
+];
+
+#[test]
+fn every_toolpath_with_a_depth_finds_a_cut_past_the_material() {
+    use super::depth::too_deep;
+    let h = Harness::new();
+    let thickness = 18.0;
+    for (id, bottom) in BOTTOMS {
+        let command = h.app.registry.get(id).unwrap_or_else(|| panic!("{id}"));
+        let fields = crate::form::fields(&command.schema());
+        assert!(
+            fields.iter().any(|f| f.key == bottom),
+            "{id} has a setting {bottom}"
+        );
+        let mut p = command.default_params();
+        p[bottom] = 1.0.into();
+        assert!(too_deep(id, &p, thickness).is_none(), "{id}: 1 mm is not past");
+        p[bottom] = (thickness + 2.0).into();
+        let deep = too_deep(id, &p, thickness).unwrap_or_else(|| panic!("{id}: 20 mm is past"));
+        assert_eq!(deep.bottom, bottom, "{id}");
+        assert!(deep.keys.contains(&bottom), "{id} marks {bottom}");
+    }
+}
+
+#[test]
+fn a_start_depth_counts_towards_how_deep_a_cut_goes() {
+    use super::depth::too_deep;
+    let p = serde_json::json!({ "start_depth": 10.0, "flute_depth": 9.0 });
+    let deep = too_deep("fluting_toolpath", &p, 18.0).expect("10 + 9 is past 18");
+    assert_eq!(deep.depth, 19.0);
+    assert_eq!(deep.through, 8.0, "the flute depth that ends at the bottom");
+    assert_eq!(deep.keys, ["flute_depth", "start_depth"]);
+    // a V-carve's Fill goes to its flat depth, the others to their groove's
+    let fill = serde_json::json!({ "place": "fill", "flat_depth": 20.0, "depth": 1.0 });
+    assert_eq!(
+        too_deep("vcarve_engrave_toolpath", &fill, 18.0).map(|d| d.bottom),
+        Some("flat_depth")
+    );
+    let groove = serde_json::json!({ "place": "inside", "flat_depth": 20.0, "depth": 1.0 });
+    assert!(too_deep("vcarve_engrave_toolpath", &groove, 18.0).is_none());
+}
+
+#[test]
+fn a_cut_past_the_material_turns_its_setting_red_as_it_is_typed() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.app.invoke(&h.ctx, "pocket_toolpath");
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let thickness = h.doc().job.thickness;
+    let said = |h: &Harness| {
+        h.texts()
+            .into_iter()
+            .find(|t| t.contains("past the bottom of your"))
+    };
+    assert!(said(&h).is_none(), "a new form cuts within the material");
+    h.form_tab(crate::form::form_tabs::FormTab::Movement);
+    h.edit_form(|p| p["depth"] = (thickness + 2.0).into());
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert_eq!(
+        h.app.form.as_ref().unwrap().tabs.tab,
+        crate::form::form_tabs::FormTab::Cutting,
+        "turned to the tab the depth is on"
+    );
+    let words = said(&h).expect("said under Cutting Depths, before Calculate");
+    assert!(words.starts_with("Cut Depth"), "names the setting: {words}");
+    assert!(words.contains("spoilboard"), "{words}");
+    assert_eq!(
+        crate::form::form_tabs::warned_now(&h.ctx),
+        ["depth"],
+        "the setting is marked red"
+    );
+    h.edit_form(|p| p["depth"] = thickness.into());
+    h.frame(vec![]);
+    assert!(said(&h).is_none(), "right through is not past");
+    assert!(crate::form::form_tabs::warned_now(&h.ctx).is_empty());
 }
 
 #[test]
