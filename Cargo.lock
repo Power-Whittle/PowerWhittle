@@ -6213,6 +6213,7 @@ dependencies = [
  "i_overlay",
  "log",
  "md-5",
+ "powerwhittle-build-name",
  "powerwhittle-core",
  "powerwhittle-i18n",
  "powerwhittle-priority",
