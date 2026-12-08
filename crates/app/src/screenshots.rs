@@ -1253,7 +1253,7 @@ const REPRO: &[Scene] = &[
         app.orbit = crate::view3d::Orbit::default();
     }),
     ("waste-removed-top", |app, _| {
-        app.orbit = crate::view3d::Orbit::TOP
+        app.orbit = crate::view3d::Orbit::TOP;
     }),
 ];
 
@@ -1274,14 +1274,14 @@ fn repro_job(app: &mut CutCraftApp, ctx: &egui::Context) {
         app.doc.job.units = powerwhittle_core::document::Units::Inch;
     }
     let o = app.doc.job.area().min;
-    let (cx, cy, a, b) = (203.2, 139.7, 150.0, 85.0);
+    let (cx, cy, half_w, half_h) = (203.2, 139.7, 150.0, 85.0);
     // a rounded, shield-ish outline: a superellipse with a notch top centre
     let points: Vec<serde_json::Value> = (0..96)
         .map(|i| {
-            let t = f64::from(i) / 96.0 * std::f64::consts::TAU;
-            let (c, s) = (t.cos(), t.sin());
-            let x = a * c.signum() * c.abs().powf(0.35);
-            let mut y = b * s.signum() * s.abs().powf(0.35);
+            let angle = f64::from(i) / 96.0 * std::f64::consts::TAU;
+            let (cos, sin) = (angle.cos(), angle.sin());
+            let x = half_w * cos.signum() * cos.abs().powf(0.35);
+            let mut y = half_h * sin.signum() * sin.abs().powf(0.35);
             if y > 0.0 && x.abs() < 30.0 {
                 y -= 12.0 * (1.0 - x.abs() / 30.0);
             }
@@ -1293,7 +1293,7 @@ fn repro_job(app: &mut CutCraftApp, ctx: &egui::Context) {
         &serde_json::json!({ "points": points, "closed": true }),
     );
     eprintln!("REPRO outline: {r:?}");
-    let outline = app.doc.pick(o + Point::new(cx + a, cy), 3.0);
+    let outline = app.doc.pick(o + Point::new(cx + half_w, cy), 3.0);
     eprintln!("REPRO outline picked: {outline:?}");
     app.doc.selection = outline.into_iter().collect();
     let depth = repro_env("REPRO_DEPTH", app.doc.job.thickness);
