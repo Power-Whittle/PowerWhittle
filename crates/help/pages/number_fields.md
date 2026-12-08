@@ -54,6 +54,11 @@ elsewhere) and the answer takes its place.
 - A [document variable](help:document_variables) you set up, by its name: `depth`, or
   `depth/2`. (Older jobs may show `{depth}`; that still works.)
 
+As you type, the job's variables show under the box as chips, each with its value. Click
+one to put it in, then go on typing. A toolpath box keeps the sum you gave it, marked **ƒ**,
+and follows when its variables change (see
+[Document Variables](help:document_variables)).
+
 If a sum can't be worked out, the field keeps what it had, so a slip never sets a
 setting to nonsense.
 

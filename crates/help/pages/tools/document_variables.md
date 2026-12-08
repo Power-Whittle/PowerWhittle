@@ -45,6 +45,12 @@ isn't a variable.
 
 ## When a variable changes
 
-A sum in a number box is worked out when you press Enter, and the box keeps the number. So
-changing a variable here changes the boxes you fill in after, not those already done. Notes
-are different: `{{var.depth}}` in [Notes](help:notes) always shows the value as it is now.
+A toolpath box that holds a sum remembers it: a small **ƒ** beside the box says so, and
+pointing at it shows the sum. Change a variable here and every toolpath whose boxes use it
+takes the new numbers and is marked to recalculate. Its cuts change only when you press
+**Recalculate**, so nothing you have checked changes behind your back. Type a plain number in
+a box, or drag it, and the box lets its sum go.
+
+A sum that stops working out (its variable deleted, say) leaves the box at its last number.
+Shapes keep the numbers they were drawn with for now. Notes are different again:
+`{{var.depth}}` in [Notes](help:notes) always shows the value as it is now.

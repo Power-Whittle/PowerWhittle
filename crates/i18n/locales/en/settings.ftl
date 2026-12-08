@@ -3684,13 +3684,13 @@ setting-fades-in-round-an-oval-e96ff4 = Fades in round an oval, like an old port
 setting-how-far-in-the-fade-b63d4c = How far in the fade reaches, as a percentage of the picture's shorter side
 
 ## Document Variables (document_variables)
-setting-named-values-kept-with-the-528b18 =
+setting-named-values-kept-with-the-80fb5e =
     Named values kept with the job. Make them here: add a row, give it a name and a value,
     then Apply. A value can be a number or a sum using the material and other variables:
     thickness - 2, depth / 2 or width - 2 * margin, with + - * / and brackets. Use one in any
     number field by typing its name, alone or in a sum: depth, depth/2 or depth + 1.5. A sum
-    in a field is worked out when it is entered, so changing a variable here changes the
-    fields filled in after, not those already done. A name starts with a letter, then
+    in a toolpath's field is remembered, so changing a variable here gives that toolpath the
+    new numbers and marks it to recalculate. A name starts with a letter, then
     letters, digits or _. width, height, thickness and pi are the material's; a single letter is
     free, and a variable named x or t is used in place of the material's letter.
 setting-variables-96f062 = Variables

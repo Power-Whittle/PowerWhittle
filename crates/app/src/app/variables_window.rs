@@ -229,6 +229,8 @@ fn grid(
     let name_width = ui.spacing().interact_size.x * 2.6;
     let formula_width = ui.spacing().interact_size.x * 5.0;
     let value_width = ui.spacing().interact_size.x * 1.8;
+    // as wide as its columns even with no rows yet
+    ui.set_min_width(name_width + formula_width + value_width + ui.spacing().interact_size.x * 2.0);
     let mut delete = None;
     egui::Grid::new("variables_grid")
         .striped(true)

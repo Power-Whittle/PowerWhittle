@@ -522,6 +522,14 @@ pub(super) const TOURS: &[Tour] = &[
                 caption: "Press **+ Add variable**: give it a name, then a number or a formula such as \
                           `thickness - 2`. Type the name in any number box to use it.",
                 setup: |app, ctx| {
+                    // two already made, one a sum of the other: what the grid shows
+                    let t = app.doc.job.thickness;
+                    app.doc.variables = [("depth", t - 2.0), ("pocket", (t - 2.0) / 2.0)]
+                        .map(|(n, v)| (n.to_owned(), v))
+                        .into();
+                    app.doc.variable_sums = [("depth", "thickness - 2"), ("pocket", "depth / 2")]
+                        .map(|(n, s)| (n.to_owned(), s.to_owned()))
+                        .into();
                     app.invoke(ctx, "document_variables");
                 },
                 mark: Mark::None,

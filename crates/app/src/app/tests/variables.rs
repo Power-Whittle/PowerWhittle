@@ -62,3 +62,40 @@ fn chained_variables_named_like_the_materials_letters_are_kept() {
     assert_eq!(h.doc().variables["A"], 7.0);
     assert_eq!(h.doc().variables["inside"], h.doc().job.width - 12.0);
 }
+
+#[test]
+fn a_toolpath_whose_depth_box_holds_a_sum_follows_its_variable() {
+    let mut h = Harness::new();
+    let vars =
+        |depth: &str| serde_json::json!({ "variables": [{ "name": "depth", "value": depth }] });
+    h.run("document_variables", &vars("6")).unwrap();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    let mut params = h.opening_settings("profile_toolpath");
+    params["depth"] = serde_json::json!(3.0);
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "depth",
+        Some("depth / 2"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.run("profile_toolpath", &params).unwrap();
+    let (&id, made) = h.doc().toolpaths.iter().next().unwrap();
+    assert_eq!(
+        made.params[powerwhittle_core::formulas::KEY]["depth"]["sum"],
+        "depth / 2",
+        "the toolpath keeps the sum its box was given"
+    );
+    let moves = made.moves.clone();
+    h.run("document_variables", &vars("10")).unwrap();
+    let t = &h.doc().toolpaths[&id];
+    assert_eq!(t.params["depth"], 5.0);
+    assert!(t.stale, "marked to recalculate");
+    assert_eq!(t.moves, moves, "its cuts wait for Recalculate");
+    // made again with a plain number: nothing remembered
+    let mut plain = h.opening_settings("profile_toolpath");
+    plain["depth"] = serde_json::json!(4.0);
+    h.run("profile_toolpath", &plain).unwrap();
+    let last = h.doc().toolpaths.values().last().unwrap();
+    assert!(last.params.get(powerwhittle_core::formulas::KEY).is_none());
+}

@@ -29,6 +29,7 @@ pub mod file;
 pub mod fit;
 pub mod font;
 mod formats;
+pub mod formulas;
 pub mod geometry;
 pub mod handles;
 pub mod import_layers;

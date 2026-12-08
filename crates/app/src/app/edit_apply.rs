@@ -519,6 +519,8 @@ impl CutCraftApp {
     ) -> Result<(), String> {
         let change = self.kept_on_snaps(id, change?);
         let change = self.remembering_the_maker(id, params, change);
+        // the sums typed in its boxes, kept on what it makes
+        let change = powerwhittle_core::formulas::onto_toolpaths(params, change);
         if let Some(why) = self.keep_out_refusal(&change) {
             return Err(why);
         }

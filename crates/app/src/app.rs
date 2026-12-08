@@ -59,6 +59,7 @@ use dialogs::{
     DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, job_dialog,
     on_the_desktop, saving_path, template_dialog, texture_dialog, toolpath_template_dialog,
 };
+pub(crate) use tool_sections::trimmed as trimmed_value;
 mod readouts;
 use readouts::{
     hms, inspected, inspected_rows, length, measured, measured_rows, sheet_length, summary_table,

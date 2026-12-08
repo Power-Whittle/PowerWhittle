@@ -1223,6 +1223,8 @@ impl History {
         }
         // points snapped to what moved follow it
         let change = crate::constraint::keeping(doc, change).marking_stale(doc);
+        // toolpaths whose boxes hold a sum of what changed take its new numbers
+        let change = crate::formulas::following(doc, change);
         doc.apply(&change)?;
         self.last_notes.clone_from(&change.notes);
         self.undo.push(change);
