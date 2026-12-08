@@ -148,9 +148,10 @@ jobs:
           image=dist/PowerWhittle-${version}-x86_64.AppImage
           out=$(bare ubuntu:22.04 "/$image" --version)
           echo "$out"
-          # "PowerWhittle Release 1 (version 1.0.0)", or a test build's name (crates/build-name)
-          if [[ $out != "PowerWhittle Release "*" (version $version)" ]]; then
-            echo "::error::--version printed '$out', not 'PowerWhittle Release … (version $version)'"
+          # "PowerWhittle Release 1", or a test build's name (crates/build-name); never the
+          # dotted version
+          if [[ $out != "PowerWhittle Release "* || $out == *"$version"* ]]; then
+            echo "::error::--version printed '$out', not 'PowerWhittle Release …'"
             exit 1
           fi
           # no X server: the X11 libraries are the first thing missing
