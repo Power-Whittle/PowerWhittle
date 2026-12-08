@@ -14,6 +14,7 @@ mod canvas_2d;
 mod canvas_layout;
 mod check_list;
 mod chrome;
+pub(crate) use chrome::RUST;
 mod click_drawing;
 mod command_form;
 mod commit;

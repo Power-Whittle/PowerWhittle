@@ -52,25 +52,19 @@ pub(super) struct Guide {
     pub help: &'static str,
 }
 
-const BLUE: [u8; 3] = [0x3b, 0x6f, 0xc4];
-const MAGENTA: [u8; 3] = [0xb0, 0x18, 0x7e];
-const GREEN: [u8; 3] = [0x2e, 0x8b, 0x57];
-const ORANGE: [u8; 3] = [0xd0, 0x6a, 0x1c];
-const TEAL: [u8; 3] = [0x13, 0x86, 0x8f];
-const PURPLE: [u8; 3] = [0x6d, 0x4a, 0xb8];
+const BLUE: [u8; 3] = [0x4a, 0x6a, 0x8f];
+const PLUM: [u8; 3] = [0x8a, 0x5a, 0x74];
+const GREEN: [u8; 3] = [0x6b, 0x8a, 0x6a];
+const ORANGE: [u8; 3] = [0xb0, 0x70, 0x3c];
+const TEAL: [u8; 3] = [0x4f, 0x80, 0x80];
+const PURPLE: [u8; 3] = [0x6e, 0x63, 0x90];
 const SLATE: [u8; 3] = [0x5b, 0x67, 0x78];
-const RED: [u8; 3] = [0xc0, 0x39, 0x2b];
+const RED: [u8; 3] = [0xa5, 0x52, 0x3f];
 
 /// Every page, in the order listed: by chapter, the pages most often wanted first.
 pub(super) const GUIDES: &[Guide] = &[
     // how it looks
-    guide(
-        "appearance",
-        "🎨",
-        MAGENTA,
-        Chapter::Looks,
-        "colors_on_screen",
-    ),
+    guide("appearance", "🎨", PLUM, Chapter::Looks, "colors_on_screen"),
     guide("view_3d", "🎲", BLUE, Chapter::Looks, "view_3d"),
     guide("language", "🌐", TEAL, Chapter::Looks, "language"),
     guide("icons", "🖼", PURPLE, Chapter::Looks, "icons"),
@@ -113,13 +107,7 @@ pub(super) const GUIDES: &[Guide] = &[
         Chapter::Connections,
         "bug_reports",
     ),
-    guide(
-        "google_ai",
-        "✨",
-        MAGENTA,
-        Chapter::Connections,
-        "google_ai",
-    ),
+    guide("google_ai", "✨", PLUM, Chapter::Connections, "google_ai"),
     guide("web_api", "⇄", TEAL, Chapter::Connections, "web_api"),
     // under the hood
     guide("performance", "⚡", ORANGE, Chapter::Inside, "settings"),
@@ -251,7 +239,7 @@ pub(super) fn new_badge(ui: &mut egui::Ui, count: Option<usize>) {
         .strong()
         .color(egui::Color32::WHITE);
     egui::Frame::new()
-        .fill(egui::Color32::from_rgb(MAGENTA[0], MAGENTA[1], MAGENTA[2]))
+        .fill(super::chrome::RUST)
         .corner_radius(8.0)
         .inner_margin(egui::Margin::symmetric(6, 1))
         .show(ui, |ui| ui.label(text));

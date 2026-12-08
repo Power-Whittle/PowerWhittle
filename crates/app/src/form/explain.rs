@@ -96,7 +96,7 @@ fn new_badge(ui: &mut egui::Ui) {
         .strong()
         .color(egui::Color32::WHITE);
     egui::Frame::new()
-        .fill(egui::Color32::from_rgb(0xb0, 0x18, 0x7e))
+        .fill(crate::app::RUST)
         .corner_radius(8.0)
         .inner_margin(egui::Margin::symmetric(6, 1))
         .show(ui, |ui| ui.label(text));

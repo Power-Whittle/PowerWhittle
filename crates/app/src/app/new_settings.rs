@@ -121,13 +121,8 @@ impl CutCraftApp {
         egui::Modal::new(egui::Id::unique("new_settings")).show(ctx, |ui| {
             powerwhittle_bug_report::mark(ui, "New settings");
             ui.set_width(ui.spacing().interact_size.x * 16.0);
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new("✨").size(ui.spacing().interact_size.y * 1.8));
-                ui.vertical(|ui| {
-                    ui.heading(tr!("new-settings-title"));
-                    ui.label(tr!("new-settings-intro", count = offer.new.len()));
-                });
-            });
+            ui.heading(tr!("new-settings-title"));
+            ui.label(tr!("new-settings-intro", count = offer.new.len()));
             ui.separator();
             let mut values = serde_json::to_value(&offer.edited).expect("options serialise");
             let mut changed = false;

@@ -14,6 +14,8 @@ pub(super) fn primary(ui: &egui::Ui, text: impl Into<String>) -> egui::Button<'s
 pub(super) const WALNUT: egui::Color32 = egui::Color32::from_rgb(0x6b, 0x45, 0x2a);
 /// The welcome's light wood.
 pub(super) const BIRCH: egui::Color32 = egui::Color32::from_rgb(0xd9, 0xb3, 0x82);
+/// A muted rust: what is new, a New badge.
+pub(crate) const RUST: egui::Color32 = egui::Color32::from_rgb(0xa0, 0x58, 0x3c);
 
 /// The one button a welcome or new-settings window wants pressed: walnut, its words light.
 pub(super) fn walnut(text: impl Into<String>) -> egui::Button<'static> {

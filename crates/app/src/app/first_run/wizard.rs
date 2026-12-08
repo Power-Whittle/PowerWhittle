@@ -99,15 +99,15 @@ const TOUR: [(&str, &str); 3] = [
     ("welcome/tour-toolpaths.jpg", "welcome-tour-toolpaths"),
 ];
 
-/// Wood and chip colours: the art's birch and walnut, the icons' blue and magenta.
+/// Wood and chip colours: the art's birch and walnut, a muted slate and rust.
 const BIRCH: egui::Color32 = super::super::chrome::BIRCH;
 const WALNUT: egui::Color32 = super::super::chrome::WALNUT;
 const CHIPS: [egui::Color32; 5] = [
     BIRCH,
     egui::Color32::from_rgb(0xe8, 0xcf, 0xa8),
     WALNUT,
-    egui::Color32::from_rgb(0x3b, 0x6f, 0xc4),
-    egui::Color32::from_rgb(0xb0, 0x18, 0x7e),
+    egui::Color32::from_rgb(0x5b, 0x6b, 0x7a),
+    egui::Color32::from_rgb(0xa0, 0x58, 0x3c),
 ];
 
 /// The window's width: most of a small screen, no wider than reads well on a big one.
@@ -145,9 +145,6 @@ pub(in crate::app) fn show(ctx: &egui::Context, setup: &mut Setup) -> Option<Pre
         ui.add_space(4.0);
         ui.separator();
         press = footer(ui, setup);
-        if step == Step::Ready {
-            confetti(ui);
-        }
     });
     press
 }
@@ -661,74 +658,6 @@ fn ticket(ui: &mut egui::Ui, setup: &mut Setup) {
                     }
                 });
         });
-}
-
-/// Wood chips and a few coloured flecks falling over the window when the last page opens,
-/// for a couple of seconds; with screen transitions off they are drawn still over the picture.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    reason = "seconds and piece numbers turned into points and shades"
-)]
-fn confetti(ui: &mut egui::Ui) {
-    const PIECES: usize = 70;
-    const LASTS: f32 = 2.6;
-    let id = egui::Id::unique("welcome_confetti");
-    let now = ui.input(|i| i.time);
-    let since = ui.data_mut(|d| *d.get_temp_mut_or_insert_with(id, || now));
-    let moving = super::super::chrome::transitions(ui.ctx());
-    let age = if moving { (now - since) as f32 } else { 0.4 };
-    if age > LASTS {
-        return;
-    }
-    let area = ui.min_rect();
-    let painter = ui.ctx().layer_painter(egui::LayerId::new(
-        egui::Order::Tooltip,
-        egui::Id::unique("welcome_confetti_layer"),
-    ));
-    let fade = ((LASTS - age) / 0.6).clamp(0.0, 1.0);
-    for n in 0..PIECES {
-        // the same pieces each time: made from their number
-        let pick = |salt: u32| {
-            let bits = (n as u32)
-                .wrapping_mul(2_654_435_761)
-                .wrapping_add(salt.wrapping_mul(40_503));
-            ((bits ^ (bits >> 15)).wrapping_mul(2_246_822_519) >> 8) as f32 / (1u32 << 24) as f32
-        };
-        let x0 = area.left() + area.width() * pick(1);
-        let start = area.top() - area.height() * 0.15 * pick(2);
-        let fall = area.height() * (0.25 + 0.55 * pick(3));
-        let y = start + fall * age + 0.5 * 260.0 * age * age * pick(4);
-        let sway = (age * (2.0 + 3.0 * pick(5)) + pick(6) * 6.0).sin() * 14.0;
-        let centre = egui::pos2(x0 + sway, y);
-        if !area.expand(20.0).contains(centre) {
-            continue;
-        }
-        // held still (motion off), it stays over the picture, clear of the words
-        if !moving && centre.y > area.top() + area.width() * BANNER_STRIP {
-            continue;
-        }
-        let colour = CHIPS[n % CHIPS.len()].gamma_multiply(fade);
-        let size = egui::vec2(4.0 + 6.0 * pick(7), 2.5 + 3.0 * pick(8));
-        let turn = age * (3.0 + 6.0 * pick(9)) + pick(10) * std::f32::consts::TAU;
-        let (lift, reach) = turn.sin_cos();
-        let corner =
-            |dx: f32, dy: f32| centre + egui::vec2(dx * reach - dy * lift, dx * lift + dy * reach);
-        let (hx, hy) = (size.x / 2.0, size.y / 2.0);
-        painter.add(egui::Shape::convex_polygon(
-            vec![
-                corner(-hx, -hy),
-                corner(hx, -hy),
-                corner(hx, hy),
-                corner(-hx, hy),
-            ],
-            colour,
-            egui::Stroke::NONE,
-        ));
-    }
-    if moving {
-        ui.ctx().request_repaint();
-    }
 }
 
 /// The foot: Skip Setup on the left; Back and Next (Let's Go on the welcome) on the right,
