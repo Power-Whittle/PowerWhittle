@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-06
 see-also: finding_help, keyboard_shortcuts, interface_layout
 icon: view/zoom_box.png
 ---
@@ -25,6 +25,8 @@ Toolpaths page, ready to fill in.
   shape. Point at a greyed-out button to see what it is waiting for.
 - **No tool has that in its name** means nothing matched: try a shorter part of the name,
   or another word for it.
+- Click the **☆** beside a tool to add it to your [favourites](help:favourites) without
+  opening it; it turns to **★**. Click the **★** to take it off again.
 - **Esc** closes Find Tool without opening anything.
 
 Looking for how to do something rather than a tool's name? Use **Search help** in the

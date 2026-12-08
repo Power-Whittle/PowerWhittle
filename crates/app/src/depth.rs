@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 /// The add-on's id: its folder under the add-ons folder.
 pub const ADDON_ID: &str = "depth";
@@ -225,6 +226,53 @@ impl Estimating {
     }
 }
 
+/// The longest an estimate may take: the High detail model on a large picture on a slow
+/// computer takes minutes, never this long; a program stuck past it is stopped.
+const LIMIT: Duration = Duration::from_mins(30);
+
+/// Runs the add-on's program from `photo` to `out`, what it says on its error output kept in
+/// `errors`: lowered, on the cores calculations may use, and stopped after `limit`.
+fn finish(
+    installed: &Installed,
+    (photo, out, errors): (&Path, &Path, &Path),
+    limit: Duration,
+) -> Result<std::process::ExitStatus, String> {
+    let program = installed.program.display();
+    let mut command = std::process::Command::new(&installed.program);
+    command.arg(&installed.weights).arg(photo).arg(out);
+    // into a file, not a pipe: a program saying a lot can't stall on a full pipe
+    let said = std::fs::File::create(errors)
+        .map_err(|e| format!("cannot write {}: {e}", errors.display()))?;
+    command
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(said);
+    // its calculating keeps to Options ▸ Performance, and gives way like PowerWhittle's own
+    command.env(
+        "RAYON_NUM_THREADS",
+        powerwhittle_core::work::cores().to_string(),
+    );
+    powerwhittle_priority::lower_program(&mut command);
+    let mut child =
+        (command.spawn()).map_err(|e| format!("cannot run the Depth add-on ({program}): {e}"))?;
+    let started = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) if started.elapsed() >= limit => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!(
+                    "the Depth add-on took longer than {} minutes and was stopped",
+                    limit.as_secs().div_ceil(60)
+                ));
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(e) => return Err(format!("the Depth add-on ({program}): {e}")),
+        }
+    }
+}
+
 /// Runs the add-on on the picture `png`, through two files in the temporary folder.
 fn run(installed: &Installed, png: &[u8], bitmap: &Bitmap) -> Result<Vec<f32>, String> {
     let stem = format!(
@@ -239,27 +287,15 @@ fn run(installed: &Installed, png: &[u8], bitmap: &Bitmap) -> Result<Vec<f32>, S
         dir.join(format!("{stem}-depth.png")),
     );
     std::fs::write(&photo, png).map_err(|e| format!("cannot write {}: {e}", photo.display()))?;
-    let mut command = std::process::Command::new(&installed.program);
-    command.arg(&installed.weights).arg(&photo).arg(&out);
-    #[cfg(windows)]
-    {
-        // no console window flashing up
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
-    let finished = command.output();
+    let errors = dir.join(format!("{stem}-said.txt"));
+    let finished = finish(installed, (&photo, &out, &errors), LIMIT);
     let _ = std::fs::remove_file(&photo);
-    let finished = finished.map_err(|e| {
-        format!(
-            "cannot run the Depth add-on ({}): {e}",
-            installed.program.display()
-        )
-    })?;
+    let said = std::fs::read_to_string(&errors).unwrap_or_default();
+    let _ = std::fs::remove_file(&errors);
+    let status = finished?;
     let answer = std::fs::read(&out);
     let _ = std::fs::remove_file(&out);
-    if !finished.status.success() {
-        let said = String::from_utf8_lossy(&finished.stderr);
+    if !status.success() {
         return Err(format!("the Depth add-on failed: {}", said.trim()));
     }
     read_depth(
@@ -349,5 +385,51 @@ mod tests {
         let bigger = image::ImageBuffer::from_raw(4, 2, vec![0_u16; 8]).unwrap();
         assert_eq!(read_depth(&encode(bigger), &bitmap).unwrap().len(), 2);
         assert!(read_depth(b"not a picture", &bitmap).is_err());
+    }
+
+    /// A program that never finishes is stopped after the limit, and says so; one that does
+    /// finish is waited for, what it said kept.
+    #[cfg(unix)]
+    #[test]
+    fn a_stuck_add_on_is_stopped() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = std::env::temp_dir().join(format!("pw-depth-stuck-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let program = |name: &str, body: &str| {
+            let at = dir.join(name);
+            std::fs::write(&at, format!("#!/bin/sh\n{body}\n")).unwrap();
+            std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+            Installed {
+                program: at,
+                weights: dir.join("weights"),
+                detailed: None,
+            }
+        };
+        let files = (
+            dir.join("photo.png"),
+            dir.join("out.png"),
+            dir.join("said.txt"),
+        );
+        let paths = (files.0.as_path(), files.1.as_path(), files.2.as_path());
+        let started = Instant::now();
+        let stuck = finish(
+            &program("stuck.sh", "sleep 30"),
+            paths,
+            Duration::from_millis(300),
+        );
+        assert!(stuck.unwrap_err().contains("was stopped"));
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "not waited out"
+        );
+        let done = finish(
+            &program("done.sh", "echo $RAYON_NUM_THREADS >&2; exit 3"),
+            paths,
+            Duration::from_secs(10),
+        );
+        assert_eq!(done.unwrap().code(), Some(3));
+        let said = std::fs::read_to_string(&files.2).unwrap();
+        assert_eq!(said.trim(), powerwhittle_core::work::cores().to_string());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -153,12 +153,17 @@ fn start(ctx: Option<egui::Context>) -> Option<Work> {
     std::thread::Builder::new()
         .name("library fingerprints".into())
         .spawn(move || {
+            // the Library's work gives way to everything else
+            powerwhittle_priority::lower_this_thread();
             for (file, seen) in asked {
-                let fingerprint = of(&file).ok();
-                let damage = fingerprint
-                    .is_some()
-                    .then(|| super::health::quick(&file))
-                    .flatten();
+                // reading files takes its turn with the Library's other file work
+                let (fingerprint, damage) = crate::clipart::limits::in_turn(|| {
+                    let fingerprint = of(&file).ok();
+                    let damage = (fingerprint.is_some())
+                        .then(|| super::health::quick(&file))
+                        .flatten();
+                    (fingerprint, damage)
+                });
                 if send.send((file, seen, fingerprint, damage)).is_err() {
                     break;
                 }

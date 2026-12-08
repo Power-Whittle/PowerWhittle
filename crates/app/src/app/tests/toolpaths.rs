@@ -188,10 +188,7 @@ fn edit_toolpath_reopens_its_form_and_replaces_it() {
 
 #[test]
 fn the_side_tabs_put_drawing_and_modeling_on_design() {
-    assert_eq!(
-        DESIGN_TABS,
-        ["Design", "Sheets", "Layers", "Components", "Library"]
-    );
+    assert_eq!(DESIGN_TABS, ["Design", "Sheets", "Layers", "Components"]);
     let h = Harness::new();
     let names: Vec<&str> = h.design_groups("Design").iter().map(|g| g.name).collect();
     assert!(

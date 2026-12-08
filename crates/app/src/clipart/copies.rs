@@ -74,7 +74,8 @@ impl Clipart {
         let started = powerwhittle_core::work::background("library copies", move || {
             let read: Confirmed = (groups.into_iter())
                 .map(|g| {
-                    let sets = index::confirm(&g);
+                    // read whole: in turn with the Library's other file work
+                    let sets = super::limits::in_turn(|| index::confirm(&g));
                     (g, sets)
                 })
                 .collect();

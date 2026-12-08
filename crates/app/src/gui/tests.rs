@@ -259,9 +259,9 @@ fn a_sub_tab_shows_its_own_groups_and_far_fewer_buttons() {
         let n = count(shown);
         // every tool has a button somewhere (Matthew, 2026-11-10), which took the Model
         // sub-tab past the 36 the others keep under; Generate Border made it 41 (Ornament shares
-        // its button)
+        // its button), and Clipart Library in File Operations 42, half of them (Matthew, 2026-12-06)
         assert!(
-            n <= 41 && n * 2 < whole,
+            n <= 42 && n * 2 <= whole,
             "{}: {n} of {whole}",
             super::DESIGN_SUBTABS[tab].name
         );

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-07
 see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings, addons
 ---
 
@@ -9,7 +9,8 @@ see-also: import_component_3d_model, export_as_3d_clipart, component_properties,
 
    ![Step 1](pictures/clipart_library/step-1.png)
 
-2. On the Design page, press **Clipart Library** (under Import).
+2. Press **Clipart Library** on the toolbar, at the end of **File Operations** (it is under
+   **Import** too).
 
    ![Step 2](pictures/clipart_library/step-2.png)
 
@@ -34,7 +35,10 @@ none, turn off **Suggest tags from names and folders**.
 Tick **Wide**, **Tall** or **Square** under the search box to see only files of that shape (as
 their previews show them), and **Fits my material** to see only models that, scaled to fill the
 open job's material across, are no deeper than it is thick. Pictures and drawings always fit.
-Files not measured yet show until their previews are made in the background. The ticks are
+The first time a tick needs them, files are measured in the background and **measuring N
+files…** shows beside the ticks; until a file is measured it is shown whatever the ticks say.
+The tiles on screen are still drawn first, so the Library stays quick even on a large
+library of big models. Each file is measured once and the size is kept. The ticks are
 remembered on this computer.
 
 ## Tags follow your files
@@ -47,22 +51,33 @@ saved again with changes keeps its tags too.
 
 Two copies of the same file share their tags. Deleting one copy keeps the other's.
 
+The **Tags** row above the pieces shows the tags of the pieces you have picked. A tag every
+picked piece has is shown plainly. A tag only some have is shown faintly with how many, such
+as `eagle 2/5`; click it to give it to all of them. Click **×** beside a tag to take it off
+every picked piece, and **+** to add a new tag to all of them. The row stays one line high,
+so picking a piece never moves the pieces under the pointer.
+
 The Library reads a few small pieces of each file the first time it sees it, in the
 background, so a large folder on a network share may take a minute before tags given by
 name show on moved files.
 
-## Sharing tags between computers
+## The sidecar folder
 
-By default each computer keeps its own Library index in PowerWhittle's settings folder, and
-nothing is written beside your files. To share tags between computers that use the same
-network folder, set **Edit ▸ Options ▸ Library ▸ Keep the Library index** to **In each
-library folder**. Each computer then writes its own file into a hidden
-`.powerwhittle-library` folder in each library folder, and reads the others'. When two
-computers change the same file's tags, the later change wins. A folder PowerWhittle can't
-write to keeps its part in the settings folder instead.
+Everything the Library knows about your files (tags, favourites, previews, and when you last
+used each one) is kept in a hidden `.powerwhittle-library` folder inside each library folder,
+not in PowerWhittle's settings. So it comes back by itself after a reinstall, and after you
+move the whole library folder somewhere else and add it again. Your own files are never
+written to.
 
-Kept that way, the previews are shared too: a preview one computer has drawn is never drawn
-again by another.
+Previews in it are named by what is in each file and sorted into small folders by the first
+two letters of that name, so even a library of tens of thousands of files opens quickly. A
+preview one computer has drawn is never drawn again, by it or by another computer sharing the
+folder. Previews drawn before this was always on move in by themselves the first time they are
+shown.
+
+Computers that share a network folder share its sidecar. Each writes its own file there and
+reads the others'. When two computers change the same file's tags, the later change wins. A
+folder PowerWhittle can't write to keeps its part in the settings folder instead.
 
 
 ## Missing and damaged files
@@ -96,6 +111,51 @@ star stays lit on favourites. To star many at once, pick them, right-click, and 
 to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
 your files like tags do, and are shared between computers the same way.
 
+## My Folders
+
+**My Folders**, below your library folders, are folders of your own for sorting files. Your
+files stay exactly where they are on disk: putting one in a folder here never moves, copies
+or renames it, and one file can be in several folders at once.
+
+- Click **New Folder**, type a name, and press Enter or click **✔** (Esc or **✖** to
+  forget it).
+- To put a folder inside another, right-click the outer one and choose **New Folder Inside**,
+  or type a `/` in the name: `Gifts/Christmas` is **Christmas** inside **Gifts**. Click the
+  arrow beside a folder to show or hide the folders inside it. Looking in a folder shows the
+  files in the folders inside it too, and renaming or deleting it takes them along.
+- Drag tiles onto a folder to put them in. Dragging one of several picked tiles puts all the
+  picked ones in. You can also right-click a tile and choose **Put in My Folder**.
+- Click a folder to see what is in it. Looking in a folder, right-click a tile and choose
+  **Take Out of** to take it out again.
+- Right-click a folder to **Rename** it, or **Delete Folder**. Deleting a folder leaves its
+  files where they are.
+
+Like tags, My Folders are kept in the library folder's sidecar by what is in each file. So a
+file renamed on disk stays in its folders, and computers sharing the library share them.
+
+## The tag tree
+
+**Tags**, below My Folders, sorts every tag your files have, your own and suggested ones,
+into families, with how many files are in each. An **eagle** is in **Animals ▸ Birds** and
+also in **Patriotic and Military**, so a file can be in several places at once, and
+**eagles** counts with **eagle**. Click a family or a tag to see only its files, wherever you
+are looking in the folders; click it again, **All Tags**, or the **✖** beside **Tags** to see
+every file again.
+
+A tag no family knows yet is under **Unsorted**. Right-click any tag and choose **Also Put
+Under** to put it in another family too, or type a new one (`Gifts/Kids`) and press Enter;
+**Take Out of** takes it out of the family it is shown in. Files keep their tags either way.
+Where you put tags is kept in the library's sidecar folder with the tags, so it goes with the
+library, and computers sharing the library share it (the later change wins).
+A tag typed with a `/` in it, such as `gifts/kids`, is its own place as typed.
+
+## Recently used
+
+A file you brought into a job in the last 90 days shows a small clock beside its star. Rest
+the pointer on the clock to see how many days ago. Change the 90 days in **Edit ▸ Options ▸
+Advanced ▸ Library: clock on files used within**. Like tags, the Library knows when a file
+was used by what is in it, so renaming the file keeps its clock.
+
 ## Duplicates
 
 Pick **Duplicates** in the Show list to see files with exactly the same contents side by side,
@@ -113,7 +173,7 @@ To show every variant as its own tile, turn off **Edit ▸ Options ▸ Library �
 
 ## Previews
 
-Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
+A DXF drawing shows its lines, dark on a white card. Each model's preview is drawn once and kept by what is in the file, so renaming or moving it,
 or your network share coming back under a different drive or mount, keeps its preview. The
 first time a large folder is shown, previews are drawn in the background, the tiles on screen
 first.
@@ -124,16 +184,28 @@ shows the most of them. If a preview still shows a model the wrong way, right-cl
 choose **Turn Preview**: **Turn Right**, **Turn Left**, or **Show the Other Side**. The Library
 remembers it for that file; **Put Back as It Was** undoes it.
 
-Rest the pointer on a tile for a moment to see it larger. The larger picture waits until the
-pointer stops, so moving across the tiles doesn't keep the computer busy drawing each one.
+Rest the pointer on a tile for a moment to see it larger. The larger picture is drawn and
+kept along with the tile's own, the one time the model is read, so it shows straight away;
+**ADV-Lib and Tag** looks at that same picture rather than drawing its own. A model whose
+tile was drawn before this draws its larger picture the first time you rest on it, then keeps
+it.
 
-## Open Large
+The Library reads at most four files at a time, at low priority, so the rest of your computer
+stays quick. A tile spins while its picture is being drawn; tiles waiting their turn show what
+kind of file they are (**3D**) until it comes. Every tile on screen keeps its picture, however
+low **Edit ▸ Options ▸ Advanced ▸ Library: previews kept on the graphics card** is set.
 
-To look through a big library, click **Open Large** beside **Folders**. The Library opens in a
-large window of its own, with the folders down the left and room for many more tiles; search,
-the Show list, the ticks and the right-click menu all work the same there. Drag the window's
-edges to size it. Click **Put Back**, or close the window, to bring the Library back to the
-panel.
+Hold **Ctrl** and turn the mouse wheel over the tiles to make them larger or smaller (pinch on
+a touchpad does the same). Larger tiles get sharper pictures a moment later, so a big tile
+is never a blurred small one stretched. The Library keeps the size for next time. The wheel on its own
+still scrolls. Only the tiles scroll: the folders, search box, ticks and **Tags** row stay at the top.
+
+## The Library window
+
+The Library opens in a large window of its own, with the folders, My Folders and tags down the
+left and the tiles filling the rest. Drag its edges to size it and its title to move it; close
+it when you are done. Drag a tile out of it onto any part of the job you can see, or
+double-click the tile to add it to the job.
 
 ## Tags from pictures (ADV-Lib and Tag)
 
@@ -145,6 +217,8 @@ sends nothing anywhere. Tags name what a piece shows, never what it is made of.
 - **Auto Tag.** Every file in the Library is looked at once, in the background, whether the
   Library is open or not, using half your computer's cores so it stays responsive. While it
   works the status bar says how far it has got, for example **Tagging pictures: 539 of 898**.
+  A picture it can't read is skipped, not tried again, until the file changes or you choose
+  **Retag**.
   What is done is kept: closing PowerWhittle midway loses nothing, and it carries on next time.
   Drawings (SVG, DXF) have no picture to look at and are left out. Its suggestions join the
   ones from its name, fainter than your own tags

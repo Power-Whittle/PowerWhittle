@@ -96,13 +96,12 @@ ticked under it is remembered for next time.
 
 Like every page, the ticks wait for **Apply**.
 
-## Library: sharing tags between computers
+## Library: where it keeps what it knows
 
-**Options ▸ Library ▸ Keep the Library index** sets where the
-[Library](help:clipart_library) keeps what it knows about your files, such as their tags.
-**In PowerWhittle's settings folder**, the default, keeps it on this computer only.
-**In each library folder** writes it into a hidden `.powerwhittle-library` folder in each
-library folder, so computers that share a network folder share its tags and previews.
+The [Library](help:clipart_library) keeps what it knows about your files (their tags,
+previews, and when you last used them) in a hidden `.powerwhittle-library` folder inside each
+library folder. It goes wherever the folder goes, so it comes back after a reinstall or a move,
+and computers that share a network folder share it. There is nothing to set.
 
 **Options ▸ Library ▸ Group variants** (on by default) shows files named alike but for an
 ending such as `_2` or `_original` as one tile with a count on it. See

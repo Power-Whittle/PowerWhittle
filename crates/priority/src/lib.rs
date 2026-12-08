@@ -36,6 +36,15 @@ use other as os;
 #[cfg(unix)]
 mod rusage;
 
+mod program;
+
+/// Makes the program `command` starts run lowered, all of it: the add-ons that do their own
+/// calculating (picture tagging, depth estimates) give way to the desktop as PowerWhittle's own
+/// calculations do. On Windows it also starts with no console window.
+pub fn lower_program(command: &mut std::process::Command) {
+    program::lower_program(command);
+}
+
 /// The nice value a calculation thread is given on Linux: clearly below the desktop's own
 /// programs (0), so a video or a browser comes first, without starving behind every background
 /// task as the lowest (19) would.

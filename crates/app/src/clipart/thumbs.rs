@@ -26,7 +26,7 @@ impl Clipart {
             let how = preview::How { turn, shared: None };
             return (preview::turned(entry.stamp, turn), how);
         };
-        let shared = shared_previews(&self.folders, &entry.file, index::place());
+        let shared = shared_previews(&self.folders, &entry.file);
         let stamp = preview::stamp_of_contents(fingerprint.as_str(), turn);
         (stamp, preview::How { turn, shared })
     }
@@ -51,16 +51,12 @@ impl Clipart {
     }
 }
 
-/// Where computers share `file`'s preview: in the library folder (of `folders`) it is in,
-/// when the Library index is kept there (`place`).
-fn shared_previews(
-    folders: &[PathBuf],
-    file: &Path,
-    place: crate::options::IndexPlace,
-) -> Option<PathBuf> {
-    (place == crate::options::IndexPlace::Folders)
-        .then(|| folders.iter().find(|r| file.starts_with(r)))
-        .flatten()
+/// Where `file`'s preview is kept: in the sidecar of the library folder (of `folders`) it is
+/// in, so it goes wherever the folder goes, and computers sharing the folder share it.
+fn shared_previews(folders: &[PathBuf], file: &Path) -> Option<PathBuf> {
+    folders
+        .iter()
+        .find(|r| file.starts_with(r))
         .map(|root| root.join(index::shared::FOLDER).join("previews"))
 }
 
@@ -102,7 +98,6 @@ pub(super) fn turn_menu(ui: &mut egui::Ui, clipart: &mut Clipart, files: &[PathB
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::options::IndexPlace;
 
     /// A file's preview is kept by its contents: renamed, it keeps the same one; turned, it
     /// gets another. Shared previews go in the library folder's index folder.
@@ -130,11 +125,11 @@ mod tests {
         clipart.index.set_turn(&renamed, |t| t.turned(1)).unwrap();
         assert_ne!(stamp(&mut clipart), before);
         assert_eq!(
-            shared_previews(&clipart.folders, &renamed[0], IndexPlace::Folders),
+            shared_previews(&clipart.folders, &renamed[0]),
             Some(dir.join(".powerwhittle-library/previews"))
         );
         assert_eq!(
-            shared_previews(&clipart.folders, &renamed[0], IndexPlace::Settings),
+            shared_previews(&clipart.folders, Path::new("/elsewhere/a.stl")),
             None
         );
         std::fs::remove_dir_all(&dir).unwrap();

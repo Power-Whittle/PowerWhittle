@@ -175,17 +175,10 @@ use serde_json::Value;
 use std::borrow::Cow;
 
 /// The side tabs: Design holds the drawing and modeling tools.
-const DESIGN_TABS: [&str; 5] = ["Design", "Sheets", "Layers", "Components", "Library"];
+const DESIGN_TABS: [&str; 4] = ["Design", "Sheets", "Layers", "Components"];
 /// The browser's tabs in the Rail and Ribbon layouts: the design tabs' panels and the
 /// toolpath list under one row of tabs.
-const INSPECTOR_TABS: [&str; 6] = [
-    "Sheets",
-    "Layers",
-    "Components",
-    "Library",
-    "Toolpaths",
-    "Checks",
-];
+const INSPECTOR_TABS: [&str; 5] = ["Sheets", "Layers", "Components", "Toolpaths", "Checks"];
 /// The ribbon's tabs: the drawing, modeling and toolpath groups.
 /// The Ribbon's tabs; Gadgets shows only once a gadget or add-on is installed.
 const RIBBON_TABS: [&str; 5] = ["Design", "Model", "Toolpaths", "Favourites", "Gadgets"];
@@ -334,6 +327,9 @@ impl SurfaceGpu {
         }
         let (wrap, sides, ctx) = (self.key.wrap, self.key.sides, ctx.clone());
         let job = powerwhittle_core::work::background("3d view detail", move || {
+            // the view draws the level it has meanwhile: a calculation someone is waiting on
+            // comes first
+            powerwhittle_core::work::give_way();
             let level = level_of(&view3d::coarse(&fine, cells), cells, wrap, sides, solid);
             ctx.request_repaint();
             level

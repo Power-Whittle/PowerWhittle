@@ -117,15 +117,13 @@ fn a_recent_file_that_has_gone_is_dropped() {
 }
 
 #[test]
-fn the_clipart_library_button_opens_the_library_tab() {
+fn the_clipart_library_button_opens_the_library_window() {
     let mut h = Harness::new();
     assert!(h.available("clipart_library"));
-    // picked from a flown-out Design page, the page stays out on the Library tab
-    h.unpin(Page::Design);
-    h.open_page(Page::Design);
+    assert!(!h.library_open());
     h.pick_on_page(Page::Design, "clipart_library");
-    assert_eq!(h.design_tab(), "Library");
-    assert_ne!(h.page_shown(Page::Design), Shown::Hidden);
+    assert!(h.library_open(), "a window of its own, not a tab");
+    assert_ne!(h.design_tab(), "Library");
     assert_eq!(h.tool_label("import_cut_list"), "Import Cut List");
 }
 

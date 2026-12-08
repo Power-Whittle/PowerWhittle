@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-06
 see-also: toolbars, interface_layout, settings, find_tool
 ---
 
@@ -16,6 +16,9 @@ hunting through every group for them.
    right-click its icon in the Rail or on a Canvas bar, its name in the Ribbon or its
    heading in Classic.
 2. Pick **Add to Favourites**.
+
+Or find it by name: press **Ctrl+K**, type part of its name, and click the **☆** beside it
+([Find Tool](help:find_tool)).
 
 ## The Favourites bar
 
