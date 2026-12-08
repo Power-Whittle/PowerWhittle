@@ -121,10 +121,9 @@ impl Install {
         }
     }
 
-    /// How a Flatpak copy installs `version`: the bundle to download and the command that
-    /// installs it over this one.
-    pub fn flatpak_steps(version: &semver::Version) -> String {
-        let bundle = format!("powerwhittle-{version}-x86_64.flatpak");
+    /// How a Flatpak copy installs a release whose bundle is `bundle` (the release's
+    /// `.flatpak` file): the file to download and the command that installs it over this one.
+    pub fn flatpak_steps(bundle: &str) -> String {
         format!(
             "This copy of PowerWhittle is a Flatpak, which cannot replace itself. Download \
              {bundle} from the release page, then open it in your software centre, or run \
@@ -303,9 +302,9 @@ mod tests {
             flatpak.checks_at_startup(),
             "nothing else tells it of new versions"
         );
-        let steps = Install::flatpak_steps(&semver::Version::new(0, 6, 14));
+        let steps = Install::flatpak_steps("powerwhittle-release-3-x86_64.flatpak");
         assert!(
-            steps.contains("`flatpak install --user powerwhittle-0.6.14-x86_64.flatpak`"),
+            steps.contains("`flatpak install --user powerwhittle-release-3-x86_64.flatpak`"),
             "{steps}"
         );
         let mac = Install::detect(&probe("/Applications/x", "macos", NOTHING));

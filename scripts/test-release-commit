@@ -69,4 +69,13 @@ g tag v0.6.1 "$v061"
 work "after the last version"
 expect "" "untagged: all tagged" untagged
 
+# release numbers: v2.0.0 counts as tagged, and Release 3 waits for its release-3 tag
+version 2.0.0 "chore: release 2"
+g tag v2.0.0 HEAD
+version 3.0.0 "chore: release 3"
+r3=$(g rev-parse HEAD)
+expect "3.0.0 $r3" "untagged: Release 3 after a v2.0.0 tag" untagged
+g tag release-3 "$r3"
+expect "" "untagged: a release-3 tag counts" untagged
+
 exit $failed

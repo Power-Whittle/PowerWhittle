@@ -1,7 +1,8 @@
 //! The name a copy of PowerWhittle shows people. Releases are numbered 1, 2, 3 and so on, with
 //! no dots: "Release 1". Inside, Cargo needs a semver version, so Release N is stored as
-//! `N.0.0` and only the first number ever changes; the git tag stays `vN.0.0`, which is what
-//! copies from before release numbers read to find something newer.
+//! `N.0.0` and only the first number ever changes. From Release 3 the git tag is `release-N`
+//! (Release 1 and 2 were `v1.0.0` and `v2.0.0`), and the download file names carry the same
+//! `release-N` (`scripts/release-tag`), so no dotted number shows anywhere people look.
 //!
 //! A copy that is not a release is named for the release it is heading toward: the nightly is
 //! "Release 2 - Nightly a1b2" and a copy built by hand "Release 2 - Test build a1b2", where
