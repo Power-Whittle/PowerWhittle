@@ -735,7 +735,12 @@ impl Shots {
     pub fn step(&mut self, app: &mut CutCraftApp, ctx: &egui::Context) {
         ctx.request_repaint();
         let now = ctx.input(|i| i.time);
-        let Some(&(name, setup)) = SCENES.get(self.scene) else {
+        let scenes = if std::env::var_os("REPRO859").is_some() {
+            REPRO
+        } else {
+            SCENES
+        };
+        let Some(&(name, setup)) = scenes.get(self.scene) else {
             std::process::exit(0);
         };
         let Some(since) = self.since else {
@@ -745,6 +750,9 @@ impl Shots {
                 egui::ThemePreference::Light
             });
             setup(app, ctx);
+            if std::env::var_os("REPRO859").is_some() {
+                repro_report(app, name);
+            }
             self.since = Some(now);
             return;
         };
@@ -1210,6 +1218,173 @@ fn height_taller(app: &mut CutCraftApp, _: &egui::Context) {
         let _ = app.apply("component_properties", &params);
     }
     app.status.set_message("Shape height 180%");
+}
+
+// ---- scratch: #859 repro (uncommitted) ----
+
+fn repro_orbit(x: f64, y: f64, z: f64) -> crate::view3d::Orbit {
+    crate::view3d::Orbit::facing(powerwhittle_core::glam::DVec3::new(x, y, z))
+}
+
+/// Ray's job: 16 x 11 x 0.75 in, a shield outline cut out with a 1/4" end mill, text v-carved.
+const REPRO: &[Scene] = &[
+    ("iso", repro_job),
+    ("top", |app, _| app.orbit = crate::view3d::Orbit::TOP),
+    ("below", |app, _| app.orbit = repro_orbit(0.2, -0.6, -1.0)),
+    ("below-like-ray", |app, _| {
+        app.orbit = repro_orbit(0.25, -1.0, -0.3);
+    }),
+    ("waste-removed-below", |app, _| {
+        let o = app.doc.job.area().min;
+        let removed = app.preview.material.as_mut().map_or(0, |m| {
+            // outside the preview's area (the sheet round it), then the waste in it
+            let outside = m.remove_piece(o + Point::new(8.0, 8.0));
+            eprintln!("REPRO removed at (8, 8): {outside}");
+            m.remove_piece(o + Point::new(44.0, 139.7))
+        });
+        eprintln!("REPRO removed {removed} cells");
+        app.preview_changed();
+        app.orbit = repro_orbit(0.2, -0.6, -1.0);
+    }),
+    ("waste-removed-below-like-ray", |app, _| {
+        app.orbit = repro_orbit(0.25, -1.0, -0.3);
+    }),
+    ("waste-removed-iso", |app, _| {
+        app.orbit = crate::view3d::Orbit::default();
+    }),
+    ("waste-removed-top", |app, _| {
+        app.orbit = crate::view3d::Orbit::TOP
+    }),
+];
+
+fn repro_env(name: &str, default: f64) -> f64 {
+    std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
+}
+
+fn repro_job(app: &mut CutCraftApp, ctx: &egui::Context) {
+    app.invoke(ctx, "new");
+    app.job_setup_ok();
+    app.doc.job.width = 16.0 * 25.4;
+    app.doc.job.height = 11.0 * 25.4;
+    app.doc.job.thickness = repro_env("REPRO_THICK", 0.75 * 25.4);
+    if std::env::var("REPRO_MM").is_err() {
+        app.doc.job.units = powerwhittle_core::document::Units::Inch;
+    }
+    let o = app.doc.job.area().min;
+    let (cx, cy, a, b) = (203.2, 139.7, 150.0, 85.0);
+    // a rounded, shield-ish outline: a superellipse with a notch top centre
+    let points: Vec<serde_json::Value> = (0..96)
+        .map(|i| {
+            let t = f64::from(i) / 96.0 * std::f64::consts::TAU;
+            let (c, s) = (t.cos(), t.sin());
+            let x = a * c.signum() * c.abs().powf(0.35);
+            let mut y = b * s.signum() * s.abs().powf(0.35);
+            if y > 0.0 && x.abs() < 30.0 {
+                y -= 12.0 * (1.0 - x.abs() / 30.0);
+            }
+            serde_json::json!({ "x": o.x + cx + x, "y": o.y + cy + y })
+        })
+        .collect();
+    let r = app.apply(
+        "draw_polyline",
+        &serde_json::json!({ "points": points, "closed": true }),
+    );
+    eprintln!("REPRO outline: {r:?}");
+    let outline = app.doc.pick(o + Point::new(cx + a, cy), 3.0);
+    eprintln!("REPRO outline picked: {outline:?}");
+    app.doc.selection = outline.into_iter().collect();
+    let depth = repro_env("REPRO_DEPTH", app.doc.job.thickness);
+    let tabs = std::env::var("REPRO_TABS").unwrap_or_else(|_| "none".into());
+    let diameter = repro_env("REPRO_BIT", 6.35);
+    if let Some(mut params) = app
+        .registry
+        .get("profile_toolpath")
+        .map(powerwhittle_core::DynCommand::default_params)
+    {
+        params["name"] = "cutout".into();
+        params["depth"] = depth.into();
+        params["tabs"] = tabs.clone().into();
+        params["tool"]["name"] = "1/4\" End Mill".into();
+        params["tool"]["diameter"] = diameter.into();
+        params["tool"]["pass_depth"] = 6.35.into();
+        let r = app.apply("profile_toolpath", &params);
+        eprintln!("REPRO profile depth {depth} tabs {tabs} bit {diameter}: {r:?}");
+    }
+    app.doc.selection.clear();
+    if let Some(mut params) = app
+        .registry
+        .get("draw_text")
+        .map(powerwhittle_core::DynCommand::default_params)
+    {
+        params["text"] = "Bennett Post 382".into();
+        params["height"] = 28.0.into();
+        params["anchor"] = serde_json::json!({ "x": o.x + cx - 120.0, "y": o.y + cy - 10.0 });
+        let r = app.apply("draw_text", &params);
+        eprintln!("REPRO text: {r:?}, selected {}", app.doc.selection.len());
+    }
+    if let Some(mut params) = app
+        .registry
+        .get("vcarve_engrave_toolpath")
+        .map(powerwhittle_core::DynCommand::default_params)
+    {
+        params["name"] = "engrave".into();
+        let r = app.apply("vcarve_engrave_toolpath", &params);
+        eprintln!("REPRO engrave: {r:?}");
+    }
+    app.doc.selection.clear();
+    eprintln!("REPRO toolpaths: {}", app.doc.toolpaths.len());
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "scratch"
+    )]
+    {
+        app.display.detail = repro_env("REPRO_DETAIL", 50.0) as u8;
+    }
+    app.display.animate_preview = false;
+    if std::env::var_os("REPRO_PAINT").is_some() {
+        // as Ray's: a black sign, each toolpath's cut in its own colour
+        app.doc.job.colour = [25, 25, 25];
+        app.doc.job.machined_area = powerwhittle_core::document::MachinedArea::ToolpathColor;
+    }
+    app.form = None;
+    app.invoke(ctx, "preview_all_toolpaths");
+    app.view = View::ThreeD;
+    app.orbit = crate::view3d::Orbit::default();
+    app.framing = crate::view3d::Framing::default();
+}
+
+/// What the preview's material holds: the part's cells, the kerf's, the waste's.
+fn repro_report(app: &CutCraftApp, when: &str) {
+    let Some(m) = &app.preview.material else {
+        eprintln!("REPRO {when}: no preview material");
+        return;
+    };
+    let (mut nan, mut through, mut near, mut solid) = (0, 0, 0, 0);
+    for &h in &m.heights {
+        if h.is_nan() {
+            nan += 1;
+        } else if m.through(h) {
+            through += 1;
+        } else if h < m.bottom + 0.05 {
+            near += 1;
+        } else {
+            solid += 1;
+        }
+    }
+    let lowest = m
+        .heights
+        .iter()
+        .copied()
+        .filter(|h| !h.is_nan())
+        .fold(f64::INFINITY, f64::min);
+    eprintln!(
+        "REPRO {when}: {}x{} cells of {:.4} mm at {:?}, bottom {}, lowest {lowest}, nan {nan}, through {through}, near-bottom-not-through {near}, solid {solid}, block sides {}",
+        m.columns, m.rows, m.cell, m.origin, m.bottom, app.display.material_block
+    );
 }
 
 #[cfg(test)]
