@@ -129,6 +129,6 @@ cp -a "$rpmroot/root/." %{buildroot}/
 /usr/share/icons/hicolor/*/apps/family.yax.CutCraft.*
 EOF
 rpmbuild -bb --quiet --define "_topdir $rpmroot/build" --define "_rpmdir $PWD/dist" \
-    --define "_build_name_fmt %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm" \
+    --define "_build_name_fmt %%{NAME}-${label}-%%{RELEASE}.%%{ARCH}.rpm" \
     "$rpmroot/powerwhittle.spec"
 ls -l "dist/powerwhittle_${label}_amd64.deb" "dist/powerwhittle-${label}-1.x86_64.rpm"
