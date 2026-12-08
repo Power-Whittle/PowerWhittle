@@ -782,7 +782,7 @@ pub fn variables(doc: &Document, ctx: &Context) -> Vec<Variable> {
     );
 
     // Document Variables
-    for (name, value) in &doc.variables {
+    for (name, value) in &doc.variable_values() {
         add(
             "Document Variables",
             "",

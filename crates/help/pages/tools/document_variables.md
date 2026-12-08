@@ -1,11 +1,11 @@
 ---
-reviewed: 2026-12-01
-see-also: draw_text, notes, dimensions
+reviewed: 2026-12-08
+see-also: draw_text, notes, dimensions, number_fields
 ---
 
 ## Steps
 
-1. Variables are named numbers kept with the job, such as {thickness}, to use in any number box.
+1. Variables are named values kept with the job, such as `depth`, to use in any number box.
 
    ![Step 1](pictures/document_variables/step-1.png)
 
@@ -13,6 +13,34 @@ see-also: draw_text, notes, dimensions
 
    ![Step 2](pictures/document_variables/step-2.png)
 
-3. Add a name and a value. Type {name} in a number box to use it; change it here and every box using it follows.
+3. Add a name and a value. Type the name in a number box to use it, alone or in a sum:
+   `depth`, `depth/2` or `depth + 1.5`.
 
    ![Step 3](pictures/document_variables/step-3.png)
+
+## A value can be a sum
+
+A value need not be a plain number. It can add, take away, multiply and divide (`+ - * /`,
+with brackets), using the material and your other variables:
+
+| Name | Value | Comes to, on 18 mm material |
+|---|---|---|
+| `depth` | `thickness - 2` | 16 |
+| `pocket` | `depth / 2` | 8 |
+| `margin` | `6` | 6 |
+| `inside` | `width - 2 * margin` | the width less 12 |
+
+The order of the list does not matter: each one is worked out from those it uses. A value
+that uses the material follows it, so after a change to the thickness in Job Setup, `depth`
+is 2 less than the new thickness.
+
+`width`, `height` and `thickness` (or **W**, **H**, **T**) are the material's, and `pi` is
+π, so a variable can't have those names. Two variables that use each other (`a` is `b + 1`
+and `b` is `a * 2`) can't be worked out, and **Apply** says so, as it does for a name that
+isn't a variable.
+
+## When a variable changes
+
+A sum in a number box is worked out when you press Enter, and the box keeps the number. So
+changing a variable here changes the boxes you fill in after, not those already done. Notes
+are different: `{{var.depth}}` in [Notes](help:notes) always shows the value as it is now.

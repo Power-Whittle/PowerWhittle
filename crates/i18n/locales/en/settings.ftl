@@ -3684,17 +3684,21 @@ setting-fades-in-round-an-oval-e96ff4 = Fades in round an oval, like an old port
 setting-how-far-in-the-fade-b63d4c = How far in the fade reaches, as a percentage of the picture's shorter side
 
 ## Document Variables (document_variables)
-setting-named-values-kept-with-the-e58da6 =
+setting-named-values-kept-with-the-9a22a0 =
     Named values kept with the job. Make them here: add a row, give it a name and a value,
-    then Apply. Use one in any number field by typing its name in braces, alone or in a
-    sum: {"{"}depth{"}"}, {"{"}depth{"}"}/2 or {"{"}width{"}"} + 10. The sum is worked out when it is entered, so
-    changing a variable here changes the fields filled in after, not those already done.
-    A name starts with a letter, then letters, digits or _.
+    then Apply. A value can be a number or a sum using the material and other variables:
+    thickness - 2, depth / 2 or width - 2 * margin, with + - * / and brackets. Use one in any
+    number field by typing its name, alone or in a sum: depth, depth/2 or depth + 1.5. A sum
+    in a field is worked out when it is entered, so changing a variable here changes the
+    fields filled in after, not those already done. A name starts with a letter, then
+    letters, digits or _; the material's own names (t, w, h, width, thickness, pi…) are taken.
 setting-variables-96f062 = Variables
 setting-every-variable-one-taken-off-f98cc9 = Every variable; one taken off the list is deleted
-setting-what-you-type-in-braces-c8fa6c = What you type in braces to use it, such as depth for {"{"}depth{"}"}
+setting-what-you-type-to-use-d14c81 = What you type to use it, such as depth
 setting-value-47f96a = Value
-setting-the-number-it-stands-for-e752e4 = The number it stands for wherever it is used
+setting-a-number-or-a-sum-1518bd =
+    A number, or a sum of numbers, other variables and thickness, width or height: 6,
+    thickness - 2 or depth / 2
 
 ## Preview Colors (materials)
 setting-what-the-3d-view-shows-dce2dc =

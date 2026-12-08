@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-08
 see-also: document_variables, setup_material, getting_started, keyboard_shortcuts
 icon: diagrams/size_wh.svg
 ---
@@ -49,8 +49,10 @@ elsewhere) and the answer takes its place.
 - **I** turns millimetres into inches, for an inch job: type `6*I` for 6 mm (0.236 in).
 - `'` after a number: feet, for an inch job. Type `3'` for three feet (36 in), or `2'+10`
   for two feet ten.
-- **{name}**: a [document variable](help:document_variables) you set up, such as
-  `{depth}`.
+- **Words**: `width`, `height` and `thickness` work as well as their letters, and `pi` as
+  well as **P**: `thickness - 3` reads better than `T-3`.
+- A [document variable](help:document_variables) you set up, by its name: `depth`, or
+  `depth/2`. (Older jobs may show `{depth}`; that still works.)
 
 If a sum can't be worked out, the field keeps what it had, so a slip never sets a
 setting to nonsense.

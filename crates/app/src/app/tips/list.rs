@@ -488,9 +488,9 @@ pub(in super::super) const TIPS: &[Tip] = &[
     tool(
         Area::Drawing,
         "document_variables",
-        "Use one value in many places: make a **Document Variable** such as `depth`, then type \
-         `{depth}` or `{depth}/2` in any number field. Fields filled in earlier keep their \
-         numbers.",
+        "Use one value in many places: make a **Document Variable** such as `depth`, even a sum \
+         like `thickness - 2`, then type `depth` or `depth/2` in any number field. Fields filled \
+         in earlier keep their numbers.",
     ),
     tool(
         Area::Drawing,
