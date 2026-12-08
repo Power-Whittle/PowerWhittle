@@ -212,7 +212,14 @@ pub(super) fn list_row(
     let (rect, response) =
         ui.allocate_exact_size(egui::vec2(width, row * 1.12), egui::Sense::click());
     let visuals = ui.style().interact_selectable(&response, picked);
-    if picked || response.hovered() {
+    if picked {
+        // the page open: a birch board with a walnut edge, the welcome's woods
+        ui.painter()
+            .rect_filled(rect, 6.0, super::chrome::BIRCH.gamma_multiply(0.38));
+        let edge = egui::Rect::from_min_size(rect.min, egui::vec2(3.0, rect.height()))
+            .shrink2(egui::vec2(0.0, 4.0));
+        ui.painter().rect_filled(edge, 1.5, super::chrome::WALNUT);
+    } else if response.hovered() {
         ui.painter()
             .rect_filled(rect, 6.0, visuals.weak_bg_fill.gamma_multiply(0.9));
     }

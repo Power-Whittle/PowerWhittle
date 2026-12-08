@@ -198,7 +198,7 @@ fn answer_buttons(ui: &mut egui::Ui) -> Option<Answer> {
         let buttons = [
             (
                 Answer::Use,
-                super::chrome::primary(ui, tr!("new-settings-use")),
+                super::chrome::walnut(tr!("new-settings-use")),
                 tr!("new-settings-use.tooltip"),
             ),
             (

@@ -100,8 +100,8 @@ const TOUR: [(&str, &str); 3] = [
 ];
 
 /// Wood and chip colours: the art's birch and walnut, the icons' blue and magenta.
-const BIRCH: egui::Color32 = egui::Color32::from_rgb(0xd9, 0xb3, 0x82);
-const WALNUT: egui::Color32 = egui::Color32::from_rgb(0x6b, 0x45, 0x2a);
+const BIRCH: egui::Color32 = super::super::chrome::BIRCH;
+const WALNUT: egui::Color32 = super::super::chrome::WALNUT;
 const CHIPS: [egui::Color32; 5] = [
     BIRCH,
     egui::Color32::from_rgb(0xe8, 0xcf, 0xa8),
@@ -191,29 +191,40 @@ fn banner(ui: &mut egui::Ui, art: &str, width: f32) {
     );
 }
 
-/// How far along: a pocket carved in birch for each page, walnut-dark once reached, and
-/// "Question 2 of 5" beside them on the questions. The next pocket fills in as the page
-/// changes. Nothing here to drag: it only shows.
+/// How far along: a pocket carved in birch for each of the five questions, walnut-dark once
+/// answered, and "Question 2 of 5" beside them. None is carved on the welcome, all of them
+/// on the ticket; the next fills in as the page changes. Nothing here to drag: it only shows.
 #[expect(
     clippy::cast_precision_loss,
-    reason = "seven pages, a handful of points"
+    reason = "five questions, a handful of points"
 )]
 fn carved_progress(ui: &mut egui::Ui, step: Step) {
-    let pages = Step::ALL.len();
-    let reached = (step.index() + 1) as f32;
+    let questions = Step::ALL.len() - 2;
+    let reached = step.index().min(questions) as f32;
     let shown =
         ui.ctx()
             .animate_value_with_time(egui::Id::unique("welcome_progress"), reached, 0.45);
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        let words = question_of(step).map_or_else(String::new, |(question, questions)| {
+        let say = |question: usize| {
             tr!(
                 "welcome-question-of",
                 question = question,
                 questions = questions
             )
-        });
-        let words_width = ui.spacing().interact_size.x * 2.4;
+        };
+        let words = question_of(step).map_or_else(String::new, |(question, _)| say(question));
+        // room for the longest the words get, so the bar keeps one length on every page
+        let words_width = ui
+            .painter()
+            .layout_no_wrap(
+                say(questions),
+                egui::TextStyle::Small.resolve(ui.style()),
+                egui::Color32::WHITE,
+            )
+            .size()
+            .x
+            + ui.spacing().item_spacing.x * 2.0;
         let height = ui.spacing().interact_size.y * 0.42;
         let (rect, _) = ui.allocate_exact_size(
             egui::vec2(ui.available_width() - words_width, height),
@@ -221,14 +232,14 @@ fn carved_progress(ui: &mut egui::Ui, step: Step) {
         );
         let painter = ui.painter_at(rect);
         let gap = height * 0.6;
-        let each = (rect.width() - gap * (pages as f32 - 1.0)) / pages as f32;
-        for n in 0..pages {
+        let each = (rect.width() - gap * (questions as f32 - 1.0)) / questions as f32;
+        for n in 0..questions {
             let left = rect.left() + n as f32 * (each + gap);
             let pocket =
                 egui::Rect::from_min_size(egui::pos2(left, rect.top()), egui::vec2(each, height));
             let radius = height / 2.0;
             painter.rect_filled(pocket, radius, BIRCH.gamma_multiply(0.55));
-            // how much of this pocket is carved: whole once reached, filling as it is
+            // how much of this pocket is carved: whole once answered, filling as it is
             let carved = (shown - n as f32).clamp(0.0, 1.0);
             if carved > 0.001 {
                 let cut = egui::Rect::from_min_size(pocket.min, egui::vec2(each * carved, height));
@@ -239,7 +250,9 @@ fn carved_progress(ui: &mut egui::Ui, step: Step) {
             ui.ctx().request_repaint();
         }
         let label = egui::Label::new(egui::RichText::new(words).small().color(quiet(ui)));
-        ui.add_sized([words_width, height], label);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.add(label);
+        });
     });
 }
 
@@ -740,8 +753,7 @@ fn footer(ui: &mut egui::Ui, setup: &mut Setup) -> Option<Press> {
             let primary = |ui: &mut egui::Ui, words: String, enabled: bool| {
                 ui.add_enabled(
                     enabled,
-                    egui::Button::new(egui::RichText::new(words).strong())
-                        .fill(ui.visuals().selection.bg_fill)
+                    super::super::chrome::walnut(words)
                         .min_size(egui::vec2(ui.spacing().interact_size.x * 2.6, 0.0)),
                 )
             };

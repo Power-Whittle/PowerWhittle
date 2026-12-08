@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-07
+reviewed: 2026-12-08
 see-also: getting_started, interface_layout, settings, setup_material, bug_reports, post_processor_management
 icon: file/setup_material.png
 ---
@@ -12,8 +12,8 @@ them again: for a new machine, or if you set it up wrong the first time.
 
 ![The welcome: draw your design, shape it in 3D, preview the cut and send it](pictures/basics/welcome-1.png)
 
-Under each picture is a row of pockets, one for each page, carved dark as you reach it,
-with which question you are on beside them. **Next** (or Enter) moves on, **Back** goes back, and **Skip setup** at the foot leaves at any time.
+Under each picture is a row of five pockets, one for each question, carved dark as you
+answer it, with which question you are on beside them. **Next** (or Enter) moves on, **Back** goes back, and **Skip setup** at the foot leaves at any time.
 
 ## The five questions
 

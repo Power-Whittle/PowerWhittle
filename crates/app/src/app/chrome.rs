@@ -10,6 +10,19 @@ pub(super) fn primary(ui: &egui::Ui, text: impl Into<String>) -> egui::Button<'s
     egui::Button::new(egui::RichText::new(text).strong()).fill(ui.visuals().selection.bg_fill)
 }
 
+/// The welcome's dark wood: the main button, the carved progress, a picked page's mark.
+pub(super) const WALNUT: egui::Color32 = egui::Color32::from_rgb(0x6b, 0x45, 0x2a);
+/// The welcome's light wood.
+pub(super) const BIRCH: egui::Color32 = egui::Color32::from_rgb(0xd9, 0xb3, 0x82);
+
+/// The one button a welcome or new-settings window wants pressed: walnut, its words light.
+pub(super) fn walnut(text: impl Into<String>) -> egui::Button<'static> {
+    let words = egui::RichText::new(text)
+        .strong()
+        .color(egui::Color32::from_rgb(0xfa, 0xf3, 0xe8));
+    egui::Button::new(words).fill(WALNUT)
+}
+
 /// How long a screen, page or tab takes to fade in, in seconds.
 const FADE_SECONDS: f64 = 0.18;
 
