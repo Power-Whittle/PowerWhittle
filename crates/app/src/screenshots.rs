@@ -61,6 +61,8 @@ const SCENES: &[Scene] = &[
     ("rotary-wrap-bands-dark", |_, _| {}),
     // Help: Toolpaths ▸ Looking at the G-code
     ("view-gcode", view_gcode),
+    // Help: Document Variables, as a spreadsheet
+    ("document-variables", document_variables),
     // Help: Updates (one-click install and relaunch)
     ("update-offer", |app, _| {
         update_window(app, update_offer(Ok(())));
@@ -831,6 +833,28 @@ fn side_by_side(light: &egui::ColorImage, dark: &egui::ColorImage, half: u32) ->
     image::imageops::overlay(&mut both, &dark, i64::from(half + HALF_GAP), 0);
     let size = [both.width(), both.height()].map(|n| n as usize);
     egui::ColorImage::from_rgba_premultiplied(size, both.as_raw())
+}
+
+/// Variables chained from the material and each other, in their spreadsheet.
+fn document_variables(app: &mut CutCraftApp, _: &egui::Context) {
+    app.gcode_view = None;
+    app.form = None;
+    app.pages.set_pinned(super::Page::Toolpaths, false);
+    app.doc = powerwhittle_core::document::Document::default();
+    draw_shapes(app);
+    let variables = serde_json::json!({ "variables": [
+        { "name": "depth", "value": "thickness - 2" },
+        { "name": "pocket", "value": "depth / 2" },
+        { "name": "margin", "value": "6" },
+        { "name": "inside", "value": "width - 2 * margin" },
+        { "name": "X", "value": "3" },
+        { "name": "y", "value": "2" },
+        { "name": "Z", "value": "X + y" },
+        { "name": "A", "value": "Z + y" },
+    ]});
+    app.apply("document_variables", &variables)
+        .expect("the variables work out");
+    app.open_variables();
 }
 
 /// A new job with shapes drawn on it, the Design tab open.

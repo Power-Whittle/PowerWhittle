@@ -147,6 +147,7 @@ mod turn_rings;
 mod turning;
 mod units_ask;
 mod updates;
+mod variables_window;
 mod view_modes;
 mod views;
 mod views_drawn;
@@ -865,6 +866,8 @@ pub(crate) struct CutCraftApp {
     guide_props: Option<GuideProps>,
     /// Machine ▸ Tool Changer…: the active machine's holders loaded from the tools.
     tool_changer_window: bool,
+    /// Design ▸ Document Variables: the spreadsheet of the job's variables, while open.
+    variables_window: Option<variables_window::Draft>,
     /// Import Into Selected Shape's drawing and its window, while it is open.
     fit_import: Option<fit_import::FitImport>,
     /// Measure / Inspect's last result, shown in its form while the tool is on.

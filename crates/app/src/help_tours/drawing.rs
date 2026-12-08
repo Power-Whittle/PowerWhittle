@@ -505,7 +505,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "document_variables",
         steps: &[
             Step {
-                caption: "Variables are named numbers kept with the job, such as {thickness}, to use in any number box.",
+                caption: "Variables are named values kept with the job, such as `depth`, to use in any number box.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     shapes_none(app);
@@ -519,7 +519,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:document_variables"),
             },
             Step {
-                caption: "Add a name and a value. Type {name} in a number box to use it; change it here and every box using it follows.",
+                caption: "Press **+ Add variable**: give it a name, then a number or a formula such as \
+                          `thickness - 2`. Type the name in any number box to use it.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "document_variables");
                 },

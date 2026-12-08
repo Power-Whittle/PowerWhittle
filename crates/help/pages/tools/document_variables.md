@@ -13,8 +13,10 @@ see-also: draw_text, notes, dimensions, number_fields
 
    ![Step 2](pictures/document_variables/step-2.png)
 
-3. Add a name and a value. Type the name in a number box to use it, alone or in a sum:
-   `depth`, `depth/2` or `depth + 1.5`.
+3. Press **+ Add variable**: give it a name, then a number or a formula such as
+   `thickness - 2`. Type the name in any number box to use it, alone or in a sum: `depth`,
+   `depth/2` or `depth + 1.5`. Each row shows what it comes to as you type, and the job keeps
+   the variables once every row works out.
 
    ![Step 3](pictures/document_variables/step-3.png)
 
