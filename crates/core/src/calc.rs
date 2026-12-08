@@ -165,6 +165,42 @@ fn variable(name: &str, v: &Values) -> Option<f64> {
     })
 }
 
+/// `formula` with each whole name in `renames` (any case, braced or not) made the new one.
+/// A number's own digits, and a name that only starts like one, are let be.
+pub fn rename_in(formula: &str, renames: &[(&str, &str)]) -> String {
+    let mut out = String::new();
+    let mut chars = formula.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c.is_ascii_alphabetic() {
+            let mut word = String::from(c);
+            while let Some(&next) = chars.peek() {
+                if !(next.is_ascii_alphanumeric() || next == '_') {
+                    break;
+                }
+                word.push(next);
+                chars.next();
+            }
+            let now = renames
+                .iter()
+                .find(|(was, _)| was.eq_ignore_ascii_case(&word))
+                .map_or(word.as_str(), |(_, now)| now);
+            out.push_str(now);
+        } else if c.is_ascii_digit() || c == '.' {
+            out.push(c);
+            while let Some(&next) = chars.peek() {
+                if !(next.is_ascii_alphanumeric() || next == '.') {
+                    break;
+                }
+                out.push(next);
+                chars.next();
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Whether `name` is one of the material's words or π (`width`, `height`, `thickness`,
 /// `pi`), so a document variable cannot have it. The single letters are free: a variable
 /// named `x` or `t` is used in place of the material's.

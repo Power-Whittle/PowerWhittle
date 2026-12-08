@@ -599,6 +599,10 @@ impl Registry {
         if let Some(selector) = settings.get("selector") {
             fresh.params["selector"] = selector.clone();
         }
+        // the sums typed in its boxes, which its own settings do not keep
+        if let Some(sums) = settings.get(crate::formulas::KEY) {
+            fresh.params[crate::formulas::KEY] = sums.clone();
+        }
         // its preview colour and notes are the toolpath's own, not its settings
         for key in crate::toolpath::OWN_PARAMS {
             if let Some(kept) = toolpath.params.get(key) {

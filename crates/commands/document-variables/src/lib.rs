@@ -48,6 +48,10 @@ fn number_or_sum<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Er
 pub struct Params {
     /// Every variable; one taken off the list is deleted
     pub variables: Vec<Variable>,
+    /// Variables renamed (was, now): the sums in toolpath boxes that use one are given the new
+    /// name
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub renames: Vec<(String, String)>,
 }
 
 impl Command for DocumentVariables {
@@ -77,7 +81,10 @@ impl Command for DocumentVariables {
                     .unwrap_or_else(|| value.to_string()),
             })
             .collect();
-        Params { variables }
+        Params {
+            variables,
+            renames: Vec::new(),
+        }
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
@@ -114,6 +121,21 @@ impl Command for DocumentVariables {
         let mut c = Change::builder(doc);
         c.set_variables(values);
         c.set_variable_sums(sums);
+        // a toolpath box holding a sum of a renamed variable follows the rename
+        let renames: Vec<(&str, &str)> = (p.renames.iter())
+            .map(|(was, now)| (was.as_str(), now.as_str()))
+            .collect();
+        if !renames.is_empty() {
+            for (&id, toolpath) in &doc.toolpaths {
+                if let Some(params) =
+                    powerwhittle_core::formulas::renamed(&toolpath.params, &renames)
+                {
+                    let mut fresh = toolpath.clone();
+                    fresh.params = params;
+                    c.replace_toolpath(id, fresh);
+                }
+            }
+        }
         Ok(c.finish())
     }
 }
@@ -133,6 +155,7 @@ mod tests {
     fn with_depth() -> Document {
         after::<DocumentVariables>(&Params {
             variables: vec![var("depth", "6")],
+            ..Params::default()
         })
     }
 
@@ -142,6 +165,7 @@ mod tests {
     fn keeps_the_variables_with_the_job() {
         let doc = after::<DocumentVariables>(&Params {
             variables: vec![var(" depth ", "6"), var("pass_2", "1.5")],
+            ..Params::default()
         });
         assert_eq!(doc.variables["depth"], 6.0);
         assert_eq!(doc.variables["pass_2"], 1.5);
@@ -156,6 +180,7 @@ mod tests {
     fn a_variable_can_be_a_sum_of_the_material_and_other_variables() {
         let doc = after::<DocumentVariables>(&Params {
             variables: vec![var("pocket", "depth / 2"), var("depth", "thickness - 2")],
+            ..Params::default()
         });
         let t = doc.job.thickness / doc.job.units.per();
         assert_eq!(doc.variables["depth"], t - 2.0);
@@ -170,6 +195,7 @@ mod tests {
     fn a_sum_on_the_material_follows_a_new_thickness() {
         let mut doc = after::<DocumentVariables>(&Params {
             variables: vec![var("depth", "thickness - 2")],
+            ..Params::default()
         });
         doc.job.thickness = 30.0 * doc.job.units.per();
         assert_eq!(doc.variable_values()["depth"], 28.0);
@@ -179,11 +205,13 @@ mod tests {
     fn undo_takes_back_the_sums_too() {
         let mut doc = after::<DocumentVariables>(&Params {
             variables: vec![var("depth", "6")],
+            ..Params::default()
         });
         let change = DocumentVariables::run(
             &doc,
             &Params {
                 variables: vec![var("depth", "thickness / 3")],
+                ..Params::default()
             },
         )
         .unwrap();
@@ -208,17 +236,20 @@ mod tests {
         for bad in ["2nd", "a b", "", "x-y"] {
             let why = rejection::<DocumentVariables>(&Params {
                 variables: vec![var(bad, "1")],
+                ..Params::default()
             });
             assert!(why.contains("starts with a letter"), "{bad}: {why}");
         }
         for taken in ["Width", "thickness", "pi"] {
             let why = rejection::<DocumentVariables>(&Params {
                 variables: vec![var(taken, "1")],
+                ..Params::default()
             });
             assert!(why.contains("already means"), "{taken}: {why}");
         }
         let twice = rejection::<DocumentVariables>(&Params {
             variables: vec![var("d", "1"), var("D", "2")],
+            ..Params::default()
         });
         assert!(twice.contains("named twice"));
     }
@@ -227,10 +258,12 @@ mod tests {
     fn a_sum_that_cannot_be_worked_out_is_refused_with_why() {
         let looped = rejection::<DocumentVariables>(&Params {
             variables: vec![var("a", "b + 1"), var("b", "a * 2")],
+            ..Params::default()
         });
         assert!(looped.contains("each other"), "{looped}");
         let typo = rejection::<DocumentVariables>(&Params {
             variables: vec![var("depth", "6"), var("half", "dpeth / 2")],
+            ..Params::default()
         });
         assert!(typo.contains("dpeth"), "{typo}");
     }

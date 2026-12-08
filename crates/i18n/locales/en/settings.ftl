@@ -3700,6 +3700,10 @@ setting-value-47f96a = Value
 setting-a-number-or-a-sum-1518bd =
     A number, or a sum of numbers, other variables and thickness, width or height: 6,
     thickness - 2 or depth / 2
+setting-renames-bfec80 = Renames
+setting-variables-renamed-was-now-the-4f810d =
+    Variables renamed (was, now): the sums in toolpath boxes that use one are given the new
+    name
 
 ## Preview Colors (materials)
 setting-what-the-3d-view-shows-dce2dc =

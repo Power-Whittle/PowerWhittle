@@ -147,9 +147,8 @@ fn typing_in_a_box_offers_the_names_that_fit_and_a_chip_click_puts_one_in() {
     let d = b.step(vec![]);
     let d = b.step(click(d.field.center()));
     assert!(
-        Box::text_at(&d, "depth").is_some(),
-        "every name offered: {:?}",
-        d.texts
+        Box::text_at(&d, "depth").is_none(),
+        "no chips before a name is typed, so the field below stays clear"
     );
     let d = b.step(vec![egui::Event::Text("dep".into())]);
     let chip = Box::text_at(&d, "depth").expect("depth fits what is typed");
@@ -211,4 +210,17 @@ fn the_name_being_typed_is_the_last_word() {
     assert_eq!(last_word(""), "");
     assert_eq!(with_last_word("depth / do", "dowel"), "depth / dowel");
     assert_eq!(with_last_word("2 * ", "depth"), "2 * depth");
+}
+
+#[test]
+fn clicked_in_and_out_the_value_is_untouched() {
+    // 5 mm shown in inches: rewritten from its text it would be 4.99999 mm
+    let five_mm = 5.0 / 25.4;
+    let mut b = Box::new(five_mm, None);
+    let d = b.step(vec![]);
+    b.step(click(d.field.center()));
+    b.step(key(egui::Key::Tab));
+    assert_eq!(b.value.to_bits(), five_mm.to_bits());
+    assert!(!b.changed);
+    assert_eq!(b.typed, None);
 }

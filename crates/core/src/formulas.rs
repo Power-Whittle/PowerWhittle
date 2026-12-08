@@ -119,16 +119,41 @@ pub fn following(doc: &Document, mut change: Change) -> Change {
     change
 }
 
-/// `change` with the sums remembered in `params` kept on each toolpath it makes or remakes
-/// (a command keeps only its own settings), and none kept when `params` has none.
-pub fn onto_toolpaths(params: &Value, mut change: Change) -> Change {
+/// `params` with each remembered sum using a renamed variable (`renames`: was, now) using the
+/// new name, or `None` when none uses one.
+pub fn renamed(params: &Value, renames: &[(&str, &str)]) -> Option<Value> {
+    let kept = params.get(KEY)?.as_object()?;
+    let mut fresh = params.clone();
+    let mut changed = false;
+    for (key, f) in kept {
+        let Some(sum) = f["sum"].as_str() else {
+            continue;
+        };
+        let now = crate::calc::rename_in(sum, renames);
+        if now != sum {
+            fresh[KEY][key.as_str()]["sum"] = Value::from(now);
+            changed = true;
+        }
+    }
+    changed.then_some(fresh)
+}
+
+/// `change`, made by command `id` from `params`, with the sums remembered in `params` kept on
+/// each toolpath it makes or makes again (a command keeps only its own settings), and none
+/// when `params` has none. Toolpaths of other commands it changes keep their own.
+pub fn onto_toolpaths(id: &str, params: &Value, mut change: Change) -> Change {
     let kept = params.get(KEY).cloned();
     for edit in &mut change.edits {
         let toolpath = match edit {
             Edit::AddToolpath { toolpath, .. } => toolpath,
+            // Calculate on a toolpath already made: made again in its place
             Edit::ReplaceToolpath { after, .. } => after,
             _ => continue,
         };
+        // only what this command makes: another's toolpaths shown, hidden or renamed keep theirs
+        if toolpath.strategy != id {
+            continue;
+        }
         let Some(o) = toolpath.params.as_object_mut() else {
             continue;
         };

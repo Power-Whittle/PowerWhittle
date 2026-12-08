@@ -297,6 +297,8 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
 #[derive(Clone, Default)]
 struct Typing {
     text: String,
+    /// What it started from: left as it was, the value is not touched.
+    from: String,
     focus: bool,
     select_all: bool,
     chips: Option<egui::Rect>,
@@ -317,6 +319,7 @@ fn start_typing(
         .clone()
         .unwrap_or_else(|| trimmed_value(value, places));
     let state = Typing {
+        from: text.clone(),
         text,
         focus: true,
         select_all: true,
@@ -404,6 +407,10 @@ fn typed_box<N: Numeric>(
             return response;
         }
         ui.data_mut(|d| d.remove::<Typing>(key));
+        // clicked in and out: no change, not even the places shown rounded off
+        if state.text == state.from {
+            return response;
+        }
         let parsed = match parse {
             Some(p) => p(&state.text),
             None => state.text.trim().parse().ok(),
@@ -422,7 +429,7 @@ fn typed_box<N: Numeric>(
 }
 
 /// Under the box being typed in: a chip for each name that starts as the word being typed
-/// at the end does (all of them while none is), its value beside it. Where they were drawn
+/// at the end does, its value beside it. Where they were drawn
 /// goes in `drawn`; the name of the one clicked.
 fn chips(
     ui: &egui::Ui,
@@ -433,6 +440,10 @@ fn chips(
     drawn: &mut Option<egui::Rect>,
 ) -> Option<String> {
     let word = last_word(text).to_ascii_lowercase();
+    // only once a name is being typed: a click in the box leaves the fields below it clear
+    if word.is_empty() {
+        return None;
+    }
     let fitting: Vec<&(String, String)> = names
         .iter()
         .filter(|(n, _)| {

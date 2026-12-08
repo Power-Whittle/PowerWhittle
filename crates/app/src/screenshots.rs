@@ -63,6 +63,7 @@ const SCENES: &[Scene] = &[
     ("view-gcode", view_gcode),
     // Help: Document Variables, as a spreadsheet
     ("document-variables", document_variables),
+    ("number-box-sum", number_box_sum),
     // Help: Updates (one-click install and relaunch)
     ("update-offer", |app, _| {
         update_window(app, update_offer(Ok(())));
@@ -855,6 +856,24 @@ fn document_variables(app: &mut CutCraftApp, _: &egui::Context) {
     app.apply("document_variables", &variables)
         .expect("the variables work out");
     app.open_variables();
+}
+
+/// A profile toolpath's form whose Cut Depth box holds a sum of a document variable: its ƒ.
+fn number_box_sum(app: &mut CutCraftApp, ctx: &egui::Context) {
+    app.variables_window = None;
+    app.doc.selection = app.doc.vectors.keys().copied().take(1).collect();
+    app.invoke(ctx, "profile_toolpath");
+    if let Some(form) = app.form.as_mut() {
+        let pocket = app.doc.variables.get("pocket").copied().unwrap_or(8.0);
+        form.params["depth"] = serde_json::json!(pocket);
+        powerwhittle_core::formulas::set(
+            &mut form.params,
+            "depth",
+            Some("pocket"),
+            1.0,
+            app.doc.job.units,
+        );
+    }
 }
 
 /// A new job with shapes drawn on it, the Design tab open.

@@ -92,10 +92,119 @@ fn a_toolpath_whose_depth_box_holds_a_sum_follows_its_variable() {
     assert_eq!(t.params["depth"], 5.0);
     assert!(t.stale, "marked to recalculate");
     assert_eq!(t.moves, moves, "its cuts wait for Recalculate");
+    // recalculated, it keeps the sum and follows again
+    h.recalculate(id);
+    let t = &h.doc().toolpaths[&id];
+    assert!(!t.stale);
+    assert_eq!(
+        t.params[powerwhittle_core::formulas::KEY]["depth"]["sum"],
+        "depth / 2"
+    );
+    h.run("document_variables", &vars("12")).unwrap();
+    assert_eq!(h.doc().toolpaths[&id].params["depth"], 6.0);
+    assert!(h.doc().toolpaths[&id].stale);
     // made again with a plain number: nothing remembered
     let mut plain = h.opening_settings("profile_toolpath");
     plain["depth"] = serde_json::json!(4.0);
     h.run("profile_toolpath", &plain).unwrap();
     let last = h.doc().toolpaths.values().last().unwrap();
     assert!(last.params.get(powerwhittle_core::formulas::KEY).is_none());
+}
+
+#[test]
+fn renaming_a_variable_in_the_grid_carries_into_the_toolpath_sums_using_it() {
+    let mut h = Harness::new();
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "depth", "value": "6" }] }),
+    )
+    .unwrap();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    let mut params = h.opening_settings("profile_toolpath");
+    params["depth"] = serde_json::json!(3.0);
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "depth",
+        Some("depth / 2"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.run("profile_toolpath", &params).unwrap();
+    let id = *h.doc().toolpaths.keys().next().unwrap();
+    // depth renamed cut in the grid
+    let mut draft = super::super::variables_window::Draft::of(h.doc());
+    draft.rows[0].name = "cut".into();
+    let renamed = draft.params(h.doc()).expect("it works out");
+    h.run("document_variables", &renamed).unwrap();
+    let t = &h.doc().toolpaths[&id];
+    assert_eq!(
+        t.params[powerwhittle_core::formulas::KEY]["depth"]["sum"],
+        "cut / 2"
+    );
+    assert!(!t.stale, "the same number: nothing to recalculate");
+    // and it still follows
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "cut", "value": "10" }] }),
+    )
+    .unwrap();
+    assert_eq!(h.doc().toolpaths[&id].params["depth"], 5.0);
+}
+
+#[test]
+fn a_sum_typed_in_a_real_forms_box_is_kept_on_the_toolpath_and_shown_again() {
+    let mut h = Harness::new();
+    crate::marks::switch_on(&h.ctx);
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "depth", "value": "6" }] }),
+    )
+    .unwrap();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.app.invoke(&h.ctx, "profile_toolpath");
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    let field = crate::marks::get(&h.ctx, "field:depth").expect("the depth field");
+    // the box, left of its arrows on the right
+    let the_box = egui::pos2(field.right() - 40.0, field.center().y);
+    h.click(the_box, Modifiers::NONE);
+    h.frame(vec![]);
+    h.frame(vec![Event::Text("dep".into())]);
+    h.frame(vec![]);
+    let chip = h
+        .text_at("depth  6")
+        .expect("the depth chip, with its value");
+    h.click(chip, Modifiers::NONE);
+    h.frame(vec![]);
+    h.frame(vec![Event::Text(" / 2".into())]);
+    h.frame(vec![key(Key::Enter)]);
+    h.frame(vec![]);
+    assert_eq!(h.form_value("depth"), 3.0, "worked out in the form");
+    let calculate = h.text_at("Calculate").expect("Calculate");
+    h.click(calculate, Modifiers::NONE);
+    for _ in 0..4 {
+        h.frame(vec![]);
+    }
+    let (&id, t) = h.doc().toolpaths.iter().next().expect("made");
+    assert_eq!(
+        t.params[powerwhittle_core::formulas::KEY]["depth"]["sum"],
+        "depth / 2"
+    );
+    // opened again for editing, the box starts from the sum
+    h.app.form = None;
+    h.select_toolpath(id);
+    h.edit_toolpath();
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    assert_eq!(
+        h.app.form.as_ref().unwrap().params[powerwhittle_core::formulas::KEY]["depth"]["sum"],
+        "depth / 2",
+        "reopened, the form has the sum"
+    );
+    assert!(
+        h.text_at("ƒ").is_some(),
+        "the box is marked as holding a sum"
+    );
 }

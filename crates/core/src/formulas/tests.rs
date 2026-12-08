@@ -134,9 +134,42 @@ fn a_command_keeps_the_sums_its_boxes_were_given() {
     b.add_toolpath(pocket(json!({"cut_depth": 3.0})));
     let mut given = json!({"cut_depth": 3.0});
     set(&mut given, "cut_depth", Some("depth / 2"), 1.0, Units::Mm);
-    let change = onto_toolpaths(&given, b.finish());
+    let change = onto_toolpaths("pocket", &given, b.finish());
     let Edit::AddToolpath { toolpath, .. } = &change.edits[0] else {
         panic!("{:?}", change.edits[0]);
     };
     assert_eq!(toolpath.params[KEY]["cut_depth"]["sum"], "depth / 2");
+}
+
+#[test]
+fn another_commands_change_to_a_toolpath_leaves_its_sums_alone() {
+    let mut doc = Document::default();
+    let mut params = json!({"cut_depth": 3.0});
+    set(&mut params, "cut_depth", Some("depth / 2"), 1.0, Units::Mm);
+    let id = crate::document::EntityId(7);
+    doc.toolpaths.insert(id, pocket(params));
+    let mut hidden = doc.toolpaths[&id].clone();
+    hidden.visible = false;
+    hidden.params.as_object_mut().unwrap().remove(KEY);
+    let change = Change {
+        edits: vec![Edit::ReplaceToolpath {
+            id,
+            before: Box::new(doc.toolpaths[&id].clone()),
+            after: Box::new(hidden),
+        }],
+        ..Change::default()
+    };
+    // a show/hide's own settings hold no sums: the pocket is not its toolpath
+    let change = onto_toolpaths("show_toolpath_group", &json!({}), change);
+    let Edit::ReplaceToolpath { after, .. } = &change.edits[0] else {
+        panic!();
+    };
+    assert!(after.params.get(KEY).is_none(), "nothing stamped on it");
+    let mut given = json!({});
+    set(&mut given, "cut_depth", Some("9"), 1.0, Units::Mm);
+    let change = onto_toolpaths("show_toolpath_group", &given, change);
+    let Edit::ReplaceToolpath { after, .. } = &change.edits[0] else {
+        panic!();
+    };
+    assert!(after.params.get(KEY).is_none(), "nor another's sums");
 }

@@ -58,18 +58,23 @@ impl Draft {
         }
     }
 
-    /// The rows with every rename carried into the formulas: a formula using `depth` uses
-    /// `cut` once `depth` is renamed `cut`.
-    pub(crate) fn renamed(&self) -> Vec<(String, String)> {
-        let renames: Vec<(&str, &str)> = self
-            .rows
+    /// Each row renamed here: what it was, what it is now.
+    fn renames(&self) -> Vec<(&str, &str)> {
+        self.rows
             .iter()
             .filter_map(|r| {
                 let was = r.was.as_deref()?;
                 let now = r.name.trim();
                 (was != now && valid_name(now)).then_some((was, now))
             })
-            .collect();
+            .collect()
+    }
+
+    /// The rows with every rename carried into the formulas: a formula using `depth` uses
+    /// `cut` once `depth` is renamed `cut`.
+    pub(crate) fn renamed(&self) -> Vec<(String, String)> {
+        let renames = self.renames();
+        let renames: Vec<(&str, &str)> = renames.iter().map(|(w, n)| (*w, *n)).collect();
         self.rows
             .iter()
             .map(|r| {
@@ -121,7 +126,9 @@ impl Draft {
             .into_iter()
             .map(|(name, value)| serde_json::json!({ "name": name, "value": value }))
             .collect();
-        Some(serde_json::json!({ "variables": variables }))
+        // toolpath boxes holding a sum of a renamed one follow it
+        let renames = self.renames();
+        Some(serde_json::json!({ "variables": variables, "renames": renames }))
     }
 }
 
@@ -132,41 +139,7 @@ fn valid_name(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-/// `formula` with each whole name in `renames` (any case, braced or not) made the new one.
-/// A number's own digits, and a name that only starts like one, are let be.
-pub(crate) fn rename_in(formula: &str, renames: &[(&str, &str)]) -> String {
-    let mut out = String::new();
-    let mut chars = formula.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c.is_ascii_alphabetic() {
-            let mut word = String::from(c);
-            while let Some(&next) = chars.peek() {
-                if !(next.is_ascii_alphanumeric() || next == '_') {
-                    break;
-                }
-                word.push(next);
-                chars.next();
-            }
-            let now = renames
-                .iter()
-                .find(|(was, _)| was.eq_ignore_ascii_case(&word))
-                .map_or(word.as_str(), |(_, now)| now);
-            out.push_str(now);
-        } else if c.is_ascii_digit() || c == '.' {
-            out.push(c);
-            while let Some(&next) = chars.peek() {
-                if !(next.is_ascii_alphanumeric() || next == '.') {
-                    break;
-                }
-                out.push(next);
-                chars.next();
-            }
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}
+pub(crate) use powerwhittle_core::calc::rename_in;
 
 impl CutCraftApp {
     /// Design ▸ Document Variables: the spreadsheet, opened on the job's variables.
