@@ -496,7 +496,7 @@ impl CutCraftApp {
         let zone = pressed.and_then(|at| self.doc.keep_out_at(at));
         let selection_menu = || match (guide, node_target) {
             (Some(i), _) => gui::guide_menu(i, self.doc.guides[i].locked),
-            (None, Some(target)) => gui::node_menu(&self.doc, &target),
+            (None, Some(target)) => self.node_menu(&target),
             (None, None) => {
                 let mut items = zone.map_or_else(Vec::new, |(z, machine)| {
                     gui::keep_out_menu(&z.label(), machine, self.display.keep_out_labels)

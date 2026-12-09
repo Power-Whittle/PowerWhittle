@@ -102,6 +102,8 @@ const BY_NAME: &[(&str, ShortcutGroup)] = &[
     ("delete_items", ShortcutGroup::Edit),
     ("other_side", ShortcutGroup::Edit),
     ("span_", ShortcutGroup::Drawing),
+    ("_span", ShortcutGroup::Drawing),
+    ("tangency", ShortcutGroup::Drawing),
     ("node", ShortcutGroup::Drawing),
     ("point", ShortcutGroup::Drawing),
     ("handle", ShortcutGroup::Drawing),

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-09
 see-also: node_edit, insert_point, span_to_bezier, move_handle
 ---
 
@@ -20,6 +20,8 @@ smooth ([Move Handle](help:move_handle)).
 
 ## Good to know
 
-- Drag the handles to shape the curve either side.
+- Drag the handles, or the curves themselves ([Move Span](help:move_span)), to shape the curve
+  either side. The node stays smooth while **Keep Bezier Tangency** is ticked (right-click a
+  node); untick it, or hold **Alt**, to bend one side alone into a sharp corner.
 - To make a sharp corner again, convert the spans to lines with
   [Convert Span to Line](help:span_to_line).

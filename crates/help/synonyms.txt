@@ -91,3 +91,5 @@ backup, back up, backups, export settings, import settings, restore, save settin
 air cutting, cutting air, air removal, air moves, wasted passes, rest machining start depth, start depth from previous toolpath
 snap, snapping, object snap, osnap, snap to, constraint, constrain, auto constrain, keep joined
 gemini, google ai, api key, google key, ai key
+span, spans, segment, segments, side of a shape, curve segment, drag a curve, bend a curve
+tangency, keep tangency, keep bezier tangency, smooth node, tangent handles

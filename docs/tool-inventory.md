@@ -75,7 +75,7 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
 | Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
-| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ after 1.0 (no node editing yet) |
+| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | Node Edit's right-click ✅ (Insert / Delete Point, Smooth Point, Node Position, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction, Close with a Line, Edit Polyline, Keep Bezier Tangency); join is Join Vectors on the 2D selection's right-click menu |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
 item either runs a tool by id or is `run:<command>:<json>` (apply it with those params) or
@@ -646,10 +646,16 @@ say "not implemented yet".
     keep their bulge, Bézier handles follow); right-click a node or span for Insert Point,
     Delete Point, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction,
     Close With a Line, Smooth Point (the spans either side become Béziers with handles in
-    line through the node), Node Position... (Move Node's form, typed X / Y), Exit Node
-    Editing. A box round nodes of the selected vectors picks them (drawn filled; Shift adds)
-    and a drag of one moves them all (Move Nodes). Dragging control points or spans and
-    Keep Bezier Tangency are not done.
+    line through the node), Node Position... (Move Node's form, typed X / Y), Keep Bezier
+    Tangency (ticked, kept with the options), Exit Node Editing. A box round nodes of the
+    selected vectors picks them (drawn filled; Shift adds) and a drag of one moves them all
+    (Move Nodes). A Bézier span's control points (round handles) drag to bend it (Move
+    Handle; Shift turns in 15° steps). A span drags too (Move Span): a Bézier bends so the
+    grabbed point follows the pointer (both handles move, the nearer one most), an arc bends
+    through the pointer, a straight line moves whole with both its nodes. Keep Bezier
+    Tangency on: a handle or span dragged at a smooth node turns the handle across it to stay
+    in line, keeping its length; off (or Alt held) that handle stays put and the node becomes
+    a corner. Each drag is one undo step.
   - Text in a Box (Draw Text's other mode): the text scaled to fit a box at the anchor,
     inside a None / Normal / Wide margin, centred (dialog 279). Vertical Stretch (line space
     or characters to the box height) when the text fits the width, Horizontal Stretch (word

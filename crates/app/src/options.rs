@@ -199,6 +199,12 @@ pub struct Options {
     )]
     #[schemars(skip)]
     pub canvas_toolpaths: crate::bars::Place,
+    /// Node Edit's Keep Bezier Tangency (right-click a node): dragging a curve's handle or span
+    /// at a smooth node turns the handle across the node to stay in line. On to start with,
+    /// and for options saved before it was there.
+    #[serde(default = "on")]
+    #[schemars(skip)]
+    pub keep_bezier_tangency: bool,
 }
 
 /// Each tool page's favourite tools (and whole groups, as `group:<name>`), in the order
@@ -357,6 +363,7 @@ impl Default for Options {
             toolbars: Vec::new(),
             canvas_palette: crate::bars::Place::column(),
             canvas_toolpaths: crate::bars::Place::column(),
+            keep_bezier_tangency: true,
         }
     }
 }

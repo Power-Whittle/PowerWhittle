@@ -3128,6 +3128,16 @@ setting-move-only-this-side-alt-124ca3 =
     Move only this side (Alt held while dragging): the handle across the node stays put,
     so a smooth point becomes a corner
 
+## Move Span (move_span)
+setting-move-span-s-settings-which-0b75eb = Move Span's settings: which span, where it was grabbed, and where that point goes.
+setting-the-span-to-reshape-the-acd352 =
+    The span to reshape: the one of `vector` nearest `at` (where it was grabbed), within
+    `reach`
+setting-where-the-grabbed-point-goes-47f4d6 = Where the grabbed point goes
+setting-leave-the-handles-across-the-47e0b8 =
+    Leave the handles across the span's nodes where they are (Keep Bezier Tangency off, or
+    Alt held while dragging), so a smooth point at its ends becomes a corner
+
 ## Insert Point (insert_point)
 setting-where-a-node-editing-command-023736 =
     Where a node-editing command acts: the node or span of `vector` nearest `at`, within
