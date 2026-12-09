@@ -614,3 +614,43 @@ fn crossings_nearest_and_extension_snaps_carry_what_keeps_them() {
     assert_eq!((vector, at_end), (a, true));
     assert!((past - 5.0).abs() < 1e-9);
 }
+
+#[test]
+fn a_lined_up_snap_names_the_points_it_lines_up_with() {
+    // a square from (10, 10) to (30, 30)
+    let doc = document_with(vec![square(10.0, 10.0, 20.0)]);
+    let s = SnapOptions {
+        job_center_and_corners: false,
+        ..SnapOptions::default()
+    };
+    let hit = s.find(&doc, None, Point::new(30.4, 50.0), 1.0).unwrap();
+    assert_eq!(hit.kind, SnapKind::Aligned);
+    assert_eq!(hit.at, Point::new(30.0, 50.0));
+    let lit = s.lined_up_with(&doc, hit.at);
+    // straight below, the nearest point on that line: the square's top right corner
+    assert_eq!(lit, [Point::new(30.0, 30.0)]);
+    // level with the bottom, off to the right: the nearest point along that line
+    assert_eq!(
+        s.lined_up_with(&doc, Point::new(50.0, 10.0)),
+        [Point::new(30.0, 10.0)]
+    );
+    // of the middles and the centre on one line, the nearest
+    let lit = s.lined_up_with(&doc, Point::new(20.0, 60.0));
+    assert_eq!(
+        lit,
+        [Point::new(20.0, 30.0)],
+        "straight below only: {lit:?}"
+    );
+    let lit = s.lined_up_with(&doc, Point::new(50.0, 20.0));
+    assert_eq!(lit, [Point::new(30.0, 20.0)], "across only: {lit:?}");
+    let lit = s.lined_up_with(&doc, Point::new(70.0, 70.0));
+    assert!(lit.is_empty(), "nothing lines up: {lit:?}");
+    let off = SnapOptions {
+        smart_snapping: false,
+        ..s
+    };
+    assert!(
+        off.lined_up_with(&doc, hit.at).is_empty(),
+        "smart snapping off"
+    );
+}
