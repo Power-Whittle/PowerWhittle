@@ -2958,6 +2958,14 @@ setting-show-diameter-24e137 = Show diameter
 setting-arc-dimensions-the-diameter-instead-da90aa = Arc dimensions: the diameter instead of the radius
 setting-use-custom-text-467e4e = Use custom text
 setting-shown-instead-of-the-measurement-bdd352 = Shown instead of the measurement when not empty
+setting-text-along-the-line-16cebe = Text along the line
+setting-how-far-the-text-moves-c0e427 =
+    How far the text moves along the dimension line from its middle (round the arc for an
+    angle, along the leader for an arc). Past an extension line, the line runs on to it.
+setting-text-off-the-line-b83176 = Text off the line
+setting-how-far-the-text-moves-67550b =
+    How far the text moves away from the dimension line (outward for an angle). Far off,
+    a leader joins it to the dimension.
 
 ## Turn and Spin (turn_and_spin)
 setting-type-of-shape-91817b = Type of shape

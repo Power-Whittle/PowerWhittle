@@ -683,9 +683,13 @@ say "not implemented yet".
     View ▸ Show Open Vector Ends puts the circles on at any time.
   - Vector Validator (overlaps, intersections within and between vectors, zero-length spans,
     and optionally open vectors; selects them or fixes the spans).
-  - Dimensions: length, vertical and horizontal, dragged between two points, with offset,
-    text height, font, decimal places and custom text, as one group (dialog 963). Angle and
-    arc dimensions, separate text placement and editing are not done.
+  - Dimensions: length, vertical and horizontal, dragged between two points; the angle at a
+    corner; an arc's or circle's radius or diameter. Offset, text height, font, decimal places
+    and custom text, as one group (dialog 963). Shift-click a dimension with the form open to
+    edit it. Its text moves apart from the dimension line (Text along the line, Text off the
+    line, or drag the text of the dimension being edited): past an extension line the line
+    runs on under it, round past an angle's arm the arc runs on, and text far off gets a
+    leader.
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
