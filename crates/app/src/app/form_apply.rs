@@ -573,6 +573,18 @@ impl CutCraftApp {
     pub(super) fn apply_live(&mut self) {
         const SIZES: [&str; 3] = ["x", "y", "z"];
         let Some(form) = &mut self.form else { return };
+        // a line's two ways said alike, so switching between them keeps the line
+        if form.id == "draw_polyline"
+            && let Ok(mut p) =
+                serde_json::from_value::<cmd_draw_polyline::Params>(form.params.clone())
+        {
+            p.in_step();
+            if let (Ok(Value::Object(typed)), Some(o)) =
+                (serde_json::to_value(p), form.params.as_object_mut())
+            {
+                o.extend(typed);
+            }
+        }
         let (id, mut params) = (form.id, form.params.clone());
         let sized = params["size"].is_object();
         if sized && id == "orientate_3d_model" {

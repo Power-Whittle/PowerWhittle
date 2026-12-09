@@ -410,3 +410,62 @@ fn a_rule_holding_a_circle_drawn_from_a_variable_wins_and_says_so() {
         "the variable itself still changes"
     );
 }
+
+/// Matthew's ask: a line is not only two nodes, it has a length. Drawn by clicks, switched to
+/// Length and angle, it keeps its place and takes the length typed; a length from a variable
+/// follows it.
+#[test]
+fn a_line_drawn_by_clicks_takes_a_length_and_angle_and_a_variable() {
+    use powerwhittle_core::geometry::Point;
+    let mut h = Harness::new();
+    h.app.start_command("draw_polyline");
+    h.app.polyline.click(Point::new(10.0, 10.0));
+    h.app.polyline.click(Point::new(40.0, 50.0));
+    h.app.finish_polyline(false);
+    assert_eq!(h.doc().vectors.len(), 1);
+    let form = h.app.form.as_ref().unwrap();
+    assert!((form.params["length"].as_f64().unwrap() - 50.0).abs() < 1e-9);
+    assert!(
+        form.drawn.is_some(),
+        "the form goes on changing the line it drew"
+    );
+    // switched to length and angle, 80 long: the same start and direction
+    let form = h.app.form.as_mut().unwrap();
+    form.params["way"] = serde_json::json!("length_angle");
+    form.params["length"] = serde_json::json!(80.0);
+    h.app.apply_live();
+    assert_eq!(
+        h.doc().vectors.len(),
+        1,
+        "the line changed, not another drawn"
+    );
+    let line = h.doc().vectors.values().next().unwrap();
+    let end = line.segments[0].end();
+    assert!(line.start.distance(Point::new(10.0, 10.0)) < 1e-9);
+    assert!(end.distance(Point::new(58.0, 74.0)) < 1e-9, "{end:?}");
+    // its length from a variable
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "L", "value": "30" }] }),
+    )
+    .unwrap();
+    let form = h.app.form.as_mut().unwrap();
+    form.params["length"] = serde_json::json!(30.0);
+    powerwhittle_core::formulas::set(
+        &mut form.params,
+        "length",
+        Some("L"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.app.apply_live();
+    h.app.form = None;
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "L", "value": "45" }] }),
+    )
+    .unwrap();
+    let line = h.doc().vectors.values().next().unwrap();
+    let length = line.start.distance(line.segments[0].end());
+    assert!((length - 45.0).abs() < 1e-9, "{length}");
+}

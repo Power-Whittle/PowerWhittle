@@ -419,12 +419,41 @@ impl CutCraftApp {
             }
             return;
         }
-        if let Some(params) = draft.params(closed) {
+        if let Some(drawn) = draft.params(closed) {
+            // the form keeps its own settings (the way it draws), takes the points, and says
+            // the line's length and angle too
+            let mut params = self
+                .form
+                .as_ref()
+                .filter(|f| f.id == "draw_polyline")
+                .map_or_else(|| drawn.clone(), |f| f.params.clone());
+            if let Some(o) = params.as_object_mut() {
+                for key in ["points", "closed", "curves"] {
+                    match drawn.get(key) {
+                        Some(v) => o.insert(key.to_owned(), v.clone()),
+                        None => o.remove(key),
+                    };
+                }
+            }
+            if let Ok(mut p) = serde_json::from_value::<cmd_draw_polyline::Params>(params.clone()) {
+                let way = p.way;
+                p.way = cmd_draw_polyline::Way::Points;
+                p.in_step();
+                p.way = way;
+                if let (Ok(Value::Object(typed)), Some(o)) =
+                    (serde_json::to_value(p), params.as_object_mut())
+                {
+                    o.extend(typed);
+                }
+            }
             if let Some(form) = &mut self.form {
                 form.params.clone_from(&params);
             }
-            if let Err(e) = self.apply("draw_polyline", &params) {
-                self.status.set_message(&e);
+            let before = self.entity_ids();
+            match self.apply("draw_polyline", &params) {
+                // the form goes on changing the line it made, as after a drag
+                Ok(()) => self.remember_drawn(&before),
+                Err(e) => self.status.set_message(&e),
             }
         }
     }

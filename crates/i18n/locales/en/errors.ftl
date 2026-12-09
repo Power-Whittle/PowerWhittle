@@ -161,6 +161,7 @@ error-drag-to-draw-5dd4fa = drag to draw
 error-set-sides-to-3-or-0cf077 = set sides to 3 or more
 
 ## commands/draw-polyline/src/lib.rs
+error-set-the-length-to-more-608fdd = set the length to more than 0
 error-click-at-least-2-points-b2eb0e = click at least 2 points to draw a line
 error-click-at-least-3-points-bf69be = click at least 3 points to draw a closed shape
 

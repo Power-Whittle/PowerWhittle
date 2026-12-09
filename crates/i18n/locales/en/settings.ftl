@@ -1013,12 +1013,24 @@ setting-how-many-straight-sides-it-8dc210 = How many straight sides it has: 3 fo
 setting-turns-the-shape-counter-clockwise-5a73c8 = Turns the shape counter-clockwise by this angle; at 0 a corner points straight up
 
 ## Draw Line / Polyline (draw_polyline)
+setting-draw-6d1e33 = Draw
+setting-point-to-point-or-one-523b40 = Point to point, or one line from a start point a length at an angle
+setting-point-to-point-cc493c = Point to point
+setting-through-points-clicked-in-the-e7ee30 = Through points clicked in the 2D view or typed in the list
+setting-length-and-angle-feffeb = Length and angle
+setting-one-line-from-its-start-f8598e = One line from its start point, so long, at an angle
 setting-points-f0a4e6 = Points
 setting-the-corners-the-line-passes-f8a8f8 =
     The corners the line passes through, in order: click them in the 2D view, or type them
     here
 setting-closed-01cae5 = Closed
 setting-join-the-last-point-back-02f8f1 = Join the last point back to the first
+setting-start-point-804b39 = Start Point
+setting-where-the-line-starts-3e4998 = Where the line starts
+setting-length-5e1935 = Length
+setting-how-long-the-line-is-d42808 = How long the line is
+setting-angle-c493b8 = Angle
+setting-which-way-it-points-from-a273f8 = Which way it points from its start, counter-clockwise: 0 to the right, 90 up
 
 ## Draw Star (draw_star)
 setting-outer-radius-274142 = Outer radius
@@ -1081,7 +1093,6 @@ setting-bottom-right-3d4c14 = Bottom right
 setting-the-bottom-right-corner-of-23e5c1 = The bottom right corner of the selection's box
 setting-relative-rotated-251840 = Relative rotated
 setting-relative-moves-the-x-y-8438db = Relative moves: the X/Y offset turned by the angle below, so X runs along it
-setting-angle-c493b8 = Angle
 setting-the-angle-the-offset-is-618e18 =
     The angle the offset is turned by, anticlockwise from the X axis; shown with Relative
     and Relative rotated ticked
@@ -2521,7 +2532,6 @@ setting-medium-16-9-6a3323 = Medium (16:9)
 setting-16-long-to-9-high-df9e56 = 16 long to 9 high
 setting-wide-4-3-4f5a78 = Wide (4:3)
 setting-4-long-to-3-high-243c58 = 4 long to 3 high: a wide moulding
-setting-length-5e1935 = Length
 setting-one-repeat-end-to-end-234fc6 = One repeat, end to end. The border's height follows from its shape
 setting-depth-70218a = Depth
 setting-how-far-its-highest-point-55dbc4 = How far its highest point stands above its lowest
