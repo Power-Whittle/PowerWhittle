@@ -81,6 +81,9 @@ pub enum Needs {
     Laser,
     /// A 4th axis turning the material (Machine Configuration's 4th axis).
     Rotary,
+    /// A bank of drills on the head (Machine Configuration's Drill Bank). Most hobby
+    /// machines have none: their drills are changed by hand like any bit.
+    DrillBank,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

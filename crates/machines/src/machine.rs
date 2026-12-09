@@ -244,6 +244,7 @@ impl Machine {
             Needs::Nothing => true,
             Needs::Laser => self.laser,
             Needs::Rotary => self.has_rotary(),
+            Needs::DrillBank => self.drill_bank.is_some(),
         }
     }
 
