@@ -300,3 +300,113 @@ fn a_circle_drawn_from_a_variable_opens_again_with_its_sum() {
     .unwrap();
     assert!(h.doc().toolpaths[&tp].stale);
 }
+
+/// Constraints on a circle drawn from a variable, when the variable changes: one held equal
+/// to it and centred on it follows; one it is held equal to wins, and says so.
+#[test]
+fn a_circle_redrawn_from_a_variable_keeps_its_constraints() {
+    use powerwhittle_core::constraint::Constraint;
+    use powerwhittle_core::geometry::{Path, Point};
+    let mut h = Harness::new();
+    let vars = |dia: &str| serde_json::json!({ "variables": [{ "name": "DIA1", "value": dia }] });
+    h.run("document_variables", &vars("10")).unwrap();
+    let mut params = serde_json::json!({ "center": { "x": 50.0, "y": 50.0 }, "radius": 10.0 });
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "radius",
+        Some("DIA1"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.run("draw_circle", &params).unwrap();
+    let a = *h.doc().vectors.keys().next().unwrap();
+    let mut c = powerwhittle_core::Change::builder(h.doc());
+    let b = c.add(Path::circle(Point::new(120.0, 50.0), 4.0));
+    let c = c.finish();
+    h.app.history.apply(&mut h.app.doc, c).unwrap();
+    let tie = |h: &mut Harness, rule: Constraint| {
+        let before = h.doc().constraints.clone();
+        let mut after = before.clone();
+        after.push(rule);
+        let change = powerwhittle_core::Change {
+            edits: vec![powerwhittle_core::Edit::SetConstraints { before, after }],
+            ..Default::default()
+        };
+        h.app.history.apply(&mut h.app.doc, change).unwrap();
+    };
+    tie(&mut h, Constraint::equal_radius(b, 0, a, 0));
+    tie(&mut h, Constraint::concentric(b, 0, a, 0));
+    let size = |h: &Harness, id| h.doc().vectors[&id].bounds().size().x / 2.0;
+    let centre = |h: &Harness, id| h.doc().vectors[&id].bounds().center();
+    assert!((size(&h, b) - 10.0).abs() < 1e-6);
+    h.run("document_variables", &vars("15")).unwrap();
+    assert!((size(&h, a) - 15.0).abs() < 1e-6, "a {}", size(&h, a));
+    assert!(
+        (size(&h, b) - 15.0).abs() < 1e-6,
+        "b follows a: {}",
+        size(&h, b)
+    );
+    assert!(centre(&h, b).distance(centre(&h, a)) < 1e-6);
+    assert_eq!(h.doc().constraints.len(), 2, "both rules kept");
+}
+
+/// A circle drawn from a variable but held Equal to another: the rule wins, and says so.
+#[test]
+fn a_rule_holding_a_circle_drawn_from_a_variable_wins_and_says_so() {
+    use powerwhittle_core::constraint::Constraint;
+    use powerwhittle_core::geometry::{Path, Point};
+    let mut h = Harness::new();
+    let vars = |dia: &str| serde_json::json!({ "variables": [{ "name": "DIA1", "value": dia }] });
+    h.run("document_variables", &vars("10")).unwrap();
+    let mut params = serde_json::json!({ "center": { "x": 50.0, "y": 50.0 }, "radius": 10.0 });
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "radius",
+        Some("DIA1"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.run("draw_circle", &params).unwrap();
+    let a = *h.doc().vectors.keys().next().unwrap();
+    let mut c = powerwhittle_core::Change::builder(h.doc());
+    let b = c.add(Path::circle(Point::new(120.0, 50.0), 10.0));
+    let c = c.finish();
+    h.app.history.apply(&mut h.app.doc, c).unwrap();
+    let before = h.doc().constraints.clone();
+    let mut after = before.clone();
+    after.push(Constraint::equal_radius(a, 0, b, 0));
+    h.app
+        .history
+        .apply(
+            &mut h.app.doc,
+            powerwhittle_core::Change {
+                edits: vec![powerwhittle_core::Edit::SetConstraints { before, after }],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    h.run("document_variables", &vars("15")).unwrap();
+    let size = |h: &Harness, id| h.doc().vectors[&id].bounds().size().x / 2.0;
+    assert!(
+        (size(&h, a) - 10.0).abs() < 1e-6,
+        "the rule holds it: {}",
+        size(&h, a)
+    );
+    assert!((size(&h, b) - 10.0).abs() < 1e-6);
+    assert_eq!(h.doc().constraints.len(), 1, "the rule is kept");
+    assert_eq!(h.doc().made_by(a).unwrap().settings["radius"], 10.0);
+    assert!(
+        h.app
+            .history
+            .last_notes()
+            .iter()
+            .any(|n| n.contains("held to another size")),
+        "{:?}",
+        h.app.history.last_notes()
+    );
+    assert_eq!(
+        h.doc().variables["DIA1"],
+        15.0,
+        "the variable itself still changes"
+    );
+}

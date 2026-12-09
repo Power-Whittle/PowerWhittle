@@ -5,7 +5,8 @@
 
 use serde_json::{Map, Value};
 
-use crate::document::{Document, Units};
+use crate::document::{Document, EntityId, Units};
+use crate::geometry::Path;
 use crate::{Change, Edit};
 
 /// Where a command's settings keep the sums typed in their boxes:
@@ -184,7 +185,7 @@ fn moves_sums(change: &Change) -> bool {
 pub fn redrawing(
     doc: &Document,
     registry: &crate::command::Registry,
-    mut change: Change,
+    change: Change,
 ) -> Change {
     if !moves_sums(&change) || !doc.made_by.values().any(|m| m.settings.get(KEY).is_some()) {
         return change;
@@ -193,6 +194,7 @@ pub fn redrawing(
     if after.apply(&change).is_err() {
         return change;
     }
+    let mut redrawn: Vec<(EntityId, Path, [Edit; 2])> = Vec::new();
     for (&id, made) in &after.made_by {
         let Some(kept) = made.settings.get(KEY).and_then(Value::as_object) else {
             continue;
@@ -228,25 +230,56 @@ pub fn redrawing(
         }) else {
             continue;
         };
-        change.edits.push(Edit::Replace {
+        let replace = Edit::Replace {
             id,
             before: path.clone(),
-            after: drawn,
-        });
+            after: drawn.clone(),
+        };
         let mut settings = made.settings.clone();
         if let (Some(s), Some(f)) = (settings.as_object_mut(), fresh.as_object()) {
             for (k, v) in f {
                 s.insert(k.clone(), v.clone());
             }
         }
-        change.edits.push(Edit::SetMadeBy {
+        let remember = Edit::SetMadeBy {
             id,
             before: Some(made.clone()),
             after: Some(crate::document::MadeBy {
                 tool: made.tool.clone(),
                 settings,
             }),
-        });
+        };
+        redrawn.push((id, drawn, [replace, remember]));
     }
+    held_by_rules(doc, change, redrawn)
+}
+
+/// `change` with each shape in `redrawn` drawn again, but for one a rule between shapes
+/// (Equal to another, Fixed) holds to another size: the rule wins, the shape keeps what it
+/// is and its sums let it be, and a note says so.
+fn held_by_rules(
+    doc: &Document,
+    mut change: Change,
+    redrawn: Vec<(EntityId, Path, [Edit; 2])>,
+) -> Change {
+    let mut tried = change.clone();
+    tried
+        .edits
+        .extend(redrawn.iter().flat_map(|(_, _, e)| e.iter().cloned()));
+    let mut after = doc.clone();
+    let kept = crate::constraint::keeping(doc, tried);
+    let solved = after.apply(&kept).is_ok();
+    for (id, drawn, edits) in redrawn {
+        if solved && after.vectors.get(&id) != Some(&drawn) {
+            change.notes.push(
+                "A shape drawn from a variable is held to another size by a rule between shapes \
+                 (Equal, Fixed), so it keeps that size; free the rule for it to follow"
+                    .to_owned(),
+            );
+            continue;
+        }
+        change.edits.extend(edits);
+    }
+    change.notes.dedup();
     change
 }

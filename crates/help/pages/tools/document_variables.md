@@ -57,6 +57,11 @@ you moved it. A toolpath cutting it is marked to recalculate. A shape you have r
 hand, or trimmed or node-edited into something its tool no longer draws, keeps the size you
 gave it.
 
+Rules between shapes are kept. A circle held **Equal** to the one that follows, or
+**Concentric** with it, follows along. If a rule holds the shape drawn from a variable to
+another size (it is **Equal** to a different circle, or **Fixed**), the rule wins: the shape
+keeps that size and a note says so. Free the rule and it follows again.
+
 A sum that stops working out (its variable deleted, say) leaves the box at its last number.
 Notes are different again:
 `{{var.depth}}` in [Notes](help:notes) always shows the value as it is now.
