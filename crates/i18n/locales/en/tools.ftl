@@ -290,6 +290,7 @@ tools-announcements = Announcements
 tools-credits = Credits
 tools-about-cut-craft = About PowerWhittle
 tools-back-up-settings = Back Up Settings
+tools-restore-settings = Restore Settings
 tools-check-for-updates = Check for Updates
 tools-addons = Add-ons
 tools-open-gadgets-folder = Open My Gadgets Folder

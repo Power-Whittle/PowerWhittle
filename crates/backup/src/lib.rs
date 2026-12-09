@@ -5,15 +5,21 @@
 //! checksum of every file) and the files themselves under `settings/`, by their place in the
 //! settings folder. What goes in is chosen by [`Part`]: settings, machines, bits and the
 //! user's own files. Never the recent files list, crash recovery copies, logs or caches, and
-//! add-ons only as the record of where each came from (they are downloaded again), not their
-//! programs. Secrets ([`SECRETS`]) are taken out unless asked for.
+//! add-ons only as the record of where each came from (installed again from Help ▸ Add-ons),
+//! not their programs. Secrets ([`SECRETS`]) are taken out unless asked for.
 //!
 //! [`Automatic`] makes backups into the settings folder's `backups` folder before big changes
 //! (an update, a layout switch, a library rewrite) and once a week, keeping the newest few.
 //!
-//! Planned for stage 2 (designed, not built): restoring a backup with a preview, Merge or
-//! Replace asked per part, and folders missing on this computer listed with Choose folder.
+//! [`open`] reads a backup whole and checks it, its preview shows each part against what is
+//! here, and it is restored part by part, skipped, merged or replaced.
+//!
+//! Planned (designed, not built): folders missing on this computer (the Library's) listed
+//! with Choose folder.
 
+mod restore;
+
+pub use restore::{Look, Opened, Plan, Way, open};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::fmt;
@@ -172,6 +178,8 @@ pub enum Reason {
     /// PowerWhittle rewriting a library itself, as joining one bit per material did.
     BeforeLibraryChange,
     Weekly,
+    /// A backup restored: how things were, to restore again to undo it.
+    BeforeRestore,
 }
 
 impl Reason {
@@ -184,6 +192,7 @@ impl Reason {
             Self::BeforeSetup => "backup-reason-before-setup",
             Self::BeforeLibraryChange => "backup-reason-before-library-change",
             Self::Weekly => "backup-reason-weekly",
+            Self::BeforeRestore => "backup-reason-before-restore",
         }
     }
 
@@ -196,6 +205,7 @@ impl Reason {
             Self::BeforeSetup => "before-setup",
             Self::BeforeLibraryChange => "before-library-change",
             Self::Weekly => "weekly",
+            Self::BeforeRestore => "before-restore",
         }
     }
 }
@@ -239,6 +249,16 @@ pub enum Error {
     NotABackup(PathBuf),
     /// Made by a newer PowerWhittle, in a shape this one cannot read.
     NewerVersion(u32),
+    /// A backup whose files are not as its manifest says, or would go where its parts do
+    /// not keep files: the backup, and why.
+    Damaged(PathBuf, String),
+    /// A file here that a merge has to read and cannot: Replace or Skip it instead.
+    CannotMerge(PathBuf),
+    /// A way of restoring a part that it does not offer ([`Part::ways`]).
+    NotOffered(Part, Way),
+    /// A part's folder that is a link to a folder elsewhere (fonts linked to another
+    /// program's): nothing is restored into it, so nothing there is added or taken away.
+    Linked(PathBuf),
 }
 
 impl fmt::Display for Error {
@@ -247,6 +267,18 @@ impl fmt::Display for Error {
             Self::File(path, e) => write!(f, "{}: {e}", path.display()),
             Self::NotABackup(path) => write!(f, "{}: not a PowerWhittle backup", path.display()),
             Self::NewerVersion(v) => write!(f, "made by a newer PowerWhittle (backup format {v})"),
+            Self::Damaged(path, why) => write!(f, "{}: damaged, {why}", path.display()),
+            Self::CannotMerge(path) => write!(
+                f,
+                "{} cannot be read, so nothing can be merged into it: replace or skip it",
+                path.display()
+            ),
+            Self::NotOffered(part, way) => write!(f, "{part:?} cannot be restored by {way:?}"),
+            Self::Linked(path) => write!(
+                f,
+                "{} is a link to a folder elsewhere, so nothing is restored into it: skip it",
+                path.display()
+            ),
         }
     }
 }

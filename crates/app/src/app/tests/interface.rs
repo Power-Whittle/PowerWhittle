@@ -336,7 +336,7 @@ fn menu_items_that_reuse_existing_tools() {
 /// save-changes question (the smoke test's job has unsaved work), the file manager and
 /// quitting. Running one in a test puts a real window on the desktop.
 fn needs_a_person(h: &Harness, id: &str) -> bool {
-    const ASKS: [&str; 30] = [
+    const ASKS: [&str; 31] = [
         "save_shaded_image",
         "import_toolpaths_file",
         // opens the browser
@@ -369,6 +369,8 @@ fn needs_a_person(h: &Harness, id: &str) -> bool {
         "export_vectors",
         "open_folder",
         "open_clipart_folder",
+        // asks for the backup file
+        "restore_settings",
     ];
     ASKS.contains(&id)
         || h.is_exporter(id)

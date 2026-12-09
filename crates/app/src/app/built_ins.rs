@@ -293,6 +293,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.info = Some(Info::About)),
     act("back_up_settings", "Back Up Settings", "Back Up Settings: saves your settings, machines, bits and own files in one backup file, to keep safe or take to another computer").window()
         .run(|a, _| a.open_back_up_window()),
+    act("restore_settings", "Restore Settings", "Restore Settings: opens a backup file and shows what each part holds against what you have now, to skip, merge or replace each one. A backup of how things are is made first").window()
+        .run(|a, _| a.choose_backup_to_restore()),
     act("check_for_updates", "Check for Updates", "Check for Updates: asks straight away whether there is a newer version of PowerWhittle").window()
         .run(CutCraftApp::check_for_updates),
     act("addons", "Add-ons", "Add-ons: installs, turns on and removes add-ons that bring new tools into PowerWhittle. An add-on from GitHub never replaces PowerWhittle's own add-ons or one installed from another repository. Remove asks first; a removed gadget leaves the Gadgets menu when PowerWhittle restarts").window()
