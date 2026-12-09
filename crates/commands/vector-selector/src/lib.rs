@@ -92,6 +92,48 @@ mod tests {
     }
 
     #[test]
+    fn a_z_filter_keeps_vectors_between_its_ends_and_ands_with_the_rest() {
+        use powerwhittle_core::document::EntityId;
+        // the sample: two squares (1, 2), an open polyline (3), a 50 mm circle (4)
+        let mut doc = sample_document();
+        doc.vector_z.insert(EntityId(1), -3.0);
+        doc.vector_z.insert(EntityId(2), -6.0);
+        doc.vector_z.insert(EntityId(3), -3.0);
+        // no Z of its own (4): drawn at Z 0
+        let three = Params {
+            by_z: true,
+            z_from: -3.0,
+            z_to: -3.0,
+            ..Params::default()
+        };
+        // an exact fit passes: both ends count
+        assert_eq!(three.picked(&doc), [EntityId(1), EntityId(3)]);
+        let closed_and_three = Params {
+            open_vectors: false,
+            ..three.clone()
+        };
+        assert_eq!(closed_and_three.picked(&doc), [EntityId(1)], "ANDed");
+        let deep = Params {
+            z_from: -2.0,
+            z_to: -10.0,
+            ..three
+        };
+        // the ends may come in either order
+        assert_eq!(deep.picked(&doc), [EntityId(1), EntityId(2), EntityId(3)]);
+        let surface = Params {
+            z_from: 0.0,
+            z_to: 0.0,
+            ..deep
+        };
+        assert_eq!(surface.picked(&doc), [EntityId(4)]);
+        let off = Params {
+            by_z: false,
+            ..surface
+        };
+        assert_eq!(off.picked(&doc).len(), 4, "off: Z is not looked at");
+    }
+
+    #[test]
     fn selected_layers_pick_vectors_on_the_layers_named_even_hidden() {
         use powerwhittle_core::document::EntityId;
         let mut doc = sample_document();

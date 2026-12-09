@@ -728,7 +728,7 @@ say "not implemented yet".
   the same thing here (#511); Aspire's own print window with scale and tiling is not done.
 - Edit ▸ Select ▸ Vector Selector: selects vectors by open / closed, circles, circles of a
   diameter within a tolerance, on all visible layers, the current one or the layers named
-  (dialog 949; Z values are not done). Every toolpath form has Associate a Vector Selector
+  (dialog 949), and by Z between two heights. Every toolpath form has Associate a Vector Selector
   with this toolpath: it is then made from the vectors that pass, and takes them again each
   time it is recalculated, so a template's toolpaths find new vectors on their layers.
 - Edit ▸ Snap Options (F4): drawing and node drags snap to span ends and middles, arc and
