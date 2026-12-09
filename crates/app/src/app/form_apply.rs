@@ -690,6 +690,35 @@ impl CutCraftApp {
         }
     }
 
+    /// Each shape `made` adds (to `doc`) remembering drawing tool `id` and `params`.
+    fn made_with(
+        doc: &powerwhittle_core::document::Document,
+        id: &str,
+        params: &Value,
+        made: &Change,
+    ) -> Vec<powerwhittle_core::Edit> {
+        use powerwhittle_core::Edit;
+        let mut settings = params.clone();
+        if let Some(o) = settings.as_object_mut() {
+            o.remove("replaces");
+        }
+        let after = powerwhittle_core::document::MadeBy {
+            tool: id.to_owned(),
+            settings,
+        };
+        made.edits
+            .iter()
+            .filter_map(|e| match e {
+                Edit::Add { id, .. } => Some(Edit::SetMadeBy {
+                    id: *id,
+                    before: doc.made_by(*id).cloned(),
+                    after: Some(after.clone()),
+                }),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// `id`'s command run again with `params`, its shape taking the place of `old`: one undo.
     pub(super) fn redraw(&mut self, id: &str, params: &Value, old: EntityId) -> Result<(), String> {
         let cmd = self
@@ -719,9 +748,13 @@ impl CutCraftApp {
             }
             regrouped = c.finish().edits;
         }
+        // the new shape remembers these settings, sums typed in its boxes too, so a
+        // variable they use changing draws it again
+        let remembered = Self::made_with(&without, id, params, &made);
         let change = Change {
             edits: (taken.edits.into_iter().chain(made.edits))
                 .chain(regrouped)
+                .chain(remembered)
                 .collect(),
             notes: made.notes,
             unit_guess: made.unit_guess,

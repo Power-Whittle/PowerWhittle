@@ -208,3 +208,95 @@ fn a_sum_typed_in_a_real_forms_box_is_kept_on_the_toolpath_and_shown_again() {
         "the box is marked as holding a sum"
     );
 }
+
+/// Matthew's steps: a variable DIA1, a circle drawn, its radius box given DIA1, the
+/// variable changed: the circle follows, where it was moved to, until it is resized by hand.
+#[test]
+fn a_circle_whose_radius_box_holds_a_variable_is_redrawn_when_it_changes() {
+    use powerwhittle_core::formulas::KEY;
+    use powerwhittle_core::geometry::{Path, Point};
+    let mut h = Harness::new();
+    let vars = |dia: &str| serde_json::json!({ "variables": [{ "name": "DIA1", "value": dia }] });
+    h.run("document_variables", &vars("12.5")).unwrap();
+    h.app.start_command("draw_circle");
+    let mut params = h.app.form.as_ref().unwrap().params.clone();
+    params["center"] = serde_json::json!({ "x": 100.0, "y": 100.0 });
+    params["radius"] = serde_json::json!(7.0);
+    h.app.apply_form("draw_circle", &params).unwrap();
+    // the box given DIA1 while the circle is still the form's
+    params["radius"] = serde_json::json!(12.5);
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "radius",
+        Some("DIA1"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.app.apply_form("draw_circle", &params).unwrap();
+    let (&id, _) = h.doc().vectors.iter().next().unwrap();
+    assert_eq!(h.doc().vectors.len(), 1);
+    assert_eq!(
+        h.doc().made_by(id).unwrap().settings[KEY]["radius"]["sum"],
+        "DIA1",
+        "the circle remembers the sum its radius box was given"
+    );
+    h.app.form = None;
+    let radius = |h: &Harness| h.doc().vectors[&id].bounds().size().x / 2.0;
+    h.run("document_variables", &vars("12.99")).unwrap();
+    assert!((radius(&h) - 12.99).abs() < 1e-6, "radius {}", radius(&h));
+    // moved, it follows where it is now
+    let moved = Path::circle(Point::new(150.0, 80.0), 12.99);
+    let mut c = powerwhittle_core::Change::builder(h.doc());
+    c.replace(id, moved);
+    let c = c.finish();
+    h.app.history.apply(&mut h.app.doc, c).unwrap();
+    h.run("document_variables", &vars("20")).unwrap();
+    let b = h.doc().vectors[&id].bounds();
+    assert!((radius(&h) - 20.0).abs() < 1e-6);
+    assert!((b.center().x - 150.0).abs() < 1e-6 && (b.center().y - 80.0).abs() < 1e-6);
+    // one undo takes the variable and the circle back together
+    h.app.history.undo(&mut h.app.doc);
+    assert!((radius(&h) - 12.99).abs() < 1e-6);
+    // resized by hand, it keeps the size it was given
+    let mut c = powerwhittle_core::Change::builder(h.doc());
+    c.replace(id, Path::circle(Point::new(150.0, 80.0), 30.0));
+    let c = c.finish();
+    h.app.history.apply(&mut h.app.doc, c).unwrap();
+    h.run("document_variables", &vars("5")).unwrap();
+    assert!((radius(&h) - 30.0).abs() < 1e-6);
+}
+
+#[test]
+fn a_circle_drawn_from_a_variable_opens_again_with_its_sum() {
+    use powerwhittle_core::formulas::KEY;
+    let mut h = Harness::new();
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "DIA1", "value": "12.5" }] }),
+    )
+    .unwrap();
+    let mut params = serde_json::json!({ "center": { "x": 50.0, "y": 50.0 }, "radius": 12.5 });
+    powerwhittle_core::formulas::set(
+        &mut params,
+        "radius",
+        Some("DIA1"),
+        1.0,
+        powerwhittle_core::document::Units::Mm,
+    );
+    h.run("draw_circle", &params).unwrap();
+    let (_, tool, opened) = h.app.object_to_edit().unwrap();
+    assert_eq!(tool, "draw_circle");
+    assert_eq!(opened[KEY]["radius"]["sum"], "DIA1");
+    assert_eq!(opened["radius"], 12.5);
+    // a toolpath cutting it waits to be recalculated once it is drawn again
+    let profile = h.opening_settings("profile_toolpath");
+    h.run("profile_toolpath", &profile).unwrap();
+    let (&tp, t) = h.doc().toolpaths.iter().next().unwrap();
+    assert!(!t.stale);
+    h.run(
+        "document_variables",
+        &serde_json::json!({ "variables": [{ "name": "DIA1", "value": "15" }] }),
+    )
+    .unwrap();
+    assert!(h.doc().toolpaths[&tp].stale);
+}

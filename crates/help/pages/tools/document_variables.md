@@ -51,6 +51,12 @@ takes the new numbers and is marked to recalculate. Its cuts change only when yo
 **Recalculate**, so nothing you have checked changes behind your back. Type a plain number in
 a box, or drag it, and the box lets its sum go.
 
+Shapes follow too. Draw a circle, type `DIA1` in its **Radius** box while it is still selected,
+and changing `DIA1` here draws the circle again at its new size, where it is now, even if
+you moved it. A toolpath cutting it is marked to recalculate. A shape you have resized by
+hand, or trimmed or node-edited into something its tool no longer draws, keeps the size you
+gave it.
+
 A sum that stops working out (its variable deleted, say) leaves the box at its last number.
-Shapes keep the numbers they were drawn with for now. Notes are different again:
+Notes are different again:
 `{{var.depth}}` in [Notes](help:notes) always shows the value as it is now.

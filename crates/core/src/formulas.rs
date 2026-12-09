@@ -86,17 +86,7 @@ pub fn worked_again(params: &Value, doc: &Document) -> Option<Value> {
 /// following them: its settings take the new numbers and it is marked to recalculate. Only a
 /// change of the variables or the material's size is looked at.
 pub fn following(doc: &Document, mut change: Change) -> Change {
-    let moves_sums = change.edits.iter().any(|e| match e {
-        Edit::SetVariables { .. } | Edit::SetVariableSums { .. } => true,
-        Edit::SetJob { before, after } => {
-            before.thickness != after.thickness
-                || before.width != after.width
-                || before.height != after.height
-                || before.units != after.units
-        }
-        _ => false,
-    });
-    if !moves_sums || !doc.toolpaths.values().any(|t| t.params.get(KEY).is_some()) {
+    if !moves_sums(&change) || !doc.toolpaths.values().any(|t| t.params.get(KEY).is_some()) {
         return change;
     }
     let mut after = doc.clone();
@@ -171,3 +161,92 @@ pub fn onto_toolpaths(id: &str, params: &Value, mut change: Change) -> Change {
 
 #[cfg(test)]
 mod tests;
+
+/// Whether `change` can make a remembered sum come to something else: it sets the
+/// variables, or the material's size or units.
+fn moves_sums(change: &Change) -> bool {
+    change.edits.iter().any(|e| match e {
+        Edit::SetVariables { .. } | Edit::SetVariableSums { .. } => true,
+        Edit::SetJob { before, after } => {
+            before.thickness != after.thickness
+                || before.width != after.width
+                || before.height != after.height
+                || before.units != after.units
+        }
+        _ => false,
+    })
+}
+
+/// `change` with each shape a drawing tool drew from remembered sums drawn again where it is
+/// now, when the sums come to something else after it: in its own place, keeping its id.
+/// A shape no longer one its tool draws (trimmed, node-edited) or resized by hand since (a
+/// box with a sum no longer reads its last number) keeps what it is.
+pub fn redrawing(
+    doc: &Document,
+    registry: &crate::command::Registry,
+    mut change: Change,
+) -> Change {
+    if !moves_sums(&change) || !doc.made_by.values().any(|m| m.settings.get(KEY).is_some()) {
+        return change;
+    }
+    let mut after = doc.clone();
+    if after.apply(&change).is_err() {
+        return change;
+    }
+    for (&id, made) in &after.made_by {
+        let Some(kept) = made.settings.get(KEY).and_then(Value::as_object) else {
+            continue;
+        };
+        let (Some(path), Some(cmd)) = (after.vectors.get(&id), registry.get(&made.tool)) else {
+            continue;
+        };
+        // the shape as it is now, read back by its tool
+        let Some(mut now) = cmd.params_from(path, &made.settings) else {
+            continue;
+        };
+        let by_hand = kept.keys().any(|key| {
+            match (
+                now[key.as_str()].as_f64(),
+                made.settings[key.as_str()].as_f64(),
+            ) {
+                (Some(a), Some(b)) => (a - b).abs() > 1e-6 * b.abs().max(1.0),
+                _ => true,
+            }
+        });
+        if by_hand {
+            continue;
+        }
+        now[KEY] = Value::Object(kept.clone());
+        let Some(fresh) = worked_again(&now, &after) else {
+            continue;
+        };
+        let Some(drawn) = cmd.run_json(&after, &fresh).ok().and_then(|c| {
+            c.edits.into_iter().find_map(|e| match e {
+                Edit::Add { path, .. } => Some(path),
+                _ => None,
+            })
+        }) else {
+            continue;
+        };
+        change.edits.push(Edit::Replace {
+            id,
+            before: path.clone(),
+            after: drawn,
+        });
+        let mut settings = made.settings.clone();
+        if let (Some(s), Some(f)) = (settings.as_object_mut(), fresh.as_object()) {
+            for (k, v) in f {
+                s.insert(k.clone(), v.clone());
+            }
+        }
+        change.edits.push(Edit::SetMadeBy {
+            id,
+            before: Some(made.clone()),
+            after: Some(crate::document::MadeBy {
+                tool: made.tool.clone(),
+                settings,
+            }),
+        });
+    }
+    change
+}
