@@ -711,8 +711,9 @@ say "not implemented yet".
     (an anchor of the selection's box there) or by an offset, which Relative Rotated turns
     by an angle. Set Size scales the
     selection as one, or each item on its own (Scale Items Individually), to a width and
-    height in millimetres or as percentages, Link XY keeping proportions (Auto Scale Z for
-    components and rotated bounds are not done).
+    height in millimetres or as percentages, Link XY keeping proportions. Selected
+    components' heights are kept, scaled with them (Auto Scale Z: the XY share with Link XY,
+    else the smaller one) or set to a typed Z Height (rotated bounds are not done).
 - Toolpaths ▸ Toolpath Summary: each toolpath's estimated time and the visible ones' total
   (moves at their feed, plunge or rapid rate, times a scale factor; dialog 231). The rapid
   rate is shown in the units picked (mm/sec to feet/min); rate, units and scale last for
@@ -873,8 +874,9 @@ say "not implemented yet".
   - Move, Rotate, Mirror, Set Size and the Align / Center tools also act on the selected
     components (picked in the 2D view or the Components tab): each is resampled onto cells
     of its own size where it lands (bilinear inside the shape), heights unchanged, fade
-    and tilt anchors carried along; the 3D view's Transform handles too. Set Size's Z
-    scaling is not done.
+    and tilt anchors carried along; the 3D view's Transform handles too. Set Size can also
+    scale their heights (Auto Scale Z, or a typed Z Height), through each one's shape
+    height, base height and tilt, so shapes and texture areas made again keep it.
   - Replace Below (transparent or plane, optional lowering; several selected are baked
     first), Offset Model (a ball offset of the visible model into a new component, the
     originals hidden, optional clip to the zero plane), Slice Model (by thickness, from the

@@ -1110,6 +1110,22 @@ setting-type-the-width-or-the-4cb99c =
     stretched. Items one by one each keep their own proportions, sized by the box typed
     last
 setting-point-of-the-selection-that-ecb7bb = Point of the selection that stays put
+setting-z-0c214d = Z
+setting-selected-components-heights-kept-scaled-07e520 =
+    Selected components' heights: kept, scaled with the width and height, or set to a
+    typed Z Height
+setting-keep-heights-a55310 = Keep heights
+setting-their-heights-stay-as-they-bb5c70 = Their heights stay as they are
+setting-auto-scale-z-7079d6 = Auto Scale Z
+setting-their-heights-grow-or-shrink-a72c50 =
+    Their heights grow or shrink with them: by the same share as the width and height
+    with Link XY, else by the smaller of the two
+setting-set-z-height-ba5a14 = Set Z Height
+setting-they-are-made-the-z-b61476 = They are made the Z Height typed
+setting-z-height-777028 = Z Height
+setting-how-high-the-selected-components-1fc7ee =
+    How high the selected components reach above the zero plane: a length even with
+    Percent. Items one by one each take this height
 
 ## Job Setup (job_setup)
 setting-job-type-4dab5c = Job Type
@@ -3381,7 +3397,6 @@ setting-the-model-s-length-once-65c596 =
 setting-the-model-s-width-once-b8958c =
     The model's width once placed. Typing one scales the model once; turning it after
     keeps that scale
-setting-z-0c214d = Z
 setting-the-model-s-height-once-bb0157 =
     The model's height once placed. Typing one scales the model once; turning it after
     keeps that scale
