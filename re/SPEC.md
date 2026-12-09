@@ -368,6 +368,7 @@ Our equivalents so far: wgpu for the 3D view, winit for windows.
 ### Toolpaths (beyond P4, listed for completeness) [obs]
 - **Strategies:** Profile, Pocket, Drilling, V-Carve, Quick Engrave (Ctrl+Q), Inlay / V-Carve Inlay, Fluting, Prism, Chamfer, Keyhole, Thread Milling, Drag Knife, Moulding/Extruded, Texture, Rough and Finish Machining (3D), Rounding, PhotoVCarve, Sketch Carving, Laser Cut/Fill and Laser Picture, Array Copy, Merged; and PowerWhittle's own Surfacing.
 - **Support:** Tool Database (with remote databases), Preview Colors, Templates, Tabs, Keep-Out Zones, Toolpath Tiling, Preview (simulation), Job Sheet, Summary.
+- **Drilling, the bit is the operator's (deliberate difference, 2026-12-09):** Drilling goes straight down at the centre of each shape picked, with the bit chosen (a T number like any other bit). Nothing is said when the bit is wider or narrower than the holes drawn: making sure the right drill is in the chuck is the operator's job. Standing rule: the app uses a bit's sizes to make and draw toolpaths, but never refuses a cut or second-guesses which bit is loaded. Where a bit is compared with a hole to filter, an exact fit counts (≤, not <). A drill moved sideways (a drill in a Profile, say) is still warned of, as that can snap it.
 
 ### Keep-out zones [inf] (help: Keep-out Zones)
 - **[inf]** Aspire's keep-out zones are areas (clamps) its rapids go round; a toolpath that cannot keep out of one is not saved.

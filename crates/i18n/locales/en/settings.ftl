@@ -1477,7 +1477,7 @@ setting-go-round-the-edge-once-d93fb8 =
     otherwise it goes round at each pass
 
 ## Drilling Toolpath (drilling_toolpath)
-setting-peck-drilling-goes-one-pass-086287 = Peck drilling goes one pass depth deeper each peck; pick a bit the size of the holes
+setting-the-bit-drilled-at-each-367652 = The bit drilled at each hole's centre: make sure the right one is in the chuck
 setting-use-peck-drilling-25843c = Use Peck Drilling
 setting-drill-in-pecks-of-the-5c8baa = Drill in pecks of the bit's pass depth, rising between them; off drills straight down
 setting-peck-drilling-3698ab = Peck Drilling
