@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -38,6 +38,10 @@ says what it means, such as "halfway along a line or curve".
 - To place a point **freely**, hold **Ctrl** while you click or drag. Snapping is off
   while Ctrl is held. With every kind of snapping turned off, Ctrl does the opposite: it
   snaps as the starting choices do, while it is held.
+- **Intersection** finds where lines, arcs and curves cross, two shapes or one shape
+  crossing itself. Where one line ends on another, that's its **End**. Two curves lying
+  along each other, such as a curve drawn twice, don't cross anywhere, so they don't
+  snap.
 - **Nearest** starts off because it catches the pointer anywhere along a line, so points
   land a hair from where you meant. Turn it on when you want a point *on* a line but not at
   any particular spot.

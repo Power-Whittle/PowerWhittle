@@ -38,8 +38,15 @@ pub(super) fn spans_near(
         .collect()
 }
 
+/// The sine of the shallowest angle at which a curve counts as crossing another span
+/// (about 0.6°). Shallower, they run along each other there, as a curve drawn twice does,
+/// or one cut from another, or a Bézier copy of an arc.
+const SHALLOWEST_CROSSING: f64 = 0.01;
+
 /// Where span `a` (starting at `sa`) crosses span `b` (starting at `sb`): worked out exactly
-/// for lines and arcs.
+/// for lines and arcs. A curve crosses where its chords cross the other span's, at an
+/// angle: where the two run along each other they lie on one another, which is no one
+/// point, and a curve that only touches another isn't counted either.
 pub(crate) fn span_crossings(sa: Point, a: Segment, sb: Point, b: Segment) -> Vec<Point> {
     use Segment::{Arc, Line};
     match (a, b) {
@@ -80,9 +87,26 @@ pub(crate) fn span_crossings(sa: Point, a: Segment, sb: Point, b: Segment) -> Ve
                     out.extend(chords_cross([x[0], x[1]], [y[0], y[1]]));
                 }
             }
+            out.retain(|p| {
+                let (da, db) = (heading_at(sa, a, *p), heading_at(sb, b, *p));
+                // a curve with no heading here (a cusp) can't be told apart: kept
+                da.zip(db)
+                    .is_none_or(|(da, db)| da.perp_dot(db).abs() > SHALLOWEST_CROSSING)
+            });
             out
         }
     }
+}
+
+/// The way `span` (starting at `start`) heads at its point nearest `p`, as a unit
+/// direction; `None` where it has no length to head along.
+fn heading_at(start: Point, span: Segment, p: Point) -> Option<Point> {
+    match span {
+        Segment::Line { to } => to - start,
+        Segment::Arc { center, .. } => (p - center).perp(),
+        Segment::Cubic { c1, c2, to } => cubic_dir([start, c1, c2, to], span_param(start, span, p)),
+    }
+    .try_normalize()
 }
 
 /// Whether `p`, on the circle of arc `span` (starting at `start`), lies within its sweep.
