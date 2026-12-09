@@ -71,11 +71,11 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Delete | This, Visible, Invisible, Empty, All | layers (967), toolpaths (968) | Delete Layer ✅ · Delete Toolpath ✅ · Delete Component ✅ |
 | Combine Mode | Add, Subtract, Merge, Low, Multiply | component, several components, active component, 3D view, levels (613, 615, 616, 619, 1046) | Component Properties ✅ · Level Properties ✅ |
 | Recalculate | This, Visible, All | toolpaths (968) | Recalculate ✅ (Visible: Recalculate over each shown toolpath) |
-| Rename, Properties | - | every kind | each kind's properties form |
+| Rename, Properties | - | every kind | Toolpath, Layer, Sheet, Component, Level and Group Properties ✅ |
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
-| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
-| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ after 1.0 (no node editing yet) |
+| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Cut, Copy, Paste, Delete, Ungroup, Properties ✅; Move to Front / Back ⬜ |
+| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | Node Edit ✅ (span to line / arc / curve, insert / delete point, cut, close); dragging control points ⬜ (building before 1.0) |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
 item either runs a tool by id or is `run:<command>:<json>` (apply it with those params) or
@@ -95,7 +95,8 @@ item either runs a tool by id or is `run:<command>:<json>` (apply it with those 
   Clipping ▸ Apply / Update / Remove, Mirror Mode ▸ (the eight modes and Off), Wrapping
   (rotary jobs), Insert New Level, Delete Level (with its components; the last level
   stays), Rename Level, Properties (Level Properties: name, combine mode, visible, base
-  height, mirror mode, wrapping). Select Components and Export as 3D Clipart are not done.
+  height, mirror mode, wrapping). Export as 3D Clipart is on the Model menu. Select
+  Components for a level is after 1.0 (because a click and Shift-click in the tree pick the same).
 - **2D view (318, plus ours):** Undo, Redo, Cut / Copy / Paste (greyed), Delete, Move to
   Layer ▸ each layer, Weld, Subtract, Overlap, Join, Align ▸. Object Properties opens the selection's own form (its drawing tool, Bitmap or Component
   Properties, else Set Size).
@@ -105,8 +106,8 @@ order, Re-Import, Copy, Move to Front / Back; the no-item menus (layers 982, com
 
 ## Status, top down
 
-What works and what does not, by menu and tab; items not built yet are greyed and
-say "not implemented yet".
+What works and what does not, by menu and tab; menu items with no tool behind them
+are greyed and say so.
 
 **Working.**
 - File: New, Open, Close, Save, Save As, Increment and Save, Recent Files, Import Vectors /
@@ -689,7 +690,6 @@ say "not implemented yet".
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
-  - Not built from these tools' Aspire forms: see each one's section in `re/SPEC.md`.
   - Trace Bitmap: black / white tracing of the chosen bitmap with threshold, trace colour,
     corner fit, noise filter and grouping (dialog 347); or in Colors mode, a colour picture
     (imported pictures keep their colours) shown as up to 48 swatches, grouped by colour
@@ -725,7 +725,8 @@ say "not implemented yet".
   Layers dialog is not done.
 - File ▸ Print (opens a PDF): the drawing as a PDF opened in the system viewer, which
   previews and prints it. One item in place of Aspire's Print and Print Preview, which did
-  the same thing here (#511); Aspire's own print window with scale and tiling is not done.
+  the same thing here (#511). A print window with scale and tiling is after 1.0 (future goal:
+  the system PDF viewer scales and tiles now).
 - Edit ▸ Select ▸ Vector Selector: selects vectors by open / closed, circles, circles of a
   diameter within a tolerance, on all visible layers, the current one or the layers named
   (dialog 949; Z values are not done). Every toolpath form has Associate a Vector Selector
@@ -756,8 +757,8 @@ say "not implemented yet".
   whole. Moving the snapped shape on its own puts the point back, with a status-bar note.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
-  snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap,
-  Intersection snaps, and a menu to show or hide the marks.
+  snaps of Edit Polyline's extensions, and a menu to show or hide the marks. Intersection
+  snaps: building before 1.0.
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new
@@ -806,8 +807,8 @@ say "not implemented yet".
   - Toolpaths ▸ Print Part Labels: a label for each part (name, "3 of 12", size, sheet, job
     name, and a QR code of the same words) opened in the web browser to print; plain paper
     with cut lines, or one label a page in seven label-printer sizes. The style is kept with
-    the options. Barcodes and Data Matrix codes, the cabinet programs' own export formats and
-    grain direction are not done.
+    the options. Barcodes, Data Matrix codes and grain direction are not done. The cabinet
+    programs' own export formats are after 1.0 (future goal: their formats are closed).
 - Edit ▸ Notes: rich text kept with the job (Markdown-like headings, lists, check boxes,
   bold, italic, web links; never HTML) with live `{{variables}}` picked from a searchable
   Variable Explorer (job, material, model, machine, tools, toolpaths, document variables,
@@ -988,13 +989,18 @@ say "not implemented yet".
 **Not built yet.** (Probe 2026-11-01: every menu item run, those that say "not
 implemented yet" listed.)
 - File ▸ Import ▸ Import Toolpaths of Vectric's PhotoVCarve / Machinist / Cut3D files (it
-  reads G-code now). After 1.0.
+  reads G-code now). After 1.0 (future goal: the formats are closed; G-code import covers it).
 - Gadgets beyond the rotary layouts and Celtic Weave. After 1.0.
 - Feeds and speeds: cutting data per machine (it is per material now), Lua-scripted posts;
   toolpath forms still show feeds in mm/min or in/min, not the tool's own units. After 1.0.
 - Double-sided jobs: Zero off same side is kept but not yet used by the posts; an animated
   preview plays this side only (the other side is cut at once). After 1.0.
 - Sketch Carving's Selected Level boundary. After 1.0.
+
+**Future goals** (held, 2026-12-09):
+- Importing toolpaths from other programs' closed file formats.
+- The cabinet programs' own label export formats.
+- A print window with scale and tiling.
 
 **Known problems and stand-ins.**
 - Split Component takes closed vectors only (Aspire also extends open ones to the edges).
