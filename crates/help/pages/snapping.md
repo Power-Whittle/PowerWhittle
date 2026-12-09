@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-08
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -56,7 +56,14 @@ stays joined to that corner. Each tied point shows a small blue mark.
 Every snap on a shape can keep its point: an Intersection follows the crossing, a Nearest
 point stays the same share of the way along its line, and an Extension point stays the same
 distance past the end. A snap that would clash with a point already kept still places the
-point but doesn't keep it; the status bar says why. See
+point but doesn't keep it; the status bar says why.
+
+Stretch a circle into an ellipse (a corner dragged without Shift) and the points tied to
+its centre or its quarter points stay tied, to the ellipse's middle and ends. Points along
+its edge, touching it, or tied to be as big round as it are let go, since an ellipse has no
+one radius. Hold **Shift** while you drag to keep it a circle.
+
+See
 [Constraints](help:constraints) for the rules that keep shapes level, parallel, equal
 and more, and for **first come, first stay**.
 

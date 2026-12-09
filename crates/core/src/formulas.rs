@@ -182,11 +182,7 @@ fn moves_sums(change: &Change) -> bool {
 /// now, when the sums come to something else after it: in its own place, keeping its id.
 /// A shape no longer one its tool draws (trimmed, node-edited) or resized by hand since (a
 /// box with a sum no longer reads its last number) keeps what it is.
-pub fn redrawing(
-    doc: &Document,
-    registry: &crate::command::Registry,
-    change: Change,
-) -> Change {
+pub fn redrawing(doc: &Document, registry: &crate::command::Registry, change: Change) -> Change {
     if !moves_sums(&change) || !doc.made_by.values().any(|m| m.settings.get(KEY).is_some()) {
         return change;
     }
