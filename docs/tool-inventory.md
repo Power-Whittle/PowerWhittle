@@ -293,7 +293,8 @@ are greyed and say so.
   (from above, or face on for one saved standing up), once, on background threads for the
   tiles on screen, and kept in the cache folder until the file changes; previews unused for
   60 days are cleared. Vectric's locked `.3dclip` / `.v3m` files are counted and explained.
-  Not done: subfolders, thumbnail sizes.
+  Folders are read however deep (My Folders holds folders too), and Ctrl+wheel or a pinch
+  sizes the thumbnails.
 - Top bar over the views: 2D over 3D or beside it; sheet, layer and level drop-downs;
   geometry, smart and grid snapping toggles. Smart snapping lines the pointer up with any
   snap point across or up and down, and puts it on a span's tangent at the span's ends or
@@ -685,8 +686,9 @@ are greyed and say so.
   - Vector Validator (overlaps, intersections within and between vectors, zero-length spans,
     and optionally open vectors; selects them or fixes the spans).
   - Dimensions: length, vertical and horizontal, dragged between two points, with offset,
-    text height, font, decimal places and custom text, as one group (dialog 963). Angle and
-    arc dimensions, separate text placement and editing are not done.
+    text height, font, decimal places and custom text, as one group (dialog 963); also an
+    angle at a corner and an arc's radius or diameter. Shift-clicking a dimension with the
+    form open edits it. Placing the text apart from the dimension line: building before 1.0.
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
@@ -758,7 +760,7 @@ are greyed and say so.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
   snaps of Edit Polyline's extensions, and a menu to show or hide the marks. Intersection
-  snaps: building before 1.0.
+  snaps are built (Snaps ▾ ▸ Intersections).
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new
