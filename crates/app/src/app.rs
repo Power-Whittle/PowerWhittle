@@ -36,6 +36,7 @@ mod fit_import;
 mod follow;
 mod form_apply;
 pub(crate) mod form_defaults_tab;
+mod form_feeds;
 mod form_panel;
 mod form_tab_strip;
 mod gcode_view;
@@ -615,6 +616,8 @@ struct OpenForm {
     note: Option<(Value, String)>,
     /// Setup Material: Job Setup showing only the job type and the material's size.
     brief: bool,
+    /// What its bits were last given, so they follow the material ([`form_feeds`]).
+    feeds: form_feeds::Filled,
     /// The tab a tabbed form shows, and the warnings it last turned to ([`form_tab_strip`]).
     tabs: form_tab_strip::Shown,
 }

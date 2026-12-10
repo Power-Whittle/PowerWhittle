@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-10
 see-also: toolpaths, save_toolpaths, protect_the_machine
 ---
 
@@ -142,6 +142,8 @@ back, it stays ticked; a new or changed warning needs a new tick.
 
 **Feeds and speeds**
 
+- [Material known for every toolpath](help:check_material)
+- [Chip load and power right for the material](help:check_chip_load)
 - [Bits from a maker's catalogue](help:check_generic_tool)
 - [Feeds and speeds as the maker gives](help:check_makers_figures)
 

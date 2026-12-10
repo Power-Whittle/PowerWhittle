@@ -1,7 +1,7 @@
 //! The tool and material lists: loading and saving them, picking a tool for a form and keeping
 //! toolpaths' tools up to date.
 
-use super::{Change, CutCraftApp, Value, egui, files};
+use super::{Change, CutCraftApp, egui, files};
 
 impl CutCraftApp {
     /// Reads the user's Materials Library (the starter list when there is none); a broken
@@ -112,11 +112,11 @@ impl CutCraftApp {
 
     /// A database tool as a toolpath over the selected vectors cuts with it: feeds and
     /// speeds by material for the materials they are on (their layers', else Job Setup's,
-    /// the slowest taken), else the active material.
+    /// the slowest taken), else the active material. For an open toolpath form, over the
+    /// vectors it cuts and at the bit's own stepover.
     pub(super) fn pick_tool(&self, name: &str) -> Option<powerwhittle_core::toolpath::Tool> {
-        let pick = self.doc.cutting_pick(self.doc.selection.iter().copied());
-        self.tools
-            .pick_in(name, pick.as_ref(), &self.materials, self.spindle_limits())
+        let pick = self.form_material();
+        (self.feeds()).pick(name, self.cutting_form(), pick.as_ref(), None)
     }
 
     /// Copies a database tool, cutting the material under the selection, into the open form,
@@ -136,7 +136,8 @@ impl CutCraftApp {
                     name = tool.name.clone()
                 ));
             }
-            form.params["tool"] = serde_json::to_value(tool).expect("tools serialize");
+            form.params["tool"] = serde_json::to_value(&tool).expect("tools serialize");
+            self.note_fed(&tool);
         }
     }
 
@@ -184,6 +185,7 @@ impl CutCraftApp {
                 let picked = self.pick_tool(name);
                 if let (Some(form), Some(tool)) = (&mut self.form, picked) {
                     super::put_listed(&mut form.params, which, at, &tool);
+                    self.note_fed(&tool);
                 }
             }
             Some(super::PickFor::Holder(slot)) => {
@@ -215,26 +217,48 @@ impl CutCraftApp {
             .as_ref()
             .and_then(|f| f.params.get("tool")?["name"].as_str().map(str::to_owned));
         if let Some(name) = name.filter(|n| self.tools.get(n).is_some()) {
+            let before = self.form.as_ref().and_then(|f| {
+                serde_json::from_value::<powerwhittle_core::toolpath::Tool>(
+                    f.params["tool"].clone(),
+                )
+                .ok()
+            });
             self.choose_tool(&name);
             if let Some(form) = &mut self.form {
+                // a finer stepover set for this toolpath stays
+                if let Some(before) = before {
+                    for (key, finer) in [
+                        ("stepover", before.stepover),
+                        ("finish_stepover", before.finish_stepover),
+                    ] {
+                        let step = &mut form.params["tool"][key];
+                        if finer > 0.0 && step.as_f64().is_some_and(|now| finer < now) {
+                            *step = finer.into();
+                        }
+                    }
+                }
                 form.dirty = true;
             }
         }
         // the form's lists of tools too, with what the database has for them now
-        let pick = self.doc.cutting_pick(self.doc.selection.iter().copied());
-        let spindle = self.spindle_limits();
-        let Some(form) = &mut self.form else { return };
         for at in ["/clearance_tools", "/tools", "/rest/after"] {
-            let Some(list) = form.params.pointer_mut(at).and_then(Value::as_array_mut) else {
-                continue;
-            };
-            for item in list {
-                let name = item["name"].as_str().unwrap_or_default().to_owned();
-                if let Some(tool) =
-                    self.tools
-                        .pick_in(&name, pick.as_ref(), &self.materials, spindle)
+            let names: Vec<String> = (self.form.as_ref())
+                .and_then(|f| f.params.pointer(at)?.as_array())
+                .into_iter()
+                .flatten()
+                .map(|item| item["name"].as_str().unwrap_or_default().to_owned())
+                .collect();
+            for (i, name) in names.iter().enumerate() {
+                let Some(tool) = self.pick_tool(name) else {
+                    continue;
+                };
+                if let Some(item) =
+                    (self.form.as_mut()).and_then(|f| f.params.pointer_mut(&format!("{at}/{i}")))
                 {
-                    *item = serde_json::to_value(tool).expect("tools serialize");
+                    *item = serde_json::to_value(&tool).expect("tools serialize");
+                }
+                if at != "/rest/after" {
+                    self.note_fed(&tool);
                 }
             }
         }
@@ -262,5 +286,7 @@ impl CutCraftApp {
         });
         self.status
             .set_message(&result.map_or_else(|e| e, |()| done.to_owned()));
+        // they compare each toolpath's feeds with the bits and materials as they were
+        self.forget_save_checks();
     }
 }

@@ -65,6 +65,7 @@ pub mod tiling;
 pub mod tool_copies;
 pub mod tool_names;
 pub mod toolpath;
+pub mod toolpath_feeds;
 pub mod trace;
 pub mod vfont;
 pub mod work;

@@ -4,7 +4,7 @@
 //! the material tried is what a toolpath gets.
 
 use super::FeedsPage;
-use powerwhittle_core::feeds_speeds::{BitCut, Pick, Source, SpindleLimits, band, thinning};
+use powerwhittle_core::feeds_speeds::{BitCut, Pick, Source, SpindleLimits, band, fed_per_tooth};
 use powerwhittle_core::toolpath::ToolDatabase;
 
 #[cfg(test)]
@@ -74,7 +74,7 @@ impl FeedsPage {
     /// worked out for, or a class with no materials.
     pub fn zone(&self, tools: &ToolDatabase, limits: SpindleLimits) -> Option<Zone> {
         let tool = self.tool(tools)?;
-        let bit = tool.bit_cut();
+        let bit = tool.bit_cut_at(self.step());
         if !(bit.mills && bit.diameter > 0.0 && bit.flutes > 0 && bit.chip_target > 0.0) {
             return None;
         }
@@ -95,7 +95,7 @@ impl FeedsPage {
             .iter()
             .map(|m| {
                 let pick = Pick::Materials(vec![m.name.clone()]);
-                let why = tool.recommend(&pick, &self.library, machine, None);
+                let why = tool.recommend_at(&pick, &self.library, machine, None, self.step());
                 let workings = why.workings.as_ref();
                 Dot {
                     name: m.name.clone(),
@@ -107,11 +107,14 @@ impl FeedsPage {
             })
             .collect();
 
-        let per_chip = f64::from(bit.flutes) * thinning(bit.stepover);
+        let margin = self.library.rpm_margin.clamp(0.0, 0.5);
         let (least, most) = band(&bit, cut.chip_factor);
         let chip_target =
             (bit.chip_target * cut.chip_factor * tool.nudge(&material)).clamp(least, most);
-        let feed_per_rev = [least, chip_target, most].map(|chip| chip * per_chip);
+        let feed_per_rev = [least, chip_target, most].map(|chip| {
+            let (_, per_tooth) = fed_per_tooth(&bit, cut.chip_factor, chip, margin);
+            per_tooth * f64::from(bit.flutes)
+        });
         let safe = corners(&limits, feed_per_rev);
         let furthest = (safe.iter().map(|[feed, _]| *feed))
             .chain(dots.iter().map(|d| d.feed))
@@ -139,7 +142,7 @@ impl FeedsPage {
 
 /// Watts each mm/min of feed takes `bit` at its own depth per pass.
 fn watts_per_feed(bit: &BitCut, energy: f64) -> f64 {
-    bit.pass_depth * bit.stepover.clamp(0.0, 1.0) * bit.diameter * energy / 60.0
+    bit.pass_depth * bit.power_width() * energy / 60.0
 }
 
 /// The zone between the thinnest and thickest chip loads' rays and the machine's speeds, what

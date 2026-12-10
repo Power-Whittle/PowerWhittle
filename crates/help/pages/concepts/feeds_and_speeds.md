@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-09
-see-also: settings, tool_database, stepover, check_spindle_range, check_makers_figures, job_setup, layer_properties
+reviewed: 2026-12-10
+see-also: settings, tool_database, stepover, check_material, check_chip_load, check_spindle_range, check_makers_figures, job_setup, layer_properties
 ---
 
 # Feeds and speeds by material
@@ -26,6 +26,40 @@ from safe numbers.
    material, rounded down to whole numbers, and its plunge rate comes down with the feed
    (never above the bit's own). Feeds you typed for that very material in the Bit Library
    win over the worked-out ones.
+5. Read the line under the bit: it says which material the feeds are for.
+
+## On the toolpath's form
+
+![A pocket's form with no material set: the line under the bit is orange, with Pick Material… beside it](pictures/concepts/form-feeds-no-material.png)
+
+- **Worked out for Walnut**: the feeds are for that material. Nothing to do.
+- **In orange**, such as *No material set: using this bit's own feeds and speeds*: PowerWhittle
+  doesn't know what you are cutting. Press **Pick Material…** and choose it. That names it in
+  Job Setup for the whole job; where a layer named a material PowerWhittle doesn't know, it
+  changes that layer's. The feeds change at once.
+- **This toolpath has other feeds**: you opened a toolpath made with other numbers. It keeps
+  them until you press **Use These Feeds**, then **Calculate**.
+
+While a new toolpath's form is open, its feeds follow the vectors you pick, their material and
+the stepover.
+
+## Tell it how it cut
+
+![The buttons under the bit after Calculate: Burn marks or dust, Chatter, tear-out or bogging, Clean cut](pictures/concepts/form-feeds-results.png)
+
+The numbers are a safe start, and your machine and bits may want a little more or less. After
+cutting a toolpath, open it and press what you saw under **How did it cut?**:
+
+- **Burn marks or dust**: the chips were too thin. Each tooth takes 10% more.
+- **Chatter, tear-out or bogging**: the chips were too thick. Each tooth takes 10% less.
+  Bogging is the spindle slowing down in the cut.
+- **Clean cut**: the numbers stay, marked as proven for this bit and material.
+
+Then press **Calculate** to use the new feed, and cut a test piece. The bit remembers the result
+for that material only, in every job. **Undo Last Result** takes it back. The buttons are greyed
+until you calculate with the new numbers, so one cut is never counted twice. The feed never
+goes past what the bit and the machine allow; if it can't move, the status bar says what to
+try instead.
 
 ## What it works out, step by step
 
@@ -41,9 +75,11 @@ from safe numbers.
    two are for wood and scale with the chip factor: a metal that takes a third of the wood
    chip gets a third of the range.
 4. **Chip thinning.** With a stepover under half the bit's width, the bit only grazes the
-   wall and takes a thinner chip than it is fed for. For now every cut is worked out as a
-   full-width cut, the safe case for profiles, V-carving and engraving, so the feed is not
-   raised for a narrow stepover. See [what stepover is](help:stepover).
+   wall and takes a thinner chip than it is fed for, so the feed goes up to make up for it.
+   This is done for flat bits clearing an area: pockets, inlays, 3D roughing and surfacing.
+   The first row there is as wide as the bit, so the feed never goes past the thickest chip
+   the bit can take at full width. Profiles, V-carving and engraving always cut the bit's full
+   width, so theirs is not raised. See [what stepover is](help:stepover).
 5. **Feed** = spindle speed × flutes × chip. If that is faster than your machine's slower of
    its X and Y max rates, the spindle slows instead, to keep the chip load.
 6. **Safety margin.** The spindle speed comes down 3%, the feed kept, so a slight error leans
@@ -99,7 +135,7 @@ can be changed there too: see [Changing settings](help:settings).
 On the same page, a chart shows the feed across and the spindle speed up. Each dot is a
 material; click one to try it.
 
-![Feeds and Speeds with the safe zone for a 1/4 in bit in hard maple, the woods as dots along the target chip load](pictures/options-feeds.png)
+![Feeds and Speeds with the safe zone for a 1/4 in bit in hard maple, the woods as dots along the target chip load](pictures/concepts/safe-zone.png)
 
 - **The hatched zone** is where the chips are the right size for the material tried, at a
   speed and feed your machine can reach. Above and left of it the chips are too thin, which
@@ -119,8 +155,14 @@ fastest feed, is said under the chart.
 ## A bit's nudges
 
 A bit can keep a nudge for each material, which raises or lowers its chip load for that
-material only. The Bit Library's **Chip Load** section lists them, with **Undo** to take
-back the last one.
+material only. They come from the **How did it cut?** buttons above. The Bit Library's **Chip
+Load** section lists them, with **Undo** to take back the last one.
+
+## Before you save
+
+The [checks before cutting](help:checks_before_cutting) warn about a toolpath whose
+[material isn't known](help:check_material), and one whose
+[chips or power don't suit it](help:check_chip_load).
 
 ## Changed from earlier versions
 

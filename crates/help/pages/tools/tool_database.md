@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 
@@ -32,7 +32,8 @@ From these, PowerWhittle works out the bit's feed and speed for every material i
 Materials Library: see [Feeds and speeds by material](help:feeds_and_speeds). With a
 material picked at the top, the feeds shown are those worked out for it; change one and it
 becomes the bit's own for that material, which then wins. Below, **Adjusted from cut
-results** lists the bit's nudge for each material, with **Undo**.
+results** lists the bit's nudge for each material, with **Undo**. The nudges come from the
+**How did it cut?** buttons on a toolpath's form.
 
 ## Bit numbers
 

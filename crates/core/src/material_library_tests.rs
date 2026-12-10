@@ -296,7 +296,7 @@ fn a_bit_is_picked_for_the_material_named_else_the_active_one() {
     });
     db.tools.push(tool);
     let feed = |db: &crate::toolpath::ToolDatabase, p: Option<&Pick>| {
-        db.pick_in("Bit", p, &lib, SPINDLE).unwrap().feed_rate
+        db.pick_in("Bit", p, &lib, SPINDLE, None).unwrap().feed_rate
     };
     assert!((feed(&db, Some(&one("MDF"))) - 2500.0).abs() < 1e-9);
     assert!(
@@ -374,9 +374,11 @@ fn the_checks_compare_a_worked_out_feed_with_what_picking_the_bit_gives() {
     db.tools.push(maker);
     db.tools.push(mine);
     let maple = one("Hard Maple");
-    let picked = db.pick_in("Bit", Some(&maple), &lib, SPINDLE).unwrap();
+    let picked = db
+        .pick_in("Bit", Some(&maple), &lib, SPINDLE, None)
+        .unwrap();
     let compared = db
-        .compared_with("Bit", Some(&maple), &lib, SPINDLE)
+        .compared_with("Bit", Some(&maple), &lib, SPINDLE, None)
         .unwrap();
     assert!((compared.feed_rate - picked.feed_rate).abs() < 1e-9);
     assert!((compared.spindle_speed - picked.spindle_speed).abs() < 1e-9);
@@ -385,8 +387,11 @@ fn the_checks_compare_a_worked_out_feed_with_what_picking_the_bit_gives() {
     assert_eq!(compared.manufacturer, "Acme");
     // with no material, the maker's own figures, as before
     let own = db
-        .compared_with("Bit", Some(&Pick::None), &lib, SPINDLE)
+        .compared_with("Bit", Some(&Pick::None), &lib, SPINDLE, None)
         .unwrap();
     assert!((own.feed_rate - 1800.0).abs() < 1e-9);
-    assert!(db.compared_with("Nothing", None, &lib, SPINDLE).is_none());
+    assert!(
+        db.compared_with("Nothing", None, &lib, SPINDLE, None)
+            .is_none()
+    );
 }

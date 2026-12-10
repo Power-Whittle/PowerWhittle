@@ -411,9 +411,24 @@ impl Tool {
             pass_depth: self.pass_depth,
             // a full-width cut: the library's stepover is the most a pocket may take, and a
             // profile, V-carve or engraving cuts the whole width, so thinning from it would
-            // feed those too fast. The toolpath form's own stepover is not passed in yet.
+            // feed those too fast
             stepover: 1.0,
+            meets_full_width: false,
             mills: self.shape != ToolShape::Laser && !self.drill_only,
+        }
+    }
+
+    /// As [`Self::bit_cut`], clearing an area with passes `step` apart (a fraction of the
+    /// diameter); `None` for a cut of the bit's whole width.
+    pub fn bit_cut_at(&self, step: Option<f64>) -> crate::feeds_speeds::BitCut {
+        let whole = self.bit_cut();
+        match step {
+            Some(stepover) => crate::feeds_speeds::BitCut {
+                stepover,
+                meets_full_width: true,
+                ..whole
+            },
+            None => whole,
         }
     }
 
@@ -448,6 +463,19 @@ impl Tool {
         spindle: SpindleLimits,
         cut_depth: Option<f64>,
     ) -> Recommendation {
+        self.recommend_at(pick, library, spindle, cut_depth, None)
+    }
+
+    /// As [`Self::recommend`], for a cut that clears with passes `step` apart
+    /// ([`Self::bit_cut_at`]).
+    pub fn recommend_at(
+        &self,
+        pick: &Pick,
+        library: &MaterialLibrary,
+        spindle: SpindleLimits,
+        cut_depth: Option<f64>,
+        step: Option<f64>,
+    ) -> Recommendation {
         use crate::feeds_speeds::{Source, recommend};
         let lookup = |n: &str| library.cut(n);
         let in_class =
@@ -461,7 +489,7 @@ impl Tool {
             nudge: &nudge,
             cut_depth,
         };
-        let bit = self.bit_cut();
+        let bit = self.bit_cut_at(step);
         let Pick::Materials(names) = pick else {
             return recommend(&bit, pick, &setting);
         };
@@ -510,7 +538,20 @@ impl Tool {
     /// the feed (never faster than its own), named for the material.
     #[must_use]
     pub fn for_pick(&self, pick: &Pick, library: &MaterialLibrary, spindle: SpindleLimits) -> Tool {
-        let r = self.recommend(pick, library, spindle, None);
+        self.for_pick_at(pick, library, spindle, None)
+    }
+
+    /// As [`Self::for_pick`], for a cut that clears with passes `step` apart
+    /// ([`Self::bit_cut_at`]).
+    #[must_use]
+    pub fn for_pick_at(
+        &self,
+        pick: &Pick,
+        library: &MaterialLibrary,
+        spindle: SpindleLimits,
+        step: Option<f64>,
+    ) -> Tool {
+        let r = self.recommend_at(pick, library, spindle, None, step);
         let mut tool = self.clone();
         tool.pass_depth = r.pass_depth;
         if matches!(r.source, crate::feeds_speeds::Source::Calculated(_)) {
@@ -587,6 +628,26 @@ impl crate::document::Document {
             }
         }
         Some(Pick::Materials(names))
+    }
+
+    /// The layers under the vectors `ids` whose own material is `material` (empty for those
+    /// naming none), each once.
+    pub fn layers_cut_from(
+        &self,
+        ids: impl IntoIterator<Item = crate::document::EntityId>,
+        material: &str,
+    ) -> Vec<&crate::document::Layer> {
+        let mut found: Vec<&crate::document::Layer> = vec![];
+        for id in ids {
+            let on = self.layer_of(id);
+            if let Some(layer) = self.layer(on)
+                && layer.material.eq_ignore_ascii_case(material)
+                && !found.iter().any(|f| f.id == on)
+            {
+                found.push(layer);
+            }
+        }
+        found
     }
 }
 

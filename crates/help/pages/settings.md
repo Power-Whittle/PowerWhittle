@@ -111,11 +111,13 @@ single sided, Z zero on top, X0 Y0 at the bottom left.
 The **Feeds and Speeds** page shows what a toolpath would cut with, before you make one, and
 holds every number that is worked out from in one place.
 
-![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, the safe zone with a dot for each wood, then a bar for each](pictures/options-feeds.png)
+![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, and the start of the safe zone chart](pictures/options-feeds.png)
 
 1. Under **Try it**, pick a **Bit** and a **Material**. The feed, spindle speed, plunge,
    depth per pass and chip load are what a toolpath gets.
-2. Set **Cut depth** to see how many passes the whole cut takes.
+2. Set **Cut depth** to see how many passes the whole cut takes. To try a pocket, set
+   **Stepover** to the pocket's: under half the bit's width, the bit can feed faster. Leave it
+   at 100 % for a cut as wide as the bit, such as a profile.
 3. Read the line under it: it says which material the numbers are for. **No material** uses the
    one picked in the Bit Library, if there is one. In orange, the line says no material is
    known and the bit's own feeds are used, which may be too fast for a hard material: name the
@@ -139,8 +141,8 @@ still means the same. (The Bit Library shows each bit in the bit's own units.)
 
 The page's numbers are the same ones as in the Materials Library, the Bit Library and Machine
 Configuration, so while one of those windows is open the page waits: close it first.
-Toolpaths already made keep their feeds: to use the new numbers in one, open it and pick its
-bit again.
+Toolpaths already made keep their feeds: to use the new numbers in one, open it with **Edit
+Toolpath**, press **Use These Feeds** under its bit, then **Calculate**.
 
 **Reset to defaults** on this page puts back PowerWhittle's own materials, class defaults and
 safety margin. Materials you added, your bits and your machine stay as they are.

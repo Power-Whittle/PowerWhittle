@@ -99,6 +99,19 @@ fn tester(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
                 page.cut_depth = depth * look.units.per();
             }
             ui.end_row();
+            ui.label(tr!("feeds-try-stepover"))
+                .on_hover_hint(tr!("feeds-try-stepover.tooltip"));
+            let mut percent = page.stepover * 100.0;
+            let field = Number::new(&mut percent)
+                .speed(1.0)
+                .range(1.0..=100.0)
+                .max_decimals(1)
+                .suffix(" %")
+                .name(tr!("feeds-try-stepover"));
+            if ui.add(field).changed() {
+                page.stepover = percent / 100.0;
+            }
+            ui.end_row();
         });
     match page.test(look.tools, look.limits) {
         Some(tested) => result(ui, &tested, look.units),

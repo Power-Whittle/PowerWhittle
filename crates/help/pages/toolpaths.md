@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -287,6 +287,13 @@ materials its vectors are on, the slowest of them taken: see
 3D model) uses Job Setup's material. With Job Setup left empty, a vector on a layer that
 names no material keeps the bit's own feeds. A job where no layer or sheet names a material
 keeps cutting with the Bit Library's active material, as before.
+
+The line under the form's bit says which material its feeds are for. In orange, the material
+isn't known: press **Pick Material…** beside it. While the form is open, the feeds follow the
+vectors you pick, their material and the stepover. A toolpath opened with **Edit Toolpath**
+keeps the feeds it was made with until you press **Use These Feeds**. Once it is calculated and
+cut, the buttons under **How did it cut?** tune the bit for that material:
+see [Tell it how it cut](help:feeds_and_speeds).
 
 Toolpaths ▸ Clearing Settings (or Clearing Settings… in a Pocket or Profile form's Cutting
 window) sets how the light-cut clearing styles cut, for the whole job. It is saved with the
