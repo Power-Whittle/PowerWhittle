@@ -182,9 +182,10 @@ fn a_bit_cuts_a_material_with_feeds_worked_out_for_it() {
     let maple = lib.cut("Hard Maple").unwrap();
     let rpm = crate::feeds_speeds::rpm_for_sfm(maple.sfm, 6.35);
     // its target chip load from its own feed and speed: 1800 / (18000 × 2)
-    assert!((tool.feed_rate - rpm * 2.0 * 0.05).abs() < 1e-6);
-    assert!((tool.spindle_speed - rpm * 0.97).abs() < 1e-6);
-    assert!((tool.plunge_rate - 500.0).abs() < 1e-9);
+    assert!((tool.feed_rate - (rpm * 2.0 * 0.05).floor()).abs() < 1e-6);
+    assert!((tool.spindle_speed - (rpm * 0.97).floor()).abs() < 1e-6);
+    let plunge = (500.0 * (tool.feed_rate / 1800.0).min(1.0)).floor();
+    assert!((tool.plunge_rate - plunge).abs() < 1e-9);
     // its own data for a material wins, as typed
     let mut own = bit();
     own.set_cutting(CuttingData {
@@ -303,6 +304,41 @@ fn a_bit_is_picked_for_the_material_named_else_the_active_one() {
         Source::Calculated("Ironwood".into()),
         "the class's slowest"
     );
-    assert!((slow - r.feed).abs() < 1e-9);
+    assert!((slow - r.feed.floor()).abs() < 1e-9, "rounded down");
     assert!(!r.limits.iter().any(|l| matches!(l, Limit::Assumed(_))));
+}
+
+#[test]
+fn a_toolpath_s_feeds_are_whole_numbers_for_a_full_width_cut_with_the_plunge_in_step() {
+    let lib = MaterialLibrary::starter();
+    let tool = bit().for_pick(&one("Aluminium 6061"), &lib, SPINDLE);
+    // rounded down, never up: 14820.47 r.p.m. looks like a slip
+    assert!((tool.feed_rate - tool.feed_rate.floor()).abs() < 1e-12);
+    assert!((tool.spindle_speed - tool.spindle_speed.floor()).abs() < 1e-12);
+    let r = bit().recommend(&one("Aluminium 6061"), &lib, SPINDLE, None);
+    assert!(tool.feed_rate <= r.feed && r.feed - tool.feed_rate < 1.0);
+    // the plunge comes down with the feed: in step with the bit's own 500 of 1800
+    let plunge = (500.0 * tool.feed_rate / 1800.0).floor();
+    assert!(
+        (tool.plunge_rate - plunge).abs() < 1e-9,
+        "{}",
+        tool.plunge_rate
+    );
+    // and a bit stored with a thin stepover is not sped up for it: a profile or
+    // engraving cuts its full width, so no chip thinning until the form's stepover is used
+    let thin = Tool {
+        stepover: 0.1,
+        ..bit()
+    };
+    let wide = bit().for_pick(&one("Hard Maple"), &lib, SPINDLE);
+    let narrow = thin.for_pick(&one("Hard Maple"), &lib, SPINDLE);
+    assert!((wide.feed_rate - narrow.feed_rate).abs() < 1e-9);
+    // a faster material never plunges faster than the bit's own plunge
+    let slow = Tool {
+        feed_rate: 600.0,
+        spindle_speed: 6000.0,
+        ..bit()
+    };
+    let tool = slow.for_pick(&one("Balsa"), &lib, SPINDLE);
+    assert!(tool.plunge_rate <= 500.0);
 }

@@ -25,7 +25,8 @@ Under **Feeds and Speeds**, the **Chip Load** section holds how thick a chip eac
   1/8" two-flute bit, 0.1 mm for a 1/4"). Left empty, the bit's own feed and spindle speed
   decide it, and the box says what it is taken as.
 - **Thinnest** and **Thickest**: the chips it may cut. Thinner rubs and burns; thicker strains
-  or breaks the bit. Left empty, half and one and a half times the target.
+  or breaks the bit. Left empty, half and one and a half times the target. Like the target
+  they are for wood: each material's chip factor scales all three.
 
 From these, PowerWhittle works out the bit's feed and speed for every material in the
 Materials Library: see [Feeds and speeds by material](help:feeds_and_speeds). With a

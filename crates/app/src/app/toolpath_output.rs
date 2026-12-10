@@ -707,7 +707,20 @@ impl CutCraftApp {
             let catalogue =
                 (self.tools.tools.iter()).find(|t| t.name == *name && self.tools.is_catalogue(t));
             if let Some(listed) = catalogue.or_else(|| self.tools.get(name)) {
-                library.insert(name.clone(), listed.for_material(&self.tools.material));
+                // compared with what picking it would give for the material it cuts, so a
+                // feed worked out for that material is not taken for a typing slip
+                // (as the Bit Library's pick does: the active material when none is named)
+                let active = &self.tools.material;
+                let pick = (self.doc.cutting_pick(toolpath.vectors.iter().copied()))
+                    .unwrap_or_else(|| {
+                        if active.is_empty() {
+                            powerwhittle_core::feeds_speeds::Pick::None
+                        } else {
+                            powerwhittle_core::feeds_speeds::Pick::Materials(vec![active.clone()])
+                        }
+                    });
+                let compared = listed.for_pick(&pick, &self.materials, self.spindle_limits());
+                library.insert(name.clone(), compared);
             }
         }
         limits.library = Some(library);

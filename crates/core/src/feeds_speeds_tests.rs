@@ -171,16 +171,28 @@ fn past_the_machine_s_fastest_feed_the_speed_comes_down_to_keep_the_chip() {
 
 #[test]
 fn the_chip_load_is_kept_in_the_bit_s_band_with_room_for_the_margin() {
-    let mut hungry = wood("Foam", 1000.0);
-    hungry.chip_factor = 5.0;
-    let r = run(&bit(), &one("Foam"), SPINDLE, &[hungry]);
+    // a band scaled by the chip factor holds any factor: nudges are what can leave it
+    let nudged = |nudge: f64| {
+        let materials = [wood("Foam", 1000.0)];
+        let lookup = |n: &str| materials.iter().find(|m| m.name == n).cloned();
+        let in_class = |_c: MaterialClass| vec![];
+        let nudge = move |_: &str| nudge;
+        let setting = Setting {
+            spindle: SPINDLE,
+            margin: 0.03,
+            materials: &lookup,
+            in_class: &in_class,
+            nudge: &nudge,
+            cut_depth: Some(12.0),
+        };
+        recommend(&bit(), &one("Foam"), &setting)
+    };
+    let r = nudged(5.0);
     assert!(r.limits.contains(&Limit::ChipLoweredToMax));
     // its most, 0.2, less the margin: after the margin it cuts exactly its most
     assert_close!(r.workings.as_ref().unwrap().chip, 0.2 * 0.97);
     assert_close!(r.chip_load, 0.2);
-    let mut shy = wood("Brass", 1000.0);
-    shy.chip_factor = 0.1;
-    let r = run(&bit(), &one("Brass"), SPINDLE, &[shy]);
+    let r = nudged(0.1);
     assert!(r.limits.contains(&Limit::ChipRaisedToMin));
     assert_close!(r.workings.as_ref().unwrap().chip, 0.05);
     // with no band of its own: half to one and a half times its target
@@ -189,7 +201,7 @@ fn the_chip_load_is_kept_in_the_bit_s_band_with_room_for_the_margin() {
         chip_max: 0.0,
         ..bit()
     };
-    let (least, most) = band(&open);
+    let (least, most) = band(&open, 1.0);
     assert_close!(least, 0.05);
     assert_close!(most, 0.15);
 }
@@ -343,4 +355,42 @@ fn a_nudge_moves_the_chip_load_and_undoes() {
     let r = recommend(&bit(), &one("Walnut"), &setting);
     assert_close!(r.workings.as_ref().unwrap().chip, 0.11);
     assert_eq!(r.passes, None);
+}
+
+#[test]
+fn a_bit_s_band_is_for_wood_and_moves_with_each_material_s_chip_factor() {
+    // no band of its own, cutting a metal that wants a third of the wood chip
+    let open = BitCut {
+        chip_min: 0.0,
+        chip_max: 0.0,
+        ..bit()
+    };
+    let aluminium = MaterialCut {
+        chip_factor: 0.35,
+        ..wood("Aluminium", 400.0)
+    };
+    let r = run(&open, &one("Aluminium"), SPINDLE, std::slice::from_ref(&aluminium));
+    assert!(
+        !r.limits.contains(&Limit::ChipRaisedToMin),
+        "{:?}",
+        r.limits
+    );
+    assert_close!(r.workings.as_ref().unwrap().chip, 0.1 * 0.35);
+    // a band of its own is for wood too: 0.05 to 0.2 becomes 0.0175 to 0.07
+    let r = run(&bit(), &one("Aluminium"), SPINDLE, &[aluminium]);
+    assert!(
+        !r.limits.contains(&Limit::ChipRaisedToMin),
+        "{:?}",
+        r.limits
+    );
+}
+
+#[test]
+fn a_layer_naming_an_old_class_cuts_as_the_class_it_became() {
+    let materials = [wood("Pine", 1200.0), wood("Oak", 800.0)];
+    let r = run(&bit(), &one("Hardwoods"), SPINDLE, &materials);
+    assert_eq!(r.source, Source::Calculated("Oak".into()));
+    // Hard Metals became no class: nothing is known, so the bit's own
+    let r = run(&bit(), &one("Hard Metals"), SPINDLE, &materials);
+    assert_eq!(r.source, Source::BitOwn);
 }

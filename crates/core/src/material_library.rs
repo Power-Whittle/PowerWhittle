@@ -409,7 +409,10 @@ impl Tool {
             feed: self.feed_rate,
             rpm: self.spindle_speed,
             pass_depth: self.pass_depth,
-            stepover: self.stepover,
+            // a full-width cut: the library's stepover is the most a pocket may take, and a
+            // profile, V-carve or engraving cuts the whole width, so thinning from it would
+            // feed those too fast. The toolpath form's own stepover is not passed in yet.
+            stepover: 1.0,
             mills: self.shape != ToolShape::Laser && !self.drill_only,
         }
     }
@@ -502,16 +505,27 @@ impl Tool {
             .flatten()
     }
 
-    /// A copy cutting `pick` as [`Self::recommend`] gives it: its feed, speed and depth per
-    /// pass set (its plunge no faster than its feed), named for the material.
+    /// A copy cutting `pick` as [`Self::recommend`] gives it: its feed and speed set, each
+    /// rounded down to a whole number, its depth per pass set, and its plunge in step with
+    /// the feed (never faster than its own), named for the material.
     #[must_use]
     pub fn for_pick(&self, pick: &Pick, library: &MaterialLibrary, spindle: SpindleLimits) -> Tool {
         let r = self.recommend(pick, library, spindle, None);
         let mut tool = self.clone();
-        tool.feed_rate = r.feed;
-        tool.spindle_speed = r.rpm;
         tool.pass_depth = r.pass_depth;
-        tool.plunge_rate = tool.plunge_rate.min(r.feed);
+        if matches!(r.source, crate::feeds_speeds::Source::Calculated(_)) {
+            tool.feed_rate = r.feed.floor();
+            tool.spindle_speed = r.rpm.floor();
+            tool.plunge_rate = if self.feed_rate > 0.0 {
+                (self.plunge_rate * (tool.feed_rate / self.feed_rate).min(1.0)).floor()
+            } else {
+                self.plunge_rate.min(tool.feed_rate)
+            };
+        } else {
+            // the bit's own figures, as typed
+            tool.feed_rate = r.feed;
+            tool.spindle_speed = r.rpm;
+        }
         if let crate::feeds_speeds::Source::BitMaterialData(name) = &r.source
             && let Some(data) = self.own_data(name)
         {

@@ -12,7 +12,7 @@
 //! 2. Spindle speed = 12 × SFM / (π × diameter in inches), kept between the machine's
 //!    slowest and fastest.
 //! 3. Chip load = the bit's target × the material's chip factor × this bit's nudge for the
-//!    material, kept inside the bit's allowed band.
+//!    material, kept inside the bit's allowed band (for wood, scaled by the chip factor too).
 //! 4. Chip thinning: with a stepover under half the diameter, each tooth must move further
 //!    to take the same chip: feed per tooth = chip / √(1 − (1 − 2·stepover/diameter)²).
 //! 5. Feed = speed × flutes × feed per tooth. Past the machine's fastest feed, the speed is
@@ -310,10 +310,7 @@ pub fn recommend(bit: &BitCut, pick: &Pick, setting: &Setting) -> Recommendation
         if let Some(m) = (setting.materials)(n) {
             return vec![m];
         }
-        let class = MaterialClass::ALL
-            .into_iter()
-            .find(|c| c.name().eq_ignore_ascii_case(n.trim()));
-        class.map_or_else(Vec::new, |c| {
+        MaterialClass::named(n).map_or_else(Vec::new, |c| {
             (setting.in_class)(c)
                 .iter()
                 .filter_map(|n| (setting.materials)(n))
@@ -352,7 +349,7 @@ fn for_material(bit: &BitCut, m: &MaterialCut, setting: &Setting) -> Recommendat
     // slower speed (feed kept) cannot carry it past the bit's most
     let nudge = (setting.nudge)(&m.name);
     let margin = setting.margin.clamp(0.0, 0.5);
-    let (least, most) = band(bit);
+    let (least, most) = band(bit, m.chip_factor);
     let mut chip = bit.chip_target * m.chip_factor * nudge;
     if chip < least {
         chip = least;
@@ -412,8 +409,10 @@ fn for_material(bit: &BitCut, m: &MaterialCut, setting: &Setting) -> Recommendat
     }
 }
 
-/// The bit's allowed chip loads: its own, else half to one and a half times its target.
-pub fn band(bit: &BitCut) -> (f64, f64) {
+/// The bit's allowed chip loads in a material with chip factor `factor`: its own, else half
+/// to one and a half times its target. Like the target, they are for wood (factor 1), so a
+/// metal that takes a third of the wood chip has a third of the band.
+pub fn band(bit: &BitCut, factor: f64) -> (f64, f64) {
     let least = if bit.chip_min > 0.0 {
         bit.chip_min
     } else {
@@ -424,7 +423,8 @@ pub fn band(bit: &BitCut) -> (f64, f64) {
     } else {
         bit.chip_target * 1.5
     };
-    (least.min(most), most.max(least))
+    let factor = if factor > 0.0 { factor } else { 1.0 };
+    (least.min(most) * factor, most.max(least) * factor)
 }
 
 /// What a cut result says about a bit cutting a material, after a job.

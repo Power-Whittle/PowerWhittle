@@ -23,8 +23,9 @@ from safe numbers.
 3. Name the material: on each layer (**Layer Properties ▸ Material**) or for the whole job
    ([Job Setup](help:job_setup) ▸ Material).
 4. Pick the bit in a toolpath's form. Its feed, spindle speed and depth per pass come from the
-   material. Feeds you typed for that very material in the Bit Library win over the
-   worked-out ones.
+   material, rounded down to whole numbers, and its plunge rate comes down with the feed
+   (never above the bit's own). Feeds you typed for that very material in the Bit Library
+   win over the worked-out ones.
 
 ## What it works out, step by step
 
@@ -36,15 +37,18 @@ from safe numbers.
    spins faster than a big one for the same material. It is kept between your spindle's
    slowest and fastest.
 3. **Chip load** = the bit's target × the material's **chip factor** × any nudge from your own
-   cuts (below), kept between the bit's **Thinnest** and **Thickest**.
+   cuts (below), kept between the bit's **Thinnest** and **Thickest**. Like the target, those
+   two are for wood and scale with the chip factor: a metal that takes a third of the wood
+   chip gets a third of the range.
 4. **Chip thinning.** With a stepover under half the bit's width, the bit only grazes the
-   wall and takes a thinner chip than it is fed for, so the feed is raised to keep the chip
-   it needs. See [what stepover is](help:stepover).
+   wall and takes a thinner chip than it is fed for. For now every cut is worked out as a
+   full-width cut, the safe case for profiles, V-carving and engraving, so the feed is not
+   raised for a narrow stepover. See [what stepover is](help:stepover).
 5. **Feed** = spindle speed × flutes × chip. If that is faster than your machine's slower of
    its X and Y max rates, the spindle slows instead, to keep the chip load.
 6. **Safety margin.** The spindle speed comes down 3%, the feed kept, so a slight error leans
    toward a thicker chip, which cuts cool, never a thinner one, which rubs and burns.
-7. **Power.** The cut's need (depth × width × feed × the material's cutting energy) is
+7. **Power.** The cut's need (depth × the bit's full width × feed × the material's cutting energy) is
    compared with your spindle's power at that speed. If it needs more, the depth per pass
    comes down and you get more passes; feed and chip load stay. This seldom happens in wood.
 
@@ -73,20 +77,16 @@ energies especially are guesses. Change any of them to suit your bits and stock.
 
 A toolpath cuts the material of the layers its vectors are on; across layers of different
 materials it takes the slowest of them. A layer that names a class (Wood) cuts as that
-class's slowest material. If any of its vectors is on a layer that names no material, the
+class's slowest material; an old class name (Hardwoods, Acrylics) cuts as the class it
+became. If any of its vectors is on a layer that names no material, the
 toolpath keeps the bit's own feed and speed. A toolpath over the 3D model uses Job Setup's
 material. A job where nothing names a material keeps the Bit Library's active material, as
 before.
 
-## Tuning a bit from real cuts
+## A bit's nudges
 
-A bit keeps a nudge for each material, from how its cuts went, and only for that material:
-
-- **Burn marks or dust**: the chip was too thin. It goes up 10%.
-- **Chatter, tear-out or bogging**: too much. It goes down 10%.
-- **Clean**: the numbers are marked proven.
-
-The Bit Library's **Chip Load** section lists each material's nudge, with **Undo** to take
+A bit can keep a nudge for each material, which raises or lowers its chip load for that
+material only. The Bit Library's **Chip Load** section lists them, with **Undo** to take
 back the last one.
 
 ## Changed from earlier versions

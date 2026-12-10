@@ -74,6 +74,21 @@ impl MaterialClass {
         }
     }
 
+    /// The class whose name is exactly `name`, whatever the case: one of the four, or one
+    /// of the six old ones it became. `None` for any other name, Hard Metals included.
+    pub fn named(name: &str) -> Option<Self> {
+        let name = name.trim();
+        Self::ALL
+            .into_iter()
+            .find(|c| c.name().eq_ignore_ascii_case(name))
+            .or_else(|| {
+                OLD_CLASSES
+                    .iter()
+                    .find(|(n, _)| n.eq_ignore_ascii_case(name))
+                    .and_then(|(_, class)| *class)
+            })
+    }
+
     /// The class named `name`: a class's own name (one of the six old ones too), or a
     /// material known to be in one (`Maple`, `HDU Foam`, `6061 Aluminium`), whatever the
     /// case. `None` for a material it does not know, and for steel and titanium, which a

@@ -36,7 +36,7 @@ fn chip(ui: &mut egui::Ui, name: &str, value: &mut f64, units: Units, taken: f64
 /// The bit's target chip load, its band, and its nudges by material with Undo.
 pub(super) fn chip_load(ui: &mut egui::Ui, tool: &mut Tool) {
     let cut = tool.bit_cut();
-    let (least, most) = powerwhittle_core::feeds_speeds::band(&cut);
+    let (least, most) = powerwhittle_core::feeds_speeds::band(&cut, 1.0);
     ui.weak(powerwhittle_i18n::t!(
         "How thick a chip each flute takes: the bit maker's figure. Feeds by material start \
          from it for every material, so one number serves them all"
