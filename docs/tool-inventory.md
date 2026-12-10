@@ -74,8 +74,8 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Rename, Properties | - | every kind | Toolpath, Layer, Sheet, Component, Level and Group Properties ✅ |
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
-| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Cut, Copy, Paste, Delete, Ungroup, Properties ✅; Move to Front / Back ⬜ |
-| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | Node Edit ✅ (span to line / arc / curve, insert / delete point, cut, close); dragging control points ⬜ (building before 1.0) |
+| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
+| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ after 1.0 (no node editing yet) |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
 item either runs a tool by id or is `run:<command>:<json>` (apply it with those params) or
@@ -96,7 +96,7 @@ item either runs a tool by id or is `run:<command>:<json>` (apply it with those 
   (rotary jobs), Insert New Level, Delete Level (with its components; the last level
   stays), Rename Level, Properties (Level Properties: name, combine mode, visible, base
   height, mirror mode, wrapping). Export as 3D Clipart is on the Model menu. Select
-  Components for a level is after 1.0 (because a click and Shift-click in the tree pick the same).
+  Components for a level is not built, because a click and Shift-click in the tree pick the same.
 - **2D view (318, plus ours):** Undo, Redo, Cut / Copy / Paste (greyed), Delete, Move to
   Layer ▸ each layer, Weld, Subtract, Overlap, Join, Align ▸. Object Properties opens the selection's own form (its drawing tool, Bitmap or Component
   Properties, else Set Size).
@@ -686,9 +686,9 @@ are greyed and say so.
   - Vector Validator (overlaps, intersections within and between vectors, zero-length spans,
     and optionally open vectors; selects them or fixes the spans).
   - Dimensions: length, vertical and horizontal, dragged between two points, with offset,
-    text height, font, decimal places and custom text, as one group (dialog 963); also an
-    angle at a corner and an arc's radius or diameter. Shift-clicking a dimension with the
-    form open edits it. Placing the text apart from the dimension line: building before 1.0.
+    text height, font, decimal places and custom text, as one group (dialog 963). Angle and
+    arc dimensions, separate text placement and editing are not done.
+  - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
@@ -727,7 +727,7 @@ are greyed and say so.
   Layers dialog is not done.
 - File ▸ Print (opens a PDF): the drawing as a PDF opened in the system viewer, which
   previews and prints it. One item in place of Aspire's Print and Print Preview, which did
-  the same thing here (#511). A print window with scale and tiling is after 1.0 (future goal:
+  the same thing here (#511). A print window with scale and tiling is not built (future goal:
   the system PDF viewer scales and tiles now).
 - Edit ▸ Select ▸ Vector Selector: selects vectors by open / closed, circles, circles of a
   diameter within a tolerance, on all visible layers, the current one or the layers named
@@ -759,8 +759,8 @@ are greyed and say so.
   whole. Moving the snapped shape on its own puts the point back, with a status-bar note.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
-  snaps of Edit Polyline's extensions, and a menu to show or hide the marks. Intersection
-  snaps are built (Snaps ▾ ▸ Intersections).
+  snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap,
+  Intersection snaps, and a menu to show or hide the marks.
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new
@@ -810,7 +810,7 @@ are greyed and say so.
     name, and a QR code of the same words) opened in the web browser to print; plain paper
     with cut lines, or one label a page in seven label-printer sizes. The style is kept with
     the options. Barcodes, Data Matrix codes and grain direction are not done. The cabinet
-    programs' own export formats are after 1.0 (future goal: their formats are closed).
+    programs' own export formats are not built (future goal: their formats are closed).
 - Edit ▸ Notes: rich text kept with the job (Markdown-like headings, lists, check boxes,
   bold, italic, web links; never HTML) with live `{{variables}}` picked from a searchable
   Variable Explorer (job, material, model, machine, tools, toolpaths, document variables,
@@ -991,7 +991,7 @@ are greyed and say so.
 **Not built yet.** (Probe 2026-11-01: every menu item run, those that say "not
 implemented yet" listed.)
 - File ▸ Import ▸ Import Toolpaths of Vectric's PhotoVCarve / Machinist / Cut3D files (it
-  reads G-code now). After 1.0 (future goal: the formats are closed; G-code import covers it).
+  reads G-code now). A future goal: the formats are closed; G-code import covers it.
 - Gadgets beyond the rotary layouts and Celtic Weave. After 1.0.
 - Feeds and speeds: cutting data per machine (it is per material now), Lua-scripted posts;
   toolpath forms still show feeds in mm/min or in/min, not the tool's own units. After 1.0.
