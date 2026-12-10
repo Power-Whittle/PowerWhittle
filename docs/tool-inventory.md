@@ -758,8 +758,7 @@ say "not implemented yet".
   whole. Moving the snapped shape on its own puts the point back, with a status-bar note.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
-  snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap, and a
-  menu to show or hide the marks.
+  snaps of Edit Polyline's extensions, and a menu to show or hide the marks.
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new
