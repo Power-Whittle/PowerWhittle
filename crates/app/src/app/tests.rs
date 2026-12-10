@@ -57,6 +57,7 @@ mod updating;
 mod variables;
 mod verbs;
 mod view_3d;
+mod window_sizes;
 
 /// A headless frame's output: no renderer takes its texture changes, so they are let go.
 fn headless(mut out: egui::FullOutput) -> egui::FullOutput {

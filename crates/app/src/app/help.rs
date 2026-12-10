@@ -35,6 +35,9 @@ const SIDEBAR_WIDTH: f32 = 220.0;
 /// The widest the side bar grows in a wide Help window, points: the width the page leaves.
 const SIDEBAR_MAX_WIDTH: f32 = 320.0;
 
+/// The room the line between the page and the side bar takes, points.
+const COLUMN_LINE: f32 = 6.0;
+
 /// The side bar's icons' size, points.
 const SIDEBAR_ICON: f32 = 20.0;
 
@@ -435,7 +438,9 @@ fn page_and_side_bar(
     markdown: &str,
     bar: &SidebarLists,
 ) -> Option<&'static str> {
-    let gap = ui.spacing().item_spacing.x * 2.0;
+    // the line between the columns and the space either side of it: with any of it left out,
+    // the columns are wider than the window and widen it a little more every frame
+    let gap = ui.spacing().item_spacing.x * 2.0 + COLUMN_LINE;
     let room = ui.available_width();
     let (main, side) = if bar.is_empty() {
         (room.min(PAGE_MAX_WIDTH), 0.0)
@@ -459,7 +464,7 @@ fn page_and_side_bar(
             });
         });
         if side > 0.0 {
-            ui.separator();
+            ui.add(egui::Separator::default().spacing(COLUMN_LINE));
             ui.allocate_ui_with_layout(egui::vec2(side, height), column, |ui| {
                 ui.set_width(side);
                 egui::ScrollArea::vertical()
@@ -502,10 +507,17 @@ fn top_bar(
         if (forward.clicked() || mouse_forward) && can_forward {
             step = Some(Step::Forward);
         }
+        // never so wide that the buttons after it run past the window, which would widen it
+        let mut after = vec![tr!("help-contents"), tr!("help-did-you-know")];
+        if !search.is_empty() {
+            after.push(tr!("help-clear"));
+        }
+        let buttons: f32 = after.into_iter().map(|t| button_room(ui, t)).sum();
+        let room = ui.available_width();
         ui.add(
             egui::TextEdit::singleline(search)
                 .hint_text(tr!("help-ask-a-question-or-type"))
-                .desired_width(ui.available_width() * 0.55),
+                .desired_width((room * 0.55).min(room - buttons)),
         );
         if !search.is_empty() && ui.button(tr!("help-clear")).clicked() {
             search.clear();
@@ -518,6 +530,16 @@ fn top_bar(
         }
     });
     (step, picked)
+}
+
+/// How much of a row a button saying `text` takes, with the space before it.
+fn button_room(ui: &egui::Ui, text: String) -> f32 {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let words = ui
+        .painter()
+        .layout_no_wrap(text, font, egui::Color32::PLACEHOLDER);
+    let spacing = ui.spacing();
+    words.size().x + spacing.button_padding.x * 2.0 + spacing.item_spacing.x
 }
 
 /// The side bar's lists, each under its heading: a tool's icon beside its name. Gives the
