@@ -65,6 +65,20 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/backups.rs", "back_up_settings", |h| {
         h.invoke("back_up_settings");
     }),
+    window!(
+        "app/src/app/backups/restoring.rs",
+        "restore_settings",
+        |h| {
+            let dir = scratch("restore");
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("words.txt"), "Whittle\n").unwrap();
+            h.given_config_folder(dir.clone());
+            let auto = h.automatic_backups().unwrap();
+            auto.make(powerwhittle_backup::Reason::Weekly, 1).unwrap();
+            h.restore_from(&auto.kept()[0].path);
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    ),
     window!("app/src/app/canvas_2d.rs", "guide_properties", |h| {
         use powerwhittle_core::document::Guide;
         h.given_document(|d| d.guides.push(Guide::vertical(50.0)));

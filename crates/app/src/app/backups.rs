@@ -98,9 +98,15 @@ impl CutCraftApp {
         self.backups.window = Some(Choice::default());
     }
 
+    /// The backup windows that are open: Back Up Settings, and Restore Settings' preview.
+    pub(super) fn backup_windows(&mut self, ctx: &egui::Context) {
+        self.back_up_window(ctx);
+        self.restore_window(ctx);
+    }
+
     /// Help ▸ Back Up Settings' window, while it is open: a tick box for each part, then Save
     /// Backup… asks where.
-    pub(super) fn back_up_window(&mut self, ctx: &egui::Context) {
+    fn back_up_window(&mut self, ctx: &egui::Context) {
         let Some(choice) = self.backups.window.as_mut() else {
             return;
         };

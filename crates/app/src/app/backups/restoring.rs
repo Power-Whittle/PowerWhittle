@@ -108,7 +108,7 @@ impl CutCraftApp {
     }
 
     /// Restore Settings' preview, while it is open.
-    pub(in super::super) fn restore_window(&mut self, ctx: &egui::Context) {
+    pub(super) fn restore_window(&mut self, ctx: &egui::Context) {
         let Some(restoring) = self.backups.restoring.as_mut() else {
             return;
         };
