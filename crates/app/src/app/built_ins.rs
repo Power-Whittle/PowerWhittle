@@ -454,6 +454,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_snapping(|s| &mut s.smart_snapping)),
     act("toggle_geometry_snapping", "Geometry Snapping", "Geometry Snapping: turns snapping to the ends, middles and centres of vectors on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.geometry_snapping)),
+    act("keep_bezier_tangency", "Keep Bezier Tangency", "Keep Bezier Tangency: in Node Edit, dragging a curve's handle or span at a smooth node turns the handle across the node to stay in line. Off, that handle stays put and the node becomes a corner")
+        .run(|a, _| a.toggle_keep_tangency()),
     act("object_properties", "Object Properties", "Object Properties: opens the form of the selected shape, to change its size, place or settings").window()
         .when(|a| a.object_properties().is_some(), "actions-why-select-shape")
         .run(CutCraftApp::open_object_properties),

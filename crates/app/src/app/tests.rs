@@ -35,6 +35,7 @@ mod materials;
 mod models_3d;
 mod models_in_3d;
 mod moving;
+mod node_drags;
 mod node_edit_on_click;
 mod nodes_and_text;
 mod previews;
@@ -1061,7 +1062,7 @@ fn node_menus() -> Vec<gui::MenuItem> {
         at: powerwhittle_core::params::Xy::new(50.0, 10.0),
         reach: 1.0,
     };
-    let mut menus = gui::node_menu(h.doc(), &at);
+    let mut menus = gui::node_menu(h.doc(), &at, true);
     h.app.invoke(&h.ctx, "select_all_vectors");
     menus.extend(h.app.menus.selection_menu(h.doc()));
     menus

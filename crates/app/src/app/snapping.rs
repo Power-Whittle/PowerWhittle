@@ -71,15 +71,16 @@ impl CutCraftApp {
         // where a point was placed on a snap: kept there once drawn
         let mut placed = vec![];
         // in Node Edit, a press on a Bézier handle stays on the handle: snapping it onto a
-        // nearby node would turn the handle drag into a node drag
-        let handle_at = |at: Point| -> Option<f64> {
-            (self.view_tool == Some(ViewTool::NodeEdit))
-                .then(|| self.nearest_handle(at))
-                .flatten()
-        };
+        // nearby node would turn the handle drag into a node drag. A press on a span stays
+        // on the span too: snapped off it, the span drag would pick a box instead
+        let node_edit = self.view_tool == Some(ViewTool::NodeEdit);
+        let handle_at =
+            |at: Point| -> Option<f64> { node_edit.then(|| self.nearest_handle(at)).flatten() };
+        let on_span = |at: Point| node_edit && self.span_grab(at, reach).is_some();
         let mut snap = |mut drag: Drag| {
             let mut first = find(last, drag.start);
-            if arc_grip || handle_at(drag.start).is_some_and(|d| d <= reach) {
+            if arc_grip || handle_at(drag.start).is_some_and(|d| d <= reach) || on_span(drag.start)
+            {
                 first = None;
             }
             drag.start = to(first, drag.start);
