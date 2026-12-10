@@ -92,7 +92,7 @@ mod tests {
     }
 
     #[test]
-    fn a_z_filter_keeps_vectors_between_its_ends_and_ands_with_the_rest() {
+    fn a_z_filter_keeps_vectors_between_its_ends_together_with_the_rest() {
         use powerwhittle_core::document::EntityId;
         // the sample: two squares (1, 2), an open polyline (3), a 50 mm circle (4)
         let mut doc = sample_document();
@@ -112,7 +112,11 @@ mod tests {
             open_vectors: false,
             ..three.clone()
         };
-        assert_eq!(closed_and_three.picked(&doc), [EntityId(1)], "ANDed");
+        assert_eq!(
+            closed_and_three.picked(&doc),
+            [EntityId(1)],
+            "both filters hold"
+        );
         let deep = Params {
             z_from: -2.0,
             z_to: -10.0,
