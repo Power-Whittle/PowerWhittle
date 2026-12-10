@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -9,6 +9,44 @@ see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, ba
 the mouse and shortcuts, toolpath previews, the [language](help:language), the
 [icons](help:icons), the settings of the [modules](help:addons) you installed, your
 [Google AI key](help:google_ai), the Web API and more.
+
+## Finding your way round
+
+The pages are listed under five headings: **How it looks**, **How you work**, **Files and
+add-ons**, **Internet and privacy** and **Under the hood**. Each page has its own coloured
+picture, the same in the list and over the page, with a line saying what the page is for
+and **Tell me more**, which opens its help.
+
+Every setting says what it does in small words under its name, so nothing needs hovering
+to understand. Settings that belong together sit in a box with a heading, such as **View
+cube** or **Background**, and a setting that only matters with another one (a gradient's
+second colour, say) shows only while that one is picked.
+
+![Options ▸ 3D View: the page's picture and what it is for, then each setting explained under its name](pictures/options-3d-view.png)
+
+### Find a setting
+
+Type in **Find a setting** over the list. Every setting on any page whose name or
+explanation holds the words is listed, with its page. Click one and the page opens with
+the setting brought into sight and lit up for a moment.
+
+![Find a setting: dark turns up the theme, the 2D view's colours and more](pictures/options-find.png)
+
+### New settings after an update
+
+The first time PowerWhittle starts after an update that added settings, it shows them:
+each one explained, under its page, ready to change there and then.
+
+![New settings to try: each new setting under its page, explained](pictures/options-new-settings.png)
+
+- **Use these settings** keeps them as shown.
+- **Show me in Options** opens Options at the first one. Each new setting, and its page in
+  the list, says **New** until PowerWhittle closes.
+- **Ask me next time** changes nothing and shows them again at the next start.
+
+A new install, or one updated from a version before this was kept, is not asked.
+
+## Applying a change
 
 A change you make there does **not** take effect straight away. It waits until you press
 **Apply**, so you can try a few changes, look them over, and still back out.

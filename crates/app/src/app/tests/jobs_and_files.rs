@@ -902,6 +902,8 @@ fn new_and_close_give_a_blank_job_and_classic_startup_flow_asks_first() {
 #[test]
 fn job_defaults_page_changes_new_jobs_once_applied() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.open_job_defaults();
     h.frame(vec![]);
     h.frame(vec![]);

@@ -212,6 +212,8 @@ fn the_sheets_tab_lists_each_sheets_size_and_activates_one() {
 #[test]
 fn appearance_sets_the_2d_sheet_and_grid_colours_for_each_theme() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.given_options(|o| o.appearance.dark_2d.grid_color = [1, 2, 3]);
     h.invoke("options");
     h.frame(vec![]);

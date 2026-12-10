@@ -44,7 +44,7 @@ fn every_layout_has_its_picture_in_the_help() {
 }
 
 #[test]
-fn the_cards_are_sized_from_the_screen_so_the_window_keeps_its_size() {
+fn the_cards_are_sized_from_the_room_given_so_the_window_keeps_its_size() {
     let row = 18.0;
     let wide = card_width(1600.0, 14.0, 8.0, row);
     assert_eq!(

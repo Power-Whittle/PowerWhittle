@@ -23,6 +23,12 @@ pub(super) struct OptionsEditor {
     pub(super) show_advanced: bool,
     /// The category to show when the window next draws, by its key.
     goto: Option<&'static str>,
+    /// What is typed in Find, over the list of pages: while it holds words, the list shows
+    /// the settings they turn up instead.
+    pub(super) find: String,
+    /// The settings new since this computer last had PowerWhittle, by page key then setting
+    /// key, marked New until the window is closed.
+    pub(super) new: Vec<(String, String)>,
 }
 
 impl OptionsEditor {

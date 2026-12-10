@@ -146,10 +146,16 @@ impl CutCraftApp {
         let (icons, materials) = (&self.icons, &self.materials);
         let registry = &self.registry;
         let tool_name = |id: &str| crate::tool_names::name_of(registry, id);
+        let new_settings = self.options_editor.new.clone();
+        let mut help_asked: Option<&'static str> = None;
+        let find_words = &mut self.options_editor.find;
         let show_advanced = &mut self.options_editor.show_advanced;
         let page = &mut self.options_editor.page;
         *page = (*page).min(fields.len().saturating_sub(1));
-        let (id, size) = (egui::Id::unique("options"), dialog_size(ctx));
+        // wider than the other dialogs: the list of pages, and each setting explained beside
+        // its control
+        let size = dialog_size(ctx) * egui::vec2(1.4, 1.0);
+        let id = egui::Id::unique("options");
         // the categories down the left, the chosen one's settings beside them
         let title = tr!("tools-options");
         powerwhittle_bug_report::dialog_with_panels(ctx, id, &title, size, &mut open, |ui| {
@@ -169,17 +175,31 @@ impl CutCraftApp {
             }
             egui::Panel::left("options_categories")
                 .resizable(false)
+                .exact_size(ui.spacing().interact_size.x * 5.3)
                 .show(ui, |ui| {
-                    for (i, f) in fields.iter().enumerate() {
-                        let name = ui.selectable_label(i == *page, &f.label);
-                        if name.clicked() {
-                            *page = i;
-                        }
-                        crate::form::hover(name, f.help.as_ref());
-                    }
-                    ui.separator();
-                    ui.checkbox(show_advanced, tr!("views-show-advanced-settings"))
-                        .on_hover_text(tr!("views-list-settings-for-how-hard"));
+                    // Find, over the list: any setting on any page, by its name or what it does
+                    ui.add(
+                        egui::TextEdit::singleline(find_words)
+                            .hint_text(tr!("options-find-hint"))
+                            .desired_width(f32::INFINITY),
+                    );
+                    ui.add_space(4.0);
+                    // Show advanced settings stays in sight under the list, however long
+                    egui::Panel::bottom("options_advanced_tick")
+                        .frame(super::chrome::nested())
+                        .show(ui, |ui| {
+                            ui.checkbox(show_advanced, tr!("views-show-advanced-settings"))
+                                .on_hover_text(tr!("views-list-settings-for-how-hard"));
+                        });
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        super::options_guide::page_list(
+                            ui,
+                            &fields,
+                            page,
+                            find_words,
+                            &new_settings,
+                        );
+                    });
                 });
             egui::CentralPanel::default().show(ui, |ui| {
                 let Some(category) = fields.get(*page) else {
@@ -187,6 +207,10 @@ impl CutCraftApp {
                 };
                 // another page fades in
                 super::chrome::fade_in(ui, egui::Id::unique("options_page_fade"), *page);
+                // its tile, name and what it is for, over its settings
+                if super::options_guide::heading(ui, &category.key, &category.label) {
+                    help_asked = super::options_guide::of(&category.key).map(|g| g.help);
+                }
                 if category.key == "advanced" {
                     ui.colored_label(ui.visuals().warn_fg_color, t!(WARNING));
                     ui.label(t!(WARNING_MORE));
@@ -215,8 +239,17 @@ impl CutCraftApp {
                     if category.key == "general" {
                         customize = customize_section(ui);
                     }
-                    // the page's name is the one picked on the left: no frame round it
-                    if crate::form::section_contents(ui, category, &mut values, &look) {
+                    // the page's name is over it: no frame round it; each setting says what
+                    // it does under its name, and those new since the last version say so
+                    let new_here: Vec<String> = new_settings
+                        .iter()
+                        .filter(|(p, _)| *p == category.key)
+                        .map(|(_, k)| k.clone())
+                        .collect();
+                    let edited = crate::form::explained(ui, new_here, |ui| {
+                        crate::form::section_contents(ui, category, &mut values, &look)
+                    });
+                    if edited {
                         changed = serde_json::from_value::<crate::options::Options>(values).ok();
                     }
                     if category.key == crate::options::JOB_DEFAULTS {
@@ -335,6 +368,9 @@ impl CutCraftApp {
             self.trust.forget();
             self.status.set_message(&tr!("options-unsigned-forgotten"));
         }
+        // Tell me more: the page's help, in place of whatever was showing
+        let showing = self.info.take();
+        self.info = help_asked.map(super::settings::Info::Help).or(showing);
         if customize {
             self.open_customize();
         }

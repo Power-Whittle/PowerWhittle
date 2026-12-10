@@ -279,6 +279,41 @@ const SCENES: &[Scene] = &[
         app.options_editor.open_at("appearance");
         ctx.set_embed_viewports(true);
     }),
+    // Help: Changing settings (a page as it opens: its tile, what it is for, and each
+    // setting explained under its name)
+    ("options-3d-view", |app, ctx| {
+        everyday(app);
+        app.options_editor.open_at("view_3d");
+        ctx.set_embed_viewports(true);
+    }),
+    ("options-3d-view-dark", |_, _| {}),
+    // Help: Changing settings ▸ Find
+    ("options-find", |app, ctx| {
+        everyday(app);
+        app.options_editor.open_at("view_3d");
+        app.options_editor.find = "dark".into();
+        ctx.set_embed_viewports(true);
+    }),
+    // Help: First-Time Setup, a picture of each page of the welcome
+    ("welcome-1", |app, ctx| welcome_page(app, ctx, 0)),
+    ("welcome-1-dark", |_, _| {}),
+    ("welcome-2", |app, ctx| welcome_page(app, ctx, 1)),
+    ("welcome-3", |app, ctx| welcome_page(app, ctx, 2)),
+    ("welcome-4", |app, ctx| welcome_page(app, ctx, 3)),
+    ("welcome-5", |app, ctx| welcome_page(app, ctx, 4)),
+    ("welcome-6", |app, ctx| welcome_page(app, ctx, 5)),
+    ("welcome-7", |app, ctx| welcome_page(app, ctx, 6)),
+    ("welcome-7-dark", |_, _| {}),
+    // Help: Changing settings ▸ New settings (offered after an update)
+    ("new-settings", |app, ctx| {
+        everyday(app);
+        app.first_run = None;
+        let mut seen = super::new_settings::every_setting_kept();
+        seen.retain(|k| !k.starts_with("view_3d.cube") && k != "general.show_tips_at_startup");
+        app.options.settings_seen = seen;
+        app.new_settings_at_startup(false);
+        ctx.set_embed_viewports(true);
+    }),
     // Help: Help Contents (the Help window open on it)
     ("help-contents", |app, _| {
         everyday(app);
@@ -766,6 +801,15 @@ impl Shots {
         let Some(&(name, setup)) = SCENES.get(self.scene) else {
             std::process::exit(0);
         };
+        // POWERWHITTLE_SCENES=options,welcome takes only the scenes whose names hold one of
+        // those words (a scene that builds on the one before may then look different)
+        if let Ok(only) = std::env::var("POWERWHITTLE_SCENES")
+            && !only.split(',').any(|w| !w.is_empty() && name.contains(w))
+        {
+            self.scene += 1;
+            ctx.request_repaint();
+            return;
+        }
         let Some(since) = self.since else {
             ctx.set_theme(if name.ends_with(DARK) {
                 egui::ThemePreference::Dark
@@ -1278,6 +1322,13 @@ fn height_taller(app: &mut CutCraftApp, _: &egui::Context) {
         let _ = app.apply("component_properties", &params);
     }
     app.status.set_message("Shape height 180%");
+}
+
+/// The welcome open at its page `n` (from 0), over a blank job.
+fn welcome_page(app: &mut CutCraftApp, ctx: &egui::Context, n: usize) {
+    everyday(app);
+    app.first_run_at(n);
+    ctx.set_embed_viewports(true);
 }
 
 #[cfg(test)]
