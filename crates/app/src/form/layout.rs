@@ -456,6 +456,9 @@ pub(super) fn grid(
                 Kind::Text { .. } if super::rich_text::is_rich(&f.key, params) => {
                     super::rich_text::edit(ui, params, look.units)
                 }
+                kind @ Kind::Number { .. } => {
+                    super::inputs::remembering(ui, &f.label, kind, params, &f.key, &around, look)
+                }
                 kind => edit(ui, &f.label, kind, &mut params[&f.key], &around, look),
             });
             if let Some(help) = &f.help

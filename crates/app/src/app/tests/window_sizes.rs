@@ -240,6 +240,13 @@ const WINDOWS: &[Window] = &[
         h.invoke("trace_bitmap");
     }),
     window!("app/src/app/units_ask.rs", "units_ask", Harness::ask_units),
+    window!(
+        "app/src/app/variables_window.rs",
+        "document_variables",
+        |h| {
+            h.invoke("document_variables");
+        }
+    ),
     window!("app/src/app/view_modes.rs", "measure_inspect", |h| {
         h.invoke("measure_inspect");
     }),

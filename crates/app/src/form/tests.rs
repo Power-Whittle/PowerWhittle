@@ -1444,10 +1444,11 @@ fn a_list_of_points_is_split_between_points_never_inside_one() {
     use crate::options::SettingRows;
     let f = fields(&schema("draw_polyline"));
     let mut params = serde_json::json!({
+        "way": "points",
         "points": [{ "x": 10.0, "y": 10.0 }, { "x": 110.0, "y": 60.0 }, { "x": 50.0, "y": 90.0 }],
         "closed": false,
     });
-    // two between the three points, one between Points and Closed; none between a point's X
-    // and its Y
-    assert_eq!(lines_drawn(&f, &mut params, SettingRows::Lines), 3);
+    // one between Draw and Points, two between the three points, one between Points and
+    // Closed; none between a point's X and its Y
+    assert_eq!(lines_drawn(&f, &mut params, SettingRows::Lines), 4);
 }

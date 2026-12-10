@@ -1013,12 +1013,24 @@ setting-how-many-straight-sides-it-8dc210 = How many straight sides it has: 3 fo
 setting-turns-the-shape-counter-clockwise-5a73c8 = Turns the shape counter-clockwise by this angle; at 0 a corner points straight up
 
 ## Draw Line / Polyline (draw_polyline)
+setting-draw-6d1e33 = Draw
+setting-point-to-point-or-one-523b40 = Point to point, or one line from a start point a length at an angle
+setting-point-to-point-cc493c = Point to point
+setting-through-points-clicked-in-the-e7ee30 = Through points clicked in the 2D view or typed in the list
+setting-length-and-angle-feffeb = Length and angle
+setting-one-line-from-its-start-f8598e = One line from its start point, so long, at an angle
 setting-points-f0a4e6 = Points
 setting-the-corners-the-line-passes-f8a8f8 =
     The corners the line passes through, in order: click them in the 2D view, or type them
     here
 setting-closed-01cae5 = Closed
 setting-join-the-last-point-back-02f8f1 = Join the last point back to the first
+setting-start-point-804b39 = Start Point
+setting-where-the-line-starts-3e4998 = Where the line starts
+setting-length-5e1935 = Length
+setting-how-long-the-line-is-d42808 = How long the line is
+setting-angle-c493b8 = Angle
+setting-which-way-it-points-from-a273f8 = Which way it points from its start, counter-clockwise: 0 to the right, 90 up
 
 ## Draw Star (draw_star)
 setting-outer-radius-274142 = Outer radius
@@ -1081,7 +1093,6 @@ setting-bottom-right-3d4c14 = Bottom right
 setting-the-bottom-right-corner-of-23e5c1 = The bottom right corner of the selection's box
 setting-relative-rotated-251840 = Relative rotated
 setting-relative-moves-the-x-y-8438db = Relative moves: the X/Y offset turned by the angle below, so X runs along it
-setting-angle-c493b8 = Angle
 setting-the-angle-the-offset-is-618e18 =
     The angle the offset is turned by, anticlockwise from the X axis; shown with Relative
     and Relative rotated ticked
@@ -2521,7 +2532,6 @@ setting-medium-16-9-6a3323 = Medium (16:9)
 setting-16-long-to-9-high-df9e56 = 16 long to 9 high
 setting-wide-4-3-4f5a78 = Wide (4:3)
 setting-4-long-to-3-high-243c58 = 4 long to 3 high: a wide moulding
-setting-length-5e1935 = Length
 setting-one-repeat-end-to-end-234fc6 = One repeat, end to end. The border's height follows from its shape
 setting-depth-70218a = Depth
 setting-how-far-its-highest-point-55dbc4 = How far its highest point stands above its lowest
@@ -3694,17 +3704,26 @@ setting-fades-in-round-an-oval-e96ff4 = Fades in round an oval, like an old port
 setting-how-far-in-the-fade-b63d4c = How far in the fade reaches, as a percentage of the picture's shorter side
 
 ## Document Variables (document_variables)
-setting-named-values-kept-with-the-e58da6 =
+setting-named-values-kept-with-the-80fb5e =
     Named values kept with the job. Make them here: add a row, give it a name and a value,
-    then Apply. Use one in any number field by typing its name in braces, alone or in a
-    sum: {"{"}depth{"}"}, {"{"}depth{"}"}/2 or {"{"}width{"}"} + 10. The sum is worked out when it is entered, so
-    changing a variable here changes the fields filled in after, not those already done.
-    A name starts with a letter, then letters, digits or _.
+    then Apply. A value can be a number or a sum using the material and other variables:
+    thickness - 2, depth / 2 or width - 2 * margin, with + - * / and brackets. Use one in any
+    number field by typing its name, alone or in a sum: depth, depth/2 or depth + 1.5. A sum
+    in a toolpath's field is remembered, so changing a variable here gives that toolpath the
+    new numbers and marks it to recalculate. A name starts with a letter, then
+    letters, digits or _. width, height, thickness and pi are the material's; a single letter is
+    free, and a variable named x or t is used in place of the material's letter.
 setting-variables-96f062 = Variables
 setting-every-variable-one-taken-off-f98cc9 = Every variable; one taken off the list is deleted
-setting-what-you-type-in-braces-c8fa6c = What you type in braces to use it, such as depth for {"{"}depth{"}"}
+setting-what-you-type-to-use-d14c81 = What you type to use it, such as depth
 setting-value-47f96a = Value
-setting-the-number-it-stands-for-e752e4 = The number it stands for wherever it is used
+setting-a-number-or-a-sum-1518bd =
+    A number, or a sum of numbers, other variables and thickness, width or height: 6,
+    thickness - 2 or depth / 2
+setting-renames-bfec80 = Renames
+setting-variables-renamed-was-now-the-4f810d =
+    Variables renamed (was, now): the sums in toolpath boxes that use one are given the new
+    name
 
 ## Preview Colors (materials)
 setting-what-the-3d-view-shows-dce2dc =

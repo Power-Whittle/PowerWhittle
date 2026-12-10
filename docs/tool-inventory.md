@@ -764,14 +764,15 @@ are greyed and say so.
   with Shift, or with Ctrl and Shift move by the grid, half or a tenth). Cursor text is not
   done; the options last for the session.
 - Snaps that stay (PowerWhittle's own, not in Aspire): a point placed on an End, Middle,
-  Center, Shape center, material corner, Tangent or Perpendicular snap is kept there, saved
-  with the job. When what it snapped to moves or changes, it follows; a Draw Line/Polyline
+  Center, Shape center, material corner, Tangent, Perpendicular or Intersection snap is
+  kept there, saved with the job (an Intersection follows the crossing of its two lines,
+  arcs or curves; curves lying along each other are no crossing). When what it snapped to
+  moves or changes, it follows; a Draw Line/Polyline
   point (or a node dragged onto a snap) stretches its line, any other drawn shape moves
   whole. Moving the snapped shape on its own puts the point back, with a status-bar note.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
-  snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap,
-  Intersection snaps, and a menu to show or hide the marks.
+  snaps of Edit Polyline's extensions, and a menu to show or hide the marks.
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new

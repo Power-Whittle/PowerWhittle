@@ -666,7 +666,7 @@ fn help_contents_links_to_the_pages_and_their_tools() {
     assert_eq!(h.info(), Some(Info::Help("setup_material")));
     let vars = h.help_markdown("document_variables");
     assert!(
-        vars.contains("{depth}"),
+        vars.contains("thickness - 2"),
         "a tool's help is its doc comments"
     );
     assert!(vars.contains("**Variables**"), "and its settings'");

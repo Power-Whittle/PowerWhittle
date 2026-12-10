@@ -339,7 +339,7 @@ pub fn material(
         width: job.width / factor,
         height: job.height / factor,
         thickness: job.thickness / factor,
-        variables: doc.variables.clone(),
+        variables: doc.variable_values(),
     }
 }
 

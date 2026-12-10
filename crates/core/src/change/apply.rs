@@ -137,6 +137,7 @@ impl Document {
             Edit::SetNotes { after, .. } => self.notes.clone_from(after),
             Edit::SetNotesInGcode { after, .. } => self.notes_in_gcode = *after,
             Edit::SetVariables { after, .. } => self.variables.clone_from(after),
+            Edit::SetVariableSums { after, .. } => self.variable_sums.clone_from(after),
             Edit::SetKeepOut { after, .. } => self.keep_out.clone_from(after),
             Edit::SetGuides { after, .. } => self.guides.clone_from(after),
             Edit::SetCutList { after, .. } => self.cut_list.clone_from(&**after),
@@ -351,6 +352,7 @@ impl Document {
             Edit::SetNotes { .. }
             | Edit::SetNotesInGcode { .. }
             | Edit::SetVariables { .. }
+            | Edit::SetVariableSums { .. }
             | Edit::SetKeepOut { .. }
             | Edit::SetGuides { .. }
             | Edit::SetCutList { .. }

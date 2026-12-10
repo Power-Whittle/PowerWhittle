@@ -496,6 +496,190 @@ fn crossing_spans_snap_to_where_they_cross() {
     assert_eq!(off.find(&doc, None, Point::new(10.3, 9.6), 1.0), None);
 }
 
+/// Snap options with only the Intersection snap of the points on shapes, so nothing else
+/// near a crossing (an end, a middle, a quadrant) can answer for it.
+fn crossings_only() -> SnapOptions {
+    SnapOptions {
+        object_centers: false,
+        span_end_points: false,
+        span_mid_points: false,
+        arc_centers: false,
+        quadrants: false,
+        ..bare()
+    }
+}
+
+/// An arch from (0, 0) to (30, 0), 15 mm high at its middle.
+fn arch() -> crate::geometry::Path {
+    crate::geometry::Path {
+        start: Point::new(0.0, 0.0),
+        segments: vec![Segment::Cubic {
+            c1: Point::new(10.0, 20.0),
+            c2: Point::new(20.0, 20.0),
+            to: Point::new(30.0, 0.0),
+        }],
+        closed: false,
+    }
+}
+
+#[test]
+fn lines_and_arcs_snap_where_they_cross_and_not_where_only_running_on_would_meet() {
+    use crate::geometry::Path;
+    let s = crossings_only();
+    let arc = |from: Point, to: Point, center: Point| Path {
+        start: from,
+        segments: vec![Segment::Arc {
+            to,
+            center,
+            ccw: true,
+        }],
+        closed: false,
+    };
+    let doc = document_with(vec![
+        // line across line, at (10, 10)
+        Path::polyline(&[Point::new(0.0, 10.0), Point::new(40.0, 10.0)], false),
+        Path::polyline(&[Point::new(10.0, 0.0), Point::new(10.0, 40.0)], false),
+        // a quarter arc round (100, 0) from 0° to 90°, crossed by the line x = 105
+        arc(
+            Point::new(110.0, 0.0),
+            Point::new(100.0, 10.0),
+            Point::new(100.0, 0.0),
+        ),
+        Path::polyline(&[Point::new(105.0, -20.0), Point::new(105.0, 20.0)], false),
+        // two circles 12 mm apart, crossing at (206, ±8)
+        Path::circle(Point::new(200.0, 0.0), 10.0),
+        Path::circle(Point::new(212.0, 0.0), 10.0),
+        // a bow tie: one shape crossing itself at (305, 5)
+        Path::polyline(
+            &[
+                Point::new(300.0, 0.0),
+                Point::new(310.0, 10.0),
+                Point::new(310.0, 0.0),
+                Point::new(300.0, 10.0),
+            ],
+            false,
+        ),
+    ]);
+    let near = |at: Point, want: Point| {
+        let hit = s.find(&doc, None, at, 1.0).expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Intersection, "{hit:?}");
+        assert!(hit.at.distance(want) < 1e-9, "{hit:?} wanted {want:?}");
+    };
+    near(Point::new(10.3, 9.6), Point::new(10.0, 10.0));
+    near(Point::new(105.2, 8.4), Point::new(105.0, 75.0_f64.sqrt()));
+    near(Point::new(206.3, 7.7), Point::new(206.0, 8.0));
+    near(Point::new(205.8, -8.4), Point::new(206.0, -8.0));
+    near(Point::new(305.3, 5.2), Point::new(305.0, 5.0));
+
+    // only running on would make them meet: no crossing, so no snap
+    let apart = document_with(vec![
+        // a line stopping 10 mm short of an upright one
+        Path::polyline(&[Point::new(0.0, 0.0), Point::new(10.0, 0.0)], false),
+        Path::polyline(&[Point::new(20.0, -5.0), Point::new(20.0, 15.0)], false),
+        // a line meeting the quarter arc's circle at 180°, where the arc isn't
+        arc(
+            Point::new(110.0, 0.0),
+            Point::new(100.0, 10.0),
+            Point::new(100.0, 0.0),
+        ),
+        Path::polyline(&[Point::new(80.0, 0.0), Point::new(95.0, 0.0)], false),
+    ]);
+    assert_eq!(s.find(&apart, None, Point::new(20.2, 0.3), 1.0), None);
+    assert_eq!(s.find(&apart, None, Point::new(90.2, 0.3), 1.0), None);
+    assert_eq!(s.find(&apart, None, Point::new(90.0, 0.0), 1.0), None);
+}
+
+#[test]
+fn curves_snap_where_they_cross_a_line_or_another_curve() {
+    use crate::geometry::{Path, polyline_distance};
+    let s = crossings_only();
+    let line = Path::polyline(&[Point::new(-5.0, 10.0), Point::new(45.0, 10.0)], false);
+    // the arch moved 12 mm along: the two cross once, at x = 21
+    let moved = arch().transformed(&glam::DAffine2::from_translation(Point::new(12.0, 0.0)));
+    let doc = document_with(vec![arch(), line.clone(), moved.clone()]);
+    let on_both = |at: Point, a: &Path, b: &Path| {
+        let hit = s.find(&doc, None, at, 1.0).expect("a snap");
+        assert_eq!(hit.kind, SnapKind::Intersection, "{hit:?}");
+        for p in [a, b] {
+            assert!(
+                polyline_distance(&p.flatten(1e-6), hit.at) < 1e-3,
+                "{hit:?}"
+            );
+        }
+        hit.at
+    };
+    // the arch rises through y = 10 once each side of its top
+    let left = on_both(Point::new(6.5, 10.2), &arch(), &line);
+    assert!((left.y - 10.0).abs() < 1e-9, "{left:?}");
+    let right = on_both(Point::new(23.5, 9.8), &arch(), &line);
+    assert!(
+        (right.x - (30.0 - left.x)).abs() < 1e-3,
+        "mirrored: {right:?}"
+    );
+    // the arch and its copy cross halfway between their tops, where they are as high
+    let cross = on_both(Point::new(21.2, 12.4), &arch(), &moved);
+    assert!((cross.x - 21.0).abs() < 1e-3, "{cross:?}");
+}
+
+#[test]
+fn a_curve_lying_along_another_is_no_crossing_all_the_way_along() {
+    use crate::geometry::Path;
+    let snaps = crossings_only();
+    // the arch drawn twice (the same way and back the other), and its first part on its
+    // own, cut at t = 0.6 (de Casteljau: the points between the control points, and so on)
+    let Segment::Cubic { c1, c2, to } = arch().segments[0] else {
+        panic!("the arch is a curve")
+    };
+    let p0 = arch().start;
+    let between =
+        |q: &[Point]| -> Vec<Point> { q.windows(2).map(|w| w[0].lerp(w[1], 0.6)).collect() };
+    let once = between(&[p0, c1, c2, to]);
+    let twice = between(&once);
+    let part = Path {
+        start: p0,
+        segments: vec![Segment::Cubic {
+            c1: once[0],
+            c2: twice[0],
+            to: between(&twice)[0],
+        }],
+        closed: false,
+    };
+    for twin in [arch(), arch().reversed(), part] {
+        let doc = document_with(vec![arch(), twin]);
+        for k in 1..10 {
+            let along = crate::snap::span_at(p0, arch().segments[0], f64::from(k) / 20.0);
+            let hit = snaps.find(&doc, None, along + Point::new(0.05, 0.05), 1.0);
+            assert_eq!(hit, None, "at {along:?}");
+        }
+    }
+    // a quarter circle, and the Bézier curve an imported file draws it with: a hair apart,
+    // so they may cross, but only at a grazing angle
+    let k = 0.552_284_75 * 10.0;
+    let curve = Path {
+        start: Point::new(10.0, 0.0),
+        segments: vec![Segment::Cubic {
+            c1: Point::new(10.0, k),
+            c2: Point::new(k, 10.0),
+            to: Point::new(0.0, 10.0),
+        }],
+        closed: false,
+    };
+    let quarter = Path {
+        start: Point::new(10.0, 0.0),
+        segments: vec![Segment::Arc {
+            to: Point::new(0.0, 10.0),
+            center: Point::new(0.0, 0.0),
+            ccw: true,
+        }],
+        closed: false,
+    };
+    let doc = document_with(vec![quarter.clone(), curve]);
+    for k in 1..10 {
+        let along = span_at(quarter.start, quarter.segments[0], f64::from(k) / 10.0);
+        assert_eq!(snaps.find(&doc, None, along, 1.0), None, "at {along:?}");
+    }
+}
+
 #[test]
 fn nearest_snaps_onto_a_span_when_no_point_is_near_and_starts_off() {
     let doc = document_with(vec![crate::geometry::Path::circle(

@@ -59,6 +59,7 @@ use dialogs::{
     DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, job_dialog,
     on_the_desktop, saving_path, template_dialog, texture_dialog, toolpath_template_dialog,
 };
+pub(crate) use tool_sections::trimmed as trimmed_value;
 mod readouts;
 use readouts::{
     hms, inspected, inspected_rows, length, measured, measured_rows, sheet_length, summary_table,
@@ -147,6 +148,7 @@ mod turn_rings;
 mod turning;
 mod units_ask;
 mod updates;
+mod variables_window;
 mod view_modes;
 mod views;
 mod views_drawn;
@@ -865,6 +867,8 @@ pub(crate) struct CutCraftApp {
     guide_props: Option<GuideProps>,
     /// Machine ▸ Tool Changer…: the active machine's holders loaded from the tools.
     tool_changer_window: bool,
+    /// Design ▸ Document Variables: the spreadsheet of the job's variables, while open.
+    variables_window: Option<variables_window::Draft>,
     /// Import Into Selected Shape's drawing and its window, while it is open.
     fit_import: Option<fit_import::FitImport>,
     /// Measure / Inspect's last result, shown in its form while the tool is on.

@@ -55,6 +55,7 @@ mod toolpath_list;
 mod toolpaths;
 mod unsigned_code;
 mod updating;
+mod variables;
 mod verbs;
 mod view_3d;
 mod window_sizes;

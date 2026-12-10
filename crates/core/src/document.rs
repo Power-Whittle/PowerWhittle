@@ -244,6 +244,11 @@ pub struct Document {
     /// Edit ▸ Document Variables: named values sums in number fields use as `{name}`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, f64>,
+    /// What was typed for each document variable that is a sum, such as `thickness - 2` or
+    /// `depth / 2` ([`crate::calc::resolve`]); `variables` keeps what each came to, so a
+    /// version from before sums still reads the job.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variable_sums: BTreeMap<String, String>,
     /// Areas a tool must not pass over (clamps), closed paths of their own, each named.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keep_out: Vec<crate::keep_out::KeepOutZone>,
@@ -348,6 +353,7 @@ impl Default for Document {
             sheets: one_sheet(),
             active_sheet: 0,
             variables: BTreeMap::new(),
+            variable_sums: BTreeMap::new(),
             keep_out: vec![],
             machine_keep_out: vec![],
             clip_keep_out: false,
@@ -373,6 +379,37 @@ impl Default for Document {
 }
 
 impl Document {
+    /// The material as sums see it, in the job's units, with no variables yet.
+    pub fn sum_material(&self) -> crate::calc::Values {
+        let per = self.job.units.per();
+        crate::calc::Values {
+            width: self.job.width / per,
+            height: self.job.height / per,
+            thickness: self.job.thickness / per,
+            variables: BTreeMap::new(),
+        }
+    }
+
+    /// The document variables as they stand now: each sum ([`Self::variable_sums`]) worked
+    /// out again from the material as it is, so `thickness - 2` follows a new thickness. A sum
+    /// that no longer works out keeps what it last came to.
+    pub fn variable_values(&self) -> BTreeMap<String, f64> {
+        let mut values = self.variables.clone();
+        if self.variable_sums.is_empty() {
+            return values;
+        }
+        let mut sums: BTreeMap<String, String> = self
+            .variables
+            .iter()
+            .map(|(name, value)| (name.clone(), value.to_string()))
+            .collect();
+        sums.extend(self.variable_sums.clone());
+        if let Ok(worked) = crate::calc::resolve(&sums, &self.sum_material()) {
+            values = worked;
+        }
+        values
+    }
+
     /// The toolpaths cut before the one being made, in list order: those above it when one
     /// is made again ([`Self::remaking`]), else every toolpath, a new one going last.
     pub fn toolpaths_before_made(&self) -> Vec<&crate::toolpath::Toolpath> {
