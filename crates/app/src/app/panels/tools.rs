@@ -19,7 +19,7 @@ impl CutCraftApp {
         if self.tool_manager.is_some() {
             return;
         }
-        let Some(outcome) = window.show(ctx) else {
+        let Some(outcome) = window.show(ctx, self.doc.job.units) else {
             return;
         };
         match outcome {
@@ -101,11 +101,12 @@ impl CutCraftApp {
                 // the edits so far kept, as Apply, then the library on them
                 self.tools = manager.draft.clone();
                 self.tools_changed(&t!("Bit library saved"));
-                self.materials_window =
-                    Some(powerwhittle_tool_database::materials::MaterialsWindow::new(
-                        &self.materials,
-                        &self.tools,
-                    ));
+                let mut window = powerwhittle_tool_database::materials::MaterialsWindow::new(
+                    &self.materials,
+                    &self.tools,
+                );
+                window.spindle = self.spindle_limits();
+                self.materials_window = Some(window);
             }
             _ => return false,
         }

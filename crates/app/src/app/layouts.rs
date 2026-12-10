@@ -80,12 +80,15 @@ impl CutCraftApp {
     }
 
     /// The available tools offered on the active machine whose names, or other words they are
-    /// known by, contain `text` (any case), in group order.
+    /// known by, contain `text` (any case), in group order: each once, though it be in two
+    /// groups (Clipart Library is in File Operations and Import).
     pub(super) fn search_matches(&self, text: &str) -> Vec<(&'static str, String)> {
+        let mut seen = std::collections::HashSet::new();
         self.tool_model()
             .all_groups()
             .iter()
             .flat_map(|g| g.tools.iter().copied())
+            .filter(|id| seen.insert(*id))
             .filter(|id| self.available(id) && self.offered(id))
             .map(|id| (id, self.tool_label(id)))
             .filter(|(id, label)| crate::tool_names::found_by(id, label, text))
@@ -104,7 +107,7 @@ impl CutCraftApp {
             return;
         };
         let matches = self.search_matches(&text);
-        let (mut open, mut picked) = (true, None);
+        let (mut open, mut picked, mut starred) = (true, None, None);
         let row = ctx.global_style().spacing.interact_size.y;
         egui::Window::new(tr!("layouts-find-tool"))
             .id(egui::Id::unique("find_tool"))
@@ -133,12 +136,18 @@ impl CutCraftApp {
                     .max_height(10.0 * row)
                     .show(ui, |ui| {
                         for (id, label) in &matches {
-                            if ui.button(label).clicked() {
-                                picked = Some(*id);
-                            }
+                            ui.horizontal(|ui| {
+                                starred = self.favourite_star(ui, id).or(starred.take());
+                                if ui.button(label).clicked() {
+                                    picked = Some(*id);
+                                }
+                            });
                         }
                     });
             });
+        if let Some(action) = starred {
+            self.invoke(ctx, &action);
+        }
         // Escape closes it (and only it) from `shortcuts`
         if let Some(id) = picked {
             self.search = None;
@@ -146,6 +155,26 @@ impl CutCraftApp {
         } else {
             self.search = open.then_some(text);
         }
+    }
+
+    /// A ☆ beside a tool found by name, to add it to Favourites (★: on them, to take it off):
+    /// the favourites action, when clicked.
+    pub(super) fn favourite_star(&self, ui: &mut egui::Ui, id: &str) -> Option<String> {
+        let menu = self.tool_model().menu(
+            id,
+            crate::tool_model::Place::Row,
+            &self.options.favourites,
+            false,
+        );
+        let item = menu.into_iter().next()?;
+        let favourite = self.tool_model().is_favourite(id, &self.options.favourites);
+        let star = if favourite { "★" } else { "☆" };
+        let words = crate::tool_names::menu_item_name(&item);
+        let response = ui
+            .add(egui::Button::new(star).frame(false))
+            .on_hover_text(words);
+        crate::marks::note(ui, &format!("favourite:{id}"), response.rect);
+        response.clicked().then_some(item.action)
     }
 
     /// The right panel of the Rail and Ribbon layouts: the open form with its buttons,
@@ -186,7 +215,7 @@ impl CutCraftApp {
                     // the Classic Toolpaths page's Analyse tab: what would stop or spoil
                     // the cut, before Save is pressed
                     "Checks" => self.analyse(ui),
-                    _ => self.clipart_panel(ui),
+                    _ => {}
                 });
             }
         }
@@ -569,13 +598,20 @@ impl CutCraftApp {
                     .copied()
                     .filter(|id| self.has_button(id))
                     .collect();
-                let shown = on_ribbon(&offered, &self.options.ribbon_pins, starter);
+                // pinned at first on the Design tab only: the Toolpaths tab keeps its room
+                let place = format!("{}/{}", RIBBON_TABS[self.ribbon_tab], group.name);
+                let shown = on_ribbon(&place, &offered, &self.options.ribbon_pins, starter);
                 let across = shown.len().div_ceil(2);
                 let icons = f32::from(u16::try_from(across).unwrap_or(u16::MAX)) * step
                     - spacing.item_spacing.x;
                 (shown, icons.max(name))
             })
             .collect();
+        // a tool to be shown already among some group's icons opens no list
+        if (self.ribbon_unfold).is_some_and(|id| plans.iter().any(|(shown, _)| shown.contains(&id)))
+        {
+            self.ribbon_unfold = None;
+        }
         let widths: Vec<f32> = plans.iter().map(|(_, w)| w + gap).collect();
         // two rows of icons, the same height in every group, so the names line up
         let icons_height = 2.0 * (cell.y + spacing.item_spacing.y);
@@ -834,17 +870,27 @@ pub(super) fn starter_columns(name: f32, step: f32) -> usize {
     }
 }
 
+/// Tools on the Ribbon from the start in a group wherever they sit in it, as if pinned there
+/// (until pinned or unpinned by hand), by Ribbon tab and group (`tab/group`) and tool: the
+/// Library, always a click away on the Design tab (Matthew, 2026-12-06).
+const PINNED_AT_FIRST: &[(&str, &str)] = &[("Design/File Operations", "clipart_library")];
+
 /// The tools of a Ribbon group drawn as icons, in order: those pinned by hand, and of the
-/// rest the group's first `starter` unless unpinned by hand (`pins`).
+/// rest those [`PINNED_AT_FIRST`] in `place` (`tab/group`) and as many of the group's first
+/// as make `starter` in all (so the group is no wider for them), unless unpinned by hand
+/// (`pins`).
 pub(super) fn on_ribbon(
+    place: &str,
     tools: &[&'static str],
     pins: &std::collections::BTreeMap<String, bool>,
     starter: usize,
 ) -> Vec<&'static str> {
+    let first = |id: &str| PINNED_AT_FIRST.contains(&(place, id)) && pins.get(id) != Some(&false);
+    let starter = starter.saturating_sub(tools.iter().filter(|id| first(id)).count());
     tools
         .iter()
         .enumerate()
-        .filter(|&(i, id)| pins.get(*id).copied().unwrap_or(i < starter))
+        .filter(|&(i, id)| (pins.get(*id).copied()).unwrap_or(i < starter || first(id)))
         .map(|(_, id)| *id)
         .collect()
 }

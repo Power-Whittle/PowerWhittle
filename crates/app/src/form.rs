@@ -14,6 +14,8 @@ pub use inputs::*;
 mod layout;
 pub use layout::*;
 mod columns;
+mod explain;
+pub use explain::explained;
 pub mod form_tabs;
 pub mod past_material;
 pub mod row_split;
@@ -339,7 +341,7 @@ pub fn material(
         width: job.width / factor,
         height: job.height / factor,
         thickness: job.thickness / factor,
-        variables: doc.variables.clone(),
+        variables: doc.variable_values(),
     }
 }
 
@@ -704,7 +706,6 @@ fn pick_material(
     value: &mut Value,
     library: Option<&powerwhittle_core::material_library::MaterialLibrary>,
 ) -> bool {
-    use powerwhittle_core::material_class::MaterialClass;
     let mut name = value.as_str().unwrap_or_default().to_owned();
     let Some(library) = library else {
         let changed = ui.text_edit_singleline(&mut name).changed();
@@ -724,23 +725,32 @@ fn pick_material(
         .selected_text(shown)
         .show_ui(ui, |ui| {
             ui.selectable_value(&mut name, String::new(), none.as_str());
-            for class in MaterialClass::ALL {
-                let materials = library.in_class(class);
-                if materials.is_empty() {
-                    continue;
-                }
-                ui.separator();
-                ui.weak(class.name());
-                for m in materials {
-                    ui.selectable_value(&mut name, m.name.clone(), &m.name);
-                }
-            }
+            material_choices(ui, &mut name, library);
         });
     let changed = name != before;
     if changed {
         *value = Value::String(name);
     }
     changed
+}
+
+/// `library`'s materials to choose `name` from, class by class and softest first.
+pub fn material_choices(
+    ui: &mut egui::Ui,
+    name: &mut String,
+    library: &powerwhittle_core::material_library::MaterialLibrary,
+) {
+    for class in powerwhittle_core::material_class::MaterialClass::ALL {
+        let materials = library.in_class(class);
+        if materials.is_empty() {
+            continue;
+        }
+        ui.separator();
+        ui.weak(class.name());
+        for m in materials {
+            ui.selectable_value(name, m.name.clone(), &m.name);
+        }
+    }
 }
 
 /// How an unnamed material shows in its drop-down.

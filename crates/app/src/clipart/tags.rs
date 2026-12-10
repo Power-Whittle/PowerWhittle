@@ -18,7 +18,8 @@ impl Index {
     pub fn tags_of(&self, file: &Path) -> impl Iterator<Item = &str> {
         (self.tags(file).into_iter().flatten())
             .map(String::as_str)
-            .filter(|t| *t != FAVOURITE)
+            // favourites and My Folders are kept as tags too, never shown as one
+            .filter(|t| !t.starts_with('\u{1}'))
     }
 
     /// Whether `file` is a favourite.

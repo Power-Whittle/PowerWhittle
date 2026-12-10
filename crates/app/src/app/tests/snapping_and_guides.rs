@@ -763,6 +763,149 @@ fn a_shift_click_on_a_dimension_with_its_form_open_edits_it() {
     assert!(h.form_has_shape(), "the shape it edits");
 }
 
+/// Where the dimension the form edits writes its text.
+fn dimension_text(h: &Harness) -> powerwhittle_core::geometry::Rect {
+    let p: cmd_dimensions::Params = serde_json::from_value(h.form_settings().clone()).unwrap();
+    cmd_dimensions::text_bounds(h.doc(), &p).expect("the dimension's text")
+}
+
+/// Drops a drag from `start` by `by` on the view with Dimensions open.
+fn drag_dimension(h: &mut Harness, start: Point, by: Point) {
+    let drag = Drag {
+        start,
+        end: start + by,
+        from_center: false,
+        constrain: false,
+    };
+    h.drawing_gesture(
+        "dimensions",
+        Some(Gesture::Dropped { drag, shift: false }),
+        1.0,
+        Modifiers::NONE,
+    );
+}
+
+#[test]
+fn dragging_the_text_of_an_edited_dimension_moves_it_one_undo_a_drag() {
+    let mut h = Harness::new();
+    let mut params = serde_json::to_value(cmd_dimensions::Params::default()).unwrap();
+    params["font"] = "Test Boxes".into();
+    h.run("dimensions", &params).unwrap();
+    let group = *h.doc().texts.keys().next().unwrap();
+    h.invoke("dimensions");
+    h.shift_click_shape("dimensions", Point::new(35.0, 20.0));
+    let home = dimension_text(&h);
+    let steps = h.undo_steps();
+    let members = h.doc().group_members_of(group).len();
+    // along, past the right extension line: the dimension line runs on under it
+    drag_dimension(&mut h, home.center(), Point::new(30.0, 0.0));
+    assert_eq!(h.undo_steps(), steps + 1, "one undo");
+    assert_eq!(h.form_value("text_along"), 30.0);
+    assert_eq!(h.form_value("text_across"), 0.0);
+    assert_eq!(h.doc().texts[&group]["text_along"], 30.0, "kept with it");
+    assert_eq!(h.doc().group_members_of(group).len(), members + 1);
+    let moved = dimension_text(&h);
+    assert!(
+        moved
+            .center()
+            .distance(home.center() + Point::new(30.0, 0.0))
+            < 1e-9
+    );
+    // then up off the line, from where it went: a leader joins it
+    drag_dimension(&mut h, moved.center(), Point::new(0.0, 8.0));
+    assert_eq!(h.undo_steps(), steps + 2, "one undo again");
+    assert_eq!(h.form_value("text_along"), 30.0);
+    assert_eq!(h.form_value("text_across"), 8.0);
+    assert_eq!(h.doc().group_members_of(group).len(), members + 2);
+    // a drag away from the text measures new points, as ever, its text still moved
+    drag_dimension(&mut h, Point::new(10.0, 60.0), Point::new(40.0, 0.0));
+    assert_eq!(h.doc().texts.len(), 1, "the edited dimension, drawn again");
+    assert_eq!(h.doc().texts[&group]["from"]["y"], 60.0);
+    assert_eq!(h.doc().texts[&group]["text_along"], 30.0);
+    assert_eq!(h.undo_steps(), steps + 3);
+    h.undo();
+    assert_eq!(
+        h.doc().texts[&group]["from"]["y"],
+        10.0,
+        "the new points undone"
+    );
+    h.undo();
+    assert_eq!(
+        h.doc().texts[&group]["text_across"],
+        0.0,
+        "the second drag undone"
+    );
+    assert_eq!(h.doc().texts[&group]["text_along"], 30.0);
+}
+
+#[test]
+fn a_text_drag_through_the_views_snapping_still_moves_the_text_and_shows_it_moving() {
+    let mut h = Harness::new();
+    let mut params = serde_json::to_value(cmd_dimensions::Params::default()).unwrap();
+    params["font"] = "Test Boxes".into();
+    h.run("dimensions", &params).unwrap();
+    h.invoke("dimensions");
+    h.shift_click_shape("dimensions", Point::new(35.0, 20.0));
+    h.frame(vec![]);
+    let home = dimension_text(&h);
+    let drag = Drag {
+        start: home.center(),
+        end: home.center() + Point::new(30.0, 0.0),
+        from_center: false,
+        constrain: false,
+    };
+    let Some(Gesture::Dragging(snapped)) = h.snap_drag(drag) else {
+        panic!("still a drag")
+    };
+    assert!(home.contains(snapped.start), "the start stays on the text");
+    // as it goes, the view shows the text moved, the line run on under it
+    let shown = h.drag_preview("dimensions", snapped);
+    let reached = shown
+        .iter()
+        .map(|q| q.bounds().max.x)
+        .fold(f64::NEG_INFINITY, f64::max);
+    assert!(
+        reached > home.max.x + 25.0,
+        "the text shown moved: {reached}"
+    );
+    drag_dimension(&mut h, snapped.start, snapped.end - snapped.start);
+    assert!(
+        (h.form_value("text_along").as_f64().unwrap() - (snapped.end - snapped.start).x).abs()
+            < 1e-9
+    );
+}
+
+#[test]
+fn a_dimension_saved_before_its_text_could_move_opens_and_its_text_drags() {
+    let params = cmd_dimensions::Params {
+        font: "Test Boxes".into(),
+        ..Default::default()
+    };
+    let mut doc = powerwhittle_core::document::Document::default();
+    let made = <cmd_dimensions::Dimensions as powerwhittle_core::Command>::run(&doc, &params);
+    doc.apply(&made.unwrap()).unwrap();
+    // its record as dimensions were saved before
+    let group = *doc.texts.keys().next().unwrap();
+    let mut old = doc.texts[&group].clone();
+    let fields = old.as_object_mut().unwrap();
+    fields.remove("text_along");
+    fields.remove("text_across");
+    let mut c = powerwhittle_core::Change::builder(&doc);
+    c.set_text(group, Some(old));
+    doc.apply(&c.finish()).unwrap();
+    let mut h = Harness::new();
+    h.open_document(doc);
+    h.invoke("dimensions");
+    h.shift_click_shape("dimensions", Point::new(35.0, 20.0));
+    assert_eq!(h.form_value("text_along"), 0.0, "in place");
+    assert_eq!(h.form_value("text_across"), 0.0);
+    let home = dimension_text(&h);
+    drag_dimension(&mut h, home.center(), Point::new(-5.0, 2.0));
+    assert_eq!(h.form_value("text_along"), -5.0);
+    assert_eq!(h.form_value("text_across"), 2.0);
+    assert_eq!(h.doc().texts[&group]["text_along"], -5.0);
+}
+
 #[test]
 fn guides_are_inserted_from_the_menu_and_their_properties_turn_lock_and_add_parallels() {
     let mut h = Harness::new();

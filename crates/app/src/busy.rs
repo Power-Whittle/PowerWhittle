@@ -90,6 +90,8 @@ impl<A: 'static> Busy<A> {
         let timed = kind.to_owned();
         let spawned = powerwhittle_core::work::background("cut-craft job", move || {
             let _done = Done(flag, wake);
+            // the Library's background work gives way while this is waited on
+            let _waited_on = powerwhittle_core::work::WaitedOn::start();
             let answer = tracked.track(work);
             if answer.succeeded() && !tracked.is_cancelled() {
                 eta::record(&timed, started.elapsed().as_secs_f64());

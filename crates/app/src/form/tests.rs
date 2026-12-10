@@ -199,6 +199,38 @@ fn a_list_of_lengths_keeps_its_unit() {
 }
 
 #[test]
+fn set_sizes_z_settings_show_only_for_components() {
+    use serde_json::json;
+    let f = fields(&schema("set_size"));
+    let shown = |key: &str, params: serde_json::Value| {
+        field(&f, key).when.as_ref().expect(key).shown(&params)
+    };
+    assert!(shown("scale_z", json!({ "components": true })));
+    assert!(!shown("scale_z", json!({ "components": false })));
+    assert!(shown(
+        "z_height",
+        json!({ "components": true, "scale_z": "set_z_height" })
+    ));
+    assert!(!shown(
+        "z_height",
+        json!({ "components": true, "scale_z": "auto_scale_z" })
+    ));
+    assert!(!shown(
+        "z_height",
+        json!({ "components": false, "scale_z": "set_z_height" })
+    ));
+    // the Z height is always millimetres, Percent or not
+    let Kind::Number {
+        unit, percent_when, ..
+    } = &field(&f, "z_height").kind
+    else {
+        panic!("z_height");
+    };
+    assert_eq!(unit.as_deref(), Some("mm"));
+    assert!(percent_when.is_none());
+}
+
+#[test]
 fn set_sizes_width_is_a_length_until_percent_is_ticked() {
     let f = fields(&schema("set_size"));
     for key in ["width", "height"] {
@@ -1444,10 +1476,11 @@ fn a_list_of_points_is_split_between_points_never_inside_one() {
     use crate::options::SettingRows;
     let f = fields(&schema("draw_polyline"));
     let mut params = serde_json::json!({
+        "way": "points",
         "points": [{ "x": 10.0, "y": 10.0 }, { "x": 110.0, "y": 60.0 }, { "x": 50.0, "y": 90.0 }],
         "closed": false,
     });
-    // two between the three points, one between Points and Closed; none between a point's X
-    // and its Y
-    assert_eq!(lines_drawn(&f, &mut params, SettingRows::Lines), 3);
+    // one between Draw and Points, two between the three points, one between Points and
+    // Closed; none between a point's X and its Y
+    assert_eq!(lines_drawn(&f, &mut params, SettingRows::Lines), 4);
 }

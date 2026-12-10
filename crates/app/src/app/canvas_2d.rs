@@ -130,10 +130,7 @@ impl CutCraftApp {
                 self.clicked_view(id, gesture, snap.map(|s| s.at).or(canvas.cursor()))
             }
             (Some(Gesture::Dragging(drag)), _, Some(id)) => {
-                Overlay::Preview(match self.text_arc_drag(drag, reach) {
-                    Some(bent) => self.text_preview(&bent),
-                    None => self.preview(id, drag),
-                })
+                Overlay::Preview(self.drag_preview(id, drag, reach))
             }
             // select mode: a drag from a scale or rotate handle transforms, as in Transform
             (Some(Gesture::Dragging(drag)), None, None)
@@ -155,7 +152,7 @@ impl CutCraftApp {
         self.handles_and_hints(ui, &canvas, reach, modes);
         self.paint_kept_snaps(ui, &canvas, reach);
         if let Some(hit) = snap.filter(|_| canvas.hover().is_some() || gesture.is_some()) {
-            Self::paint_snap(ui, &canvas, hit);
+            self.paint_snap(ui, &canvas, hit);
             // after what the tool does next, so that stays first
             let hint = match self.step_hint(modes) {
                 Some(step) => format!("{step}; {}", Self::snap_hint(hit)),

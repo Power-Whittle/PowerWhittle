@@ -67,6 +67,14 @@ impl CutCraftApp {
             {
                 offer_bezier_keys(ctx);
             }
+            // Alt only changes a curve's drag, and only while the handles across its nodes
+            // would otherwise turn
+            None if self.view_tool == Some(ViewTool::NodeEdit)
+                && self.options.keep_bezier_tangency
+                && self.curve_grab(at, reach) =>
+            {
+                offer(ctx, Modifiers::ALT, "held-keys-span-alone");
+            }
             None => {}
         }
     }

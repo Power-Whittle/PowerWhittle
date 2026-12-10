@@ -312,6 +312,9 @@ impl MachineManager {
     }
 }
 
+/// The narrowest the Controller box gets beside the Firmware choice, points.
+const CONTROLLER_MIN: f32 = 120.0;
+
 /// Name, maker, model, controller, firmware, bed size, Z travel and 4th axis, in a framed
 /// block; no 4th axis on standard GRBL, which has none. `find_firmware`: the warning's link
 /// was clicked, so the Firmware choice is scrolled to and focused.
@@ -333,12 +336,17 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                 // the controller (board) and the firmware it runs, side by side
                 ui.label(powerwhittle_i18n::t!("Controller"));
                 ui.horizontal(|ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut machine.controller)
-                            .desired_width((ui.available_width() - 290.0).max(120.0)),
-                    );
-                    ui.label(powerwhittle_i18n::t!("Firmware"));
-                    firmware(ui, machine, find_firmware);
+                    // laid out from the right, the box taking what is left: a width guessed
+                    // for the firmware is too small at a large text size, and the row then
+                    // widens the window a little more every frame
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        firmware(ui, machine, find_firmware);
+                        ui.label(powerwhittle_i18n::t!("Firmware"));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut machine.controller)
+                                .desired_width(ui.available_width().max(CONTROLLER_MIN)),
+                        );
+                    });
                 });
                 ui.end_row();
                 let (per, unit) = if machine.inches {
@@ -509,7 +517,12 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
                     machine.junction_deviation = shown * per;
                 }
                 ui.end_row();
-                ui.label(powerwhittle_i18n::t!("Spindle"));
+                ui.label(powerwhittle_i18n::t!("Spindle"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
+                        "The spindle's slowest and fastest speed. Feeds by material keep \
+                         every speed they give between them; 0 is not given (10,000 to \
+                         24,000 rpm is then assumed)"
+                    ));
                 for (end, value) in ["slowest", "fastest"].into_iter().zip(&mut machine.spindle) {
                     ui.add(
                         Number::new(value)
@@ -520,8 +533,51 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
                     );
                 }
                 ui.end_row();
+                spindle_power(ui, machine);
             });
     });
+}
+
+/// The spindle's power and the speed it gives it at, in the Limits grid: feeds by material
+/// lower the depth per pass when a cut needs more. 0 is not given.
+fn spindle_power(ui: &mut egui::Ui, machine: &mut Machine) {
+    ui.label(powerwhittle_i18n::t!("Spindle power"))
+        .on_hover_hint(powerwhittle_i18n::t!(
+            "On the spindle's label or in its manual (a router's input watts are more than \
+             it gives). Feeds by material take less depth per pass when a cut needs more \
+             power than this; 0 is not given (0.5 kW is then assumed). Power seldom limits \
+             cuts in wood"
+        ));
+    ui.add(
+        Number::new(&mut machine.spindle_kw)
+            .speed(0.05)
+            .range(0.0..=f64::MAX)
+            .max_decimals(2)
+            .suffix(" kW")
+            .name("Spindle power"),
+    );
+    ui.weak(powerwhittle_i18n::tr!(
+        "machines-spindle-hp",
+        hp = format!(
+            "{:.2}",
+            machine.spindle_kw * powerwhittle_core::feeds_speeds::HP_PER_KW
+        )
+    ));
+    ui.end_row();
+    ui.label(powerwhittle_i18n::t!("Rated speed"))
+        .on_hover_hint(powerwhittle_i18n::t!(
+            "The speed the spindle gives its full power at (often its fastest, or 24,000 rpm \
+             for a water-cooled spindle). Slower than this it gives less; 0 is not given (its \
+             fastest speed is then used)"
+        ));
+    ui.add(
+        Number::new(&mut machine.rated_rpm)
+            .speed(100.0)
+            .range(0.0..=f64::MAX)
+            .suffix(" rpm")
+            .name("Rated speed"),
+    );
+    ui.end_row();
 }
 
 /// What holds the bits: the collet nut and the spindle above it, which the checks before

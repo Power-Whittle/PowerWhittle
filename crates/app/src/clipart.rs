@@ -6,10 +6,13 @@
 
 mod copies;
 mod favourites;
+mod genus;
 pub(crate) mod index;
 mod large;
 mod listing;
+mod measuring;
 mod missing;
+mod my_folders;
 pub(crate) mod network;
 pub(crate) mod preview;
 mod properties;
@@ -17,8 +20,12 @@ mod recognise;
 mod search;
 mod shape;
 mod shown;
+mod sizing;
+mod tag_strip;
+mod tag_tree;
 mod tags;
 mod thumbs;
+mod used;
 mod variants;
 #[cfg(test)]
 use listing::list;
@@ -38,9 +45,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-/// A thumbnail's edge, in rows of the theme's interactive height.
-// ponytail: one size; the three view sizes can come with a setting
+/// A thumbnail's edge, in rows of the theme's interactive height, until Ctrl+wheel changes it.
 const THUMBNAIL_ROWS: f32 = 4.0;
+/// The smallest and largest thumbnails Ctrl+wheel makes, in rows.
+const THUMBNAIL_RANGE: (f32, f32) = (2.0, 12.0);
 /// The pop-up preview's edge, in rows of buttons.
 const LARGE_ROWS: f32 = 16.0;
 /// Pictures drawn as themselves (at the tile's size); the rest ([`BITMAPS`]) are shrunk
@@ -59,48 +67,14 @@ const RETRY: Duration = Duration::from_secs(30);
 /// At most this many files are listed, so a folder as big as a whole drive can't swamp it,
 /// unless Options ▸ Advanced says otherwise.
 pub const MOST: usize = 100_000;
+/// A tile shows a clock when its file was brought into a job within this many days, unless
+/// Options ▸ Advanced says otherwise.
+pub const RECENT_DAYS: u64 = 90;
 
 /// What Options ▸ Advanced sets for the Library, read wherever it is used; the app sets them
 /// when the options load or change.
-pub mod limits {
-    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-    use std::time::Duration;
+pub mod limits;
 
-    static RELIST: AtomicU64 = AtomicU64::new(super::RELIST.as_secs());
-    static MOST: AtomicUsize = AtomicUsize::new(super::MOST);
-    static UNUSED_DAYS: AtomicU64 = AtomicU64::new(super::preview::UNUSED_DAYS);
-    static KEEP: AtomicUsize = AtomicUsize::new(super::preview::KEEP);
-
-    /// Sets how often the folders are read again, the most files listed, how many days an
-    /// unused preview is kept, and how many previews stay on the graphics card; each at
-    /// least 1.
-    pub fn set(relist_seconds: u64, most: usize, unused_days: u64, keep: usize) {
-        RELIST.store(relist_seconds.max(1), Ordering::Relaxed);
-        MOST.store(most.max(1), Ordering::Relaxed);
-        UNUSED_DAYS.store(unused_days.max(1), Ordering::Relaxed);
-        KEEP.store(keep.max(1), Ordering::Relaxed);
-    }
-
-    /// How often the folders are read again.
-    pub fn relist() -> Duration {
-        Duration::from_secs(RELIST.load(Ordering::Relaxed))
-    }
-
-    /// The most files listed.
-    pub fn most() -> usize {
-        MOST.load(Ordering::Relaxed)
-    }
-
-    /// How long an unused preview is kept.
-    pub fn unused() -> Duration {
-        Duration::from_hours(24 * UNUSED_DAYS.load(Ordering::Relaxed))
-    }
-
-    /// How many previews stay on the graphics card.
-    pub fn keep() -> usize {
-        KEEP.load(Ordering::Relaxed)
-    }
-}
 /// The folder tree's height at most, in rows of the theme's interactive height.
 const TREE_ROWS: f32 = 10.0;
 
@@ -128,12 +102,22 @@ pub struct Clipart {
     pub folders: Vec<PathBuf>,
     /// The folder looked in, with the folders in it; `None`: all of them.
     pub open: Option<PathBuf>,
+    /// The folder of My Folders looked in, if one is: then `open` is `None`.
+    pub my_folder: Option<String>,
+    /// The tag tree: the tag looked in, and the tags counted.
+    tag_tree: tag_tree::State,
+    /// New Folder: the name as typed so far.
+    naming: Option<String>,
+    /// Rename: the folder of My Folders renamed, and its new name as typed so far.
+    renaming: Option<(String, String)>,
     /// Where the folders are kept; `None` keeps them only for this run.
     store: Option<PathBuf>,
     /// Models' and pictures' previews, made in the background.
     previews: preview::Previews,
     /// Larger previews, for the pop-up over the tile the pointer rests on.
     large: preview::Enlarged,
+    /// Files measured for the shape ticks, on threads of their own.
+    measuring: measuring::Measuring,
     /// Everything in the folders as last read: which folders, when, and what.
     listing: Option<(Vec<PathBuf>, Instant, Listing)>,
     /// The folders being read in the background.
@@ -164,7 +148,7 @@ pub struct Clipart {
     view: shape::View,
     /// The open job's material: width, length and thickness, for Fits my material.
     pub material: Option<[f64; 3]>,
-    /// Open Large: the Library is shown in a large window, not the panel.
+    /// Whether the Library's window is open.
     large_open: bool,
     /// The ADV-Lib and Tag add-on: Auto Tag, Retag and search by meaning, when installed.
     recognition: recognise::Recognition,
@@ -396,6 +380,7 @@ impl Clipart {
     /// Looks in `folder` and the folders in it (`None`: in all of them), and remembers it
     /// for next time.
     pub fn choose(&mut self, folder: Option<PathBuf>) {
+        self.my_folder = None;
         if self.open != folder {
             self.previews.forget_waiting();
             self.selected.clear();
@@ -480,6 +465,7 @@ impl Clipart {
             let spawned = std::thread::Builder::new()
                 .name("library reading".into())
                 .spawn(move || {
+                    powerwhittle_priority::lower_this_thread();
                     let found = if look { look_for(&roots) } else { Vec::new() };
                     let listing = read_all(&roots, &importable, &mut greys);
                     let (reached, shared) = reached(&roots, shared.as_ref());
@@ -705,45 +691,9 @@ fn name(path: &Path) -> String {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
-/// Draws the tab; what was asked for, if anything. `levels` are the job's, by id and name,
-/// for the Add to Level menu. A tile dragged out carries its file, for the views to import
-/// where it is dropped.
-pub fn panel(
-    ui: &mut egui::Ui,
-    clipart: &mut Clipart,
-    importable: &Importable,
-    levels: &[(u64, String)],
-) -> Option<Picked> {
-    clipart.previews.update(ui.ctx());
-    clipart.large.update(ui.ctx());
-    clipart.refresh(ui.ctx(), importable);
-    #[cfg(test)]
-    {
-        clipart.drawn = 0;
-    }
-    // taken out while drawn, so the tiles can change the rest of the tab
-    let taken = clipart.listing.take();
-    let none = Listing::default();
-    let listing = taken.as_ref().map_or(&none, |(_, _, l)| l);
-    let reading = taken.is_none();
-    let mut picked;
-    if clipart.large_open {
-        large::placeholder(ui, clipart);
-        picked = large::window(ui.ctx(), clipart, listing, reading, levels);
-    } else {
-        picked = folders(ui, clipart, listing);
-        if !clipart.folders.is_empty() {
-            picked = files(ui, clipart, listing, reading, levels).or(picked);
-        }
-    }
-    if clipart.listing.is_none() {
-        clipart.listing = taken;
-    }
-    match properties::window(ui.ctx(), &mut clipart.properties) {
-        Some(properties::Asked::Locate(file)) => Some(Picked::Locate(file)),
-        None => picked,
-    }
-}
+#[cfg(test)]
+use large::panel;
+pub use large::window;
 
 /// What the folder tree asks for.
 #[derive(Default)]
@@ -764,7 +714,6 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
     let mut picked = None;
     ui.horizontal(|ui| {
         ui.strong(tr!("clipart-folders"));
-        large::toggle(ui, clipart);
     });
     let mut tree = Tree::default();
     if clipart.folders.is_empty() {
@@ -778,7 +727,7 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
             .show(ui, |ui| {
                 let all = tr!("clipart-all-folders", count = listing.entries.len());
                 if ui
-                    .selectable_label(clipart.open.is_none(), all)
+                    .selectable_label(clipart.open.is_none() && clipart.my_folder.is_none(), all)
                     .on_hover_hint(tr!("clipart-shows-what-s-in-every"))
                     .clicked()
                 {
@@ -832,6 +781,10 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
             picked = Some(Picked::ShowFolder(open.clone()));
         }
     });
+    if !clipart.folders.is_empty() {
+        my_folders::section(ui, clipart, listing);
+        tag_tree::section(ui, clipart, listing);
+    }
     ui.separator();
     if tree.all {
         clipart.choose(None);
@@ -954,21 +907,25 @@ fn files(
         }
         return None;
     }
-    let under = |f: &Path| match &clipart.open {
-        Some(open) => f.starts_with(open),
-        None => clipart.folders.iter().any(|root| f.starts_with(root)),
+    let under = |f: &Path| match (&clipart.my_folder, &clipart.open) {
+        (Some(mine), _) => clipart.index.in_folder_or_inside(f, mine),
+        (None, Some(open)) => f.starts_with(open),
+        (None, None) => clipart.folders.iter().any(|root| f.starts_with(root)),
     };
-    let here: Vec<&Entry> = listing.entries.iter().filter(|e| under(&e.file)).collect();
+    let here: Vec<&Entry> = (listing.entries.iter())
+        .filter(|e| under(&e.file) && clipart.in_picked_tag(&e.file))
+        .collect();
     let locked = listing.locked.iter().filter(|f| under(f)).count();
     let (shown, variants, busy) = clipart.shown(ui.ctx(), &here);
     filters(ui, clipart, locked, listing.full);
     if clipart.show == Show::Duplicates {
         copies::heading(ui, clipart, busy);
     }
-    let place = clipart.open.as_deref().map_or_else(
-        || tr!("clipart-place-everywhere"),
-        |open| tr!("clipart-place-folder", folder = name(open)),
-    );
+    let place = match (&clipart.my_folder, clipart.open.as_deref()) {
+        (Some(mine), _) => tr!("clipart-place-folder", folder = mine.as_str()),
+        (None, Some(open)) => tr!("clipart-place-folder", folder = name(open)),
+        (None, None) => tr!("clipart-place-everywhere"),
+    };
     if shown.is_empty() {
         if reading {
             ui.horizontal(|ui| {
@@ -992,7 +949,12 @@ fn files(
             place = place
         )
     });
-    grid(ui, clipart, &shown, &variants, levels)
+    // only the tiles scroll: folders, search, ticks and the tag strip stay at the top
+    egui::ScrollArea::vertical()
+        .id_salt("library_files")
+        .auto_shrink([false, false])
+        .show(ui, |ui| grid(ui, clipart, &shown, &variants, levels))
+        .inner
 }
 
 /// Search, the Show filter, what is picked, Add Tag's box, and anything gone wrong;
@@ -1024,14 +986,7 @@ fn filters(ui: &mut egui::Ui, clipart: &mut Clipart, locked: usize, full: bool) 
         let most = limits::most();
         ui.weak(tr!("clipart-too-many-files", most = most));
     }
-    if clipart.selected.len() > 1 {
-        ui.horizontal(|ui| {
-            ui.label(tr!("clipart-picked", count = clipart.selected.len()));
-            if ui.small_button(tr!("clipart-clear")).clicked() {
-                clipart.selected.clear();
-            }
-        });
-    }
+    tag_strip::strip(ui, clipart);
     let mut done = None;
     if let Some((files, tag)) = &mut clipart.tagging {
         ui.horizontal(|ui| {
@@ -1083,7 +1038,9 @@ fn grid(
     let pictures: HashMap<&Path, &Path> = (shown.iter())
         .filter_map(|e| Some((e.file.as_path(), e.picture.as_deref()?)))
         .collect();
-    let edge = ui.spacing().interact_size.y * THUMBNAIL_ROWS;
+    let edge = ui.spacing().interact_size.y * sizing::thumbnail_rows(ui, clipart);
+    // previews as sharp as the tiles are on the screen
+    clipart.previews.want(edge * ui.pixels_per_point());
     let cell = egui::vec2(edge, edge + ui.spacing().interact_size.y);
     let gap = ui.spacing().item_spacing;
     let step = cell + gap;
@@ -1195,6 +1152,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     thumbnail.dnd_set_drag_payload(file.clone());
     let pointed = ui.rect_contains_pointer(thumbnail.rect);
     favourites::star(ui, clipart, file, thumbnail.rect, pointed);
+    used::clock(ui, clipart, file, thumbnail.rect);
     recognise::badge(ui, clipart, file, thumbnail.rect);
     if let Some(variants) = tile.variants {
         variants::count(ui, clipart, file, thumbnail.rect, variants);
@@ -1262,7 +1220,9 @@ fn enlarged(
     let extension = preview::extension(&entry.file);
     // a generated border's depth map is a model shown by its own picture
     let picture = BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
-    let model = preview::MODELS.contains(&extension.as_str()) || entry.picture.is_some();
+    let model = preview::MODELS.contains(&extension.as_str())
+        || preview::DRAWINGS.contains(&extension.as_str())
+        || entry.picture.is_some();
     if DRAWN.contains(&extension.as_str()) {
         let uri = format!("file://{}", entry.file.display());
         let (rect, _) = ui.allocate_exact_size(square, egui::Sense::hover());
@@ -1355,6 +1315,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         picked = Some(Picked::Locate(tile.entry.file.clone()));
     }
     favourites::menu(ui, clipart, &files, count);
+    my_folders::menu(ui, clipart, &files);
     thumbs::turn_menu(ui, clipart, &files);
     copies::menu(ui, clipart, &files);
     missing::check_button(ui, clipart, &files, count("clipart-menu-check"));
@@ -1439,7 +1400,9 @@ fn thumbnail(
         return (pictured(ui, image, size, chosen), None);
     }
     // a generated border's depth map is a model shown by its own picture
-    let model = preview::MODELS.contains(&extension.as_str()) || entry.picture.is_some();
+    let model = preview::MODELS.contains(&extension.as_str())
+        || preview::DRAWINGS.contains(&extension.as_str())
+        || entry.picture.is_some();
     let picture = BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
     let on_screen = ui.is_rect_visible(egui::Rect::from_min_size(ui.cursor().min, size));
     let kind = if model {
@@ -1457,9 +1420,15 @@ fn thumbnail(
     } else {
         entry.picture.as_deref()
     };
+    let drawing = previews.drawing(&entry.file);
     match previews.get_as(&entry.file, source, *stamp, how) {
         preview::Preview::Ready(texture) => {
             (pictured(ui, egui::Image::new(texture), size, chosen), None)
+        }
+        // only those being drawn spin: the rest wait their turn, still
+        preview::Preview::Waiting if !drawing => {
+            let button = egui::Button::new(kind).selected(chosen);
+            (ui.add_sized(size, button), None)
         }
         preview::Preview::Waiting => {
             let button = ui.add_sized(size, egui::Button::new("").selected(chosen));

@@ -4,6 +4,7 @@
 
 mod arcs;
 mod built_in;
+mod preamble;
 mod winding;
 
 pub use built_in::BUILT_IN;
@@ -835,6 +836,7 @@ impl Post {
                 return Err(format!("the post has no {required} block"));
             }
         }
+        preamble::check(&self.blocks, self.inches, &WRITTEN, self.laser)?;
         let written = WRITTEN.iter().filter_map(|name| self.blocks.get(*name));
         for line in written.flatten() {
             for label in labels(line) {

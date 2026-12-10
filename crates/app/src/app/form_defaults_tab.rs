@@ -122,6 +122,7 @@ impl CutCraftApp {
             } else {
                 false
             };
+            self.fill_form_feeds();
             self.status.set_message(&tr!(if kept {
                 "form-sets-reset"
             } else {
@@ -134,6 +135,7 @@ impl CutCraftApp {
         };
         let (id, label) = (form.id, form.label);
         let tool = crate::tool_names::form_name(&self.registry, id, label);
+        let loading = matches!(ask, Ask::Use(_));
         let done = match ask {
             Ask::Use(set) => form_sets::load(&set, id, label, &mut form.params).map(|()| {
                 form.dirty = true;
@@ -151,6 +153,10 @@ impl CutCraftApp {
                 .map(|()| tr!("form-sets-default-set", tool = tool)),
             Ask::Reset => return,
         };
+        if loading && done.is_ok() {
+            // its bit, with the feeds for this job's material
+            self.fill_form_feeds();
+        }
         match done {
             Ok(said) => self.status.set_message(&said),
             Err(e) => self.status.set_message(&tr!("form-sets-failed", why = e)),

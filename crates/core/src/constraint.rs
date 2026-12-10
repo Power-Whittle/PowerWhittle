@@ -490,8 +490,37 @@ impl After {
             )
         };
         let before = self.constraints.len();
-        self.constraints
-            .retain(|c| !renumbered(c.vector) && !c.to.vectors().any(renumbered));
+        // a circle stretched into an ellipse keeps the snaps it still has: its middle, its ends
+        let stretched = |id: EntityId| {
+            renumbered(id) && is_circle(doc.vectors.get(&id)) && is_curves(vectors.get(&id))
+        };
+        self.constraints = std::mem::take(&mut self.constraints)
+            .into_iter()
+            .filter_map(|c| {
+                let c = match (stretched(c.vector), c.to.vector().filter(|&v| stretched(v))) {
+                    (false, None) => c,
+                    (own, on) => {
+                        let mut c = c;
+                        if own {
+                            c.pin = match c.pin {
+                                Pin::Center { .. } => Pin::Whole {
+                                    offset: Point::ZERO,
+                                },
+                                Pin::Whole { offset } => Pin::Whole { offset },
+                                _ => return None,
+                            };
+                        }
+                        if let Some(v) = on {
+                            c.to = on_ellipse(c.to, v, vectors.get(&v)?)?;
+                        }
+                        c
+                    }
+                };
+                (!renumbered(c.vector) || stretched(c.vector))
+                    .then_some(c)
+                    .filter(|c| c.to.vectors().all(|v| !renumbered(v) || stretched(v)))
+            })
+            .collect();
         if self.constraints.len() < before {
             notes.push(
                 "A snapped shape's nodes were added or taken away, so its snaps were let go"
@@ -581,6 +610,51 @@ impl After {
             }
             touched = moved_now;
         }
+    }
+}
+
+/// Whether `path` is a circle: closed, all arcs round one centre.
+fn is_circle(path: Option<&Path>) -> bool {
+    let Some(path) = path.filter(|p| p.closed && !p.segments.is_empty()) else {
+        return false;
+    };
+    let mut centres = path.segments.iter().map(|s| match s {
+        Segment::Arc { center, .. } => Some(*center),
+        _ => None,
+    });
+    let Some(Some(first)) = centres.next() else {
+        return false;
+    };
+    centres.all(|c| c.is_some_and(|c| c.distance(first) < 1e-9))
+}
+
+/// Whether `path` is closed and has no arcs: a circle stretched or skewed is curves.
+fn is_curves(path: Option<&Path>) -> bool {
+    path.is_some_and(|p| p.closed && !p.segments.iter().any(|s| matches!(s, Segment::Arc { .. })))
+}
+
+/// What a snap `to` on circle `vector` is on once it is the ellipse `now`: its middle, or the
+/// node at the end it was the quarter point of. None for snaps an ellipse has no like of
+/// (along it, touching it, as big round as it).
+fn on_ellipse(to: Anchor, vector: EntityId, now: &Path) -> Option<Anchor> {
+    match to {
+        Anchor::Center { .. } | Anchor::Concentric { .. } | Anchor::ShapeCenter { .. } => {
+            Some(Anchor::ShapeCenter { vector })
+        }
+        Anchor::Quadrant { quarter, .. } => {
+            let b = now.bounds();
+            let c = b.center();
+            let end = match quarter {
+                0 => Point::new(b.max.x, c.y),
+                1 => Point::new(c.x, b.max.y),
+                2 => Point::new(b.min.x, c.y),
+                _ => Point::new(c.x, b.min.y),
+            };
+            let reach = 1e-6 * b.size().length().max(1.0);
+            let node = nodes(now).iter().position(|n| n.distance(end) < reach)?;
+            Some(Anchor::End { vector, node })
+        }
+        _ => None,
     }
 }
 

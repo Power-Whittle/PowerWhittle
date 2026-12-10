@@ -21,11 +21,30 @@ impl Harness {
         self.app.layout_question.as_ref().map(|q| q.chosen)
     }
 
+    /// The first start after an update that added the settings whose names start with `added`:
+    /// New Settings offers them.
+    pub(in super::super) fn offer_new_settings(&mut self, added: &str) {
+        let mut seen = crate::app::new_settings::every_setting_kept();
+        seen.retain(|k| !k.starts_with(added));
+        self.app.options.settings_seen = seen;
+        self.app.new_settings_at_startup(false);
+    }
+
     // ---- the tool pages ----
 
     /// What Find Tool's box holds, while it is open.
     pub(in super::super) fn find_tool_text(&self) -> Option<&str> {
         self.app.search.as_deref()
+    }
+
+    /// Types `text` into Find Tool's box, as if typed there.
+    pub(in super::super) fn type_in_find_tool(&mut self, text: &str) {
+        self.app.search = Some(text.to_owned());
+    }
+
+    /// The Design page's favourites, in order.
+    pub(in super::super) fn design_favourites(&self) -> &[String] {
+        &self.app.options.favourites.design
     }
 
     /// The tool pages' groups: the Design page's drawing and modeling, and the Toolpaths

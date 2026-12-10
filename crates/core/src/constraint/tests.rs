@@ -490,3 +490,64 @@ fn a_line_end_on_a_circles_quarter_point_follows_it() {
     let back: Vec<Constraint> = serde_json::from_str(&json).unwrap();
     assert_eq!(back, doc.constraints);
 }
+
+#[test]
+fn snaps_on_a_circle_stretched_into_an_ellipse_move_to_its_middle_and_ends() {
+    let mut doc = document_with(vec![
+        Path::circle(p(50.0, 50.0), 10.0),
+        Path::polyline(&[p(0.0, 0.0), p(50.0, 50.0)], false),
+        Path::polyline(&[p(0.0, 100.0), p(50.0, 60.0)], false),
+    ]);
+    let [circle, to_centre, to_top] = ids(&doc)[..] else {
+        panic!()
+    };
+    let mut h = History::default();
+    let centre = Anchor::Center {
+        vector: circle,
+        span: 0,
+    };
+    let top = Anchor::Quadrant {
+        vector: circle,
+        span: 0,
+        quarter: 1,
+    };
+    let mut made = pins(
+        &doc.vectors[&to_centre],
+        to_centre,
+        &[(p(50.0, 50.0), centre)],
+        true,
+    );
+    made.extend(pins(
+        &doc.vectors[&to_top],
+        to_top,
+        &[(p(50.0, 60.0), top)],
+        true,
+    ));
+    assert_eq!(made.len(), 2);
+    constrain(&mut doc, &mut h, made);
+    // stretched about its middle, 1.5 across and 2 up: an ellipse of curves, no arcs
+    let stretch = DAffine2::from_translation(p(50.0, 50.0))
+        * DAffine2::from_scale(p(1.5, 2.0))
+        * DAffine2::from_translation(p(-50.0, -50.0));
+    let mut b = Change::builder(&doc);
+    b.replace(circle, doc.vectors[&circle].transformed(&stretch));
+    let stretched = b.finish();
+    h.apply(&mut doc, stretched).unwrap();
+    assert_eq!(
+        doc.constraints.len(),
+        2,
+        "both snaps kept: {:?}",
+        h.last_notes()
+    );
+    let end = |doc: &Document, id| doc.vectors[&id].segments[0].end();
+    assert!(end(&doc, to_centre).distance(p(50.0, 50.0)) < 1e-9);
+    assert!(
+        end(&doc, to_top).distance(p(50.0, 70.0)) < 1e-9,
+        "{:?}",
+        end(&doc, to_top)
+    );
+    // and they go on following it
+    move_by(&mut doc, &mut h, circle, p(5.0, -5.0));
+    assert!(end(&doc, to_centre).distance(p(55.0, 45.0)) < 1e-9);
+    assert!(end(&doc, to_top).distance(p(55.0, 65.0)) < 1e-9);
+}

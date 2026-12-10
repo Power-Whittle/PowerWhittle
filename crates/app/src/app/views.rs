@@ -362,7 +362,7 @@ impl CutCraftApp {
         [
             format!(
                 "PowerWhittle {} ({}), {}",
-                env!("CARGO_PKG_VERSION"),
+                powerwhittle_build_name::this_name(),
                 option_env!("POWERWHITTLE_COMMIT").unwrap_or("unknown commit"),
                 std::env::consts::OS
             ),
@@ -443,9 +443,11 @@ impl CutCraftApp {
         self.tool_search(ctx);
         self.guide_window(ctx);
         self.tool_changer_window(ctx);
+        self.variables_window(ctx);
         self.fit_import_window(ctx);
         self.updates_window(ctx);
-        self.back_up_window(ctx);
+        self.backup_windows(ctx);
+        self.clipart_window(ctx);
         if self.addons.window(ctx) {
             self.refresh_installed();
         }

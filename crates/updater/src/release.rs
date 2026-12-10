@@ -16,7 +16,7 @@ pub struct Asset {
 /// A published release.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Release {
-    /// The tag, such as `v0.4.4`.
+    /// The tag, such as `release-3` (or, before Release 3, `v2.0.0` and `v0.4.4`).
     pub tag: String,
     pub version: Version,
     /// What changed, as written on the release page (Markdown).
@@ -27,8 +27,8 @@ pub struct Release {
 }
 
 impl Release {
-    /// Reads one release from the GitHub API's JSON. Drafts, pre-releases (the nightly) and
-    /// tags that are not a version are refused.
+    /// Reads one release from the GitHub API's JSON, such as its newest (`/releases/latest`).
+    /// Drafts, pre-releases (the nightly) and tags that are not a release are refused.
     pub fn parse(json: &str) -> Result<Self, String> {
         let v: Value = serde_json::from_str(json)
             .map_err(|e| format!("GitHub sent something that is not a release ({e})"))?;
@@ -81,9 +81,10 @@ impl Release {
         })
     }
 
-    /// Whether this release is newer than the running `current` version.
+    /// Whether this release is newer than the running `current` version, by release number:
+    /// Release 3 is newer than Release 2, and every 0.x copy is older than any release.
     pub fn is_newer_than(&self, current: &Version) -> bool {
-        self.version > *current
+        release_rank(&self.version) > release_rank(current)
     }
 
     /// The minisign signature published beside `asset`: `<name>.minisig`.
@@ -116,14 +117,31 @@ pub fn newest_for<'a>(releases: &'a [Release], suffix: &str) -> Option<&'a Relea
         .iter()
         .filter(|r| r.has_signed(suffix))
         .fold(None, |best: Option<&Release>, r| match best {
-            Some(b) if b.version >= r.version => Some(b),
+            Some(b) if release_rank(&b.version) >= release_rank(&r.version) => Some(b),
             _ => Some(r),
         })
 }
 
-/// The version a tag names: `v0.4.3` or `0.4.3`.
+/// The version a tag names: `release-3` is Release 3, kept inside as `3.0.0`; `v2.0.0`,
+/// `v0.4.3` and `0.4.3` are tags from before releases were tagged by number.
 pub fn version_of(tag: &str) -> Option<Version> {
+    if let Some(number) = tag.strip_prefix("release-") {
+        return number
+            .parse::<u64>()
+            .ok()
+            .filter(|n| *n >= 1)
+            .map(|n| Version::new(n, 0, 0));
+    }
     Version::parse(tag.strip_prefix('v').unwrap_or(tag)).ok()
+}
+
+/// Where `version` stands among releases: Release N (`N.0.0`) is N, and any 0.x version, from
+/// before release numbers, is -1, older than every release. Only the first number counts.
+pub fn release_rank(version: &Version) -> i64 {
+    match version.major {
+        0 => -1,
+        n => i64::try_from(n).unwrap_or(i64::MAX),
+    }
 }
 
 #[cfg(test)]
@@ -175,14 +193,21 @@ mod tests {
     }
 
     #[test]
-    fn only_a_higher_version_is_newer() {
-        let r = Release::parse(V043).unwrap();
-        assert!(r.is_newer_than(&Version::new(0, 4, 2)));
-        assert!(r.is_newer_than(&Version::new(0, 3, 9)));
-        assert!(!r.is_newer_than(&Version::new(0, 4, 3)));
-        assert!(!r.is_newer_than(&Version::new(0, 10, 0)));
-        // 0.4.3 is newer than a 0.4.3 test version
-        assert!(r.is_newer_than(&Version::parse("0.4.3-beta.1").unwrap()));
+    fn only_a_higher_release_number_is_newer() {
+        let release_3 =
+            Release::parse(&V043.replace("\"v0.4.3\", \"draft", "\"release-3\", \"draft")).unwrap();
+        assert_eq!(release_3.version, Version::new(3, 0, 0));
+        assert!(release_3.is_newer_than(&Version::new(2, 0, 0)));
+        assert!(!release_3.is_newer_than(&Version::new(3, 0, 0)));
+        assert!(!release_3.is_newer_than(&Version::new(4, 0, 0)));
+        // every 0.x copy, from before release numbers, counts as Release -1
+        assert!(release_3.is_newer_than(&Version::new(0, 7, 10)));
+        assert_eq!(release_rank(&Version::new(0, 99, 0)), -1);
+        assert_eq!(release_rank(&Version::new(3, 0, 0)), 3);
+        // and so a 0.x release is never newer than anything
+        let old = Release::parse(V043).unwrap();
+        assert!(!old.is_newer_than(&Version::new(0, 4, 2)));
+        assert!(!old.is_newer_than(&Version::new(1, 0, 0)));
     }
 
     #[test]
@@ -242,5 +267,14 @@ mod tests {
         assert_eq!(version_of("v1.2.3"), Some(Version::new(1, 2, 3)));
         assert_eq!(version_of("1.2.3"), Some(Version::new(1, 2, 3)));
         assert_eq!(version_of("nightly"), None);
+    }
+
+    #[test]
+    fn a_release_tag_is_its_number() {
+        assert_eq!(version_of("release-3"), Some(Version::new(3, 0, 0)));
+        assert_eq!(version_of("release-12"), Some(Version::new(12, 0, 0)));
+        assert_eq!(version_of("release-0"), None);
+        assert_eq!(version_of("release-3.1"), None);
+        assert_eq!(version_of("release-"), None);
     }
 }

@@ -558,7 +558,8 @@ fn feeds_and_speeds_changed_from_the_makers_figures_are_called_out() {
         .collect();
     assert_eq!(changed.len(), 1, "{found:?}");
     assert!(
-        changed[0].contains("feed rate of 1500 mm/min is 50% above the maker's 1000 mm/min"),
+        changed[0]
+            .contains("feed rate of 1500 mm/min is 50% above the 1000 mm/min picking it gives"),
         "{}",
         changed[0]
     );
@@ -614,6 +615,7 @@ fn checks_that_cannot_be_made_say_why() {
         slots: vec![Some("6 mm End Mill".into())],
         left: None,
         library: Some(std::collections::BTreeMap::new()),
+        feeds: vec![],
         holding: crate::collision::Holding::default(),
         rotary: None,
         protect: Protect::default(),
@@ -951,6 +953,7 @@ fn the_machine_limits_are_checked() {
         slots: vec![Some("3 mm Ball Nose".into()), None],
         left: None,
         library: None,
+        feeds: vec![],
         holding: crate::collision::Holding::default(),
         rotary: None,
         protect: Protect::default(),

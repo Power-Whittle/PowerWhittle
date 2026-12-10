@@ -17,58 +17,7 @@ pub(super) fn edit(
     look: &Look,
 ) -> bool {
     match kind {
-        Kind::Number {
-            unit,
-            min,
-            max,
-            integer,
-            steps,
-            slider,
-            percent_when,
-        } => {
-            if !steps.is_empty() {
-                return pick_step(ui, steps, value);
-            }
-            // a percentage while another choice says so, else the unit stored
-            let unit = match percent_when {
-                Some(when) if when.shown(around) => Some("%"),
-                _ => unit.as_deref(),
-            };
-            let (factor, unit) = match unit.map(|u| (u, shown_in(u, look.units))) {
-                Some((_, Some((factor, shown)))) => (factor, Some(shown.to_owned())),
-                Some((stored, None)) => (1.0, Some(stored.to_owned())),
-                None => (1.0, None),
-            };
-            if let (true, Some(lo), Some(hi)) = (*slider, *min, *max) {
-                return slide(ui, name, lo..=hi, *integer, factor, unit.as_deref(), value);
-            }
-            let mut n = value.as_f64().unwrap_or_default() / factor;
-            let range = min.map_or(f64::NEG_INFINITY, |m| m / factor)
-                ..=max.map_or(f64::INFINITY, |m| m / factor);
-            // steps and drags that fit the unit shown (an inch job drags in thousandths)
-            let (step, speed) = feel(unit.as_deref(), *integer && factor == 1.0, range.clone());
-            // a sum typed in (calculation edit boxes) is worked out
-            let material = look.material.clone();
-            let mut drag = Number::new(&mut n)
-                .custom_parser(move |text| powerwhittle_core::calc::evaluate(text, &material))
-                .range(range)
-                .step(step)
-                .speed(speed)
-                .trim_zeros()
-                .name(name);
-            if step < 0.001 {
-                // a few micrometres in inches: enough places to see them
-                drag = drag.max_decimals(decimals(step) + 1);
-            }
-            if let Some(unit) = unit {
-                drag = drag.suffix(format!(" {unit}"));
-            }
-            // a whole number of micrometres shows as a fraction of an inch
-            if *integer && factor == 1.0 {
-                drag = drag.fixed_decimals(0);
-            }
-            store(ui.add(drag).changed(), value, n * factor, *integer)
-        }
+        Kind::Number { .. } => number_box(ui, name, kind, value, around, look, None).0,
         Kind::Seed => seed(ui, name, value),
         Kind::Sequence => sequence(ui, value, around, look),
         Kind::Bool | Kind::Padlock => {
@@ -200,6 +149,142 @@ pub(super) fn choose(
     }
 }
 
+/// A number setting `key` of `params` whose box remembers a sum typed in it: kept beside the
+/// settings as `$formulas` (`{"depth": {"sum": "depth / 2", "per": 1, "units": "mm"}}`), with
+/// how many of the kept unit one of the shown is and the job's units then, so it can be
+/// worked out again when a variable changes ([`powerwhittle_core::formulas`]). A plain
+/// number typed, a drag or an arrow lets the sum go.
+pub(super) fn remembering(
+    ui: &mut egui::Ui,
+    name: &str,
+    kind: &Kind,
+    params: &mut Value,
+    key: &str,
+    around: &Value,
+    look: &Look,
+) -> bool {
+    let remembered = params[powerwhittle_core::formulas::KEY][key]["sum"]
+        .as_str()
+        .map(str::to_owned);
+    let mut typed = None;
+    let mut value = params[key].take();
+    let (changed, per) = ui
+        .horizontal(|ui| {
+            let held = remembered.clone();
+            let done = number_box(
+                ui,
+                name,
+                kind,
+                &mut value,
+                around,
+                look,
+                Some((remembered, &mut typed)),
+            );
+            // a box holding a sum says so, and which on hover
+            if let Some(sum) = held {
+                ui.label(egui::RichText::new("ƒ").italics().weak())
+                    .on_hover_text(tr!("number-box-sum", sum = sum));
+            }
+            done
+        })
+        .inner;
+    params[key] = value;
+    if changed {
+        let sum = typed.filter(|t| t.parse::<f64>().is_err());
+        powerwhittle_core::formulas::set(params, key, sum.as_deref(), per, look.units);
+    }
+    changed
+}
+
+/// What typing in a number box keeps: the sum it was last given (`remembered`), and where
+/// a sum typed now is told (`typed`).
+pub(super) type Remember<'a> = (Option<String>, &'a mut Option<String>);
+
+/// A number setting's box: its unit shown, sums worked out, a slider or steps where its
+/// schema says. With `remember`, typing in it offers the job's variables as chips and starts
+/// from the sum typed in it last. Whether it changed, and how many of what is kept one of
+/// what is shown is (25.4 for a length kept in mm and shown in inches).
+pub(super) fn number_box(
+    ui: &mut egui::Ui,
+    name: &str,
+    kind: &Kind,
+    value: &mut Value,
+    around: &Value,
+    look: &Look,
+    remember: Option<Remember<'_>>,
+) -> (bool, f64) {
+    let Kind::Number {
+        unit,
+        min,
+        max,
+        integer,
+        steps,
+        slider,
+        percent_when,
+    } = kind
+    else {
+        return (false, 1.0);
+    };
+    if !steps.is_empty() {
+        return (pick_step(ui, steps, value), 1.0);
+    }
+    // a percentage while another choice says so, else the unit stored
+    let unit = match percent_when {
+        Some(when) if when.shown(around) => Some("%"),
+        _ => unit.as_deref(),
+    };
+    let (factor, unit) = match unit.map(|u| (u, shown_in(u, look.units))) {
+        Some((_, Some((factor, shown)))) => (factor, Some(shown.to_owned())),
+        Some((stored, None)) => (1.0, Some(stored.to_owned())),
+        None => (1.0, None),
+    };
+    if let (true, Some(lo), Some(hi)) = (*slider, *min, *max) {
+        let changed = slide(ui, name, lo..=hi, *integer, factor, unit.as_deref(), value);
+        return (changed, factor);
+    }
+    let mut n = value.as_f64().unwrap_or_default() / factor;
+    let range =
+        min.map_or(f64::NEG_INFINITY, |m| m / factor)..=max.map_or(f64::INFINITY, |m| m / factor);
+    // steps and drags that fit the unit shown (an inch job drags in thousandths)
+    let (step, speed) = feel(unit.as_deref(), *integer && factor == 1.0, range.clone());
+    // a sum typed in (calculation edit boxes) is worked out
+    let material = look.material.clone();
+    let mut drag = Number::new(&mut n)
+        .custom_parser(move |text| powerwhittle_core::calc::evaluate(text, &material))
+        .range(range)
+        .step(step)
+        .speed(speed)
+        .trim_zeros()
+        .name(name);
+    if step < 0.001 {
+        // a few micrometres in inches: enough places to see them
+        drag = drag.max_decimals(decimals(step) + 1);
+    }
+    if let Some(unit) = unit {
+        drag = drag.suffix(format!(" {unit}"));
+    }
+    // a whole number of micrometres shows as a fraction of an inch
+    if *integer && factor == 1.0 {
+        drag = drag.fixed_decimals(0);
+    }
+    if let Some((remembered, typed)) = remember {
+        let names = look
+            .material
+            .variables
+            .iter()
+            .map(|(name, v)| (name.clone(), crate::app::trimmed_value(*v)))
+            .collect();
+        drag = drag.assist(powerwhittle_bug_report::number::Assist {
+            remembered,
+            names,
+            typed,
+        });
+    }
+    (
+        store(ui.add(drag).changed(), value, n * factor, *integer),
+        factor,
+    )
+}
 /// `text` as one paragraph to wrap to the room there is: the line breaks of the source's
 /// comments are not kept, a blank line still starts a new paragraph.
 pub(super) fn flowed(text: &str) -> String {

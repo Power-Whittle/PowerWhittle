@@ -365,10 +365,24 @@ impl CutCraftApp {
                     if ids.is_empty() {
                         ui.weak(tr!("layouts-no-tool-has-that-in"));
                     }
+                    // each with its ☆, to add it to Favourites straight from here
+                    let mut starred = None;
                     let picked = egui::ScrollArea::vertical()
                         .max_height(10.0 * row)
-                        .show(ui, |ui| self.tool_rows(ui, &ids))
+                        .show(ui, |ui| {
+                            let mut picked = false;
+                            for id in &ids {
+                                ui.horizontal(|ui| {
+                                    starred = self.favourite_star(ui, id).or(starred.take());
+                                    picked |= self.tool_rows(ui, &[id]);
+                                });
+                            }
+                            picked
+                        })
                         .inner;
+                    if let Some(action) = starred {
+                        self.invoke(ui.ctx(), &action);
+                    }
                     if picked {
                         self.search = None;
                     }

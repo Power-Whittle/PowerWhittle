@@ -222,15 +222,9 @@ pub fn insert_node(path: &Path, at: Point, reach: f64) -> Option<Path> {
             ]
         }
         Segment::Cubic { c1, c2, to } => {
-            // the nearest parameter by sampling, then de Casteljau
-            let at_t = |t: f64| {
-                let u = 1.0 - t;
-                u * u * u * from + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * to
-            };
-            let t = (1..200)
-                .map(|i| f64::from(i) / 200.0)
-                .min_by(|a, b| at_t(*a).distance(at).total_cmp(&at_t(*b).distance(at)))
-                .unwrap_or(0.5);
+            // the nearest parameter, kept off the ends so neither piece is empty, then de
+            // Casteljau
+            let t = nearest_cubic_t(from, [c1, c2, to], at).clamp(0.005, 0.995);
             let (a, b, c) = (from.lerp(c1, t), c1.lerp(c2, t), c2.lerp(to, t));
             let (d, e) = (a.lerp(b, t), b.lerp(c, t));
             let mid = d.lerp(e, t);
@@ -451,6 +445,145 @@ fn turn_handle(path: &Path, span: usize, second: bool, to: Point, keep_smooth: b
         }
     };
     out
+}
+
+/// Where on span `k` of `path` the point nearest `at` lies: its parameter along the span (0
+/// at its start node, 1 at its end node) and the point.
+pub fn nearest_on_span(path: &Path, k: usize, at: Point) -> (f64, Point) {
+    let from = span_start(path, k);
+    match path.segments[k] {
+        Segment::Line { to } => {
+            let d = to - from;
+            let t = ((at - from).dot(d) / d.length_squared().max(1e-24)).clamp(0.0, 1.0);
+            (t, from + d * t)
+        }
+        Segment::Arc { to, center, ccw } => {
+            let sweep = arc_sweep(from, to, center, ccw);
+            let start = (from - center).to_angle();
+            let r = from.distance(center);
+            // how far round from the start, the way the arc runs, to the pointer's angle
+            let turn = (at - center).to_angle() - start;
+            let turn = if ccw { turn } else { -turn }.rem_euclid(std::f64::consts::TAU);
+            let t = if turn <= sweep.abs() {
+                turn / sweep.abs().max(1e-24)
+            } else if at.distance(from) <= at.distance(to) {
+                0.0
+            } else {
+                1.0
+            };
+            let angle = start + sweep * t;
+            (t, center + Point::from_angle(angle) * r)
+        }
+        Segment::Cubic { c1, c2, to } => {
+            let t = nearest_cubic_t(from, [c1, c2, to], at);
+            (t, cubic_at(from, [c1, c2, to], t))
+        }
+    }
+}
+
+/// The point at `t` along the Bézier from `from` with handles and end `[c1, c2, to]`.
+fn cubic_at(from: Point, [c1, c2, to]: [Point; 3], t: f64) -> Point {
+    let u = 1.0 - t;
+    u * u * u * from + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * to
+}
+
+/// The parameter of the Bézier's point nearest `at`: sampled, then narrowed down round the
+/// nearest sample.
+fn nearest_cubic_t(from: Point, curve: [Point; 3], at: Point) -> f64 {
+    let gap = |t: f64| cubic_at(from, curve, t).distance(at);
+    let nearest = |a: f64, b: f64, steps: u32| {
+        (0..=steps)
+            .map(|i| a + (b - a) * f64::from(i) / f64::from(steps))
+            .min_by(|x, y| gap(*x).total_cmp(&gap(*y)))
+            .unwrap_or(a)
+    };
+    let rough = nearest(0.0, 1.0, 200);
+    nearest((rough - 0.005).max(0.0), (rough + 0.005).min(1.0), 100)
+}
+
+/// `path` with span `k` reshaped by a drag from `grab` (on or beside the span) to `to`, the
+/// grabbed point going with the pointer and the span's nodes staying put: a Bézier's two
+/// handles move to carry it, an arc goes through it, and a straight line moves whole, both
+/// its nodes with it. A smooth node at either end of a Bézier stays smooth, the handle across
+/// it turning to stay opposite (Keep Bezier Tangency).
+#[must_use]
+pub fn move_span(path: &Path, k: usize, grab: Point, to: Point) -> Path {
+    drag_span(path, k, grab, to, true)
+}
+
+/// [`move_span`] with Keep Bezier Tangency off (or Alt held): the handles across the span's
+/// nodes stay where they are, so a smooth node at its ends becomes a corner.
+#[must_use]
+pub fn move_span_alone(path: &Path, k: usize, grab: Point, to: Point) -> Path {
+    drag_span(path, k, grab, to, false)
+}
+
+/// [`move_span`], turning the handles across the span's nodes only when `keep_smooth`.
+fn drag_span(path: &Path, k: usize, grab: Point, to: Point, keep_smooth: bool) -> Path {
+    let delta = to - grab;
+    let from = span_start(path, k);
+    match path.segments[k] {
+        Segment::Line { .. } => {
+            let count = nodes(path).len();
+            let end = (k + 1) % count.max(1);
+            let at = |p: &Path, n: usize| nodes(p)[n];
+            let moved = move_node(path, k, at(path, k) + delta);
+            if end == k {
+                moved
+            } else {
+                move_node(&moved, end, at(path, end) + delta)
+            }
+        }
+        // a whole circle in one arc has no chord to bend it over: it stays as it is
+        Segment::Arc { to: end, .. } if from.distance(end) < 1e-9 => path.clone(),
+        Segment::Arc { to: end, .. } => {
+            let (_, on) = nearest_on_span(path, k, grab);
+            match circle_through(from, on + delta, end) {
+                Some((center, ccw)) => replace_span(
+                    path,
+                    k,
+                    Segment::Arc {
+                        to: end,
+                        center,
+                        ccw,
+                    },
+                ),
+                None => replace_span(path, k, Segment::Line { to: end }),
+            }
+        }
+        Segment::Cubic { c1, c2, .. } => {
+            let (t, _) = nearest_on_span(path, k, grab);
+            let (o1, o2) = handle_shifts(t, delta);
+            let first = turn_handle(path, k, false, c1 + o1, keep_smooth);
+            turn_handle(&first, k, true, c2 + o2, keep_smooth)
+        }
+    }
+}
+
+/// How far a Bézier's two handles move so that its point at `t` moves by `delta`, its ends
+/// staying put: the handle nearer the grabbed point takes more of it, and near an end only
+/// that end's handle moves. `t` is kept a tenth of the way in from either end, where moving
+/// the point exactly would fling the handles far out.
+fn handle_shifts(t: f64, delta: Point) -> (Point, Point) {
+    let t = t.clamp(0.1, 0.9);
+    // the share the second handle takes, rising smoothly from 0 at a sixth of the way along
+    // to 1 at five sixths
+    let weight = if t <= 1.0 / 6.0 {
+        0.0
+    } else if t <= 0.5 {
+        ((6.0 * t - 1.0) / 2.0).powi(3) / 2.0
+    } else if t <= 5.0 / 6.0 {
+        (1.0 - ((6.0 * (1.0 - t) - 1.0) / 2.0).powi(3)) / 2.0 + 0.5
+    } else {
+        1.0
+    };
+    // the point at t moves by 3(1-t)²t times the first handle's shift plus 3(1-t)t² times
+    // the second's: each shift carries its share of `delta`
+    let u = 1.0 - t;
+    (
+        delta * ((1.0 - weight) / (3.0 * t * u * u)),
+        delta * (weight / (3.0 * t * t * u)),
+    )
 }
 
 /// `path` with span `k` an arc: through a Bézier's middle, or bowed out an eighth of a
@@ -757,5 +890,184 @@ mod tests {
             .collect();
         assert_eq!(other[0].at, node + Point::new(0.0, -5.0));
         assert_eq!(other[1].at, at_node[1].at, "the other side stays put");
+    }
+
+    /// An open, straight 10 mm Bézier along the X axis, its handles at its thirds.
+    fn flat_curve() -> Path {
+        let line = Path::polyline(&[Point::new(0.0, 0.0), Point::new(10.0, 0.0)], false);
+        span_to_bezier(&line, 0)
+    }
+
+    #[test]
+    fn the_nearest_point_on_a_span_and_how_far_along_it_is() {
+        let s = square();
+        let (t, p) = nearest_on_span(&s, 0, Point::new(2.5, 0.4));
+        assert!((t - 0.25).abs() < 1e-9 && p.distance(Point::new(2.5, 0.0)) < 1e-9);
+        let (t, p) = nearest_on_span(&flat_curve(), 0, Point::new(5.0, -0.3));
+        assert!((t - 0.5).abs() < 1e-3, "{t}");
+        assert!(p.distance(Point::new(5.0, 0.0)) < 1e-3, "{p}");
+        let circle = Path::circle(Point::ZERO, 10.0);
+        let (_, p) = nearest_on_span(&circle, 0, Point::new(0.0, 12.0));
+        assert!(p.distance(Point::new(0.0, 10.0)) < 1e-9, "{p}");
+        // a clockwise arc over the top, and a point past its end
+        let cw = Path {
+            start: Point::new(-10.0, 0.0),
+            segments: vec![Segment::Arc {
+                to: Point::new(10.0, 0.0),
+                center: Point::ZERO,
+                ccw: false,
+            }],
+            closed: false,
+        };
+        let (t, p) = nearest_on_span(&cw, 0, Point::new(0.0, 12.0));
+        assert!((t - 0.5).abs() < 1e-9 && p.distance(Point::new(0.0, 10.0)) < 1e-9);
+        let (t, p) = nearest_on_span(&cw, 0, Point::new(11.0, -1.0));
+        assert!(
+            t == 1.0 && p.distance(Point::new(10.0, 0.0)) < 1e-9,
+            "{t} {p}"
+        );
+    }
+
+    #[test]
+    fn dragging_a_curve_span_carries_the_grabbed_point_and_leaves_its_nodes() {
+        let curve = flat_curve();
+        let bent = move_span(&curve, 0, Point::new(5.0, 0.0), Point::new(5.0, 4.0));
+        assert_eq!(nodes(&bent), nodes(&curve), "the nodes stay put");
+        let (_, p) = nearest_on_span(&bent, 0, Point::new(5.0, 4.0));
+        assert!(p.distance(Point::new(5.0, 4.0)) < 1e-3, "through it: {p}");
+        let Segment::Cubic { c1, c2, .. } = bent.segments[0] else {
+            panic!("still a Bézier");
+        };
+        assert!(c1.y > 0.0 && c2.y > 0.0, "both handles went up: {c1} {c2}");
+        // pressed a little off the curve: the curve moves by the drag, not onto the pointer
+        let off = move_span(&curve, 0, Point::new(5.0, 0.5), Point::new(5.0, 4.5));
+        let (_, p) = nearest_on_span(&off, 0, Point::new(5.0, 4.0));
+        assert!(p.distance(Point::new(5.0, 4.0)) < 1e-3, "{p}");
+    }
+
+    #[test]
+    fn a_curve_grabbed_near_its_end_bends_without_flinging_its_handles() {
+        let curve = flat_curve();
+        let grab = Point::new(0.05, 0.0);
+        let bent = move_span(&curve, 0, grab, grab + Point::new(0.0, 1.0));
+        let Segment::Cubic { c1, c2, .. } = bent.segments[0] else {
+            panic!("still a Bézier");
+        };
+        assert!(c1.is_finite() && c2.is_finite());
+        let old = handles(&curve);
+        assert!(
+            c1.distance(old[0].at) < 5.0 && c2.distance(old[1].at) < 5.0,
+            "a 1 mm drag moves the handles a few mm at most: {c1} {c2}"
+        );
+        assert!(c1.y > 0.0, "the handle at the grabbed end pulls most");
+    }
+
+    #[test]
+    fn dragging_a_straight_span_moves_it_whole_with_both_its_nodes() {
+        let s = square();
+        let moved = move_span(&s, 0, Point::new(5.0, 0.0), Point::new(5.0, -3.0));
+        assert_eq!(
+            nodes(&moved),
+            vec![
+                Point::new(0.0, -3.0),
+                Point::new(10.0, -3.0),
+                Point::new(10.0, 10.0),
+                Point::new(0.0, 10.0),
+            ]
+        );
+        assert!(
+            moved
+                .segments
+                .iter()
+                .all(|s| matches!(s, Segment::Line { .. })),
+            "still straight"
+        );
+        // the closing span of a closed path: its end node is the start
+        let left = move_span(&s, 3, Point::new(0.0, 5.0), Point::new(-2.0, 5.0));
+        assert_eq!(left.start, Point::new(-2.0, 0.0));
+        assert_eq!(nodes(&left)[3], Point::new(-2.0, 10.0));
+        assert_eq!(left.segments[3].end(), Point::new(-2.0, 0.0));
+        assert_eq!(nodes(&left)[1], Point::new(10.0, 0.0), "the others stay");
+    }
+
+    #[test]
+    fn dragging_an_arc_span_bends_it_through_the_pointer() {
+        let half = Path {
+            start: Point::new(10.0, 0.0),
+            segments: vec![Segment::Arc {
+                to: Point::new(-10.0, 0.0),
+                center: Point::ZERO,
+                ccw: true,
+            }],
+            closed: false,
+        };
+        let flatter = move_span(&half, 0, Point::new(0.0, 10.0), Point::new(0.0, 5.0));
+        assert_eq!(nodes(&flatter), nodes(&half), "the ends stay");
+        let Segment::Arc { center, .. } = flatter.segments[0] else {
+            panic!("still an arc");
+        };
+        let r = center.distance(Point::new(10.0, 0.0));
+        assert!(
+            (center.distance(Point::new(0.0, 5.0)) - r).abs() < 1e-9,
+            "through the pointer"
+        );
+        let (_, p) = nearest_on_span(&flatter, 0, Point::new(0.0, 6.0));
+        assert!(p.distance(Point::new(0.0, 5.0)) < 1e-9, "{p}");
+        // pulled straight between its ends, it becomes a line
+        let straight = move_span(&half, 0, Point::new(0.0, 10.0), Point::ZERO);
+        assert!(matches!(straight.segments[0], Segment::Line { .. }));
+        // a whole circle in one arc stays a circle rather than collapsing to nothing
+        let whole = Path {
+            start: Point::new(10.0, 0.0),
+            segments: vec![Segment::Arc {
+                to: Point::new(10.0, 0.0),
+                center: Point::ZERO,
+                ccw: true,
+            }],
+            closed: true,
+        };
+        let dragged = move_span(&whole, 0, Point::new(-10.0, 0.0), Point::new(-14.0, 0.0));
+        assert_eq!(dragged, whole);
+    }
+
+    #[test]
+    fn dragging_a_span_keeps_a_smooth_node_smooth_only_with_keep_tangency() {
+        // node 1 smooth: the spans either side Béziers with handles in line through it
+        let smooth = smooth_node(&square(), 1).unwrap();
+        let node = Point::new(10.0, 0.0);
+        let at_node = |p: &Path| -> Vec<Handle> {
+            handles(p)
+                .into_iter()
+                .filter(|h| h.node.distance(node) < 1e-9)
+                .collect()
+        };
+        let before = at_node(&smooth);
+        let (_, grab) = nearest_on_span(&smooth, 0, Point::new(5.0, 0.0));
+        let to = grab + Point::new(0.0, -3.0);
+        let kept = move_span(&smooth, 0, grab, to);
+        let after = at_node(&kept);
+        let (a, b) = (
+            (after[0].at - node).normalize(),
+            (after[1].at - node).normalize(),
+        );
+        assert!((a + b).length() < 1e-9, "still in line: {a} {b}");
+        assert!(
+            after[0].at != before[0].at,
+            "the dragged span's handle moved"
+        );
+        assert!(
+            (after[1].at.distance(node) - before[1].at.distance(node)).abs() < 1e-9,
+            "the other keeps its length"
+        );
+        // tangency off: the handle across the node stays where it was, a corner now
+        let alone = move_span_alone(&smooth, 0, grab, to);
+        let after = at_node(&alone);
+        assert_eq!(after[1].at, before[1].at, "the other side stays put");
+        let (a, b) = (
+            (after[0].at - node).normalize(),
+            (after[1].at - node).normalize(),
+        );
+        assert!((a + b).length() > 1e-3, "a corner now: {a} {b}");
+        assert_eq!(nodes(&alone), nodes(&smooth));
     }
 }

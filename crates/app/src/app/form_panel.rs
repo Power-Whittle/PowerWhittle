@@ -262,6 +262,7 @@ impl CutCraftApp {
         form.error = None;
         form.warning = None;
         form.dirty = true;
+        self.fill_form_feeds();
     }
 
     /// Cancel on a tool's form: everything done since the form opened is undone (and can be

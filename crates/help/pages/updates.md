@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-07
 see-also: web_api, contents, settings, backups
 ---
 
@@ -37,6 +37,14 @@ built from (the first four characters of its commit):
 - **Release 2 - Test build a1b2** is a copy built from the source code by hand.
 
 Help ▸ About also shows the full commit, which a bug report includes too.
+
+The downloads on the release page are named the same way, such as
+`powerwhittle-release-3-windows-x86_64.zip`.
+
+**Coming from Release 2 or older?** Release 1, Release 2 and the 0.x versions look for
+updates under the old dotted names, so they are not offered Release 3. Download Release 3
+once from the release page (Help ▸ Check for Updates has a link to it). From then on,
+updates are offered as usual.
 
 ### Why a friend was offered a version before you
 
