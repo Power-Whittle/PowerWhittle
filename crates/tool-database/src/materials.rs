@@ -1,8 +1,9 @@
 //! The Materials Library window, laid out as the Bit Library: the classes, each over its
-//! materials softest first, on the left; the picked material's or class's settings on the
-//! right, with the bits that have feeds and speeds for it. Add Tool picks a bit with the
-//! tool selector and gives it feeds for the material. Edits are made to copies; only Apply
-//! and OK hand them back.
+//! materials softest first, on the left; the picked material's settings (hardness, surface
+//! speed, chip factor, cutting energy) or the class's defaults on the right, with the bits
+//! that keep feeds and speeds of their own for the material. Add Tool picks a bit with the
+//! tool selector and gives it feeds of its own for the material, as worked out for it now.
+//! Edits are made to copies; only Apply and OK hand them back.
 
 use crate::manager::{length, percent, rate};
 use eframe::egui;
@@ -10,7 +11,7 @@ use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_bug_report::number::Number;
 use powerwhittle_core::document::Units;
 use powerwhittle_core::material_class::MaterialClass;
-use powerwhittle_core::material_library::{ClassFeeds, Material, MaterialLibrary};
+use powerwhittle_core::material_library::{Material, MaterialLibrary};
 use powerwhittle_core::toolpath::{CuttingData, RateUnits, Tool, ToolDatabase};
 
 /// What is picked in the tree.
@@ -48,6 +49,8 @@ pub struct MaterialsWindow {
     saved_library: MaterialLibrary,
     /// Closed with changes not applied: it asks Apply or Discard first.
     closing: bool,
+    /// The active machine's limits, which feeds worked out for a material stay inside.
+    pub spindle: powerwhittle_core::feeds_speeds::SpindleLimits,
 }
 
 /// The window's share of the screen when it first opens.
@@ -62,6 +65,7 @@ impl MaterialsWindow {
             opened_on: tools.clone(),
             saved_library: library.clone(),
             closing: false,
+            spindle: powerwhittle_core::feeds_speeds::SpindleLimits::default(),
         }
     }
 
@@ -100,9 +104,6 @@ impl MaterialsWindow {
             };
             if mine.materials != before.materials {
                 tool.materials.clone_from(&mine.materials);
-            }
-            if mine.class_feeds != before.class_feeds {
-                tool.class_feeds.clone_from(&mine.class_feeds);
             }
         }
         let had = |list: &[String], m: &str| list.iter().any(|n| n.eq_ignore_ascii_case(m));
@@ -147,53 +148,45 @@ impl MaterialsWindow {
         }
     }
 
-    /// The bit `name` (picked with the tool selector) gets feeds and speeds for what is
-    /// picked: its data as it cuts the material now, or for a class its data at both ends.
+    /// The bit `name` (picked with the tool selector) gets feeds and speeds of its own for
+    /// the picked material: as they are worked out for it now, to change by hand. Nothing for
+    /// a class: a class's materials are each worked out.
     pub fn add_tool(&mut self, name: &str) {
         let Some(i) = self.tools.index_of(name) else {
             return;
         };
-        match self.pick {
-            Some(MaterialPick::Material(m)) => {
-                let Some(material) = self.library.materials.get(m).map(|m| m.name.clone()) else {
-                    return;
-                };
-                let tool = &self.tools.tools[i];
-                let data = CuttingData {
-                    material: material.clone(),
-                    ..tool.for_material_in(&material, &self.library).cutting("")
-                };
-                let tool = &mut self.tools.tools[i];
-                if !tool
-                    .materials
-                    .iter()
-                    .any(|d| d.material.eq_ignore_ascii_case(&material))
-                {
-                    tool.materials.push(data);
-                }
-                self.tools.add_material(&material);
-            }
-            Some(MaterialPick::Class(class)) => {
-                let tool = &mut self.tools.tools[i];
-                if !tool.class_feeds.iter().any(|f| f.class == class) {
-                    let data = tool.cutting("");
-                    tool.class_feeds.push(ClassFeeds {
-                        class,
-                        softest: data.clone(),
-                        hardest: data,
-                    });
-                }
-            }
-            None => {}
+        let Some(MaterialPick::Material(m)) = self.pick else {
+            return;
+        };
+        let Some(material) = self.library.materials.get(m).map(|m| m.name.clone()) else {
+            return;
+        };
+        let tool = &self.tools.tools[i];
+        let pick = powerwhittle_core::feeds_speeds::Pick::Materials(vec![material.clone()]);
+        let data = CuttingData {
+            material: material.clone(),
+            ..tool
+                .for_pick(&pick, &self.library, self.spindle)
+                .cutting("")
+        };
+        let tool = &mut self.tools.tools[i];
+        if !tool
+            .materials
+            .iter()
+            .any(|d| d.material.eq_ignore_ascii_case(&material))
+        {
+            tool.materials.push(data);
         }
+        self.tools.add_material(&material);
     }
 
-    /// A new material in the picked class (Softwoods when none is), picked.
+    /// A new material in the picked class (Wood when none is), picked: with only a name,
+    /// it takes everything else from its class.
     pub fn new_material(&mut self) {
         let class = match self.pick {
             Some(MaterialPick::Class(c)) => c,
             Some(MaterialPick::Material(i)) => self.library.materials[i].class,
-            None => MaterialClass::Softwoods,
+            None => MaterialClass::Wood,
         };
         let mut name = "New Material".to_owned();
         let mut n = 2;
@@ -201,12 +194,7 @@ impl MaterialsWindow {
             name = format!("New Material {n}");
             n += 1;
         }
-        self.library.materials.push(Material {
-            name,
-            class,
-            hardness: 0.0,
-            notes: String::new(),
-        });
+        self.library.materials.push(Material::custom(&name, class));
         self.pick = Some(MaterialPick::Material(self.library.materials.len() - 1));
     }
 
@@ -383,6 +371,8 @@ impl MaterialsWindow {
 
     fn material_details(&mut self, ui: &mut egui::Ui, i: usize) -> bool {
         let before = self.library.materials[i].name.clone();
+        // what it cuts as now, its class's defaults filling what it does not give
+        let cut = self.library.cut(&before);
         let m = &mut self.library.materials[i];
         egui::Grid::new("material_details")
             .num_columns(2)
@@ -402,8 +392,9 @@ impl MaterialsWindow {
                 ui.end_row();
                 ui.label(powerwhittle_i18n::t!("Hardness"))
                     .on_hover_hint(powerwhittle_i18n::t!(
-                        "Where it sits in its class: a bit's feeds for the class are placed \
-                     between its softest and hardest materials by this"
+                        "Where it sits in its class, and how its class's surface speed and \
+                         cutting energy are placed for it when it has none of its own. 0 \
+                         is not known: it is taken as halfway through its class"
                     ));
                 ui.horizontal(|ui| {
                     ui.add(
@@ -414,6 +405,7 @@ impl MaterialsWindow {
                     ui.weak(m.class.scale());
                 });
                 ui.end_row();
+                crate::material_fields::cutting_fields(ui, m, cut.as_ref());
                 ui.label(powerwhittle_i18n::t!("Notes"));
                 ui.text_edit_multiline(&mut m.notes);
                 ui.end_row();
@@ -423,8 +415,13 @@ impl MaterialsWindow {
             self.rename(i, &before);
         }
         ui.separator();
-        ui.strong(powerwhittle_i18n::t!("Bits with feeds and speeds for it"));
-        let library = self.library.clone();
+        ui.strong(powerwhittle_i18n::t!(
+            "Bits with feeds and speeds of their own for it"
+        ))
+        .on_hover_hint(powerwhittle_i18n::t!(
+            "Feeds typed for this material in a bit: they win over the feeds worked out \
+                 for it. Every other bit's are worked out from its chip load"
+        ));
         let mut remove = None;
         for (t, tool) in self.tools.tools.iter_mut().enumerate() {
             let Some(at) = tool
@@ -454,34 +451,24 @@ impl MaterialsWindow {
         if let Some((t, at)) = remove {
             self.tools.tools[t].materials.remove(at);
         }
-        // the bits that cut it from their class's feeds, to see
-        let class = self.library.materials[i].class;
-        for tool in &self.tools.tools {
-            let own = tool
-                .materials
-                .iter()
-                .any(|d| d.material.eq_ignore_ascii_case(&name));
-            if !own && tool.class_feeds.iter().any(|f| f.class == class) {
-                let cut = tool.for_material_in(&name, &library);
-                ui.weak(powerwhittle_i18n::tr!(
-                    "tool-database-from-class-range",
-                    tool = tool.name.clone(),
-                    class = class.name().to_string(),
-                    feed = format!("{:.0}", cut.feed_rate),
-                    speed = format!("{:.0}", cut.spindle_speed)
-                ));
-            }
-        }
         ui.button(powerwhittle_i18n::t!("Add Tool…"))
             .on_hover_hint(powerwhittle_i18n::t!(
-                "Pick a bit with the bit selector: it gets feeds and speeds for this material"
+                "Pick a bit with the bit selector: it gets feeds and speeds of its own for \
+                 this material, as worked out for it now, to change by hand"
             ))
             .clicked()
     }
 
+    /// The class's span and its defaults; never asks for Add Tool (a class's materials are
+    /// each worked out).
     fn class_details(&mut self, ui: &mut egui::Ui, class: MaterialClass) -> bool {
         ui.heading(format!("{}. {}", class.number(), class.name()));
-        let members = self.library.in_class(class);
+        let members: Vec<&Material> = self
+            .library
+            .in_class(class)
+            .into_iter()
+            .filter(|m| m.hardness > 0.0)
+            .collect();
         if let (Some(soft), Some(hard)) = (members.first(), members.last()) {
             ui.weak(powerwhittle_i18n::tr!(
                 "tool-database-class-span",
@@ -493,45 +480,8 @@ impl MaterialsWindow {
             ));
         }
         ui.separator();
-        ui.strong(powerwhittle_i18n::t!(
-            "Bits with feeds and speeds for the class"
-        ));
-        let mut remove = None;
-        for (t, tool) in self.tools.tools.iter_mut().enumerate() {
-            let Some(at) = tool.class_feeds.iter().position(|f| f.class == class) else {
-                continue;
-            };
-            let (units, rates) = (tool.units, tool.rate_units);
-            ui.push_id(("class_tool", t), |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(&tool.name);
-                    if ui
-                        .small_button("×")
-                        .on_hover_hint(powerwhittle_i18n::t!("Remove its feeds for this class"))
-                        .clicked()
-                    {
-                        remove = Some((t, at));
-                    }
-                });
-                let feeds = &mut tool.class_feeds[at];
-                ui.push_id("softest", |ui| {
-                    ui.weak(powerwhittle_i18n::t!("Softest"));
-                    data_row(ui, &mut feeds.softest, units, rates);
-                });
-                ui.push_id("hardest", |ui| {
-                    ui.weak(powerwhittle_i18n::t!("Hardest"));
-                    data_row(ui, &mut feeds.hardest, units, rates);
-                });
-            });
-        }
-        if let Some((t, at)) = remove {
-            self.tools.tools[t].class_feeds.remove(at);
-        }
-        ui.button(powerwhittle_i18n::t!("Add Tool…"))
-            .on_hover_hint(powerwhittle_i18n::t!(
-                "Pick a bit with the bit selector: it gets feeds and speeds for the whole class"
-            ))
-            .clicked()
+        crate::material_fields::class_defaults(ui, self.library.defaults_mut(class));
+        false
     }
 }
 
@@ -580,7 +530,7 @@ mod tests {
     }
 
     #[test]
-    fn add_tool_gives_the_bit_feeds_for_the_material_or_its_class() {
+    fn add_tool_gives_the_bit_feeds_of_its_own_for_the_material_not_a_class() {
         let mut w = window();
         let bit = w.tools.tools[0].name.clone();
         w.pick = Some(MaterialPick::Material(at(&w, "Hard Maple")));
@@ -596,11 +546,22 @@ mod tests {
             "once"
         );
         assert!(w.tools.materials.iter().any(|m| m == "Hard Maple"));
-        w.pick = Some(MaterialPick::Class(MaterialClass::Softwoods));
+        // as worked out for it now
+        let maple = tool
+            .materials
+            .iter()
+            .find(|d| d.material == "Hard Maple")
+            .unwrap();
+        let pick = powerwhittle_core::feeds_speeds::Pick::Materials(vec!["Hard Maple".into()]);
+        let mut fresh = tool.clone();
+        fresh.materials.clear();
+        let worked = fresh.for_pick(&pick, &w.library, w.spindle);
+        assert!((maple.feed_rate - worked.feed_rate).abs() < 1e-9);
+        // a class's materials are each worked out: nothing to add
+        let before = w.tools.clone();
+        w.pick = Some(MaterialPick::Class(MaterialClass::Wood));
         w.add_tool(&bit);
-        let tool = w.tools.get(&bit).unwrap();
-        assert_eq!(tool.class_feeds.len(), 1);
-        assert_eq!(tool.class_feeds[0].class, MaterialClass::Softwoods);
+        assert_eq!(w.tools, before);
     }
 
     #[test]
@@ -708,15 +669,19 @@ mod tests {
     #[test]
     fn new_materials_go_in_the_picked_class_with_a_name_of_their_own() {
         let mut w = window();
-        w.pick = Some(MaterialPick::Class(MaterialClass::Acrylics));
+        w.pick = Some(MaterialPick::Class(MaterialClass::Plastics));
         w.new_material();
-        w.pick = Some(MaterialPick::Class(MaterialClass::Acrylics));
+        w.pick = Some(MaterialPick::Class(MaterialClass::Plastics));
         w.new_material();
         let Some(MaterialPick::Material(i)) = w.pick else {
             panic!()
         };
         assert_eq!(w.library.materials[i].name, "New Material 2");
-        assert_eq!(w.library.materials[i].class, MaterialClass::Acrylics);
+        assert_eq!(w.library.materials[i].class, MaterialClass::Plastics);
+        assert!(
+            w.library.materials[i].custom,
+            "a custom material, with only its name"
+        );
     }
 
     #[test]
@@ -726,7 +691,7 @@ mod tests {
         let bit = w.tools.tools[0].name.clone();
         for pick in [
             None,
-            Some(MaterialPick::Class(MaterialClass::Hardwoods)),
+            Some(MaterialPick::Class(MaterialClass::Wood)),
             Some(MaterialPick::Material(0)),
         ] {
             w.pick = pick;

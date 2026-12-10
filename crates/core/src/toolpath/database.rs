@@ -274,24 +274,28 @@ impl ToolDatabase {
         self.get(name).map(|t| t.for_material(&self.material))
     }
 
-    /// As [`Self::pick`], cutting `material` (the active material when empty) with what
-    /// the bit has for it: its own feeds, else its class's range placed by the material's
-    /// hardness in `library`.
+    /// As [`Self::pick`], cutting `pick` (the active material when `None`, as in jobs that
+    /// name no material) with feeds and speeds by material ([`Tool::for_pick`]): the bit's
+    /// own data for the material where it keeps some, else worked out from `library` within
+    /// `spindle`'s limits.
     pub fn pick_in(
         &self,
         name: &str,
-        material: &str,
+        pick: Option<&crate::feeds_speeds::Pick>,
         library: &crate::material_library::MaterialLibrary,
+        spindle: crate::feeds_speeds::SpindleLimits,
     ) -> Option<Tool> {
+        use crate::feeds_speeds::Pick;
         if self.joined_copy(name).is_some() {
             return self.pick(name);
         }
-        let material = if material.is_empty() {
-            self.material.as_str()
+        let active = if self.material.is_empty() {
+            Pick::None
         } else {
-            material
+            Pick::Materials(vec![self.material.clone()])
         };
-        self.get(name).map(|t| t.for_material_in(material, library))
+        let pick = pick.unwrap_or(&active);
+        self.get(name).map(|t| t.for_pick(pick, library, spindle))
     }
 
     /// The copy `name` was, when it is a copy joined into a bit and no tool has the name now.
