@@ -33,8 +33,72 @@ fn bit() -> BitCut {
         rpm: 18000.0,
         pass_depth: 3.0,
         stepover: 0.5,
+        meets_full_width: false,
         mills: true,
     }
+}
+
+/// The bit clearing a pocket `stepover` apart: its first pass is as wide as the bit.
+fn clearing(stepover: f64) -> BitCut {
+    BitCut {
+        stepover,
+        meets_full_width: true,
+        ..bit()
+    }
+}
+
+/// A machine no limit of which is met.
+const FAST: SpindleLimits = SpindleLimits {
+    max_feed: 50000.0,
+    ..SPINDLE
+};
+
+fn walnut_at(bit: &BitCut, nudge: f64) -> Recommendation {
+    let walnut = wood("Walnut", 1000.0);
+    let lookup = |_: &str| Some(walnut.clone());
+    let setting = Setting {
+        spindle: FAST,
+        margin: 0.03,
+        materials: &lookup,
+        in_class: &|_| vec![],
+        nudge: &|_| nudge,
+        cut_depth: None,
+    };
+    recommend(bit, &one("Walnut"), &setting)
+}
+
+#[test]
+fn clearing_with_a_thin_stepover_feeds_faster_within_the_bit_s_thickest_chip() {
+    let full = walnut_at(&clearing(1.0), 1.0);
+    let thin = walnut_at(&clearing(0.2), 1.0);
+    assert!(thin.feed > 1.2 * full.feed, "{} {}", thin.feed, full.feed);
+    // 5% would move each tooth 0.23 mm: more than the 0.2 mm chip its first pass may take
+    let thinnest = walnut_at(&clearing(0.05), 1.0);
+    let uncapped = BitCut {
+        meets_full_width: false,
+        ..clearing(0.05)
+    };
+    let per_tooth = |r: &Recommendation| r.feed / (r.rpm * 2.0);
+    assert!(per_tooth(&thinnest) <= 0.2 + 1e-9);
+    assert!(per_tooth(&walnut_at(&uncapped, 1.0)) > 0.2);
+    // half the bit or more is no thin stepover
+    assert_close!(walnut_at(&clearing(0.5), 1.0).feed, full.feed);
+}
+
+#[test]
+fn clearing_takes_the_power_of_the_bit_s_whole_width() {
+    let of = |b: &BitCut| {
+        let r = walnut_at(b, 1.0);
+        r.power.unwrap().needed / r.feed
+    };
+    assert_close!(of(&clearing(0.2)), of(&clearing(1.0)));
+}
+
+#[test]
+fn a_cut_result_still_slows_a_feed_held_by_the_thickest_chip() {
+    let held = walnut_at(&clearing(0.05), 1.0).feed;
+    assert!(walnut_at(&clearing(0.05), 0.9).feed < held);
+    assert_close!(walnut_at(&clearing(0.05), 1.1).feed, held);
 }
 
 fn wood(name: &str, sfm: f64) -> MaterialCut {

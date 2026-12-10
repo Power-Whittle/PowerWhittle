@@ -127,7 +127,7 @@ fn the_tester_gives_what_picking_the_bit_for_a_toolpath_gives() {
     ] {
         page.pick = pick.clone();
         let tested = page.test(&tools, LIMITS).unwrap();
-        let picked = tools.pick_in(&page.bit, Some(&pick), &lib, LIMITS).unwrap();
+        let picked = tools.pick_in(&page.bit, Some(&pick), &lib, LIMITS, None).unwrap();
         assert_eq!(tested.tool, picked, "{pick:?}");
         let source = tools.feeds_source(&page.bit, Some(&pick), &lib, LIMITS);
         assert_eq!(Some(tested.source), source, "{pick:?}");
@@ -143,7 +143,7 @@ fn the_chart_lists_the_class_softest_first_with_each_feed() {
     assert_eq!((names[0], names[names.len() - 1]), ("Balsa", "Ironwood"));
     let maple = chart.iter().find(|(n, _)| n == "Hard Maple").unwrap().1;
     let picked = tools
-        .pick_in(&page.bit, Some(&one("Hard Maple")), &lib, LIMITS)
+        .pick_in(&page.bit, Some(&one("Hard Maple")), &lib, LIMITS, None)
         .unwrap();
     assert!((maple - picked.feed_rate).abs() < 1e-9);
 }
@@ -270,7 +270,7 @@ fn with_no_material_the_tester_uses_the_active_one_as_a_toolpath_would() {
     let tested = page.test(&tools, LIMITS).unwrap();
     assert_eq!(
         tested.tool,
-        tools.pick_in(&page.bit, None, &lib, LIMITS).unwrap()
+        tools.pick_in(&page.bit, None, &lib, LIMITS, None).unwrap()
     );
     let source = tools.feeds_source(&page.bit, None, &lib, LIMITS);
     assert_eq!(Some(tested.source), source);

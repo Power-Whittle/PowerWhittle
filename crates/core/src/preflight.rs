@@ -10,6 +10,7 @@ use crate::document::{Along, Document};
 use crate::progress;
 use crate::simulation::Material;
 use crate::toolpath::{MoveKind, Tool, ToolShape, Toolpath};
+use crate::toolpath_feeds::Judged;
 use crate::work::each;
 use glam::DVec3;
 
@@ -197,6 +198,10 @@ pub struct Limits {
     /// not in it is not in the Bit Library. `None` when the bits are not compared with
     /// the Bit Library at all.
     pub library: Option<std::collections::BTreeMap<String, Tool>>,
+    /// What each toolpath's feeds are judged by, in the order of the toolpaths checked
+    /// ([`crate::toolpath_feeds::Feeds::judge`]): the same bit may cut two materials. Empty
+    /// when they are not judged.
+    pub feeds: Vec<Judged>,
     /// How the machine holds its bits, for the collet and holder checks.
     pub holding: crate::collision::Holding,
     /// The machine's rotary (4th axis), when it has one its firmware can drive.
@@ -225,11 +230,12 @@ pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Fi
             }
             progress::stage(&Phase::Settings.stage(&toolpath.name));
             progress::part(i, toolpaths.len(), || {
-                settings(doc, toolpath, limits, &mut found);
+                settings(doc, toolpath, limits, limits.feeds.get(i), &mut found);
             });
         }
     });
     if !progress::cancelled() {
+        feeds::materials(toolpaths, limits, &mut found);
         progress::stage(&Phase::Machine.stage(""));
         zeroing(doc, &mut found);
         machine(doc, toolpaths, limits, &mut found);
@@ -292,7 +298,13 @@ fn told_apart(toolpaths: &[&Toolpath]) -> Vec<Option<Toolpath>> {
 }
 
 /// What one toolpath's own settings will not cut with.
-fn settings(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut Vec<Finding>) {
+fn settings(
+    doc: &Document,
+    toolpath: &Toolpath,
+    limits: &Limits,
+    judged: Option<&Judged>,
+    found: &mut Vec<Finding>,
+) {
     let (name, tool) = (&toolpath.name, &toolpath.tool);
     // nothing written for it (left out of the files), so nothing harmful: said as a warning
     if toolpath.moves.is_empty() {
@@ -369,7 +381,10 @@ fn settings(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut Ve
             .into_iter()
             .map(|(check, problem)| Finding::warning(check, problem)),
     );
-    library(toolpath, limits, doc.job.units, found);
+    library(toolpath, limits, judged, doc.job.units, found);
+    if let Some(judged) = judged {
+        feeds::chip(toolpath, judged, doc.job.units, found);
+    }
 }
 
 /// How far below the material `toolpath` cuts, into the spoilboard: refused deeper than the
@@ -517,6 +532,7 @@ fn on_machine(
 fn library(
     toolpath: &Toolpath,
     limits: &Limits,
+    judged: Option<&Judged>,
     units: crate::document::Units,
     found: &mut Vec<Finding>,
 ) {
@@ -524,7 +540,11 @@ fn library(
         return;
     };
     let (name, tool) = (&toolpath.name, &toolpath.tool);
-    let Some(listed) = library.get(&tool.name) else {
+    let compared = match judged {
+        Some(judged) => judged.compared.as_ref(),
+        None => library.get(&tool.name),
+    };
+    let Some(listed) = compared else {
         found.push(Finding::warning(
             Check::GenericTool,
             format!(
@@ -1144,12 +1164,23 @@ pub fn not_checked(
         skipped.push((Check::RotarySetup, config("4th axis")));
     }
     if limits.library.is_none() {
-        for check in [Check::GenericTool, Check::MakersFigures] {
+        for check in [
+            Check::Material,
+            Check::ChipLoad,
+            Check::GenericTool,
+            Check::MakersFigures,
+        ] {
             skipped.push((
                 check,
                 "The bits were not compared with the Bit Library".to_owned(),
             ));
         }
+    }
+    if !limits.feeds.is_empty() && limits.feeds.iter().all(|j| j.allowed.is_none()) {
+        skipped.push((
+            Check::ChipLoad,
+            "No toolpath has feeds worked out for a material".to_owned(),
+        ));
     }
     if toolpaths.iter().all(|t| t.tool.number == 0) {
         skipped.push((
@@ -1471,5 +1502,6 @@ fn cut_before(material: &Material, at: DVec3, n: u32) -> bool {
 }
 
 mod bit_shapes;
+mod feeds;
 #[cfg(test)]
 mod tests;

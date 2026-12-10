@@ -14,7 +14,9 @@
 //! 3. Chip load = the bit's target × the material's chip factor × this bit's nudge for the
 //!    material, kept inside the bit's allowed band (for wood, scaled by the chip factor too).
 //! 4. Chip thinning: with a stepover under half the diameter, each tooth must move further
-//!    to take the same chip: feed per tooth = chip / √(1 − (1 − 2·stepover/diameter)²).
+//!    to take the same chip: feed per tooth = chip / √(1 − (1 − 2·stepover/diameter)²). A
+//!    cut that also meets uncut material across its whole width (a pocket's first pass, its
+//!    corners: [`BitCut::meets_full_width`]) never feeds past the bit's thickest chip there.
 //! 5. Feed = speed × flutes × feed per tooth. Past the machine's fastest feed, the speed is
 //!    lowered (not below its slowest) to keep the chip load.
 //! 6. Safety margin: the speed is lowered by the margin (3% unless set), the feed kept, never
@@ -124,6 +126,9 @@ pub struct BitCut {
     /// Its depth per pass, mm, and its stepover, a share of its diameter.
     pub pass_depth: f64,
     pub stepover: f64,
+    /// The cut steps over by `stepover` but also meets material across the bit's whole width
+    /// (a pocket's first pass): the feed and the power are kept safe for that too.
+    pub meets_full_width: bool,
     /// Whether the calculation suits it at all: not a laser or a drill.
     pub mills: bool,
 }
@@ -361,8 +366,7 @@ fn for_material(bit: &BitCut, m: &MaterialCut, setting: &Setting) -> Recommendat
         limits.push(Limit::ChipLoweredToMax);
     }
     // 4, 5: thinning, then the feed, kept to the machine's fastest
-    let thin = thinning(bit.stepover);
-    let per_tooth = chip * thin;
+    let (thin, per_tooth) = fed_per_tooth(bit, m.chip_factor, chip, margin);
     let mut feed = rpm * flutes * per_tooth;
     if spindle.max_feed > 0.0 && feed > spindle.max_feed {
         let slower = spindle.max_feed / (flutes * per_tooth);
@@ -380,7 +384,7 @@ fn for_material(bit: &BitCut, m: &MaterialCut, setting: &Setting) -> Recommendat
     rpm = (rpm * (1.0 - margin)).max(spindle.min_rpm.min(rpm));
     // 7: power, at the final speed
     let available = spindle.power_kw * 1000.0 * (rpm / spindle.rated_rpm).clamp(0.0, 1.0);
-    let width = bit.stepover.clamp(0.0, 1.0) * bit.diameter;
+    let width = bit.power_width();
     let watts_per_mm_depth = width * feed / 60.0 * m.energy;
     let mut depth = bit.pass_depth;
     let needed = depth * watts_per_mm_depth;
@@ -408,6 +412,35 @@ fn for_material(bit: &BitCut, m: &MaterialCut, setting: &Setting) -> Recommendat
             margin,
         }),
         power: Some(PowerUse { available, needed }),
+    }
+}
+
+/// How much further each tooth moves for a thin stepover, and how far that is (mm), for a
+/// chip load of `chip` in a material with chip factor `factor`. Where the cut also meets its
+/// full width, it goes no further than the bit's thickest chip, the safety `margin` off; the
+/// thinning allowed is worked out from the chip before any nudge, so a chip nudged down
+/// always feeds slower.
+pub fn fed_per_tooth(bit: &BitCut, factor: f64, chip: f64, margin: f64) -> (f64, f64) {
+    let thin = thinning(bit.stepover);
+    if !bit.meets_full_width || chip <= 0.0 {
+        return (thin, chip * thin);
+    }
+    let (least, most) = band(bit, factor);
+    let top = (most * (1.0 - margin)).max(least);
+    let before_nudge = (bit.chip_target * factor).clamp(least, top);
+    let thin = thin.min(top / before_nudge).max(1.0);
+    let per_tooth = (chip * thin).min(top).max(chip);
+    (per_tooth / chip, per_tooth)
+}
+
+impl BitCut {
+    /// The widest the cut gets, mm, for the power it takes.
+    pub fn power_width(&self) -> f64 {
+        if self.meets_full_width {
+            self.diameter
+        } else {
+            self.stepover.clamp(0.0, 1.0) * self.diameter
+        }
     }
 }
 

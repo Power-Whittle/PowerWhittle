@@ -53,6 +53,10 @@ pub enum Check {
     LooseParts,
     /// Copies kept on the material.
     OnMaterial,
+    /// Every toolpath's material named and known, so its feeds are worked out for it.
+    Material,
+    /// A chip the material allows the bit, and the power to cut it.
+    ChipLoad,
     /// Bits from a maker's catalogue rather than generic ones.
     GenericTool,
     /// Feeds and speeds near the maker's figures for the bit.
@@ -112,7 +116,7 @@ impl Phase {
 
 impl Check {
     /// Every check, in the order they are listed.
-    pub const ALL: [Self; 25] = [
+    pub const ALL: [Self; 27] = [
         Self::CanCut,
         Self::UpToDate,
         Self::Zeroing,
@@ -136,6 +140,8 @@ impl Check {
         Self::MissedSpots,
         Self::LooseParts,
         Self::OnMaterial,
+        Self::Material,
+        Self::ChipLoad,
         Self::GenericTool,
         Self::MakersFigures,
     ];
@@ -167,6 +173,8 @@ impl Check {
             Self::MissedSpots => "Bit fits every corner",
             Self::LooseParts => "Cut-out parts held down",
             Self::OnMaterial => "Stays on the material",
+            Self::Material => "Material known for every toolpath",
+            Self::ChipLoad => "Chip load and power right for the material",
             Self::GenericTool => "Bits from a maker's catalogue",
             Self::MakersFigures => "Feeds and speeds as the maker gives",
         }
@@ -282,6 +290,15 @@ impl Check {
                 "Copies of a toolpath stay on the material, so none is cut in the air or \
                  into the bed"
             }
+            Self::Material => {
+                "Every toolpath's material is named and is in the Materials Library, so its feeds \
+                 and speeds are worked out for what is on the bed, not only its bit's own"
+            }
+            Self::ChipLoad => {
+                "Each tooth of the bit takes a chip the material allows, and the spindle has the \
+                 power for it: too thin a chip rubs and burns, too thick a one breaks bits, and \
+                 too heavy a cut stalls the spindle"
+            }
             Self::GenericTool => {
                 "Each bit comes from a maker's catalogue, whose feeds and speeds are made \
                  for that bit. A generic bit's are only starting values"
@@ -321,6 +338,8 @@ impl Check {
             Self::MissedSpots => "check_missed_spots",
             Self::LooseParts => "check_loose_parts",
             Self::OnMaterial => "check_on_material",
+            Self::Material => "check_material",
+            Self::ChipLoad => "check_chip_load",
             Self::GenericTool => "check_generic_tool",
             Self::MakersFigures => "check_makers_figures",
         }
