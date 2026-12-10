@@ -550,11 +550,11 @@ impl crate::document::Document {
     }
 
     /// What a toolpath over the vectors `ids` cuts: the materials of their layers, the
-    /// slowest of them taken. A vector on a layer naming no material makes it no material
-    /// (the bit's own feeds), whatever the job's material. With no vectors (a toolpath over
-    /// the model), Job Setup's material, else no material. `None` when no sheet or layer
-    /// names a material at all, so jobs made before materials keep cutting with the Bit
-    /// Library's active material.
+    /// slowest of them taken. A layer naming no material cuts Job Setup's, so naming the
+    /// board once there is enough; with no vectors (a toolpath over the model) it is Job
+    /// Setup's too. [`Pick::None`] (the bit's own feeds) when a layer under it and Job Setup
+    /// both name none. `None` when no sheet or layer names a material at all, so jobs made
+    /// before materials keep cutting with the Bit Library's active material.
     pub fn cutting_pick(
         &self,
         ids: impl IntoIterator<Item = crate::document::EntityId>,
@@ -564,29 +564,29 @@ impl crate::document::Document {
         if !named_anywhere {
             return None;
         }
-        let mut on: Vec<String> = vec![];
-        let mut any = false;
-        for id in ids {
-            any = true;
-            let name = self
-                .layer(self.layer_of(id))
-                .map_or("", |l| l.material.as_str());
-            if name.is_empty() {
-                return Some(Pick::None);
-            }
-            if !on.iter().any(|n| n.eq_ignore_ascii_case(name)) {
-                on.push(name.to_owned());
+        let job = self.job_material();
+        let mut on: Vec<&str> = ids
+            .into_iter()
+            .map(|id| {
+                self.layer(self.layer_of(id))
+                    .map(|l| l.material.as_str())
+                    .filter(|m| !m.is_empty())
+                    .unwrap_or(job)
+            })
+            .collect();
+        if on.is_empty() {
+            on.push(job);
+        }
+        if on.contains(&"") {
+            return Some(Pick::None);
+        }
+        let mut names: Vec<String> = vec![];
+        for name in on {
+            if !names.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+                names.push(name.to_owned());
             }
         }
-        if !any {
-            let job = self.job_material();
-            return Some(if job.is_empty() {
-                Pick::None
-            } else {
-                Pick::Materials(vec![job.to_owned()])
-            });
-        }
-        Some(Pick::Materials(on))
+        Some(Pick::Materials(names))
     }
 }
 

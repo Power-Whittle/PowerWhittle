@@ -285,17 +285,22 @@ impl ToolDatabase {
         library: &crate::material_library::MaterialLibrary,
         spindle: crate::feeds_speeds::SpindleLimits,
     ) -> Option<Tool> {
-        use crate::feeds_speeds::Pick;
         if self.joined_copy(name).is_some() {
             return self.pick(name);
         }
-        let active = if self.material.is_empty() {
+        let active = self.active_pick();
+        let pick = pick.unwrap_or(&active);
+        self.get(name).map(|t| t.for_pick(pick, library, spindle))
+    }
+
+    /// The active material, as a pick: none when there is none.
+    pub(crate) fn active_pick(&self) -> crate::feeds_speeds::Pick {
+        use crate::feeds_speeds::Pick;
+        if self.material.is_empty() {
             Pick::None
         } else {
             Pick::Materials(vec![self.material.clone()])
-        };
-        let pick = pick.unwrap_or(&active);
-        self.get(name).map(|t| t.for_pick(pick, library, spindle))
+        }
     }
 
     /// The bit `name` as the checks before cutting compare a toolpath's bit with: the
@@ -309,14 +314,9 @@ impl ToolDatabase {
         library: &crate::material_library::MaterialLibrary,
         spindle: crate::feeds_speeds::SpindleLimits,
     ) -> Option<Tool> {
-        use crate::feeds_speeds::Pick;
         let catalogue = (self.tools.iter()).find(|t| t.name == name && self.is_catalogue(t));
         let listed = catalogue.or_else(|| self.get(name))?;
-        let active = if self.material.is_empty() {
-            Pick::None
-        } else {
-            Pick::Materials(vec![self.material.clone()])
-        };
+        let active = self.active_pick();
         let pick = pick.unwrap_or(&active);
         let mut compared = listed.for_pick(pick, library, spindle);
         let mine = self.get(name).filter(|t| {
@@ -333,7 +333,7 @@ impl ToolDatabase {
     }
 
     /// The copy `name` was, when it is a copy joined into a bit and no tool has the name now.
-    pub(super) fn joined_copy(&self, name: &str) -> Option<&crate::tool_copies::JoinedCopy> {
+    pub(crate) fn joined_copy(&self, name: &str) -> Option<&crate::tool_copies::JoinedCopy> {
         let copy = self.joined.get(name)?;
         (!self.tools.iter().any(|t| t.name == name)).then_some(copy)
     }
