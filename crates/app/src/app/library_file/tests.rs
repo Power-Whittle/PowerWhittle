@@ -43,3 +43,13 @@ fn a_failed_write_says_why() {
         Err("disk full".into())
     );
 }
+
+#[test]
+fn a_file_read_again_after_it_could_not_be_is_saved_once_more() {
+    let mut file = LibraryFile::default();
+    file.at(Some("bits.json".into()));
+    file.unreadable();
+    // restored from a backup and read again
+    file.at(Some("bits.json".into()));
+    assert_eq!(written(&file), (Ok(()), Some("bits.json".into())));
+}

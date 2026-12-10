@@ -326,6 +326,7 @@ tooltip-announcements = Announcements: news and notes from the team, such as a n
 tooltip-credits = Credits: the libraries, pictures and icons PowerWhittle is built with, and their licences
 tooltip-about-cut-craft = About PowerWhittle: its version, its licence and the people who made it
 tooltip-back-up-settings = Back Up Settings: saves your settings, machines, bits and own files in one backup file, to keep safe or take to another computer
+tooltip-restore-settings = Restore Settings: opens a backup file and shows what each part holds against what you have now, to skip, merge or replace each one. A backup of how things are is made first
 tooltip-check-for-updates = Check for Updates: asks straight away whether there is a newer version of PowerWhittle
 tooltip-addons = Add-ons: installs, turns on and removes add-ons that bring new tools into PowerWhittle. An add-on from GitHub never replaces PowerWhittle's own add-ons or one installed from another repository. Remove asks first; a removed gadget leaves the Gadgets menu when PowerWhittle restarts
 tooltip-open-gadgets-folder = Open My Gadgets Folder: opens the folder where your own .lua gadget files go. Each one shows up in Gadgets ▸ My Gadgets when PowerWhittle starts

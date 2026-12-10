@@ -245,8 +245,13 @@ are greyed and say so.
 - Help ▸ Back Up Settings (crate `crates/backup`, app side `crates/app/src/app/backups.rs`):
   one `.ccbackup` zip of the parts ticked, Web API token left out unless asked; automatic
   backups into `<settings folder>/backups` before updates, layout changes, first-time setup
-  again and library rewrites, plus weekly (Options ▸ Backups). Restore with preview: stage 2,
-  designed, not built.
+  again, library rewrites and restores, plus weekly (Options ▸ Backups). Restore with preview
+  (stage 2, built): Help ▸ Restore Settings… or Restore… per kept backup reads the backup whole,
+  refuses a damaged or foreign one, previews each part (in the backup against here now) with
+  Skip / Merge / Replace (Settings Replace only; Add-ons list and unsigned code allowed shown,
+  never restored), backs up first, writes each file atomically and reads the parts again
+  (Library folders and My Gadgets at the next start). Web API token only when in the backup and
+  ticked. Not built: Library folders missing on this computer listed with Choose folder.
 - Help: About, Keyboard Shortcuts, Credits (searchable, from the committed `credits` folder:
   `scripts/credits` remakes it from Cargo.lock with cargo-about, CI checks it), Check for Updates (crate
   `crates/updater`). Asks GitHub's releases (never a mirror) for a newer stable version,
