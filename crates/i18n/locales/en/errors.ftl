@@ -427,6 +427,7 @@ error-the-vectors-are-on-that-3cb610 = the vectors are on that sheet already. Pi
 
 ## commands/set-size/src/lib.rs
 error-the-selection-has-no-area-5845c1 = the selection has no area to resize. Select objects that are not flat lines
+error-the-selected-components-have-no-4891b2 = the selected components have no height to set. Give them height with a modelling tool first
 
 ## commands/sketch-carving-toolpath/src/lib.rs
 error-import-the-picture-to-sketch-d3e3ec = import the picture to sketch first

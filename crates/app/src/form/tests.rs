@@ -199,6 +199,38 @@ fn a_list_of_lengths_keeps_its_unit() {
 }
 
 #[test]
+fn set_sizes_z_settings_show_only_for_components() {
+    use serde_json::json;
+    let f = fields(&schema("set_size"));
+    let shown = |key: &str, params: serde_json::Value| {
+        field(&f, key).when.as_ref().expect(key).shown(&params)
+    };
+    assert!(shown("scale_z", json!({ "components": true })));
+    assert!(!shown("scale_z", json!({ "components": false })));
+    assert!(shown(
+        "z_height",
+        json!({ "components": true, "scale_z": "set_z_height" })
+    ));
+    assert!(!shown(
+        "z_height",
+        json!({ "components": true, "scale_z": "auto_scale_z" })
+    ));
+    assert!(!shown(
+        "z_height",
+        json!({ "components": false, "scale_z": "set_z_height" })
+    ));
+    // the Z height is always millimetres, Percent or not
+    let Kind::Number {
+        unit, percent_when, ..
+    } = &field(&f, "z_height").kind
+    else {
+        panic!("z_height");
+    };
+    assert_eq!(unit.as_deref(), Some("mm"));
+    assert!(percent_when.is_none());
+}
+
+#[test]
 fn set_sizes_width_is_a_length_until_percent_is_ticked() {
     let f = fields(&schema("set_size"));
     for key in ["width", "height"] {

@@ -1,7 +1,8 @@
 //! Set Size: the selection, or each selected item on its own, sized to a width and height
 //! (in millimetres, or as a percentage of the size it has), about an anchor point.
 
-use powerwhittle_core::document::Document;
+use powerwhittle_core::component::{Combine, Component, Tilt};
+use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::ensure_positive;
 use powerwhittle_core::geometry::Point;
 use powerwhittle_core::glam::DAffine2;
@@ -24,7 +25,27 @@ pub enum Mode {
     ScaleItemsIndividually,
 }
 
+/// What happens to the heights of selected components as they are sized.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ScaleZ {
+    /// Their heights stay as they are
+    #[default]
+    KeepHeights,
+    /// Their heights grow or shrink with them: by the same share as the width and height
+    /// with Link XY, else by the smaller of the two
+    #[schemars(title = "Auto Scale Z")]
+    AutoScaleZ,
+    /// They are made the Z Height typed
+    #[schemars(title = "Set Z Height")]
+    SetZHeight,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the form's own tick boxes, and what it is told about the selection"
+)]
 pub struct Params {
     #[serde(default)]
     #[schemars(extend("x-widget" = "row"))]
@@ -59,6 +80,28 @@ pub struct Params {
     pub by_height: bool,
     /// Point of the selection that stays put
     pub anchor: Anchor,
+    /// Selected components' heights: kept, scaled with the width and height, or set to a
+    /// typed Z Height
+    #[serde(default)]
+    #[schemars(
+        title = "Z",
+        extend("x-widget" = "row", "x-show-when" = {"components": true})
+    )]
+    pub scale_z: ScaleZ,
+    /// How high the selected components reach above the zero plane: a length even with
+    /// Percent. Items one by one each take this height
+    #[serde(default)]
+    #[schemars(
+        title = "Z Height",
+        range(min = 0),
+        extend("x-unit" = "mm", "x-show-when" = {"components": true, "scale_z": "set_z_height"})
+    )]
+    pub z_height: f64,
+    /// Whether components are selected, so the form shows the Z settings; sizing reads the
+    /// selection itself
+    #[serde(default)]
+    #[schemars(skip)]
+    pub components: bool,
 }
 
 impl Default for Params {
@@ -71,6 +114,9 @@ impl Default for Params {
             keep_proportions: true,
             by_height: false,
             anchor: Anchor::Center,
+            scale_z: ScaleZ::KeepHeights,
+            z_height: 0.0,
+            components: false,
         }
     }
 }
@@ -91,12 +137,18 @@ impl Command for SetSize {
 
     /// Starts from the selection's current size, so only the changed value needs typing.
     fn initial_params(doc: &Document) -> Params {
-        doc.selection_bounds()
+        let sized = doc
+            .selection_bounds()
             .map_or_else(Params::default, |b| Params {
                 width: b.size().x,
                 height: b.size().y,
                 ..Params::default()
-            })
+            });
+        Params {
+            components: has_components(doc),
+            z_height: reach_of(doc, &scaled_in_z(doc)).unwrap_or(0.0),
+            ..sized
+        }
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
@@ -132,22 +184,145 @@ impl Command for SetSize {
                 * DAffine2::from_scale(by)
                 * DAffine2::from_translation(-a)
         };
-        if p.mode == Mode::ScaleItemsIndividually {
-            // each item (a group, or an outline with what lies inside it) about its own
-            // anchor; one without area stays as it is
-            return Change::transform_items(doc, &doc.selected_items(true), |b| {
-                scale(b.size()).map_or(DAffine2::IDENTITY, |by| about(b, by))
-            });
+        let in_z = scaled_in_z(doc);
+        let set_z = p.scale_z == ScaleZ::SetZHeight && !in_z.is_empty();
+        if set_z {
+            ensure_positive("Z height", p.z_height)?;
         }
-        let Some(by) = scale(bounds.size()) else {
-            return Err(CommandError::Failed(
-                "the selection has no area to resize. Select objects that are not flat lines"
-                    .into(),
-            ));
+        // the share heights scale by with Auto Scale Z: the smaller of the XY shares
+        let auto = |by: Point| by.x.min(by.y);
+        let (sized, factors) = if p.mode == Mode::ScaleItemsIndividually {
+            // each item (a group, or an outline with what lies inside it) about its own
+            // anchor; one without area stays as it is, and so does one without height
+            let sized = Change::transform_items(doc, &doc.selected_items(true), |b| {
+                scale(b.size()).map_or(DAffine2::IDENTITY, |by| about(b, by))
+            })?;
+            let factor = |id: EntityId| match p.scale_z {
+                ScaleZ::KeepHeights => None,
+                ScaleZ::AutoScaleZ => scale(doc.components[&id].extent().size()).map(auto),
+                ScaleZ::SetZHeight => reach_of(doc, &[id]).map(|reach| p.z_height / reach),
+            };
+            let factors = in_z
+                .iter()
+                .filter_map(|&id| factor(id).map(|f| (id, f)))
+                .collect();
+            (sized, factors)
+        } else {
+            let Some(by) = scale(bounds.size()) else {
+                return Err(CommandError::Failed(
+                    "the selection has no area to resize. Select objects that are not flat lines"
+                        .into(),
+                ));
+            };
+            let t = about(bounds, by);
+            let sized = Change::transform_selected(doc, |_| t)?;
+            let factor = match p.scale_z {
+                ScaleZ::AutoScaleZ => Some(auto(by)),
+                ScaleZ::SetZHeight if set_z => {
+                    let reach = reach_of(doc, &in_z).ok_or_else(|| {
+                        CommandError::Failed(
+                            "the selected components have no height to set. Give them height \
+                             with a modelling tool first"
+                                .into(),
+                        )
+                    })?;
+                    Some(p.z_height / reach)
+                }
+                // heights kept, or no component whose height can be set
+                ScaleZ::KeepHeights | ScaleZ::SetZHeight => None,
+            };
+            let factors =
+                factor.map_or_else(Vec::new, |f| in_z.iter().map(|&id| (id, f)).collect());
+            (sized, factors)
         };
-        let t = about(bounds, by);
-        Change::transform_selected(doc, |_| t)
+        with_heights_scaled(doc, sized, &factors)
     }
+}
+
+/// Whether any component is selected: the form then shows the Z settings.
+fn has_components(doc: &Document) -> bool {
+    doc.selected_components
+        .iter()
+        .any(|id| doc.components.contains_key(id))
+}
+
+/// The selected components whose heights Z sizing scales: all but multiplying ones, whose
+/// heights are factors rather than heights.
+fn scaled_in_z(doc: &Document) -> Vec<EntityId> {
+    doc.selected_components
+        .iter()
+        .filter(|id| {
+            doc.components
+                .get(id)
+                .is_some_and(|k| k.combine != Combine::Multiply)
+        })
+        .copied()
+        .collect()
+}
+
+/// How far `ids` reach from the zero plane, up or down, with their shaping; `None` when they
+/// are flat on it.
+fn reach_of(doc: &Document, ids: &[EntityId]) -> Option<f64> {
+    let reach = ids
+        .iter()
+        .filter_map(|id| doc.components[id].height_range())
+        .map(|(lo, hi)| lo.abs().max(hi.abs()))
+        .fold(0.0, f64::max);
+    (reach > 0.0).then_some(reach)
+}
+
+/// `sized` (the XY sizing of `doc`), then each component's heights scaled by its factor
+/// about the zero plane. The factor goes into its shaping (shape height, base height and
+/// tilt), so a shape or texture area made again from its settings keeps it.
+fn with_heights_scaled(
+    doc: &Document,
+    sized: Change,
+    factors: &[(EntityId, f64)],
+) -> Result<Change, CommandError> {
+    let factors: Vec<(EntityId, f64)> = factors
+        .iter()
+        .copied()
+        .filter(|(_, f)| (f - 1.0).abs() > 1e-12)
+        .collect();
+    if factors.is_empty() {
+        return Ok(sized);
+    }
+    let mut after = doc.clone();
+    after
+        .apply(&sized)
+        .map_err(|e| CommandError::Failed(e.to_string()))?;
+    let mut c = Change::builder(&after);
+    for (id, factor) in factors {
+        let before = &doc.components[&id];
+        if doc.job.rotary.is_some() && !before.solid.is_empty() {
+            return Err(CommandError::Failed(format!(
+                "{} is a full 3D model wrapped round the rotary axis: its height cannot be \
+                 scaled here. Use Orientate 3D Model to change its size",
+                before.name
+            )));
+        }
+        c.replace_component(id, scaled_z(before, &after.components[&id], factor));
+    }
+    Ok(sized.then(c.finish()))
+}
+
+/// `now` (the component `before` was, sized in XY) with its heights `factor` times as high:
+/// its shape and base heights scaled, and its tilt made steeper or flatter so the raised
+/// point rises `factor` times as high as it did, wherever the sizing moved it.
+fn scaled_z(before: &Component, now: &Component, factor: f64) -> Component {
+    let mut out = now.clone();
+    let shaping = &mut out.shaping;
+    shaping.shape_height *= factor;
+    shaping.base_height *= factor;
+    if let (Some(tilt), Some(was)) = (&mut shaping.tilt, before.shaping.tilt) {
+        let length = |t: Tilt| Point::from(t.toward).distance(t.pivot.into());
+        let (then, since) = (length(was), length(*tilt));
+        if since > f64::EPSILON {
+            let rise = tilt.angle.to_radians().tan() * factor * then / since;
+            tilt.angle = rise.atan().to_degrees();
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -321,8 +496,8 @@ mod tests {
 #[cfg(test)]
 mod component_tests {
     use super::*;
-    use powerwhittle_core::document::EntityId;
-    use powerwhittle_core::testing::{domed, run_on};
+    use powerwhittle_core::geometry::Rect;
+    use powerwhittle_core::testing::{domed, run_on, sample_document};
 
     #[test]
     fn sizes_a_selected_component_keeping_its_height() {
@@ -337,5 +512,310 @@ mod component_tests {
         let k = &doc.components[&EntityId(1)];
         assert!((k.extent().size().x - 32.0).abs() < 0.3, "{:?}", k.extent());
         assert!((k.height_range().unwrap().1 - top).abs() < 0.2);
+    }
+
+    fn top(doc: &Document, id: u64) -> f64 {
+        doc.components[&EntityId(id)].height_range().unwrap().1
+    }
+
+    /// The dome (16 mm across, about 8 mm high) and, beside it, `extra` with id 2; all of
+    /// them selected.
+    fn with(extra: Option<Component>) -> Document {
+        let mut doc = domed();
+        if let Some(k) = extra {
+            let mut c = Change::builder(&doc);
+            c.add_component(k);
+            doc.apply(&c.finish()).unwrap();
+        }
+        doc.selected_components = doc.components.keys().copied().collect();
+        doc
+    }
+
+    /// A flat-topped plaque `high` mm thick over `area`.
+    fn plaque(area: Rect, high: f64) -> Component {
+        Component::from_fn("plaque", Combine::Add, area, 0.5, |_| Some(high))
+    }
+
+    fn sized(doc: &mut Document, p: &Params) -> Change {
+        let change = SetSize::run(doc, p).unwrap();
+        doc.apply(&change).unwrap();
+        change
+    }
+
+    #[test]
+    fn params_saved_before_z_settings_keep_heights() {
+        let mut json = serde_json::to_value(Params {
+            width: 32.0,
+            ..Params::default()
+        })
+        .unwrap();
+        for key in ["scale_z", "z_height", "components"] {
+            json.as_object_mut().unwrap().remove(key);
+        }
+        let p: Params = serde_json::from_value(json).unwrap();
+        assert_eq!(p.scale_z, ScaleZ::KeepHeights);
+        let mut doc = with(None);
+        let before = top(&doc, 1);
+        sized(&mut doc, &p);
+        assert!((top(&doc, 1) - before).abs() < 0.2, "{}", top(&doc, 1));
+    }
+
+    #[test]
+    fn auto_scale_z_scales_heights_by_the_linked_share() {
+        let mut doc = with(None);
+        let before = top(&doc, 1);
+        sized(
+            &mut doc,
+            &Params {
+                width: 32.0,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        let k = &doc.components[&EntityId(1)];
+        assert!((k.extent().size().x - 32.0).abs() < 0.3, "{:?}", k.extent());
+        assert!(
+            (top(&doc, 1) - 2.0 * before).abs() < 0.2,
+            "{}",
+            top(&doc, 1)
+        );
+    }
+
+    #[test]
+    fn auto_scale_z_unlinked_takes_the_smaller_share() {
+        let mut doc = with(None);
+        let before = top(&doc, 1);
+        let size = doc.components[&EntityId(1)].extent().size();
+        sized(
+            &mut doc,
+            &Params {
+                width: size.x * 2.0,
+                height: size.y * 1.5,
+                keep_proportions: false,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        assert!(
+            (top(&doc, 1) - 1.5 * before).abs() < 0.2,
+            "{}",
+            top(&doc, 1)
+        );
+    }
+
+    #[test]
+    fn auto_scale_z_scales_base_height_and_tilt_too() {
+        use powerwhittle_core::component::Tilt;
+        use powerwhittle_core::params::Xy;
+        let mut doc = with(None);
+        let k = doc.components.get_mut(&EntityId(1)).unwrap();
+        k.shaping.base_height = 2.0;
+        k.shaping.tilt = Some(Tilt {
+            pivot: Xy::new(12.0, 20.0),
+            toward: Xy::new(28.0, 20.0),
+            angle: 10.0,
+        });
+        let (lo, hi) = k.height_range().unwrap();
+        sized(
+            &mut doc,
+            &Params {
+                width: 32.0,
+                anchor: Anchor::BottomLeft,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        let (lo2, hi2) = doc.components[&EntityId(1)].height_range().unwrap();
+        assert!((lo2 - 2.0 * lo).abs() < 0.3, "{lo2} vs {lo}");
+        assert!((hi2 - 2.0 * hi).abs() < 0.3, "{hi2} vs {hi}");
+    }
+
+    #[test]
+    fn undo_restores_a_component_sized_in_z() {
+        let original = with(None);
+        let mut doc = original.clone();
+        let change = sized(
+            &mut doc,
+            &Params {
+                width: 32.0,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        assert_ne!(doc, original);
+        doc.apply(&change.inverse()).unwrap();
+        assert_eq!(doc, original);
+    }
+
+    #[test]
+    fn keep_heights_ignores_a_typed_z_height() {
+        let mut doc = with(None);
+        let before = top(&doc, 1);
+        sized(
+            &mut doc,
+            &Params {
+                width: 32.0,
+                z_height: 1.0,
+                ..Params::default()
+            },
+        );
+        assert!((top(&doc, 1) - before).abs() < 0.2, "{}", top(&doc, 1));
+    }
+
+    #[test]
+    fn a_typed_z_height_sets_how_high_the_selection_reaches() {
+        // the dome about 8 high beside a 2 mm plaque: the selection is made 4 high, so both
+        // halve
+        let mut doc = with(Some(plaque(
+            Rect::new(Point::new(30.0, 0.0), Point::new(36.0, 6.0)),
+            2.0,
+        )));
+        let before = top(&doc, 1);
+        let size = doc.selection_bounds().unwrap().size();
+        sized(
+            &mut doc,
+            &Params {
+                width: size.x,
+                height: size.y,
+                scale_z: ScaleZ::SetZHeight,
+                z_height: before / 2.0,
+                ..Params::default()
+            },
+        );
+        assert!(
+            (top(&doc, 1) - before / 2.0).abs() < 1e-9,
+            "{}",
+            top(&doc, 1)
+        );
+        assert!((top(&doc, 2) - 1.0).abs() < 1e-9, "{}", top(&doc, 2));
+        let k = &doc.components[&EntityId(1)];
+        assert!((k.extent().size().x - 16.0).abs() < 0.3, "{:?}", k.extent());
+    }
+
+    #[test]
+    fn items_one_by_one_each_take_the_typed_z_height_or_their_own_share() {
+        let plate = || plaque(Rect::new(Point::new(30.0, 0.0), Point::new(36.0, 6.0)), 2.0);
+        let mut doc = with(Some(plate()));
+        sized(
+            &mut doc,
+            &Params {
+                mode: Mode::ScaleItemsIndividually,
+                width: 100.0,
+                height: 100.0,
+                percent: true,
+                scale_z: ScaleZ::SetZHeight,
+                z_height: 3.0,
+                ..Params::default()
+            },
+        );
+        assert!((top(&doc, 1) - 3.0).abs() < 1e-9, "{}", top(&doc, 1));
+        assert!((top(&doc, 2) - 3.0).abs() < 1e-9, "{}", top(&doc, 2));
+        // auto: the dome doubles across and so in height; the plaque likewise, on its own
+        let mut doc = with(Some(plate()));
+        let before = top(&doc, 1);
+        sized(
+            &mut doc,
+            &Params {
+                mode: Mode::ScaleItemsIndividually,
+                width: 200.0,
+                height: 200.0,
+                percent: true,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        assert!(
+            (top(&doc, 1) - 2.0 * before).abs() < 0.2,
+            "{}",
+            top(&doc, 1)
+        );
+        assert!((top(&doc, 2) - 4.0).abs() < 1e-9, "{}", top(&doc, 2));
+    }
+
+    #[test]
+    fn a_flat_selection_has_no_height_to_set() {
+        let mut doc = domed();
+        let flat = plaque(Rect::new(Point::new(0.0, 0.0), Point::new(6.0, 6.0)), 0.0);
+        let mut c = Change::builder(&doc);
+        c.add_component(flat);
+        doc.apply(&c.finish()).unwrap();
+        doc.selected_components = [EntityId(2)].into();
+        let p = Params {
+            width: 6.0,
+            height: 6.0,
+            scale_z: ScaleZ::SetZHeight,
+            z_height: 5.0,
+            ..Params::default()
+        };
+        let err = SetSize::run(&doc, &p).unwrap_err().to_string();
+        assert!(err.contains("no height"), "{err}");
+    }
+
+    #[test]
+    fn a_multiplying_component_keeps_its_factors() {
+        let mut doc = with(None);
+        doc.components.get_mut(&EntityId(1)).unwrap().combine = Combine::Multiply;
+        let before = top(&doc, 1);
+        sized(
+            &mut doc,
+            &Params {
+                width: 32.0,
+                scale_z: ScaleZ::AutoScaleZ,
+                ..Params::default()
+            },
+        );
+        assert!((top(&doc, 1) - before).abs() < 0.2, "{}", top(&doc, 1));
+    }
+
+    #[test]
+    fn a_rotary_solid_is_not_scaled_in_z() {
+        use powerwhittle_core::glam::DVec3;
+        let mut doc = with(None);
+        doc.job.rotary = Some(
+            serde_json::from_value(serde_json::json!({ "diameter": 40.0, "along": "x" })).unwrap(),
+        );
+        let solid = [[DVec3::ZERO, DVec3::X, DVec3::Y]];
+        doc.components
+            .get_mut(&EntityId(1))
+            .unwrap()
+            .set_solid(&solid);
+        let size = doc.components[&EntityId(1)].extent().size();
+        let p = Params {
+            width: size.x,
+            height: size.y,
+            scale_z: ScaleZ::SetZHeight,
+            z_height: 2.0,
+            ..Params::default()
+        };
+        let err = SetSize::run(&doc, &p).unwrap_err().to_string();
+        assert!(err.contains("Orientate 3D Model"), "{err}");
+    }
+
+    #[test]
+    fn vectors_only_selections_are_unaffected_by_z() {
+        let doc = sample_document();
+        let p = Params {
+            width: 150.0,
+            ..Params::default()
+        };
+        let plain = SetSize::run(&doc, &p).unwrap();
+        for scale_z in [ScaleZ::AutoScaleZ, ScaleZ::SetZHeight] {
+            let z = Params {
+                scale_z,
+                z_height: 3.0,
+                ..p.clone()
+            };
+            assert_eq!(SetSize::run(&doc, &z).unwrap(), plain, "{scale_z:?}");
+        }
+    }
+
+    #[test]
+    fn the_form_starts_from_the_components_height() {
+        let doc = with(None);
+        let p = SetSize::initial_params(&doc);
+        assert!(p.components);
+        assert!((p.z_height - top(&doc, 1)).abs() < 1e-9, "{p:?}");
+        let p = SetSize::initial_params(&sample_document());
+        assert!(!p.components, "{p:?}");
     }
 }

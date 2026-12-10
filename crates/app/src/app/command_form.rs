@@ -392,16 +392,24 @@ impl CutCraftApp {
     /// Set Size with Link XY: the box typed in sets the other, keeping the selection's
     /// proportions (in Percent, the same share), so the form always shows the size it makes,
     /// and sizes go by it. Items one by one each keep their own proportions, so there the
-    /// other box (in millimetres) is left as it is.
+    /// other box (in millimetres) is left as it is. It also tells the form whether components
+    /// are selected, so its Z settings show only then.
     fn link_set_size(&mut self) {
         let size = self
             .doc
             .selection_bounds()
             .map(powerwhittle_core::geometry::Rect::size);
+        let components = self
+            .doc
+            .selected_components
+            .iter()
+            .any(|id| self.doc.components.contains_key(id));
         let Some(form) = self.form.as_mut().filter(|f| f.id == "set_size") else {
             return;
         };
         let p = &mut form.params;
+        // the Z settings show while components are selected, as the selection changes
+        p["components"] = components.into();
         let (Some(mut w), Some(mut h)) = (p["width"].as_f64(), p["height"].as_f64()) else {
             return;
         };
