@@ -530,9 +530,6 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
     });
 }
 
-/// Horsepower in a kilowatt, shown beside the kilowatts.
-const HP_PER_KW: f64 = 1.341_02;
-
 /// The spindle's power and the speed it gives it at, in the Limits grid: feeds by material
 /// lower the depth per pass when a cut needs more. 0 is not given.
 fn spindle_power(ui: &mut egui::Ui, machine: &mut Machine) {
@@ -553,7 +550,10 @@ fn spindle_power(ui: &mut egui::Ui, machine: &mut Machine) {
     );
     ui.weak(powerwhittle_i18n::tr!(
         "machines-spindle-hp",
-        hp = format!("{:.2}", machine.spindle_kw * HP_PER_KW)
+        hp = format!(
+            "{:.2}",
+            machine.spindle_kw * powerwhittle_core::feeds_speeds::HP_PER_KW
+        )
     ));
     ui.end_row();
     ui.label(powerwhittle_i18n::t!("Rated speed"))

@@ -413,6 +413,11 @@ setting-start-with-the-start-page-e9fed7 =
     Start with the start page (recent files, the sample project) and fill in every job
     setting before a new job opens, as PowerWhittle used to. Off opens a blank job straight
     away, made with the settings below; Set Up Material changes its size any time
+setting-feeds-and-speeds-ae4821 = Feeds and Speeds
+setting-what-feeds-and-speeds-by-c6106e =
+    What feeds and speeds by material are worked out from, and what they give for a bit
+    and a material: the numbers of the Materials Library, each bit and the machine, in one
+    place.
 setting-confirmation-choices-cade2c = Confirmation Choices
 setting-what-happens-when-something-looks-a51fa3 = What happens when something looks wrong.
 setting-toolpath-vector-intersections-check-8545dd = Toolpath vector intersections check

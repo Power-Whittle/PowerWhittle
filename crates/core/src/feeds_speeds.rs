@@ -56,6 +56,8 @@ pub const ASSUMED_MIN_RPM: f64 = 10_000.0;
 pub const ASSUMED_MAX_RPM: f64 = 24_000.0;
 /// A small spindle (or a trim router's real output): power is seldom the limit in wood.
 pub const ASSUMED_POWER_KW: f64 = 0.5;
+/// Horsepower in a kilowatt, shown beside the kilowatts.
+pub const HP_PER_KW: f64 = 1.341_02;
 
 /// A value assumed because the machine does not give it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,7 +74,7 @@ fn given(value: f64) -> bool {
 
 impl SpindleLimits {
     /// The limits with every value not given filled in, and what was filled in.
-    fn resolved(&self) -> (Self, Vec<Assumption>) {
+    pub fn resolved(&self) -> (Self, Vec<Assumption>) {
         let mut out = *self;
         let mut assumed = vec![];
         if !given(out.max_rpm) {

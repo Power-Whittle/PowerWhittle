@@ -231,8 +231,9 @@ impl MaterialsWindow {
         }
     }
 
-    /// Draws the window; what it asks of the app, if anything.
-    pub fn show(&mut self, ctx: &egui::Context) -> Option<MaterialsOutcome> {
+    /// Draws the window, in the job's `units` (each bit's own feeds stay in the bit's); what it
+    /// asks of the app, if anything.
+    pub fn show(&mut self, ctx: &egui::Context, units: Units) -> Option<MaterialsOutcome> {
         use powerwhittle_bug_report::unapplied::{self, Answer};
         let mut open = true;
         let mut outcome = None;
@@ -295,11 +296,11 @@ impl MaterialsWindow {
                                 }
                             });
                         });
-                        egui::ScrollArea::both().show(ui, |ui| self.tree(ui));
+                        egui::ScrollArea::both().show(ui, |ui| self.tree(ui, units));
                     });
                 egui::CentralPanel::default().show(ui, |ui| {
                     egui::ScrollArea::vertical().show(ui, |ui| {
-                        if self.details(ui) {
+                        if self.details(ui, units) {
                             outcome = Some(MaterialsOutcome::AddTool);
                         }
                     });
@@ -317,7 +318,7 @@ impl MaterialsWindow {
         outcome
     }
 
-    fn tree(&mut self, ui: &mut egui::Ui) {
+    fn tree(&mut self, ui: &mut egui::Ui, units: Units) {
         for class in MaterialClass::ALL {
             let id = ui.make_persistent_id(("material_class", class.number()));
             egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, true)
@@ -325,7 +326,7 @@ impl MaterialsWindow {
                     let text = format!("{}. {}", class.number(), class.name());
                     let picked = self.pick == Some(MaterialPick::Class(class));
                     let label = ui.selectable_label(picked, egui::RichText::new(text).strong());
-                    if label.on_hover_hint(class.scale()).clicked() {
+                    if label.on_hover_hint(class.scale(units)).clicked() {
                         self.pick = Some(MaterialPick::Class(class));
                     }
                 })
@@ -345,7 +346,7 @@ impl MaterialsWindow {
                                 self.pick = Some(MaterialPick::Material(i));
                             }
                             if m.hardness > 0.0 {
-                                ui.weak(format!("{}", m.hardness));
+                                ui.weak(m.class.hardness_shown(m.hardness, units));
                             }
                         });
                     }
@@ -354,12 +355,12 @@ impl MaterialsWindow {
     }
 
     /// The picked material's or class's settings and bits; whether Add Tool was clicked.
-    fn details(&mut self, ui: &mut egui::Ui) -> bool {
+    fn details(&mut self, ui: &mut egui::Ui, units: Units) -> bool {
         match self.pick {
             Some(MaterialPick::Material(i)) if i < self.library.materials.len() => {
-                self.material_details(ui, i)
+                self.material_details(ui, i, units)
             }
-            Some(MaterialPick::Class(class)) => self.class_details(ui, class),
+            Some(MaterialPick::Class(class)) => self.class_details(ui, class, units),
             _ => {
                 ui.weak(powerwhittle_i18n::t!(
                     "Pick a class or material in the list"
@@ -369,7 +370,7 @@ impl MaterialsWindow {
         }
     }
 
-    fn material_details(&mut self, ui: &mut egui::Ui, i: usize) -> bool {
+    fn material_details(&mut self, ui: &mut egui::Ui, i: usize, units: Units) -> bool {
         let before = self.library.materials[i].name.clone();
         // what it cuts as now, its class's defaults filling what it does not give
         let cut = self.library.cut(&before);
@@ -397,15 +398,11 @@ impl MaterialsWindow {
                          is not known: it is taken as halfway through its class"
                     ));
                 ui.horizontal(|ui| {
-                    ui.add(
-                        Number::new(&mut m.hardness)
-                            .range(0.0..=f64::MAX)
-                            .name("Hardness"),
-                    );
-                    ui.weak(m.class.scale());
+                    crate::material_fields::hardness_field(ui, m, units, "Hardness");
+                    ui.weak(m.class.scale(units));
                 });
                 ui.end_row();
-                crate::material_fields::cutting_fields(ui, m, cut.as_ref());
+                crate::material_fields::cutting_fields(ui, m, cut.as_ref(), units);
                 ui.label(powerwhittle_i18n::t!("Notes"));
                 ui.text_edit_multiline(&mut m.notes);
                 ui.end_row();
@@ -461,7 +458,7 @@ impl MaterialsWindow {
 
     /// The class's span and its defaults; never asks for Add Tool (a class's materials are
     /// each worked out).
-    fn class_details(&mut self, ui: &mut egui::Ui, class: MaterialClass) -> bool {
+    fn class_details(&mut self, ui: &mut egui::Ui, class: MaterialClass, units: Units) -> bool {
         ui.heading(format!("{}. {}", class.number(), class.name()));
         let members: Vec<&Material> = self
             .library
@@ -473,14 +470,14 @@ impl MaterialsWindow {
             ui.weak(powerwhittle_i18n::tr!(
                 "tool-database-class-span",
                 soft = soft.name.clone(),
-                soft_hardness = soft.hardness.to_string(),
+                soft_hardness = class.hardness_shown(soft.hardness, units),
                 hard = hard.name.clone(),
-                hard_hardness = hard.hardness.to_string(),
-                scale = class.scale().to_string()
+                hard_hardness = class.hardness_shown(hard.hardness, units),
+                scale = class.scale(units).to_string()
             ));
         }
         ui.separator();
-        crate::material_fields::class_defaults(ui, self.library.defaults_mut(class));
+        crate::material_fields::class_defaults(ui, self.library.defaults_mut(class), units);
         false
     }
 }
@@ -704,7 +701,7 @@ mod tests {
                 ..Default::default()
             };
             ctx.run_pass(input, |ctx| {
-                assert_eq!(w.show(ctx), None);
+                assert_eq!(w.show(ctx, Units::Mm), None);
             })
             .textures_delta
             .clear();
