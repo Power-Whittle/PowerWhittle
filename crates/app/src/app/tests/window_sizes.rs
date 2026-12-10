@@ -442,7 +442,10 @@ fn every_window_is_watched() {
         if file == DIALOG {
             continue;
         }
-        let text = std::fs::read_to_string(&path).unwrap();
+        // a Windows checkout ends its lines in \r\n
+        let text = std::fs::read_to_string(&path)
+            .unwrap()
+            .replace("\r\n", "\n");
         let code = text.split("#[cfg(test)]\nmod tests {").next().unwrap();
         let shown: usize = SHOWS.iter().map(|s| code.matches(s).count()).sum();
         let watched = WINDOWS.iter().filter(|w| w.file == file).count();
