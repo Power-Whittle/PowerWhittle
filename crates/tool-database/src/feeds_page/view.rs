@@ -43,6 +43,7 @@ pub fn show(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
         tester(ui, page, look);
         heading(ui, &tr!("feeds-materials"), &tr!("feeds-materials.tooltip"));
         classes(ui, page);
+        super::zone_view::show(ui, page, look);
         chart(ui, page, look);
         egui::CollapsingHeader::new(tr!("feeds-numbers"))
             .id_salt("feeds_numbers")

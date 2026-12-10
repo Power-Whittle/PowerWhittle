@@ -73,7 +73,7 @@ single sided, Z zero on top, X0 Y0 at the bottom left.
 The **Feeds and Speeds** page shows what a toolpath would cut with, before you make one, and
 holds every number that is worked out from in one place.
 
-![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, then a bar for each wood](pictures/options-feeds.png)
+![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, the safe zone with a dot for each wood, then a bar for each](pictures/options-feeds.png)
 
 1. Under **Try it**, pick a **Bit** and a **Material**. The feed, spindle speed, plunge,
    depth per pass and chip load are what a toolpath gets.
@@ -82,8 +82,10 @@ holds every number that is worked out from in one place.
    one picked in the Bit Library, if there is one. In orange, the line says no material is
    known and the bit's own feeds are used, which may be too fast for a hard material: name the
    material in [Job Setup](help:job_setup).
-4. Under **Materials**, pick a class (Wood, Metals, Plastics, Composites) to see how fast the
-   bit cuts each of its materials. Click one to try it.
+4. Under **Materials**, pick a class (Wood, Metals, Plastics, Composites) to see each of its
+   materials in the **safe zone** chart, and how fast the bit cuts it in the bars below. Click
+   a dot or a bar to try that material. [How to read the chart](help:feeds_and_speeds) is
+   under The safe zone chart.
 
 A line starting with • under the results says what held the numbers back, such as the spindle's
 fastest speed.

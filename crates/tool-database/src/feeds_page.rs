@@ -6,6 +6,8 @@
 
 mod view;
 mod words;
+mod zone;
+mod zone_view;
 pub use view::{Look, show};
 pub use words::source_line;
 

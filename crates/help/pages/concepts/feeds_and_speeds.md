@@ -91,6 +91,28 @@ nothing names a material keeps the Bit Library's active material, as before.
 each material to compare them, and which material the numbers are for. All the numbers above
 can be changed there too: see [Changing settings](help:settings).
 
+## The safe zone chart
+
+On the same page, a chart shows the feed across and the spindle speed up. Each dot is a
+material; click one to try it.
+
+![Feeds and Speeds with the safe zone for a 1/4 in bit in hard maple, the woods as dots along the target chip load](pictures/options-feeds.png)
+
+- **The hatched zone** is where the chips are the right size for the material tried, at a
+  speed and feed your machine can reach. Above and left of it the chips are too thin, which
+  rubs and burns. Below and right of it they are too thick, which can break the bit.
+- **The line of long and short dashes** is the bit's target chip load in that material. The zone's sides are the
+  bit's **Thinnest** and **Thickest**.
+- **A hollow dot** has no surface speed of its own: its hardness places it in its class.
+- **The small square** under the material tried is where the safety margin leaves it: what the
+  toolpath gets.
+- **The dotted line**, when it shows, is where the spindle runs out of power at the bit's depth
+  per pass. Right of it, each pass is made shallower.
+
+The zone is for one material. Another may take thicker or thinner chips, so its dot can sit
+outside: click it to see its own zone. What is too far off to show, such as the machine's
+fastest feed, is said under the chart.
+
 ## A bit's nudges
 
 A bit can keep a nudge for each material, which raises or lowers its chip load for that

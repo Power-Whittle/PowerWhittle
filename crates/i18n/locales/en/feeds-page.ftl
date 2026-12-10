@@ -45,6 +45,26 @@ feeds-assumed-rated = This machine's full-power speed isn't set: its fastest spe
 
 feeds-materials = Materials
     .tooltip = What each material in the Materials Library is cut with. They are the same numbers as in that window
+
+feeds-zone = Safe zone for { $bit }
+    .tooltip = Feed across, spindle speed up. The zone lies between the bit's thinnest and thickest chip loads, inside the machine's speeds and fastest feed
+feeds-zone-about = Each dot is a material: click one to try it. In the hatched zone the chips are the right size for { $material }. Above and left of it they are too thin, which rubs and burns; below and right of it too thick, which can break the bit.
+feeds-zone-read = Chart of feed against spindle speed, with the safe zone for { $bit } in { $material }. The same feeds are in the list under it
+feeds-zone-dot = { $material }: { $feed } at { $rpm } rpm
+feeds-zone-across = Feed, { $unit }
+feeds-zone-up = Spindle speed, rpm
+feeds-zone-target = target chip load { $chip }
+feeds-zone-slowest = machine's slowest
+feeds-zone-fastest = machine's fastest
+feeds-zone-max-feed = machine's fastest feed
+feeds-zone-key-safe = Safe zone
+feeds-zone-key-target = Target chip load
+feeds-zone-key-dot = Material
+feeds-zone-key-hollow = Material placed by its hardness
+feeds-zone-key-square = After the safety margin
+feeds-zone-key-power = Spindle power limit
+feeds-zone-power-far = The spindle has power to spare: its limit is off this chart
+feeds-zone-feed-far = The machine's fastest feed, { $feed }, is off this chart
 feeds-chart = Feed for { $bit }
     .tooltip = How fast this bit cuts each material, softest first. Click one to try it above
 feeds-chart-held = Bars the same length? With this bit, the spindle is at the end of its speed range for those materials, so they cut at the same feed

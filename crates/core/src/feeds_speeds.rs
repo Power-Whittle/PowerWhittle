@@ -72,7 +72,7 @@ fn given(value: f64) -> bool {
 
 impl SpindleLimits {
     /// The limits with every value not given filled in, and what was filled in.
-    fn resolved(&self) -> (Self, Vec<Assumption>) {
+    pub fn resolved(&self) -> (Self, Vec<Assumption>) {
         let mut out = *self;
         let mut assumed = vec![];
         if !given(out.max_rpm) {

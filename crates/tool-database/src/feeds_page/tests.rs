@@ -258,7 +258,7 @@ fn while_another_library_window_is_open_it_says_to_close_it_first() {
 }
 
 #[test]
-fn with_no_material_the_tester_uses_the_bit_librarys_active_one_as_a_toolpath_would() {
+fn with_no_material_the_tester_uses_the_active_one_as_a_toolpath_would() {
     let (lib, mut tools) = stores();
     tools.material = "Hard Maple".into();
     let page = FeedsPage::new(&lib, &tools, "");
@@ -309,4 +309,22 @@ fn the_chart_says_why_its_bars_match_when_the_spindle_can_go_no_faster_or_slower
         ..LIMITS
     };
     assert!(!page.held_by_spindle(&tools, fast));
+}
+
+#[test]
+fn the_safe_zone_is_drawn_with_its_key() {
+    let (lib, tools) = stores();
+    let mut page = FeedsPage::new(&lib, &tools, "Hard Maple");
+    page.bit = "1/4 in End Mill".into();
+    let said = drawn(&mut page, &tools, false);
+    for words in [
+        "Safe zone for 1/4 in End Mill",
+        "target chip load",
+        "machine's slowest",
+        "machine's fastest",
+        "After the safety margin",
+        "Spindle speed, rpm",
+    ] {
+        assert!(said.contains(words), "{words}: {said}");
+    }
 }
