@@ -13,3 +13,4 @@ tool-database-points = { $count ->
 tool-database-from-slot = from slot T{ $slot } of { $machine }'s tool changer
 tool-database-taken-as = not set: taken as { $shown }
 tool-database-class-span = From { $soft } ({ $soft_hardness }) to { $hard } ({ $hard_hardness }), { $scale }: a material between them with no surface speed of its own takes one between the class's defaults, by its hardness
+tool-database-nudge = { $material }: { $percent }

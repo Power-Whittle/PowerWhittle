@@ -12,3 +12,4 @@ machines-bit-changes = { $grouped ->
    *[no] Bit Changes: { $how }
 }
 machines-both-arms = { $name } (both arms)
+machines-spindle-hp = { $hp } hp

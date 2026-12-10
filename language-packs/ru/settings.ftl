@@ -1287,7 +1287,6 @@ setting-go-round-the-edge-once-d93fb8 =
     иначе край обходится на каждом проходе
 
 ## Drilling Toolpath (drilling_toolpath)
-setting-peck-drilling-goes-one-pass-086287 = При сверлении с выводом каждое погружение идёт на одну глубину прохода глубже; выберите фрезу размером с отверстия
 setting-use-peck-drilling-25843c = Сверление с выводом
 setting-drill-in-pecks-of-the-5c8baa = Сверлить погружениями на глубину прохода фрезы, поднимаясь между ними; если выключено, сверлит сразу вниз
 setting-peck-drilling-3698ab = Сверление с выводом

@@ -101,7 +101,11 @@ fn nudges(ui: &mut egui::Ui, tool: &mut Tool) {
     for n in &mut tool.nudges {
         ui.horizontal(|ui| {
             let percent = (n.factor - 1.0) * 100.0;
-            ui.label(format!("{}: {percent:+.0}%", n.material));
+            ui.label(powerwhittle_i18n::tr!(
+                "tool-database-nudge",
+                material = n.material.clone(),
+                percent = format!("{percent:+.0}%")
+            ));
             if n.proven {
                 ui.weak(powerwhittle_i18n::t!("proven"));
             }

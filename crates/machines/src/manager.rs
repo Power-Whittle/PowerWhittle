@@ -551,7 +551,10 @@ fn spindle_power(ui: &mut egui::Ui, machine: &mut Machine) {
             .suffix(" kW")
             .name("Spindle power"),
     );
-    ui.weak(format!("{:.2} hp", machine.spindle_kw * HP_PER_KW));
+    ui.weak(powerwhittle_i18n::tr!(
+        "machines-spindle-hp",
+        hp = format!("{:.2}", machine.spindle_kw * HP_PER_KW)
+    ));
     ui.end_row();
     ui.label(powerwhittle_i18n::t!("Rated speed"))
         .on_hover_hint(powerwhittle_i18n::t!(
