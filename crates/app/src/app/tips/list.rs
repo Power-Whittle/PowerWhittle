@@ -912,8 +912,8 @@ pub(in super::super) const TIPS: &[Tip] = &[
     tool(
         Area::Toolpaths,
         "drilling_toolpath",
-        "**Drilling Toolpath** always makes holes the bit's width, whatever size they are drawn, \
-         and warns in red when a hole is much bigger: cut those with a Pocket or Profile instead.",
+        "**Drilling Toolpath** drills straight down at the centre of each shape picked, with the \
+         bit you choose: you make sure the right drill is in the chuck.",
     ),
     icon(
         Area::Toolpaths,

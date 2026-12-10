@@ -7,6 +7,7 @@ aci = "aci"             # AutoCAD Color Index, in the DXF importer
 cose = "cose"           # COSE keys, in the crash-report service's WebAuthn
 sur = "sur"             # macOS Big Sur
 lod = "lod"             # level of detail, a help search synonym
+fpt = "fpt"             # feed per tooth, a help search synonym
 claus = "claus"         # Santa Claus, a Library tag family
 alo = "alo"             # alo/ahi: a's low and high, in rest.rs
 fpr = "fpr"             # gpg's fingerprint record

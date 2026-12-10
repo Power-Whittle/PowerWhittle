@@ -413,6 +413,11 @@ setting-start-with-the-start-page-e9fed7 =
     Start with the start page (recent files, the sample project) and fill in every job
     setting before a new job opens, as PowerWhittle used to. Off opens a blank job straight
     away, made with the settings below; Set Up Material changes its size any time
+setting-feeds-and-speeds-ae4821 = Feeds and Speeds
+setting-what-feeds-and-speeds-by-c6106e =
+    What feeds and speeds by material are worked out from, and what they give for a bit
+    and a material: the numbers of the Materials Library, each bit and the machine, in one
+    place.
 setting-confirmation-choices-cade2c = Confirmation Choices
 setting-what-happens-when-something-looks-a51fa3 = What happens when something looks wrong.
 setting-toolpath-vector-intersections-check-8545dd = Toolpath vector intersections check
@@ -1477,7 +1482,7 @@ setting-go-round-the-edge-once-d93fb8 =
     otherwise it goes round at each pass
 
 ## Drilling Toolpath (drilling_toolpath)
-setting-peck-drilling-goes-one-pass-086287 = Peck drilling goes one pass depth deeper each peck; pick a bit the size of the holes
+setting-the-bit-drilled-at-each-367652 = The bit drilled at each hole's centre: make sure the right one is in the chuck
 setting-use-peck-drilling-25843c = Use Peck Drilling
 setting-drill-in-pecks-of-the-5c8baa = Drill in pecks of the bit's pass depth, rising between them; off drills straight down
 setting-peck-drilling-3698ab = Peck Drilling

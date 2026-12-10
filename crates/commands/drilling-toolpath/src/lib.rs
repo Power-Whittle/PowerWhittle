@@ -5,7 +5,6 @@
 //! before cutting) warn in red when the bit is wider than a hole, or a hole much wider than
 //! the bit: cut those with a Pocket or a Profile (Inside) instead.
 
-use powerwhittle_core::checks;
 use powerwhittle_core::document::Document;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
@@ -35,7 +34,7 @@ pub struct Params {
     #[schemars(title = "Cut Depth", extend("x-group" = "Cutting Depths"))]
     #[schemars(extend("x-dim" = "D", "x-diagram" = "diagrams/depth_drill.svg"))]
     pub depth: f64,
-    /// Peck drilling goes one pass depth deeper each peck; pick a bit the size of the holes
+    /// The bit drilled at each hole's centre: make sure the right one is in the chuck
     pub tool: Tool,
     /// Drill in pecks of the bit's pass depth, rising between them; off drills straight down
     #[serde(default = "yes")]
@@ -145,9 +144,6 @@ impl Command for DrillingToolpath {
             }
         }
         let mut c = Change::builder(doc);
-        for note in checks::drill_sizes("Drilling", &p.tool, &paths, doc.job.units) {
-            c.note(note);
-        }
         c.add_toolpath(made_by::<Self>(
             p,
             p.name.clone(),
@@ -175,23 +171,23 @@ mod tests {
     }
 
     #[test]
-    fn a_bit_not_the_size_of_the_holes_is_warned_of_at_the_forms_foot() {
+    fn a_bit_not_the_size_of_the_holes_is_left_to_the_operator() {
+        // the operator makes sure the right drill is in the chuck: nothing is said of its size
         let doc = powerwhittle_core::testing::document_with(holes()); // 4 mm holes
-        let p = Params::default(); // a 6 mm bit
-        let notes = DrillingToolpath::run(&doc, &p).unwrap().notes;
-        assert_eq!(notes.len(), 1, "{notes:?}");
-        assert!(notes[0].contains("bigger than 2 of the holes"), "{notes:?}");
-        let fits = Params {
-            tool: Tool {
-                diameter: 4.0,
-                ..Tool::default()
-            },
-            ..Params::default()
-        };
-        assert_eq!(
-            DrillingToolpath::run(&doc, &fits).unwrap().notes,
-            Vec::<String>::new()
-        );
+        for diameter in [2.0, 4.0, 6.0] {
+            let p = Params {
+                tool: Tool {
+                    diameter,
+                    ..Tool::default()
+                },
+                ..Params::default()
+            };
+            assert_eq!(
+                DrillingToolpath::run(&doc, &p).unwrap().notes,
+                Vec::<String>::new(),
+                "{diameter}"
+            );
+        }
     }
 
     #[test]

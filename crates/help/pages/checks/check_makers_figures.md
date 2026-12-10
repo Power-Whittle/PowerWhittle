@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-11-28
-see-also: checks_before_cutting, check_generic_tool, check_machine_speeds
+reviewed: 2026-12-09
+see-also: checks_before_cutting, check_generic_tool, check_machine_speeds, feeds_and_speeds
 ---
 
 # Feeds and speeds as the maker gives
@@ -10,8 +10,10 @@ see-also: checks_before_cutting, check_generic_tool, check_machine_speeds
 ## What it looks for
 
 For a bit from a maker's catalogue, whether the toolpath's feed rate, plunge rate or
-spindle speed is more than 10% away from the maker's figure for the material picked in
-the Bit Library. It says how far, and which way.
+spindle speed is more than 10% away from what picking the bit gives for the material it
+cuts: the maker's figure for that material, or the feeds worked out for it from the bit's
+chip load ([Feeds and speeds by material](help:feeds_and_speeds)). It says how far, and
+which way.
 
 ## Why it matters
 
@@ -22,6 +24,6 @@ slip.
 ## How to fix it
 
 If you meant it, tick it. If not, pick the bit again with the toolpath's **Select…**: the
-maker's figures come back.
+figures for the material come back.
 
 See also [Checks before cutting](help:checks_before_cutting).

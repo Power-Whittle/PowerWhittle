@@ -703,11 +703,17 @@ impl CutCraftApp {
         let mut library = std::collections::BTreeMap::new();
         for toolpath in ids.iter().filter_map(|id| self.doc.toolpaths.get(id)) {
             let name = &toolpath.tool.name;
-            // a bit copied in from a maker's catalogue is compared with the catalogue's
-            let catalogue =
-                (self.tools.tools.iter()).find(|t| t.name == *name && self.tools.is_catalogue(t));
-            if let Some(listed) = catalogue.or_else(|| self.tools.get(name)) {
-                library.insert(name.clone(), listed.for_material(&self.tools.material));
+            // a bit copied in from a maker's catalogue is compared with the catalogue's,
+            // with the feeds picking it gives for the material it cuts
+            let pick = self.doc.cutting_pick(toolpath.vectors.iter().copied());
+            let compared = (self.tools).compared_with(
+                name,
+                pick.as_ref(),
+                &self.materials,
+                self.spindle_limits(),
+            );
+            if let Some(compared) = compared {
+                library.insert(name.clone(), compared);
             }
         }
         limits.library = Some(library);

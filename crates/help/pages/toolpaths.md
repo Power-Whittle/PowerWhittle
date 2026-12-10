@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-01
-see-also: preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
+reviewed: 2026-12-09
+see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
 # Toolpaths
@@ -278,13 +278,15 @@ Its Materials Library… button keeps your changes first, as Apply does; when th
 or materials it asks first, as Cancel could not bring those back afterwards (a bit only
 renamed is not counted).
 
-Which material a toolpath's feeds are for: name the material on each layer (Layer Properties
-▸ Material) and in [Job Setup](help:job_setup) ▸ Material. A toolpath cuts with its bit's
-feeds for the hardest material its vectors are on. A vector on a layer that names no material
-counts as the hardest class (Hard Metals), even when Job Setup names one, so a forgotten
-layer cuts slowly rather than too fast. A toolpath over no vectors (over the 3D model) uses
-Job Setup's material, or the hardest class if that is empty. A job where no layer or sheet
-names a material keeps cutting with the Bit Library's active material, as before.
+Which material a toolpath's feeds are for: name the board once in
+[Job Setup](help:job_setup) ▸ Material, and every layer uses it. Only a layer cut from
+something else needs a material of its own ([Layer Properties](help:layer_properties) ▸
+Material). A toolpath's feeds, spindle speed and depth per pass are worked out for the
+materials its vectors are on, the slowest of them taken: see
+[Feeds and speeds by material](help:feeds_and_speeds). A toolpath over no vectors (over the
+3D model) uses Job Setup's material. With Job Setup left empty, a vector on a layer that
+names no material keeps the bit's own feeds. A job where no layer or sheet names a material
+keeps cutting with the Bit Library's active material, as before.
 
 Toolpaths ▸ Clearing Settings (or Clearing Settings… in a Pocket or Profile form's Cutting
 window) sets how the light-cut clearing styles cut, for the whole job. It is saved with the
