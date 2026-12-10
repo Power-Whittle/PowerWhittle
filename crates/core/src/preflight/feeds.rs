@@ -27,8 +27,8 @@ pub(super) fn materials(toolpaths: &[&Toolpath], limits: &Limits, found: &mut Ve
         format!(
             "Some toolpaths cut with their bit's own feeds and speeds, not ones for your \
              material ({}). Too fast can break the bit, too slow can burn the work. Open each \
-             one, press Pick Material…, then Use These Feeds, then Calculate. If the bit's own \
-             feeds suit your material, tick this",
+             one, press Pick Material… (or Use These Feeds, where the material is named by then) \
+             and Calculate. If the bit's own feeds suit your material, tick this",
             unsure.join("; ")
         ),
     ));

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-10
 see-also: checks_before_cutting, check_generic_tool, check_machine_speeds, feeds_and_speeds
 ---
 
@@ -23,7 +23,7 @@ slip.
 
 ## How to fix it
 
-If you meant it, tick it. If not, pick the bit again with the toolpath's **Select…**: the
-figures for the material come back.
+If you meant it, tick it. If not, open the toolpath with **Edit Toolpath**, press **Use
+These Feeds** under its bit, then **Calculate**: the figures for the material come back.
 
 See also [Checks before cutting](help:checks_before_cutting).

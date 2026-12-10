@@ -283,14 +283,18 @@ impl CutCraftApp {
                 tabs: super::form_tab_strip::Shown::default(),
             });
             self.fill_form_feeds();
-            // a form shows in its page, so bring an auto-hidden page out
-            if self.pages.shown(page) == Shown::Hidden {
-                self.pages.open(page);
-            }
+            self.bring_out(page);
             // a shape this tool draws, selected as it opens: the form edits that shape
             if let Some((shape, params)) = self.drawn_by_tool(id).filter(|_| interactive) {
                 self.edit_shape(shape, id, params);
             }
+        }
+    }
+
+    /// A form shows in its page, so an auto-hidden `page` comes out.
+    fn bring_out(&mut self, page: crate::pages::Page) {
+        if self.pages.shown(page) == Shown::Hidden {
+            self.pages.open(page);
         }
     }
 

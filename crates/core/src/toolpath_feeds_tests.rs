@@ -38,7 +38,7 @@ fn one(name: &str) -> Pick {
 }
 
 /// A toolpath over `vectors`, cutting 3 mm deep with `tool`.
-fn toolpath(strategy: &str, tool: Tool, vectors: Vec<EntityId>) -> Toolpath {
+fn toolpath(strategy: &str, tool: &Tool, vectors: Vec<EntityId>) -> Toolpath {
     let cut = |x: f64| Move {
         kind: MoveKind::Cut,
         to: DVec3::new(x, 0.0, -3.0),
@@ -132,7 +132,7 @@ fn whatever_is_picked_is_for_the_material_named_and_inside_what_it_allows() {
                 let pick = doc.cutting_pick(ids.clone());
                 let tool = feeds.pick("Bit", strategy, pick.as_ref(), None).unwrap();
                 let chip = tool.chip_load().unwrap();
-                let judged = feeds.judge(&doc, &toolpath(strategy, tool, ids.clone()));
+                let judged = feeds.judge(&doc, &toolpath(strategy, &tool, ids.clone()));
                 assert_eq!(judged.unsure, None);
                 let allowed = judged.allowed.unwrap();
                 assert_eq!(allowed.material, m.name);
@@ -158,7 +158,7 @@ fn a_toolpath_with_no_known_material_says_which_layers() {
     };
     let mut doc = crate::testing::two_layers();
     let ids: Vec<_> = doc.vectors.keys().copied().collect();
-    let made = toolpath("profile_toolpath", tools.tools[0].clone(), ids.clone());
+    let made = toolpath("profile_toolpath", &tools.tools[0], ids.clone());
     let found = |doc: &Document| {
         let unsure = feeds.judge(doc, &made).unsure?;
         Some((unsure.material, unsure.layers))
@@ -196,7 +196,7 @@ fn lasers_drills_drag_knives_and_imported_g_code_are_not_judged_by_material() {
         };
         let made = Toolpath {
             power: power.to_vec(),
-            ..toolpath(strategy, tool.clone(), vec![])
+            ..toolpath(strategy, tool, vec![])
         };
         let judged = feeds.judge(&doc, &made);
         assert_eq!(judged.allowed, None);

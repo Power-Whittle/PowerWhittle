@@ -45,7 +45,7 @@ fn bit() -> Tool {
 }
 
 /// A profile `depth` deep cut with `tool`, over `vectors`.
-fn profile(name: &str, tool: Tool, depth: f64, vectors: &[EntityId]) -> Toolpath {
+fn profile(name: &str, tool: &Tool, depth: f64, vectors: &[EntityId]) -> Toolpath {
     let to = |kind, x: f64, z: f64| Move {
         kind,
         to: DVec3::new(x, 50.0, z),
@@ -98,8 +98,8 @@ fn found(
 #[test]
 fn toolpaths_cutting_no_known_material_are_listed_in_one_warning() {
     let (mut doc, ids) = job();
-    let both = profile("Outline", bit(), 3.0, &ids);
-    let letters = profile("Letters cut", bit(), 3.0, &ids[..1]);
+    let both = profile("Outline", &bit(), 3.0, &ids);
+    let letters = profile("Letters cut", &bit(), 3.0, &ids[..1]);
     let said = |doc: &Document| found(doc, &[&both, &letters], &bit(), SPINDLE, Check::Material);
     let all = said(&doc);
     assert_eq!(all.len(), 1, "{all:?}");
@@ -134,7 +134,7 @@ fn a_chip_the_material_does_not_allow_is_said_either_way() {
     doc.sheets[0].material = "Walnut".into();
     let said = |feed_rate: f64| {
         let tool = Tool { feed_rate, ..bit() };
-        let path = profile("Outline", tool, 3.0, &ids);
+        let path = profile("Outline", &tool, 3.0, &ids);
         found(&doc, &[&path], &bit(), SPINDLE, Check::ChipLoad)
     };
     // 18000 rpm on two flutes: 0.05 mm is 1800 mm/min
@@ -151,8 +151,11 @@ fn a_chip_the_material_does_not_allow_is_said_either_way() {
     );
     // no material: nothing to judge by, and the list says so
     doc.sheets[0].material.clear();
-    let path = profile("Outline", bit(), 3.0, &ids);
-    assert!(found(&doc, &[&path], &bit(), SPINDLE, Check::ChipLoad).is_empty());
+    let path = profile("Outline", &bit(), 3.0, &ids);
+    assert_eq!(
+        found(&doc, &[&path], &bit(), SPINDLE, Check::ChipLoad),
+        Vec::<String>::new()
+    );
     let limits = Limits {
         library: Some(std::collections::BTreeMap::new()),
         feeds: vec![crate::toolpath_feeds::Judged::default()],
@@ -170,7 +173,7 @@ fn a_cut_past_the_spindle_s_power_is_said_only_when_the_machine_gives_its_power(
         pass_depth: 12.0,
         ..bit()
     };
-    let path = profile("Outline", deep.clone(), 12.0, &ids);
+    let path = profile("Outline", &deep, 12.0, &ids);
     let weak = SpindleLimits {
         power_kw: 0.02,
         ..SPINDLE
@@ -181,10 +184,16 @@ fn a_cut_past_the_spindle_s_power_is_said_only_when_the_machine_gives_its_power(
         power_kw: 0.0,
         ..SPINDLE
     };
-    assert!(found(&doc, &[&path], &deep, unknown, Check::ChipLoad).is_empty());
+    assert_eq!(
+        found(&doc, &[&path], &deep, unknown, Check::ChipLoad),
+        Vec::<String>::new()
+    );
     // the pass depth is the bit's most: a shallow cut takes only its own depth
-    let shallow = profile("Outline", deep.clone(), 0.1, &ids);
-    assert!(found(&doc, &[&shallow], &deep, weak, Check::ChipLoad).is_empty());
+    let shallow = profile("Outline", &deep, 0.1, &ids);
+    assert_eq!(
+        found(&doc, &[&shallow], &deep, weak, Check::ChipLoad),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -209,7 +218,7 @@ fn one_bit_cutting_two_materials_is_compared_for_each() {
     let made = |ids: &[EntityId]| {
         let pick = doc.cutting_pick(ids.iter().copied());
         let tool = feeds.pick("Bit", "profile_toolpath", pick.as_ref(), None);
-        profile("Cut", tool.unwrap(), 3.0, ids)
+        profile("Cut", &tool.unwrap(), 3.0, ids)
     };
     let (soft, hard) = (made(&ids[..1]), made(&ids[1..]));
     assert!((soft.tool.feed_rate - hard.tool.feed_rate).abs() > 100.0);

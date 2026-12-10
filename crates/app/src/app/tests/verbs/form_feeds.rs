@@ -22,7 +22,7 @@ impl Harness {
     /// The cut-result buttons: `None` hidden, else whether they can be pressed.
     pub(in super::super) fn cut_results(&self) -> Option<bool> {
         let results = self.app.form_feeds()?.results?;
-        Some(results.ready && !results.blocked)
+        Some(results.ready == crate::app::form_feeds::Ready::Yes)
     }
 
     /// Presses one of the buttons under the form's bit.

@@ -226,6 +226,16 @@ const SCENES: &[Scene] = &[
     }),
     // Help: Changing settings ▸ Feeds and Speeds
     ("options-feeds", options_feeds),
+    // Help: Feeds and speeds by material ▸ On the toolpath's form, and Tell it how it cut
+    ("form-feeds-no-material", |app, ctx| {
+        form_feeds(app, ctx, "");
+    }),
+    ("form-feeds-results", |app, ctx| {
+        form_feeds(app, ctx, "Walnut");
+        if let Some(params) = app.form.as_ref().map(|f| f.params.clone()) {
+            let _ = app.apply_form("pocket_toolpath", &params);
+        }
+    }),
     // Help: Toolpaths ▸ Pressing Calculate again
     ("calculate-again", calculate_again),
     // Help: Your first job (the blank sheet, then the sample sign)
@@ -495,6 +505,22 @@ fn options_feeds(app: &mut CutCraftApp, ctx: &egui::Context) {
     (page.bit, page.cut_depth) = ("1/4 in End Mill".into(), 18.0);
     app.options_editor.feeds = Some(page);
     ctx.set_embed_viewports(true);
+}
+
+/// A pocket's form open on a rounded rectangle, in a job cut from `material`.
+fn form_feeds(app: &mut CutCraftApp, ctx: &egui::Context, material: &str) {
+    everyday(app);
+    draw_shapes(app);
+    app.doc.sheets[0].material = material.into();
+    let o = app.doc.job.area().min;
+    app.doc.selection = app
+        .doc
+        .pick(o + Point::new(40.0, 110.0), 2.0)
+        .into_iter()
+        .collect();
+    app.pages.set_pinned(super::Page::Toolpaths, true);
+    app.invoke(ctx, "pocket_toolpath");
+    app.choose_tool("6 mm End Mill");
 }
 
 /// The everyday help pages' start: a new blank job in the 2D view, every window and form

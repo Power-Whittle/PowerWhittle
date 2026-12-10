@@ -52,14 +52,21 @@ pub(super) struct Shown {
 /// The cut-result buttons' state, for one material.
 pub(super) struct Results {
     pub(super) material: String,
-    /// The toolpath calculated cuts with the feeds worked out now, so a result is about them.
-    pub(super) ready: bool,
-    /// A window holding a copy of the Bit Library is open.
-    pub(super) blocked: bool,
+    pub(super) ready: Ready,
     pub(super) proven: bool,
     pub(super) can_undo: bool,
     /// How far results have moved the chip load, percent.
     pub(super) moved: f64,
+}
+
+/// Whether a cut result can be given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Ready {
+    /// The toolpath calculated cuts with the feeds worked out now: a result is about them.
+    Yes,
+    NotCutYet,
+    /// A window holding a copy of the Bit Library is open.
+    Blocked,
 }
 
 /// What was pressed in it.
@@ -261,8 +268,7 @@ impl CutCraftApp {
     fn source_words(&self, source: &FeedsSource) -> String {
         let layers = unsure(&self.doc, &self.form_vectors(), source)
             .filter(|u| u.material.is_none())
-            .map(|u| u.layers)
-            .unwrap_or_default();
+            .map_or_else(Vec::new, |u| u.layers);
         if layers.is_empty() {
             powerwhittle_tool_database::feeds_page::source_line(source)
         } else {
@@ -282,12 +288,19 @@ impl CutCraftApp {
             .find(|t| t.tool.name == bit.name)?;
         let kept = (self.tools.get(&bit.name)?.nudges.iter())
             .find(|n| n.material.eq_ignore_ascii_case(&material));
+        let cut_with_these = !cut.stale
+            && same(four(&cut.tool), four(fed))
+            && same(four(bit), four(fed))
+            && (cut.tool.stepover - bit.stepover).abs() < 1e-6;
+        let ready = if self.feeds_page_blocked() {
+            Ready::Blocked
+        } else if cut_with_these {
+            Ready::Yes
+        } else {
+            Ready::NotCutYet
+        };
         Some(Results {
-            ready: !cut.stale
-                && same(four(&cut.tool), four(fed))
-                && same(four(bit), four(fed))
-                && (cut.tool.stepover - bit.stepover).abs() < 1e-6,
-            blocked: self.feeds_page_blocked(),
+            ready,
             proven: kept.is_some_and(|n| n.proven),
             can_undo: kept.is_some_and(|n| !n.history.is_empty()),
             moved: kept.map_or(0.0, |n| (n.factor - 1.0) * 100.0),
@@ -365,7 +378,7 @@ impl CutCraftApp {
         else {
             return;
         };
-        if shown.blocked || (result.is_some() && !shown.ready) {
+        if shown.ready == Ready::Blocked || (result.is_some() && shown.ready != Ready::Yes) {
             return;
         }
         let mut bit = listed;
@@ -477,7 +490,7 @@ fn material_menu(ui: &mut egui::Ui, materials: &MaterialLibrary) -> Option<Strin
 /// How did it cut?, with a button for each answer and Undo.
 fn result_buttons(ui: &mut egui::Ui, results: &Results) -> Option<Ask> {
     let mut ask = None;
-    let why_not = if results.blocked {
+    let why_not = if results.ready == Ready::Blocked {
         tr!("form-feeds-blocked")
     } else {
         tr!("form-feeds-not-cut-yet")
@@ -486,7 +499,7 @@ fn result_buttons(ui: &mut egui::Ui, results: &Results) -> Option<Ask> {
     ui.label(&heading)
         .on_hover_hint(tr!("form-feeds-how.tooltip"));
     ui.horizontal_wrapped(|ui| {
-        let usable = results.ready && !results.blocked;
+        let usable = results.ready == Ready::Yes;
         for (result, key, enabled) in [
             (CutResult::BurnOrDust, "form-feeds-burn", usable),
             (CutResult::ChatterOrBogging, "form-feeds-chatter", usable),
@@ -508,7 +521,10 @@ fn result_buttons(ui: &mut egui::Ui, results: &Results) -> Option<Ask> {
         }
         if results.can_undo
             && ui
-                .add_enabled(!results.blocked, egui::Button::new(tr!("form-feeds-undo")))
+                .add_enabled(
+                    results.ready != Ready::Blocked,
+                    egui::Button::new(tr!("form-feeds-undo")),
+                )
                 .on_hover_hint(tr!("form-feeds-undo.tooltip"))
                 .clicked()
         {
@@ -521,7 +537,7 @@ fn result_buttons(ui: &mut egui::Ui, results: &Results) -> Option<Ask> {
         let moved = format!("{:+.0}", results.moved);
         ui.weak(tr!("form-feeds-moved", moved = moved));
     }
-    if !results.ready && !results.blocked {
+    if results.ready == Ready::NotCutYet {
         ui.weak(&why_not);
     }
     ask

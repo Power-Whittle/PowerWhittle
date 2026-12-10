@@ -159,6 +159,26 @@ fn a_cut_result_moves_the_feed_once_for_each_cut() {
 }
 
 #[test]
+fn a_toolpath_opened_again_after_cutting_takes_the_result() {
+    let mut h = pocket_in(WALNUT);
+    h.calculate_form();
+    h.close_form();
+    h.select([]);
+    let id = *h.doc().toolpaths.keys().next().unwrap();
+    h.select_toolpath(id);
+    h.edit_toolpath();
+    h.frame(vec![]);
+    assert_eq!(h.cut_results(), Some(true));
+    let before = feed(&h);
+    h.press_form_feeds(Ask::Result(CutResult::BurnOrDust));
+    assert!(feed(&h) > before);
+    h.calculate_form();
+    let made = h.doc().toolpaths[&id].tool.feed_rate;
+    assert!(made > before, "{made} {before}");
+    assert_eq!(h.cut_results(), Some(true), "the next cut can be reported");
+}
+
+#[test]
 fn a_clean_cut_marks_the_bit_proven_in_that_material_only() {
     let mut h = pocket_in(WALNUT);
     h.calculate_form();
@@ -181,7 +201,7 @@ fn cut_results_wait_while_a_window_holds_the_same_numbers() {
     h.open_materials_library();
     assert_eq!(h.cut_results(), Some(false));
     h.press_form_feeds(Ask::Result(CutResult::BurnOrDust));
-    assert!(h.tool_database().get(BIT).unwrap().nudges.is_empty());
+    assert_eq!(h.tool_database().get(BIT).unwrap().nudges, vec![]);
 }
 
 #[test]
