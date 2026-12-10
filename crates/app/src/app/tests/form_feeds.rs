@@ -214,3 +214,112 @@ fn a_laser_and_a_drawing_tool_have_no_feeds_line() {
     h.invoke("laser_cut_fill_toolpath");
     assert_eq!(h.form_feeds_line(), None);
 }
+
+/// Clicks `text` where it is drawn, as a person does.
+fn click_text(h: &mut Harness, text: &str) {
+    let at = h
+        .text_at(text)
+        .unwrap_or_else(|| panic!("{text} not shown"));
+    h.click(at, Modifiers::NONE);
+    h.frame(vec![]);
+}
+
+#[test]
+fn the_drawn_buttons_do_what_they_say() {
+    let mut h = pocket_in("");
+    click_text(&mut h, "Pick Material…");
+    click_text(&mut h, "Balsa");
+    assert_eq!(h.doc().job_material(), "Balsa");
+    let balsa = feed(&h);
+    h.calculate_form();
+    h.frame(vec![]);
+    click_text(&mut h, "Chatter, tear-out or bogging");
+    assert!(feed(&h) < balsa, "{} {balsa}", feed(&h));
+    click_text(&mut h, "Undo Last Result");
+    assert!((feed(&h) - balsa).abs() < 1e-6);
+    // the same toolpath opened again once the board is another
+    h.close_form();
+    job_material(&mut h, ALUMINIUM);
+    let id = *h.doc().toolpaths.keys().next().unwrap();
+    h.select_toolpath(id);
+    h.edit_toolpath();
+    for _ in 0..4 {
+        h.frame(vec![]);
+    }
+    assert!((feed(&h) - balsa).abs() < 1e-6);
+    click_text(&mut h, "Use These Feeds");
+    assert!((feed(&h) - balsa).abs() > 1.0);
+}
+
+#[test]
+fn pick_material_replaces_a_class_named_for_the_job() {
+    let mut h = pocket_in("Wood");
+    assert!(h.offers_material(), "{:?}", line(&h));
+    h.press_form_feeds(Ask::Material(WALNUT.into()));
+    assert_eq!(h.doc().job_material(), WALNUT);
+    assert!(!h.offers_material());
+}
+
+/// The vector under the open form put on a layer named Letters of `material`, beside a layer
+/// of walnut; its id.
+fn on_letters(h: &mut Harness, material: &str) -> LayerId {
+    let id = *h.doc().vectors.keys().next_back().unwrap();
+    let mut letters = Layer::new(LayerId(9), "Letters");
+    letters.material = material.into();
+    let mut border = Layer::new(LayerId(10), "Border");
+    border.material = WALNUT.into();
+    h.given_document(|doc| {
+        doc.layers.extend([letters, border]);
+        doc.vector_layers.insert(id, LayerId(9));
+    });
+    h.frame(vec![]);
+    LayerId(9)
+}
+
+fn layer_material(h: &Harness, layer: LayerId) -> String {
+    h.doc().layer(layer).unwrap().material.clone()
+}
+
+#[test]
+fn a_layer_without_a_material_beside_one_with_is_named() {
+    let mut h = pocket_in("");
+    let letters = on_letters(&mut h, "");
+    assert_eq!(
+        line(&h),
+        (
+            "Layer Letters has no material: using this bit's own feeds and speeds".into(),
+            true
+        )
+    );
+    h.press_form_feeds(Ask::Material(ALUMINIUM.into()));
+    assert_eq!(h.doc().job_material(), ALUMINIUM);
+    assert_eq!(layer_material(&h, letters), "", "it cuts the job's");
+    let (said, unsure) = line(&h);
+    assert!(said.contains(ALUMINIUM) && !unsure, "{said}");
+}
+
+#[test]
+fn an_unknown_job_material_is_replaced_and_the_layer_still_follows_it() {
+    let mut h = pocket_in("Unobtainium");
+    let letters = on_letters(&mut h, "");
+    assert!(line(&h).1);
+    h.press_form_feeds(Ask::Material(ALUMINIUM.into()));
+    assert_eq!(h.doc().job_material(), ALUMINIUM);
+    assert_eq!(layer_material(&h, letters), "");
+    assert!(!line(&h).1);
+}
+
+#[test]
+fn a_finer_stepover_stays_when_the_bit_library_changes() {
+    let mut h = pocket_in(WALNUT);
+    let listed = h.form_value("tool")["stepover"].as_f64().unwrap();
+    h.set_form_value("/tool/stepover", (listed / 4.0).into());
+    h.frame(vec![]);
+    h.invoke("tool_database");
+    h.keep_bit_library();
+    h.frame(vec![]);
+    assert_eq!(
+        h.form_value("tool")["stepover"].as_f64(),
+        Some(listed / 4.0)
+    );
+}
