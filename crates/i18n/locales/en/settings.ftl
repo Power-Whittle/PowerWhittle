@@ -3413,6 +3413,15 @@ setting-the-layers-named-below-shown-ebee1d =
     on hidden or locked layers, so they cannot be deleted by mistake
 setting-layer-names-b7ff4e = Layer names
 setting-selected-layers-their-names-9cb2c8 = Selected layers: their names
+setting-only-vectors-at-a-z-d201dd = Only vectors at a Z
+setting-pick-only-vectors-whose-z-3990b0 =
+    Pick only vectors whose Z (the height a drawing file gave them; none counts as 0) is
+    from one height to the other, both included. Works with the filters above: a vector
+    must pass them all
+setting-z-from-0d450b = Z from
+setting-one-end-of-the-z-4d3b83 = One end of the Z range, in mm (below the surface is negative)
+setting-z-to-972202 = Z to
+setting-the-other-end-of-the-a6935e = The other end of the Z range, in mm; the same as Z from picks one height
 
 ## Orientate 3D Model (orientate_3d_model)
 setting-file-183663 = File

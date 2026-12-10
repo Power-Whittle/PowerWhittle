@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-09
 see-also: select_vectors_inside, select_all_vectors, select_all_open_vectors, select_layer_vectors, unselect_all
 ---
 
@@ -28,6 +28,13 @@ hole of one size to drill.
 - **Circles**, **Circle diameter** and **Circle tolerance**: every circle, or only circles of one size, and how
   far off that size one may be.
 - **Select vectors on**: every visible layer, the current one, or the layers you name.
+- **Only vectors at a Z**, **Z from** and **Z to**: only vectors whose Z (the height a drawing
+  file such as a DXF gave them; a vector with none counts as 0) is from one height to the
+  other. Both ends count, so a vector exactly at a height is picked. Set both to the same
+  height to pick one depth, such as every line drawn at -3 mm.
+
+The filters work together: a vector is picked only when it passes every one you set (closed,
+and a circle, and on the layer, and at the Z).
 
 Vectors on hidden or locked layers are never selected: the form says in red how many were left
 out. Toolpaths can follow the same filters, so new holes join the toolpath when it is made again.
