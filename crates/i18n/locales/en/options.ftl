@@ -69,6 +69,7 @@ options-page-icons = The pictures on PowerWhittle's buttons.
 options-page-general = How the window is laid out, what PowerWhittle does as it starts, and the tips.
 options-page-job-defaults = What every new job starts with: the material, where zero is, and safe heights.
 options-page-toolpaths = How toolpaths are worked out, previewed and saved for the machine.
+options-page-feeds = How fast each bit cuts each material, so you can check it before you cut.
 options-page-controls = What the mouse, trackpad and keys do, and every shortcut.
 options-page-space-mouse = Moving the 3D view with a 3D mouse.
 options-page-confirmations = The questions PowerWhittle asks before doing something, and the answers you told it to keep.

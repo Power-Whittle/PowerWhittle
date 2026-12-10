@@ -78,6 +78,7 @@ pub(super) const GUIDES: &[Guide] = &[
         "getting_started",
     ),
     guide("toolpaths", "〰", GREEN, Chapter::Working, "toolpaths"),
+    guide("feeds", "📈", ORANGE, Chapter::Working, "feeds_and_speeds"),
     guide(
         "controls",
         "⌨",
