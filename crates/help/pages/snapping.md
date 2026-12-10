@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-08
+reviewed: 2026-12-09
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
