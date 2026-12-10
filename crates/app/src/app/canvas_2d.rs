@@ -130,10 +130,7 @@ impl CutCraftApp {
                 self.clicked_view(id, gesture, snap.map(|s| s.at).or(canvas.cursor()))
             }
             (Some(Gesture::Dragging(drag)), _, Some(id)) => {
-                Overlay::Preview(match self.text_arc_drag(drag, reach) {
-                    Some(bent) => self.text_preview(&bent),
-                    None => self.preview(id, drag),
-                })
+                Overlay::Preview(self.drag_preview(id, drag, reach))
             }
             // select mode: a drag from a scale or rotate handle transforms, as in Transform
             (Some(Gesture::Dragging(drag)), None, None)
