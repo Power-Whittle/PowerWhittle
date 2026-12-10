@@ -74,7 +74,7 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Rename, Properties | - | every kind | each kind's properties form |
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
-| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
+| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Cut, Copy, Paste, Delete, Ungroup, Properties ✅; Move to Front / Back ⬜ |
 | Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | Node Edit's right-click ✅ (Insert / Delete Point, Smooth Point, Node Position, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction, Close with a Line, Edit Polyline, Keep Bezier Tangency); join is Join Vectors on the 2D selection's right-click menu |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
