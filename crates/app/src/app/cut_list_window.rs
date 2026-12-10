@@ -29,6 +29,14 @@ pub(super) struct CutListWindow {
     areas: Option<area_editor::Editor>,
 }
 
+#[cfg(test)]
+impl CutListWindow {
+    /// Opens Photo & Areas on the stock `id`, as its line's button does.
+    pub(super) fn open_areas(&mut self, id: &str) {
+        self.areas = Some(area_editor::Editor::new(id.to_owned()));
+    }
+}
+
 impl CutCraftApp {
     /// The bit the CNC parts are spaced by: the job's first Profile toolpath's, else 1/4 in.
     fn clo_bit(&self) -> f64 {
