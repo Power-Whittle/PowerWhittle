@@ -252,9 +252,9 @@ fn a_toolpath_cuts_the_materials_its_vectors_are_on() {
     let ids: Vec<_> = doc.vectors.keys().copied().collect();
     // nothing named anywhere: as before materials, the active material
     assert_eq!(doc.cutting_pick(ids.clone()), None);
-    // a vector on a layer naming no material: no material, whatever the job's
+    // a layer naming no material cuts Job Setup's
     doc.sheets[0].material = "Pine".into();
-    assert_eq!(doc.cutting_pick(ids.clone()), Some(Pick::None));
+    assert_eq!(doc.cutting_pick(ids.clone()), Some(one("Pine")));
     // every layer named: each, the slowest taken later
     let second = doc.layers[1].id;
     doc.vector_layers.insert(ids[0], second);
@@ -268,7 +268,18 @@ fn a_toolpath_cuts_the_materials_its_vectors_are_on() {
     assert_eq!(doc.cutting_pick(ids[1..].to_vec()), Some(one("Pine")));
     // no vectors (a toolpath over the model): the job's material, else none
     assert_eq!(doc.cutting_pick([]), Some(one("Pine")));
+    // one layer left unnamed beside a named one: Job Setup's and the named one's
+    doc.layers[0].material.clear();
+    let Some(Pick::Materials(mut names)) = doc.cutting_pick(ids.clone()) else {
+        panic!("materials")
+    };
+    names.sort();
+    assert_eq!(names, ["Hard Maple", "Pine"]);
+    // Job Setup's empty too: no material for what is on that layer, so for the whole
+    // toolpath; one on the named layer alone still cuts its own
     doc.sheets[0].material.clear();
+    assert_eq!(doc.cutting_pick(ids.clone()), Some(Pick::None));
+    assert_eq!(doc.cutting_pick([ids[0]]), Some(one("Hard Maple")));
     assert_eq!(doc.cutting_pick([]), Some(Pick::None));
 }
 

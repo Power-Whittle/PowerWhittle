@@ -9,7 +9,11 @@
 //! Metals (steel, titanium) are not cut on a hobby router and have no class now: a name in
 //! it is a material nothing is known about, cut with the bit's own feeds.
 
+use crate::document::Units;
 use serde::{Deserialize, Serialize};
+
+/// Newtons in a pound of force, for Janka hardness.
+const NEWTONS_PER_LBF: f64 = 4.448_222;
 
 /// The kind of material, as the Materials Library groups them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -64,13 +68,33 @@ impl MaterialClass {
             .map_or(0, |i| i + 1)
     }
 
-    /// The hardness scale its materials are listed on.
-    pub fn scale(self) -> &'static str {
-        match self {
-            Self::Wood => "Janka (lbf)",
-            Self::Metals => "Brinell (HB)",
-            Self::Plastics => "Shore D",
-            Self::Composites => "Rockwell M",
+    /// The hardness scale its materials are listed on, as shown in `units`: Janka is a force,
+    /// so it reads in newtons in a metric job. The other scales are the same everywhere.
+    pub fn scale(self, units: Units) -> &'static str {
+        match (self, units) {
+            (Self::Wood, Units::Mm) => "Janka (N)",
+            (Self::Wood, Units::Inch) => "Janka (lbf)",
+            (Self::Metals, _) => "Brinell (HB)",
+            (Self::Plastics, _) => "Shore D",
+            (Self::Composites, _) => "Rockwell M",
+        }
+    }
+
+    /// The hardness kept (Janka in lbf) in one of what [`Self::scale`] shows.
+    pub fn hardness_per(self, units: Units) -> f64 {
+        match (self, units) {
+            (Self::Wood, Units::Mm) => 1.0 / NEWTONS_PER_LBF,
+            _ => 1.0,
+        }
+    }
+
+    /// `hardness` as [`Self::scale`] shows it, to a whole number where it is converted.
+    pub fn hardness_shown(self, hardness: f64, units: Units) -> String {
+        let per = self.hardness_per(units);
+        if (per - 1.0).abs() < f64::EPSILON {
+            hardness.to_string()
+        } else {
+            format!("{:.0}", hardness / per)
         }
     }
 
@@ -239,5 +263,21 @@ mod tests {
         assert_eq!(load("\"soft_metals\""), Metals);
         assert_eq!(load("\"composites\""), Composites);
         assert!(serde_json::from_str::<MaterialClass>("\"hard_metals\"").is_err());
+    }
+
+    #[test]
+    fn wood_reads_in_newtons_in_a_metric_job_and_the_rest_stay() {
+        use MaterialClass::{Metals, Wood};
+        assert_eq!(Wood.scale(Units::Mm), "Janka (N)");
+        assert_eq!(Wood.hardness_shown(1450.0, Units::Mm), "6450");
+        assert_eq!(Wood.scale(Units::Inch), "Janka (lbf)");
+        assert_eq!(Wood.hardness_shown(1450.0, Units::Inch), "1450");
+        for units in [Units::Mm, Units::Inch] {
+            assert_eq!(Metals.hardness_shown(95.0, units), "95");
+            for class in MaterialClass::ALL {
+                let per = class.hardness_per(units);
+                assert!((1450.0 / per * per - 1450.0).abs() < 1e-9);
+            }
+        }
     }
 }

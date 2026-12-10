@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-09
-see-also: tool_database, stepover, check_spindle_range, check_makers_figures, job_setup, layer_properties
+see-also: settings, tool_database, stepover, check_spindle_range, check_makers_figures, job_setup, layer_properties
 ---
 
 # Feeds and speeds by material
@@ -20,8 +20,8 @@ from safe numbers.
 2. Give each bit its **Chip Load** in the [Bit Library](help:tool_database): the bit maker's
    figure for wood, usually on their website (for example 0.05 mm for a 1/8" two-flute bit,
    0.1 mm for a 1/4"). Left empty, the bit's own feed and speed decide it.
-3. Name the material: on each layer (**Layer Properties ▸ Material**) or for the whole job
-   ([Job Setup](help:job_setup) ▸ Material).
+3. Name the material for the whole job ([Job Setup](help:job_setup) ▸ Material). A layer cut
+   from something else names its own (**Layer Properties ▸ Material**).
 4. Pick the bit in a toolpath's form. Its feed, spindle speed and depth per pass come from the
    material, rounded down to whole numbers, and its plunge rate comes down with the feed
    (never above the bit's own). Feeds you typed for that very material in the Bit Library
@@ -30,12 +30,12 @@ from safe numbers.
 ## What it works out, step by step
 
 1. **Surface speed.** Each material has a surface speed: how fast the bit's edge may rush
-   through it, in feet per minute. A material that gives none takes one from its class,
-   placed between the class's softest and hardest by its hardness (halfway when its hardness
-   is not known).
-2. **Spindle speed** = 12 × surface speed ÷ (π × the bit's diameter in inches). A small bit
-   spins faster than a big one for the same material. It is kept between your spindle's
-   slowest and fastest.
+   through it, in metres per minute (feet per minute in an inch job). A material that gives
+   none takes one from its class, placed between the class's softest and hardest by its
+   hardness (halfway when its hardness is not known).
+2. **Spindle speed** = 1000 × surface speed ÷ (π × the bit's diameter in mm), or in inches
+   12 × surface speed ÷ (π × its diameter). A small bit spins faster than a big one for the
+   same material. It is kept between your spindle's slowest and fastest.
 3. **Chip load** = the bit's target × the material's **chip factor** × any nudge from your own
    cuts (below), kept between the bit's **Thinnest** and **Thickest**. Like the target, those
    two are for wood and scale with the chip factor: a metal that takes a third of the wood
@@ -59,7 +59,7 @@ A feed is never borrowed from another material: each material is worked out on i
 The **Materials Library** (Bit Library ▸ **Materials Library…**) holds four classes, each
 listed softest first:
 
-- **Wood**, by Janka hardness: from balsa to ironwood.
+- **Wood**, by Janka hardness (newtons, or pounds in an inch job): from balsa to ironwood.
 - **Metals**: only the soft ones a router can cut, aluminium, brass and copper (Brinell).
 - **Plastics**, by Shore D: HDPE, PETG, ABS, nylon, PLA, polycarbonate, acrylic.
 - **Composites**: HDU foam, MDF, phenolic, fibreglass (G10), carbon fibre.
@@ -70,18 +70,51 @@ and press ↺ to hand it back. Click a class to set its **Class defaults**: the 
 and cutting energy at its softest and hardest. **New Material** adds your own material to
 the class picked; it needs only a name.
 
+The window shows the open job's units, so in a metric job type surface speeds in m/min. A
+maker's chart in feet per minute (SFM) × 0.305 gives m/min: 900 SFM is 274 m/min.
+
 The starter numbers are samples that lean slow, not measured data, and the wood cutting
 energies especially are guesses. Change any of them to suit your bits and stock.
 
 ## Which material a toolpath cuts
 
-A toolpath cuts the material of the layers its vectors are on; across layers of different
-materials it takes the slowest of them. A layer that names a class (Wood) cuts as that
-class's slowest material; an old class name (Hardwoods, Acrylics) cuts as the class it
-became. If any of its vectors is on a layer that names no material, the
-toolpath keeps the bit's own feed and speed. A toolpath over the 3D model uses Job Setup's
-material. A job where nothing names a material keeps the Bit Library's active material, as
-before.
+Name the board once, in [Job Setup](help:job_setup) ▸ Material: every layer uses it, and so
+does a toolpath over the 3D model. A layer cut from something else names its own in
+[Layer Properties](help:layer_properties). Across layers of different materials a toolpath
+takes the slowest of them. A layer that names a class (Wood) cuts as that class's slowest
+material; an old class name (Hardwoods, Acrylics) cuts as the class it became.
+
+With Job Setup left empty, a vector on a layer that names no material keeps the bit's own
+feed and speed. Those may be **faster** than the material can take, so name it. A job where
+nothing names a material keeps the Bit Library's active material, as before.
+
+## Try a bit and a material
+
+**Edit ▸ Options ▸ Feeds and Speeds** shows what any bit cuts any material with, a bar for
+each material to compare them, and which material the numbers are for. All the numbers above
+can be changed there too: see [Changing settings](help:settings).
+
+## The safe zone chart
+
+On the same page, a chart shows the feed across and the spindle speed up. Each dot is a
+material; click one to try it.
+
+![Feeds and Speeds with the safe zone for a 1/4 in bit in hard maple, the woods as dots along the target chip load](pictures/options-feeds.png)
+
+- **The hatched zone** is where the chips are the right size for the material tried, at a
+  speed and feed your machine can reach. Above and left of it the chips are too thin, which
+  rubs and burns. Below and right of it they are too thick, which can break the bit.
+- **The line of long and short dashes** is the bit's target chip load in that material. The zone's sides are the
+  bit's **Thinnest** and **Thickest**.
+- **A hollow dot** has no surface speed of its own: its hardness places it in its class.
+- **The small square** under the material tried is where the safety margin leaves it: what the
+  toolpath gets.
+- **The dotted line**, when it shows, is where the spindle runs out of power at the bit's depth
+  per pass. Right of it, each pass is made shallower.
+
+The zone is for one material. Another may take thicker or thinner chips, so its dot can sit
+outside: click it to see its own zone. What is too far off to show, such as the machine's
+fastest feed, is said under the chart.
 
 ## A bit's nudges
 

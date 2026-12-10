@@ -41,6 +41,20 @@ pub(super) fn chip_load(ui: &mut egui::Ui, tool: &mut Tool) {
         "How thick a chip each flute takes: the bit maker's figure. Feeds by material start \
          from it for every material, so one number serves them all"
     ));
+    let mut chips = [tool.chip_target, tool.chip_min, tool.chip_max];
+    chip_fields(ui, &mut chips, tool.units, [cut.chip_target, least, most]);
+    [tool.chip_target, tool.chip_min, tool.chip_max] = chips;
+    nudges(ui, tool);
+}
+
+/// A bit's chip loads (target, thinnest and thickest, mm), `taken` being what each is taken
+/// as while not set. Also on the Feeds and Speeds settings page.
+pub(crate) fn chip_fields(
+    ui: &mut egui::Ui,
+    [target, least, most]: &mut [f64; 3],
+    units: Units,
+    taken: [f64; 3],
+) {
     egui::Grid::new("tool_chip_load")
         .num_columns(3)
         .show(ui, |ui| {
@@ -49,42 +63,23 @@ pub(super) fn chip_load(ui: &mut egui::Ui, tool: &mut Tool) {
                     "The chip load the bit is made for, from its maker's chart for wood. Not set: \
                  what its own feed and spindle speed give"
                 ));
-            chip(
-                ui,
-                "Target chip load",
-                &mut tool.chip_target,
-                tool.units,
-                cut.chip_target,
-            );
+            chip(ui, "Target chip load", target, units, taken[0]);
             ui.end_row();
             ui.label(powerwhittle_i18n::t!("Thinnest"))
                 .on_hover_hint(powerwhittle_i18n::t!(
                     "The thinnest chip it may cut: thinner rubs and burns rather than cuts. Not \
                  set: half the target"
                 ));
-            chip(
-                ui,
-                "Thinnest chip load",
-                &mut tool.chip_min,
-                tool.units,
-                least,
-            );
+            chip(ui, "Thinnest chip load", least, units, taken[1]);
             ui.end_row();
             ui.label(powerwhittle_i18n::t!("Thickest"))
                 .on_hover_hint(powerwhittle_i18n::t!(
                     "The thickest chip it may cut: thicker strains or breaks the bit. Not set: \
                  one and a half times the target"
                 ));
-            chip(
-                ui,
-                "Thickest chip load",
-                &mut tool.chip_max,
-                tool.units,
-                most,
-            );
+            chip(ui, "Thickest chip load", most, units, taken[2]);
             ui.end_row();
         });
-    nudges(ui, tool);
 }
 
 /// The bit's nudges from cut results, each with its last result and Undo.

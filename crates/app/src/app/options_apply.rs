@@ -5,6 +5,7 @@
 use super::CutCraftApp;
 use crate::options::Options;
 use eframe::egui;
+use powerwhittle_tool_database::feeds_page::FeedsPage;
 
 #[cfg(test)]
 pub(super) use powerwhittle_bug_report::unapplied::{ALL_APPLIED, ASK, NOT_APPLIED};
@@ -25,13 +26,16 @@ impl CutCraftApp {
     /// There are changes in the Options window that Apply hasn't used yet.
     pub(super) fn options_dirty(&self) -> bool {
         self.options_editor.window.dirty()
+            || (self.options_editor.feeds.as_ref()).is_some_and(FeedsPage::dirty)
     }
 
-    /// Uses the changes waiting in the Options window, and keeps them.
-    fn apply_options(&mut self, ctx: &egui::Context) {
+    /// Uses the changes waiting in the Options window, and keeps them. False when some must
+    /// wait (Feeds and Speeds' while a window with the same numbers is open).
+    fn apply_options(&mut self, ctx: &egui::Context) -> bool {
         if let Some(edited) = self.options_editor.window.take_changes() {
             self.options_changed(ctx, edited);
         }
+        self.apply_feeds_page()
     }
 
     fn close_options(&mut self) {
@@ -44,7 +48,9 @@ impl CutCraftApp {
     /// box, as Close).
     pub(super) fn options_button(&mut self, ctx: &egui::Context, button: Button) {
         match button {
-            Button::Apply => self.apply_options(ctx),
+            Button::Apply => {
+                self.apply_options(ctx);
+            }
             Button::Close if self.options_dirty() => self.options_editor.window.closing = true,
             Button::Cancel | Button::Close => self.close_options(),
         }
@@ -54,8 +60,12 @@ impl CutCraftApp {
     pub(super) fn options_answer(&mut self, ctx: &egui::Context, answer: Answer) {
         match answer {
             Answer::ApplyAndClose => {
-                self.apply_options(ctx);
-                self.close_options();
+                if self.apply_options(ctx) {
+                    self.close_options();
+                } else {
+                    // what could not be applied is still there, the status bar saying why
+                    self.options_editor.window.closing = false;
+                }
             }
             Answer::Discard => self.close_options(),
             Answer::KeepEditing => self.options_editor.window.closing = false,

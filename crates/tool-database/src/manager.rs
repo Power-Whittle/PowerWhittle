@@ -13,6 +13,7 @@ use powerwhittle_core::toolpath::{
 use std::collections::BTreeMap;
 mod chip_load;
 mod form;
+pub(crate) use chip_load::chip_fields;
 pub use form::*;
 
 /// The window's share of the screen when it first opens.
