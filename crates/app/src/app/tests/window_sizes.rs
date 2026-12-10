@@ -152,7 +152,7 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/entry.rs", "entry_window", |h| {
         form_window(h, "profile_toolpath", FormTab::Movement, "edit_entry");
     }),
-    window!("app/src/app/first_run.rs", "first_run", |h| {
+    window!("app/src/app/first_run/wizard.rs", "first_run", |h| {
         h.invoke("first_run_setup");
     }),
     window!("app/src/app/fit_import.rs", "fit_import_window", |h| {
@@ -182,6 +182,9 @@ const WINDOWS: &[Window] = &[
     }),
     window!("app/src/app/layouts.rs", "find_tool", |h| {
         h.invoke("find_tool");
+    }),
+    window!("app/src/app/new_settings.rs", "new_settings", |h| {
+        h.offer_new_settings("view_3d.cube");
     }),
     window!("app/src/app/options_window.rs", "options", |h| {
         h.invoke("options");
