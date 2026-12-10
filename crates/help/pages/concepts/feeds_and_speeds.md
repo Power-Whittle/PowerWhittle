@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-09
-see-also: tool_database, stepover, check_spindle_range, check_makers_figures, job_setup, layer_properties
+see-also: settings, tool_database, stepover, check_spindle_range, check_makers_figures, job_setup, layer_properties
 ---
 
 # Feeds and speeds by material
@@ -20,8 +20,8 @@ from safe numbers.
 2. Give each bit its **Chip Load** in the [Bit Library](help:tool_database): the bit maker's
    figure for wood, usually on their website (for example 0.05 mm for a 1/8" two-flute bit,
    0.1 mm for a 1/4"). Left empty, the bit's own feed and speed decide it.
-3. Name the material: on each layer (**Layer Properties ▸ Material**) or for the whole job
-   ([Job Setup](help:job_setup) ▸ Material).
+3. Name the material for the whole job ([Job Setup](help:job_setup) ▸ Material). A layer cut
+   from something else names its own (**Layer Properties ▸ Material**).
 4. Pick the bit in a toolpath's form. Its feed, spindle speed and depth per pass come from the
    material, rounded down to whole numbers, and its plunge rate comes down with the feed
    (never above the bit's own). Feeds you typed for that very material in the Bit Library
@@ -75,13 +75,21 @@ energies especially are guesses. Change any of them to suit your bits and stock.
 
 ## Which material a toolpath cuts
 
-A toolpath cuts the material of the layers its vectors are on; across layers of different
-materials it takes the slowest of them. A layer that names a class (Wood) cuts as that
-class's slowest material; an old class name (Hardwoods, Acrylics) cuts as the class it
-became. If any of its vectors is on a layer that names no material, the
-toolpath keeps the bit's own feed and speed. A toolpath over the 3D model uses Job Setup's
-material. A job where nothing names a material keeps the Bit Library's active material, as
-before.
+Name the board once, in [Job Setup](help:job_setup) ▸ Material: every layer uses it, and so
+does a toolpath over the 3D model. A layer cut from something else names its own in
+[Layer Properties](help:layer_properties). Across layers of different materials a toolpath
+takes the slowest of them. A layer that names a class (Wood) cuts as that class's slowest
+material; an old class name (Hardwoods, Acrylics) cuts as the class it became.
+
+With Job Setup left empty, a vector on a layer that names no material keeps the bit's own
+feed and speed. Those may be **faster** than the material can take, so name it. A job where
+nothing names a material keeps the Bit Library's active material, as before.
+
+## Try a bit and a material
+
+**Edit ▸ Options ▸ Feeds and Speeds** shows what any bit cuts any material with, a bar for
+each material to compare them, and which material the numbers are for. All the numbers above
+can be changed there too: see [Changing settings](help:settings).
 
 ## A bit's nudges
 

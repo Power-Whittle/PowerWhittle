@@ -1,6 +1,6 @@
 ---
 reviewed: 2026-12-09
-see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
+see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
 # Changing settings
@@ -67,6 +67,39 @@ opens. Left off, PowerWhittle opens straight to a blank job and New makes anothe
 
 **Reset to defaults** on this page puts back PowerWhittle's own starting job: 600 × 400 × 20 mm,
 single sided, Z zero on top, X0 Y0 at the bottom left.
+
+## Feeds and Speeds: what each bit cuts each material with
+
+The **Feeds and Speeds** page shows what a toolpath would cut with, before you make one, and
+holds every number that is worked out from in one place.
+
+![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, then a bar for each wood](pictures/options-feeds.png)
+
+1. Under **Try it**, pick a **Bit** and a **Material**. The feed, spindle speed, plunge,
+   depth per pass and chip load are what a toolpath gets.
+2. Set **Cut depth** to see how many passes the whole cut takes.
+3. Read the line under it: it says which material the numbers are for. **No material** uses the
+   one picked in the Bit Library, if there is one. In orange, the line says no material is
+   known and the bit's own feeds are used, which may be too fast for a hard material: name the
+   material in [Job Setup](help:job_setup).
+4. Under **Materials**, pick a class (Wood, Metals, Plastics, Composites) to see how fast the
+   bit cuts each of its materials. Click one to try it.
+
+A line starting with • under the results says what held the numbers back, such as the spindle's
+fastest speed.
+
+You can stop there. To change a number, open **Numbers** for a material's, or use **Class
+defaults**, **Safety margin**, **This bit's chip load** and **Machine** below. The results
+change as you type, and nothing is kept until you press **Apply**. What each number means is
+in [Feeds and speeds by material](help:feeds_and_speeds).
+
+They are the same numbers as in the Materials Library, the Bit Library and Machine
+Configuration, so while one of those windows is open the page waits: close it first.
+Toolpaths already made keep their feeds: to use the new numbers in one, open it and pick its
+bit again.
+
+**Reset to defaults** on this page puts back PowerWhittle's own materials, class defaults and
+safety margin. Materials you added, your bits and your machine stay as they are.
 
 ## Performance: keeping the computer responsive
 

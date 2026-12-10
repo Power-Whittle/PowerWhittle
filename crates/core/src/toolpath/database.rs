@@ -294,7 +294,7 @@ impl ToolDatabase {
     }
 
     /// The active material, as a pick: none when there is none.
-    pub(crate) fn active_pick(&self) -> crate::feeds_speeds::Pick {
+    pub fn active_pick(&self) -> crate::feeds_speeds::Pick {
         use crate::feeds_speeds::Pick;
         if self.material.is_empty() {
             Pick::None

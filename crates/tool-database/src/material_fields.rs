@@ -57,23 +57,29 @@ fn own_or_class(
     changed
 }
 
-/// A material's surface speed, chip factor and cutting energy, as rows of a two-column grid;
-/// `cut` is what it cuts as now (its class's values where it gives none).
-pub fn cutting_fields(ui: &mut egui::Ui, m: &mut Material, cut: Option<&MaterialCut>) {
-    let (sfm, energy) = cut.map_or((0.0, 0.0), |c| (c.sfm, c.energy));
+fn speed_name(ui: &mut egui::Ui) {
     ui.label(powerwhittle_i18n::t!("Surface speed"))
         .on_hover_hint(powerwhittle_i18n::t!(
             "How fast the bit's edge moves through it, feet per minute: it sets the spindle \
              speed for each bit size. Left to its class, it is placed between the class's \
              softest and hardest by its hardness"
         ));
+}
+
+fn speed_field(ui: &mut egui::Ui, m: &mut Material, cut: Option<&MaterialCut>) {
+    let sfm = cut.map_or(0.0, |c| c.sfm);
     own_or_class(ui, "Surface speed", &mut m.sfm, sfm, (5.0, 0, " ft/min"));
-    ui.end_row();
+}
+
+fn factor_name(ui: &mut egui::Ui) {
     ui.label(powerwhittle_i18n::t!("Chip factor"))
         .on_hover_hint(powerwhittle_i18n::t!(
             "What each bit's target chip load is multiplied by for this material: 1 for wood, \
              less for metals (a thinner chip), more for foam"
         ));
+}
+
+fn factor_field(ui: &mut egui::Ui, m: &mut Material) {
     ui.add(
         Number::new(&mut m.chip_factor)
             .speed(0.01)
@@ -82,12 +88,18 @@ pub fn cutting_fields(ui: &mut egui::Ui, m: &mut Material, cut: Option<&Material
             .prefix("× ")
             .name("Chip factor"),
     );
-    ui.end_row();
+}
+
+fn energy_name(ui: &mut egui::Ui) {
     ui.label(powerwhittle_i18n::t!("Cutting energy"))
         .on_hover_hint(powerwhittle_i18n::t!(
             "The energy to cut away a cubic millimetre, J/mm³: how much spindle power a cut \
              needs. Only matters when the spindle is small for the cut, which is rare in wood"
         ));
+}
+
+fn energy_field(ui: &mut egui::Ui, m: &mut Material, cut: Option<&MaterialCut>) {
+    let energy = cut.map_or(0.0, |c| c.energy);
     own_or_class(
         ui,
         "Cutting energy",
@@ -95,7 +107,34 @@ pub fn cutting_fields(ui: &mut egui::Ui, m: &mut Material, cut: Option<&Material
         energy,
         (0.001, 3, " J/mm³"),
     );
+}
+
+/// A material's surface speed, chip factor and cutting energy, as rows of a two-column grid;
+/// `cut` is what it cuts as now (its class's values where it gives none).
+pub fn cutting_fields(ui: &mut egui::Ui, m: &mut Material, cut: Option<&MaterialCut>) {
+    speed_name(ui);
+    speed_field(ui, m, cut);
     ui.end_row();
+    factor_name(ui);
+    factor_field(ui, m);
+    ui.end_row();
+    energy_name(ui);
+    energy_field(ui, m, cut);
+    ui.end_row();
+}
+
+/// The headings of [`cutting_cells`], three cells of a table's first row.
+pub fn headings(ui: &mut egui::Ui) {
+    speed_name(ui);
+    factor_name(ui);
+    energy_name(ui);
+}
+
+/// The same fields as [`cutting_fields`], as three cells of the material's row in a table.
+pub fn cutting_cells(ui: &mut egui::Ui, m: &mut Material, cut: Option<&MaterialCut>) {
+    speed_field(ui, m, cut);
+    factor_field(ui, m);
+    energy_field(ui, m, cut);
 }
 
 /// A class's defaults: surface speed and cutting energy at its softest and hardest.
