@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-09
 see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -134,6 +134,10 @@ The other windows that hold settings work the same way:
   and **4th axis** if it has a rotary. The [laser toolpaths](help:laser_cut_fill_toolpath)
   and the [rotary toolpaths](help:rotary_machining_toolpath) show on the Toolpaths page only
   for a machine that has them, so a machine without them has fewer tools to wade through.
+- In **Machine Configuration ▸ Limits**, **Spindle power** (kW, with horsepower beside it)
+  and **Rated speed** tell [feeds and speeds by material](help:feeds_and_speeds) how much
+  your spindle can take; the **Spindle** slowest and fastest keep its speeds in range. 0 is
+  not given, and a safe value is assumed.
 - Closing any of them with its own close box while changes wait asks **Apply your
   changes?** first, just as Options does.
 

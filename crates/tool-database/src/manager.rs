@@ -11,6 +11,7 @@ use powerwhittle_core::toolpath::{
     CATALOGUES, CuttingData, RateUnits, Tool, ToolDatabase, ToolShape,
 };
 use std::collections::BTreeMap;
+mod chip_load;
 mod form;
 pub use form::*;
 
@@ -93,8 +94,10 @@ pub struct Manager {
     pub lasers: Option<bool>,
     index: crate::search::SearchIndex,
     /// The Materials Library: its materials are offered as the active material, and a
-    /// bit's feeds for their class are placed by their hardness.
+    /// bit's feeds for one are worked out from it (feeds and speeds by material).
     pub library: powerwhittle_core::material_library::MaterialLibrary,
+    /// The active machine's spindle and feed limits, which those feeds stay inside.
+    pub spindle: powerwhittle_core::feeds_speeds::SpindleLimits,
     /// What a button inside the window asked for this frame (Materials Library…).
     pending: Option<Outcome>,
     /// The tools renamed since it opened, first name to the name now.
@@ -313,6 +316,7 @@ impl Manager {
             lasers: None,
             index: crate::search::SearchIndex::default(),
             library: powerwhittle_core::material_library::MaterialLibrary::starter(),
+            spindle: powerwhittle_core::feeds_speeds::SpindleLimits::default(),
             pending: None,
             followed: None,
             renames: vec![],
@@ -1144,7 +1148,7 @@ impl Manager {
                     (&groups, name_formats),
                     (look, loaded, &taken),
                     &material,
-                    Some(&self.library),
+                    Some((&self.library, self.spindle)),
                 );
                 let name = self.draft.tools[i].name.clone();
                 self.note_rename(&before, &name);
@@ -1296,7 +1300,7 @@ impl Manager {
                 (&groups, &mut formats),
                 (look, None, &[]),
                 &material,
-                Some(&self.library),
+                Some((&self.library, self.spindle)),
             );
         });
         if copy {

@@ -556,7 +556,7 @@ fn library(
             let share = 100.0 * (ours - makers).abs() / makers;
             let way = if ours > makers { "above" } else { "below" };
             changed.push(format!(
-                "{what} of {} is {share:.0}% {way} the maker's {}",
+                "{what} of {} is {share:.0}% {way} the {} picking it gives",
                 shown(ours),
                 shown(makers)
             ));
@@ -577,9 +577,10 @@ fn library(
         found.push(Finding::warning(
             Check::MakersFigures,
             format!(
-                "{name}: {}'s {}. Faster than the maker says can break the bit; slower can \
-                 rub and burn the wood. If you did not mean to change them, pick the bit \
-                 again with the toolpath's Select… to put {maker}'s figures back",
+                "{name}: {}'s {}. Faster than {maker}'s figures, or the feeds worked out \
+                 from them for the material, can break the bit; slower can rub and burn the \
+                 wood. If you did not mean to change them, pick the bit again with the \
+                 toolpath's Select… to put them back",
                 tool.name,
                 changed.join("; ")
             ),
