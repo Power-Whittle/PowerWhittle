@@ -71,6 +71,9 @@ pub struct FeedsPage {
     pub pick: Pick,
     /// The tester's cut depth, mm.
     pub cut_depth: f64,
+    /// How far apart the tester's passes are, as a fraction of the bit's width: 1 for a cut of
+    /// its whole width.
+    pub stepover: f64,
     /// The table of each material's numbers starts open.
     pub numbers: bool,
     /// The name being typed for a new material.
@@ -107,6 +110,7 @@ impl FeedsPage {
                 .map_or_else(String::new, |t| t.name.clone()),
             pick,
             cut_depth: 0.0,
+            stepover: 1.0,
             numbers: false,
             new_material: String::new(),
         }
@@ -244,6 +248,11 @@ impl FeedsPage {
         }
     }
 
+    /// The stepover the feeds are worked out at; `None` for a cut of the bit's whole width.
+    fn step(&self) -> Option<f64> {
+        (self.stepover < 1.0).then_some(self.stepover)
+    }
+
     /// What the tester's bit cuts its material with, by this page's numbers: the same as
     /// picking the bit for a toolpath on that material gives once they are applied.
     pub fn test(&self, tools: &ToolDatabase, limits: SpindleLimits) -> Option<Tested> {
@@ -255,8 +264,8 @@ impl FeedsPage {
         let active = self.pick == Pick::None && standing_in != Pick::None;
         let pick = if active { &standing_in } else { &self.pick };
         Some(Tested {
-            tool: bit.for_pick(pick, &self.library, spindle),
-            why: bit.recommend(pick, &self.library, spindle, depth),
+            tool: bit.for_pick_at(pick, &self.library, spindle, self.step()),
+            why: bit.recommend_at(pick, &self.library, spindle, depth, self.step()),
             source: FeedsSource {
                 from: bit.feeds_from(pick, &self.library, spindle),
                 active,
@@ -273,7 +282,7 @@ impl FeedsPage {
         let spindle = self.limits(limits);
         let held = |name: &str| {
             let pick = Pick::Materials(vec![name.to_owned()]);
-            let why = bit.recommend(&pick, &self.library, spindle, None);
+            let why = bit.recommend_at(&pick, &self.library, spindle, None, self.step());
             (why.limits.iter()).any(|l| matches!(l, Limit::RpmAtMax | Limit::RpmAtMin))
         };
         let materials = self.library.in_class(self.class);
@@ -292,7 +301,7 @@ impl FeedsPage {
             .into_iter()
             .map(|m| {
                 let pick = Pick::Materials(vec![m.name.clone()]);
-                let feed = bit.for_pick(&pick, &self.library, spindle).feed_rate;
+                let feed = (bit.for_pick_at(&pick, &self.library, spindle, self.step())).feed_rate;
                 (m.name.clone(), feed)
             })
             .collect()

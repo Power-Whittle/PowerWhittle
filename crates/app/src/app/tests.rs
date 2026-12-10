@@ -23,6 +23,7 @@ mod drawing;
 mod favourites_bar;
 mod feeds_page;
 mod form_buttons;
+mod form_feeds;
 mod help_pages;
 mod how_to;
 mod interface;

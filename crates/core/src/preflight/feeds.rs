@@ -1,10 +1,10 @@
 //! Each toolpath's feeds and speeds against the material it cuts: whether that material is
 //! known at all, and whether the chip and the spindle's power suit it.
 
-use super::{Check, Finding, Limits};
+use super::{Check, Finding, Limits, MAKERS_SHARE};
 use crate::document::Units;
 use crate::toolpath::{MoveKind, Toolpath};
-use crate::toolpath_feeds::{Allowed, Unsure};
+use crate::toolpath_feeds::{Allowed, Judged, Unsure};
 
 /// How far past what the material allows a chip load or the power may be before it is said,
 /// as a share: feeds and speeds are rounded to whole numbers.
@@ -134,6 +134,87 @@ fn power(toolpath: &Toolpath, allowed: &Allowed, found: &mut Vec<Finding>) {
                  gives {available:.0} W at {:.0} rpm, so it may slow down or stall. Open the \
                  toolpath and press Use These Feeds, or cut less deep on each pass",
                 toolpath.name, allowed.material, tool.spindle_speed
+            ),
+        ));
+    }
+}
+
+/// Whether each bit is from a maker's catalogue, and its feeds and speeds near the maker's
+/// figures, as the Bit Library has them ([`Limits::library`]).
+pub(super) fn library(
+    toolpath: &Toolpath,
+    limits: &Limits,
+    judged: Option<&Judged>,
+    units: crate::document::Units,
+    found: &mut Vec<Finding>,
+) {
+    let Some(library) = &limits.library else {
+        return;
+    };
+    let (name, tool) = (&toolpath.name, &toolpath.tool);
+    let compared = match judged {
+        Some(judged) => judged.compared.as_ref(),
+        None => library.get(&tool.name),
+    };
+    let Some(listed) = compared else {
+        found.push(Finding::warning(
+            Check::GenericTool,
+            format!(
+                "{name}: {} is not in the Bit Library, so its feeds and speeds cannot be \
+                 compared with a maker's figures. Pick the bit with the toolpath's Select…, \
+                 or add it to the Bit Library",
+                tool.name
+            ),
+        ));
+        return;
+    };
+    let maker = listed.manufacturer.trim();
+    if maker.is_empty() {
+        found.push(Finding::warning(
+            Check::GenericTool,
+            format!(
+                "{name}: {} is a generic bit, not one from a maker's catalogue, so its feeds \
+                 and speeds are starting values, not figures made for your bit. Watch the \
+                 first cut with a hand near the stop button, or pick your own bit from a \
+                 maker's catalogue in the Bit Library",
+                tool.name
+            ),
+        ));
+        return;
+    }
+    let mut changed = vec![];
+    let mut compare = |what: &str, ours: f64, makers: f64, shown: &dyn Fn(f64) -> String| {
+        if makers > 0.0 && (ours - makers).abs() > makers * MAKERS_SHARE {
+            let share = 100.0 * (ours - makers).abs() / makers;
+            let way = if ours > makers { "above" } else { "below" };
+            changed.push(format!(
+                "{what} of {} is {share:.0}% {way} the {} picking it gives",
+                shown(ours),
+                shown(makers)
+            ));
+        }
+    };
+    let rate = |v: f64| units.feed(v, 0);
+    compare("feed rate", tool.feed_rate, listed.feed_rate, &rate);
+    compare("plunge rate", tool.plunge_rate, listed.plunge_rate, &rate);
+    if toolpath.power.is_empty() {
+        compare(
+            "spindle speed",
+            tool.spindle_speed,
+            listed.spindle_speed,
+            &|v| format!("{v:.0} rpm"),
+        );
+    }
+    if !changed.is_empty() {
+        found.push(Finding::warning(
+            Check::MakersFigures,
+            format!(
+                "{name}: {}'s {}. Faster than {maker}'s figures, or the feeds worked out \
+                 from them for the material, can break the bit; slower can rub and burn the \
+                 wood. If you did not mean to change them, pick the bit again with the \
+                 toolpath's Select… to put them back",
+                tool.name,
+                changed.join("; ")
             ),
         ));
     }

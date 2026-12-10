@@ -10,6 +10,7 @@ mod bit_library;
 mod checks;
 mod feeds_page;
 mod files;
+mod form_feeds;
 mod help;
 mod interface;
 mod job;

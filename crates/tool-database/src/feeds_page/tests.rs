@@ -127,7 +127,9 @@ fn the_tester_gives_what_picking_the_bit_for_a_toolpath_gives() {
     ] {
         page.pick = pick.clone();
         let tested = page.test(&tools, LIMITS).unwrap();
-        let picked = tools.pick_in(&page.bit, Some(&pick), &lib, LIMITS, None).unwrap();
+        let picked = tools
+            .pick_in(&page.bit, Some(&pick), &lib, LIMITS, None)
+            .unwrap();
         assert_eq!(tested.tool, picked, "{pick:?}");
         let source = tools.feeds_source(&page.bit, Some(&pick), &lib, LIMITS);
         assert_eq!(Some(tested.source), source, "{pick:?}");

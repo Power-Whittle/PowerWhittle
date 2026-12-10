@@ -46,6 +46,26 @@ fn the_tried_material_lands_in_its_zone_and_its_square_is_what_the_toolpath_gets
 }
 
 #[test]
+fn a_thin_stepover_feeds_faster_and_the_tried_material_stays_in_its_zone() {
+    for name in ["Hard Maple", "Brass", "Nylon", "MDF"] {
+        let (mut page, tools) = page(name);
+        let whole = page.test(&tools, LIMITS).unwrap().why;
+        // half the width or more: the chips are as thick as in a full-width cut
+        page.stepover = 0.5;
+        let half = page.test(&tools, LIMITS).unwrap().why;
+        assert!((half.feed - whole.feed).abs() < 1e-6, "{name}");
+        page.stepover = 0.1;
+        let thin = page.test(&tools, LIMITS).unwrap().why;
+        assert!(thin.feed > whole.feed, "{name}");
+        let zone = page.zone(&tools, LIMITS).unwrap();
+        let dot = zone.dots.iter().find(|d| d.name == name).unwrap();
+        assert!((dot.feed - thin.feed).abs() < 1e-9, "{name}");
+        assert!(inside(&zone, dot.feed, dot.rpm), "{name}");
+        assert!(inside(&zone, dot.feed, dot.rpm_after), "{name} after");
+    }
+}
+
+#[test]
 fn the_zone_is_cut_off_by_the_machines_speeds_and_its_fastest_feed() {
     let (page, tools) = page("Hard Maple");
     let open = page.zone(&tools, LIMITS).unwrap();

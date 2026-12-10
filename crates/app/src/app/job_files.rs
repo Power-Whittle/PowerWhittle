@@ -279,8 +279,10 @@ impl CutCraftApp {
                 made: None,
                 note: None,
                 brief: false,
+                feeds: super::form_feeds::Filled::default(),
                 tabs: super::form_tab_strip::Shown::default(),
             });
+            self.fill_form_feeds();
             // a form shows in its page, so bring an auto-hidden page out
             if self.pages.shown(page) == Shown::Hidden {
                 self.pages.open(page);

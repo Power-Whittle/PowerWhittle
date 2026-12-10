@@ -27,6 +27,9 @@ impl CutCraftApp {
             self.way_picker(ui);
         }
         self.note_changed_settings(ui.ctx());
+        self.follow_form_feeds();
+        let fed = self.form_feeds();
+        let feeds_ask = std::cell::RefCell::new(None);
         let reach = self.form_reach();
         let room = self.placement_room();
         let Some(open) = &mut self.form else { return };
@@ -46,6 +49,7 @@ impl CutCraftApp {
         let list_ask = std::cell::RefCell::new(None);
         let listed = std::cell::Cell::new(false);
         let tools = &self.tools;
+        let materials = &self.materials;
         let doc = &self.doc;
         // the Vector Selector's Select them, pressed: its settings
         let select_picked = std::cell::RefCell::new(None);
@@ -111,6 +115,11 @@ impl CutCraftApp {
                 if let Some(ask) = ask {
                     *list_ask.borrow_mut() = Some((super::ToolList::of_key(key), ask));
                 }
+                if key == "tools"
+                    && let Some(fed) = &fed
+                {
+                    *feeds_ask.borrow_mut() = super::form_feeds::show(ui, fed, materials);
+                }
                 return;
             }
             ui.group(|ui| {
@@ -123,6 +132,9 @@ impl CutCraftApp {
                     listed.get()
                         | super::bit_limits::stepover_rows(ui, form_id, params, tools, units),
                 );
+                if let Some(fed) = &fed {
+                    *feeds_ask.borrow_mut() = super::form_feeds::show(ui, fed, materials);
+                }
                 if let Some(line) = &reach {
                     super::reach::show(ui, line);
                 }
@@ -190,6 +202,9 @@ impl CutCraftApp {
                     }
                 }
             }
+        }
+        if let Some(ask) = feeds_ask.into_inner() {
+            self.feeds_asked(ask);
         }
         if let Some((which, ask)) = list_ask.into_inner() {
             self.ask_listed(ui.ctx(), which, ask);
@@ -303,6 +318,9 @@ impl CutCraftApp {
                             serde_json::to_value(&s.clearing).expect("tools serialize");
                         form.dirty = true;
                         form.suggested = Some(note.clone());
+                        for bit in &s.clearing {
+                            app.note_fed(bit);
+                        }
                         app.status.set_message(&note);
                     }
                     Err(e) => form.suggested = Some(tr!("clearing-suggest-failed", error = e)),

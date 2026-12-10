@@ -9,6 +9,8 @@ feeds-try-bit = Bit
 feeds-try-material = Material
 feeds-try-depth = Cut depth
     .tooltip = How deep the whole cut goes, to see how many passes it takes. 0 leaves it out
+feeds-try-stepover = Stepover
+    .tooltip = How far apart the passes of a pocket are, as a share of the bit's width. Under half its width the chips get thinner, so the bit can feed faster. Leave it at 100 % for a cut as wide as the bit, such as a profile
 feeds-try-none = No material
 feeds-try-class = { $class } (any)
 feeds-try-no-bit = Pick a bit. If the list is empty, add one to My Bits in the Bit Library
@@ -90,3 +92,37 @@ feeds-machine-power = Power
 feeds-machine-rated = Full power at
 feeds-page-applied = Feeds and speeds saved
 feeds-page-not-applied = Feeds and Speeds changes not applied yet: close the Bit Library, Materials Library and Machine Configuration windows first, then press Apply again
+
+# Under the bit on a toolpath's form
+form-feeds-layers = { $count ->
+    [one] Layer { $layers } has no material
+   *[other] Layers { $layers } have no material
+}: using this bit's own feeds and speeds
+form-feeds-pick = Pick Material…
+    .tooltip = What you are cutting. It is named in Job Setup (or on the layer that named one PowerWhittle doesn't know), and this bit's feeds and speeds are worked out for it
+form-feeds-now = This toolpath has other feeds. Picked now, this bit gets { $feed } at { $speed } rpm, { $depth } a pass
+form-feeds-use = Use These Feeds
+    .tooltip = Gives this toolpath's bits the feeds and speeds for its material. Press Calculate after
+form-feeds-used = Feeds and speeds for the material set. Press Calculate to use them
+form-feeds-material-set = Material set to { $material }. Press Calculate to use its feeds and speeds
+
+form-feeds-how = How did it cut { $material }?
+    .tooltip = After cutting this toolpath, press what you saw. The bit remembers it for this material, and its feed changes a little next time
+form-feeds-burn = Burn marks or dust
+    .tooltip = The chips were too thin, so the bit rubbed. Each tooth takes 10% more from now on
+form-feeds-chatter = Chatter, tear-out or bogging
+    .tooltip = The chips were too thick: the bit shook, tore the edge or slowed the spindle. Each tooth takes 10% less from now on
+form-feeds-clean = Clean cut
+    .tooltip = Keeps these numbers, marked as proven for this bit and material
+form-feeds-undo = Undo Last Result
+    .tooltip = Takes back the last result you gave for this bit and material
+form-feeds-not-cut-yet = Press Calculate, cut it, then say how it went
+form-feeds-blocked = Close the Bit Library, Materials Library and Machine Configuration windows first: they hold the same numbers
+form-feeds-is-proven = Proven: you had a clean cut with these numbers
+form-feeds-moved = Chip load { $moved }% from your cut results
+form-feeds-faster = Feeding faster in { $material }, for thicker chips. Press Calculate to use it
+form-feeds-slower = Feeding slower in { $material }, for thinner chips. Press Calculate to use it
+form-feeds-proven = { $bit } marked as proven in { $material }
+form-feeds-undone = Last cut result for { $material } taken back. Press Calculate to use the feeds from before it
+form-feeds-held-fast = { $bit } is already fed as fast as it or the machine allows here. Check it is sharp, or use a bit with fewer flutes
+form-feeds-held-slow = { $bit } is already fed as slowly as it can be without rubbing. Try a shallower pass, or hold the work and the bit more firmly

@@ -371,6 +371,8 @@ impl CutCraftApp {
             });
             form.params = params;
             form.editing = Some(id);
+            // it keeps the feeds it was made with until told to take new ones
+            form.feeds = super::form_feeds::Filled::default();
         }
     }
 
