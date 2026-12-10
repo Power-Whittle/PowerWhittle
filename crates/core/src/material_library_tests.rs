@@ -342,3 +342,40 @@ fn a_toolpath_s_feeds_are_whole_numbers_for_a_full_width_cut_with_the_plunge_in_
     let tool = slow.for_pick(&one("Balsa"), &lib, SPINDLE);
     assert!(tool.plunge_rate <= 500.0);
 }
+
+#[test]
+fn the_checks_compare_a_worked_out_feed_with_what_picking_the_bit_gives() {
+    let lib = MaterialLibrary::starter();
+    let mut db = crate::toolpath::ToolDatabase::default();
+    db.catalogues.push("Makers/Acme".into());
+    let maker = Tool {
+        name: "Bit".into(),
+        group: "Makers/Acme".into(),
+        manufacturer: "Acme".into(),
+        ..bit()
+    };
+    // my copy, with the chip load the help asks for: its feeds differ from the catalogue's
+    let mine = Tool {
+        group: String::new(),
+        chip_target: 0.08,
+        ..maker.clone()
+    };
+    db.tools.push(maker);
+    db.tools.push(mine);
+    let maple = one("Hard Maple");
+    let picked = db.pick_in("Bit", Some(&maple), &lib, SPINDLE).unwrap();
+    let compared = db
+        .compared_with("Bit", Some(&maple), &lib, SPINDLE)
+        .unwrap();
+    assert!((compared.feed_rate - picked.feed_rate).abs() < 1e-9);
+    assert!((compared.spindle_speed - picked.spindle_speed).abs() < 1e-9);
+    assert!((compared.plunge_rate - picked.plunge_rate).abs() < 1e-9);
+    // still the maker's bit, for the checks of who made it
+    assert_eq!(compared.manufacturer, "Acme");
+    // with no material, the maker's own figures, as before
+    let own = db
+        .compared_with("Bit", Some(&Pick::None), &lib, SPINDLE)
+        .unwrap();
+    assert!((own.feed_rate - 1800.0).abs() < 1e-9);
+    assert!(db.compared_with("Nothing", None, &lib, SPINDLE).is_none());
+}

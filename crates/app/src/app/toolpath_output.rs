@@ -703,23 +703,16 @@ impl CutCraftApp {
         let mut library = std::collections::BTreeMap::new();
         for toolpath in ids.iter().filter_map(|id| self.doc.toolpaths.get(id)) {
             let name = &toolpath.tool.name;
-            // a bit copied in from a maker's catalogue is compared with the catalogue's
-            let catalogue =
-                (self.tools.tools.iter()).find(|t| t.name == *name && self.tools.is_catalogue(t));
-            if let Some(listed) = catalogue.or_else(|| self.tools.get(name)) {
-                // compared with what picking it would give for the material it cuts, so a
-                // feed worked out for that material is not taken for a typing slip
-                // (as the Bit Library's pick does: the active material when none is named)
-                let active = &self.tools.material;
-                let pick = (self.doc.cutting_pick(toolpath.vectors.iter().copied()))
-                    .unwrap_or_else(|| {
-                        if active.is_empty() {
-                            powerwhittle_core::feeds_speeds::Pick::None
-                        } else {
-                            powerwhittle_core::feeds_speeds::Pick::Materials(vec![active.clone()])
-                        }
-                    });
-                let compared = listed.for_pick(&pick, &self.materials, self.spindle_limits());
+            // a bit copied in from a maker's catalogue is compared with the catalogue's,
+            // with the feeds picking it gives for the material it cuts
+            let pick = self.doc.cutting_pick(toolpath.vectors.iter().copied());
+            let compared = (self.tools).compared_with(
+                name,
+                pick.as_ref(),
+                &self.materials,
+                self.spindle_limits(),
+            );
+            if let Some(compared) = compared {
                 library.insert(name.clone(), compared);
             }
         }

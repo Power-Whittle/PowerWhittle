@@ -369,7 +369,12 @@ fn a_bit_s_band_is_for_wood_and_moves_with_each_material_s_chip_factor() {
         chip_factor: 0.35,
         ..wood("Aluminium", 400.0)
     };
-    let r = run(&open, &one("Aluminium"), SPINDLE, std::slice::from_ref(&aluminium));
+    let r = run(
+        &open,
+        &one("Aluminium"),
+        SPINDLE,
+        std::slice::from_ref(&aluminium),
+    );
     assert!(
         !r.limits.contains(&Limit::ChipRaisedToMin),
         "{:?}",

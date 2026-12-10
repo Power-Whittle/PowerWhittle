@@ -298,6 +298,40 @@ impl ToolDatabase {
         self.get(name).map(|t| t.for_pick(pick, library, spindle))
     }
 
+    /// The bit `name` as the checks before cutting compare a toolpath's bit with: the
+    /// maker's catalogue copy when there is one (else My Bits'), cutting `pick` as
+    /// [`Self::pick_in`] does. Where picking the bit works its feeds out for the material,
+    /// those are what Select… gives, so they are compared with, not the catalogue's.
+    pub fn compared_with(
+        &self,
+        name: &str,
+        pick: Option<&crate::feeds_speeds::Pick>,
+        library: &crate::material_library::MaterialLibrary,
+        spindle: crate::feeds_speeds::SpindleLimits,
+    ) -> Option<Tool> {
+        use crate::feeds_speeds::Pick;
+        let catalogue = (self.tools.iter()).find(|t| t.name == name && self.is_catalogue(t));
+        let listed = catalogue.or_else(|| self.get(name))?;
+        let active = if self.material.is_empty() {
+            Pick::None
+        } else {
+            Pick::Materials(vec![self.material.clone()])
+        };
+        let pick = pick.unwrap_or(&active);
+        let mut compared = listed.for_pick(pick, library, spindle);
+        let mine = self.get(name).filter(|t| {
+            let r = t.recommend(pick, library, spindle, None);
+            matches!(r.source, crate::feeds_speeds::Source::Calculated(_))
+        });
+        if let Some(picked) = mine.and_then(|_| self.pick_in(name, Some(pick), library, spindle)) {
+            compared.feed_rate = picked.feed_rate;
+            compared.spindle_speed = picked.spindle_speed;
+            compared.plunge_rate = picked.plunge_rate;
+            compared.pass_depth = picked.pass_depth;
+        }
+        Some(compared)
+    }
+
     /// The copy `name` was, when it is a copy joined into a bit and no tool has the name now.
     pub(super) fn joined_copy(&self, name: &str) -> Option<&crate::tool_copies::JoinedCopy> {
         let copy = self.joined.get(name)?;
