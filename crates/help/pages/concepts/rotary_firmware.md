@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-09
 see-also: post_processor_management, job_setup, save_toolpaths, check_rotary_setup, rotary_machining_toolpath
 ---
 

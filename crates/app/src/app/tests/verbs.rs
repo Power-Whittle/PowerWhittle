@@ -29,6 +29,7 @@ mod unsigned_code;
 mod view_3d;
 mod views;
 mod window;
+mod windows;
 
 /// The test files moved onto the verbs, each with its source: they never reach into the app.
 const THROUGH_THE_HARNESS: [(&str, &str); 35] = [

@@ -312,6 +312,9 @@ impl MachineManager {
     }
 }
 
+/// The narrowest the Controller box gets beside the Firmware choice, points.
+const CONTROLLER_MIN: f32 = 120.0;
+
 /// Name, maker, model, controller, firmware, bed size, Z travel and 4th axis, in a framed
 /// block; no 4th axis on standard GRBL, which has none. `find_firmware`: the warning's link
 /// was clicked, so the Firmware choice is scrolled to and focused.
@@ -333,12 +336,17 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                 // the controller (board) and the firmware it runs, side by side
                 ui.label(powerwhittle_i18n::t!("Controller"));
                 ui.horizontal(|ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut machine.controller)
-                            .desired_width((ui.available_width() - 290.0).max(120.0)),
-                    );
-                    ui.label(powerwhittle_i18n::t!("Firmware"));
-                    firmware(ui, machine, find_firmware);
+                    // laid out from the right, the box taking what is left: a width guessed
+                    // for the firmware is too small at a large text size, and the row then
+                    // widens the window a little more every frame
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        firmware(ui, machine, find_firmware);
+                        ui.label(powerwhittle_i18n::t!("Firmware"));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut machine.controller)
+                                .desired_width(ui.available_width().max(CONTROLLER_MIN)),
+                        );
+                    });
                 });
                 ui.end_row();
                 let (per, unit) = if machine.inches {
