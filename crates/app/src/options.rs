@@ -22,6 +22,8 @@ mod yagni;
 pub use yagni::*;
 mod library;
 pub use library::*;
+mod feeds;
+pub use feeds::*;
 mod modules;
 pub use modules::*;
 
@@ -56,6 +58,12 @@ pub struct Options {
     #[serde(default)]
     #[schemars(title = "Job Defaults", extend("x-section" = true))]
     pub job_defaults: JobDefaults,
+    /// What feeds and speeds by material are worked out from, and what they give for a bit
+    /// and a material: the numbers of the Materials Library, each bit and the machine, in one
+    /// place.
+    #[serde(default)]
+    #[schemars(title = "Feeds and Speeds", extend("x-section" = true))]
+    pub feeds: Feeds,
     #[serde(default)]
     #[schemars(title = "Confirmation Choices", extend("x-section" = true))]
     pub confirmations: Confirmations,
@@ -330,6 +338,7 @@ impl Default for Options {
                 show_tips_at_startup: true,
             },
             job_defaults: JobDefaults::default(),
+            feeds: Feeds::default(),
             confirmations: Confirmations::default(),
             snapping: powerwhittle_core::snap::SnapOptions::default(),
             job_sheet: fmt_create_job_sheet::Style::default(),

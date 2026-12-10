@@ -558,7 +558,8 @@ fn feeds_and_speeds_changed_from_the_makers_figures_are_called_out() {
         .collect();
     assert_eq!(changed.len(), 1, "{found:?}");
     assert!(
-        changed[0].contains("feed rate of 1500 mm/min is 50% above the maker's 1000 mm/min"),
+        changed[0]
+            .contains("feed rate of 1500 mm/min is 50% above the 1000 mm/min picking it gives"),
         "{}",
         changed[0]
     );

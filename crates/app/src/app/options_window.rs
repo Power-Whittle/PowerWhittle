@@ -115,6 +115,11 @@ impl CutCraftApp {
         let yagni_tools = self.yagni_tools();
         let mut yagni_edited = None;
         let web_api_state = self.web_api_state().clone();
+        let on_feeds = fields
+            .get(self.options_editor.page)
+            .is_some_and(|f| f.key == crate::options::FEEDS);
+        let mut feeds = on_feeds.then(|| self.take_feeds_page());
+        let (feeds_limits, feeds_blocked) = (self.spindle_limits(), self.feeds_page_blocked());
         let find = &mut self.shortcut_find;
         let mut shortcut_edit = None;
         let mut web_api_pressed = None;
@@ -131,6 +136,13 @@ impl CutCraftApp {
         // Get Language Packs…, Get Icon Themes… or Get Modules…: Gadgets ▸ Add-ons opens
         let mut get_addons = false;
         let mut job_edited = false;
+        let feeds_look = powerwhittle_tool_database::feeds_page::Look {
+            tools: &self.tools,
+            limits: feeds_limits,
+            machine: self.machines.active().map(|m| m.name.as_str()),
+            units: self.doc.job.units,
+            blocked: feeds_blocked,
+        };
         let (icons, materials) = (&self.icons, &self.materials);
         let registry = &self.registry;
         let tool_name = |id: &str| crate::tool_names::name_of(registry, id);
@@ -250,6 +262,7 @@ impl CutCraftApp {
                             materials,
                         );
                     }
+                    super::feeds_page::section(ui, &category.key, feeds.as_mut(), &feeds_look);
                     if category.key == crate::options::LANGUAGE {
                         language_picked = super::language_page::show(
                             ui,
@@ -306,6 +319,7 @@ impl CutCraftApp {
                 });
             });
         });
+        self.put_back_feeds_page(feeds, reset.as_deref());
         if let Some(page) = reset {
             if page == crate::options::JOB_DEFAULTS {
                 self.options_editor.job_defaults_form = None;

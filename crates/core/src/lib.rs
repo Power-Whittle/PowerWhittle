@@ -23,6 +23,8 @@ pub mod drag_knife;
 pub mod drill_bank;
 pub mod entry;
 pub mod eta;
+pub mod feeds_source;
+pub mod feeds_speeds;
 pub mod file;
 pub mod fit;
 pub mod font;

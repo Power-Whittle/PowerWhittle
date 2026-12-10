@@ -30,6 +30,7 @@ mod drawn_3d;
 mod edit_apply;
 mod entry;
 mod favourites_bar;
+mod feeds_page;
 mod first_run;
 mod fit_import;
 mod follow;

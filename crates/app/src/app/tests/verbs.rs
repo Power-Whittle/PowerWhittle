@@ -8,6 +8,7 @@
 
 mod bit_library;
 mod checks;
+mod feeds_page;
 mod files;
 mod help;
 mod interface;

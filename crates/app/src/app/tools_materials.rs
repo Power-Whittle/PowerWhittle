@@ -101,13 +101,22 @@ impl CutCraftApp {
         }
     }
 
-    /// A database tool as a toolpath over the selected vectors cuts with it: for the hardest
-    /// material they are on (their layers', else Job Setup's), else the active material.
+    /// The active machine's spindle and feed limits, which feeds by material stay inside
+    /// (every value not given when there is no machine).
+    pub(super) fn spindle_limits(&self) -> powerwhittle_core::feeds_speeds::SpindleLimits {
+        self.machines.active().map_or_else(
+            Default::default,
+            powerwhittle_machines::Machine::spindle_limits,
+        )
+    }
+
+    /// A database tool as a toolpath over the selected vectors cuts with it: feeds and
+    /// speeds by material for the materials they are on (their layers', else Job Setup's,
+    /// the slowest taken), else the active material.
     pub(super) fn pick_tool(&self, name: &str) -> Option<powerwhittle_core::toolpath::Tool> {
-        let material = self
-            .doc
-            .cutting_material(self.doc.selection.iter().copied(), &self.materials);
-        self.tools.pick_in(name, &material, &self.materials)
+        let pick = self.doc.cutting_pick(self.doc.selection.iter().copied());
+        self.tools
+            .pick_in(name, pick.as_ref(), &self.materials, self.spindle_limits())
     }
 
     /// Copies a database tool, cutting the material under the selection, into the open form,
@@ -135,6 +144,7 @@ impl CutCraftApp {
     /// tools loaded with the tools.
     pub(super) fn open_tool_manager(&mut self, mut manager: powerwhittle_tool_database::Manager) {
         manager.library = self.materials.clone();
+        manager.spindle = self.spindle_limits();
         manager.changer = self
             .machines
             .active()
@@ -211,9 +221,8 @@ impl CutCraftApp {
             }
         }
         // the form's lists of tools too, with what the database has for them now
-        let material = self
-            .doc
-            .cutting_material(self.doc.selection.iter().copied(), &self.materials);
+        let pick = self.doc.cutting_pick(self.doc.selection.iter().copied());
+        let spindle = self.spindle_limits();
         let Some(form) = &mut self.form else { return };
         for at in ["/clearance_tools", "/tools", "/rest/after"] {
             let Some(list) = form.params.pointer_mut(at).and_then(Value::as_array_mut) else {
@@ -221,7 +230,10 @@ impl CutCraftApp {
             };
             for item in list {
                 let name = item["name"].as_str().unwrap_or_default().to_owned();
-                if let Some(tool) = self.tools.pick_in(&name, &material, &self.materials) {
+                if let Some(tool) =
+                    self.tools
+                        .pick_in(&name, pick.as_ref(), &self.materials, spindle)
+                {
                     *item = serde_json::to_value(tool).expect("tools serialize");
                 }
             }

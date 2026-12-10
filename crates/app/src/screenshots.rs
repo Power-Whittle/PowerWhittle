@@ -224,6 +224,8 @@ const SCENES: &[Scene] = &[
         app.open_job_defaults();
         ctx.set_embed_viewports(true);
     }),
+    // Help: Changing settings ▸ Feeds and Speeds
+    ("options-feeds", options_feeds),
     // Help: Toolpaths ▸ Pressing Calculate again
     ("calculate-again", calculate_again),
     // Help: Your first job (the blank sheet, then the sample sign)
@@ -507,6 +509,26 @@ fn options_not_applied(app: &mut CutCraftApp, ctx: &egui::Context) {
     edited.appearance.theme = crate::options::Theme::Dark;
     app.options_edited(edited);
     // its window drawn inside PowerWhittle's, where the picture is taken
+    ctx.set_embed_viewports(true);
+}
+
+/// Edit ▸ Options at Feeds and Speeds, its tester on the job's maple and a small router.
+fn options_feeds(app: &mut CutCraftApp, ctx: &egui::Context) {
+    everyday(app);
+    if app.machines.machines.is_empty() {
+        app.machines.add();
+    }
+    if let Some(m) = app.machines.active_mut() {
+        m.name = "Shop Router".into();
+        m.spindle = [10000.0, 24000.0];
+        (m.spindle_kw, m.rated_rpm) = (1.5, 24000.0);
+        m.max_rate = [5000.0, 5000.0, 1500.0];
+    }
+    app.doc.sheets[0].material = "Hard Maple".into();
+    app.options_editor.open_at(crate::options::FEEDS);
+    let mut page = app.take_feeds_page();
+    (page.bit, page.cut_depth) = ("1/4 in End Mill".into(), 18.0);
+    app.options_editor.feeds = Some(page);
     ctx.set_embed_viewports(true);
 }
 

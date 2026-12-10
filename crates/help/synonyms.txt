@@ -91,3 +91,6 @@ backup, back up, backups, export settings, import settings, restore, save settin
 air cutting, cutting air, air removal, air moves, wasted passes, rest machining start depth, start depth from previous toolpath
 snap, snapping, object snap, osnap, snap to, constraint, constrain, auto constrain, keep joined
 gemini, google ai, api key, google key, ai key
+chip load, chipload, feed per tooth, fpt, chip thickness, chip thinning
+surface speed, sfm, cutting speed, surface feet per minute
+material class, materials library, janka, hardness, shore d, brinell

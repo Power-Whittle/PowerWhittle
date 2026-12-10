@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-08
-see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
+reviewed: 2026-12-10
+see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
 # Changing settings
@@ -106,6 +106,45 @@ opens. Left off, PowerWhittle opens straight to a blank job and New makes anothe
 **Reset to defaults** on this page puts back PowerWhittle's own starting job: 600 × 400 × 20 mm,
 single sided, Z zero on top, X0 Y0 at the bottom left.
 
+## Feeds and Speeds: what each bit cuts each material with
+
+The **Feeds and Speeds** page shows what a toolpath would cut with, before you make one, and
+holds every number that is worked out from in one place.
+
+![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, the safe zone with a dot for each wood, then a bar for each](pictures/options-feeds.png)
+
+1. Under **Try it**, pick a **Bit** and a **Material**. The feed, spindle speed, plunge,
+   depth per pass and chip load are what a toolpath gets.
+2. Set **Cut depth** to see how many passes the whole cut takes.
+3. Read the line under it: it says which material the numbers are for. **No material** uses the
+   one picked in the Bit Library, if there is one. In orange, the line says no material is
+   known and the bit's own feeds are used, which may be too fast for a hard material: name the
+   material in [Job Setup](help:job_setup).
+4. Under **Materials**, pick a class (Wood, Metals, Plastics, Composites) to see each of its
+   materials in the **safe zone** chart, and how fast the bit cuts it in the bars below. Click
+   a dot or a bar to try that material. [How to read the chart](help:feeds_and_speeds) is
+   under The safe zone chart.
+
+A line starting with • under the results says what held the numbers back, such as the spindle's
+fastest speed.
+
+You can stop there. To change a number, open **Numbers** for a material's, or use **Class
+defaults**, **Safety margin**, **This bit's chip load** and **Machine** below. The results
+change as you type, and nothing is kept until you press **Apply**. What each number means is
+in [Feeds and speeds by material](help:feeds_and_speeds).
+
+Everything on the page reads, and is typed, in the open job's units: mm, mm/min and m/min, or
+inches, in/min and ft/min. Change them with **Edit ▸ Units**: every number is converted, so it
+still means the same. (The Bit Library shows each bit in the bit's own units.)
+
+The page's numbers are the same ones as in the Materials Library, the Bit Library and Machine
+Configuration, so while one of those windows is open the page waits: close it first.
+Toolpaths already made keep their feeds: to use the new numbers in one, open it and pick its
+bit again.
+
+**Reset to defaults** on this page puts back PowerWhittle's own materials, class defaults and
+safety margin. Materials you added, your bits and your machine stay as they are.
+
 ## Performance: keeping the computer responsive
 
 The **Performance** page sets how much of the computer calculations may use (80% of the
@@ -172,6 +211,10 @@ The other windows that hold settings work the same way:
   and **4th axis** if it has a rotary. The [laser toolpaths](help:laser_cut_fill_toolpath)
   and the [rotary toolpaths](help:rotary_machining_toolpath) show on the Toolpaths page only
   for a machine that has them, so a machine without them has fewer tools to wade through.
+- In **Machine Configuration ▸ Limits**, **Spindle power** (kW, with horsepower beside it)
+  and **Rated speed** tell [feeds and speeds by material](help:feeds_and_speeds) how much
+  your spindle can take; the **Spindle** slowest and fastest keep its speeds in range. 0 is
+  not given, and a safe value is assumed.
 - Closing any of them with its own close box while changes wait asks **Apply your
   changes?** first, just as Options does.
 

@@ -1,16 +1,18 @@
 ---
-reviewed: 2026-12-01
-see-also: add_layer, set_current_layer, show_hide, import_vectors
+reviewed: 2026-12-09
+see-also: job_setup, feeds_and_speeds, add_layer, set_current_layer, show_hide, import_vectors
 ---
 
 Change a layer's **Name**, whether it is **Visible**, and whether it is **Locked** (drawn, but
 its vectors can't be picked or changed).
 
-**Material** names what this layer's vectors are cut from, from the Materials Library. A
-toolpath picks its bit's feeds for the hardest material its vectors are on. Leave it empty
-and the layer counts as the hardest class (the slowest, safest feeds), even when
-[Job Setup](help:job_setup) names a material, so name it on every layer you cut. See
-[Toolpaths](help:toolpaths).
+**Material** names what this layer's vectors are cut from, from the Materials Library. Leave
+it empty and the layer uses [Job Setup](help:job_setup)'s material: name the board there once,
+and only layers cut from something else need their own. If Job Setup names none but another
+layer does, a toolpath on this layer keeps its bit's own feeds, which may be too fast for a
+hard material. If nothing in the job names one, the material picked in the Bit Library is used.
+Over layers of different materials, a toolpath's feeds are for the slowest of them. See
+[Feeds and speeds by material](help:feeds_and_speeds).
 
 **Own Colour** draws this layer's vectors in a colour of their own, picked in **Colour**
 below, so you can tell the layers apart at a glance in the 2D and 3D views. Untick it and

@@ -267,8 +267,8 @@ impl Check {
                  a zig-zag), not straight down where that is hard on it"
             }
             Self::Drilling => {
-                "Drills only drill straight down, and each hole drawn is the size the drill \
-                 makes, so a drill is not snapped or a hole cut the wrong size"
+                "Drills only drill straight down, so a drill is never moved sideways and \
+                 snapped"
             }
             Self::MissedSpots => {
                 "The bit fits into every corner and detail it is asked to cut, so nothing is \

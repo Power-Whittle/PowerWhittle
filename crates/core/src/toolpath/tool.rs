@@ -275,13 +275,30 @@ pub struct Tool {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[schemars(skip)]
     pub form: Vec<[f64; 2]>,
-    /// Feeds and speeds for whole material classes, from the class's softest material to
-    /// its hardest: a material in between cuts with data placed by its hardness
-    /// ([`crate::material_library`]); a material's own data comes first (added with the
-    /// Materials Library)
+    /// Feeds and speeds for whole material classes saved before feeds and speeds by
+    /// material, kept as they were saved so nothing is lost; no longer cut with: a material's
+    /// feeds are worked out from the bit's chip load and the Materials Library
+    /// ([`crate::feeds_speeds`])
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[schemars(skip)]
-    pub class_feeds: Vec<crate::material_library::ClassFeeds>,
+    pub class_feeds: Vec<serde_json::Value>,
+    /// The chip load the bit is made for, mm per tooth (the maker's figure): what feeds by
+    /// material start from. 0 for what its own feed and speed give
+    #[serde(default, skip_serializing_if = "is_nothing")]
+    #[schemars(skip)]
+    pub chip_target: f64,
+    /// The thinnest chip it may cut, mm per tooth; 0 for half its target
+    #[serde(default, skip_serializing_if = "is_nothing")]
+    #[schemars(skip)]
+    pub chip_min: f64,
+    /// The thickest chip it may cut, mm per tooth; 0 for one and a half times its target
+    #[serde(default, skip_serializing_if = "is_nothing")]
+    #[schemars(skip)]
+    pub chip_max: f64,
+    /// Its adjustments for materials from cut results (burn marks, chatter, clean cuts)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(skip)]
+    pub nudges: Vec<crate::feeds_speeds::ChipNudge>,
 }
 
 /// A form tool's edge height at `r` out, between the profile's points (flat past its ends).
@@ -406,7 +423,7 @@ impl Tool {
     /// else the default's values under its name, ready to become its set.
     pub fn cutting(&self, material: &str) -> CuttingData {
         if let Some(set) = self.material_data(material) {
-            // its class's data, as this material's
+            // its own data, under the name asked for
             return CuttingData {
                 material: material.to_owned(),
                 ..set.clone()
@@ -487,29 +504,15 @@ impl Tool {
                 .any(|m| m.material.eq_ignore_ascii_case(material))
     }
 
-    /// Its cutting data for `material`: the material's own, else its class's (data kept for
-    /// the class by name, or for another material in it: a bit's Hardwood data cuts Maple).
+    /// Its cutting data saved for exactly `material`: never another material's, as a feed is
+    /// never taken from another material's ([`crate::feeds_speeds`]).
     pub(super) fn material_data(&self, material: &str) -> Option<&CuttingData> {
-        use crate::material_class::MaterialClass;
         if material.is_empty() {
             return None;
         }
-        let own = self
-            .materials
+        self.materials
             .iter()
-            .find(|m| m.material.eq_ignore_ascii_case(material));
-        own.or_else(|| {
-            let class = MaterialClass::of(material)?;
-            let named = self
-                .materials
-                .iter()
-                .find(|m| m.material.eq_ignore_ascii_case(class.name()));
-            named.or_else(|| {
-                self.materials
-                    .iter()
-                    .find(|m| MaterialClass::of(&m.material) == Some(class))
-            })
-        })
+            .find(|m| m.material.eq_ignore_ascii_case(material))
     }
 
     /// How `self`'s shape differs from `other`'s, each as "diameter 6 mm here, 6.35 mm" in
@@ -823,6 +826,10 @@ impl Default for Tool {
             tooth_offset: default_tooth_offset(),
             form: vec![],
             class_feeds: vec![],
+            chip_target: 0.0,
+            chip_min: 0.0,
+            chip_max: 0.0,
+            nudges: vec![],
         }
     }
 }
