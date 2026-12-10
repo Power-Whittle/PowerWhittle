@@ -631,6 +631,7 @@ they pick and open menus everywhere.
   - **Snap radius in pixels.**
   - Geometry snaps: object centres, span end/mid points, arc centres, intersections, horizontal/vertical/angle alignment.
 - **Smart snapping:** hovering "wakes" nodes and vectors, and the most recent few take priority (with a cap on how many). It draws dashed snap lines for bounding boxes and centres, horizontal and vertical lines through nodes, tangents, perpendiculars to tangents, lines connecting two woken nodes (and their midpoint), the span geometry itself, angle constraints, and job edge and centre lines.
+- **[inf] PowerWhittle (2026-12-09):** when Smart snapping lines the pointer up, the snap point it lines up with (the nearest straight above or below, and the nearest level with it) is lit as a small filled square, with a dashed line from it to the pointer.
 - **Hold Shift** to turn snapping off temporarily.
 - **[inf]** PowerWhittle differs on purpose: Tangent and Perpendicular (from the start of the line being drawn) are object snaps with their own check box in Snapping Options, on by default, not part of smart snapping, so a novice gets them without knowing the smart-snapping toggle. Each snap shows a CAD-style marker and its name at the pointer (square End, triangle Middle, circle Tangent, right angle Perpendicular, plus Center, cross for lined up, guide or grid), and the status bar says in plain words what it snapped to and that Shift places the point freely. Drawing tools show a crosshair pointer.
 - **[inf]** PowerWhittle adds, on purpose, snaps that stay (Aspire's snaps only place the point; its documentation describes no lasting constraints): a point drawn on a snap keeps to it when what it snapped to moves, so a novice's line stays joined to the corner or tangent to the circle it was drawn to. A drawn line's point stretches the line; other drawn shapes move whole. Each kept point shows a small blue snap mark; clicking it and pressing Delete lets it go. A snap that can no longer be kept (a line that can no longer touch its circle) is let go with a status-bar note.
@@ -1137,6 +1138,11 @@ instead of half-cell steps.
   **[dec: clarity]** PowerWhittle keeps the bank with the machine (Machine Configuration ▸
   Drill Bank): it is part of the machine, set once, and the toolpath form takes it from the
   active machine each time it opens (editing a toolpath picks up a changed bank).
+- **Deliberate difference (2026-12-09):** Drill Bank is offered on the Toolpaths page and in
+  Find Tool only when the active machine has a drill bank, as laser toolpaths need Laser
+  fitted. Hobby machines change drills by hand like any bit, so for them it is clutter. A
+  Drill Bank toolpath already in a job stays, with a red line at the foot of its form saying
+  how to set the bank up or to use Drilling. No tool changer is made for drill banks.
 - **[inf]** The arms are taken to cross in the XY plane (a cross, T or L): horizontal along
   +X, vertical along +Y, all drills pointing down. Not edge (horizontal) boring.
 - **[inf]** Matching (the help does not say how): from the first hole not yet drilled, the

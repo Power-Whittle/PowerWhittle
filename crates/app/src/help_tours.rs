@@ -120,7 +120,8 @@ fn preview_3d(app: &mut CutCraftApp, ctx: &egui::Context) {
 
 /// A new job, nothing drawn, the 2D view.
 /// The active machine (one made if none is set up) fitted with what a toolpath `needs`: a
-/// laser, or a 4th axis on firmware that drives one, so its tool shows on the Toolpaths page.
+/// laser, a 4th axis on firmware that drives one, or a drill bank, so its tool shows on the
+/// Toolpaths page.
 fn fitted(app: &mut CutCraftApp, needs: powerwhittle_core::Needs) {
     if app.machines.active().is_none() {
         app.machines.add();
@@ -133,6 +134,13 @@ fn fitted(app: &mut CutCraftApp, needs: powerwhittle_core::Needs) {
         powerwhittle_core::Needs::Rotary => {
             machine.rotary = true;
             machine.firmware = Some(powerwhittle_machines::machine::Firmware::GrblHal);
+        }
+        powerwhittle_core::Needs::DrillBank => {
+            if machine.drill_bank.is_none() {
+                machine.drill_bank = Some(powerwhittle_core::drill_bank::DrillBank::new(
+                    5, 3, 32.0, 5.0,
+                ));
+            }
         }
         powerwhittle_core::Needs::Nothing => {}
     }

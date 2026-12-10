@@ -1134,7 +1134,10 @@ fn ui_fonts(system: Option<(String, Vec<u8>, u32)>) -> egui::FontDefinitions {
 /// (Options ▸ Appearance ▸ Text size), and lines thicker to match; on a Mac, the Mac's own
 /// font and look ([`mac`]).
 fn readable(ctx: &egui::Context, text_scale: f32) {
-    let line_scale = LINE_SCALE * text_scale / 1.15;
+    use egui::emath::GuiRounding as _;
+    // whole steps of the grid egui lays out on: a frame whose border ends between two steps
+    // is rounded up, and a window holding one then widens by a step every frame
+    let scaled = |width: f32| (width * LINE_SCALE * text_scale / 1.15).round_ui();
     let families: &[&str] = if mac::is_mac(ctx) {
         &mac::UI_FONTS
     } else {
@@ -1155,11 +1158,11 @@ fn readable(ctx: &egui::Context, text_scale: f32) {
             &mut v.widgets.active,
             &mut v.widgets.open,
         ] {
-            w.fg_stroke.width *= line_scale;
-            w.bg_stroke.width *= line_scale;
+            w.fg_stroke.width = scaled(w.fg_stroke.width);
+            w.bg_stroke.width = scaled(w.bg_stroke.width);
         }
-        v.window_stroke.width *= line_scale;
-        v.selection.stroke.width *= line_scale;
+        v.window_stroke.width = scaled(v.window_stroke.width);
+        v.selection.stroke.width = scaled(v.selection.stroke.width);
     });
     if mac::is_mac(ctx) {
         mac::style(ctx);

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-09
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -90,7 +90,9 @@ At the top right of the 2D view:
   **Tangent**, **Perpendicular** and **Extension** (see the table above). The snap bar has
   the same ticks.
 - **Smart snapping**: lines the pointer up with the snap points, across or up and down,
-  when none is near.
+  when none is near. The point it lines up with lights up as a small green square, with a
+  dashed green line from it to the pointer, so you can see what your point is level with or
+  straight above.
 - **Auto Constrain**: keeps a snapped point tied to what it snapped to (see above).
 - **Snapping radius**: how near, in screen pixels, the pointer must come to a point to snap
   to it. Raise it if snapping is hard to catch, lower it if points jump about.

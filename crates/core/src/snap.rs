@@ -377,6 +377,27 @@ impl SnapOptions {
         self.find(doc, Some(from), at, reach).map_or(at, |s| s.at)
     }
 
+    /// The snap points a point `at` (one Smart snapping lined up) lines up with: the
+    /// nearest straight above or below it, and the nearest level with it, for the view to
+    /// light them and draw the guide lines to them. None with Smart snapping off.
+    pub fn lined_up_with(&self, doc: &Document, at: Point) -> Vec<Point> {
+        const ON: f64 = 1e-9;
+        if !self.smart_snapping {
+            return vec![];
+        }
+        let points = self.points(doc);
+        let nearest = |on_line: &dyn Fn(Point) -> bool| {
+            points
+                .iter()
+                .map(|s| s.at)
+                .filter(|p| on_line(*p) && p.distance(at) > ON)
+                .min_by(|a, b| a.distance(at).total_cmp(&b.distance(at)))
+        };
+        let above = nearest(&|p| (p.x - at.x).abs() <= ON);
+        let level = nearest(&|p| (p.y - at.y).abs() <= ON);
+        above.into_iter().chain(level).collect()
+    }
+
     /// What `at` snaps to, if anything: the nearest snap point within `reach` (with `from`,
     /// the start of a line being drawn, also its tangent and perpendicular points), else a
     /// guide or a line through a snap point, else the grid.

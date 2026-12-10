@@ -155,7 +155,7 @@ impl CutCraftApp {
         self.handles_and_hints(ui, &canvas, reach, modes);
         self.paint_kept_snaps(ui, &canvas, reach);
         if let Some(hit) = snap.filter(|_| canvas.hover().is_some() || gesture.is_some()) {
-            Self::paint_snap(ui, &canvas, hit);
+            self.paint_snap(ui, &canvas, hit);
             // after what the tool does next, so that stays first
             let hint = match self.step_hint(modes) {
                 Some(step) => format!("{step}; {}", Self::snap_hint(hit)),
