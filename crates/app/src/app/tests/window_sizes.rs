@@ -412,7 +412,7 @@ fn sources(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         if path.is_dir() && !matches!(name.as_str(), "tests" | "target") {
             sources(&path, found);
-        } else if name.ends_with(".rs") && !name.ends_with("tests.rs") {
+        } else if path.extension().is_some_and(|e| e == "rs") && !name.ends_with("tests.rs") {
             found.push(path);
         }
     }
@@ -488,4 +488,44 @@ fn the_controller_and_firmware_share_one_row() {
             "{text_size}%: a row is {one}, the next three {three}"
         );
     }
+}
+
+/// On a desktop each dialog is a window of its own: it never asks for another size while it is
+/// open, and nothing in it moves by itself.
+#[test]
+fn every_window_of_its_own_holds_still() {
+    let mut wrong = vec![];
+    let mut watched = std::collections::BTreeSet::new();
+    for text_size in TEXT_SIZES {
+        for window in WINDOWS {
+            let mut h = ready(text_size);
+            (window.open)(&mut h);
+            let seen = h.given_dialogs_beside_the_window();
+            for _ in 0..SETTLE {
+                h.frame(vec![]);
+            }
+            let opened = seen.borrow().clone();
+            for _ in 0..WATCHED {
+                h.frame(vec![]);
+            }
+            let now = seen.borrow();
+            for (title, (size, words)) in &opened {
+                watched.insert(title.clone());
+                let (size_now, words_now) = &now[title];
+                if size_now != size {
+                    wrong.push(format!(
+                        "{text_size}% {title}: {size:?} became {size_now:?}"
+                    ));
+                }
+                if let Some((was, is)) = words.iter().zip(words_now).find(|(a, b)| a != b) {
+                    wrong.push(format!("{text_size}% {title}: {was:?} became {is:?}"));
+                }
+            }
+        }
+    }
+    assert!(
+        watched.contains("Machine Configuration Management"),
+        "{watched:?}"
+    );
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

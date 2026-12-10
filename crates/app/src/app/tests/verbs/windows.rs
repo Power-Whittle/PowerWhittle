@@ -142,3 +142,43 @@ impl Harness {
         self.app.snap.closing = true;
     }
 }
+
+/// What a window of its own was last like: the size asked for, and where its words were drawn.
+pub(in super::super) type OwnWindow = (egui::Vec2, Vec<(String, Pos2)>);
+
+/// Dialogs as windows of their own, as on a desktop: what each was last like, by title.
+pub(in super::super) type OwnWindows =
+    std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, OwnWindow>>>;
+
+impl Harness {
+    /// Every dialog opens as a window of its own beside the main one, as on a desktop, each as
+    /// big as it asks to be.
+    pub(in super::super) fn given_dialogs_beside_the_window(&mut self) -> OwnWindows {
+        let seen = OwnWindows::default();
+        let shown = seen.clone();
+        self.ctx.set_embed_viewports(false);
+        egui::Context::set_immediate_viewport_renderer(move |ctx, mut window| {
+            let size = window
+                .builder
+                .inner_size
+                .expect("a dialog asks for its size");
+            let mut input = egui::RawInput {
+                viewport_id: window.ids.this,
+                screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, size)),
+                ..Default::default()
+            };
+            input.viewports.entry(window.ids.this).or_default();
+            let mut out = ctx.run_ui(input, |ui| (window.viewport_ui_cb)(ui));
+            out.textures_delta.clear();
+            let words = (out.shapes.iter())
+                .filter_map(|s| match &s.shape {
+                    egui::Shape::Text(t) => Some((t.galley.text().to_owned(), t.pos)),
+                    _ => None,
+                })
+                .collect();
+            let title = window.builder.title.unwrap_or_default();
+            shown.borrow_mut().insert(title, (size, words));
+        });
+        seen
+    }
+}
