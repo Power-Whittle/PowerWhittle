@@ -296,7 +296,8 @@ say "not implemented yet".
 - Top bar over the views: 2D over 3D or beside it; sheet, layer and level drop-downs;
   geometry, smart and grid snapping toggles. Smart snapping lines the pointer up with any
   snap point across or up and down, and puts it on a span's tangent at the span's ends or
-  square to it (Aspire's woken nodes and connecting lines are not done).
+  square to it; the point it lines up with is lit, with a dashed line to the pointer
+  (Aspire's woken nodes are not done).
 - Menus and drop-downs draw each category in a border.
 - Number fields take sums (Calculation Edit Boxes): + - * / ^, brackets, W H T, P, I, M, '.
 - Sheets keep their own vectors, components, pictures and toolpaths; activating one swaps them.
