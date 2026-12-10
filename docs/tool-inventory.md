@@ -689,7 +689,6 @@ are greyed and say so.
     text height, font, decimal places and custom text, as one group (dialog 963). Angle and
     arc dimensions, separate text placement and editing are not done.
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
-  - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
   - Trace Bitmap: black / white tracing of the chosen bitmap with threshold, trace colour,
