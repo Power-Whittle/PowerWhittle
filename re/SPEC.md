@@ -1135,6 +1135,11 @@ instead of half-cell steps.
   **[dec: clarity]** PowerWhittle keeps the bank with the machine (Machine Configuration ▸
   Drill Bank): it is part of the machine, set once, and the toolpath form takes it from the
   active machine each time it opens (editing a toolpath picks up a changed bank).
+- **Deliberate difference (2026-12-09):** Drill Bank is offered on the Toolpaths page and in
+  Find Tool only when the active machine has a drill bank, as laser toolpaths need Laser
+  fitted. Hobby machines change drills by hand like any bit, so for them it is clutter. A
+  Drill Bank toolpath already in a job stays, with a red line at the foot of its form saying
+  how to set the bank up or to use Drilling. No tool changer is made for drill banks.
 - **[inf]** The arms are taken to cross in the XY plane (a cross, T or L): horizontal along
   +X, vertical along +Y, all drills pointing down. Not edge (horizontal) boring.
 - **[inf]** Matching (the help does not say how): from the first hole not yet drilled, the
