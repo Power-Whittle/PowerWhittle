@@ -30,12 +30,12 @@ from safe numbers.
 ## What it works out, step by step
 
 1. **Surface speed.** Each material has a surface speed: how fast the bit's edge may rush
-   through it, in feet per minute. A material that gives none takes one from its class,
-   placed between the class's softest and hardest by its hardness (halfway when its hardness
-   is not known).
-2. **Spindle speed** = 12 × surface speed ÷ (π × the bit's diameter in inches). A small bit
-   spins faster than a big one for the same material. It is kept between your spindle's
-   slowest and fastest.
+   through it, in metres per minute (feet per minute in an inch job). A material that gives
+   none takes one from its class, placed between the class's softest and hardest by its
+   hardness (halfway when its hardness is not known).
+2. **Spindle speed** = 1000 × surface speed ÷ (π × the bit's diameter in mm), or in inches
+   12 × surface speed ÷ (π × its diameter). A small bit spins faster than a big one for the
+   same material. It is kept between your spindle's slowest and fastest.
 3. **Chip load** = the bit's target × the material's **chip factor** × any nudge from your own
    cuts (below), kept between the bit's **Thinnest** and **Thickest**. Like the target, those
    two are for wood and scale with the chip factor: a metal that takes a third of the wood
@@ -59,7 +59,7 @@ A feed is never borrowed from another material: each material is worked out on i
 The **Materials Library** (Bit Library ▸ **Materials Library…**) holds four classes, each
 listed softest first:
 
-- **Wood**, by Janka hardness: from balsa to ironwood.
+- **Wood**, by Janka hardness (newtons, or pounds in an inch job): from balsa to ironwood.
 - **Metals**: only the soft ones a router can cut, aluminium, brass and copper (Brinell).
 - **Plastics**, by Shore D: HDPE, PETG, ABS, nylon, PLA, polycarbonate, acrylic.
 - **Composites**: HDU foam, MDF, phenolic, fibreglass (G10), carbon fibre.
@@ -69,6 +69,9 @@ energy**. A greyed number comes from its class: type over it to give the materia
 and press ↺ to hand it back. Click a class to set its **Class defaults**: the surface speed
 and cutting energy at its softest and hardest. **New Material** adds your own material to
 the class picked; it needs only a name.
+
+The window shows the open job's units, so in a metric job type surface speeds in m/min. A
+maker's chart in feet per minute (SFM) × 0.305 gives m/min: 900 SFM is 274 m/min.
 
 The starter numbers are samples that lean slow, not measured data, and the wood cutting
 energies especially are guesses. Change any of them to suit your bits and stock.

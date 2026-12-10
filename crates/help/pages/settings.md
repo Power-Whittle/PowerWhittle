@@ -95,7 +95,11 @@ defaults**, **Safety margin**, **This bit's chip load** and **Machine** below. T
 change as you type, and nothing is kept until you press **Apply**. What each number means is
 in [Feeds and speeds by material](help:feeds_and_speeds).
 
-They are the same numbers as in the Materials Library, the Bit Library and Machine
+Everything on the page reads, and is typed, in the open job's units: mm, mm/min and m/min, or
+inches, in/min and ft/min. Change them with **Edit ▸ Units**: every number is converted, so it
+still means the same. (The Bit Library shows each bit in the bit's own units.)
+
+The page's numbers are the same ones as in the Materials Library, the Bit Library and Machine
 Configuration, so while one of those windows is open the page waits: close it first.
 Toolpaths already made keep their feeds: to use the new numbers in one, open it and pick its
 bit again.

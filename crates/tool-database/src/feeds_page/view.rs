@@ -7,7 +7,7 @@ use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_bug_report::number::Number;
 use powerwhittle_core::document::Units;
-use powerwhittle_core::feeds_speeds::{Pick, SpindleLimits, band};
+use powerwhittle_core::feeds_speeds::{HP_PER_KW, Pick, SpindleLimits, band};
 use powerwhittle_core::material_class::MaterialClass;
 use powerwhittle_core::toolpath::ToolDatabase;
 use powerwhittle_i18n::tr;
@@ -42,7 +42,7 @@ pub fn show(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
         heading(ui, &tr!("feeds-try"), &tr!("feeds-try.tooltip"));
         tester(ui, page, look);
         heading(ui, &tr!("feeds-materials"), &tr!("feeds-materials.tooltip"));
-        classes(ui, page);
+        classes(ui, page, look.units);
         super::zone_view::show(ui, page, look);
         chart(ui, page, look);
         egui::CollapsingHeader::new(tr!("feeds-numbers"))
@@ -52,10 +52,10 @@ pub fn show(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
                 // sideways too, in a narrow window
                 egui::ScrollArea::horizontal()
                     .id_salt("feeds_table")
-                    .show(ui, |ui| table(ui, page));
+                    .show(ui, |ui| table(ui, page, look.units));
             });
         new_material(ui, page);
-        material_fields::class_defaults(ui, page.library.defaults_mut(page.class));
+        material_fields::class_defaults(ui, page.library.defaults_mut(page.class), look.units);
         margin(ui, page);
         heading(ui, &tr!("feeds-bit"), &tr!("feeds-bit.tooltip"));
         bit(ui, page, look);
@@ -179,11 +179,11 @@ fn result(ui: &mut egui::Ui, tested: &Tested, units: Units) {
 }
 
 /// The four classes, one listed at a time.
-fn classes(ui: &mut egui::Ui, page: &mut FeedsPage) {
+fn classes(ui: &mut egui::Ui, page: &mut FeedsPage, units: Units) {
     ui.horizontal_wrapped(|ui| {
         for class in MaterialClass::ALL {
             ui.selectable_value(&mut page.class, class, class.name())
-                .on_hover_hint(class.scale());
+                .on_hover_hint(class.scale(units));
         }
     });
 }
@@ -237,7 +237,7 @@ fn chart(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
 }
 
 /// The class's materials and their numbers, softest first.
-fn table(ui: &mut egui::Ui, page: &mut FeedsPage) {
+fn table(ui: &mut egui::Ui, page: &mut FeedsPage, units: Units) {
     let order: Vec<String> = page
         .library
         .in_class(page.class)
@@ -251,7 +251,7 @@ fn table(ui: &mut egui::Ui, page: &mut FeedsPage) {
             ui.label(tr!("feeds-try-material"));
             ui.label(tr!(
                 "feeds-table-hardness",
-                scale = page.class.scale().to_owned()
+                scale = page.class.scale(units).to_owned()
             ))
             .on_hover_hint(tr!("feeds-table-hardness.tooltip"));
             material_fields::headings(ui);
@@ -264,13 +264,10 @@ fn table(ui: &mut egui::Ui, page: &mut FeedsPage) {
                 ui.label(&m.name);
                 // its own id: a new hardness can move the row, and a drag must go with it
                 ui.push_id(&name, |ui| {
-                    ui.add(
-                        Number::new(&mut m.hardness)
-                            .range(0.0..=f64::MAX)
-                            .name(tr!("feeds-field-hardness", material = name.clone())),
-                    );
+                    let label = tr!("feeds-field-hardness", material = name.clone());
+                    material_fields::hardness_field(ui, m, units, &label);
                 });
-                material_fields::cutting_cells(ui, m, cut.as_ref());
+                material_fields::cutting_cells(ui, m, cut.as_ref(), units);
                 ui.end_row();
             }
         });
@@ -330,7 +327,7 @@ fn bit(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
     let mut chips: Chips = [tool.chip_target, tool.chip_min, tool.chip_max];
     let before = chips;
     let (least, most) = band(&cut, 1.0);
-    crate::manager::chip_fields(ui, &mut chips, tool.units, [cut.chip_target, least, most]);
+    crate::manager::chip_fields(ui, &mut chips, look.units, [cut.chip_target, least, most]);
     if chips.map(f64::to_bits) != before.map(f64::to_bits) {
         page.set_bit_chips(look.tools, chips);
     }
@@ -346,7 +343,7 @@ fn machine(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
     let mut spindle = Spindle::of(page.limits(look.limits));
     let before = spindle;
     egui::Grid::new("feeds_machine")
-        .num_columns(2)
+        .num_columns(3)
         .show(ui, |ui| {
             let mut row = |name: String, value: &mut f64, speed: f64, places: usize, unit: &str| {
                 ui.label(&name);
@@ -358,6 +355,10 @@ fn machine(ui: &mut egui::Ui, page: &mut FeedsPage, look: &Look) {
                         .suffix(unit)
                         .name(name),
                 );
+                if unit == " kW" {
+                    let hp = format!("{:.2}", *value * HP_PER_KW);
+                    ui.weak(tr!("machines-spindle-hp", hp = hp));
+                }
                 ui.end_row();
             };
             row(

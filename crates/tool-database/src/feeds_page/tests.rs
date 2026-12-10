@@ -196,6 +196,11 @@ fn every_source_is_said_in_words_of_its_own() {
 
 /// Every word drawn on one frame of the page.
 fn drawn(page: &mut FeedsPage, tools: &ToolDatabase, blocked: bool) -> String {
+    drawn_in(page, tools, blocked, Units::Mm)
+}
+
+/// The same, in `units`.
+fn drawn_in(page: &mut FeedsPage, tools: &ToolDatabase, blocked: bool, units: Units) -> String {
     fn words(shape: &egui::Shape, out: &mut String) {
         match shape {
             egui::Shape::Text(t) => {
@@ -211,7 +216,7 @@ fn drawn(page: &mut FeedsPage, tools: &ToolDatabase, blocked: bool) -> String {
         tools,
         limits: LIMITS,
         machine: Some("Shop Router"),
-        units: Units::Mm,
+        units,
         blocked,
     };
     let input = || egui::RawInput {
@@ -327,4 +332,27 @@ fn the_safe_zone_is_drawn_with_its_key() {
     ] {
         assert!(said.contains(words), "{words}: {said}");
     }
+}
+
+#[test]
+fn the_page_reads_in_the_jobs_units_with_none_of_the_other() {
+    let (lib, tools) = stores();
+    let mut page = FeedsPage::new(&lib, &tools, "Hard Maple");
+    page.bit = "1/4 in End Mill".into();
+    page.numbers = true;
+    let metric = drawn_in(&mut page, &tools, false, Units::Mm);
+    for words in ["m/min", "mm/min", "Janka (N)"] {
+        assert!(metric.contains(words), "{words}");
+    }
+    for words in ["ft/min", " in\n", "in/min", "lbf"] {
+        assert!(!metric.contains(words), "{words}");
+    }
+    let inches = drawn_in(&mut page, &tools, false, Units::Inch);
+    for words in ["ft/min", "in/min", " in\n", "Janka (lbf)"] {
+        assert!(inches.contains(words), "{words}");
+    }
+    for words in ["mm/min", " m/min", " mm\n", "(N)"] {
+        assert!(!inches.contains(words), "{words}");
+    }
+    assert!(!page.dirty(), "looking in other units changes nothing");
 }

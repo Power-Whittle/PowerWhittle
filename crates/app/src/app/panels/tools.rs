@@ -19,7 +19,7 @@ impl CutCraftApp {
         if self.tool_manager.is_some() {
             return;
         }
-        let Some(outcome) = window.show(ctx) else {
+        let Some(outcome) = window.show(ctx, self.doc.job.units) else {
             return;
         };
         match outcome {
