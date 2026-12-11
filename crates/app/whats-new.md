@@ -1,4 +1,4 @@
-- Mark reference shapes with Ctrl+click, and fix Trim with several shapes
-- Show the reference shape magenta, with Choose in the form
-- Library index keeps tags with files by their contents
-- Modules, tools from outside that blend in with PowerWhittle's own
+- Modules in plain Lua, a Rust helper, and a guide to adopting one as built-in
+- Import WebP pictures
+- Library tags from pictures and search by meaning (ADV-Lib and Tag)
+- One Google AI key for every tool that draws with Google
