@@ -318,242 +318,142 @@ fn a_new_tool_uses_the_toolchange_block() {
     assert_eq!(lines.iter().filter(|l| *l == "M0").count(), 1);
 }
 
+/// The G- and M-words of a line of G-code, comments left out and leading zeros dropped
+/// (`M06` is `M6`, `G00` is `G0`).
+fn gm_words(line: &str) -> Vec<String> {
+    let mut plain = String::with_capacity(line.len());
+    let mut depth = 0u32;
+    for c in line.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => plain.push(c),
+            _ => {}
+        }
+    }
+    plain
+        .split_whitespace()
+        .map(str::to_ascii_uppercase)
+        .filter(|w| w.starts_with(['G', 'M']))
+        .map(|w| {
+            let (letter, number) = w.split_at(1);
+            let number = number.trim_start_matches('0');
+            if number.is_empty() || number.starts_with('.') {
+                format!("{letter}0{number}")
+            } else {
+                format!("{letter}{number}")
+            }
+        })
+        .collect()
+}
+
+/// The axis letters a line of G-code moves, comments left out.
+fn axis_words(line: &str) -> Vec<char> {
+    let plain: String = line.split('(').next().unwrap_or_default().to_owned();
+    plain
+        .split_whitespace()
+        .filter_map(|w| w.chars().next())
+        .map(|c| c.to_ascii_uppercase())
+        .filter(|c| matches!(c, 'X' | 'Y' | 'Z' | 'A'))
+        .collect()
+}
+
 #[test]
-fn the_first_rapid_after_a_tool_change_always_says_its_height() {
-    // the bit is set to a new Z zero during the change, so the machine must not be
-    // left to move sideways at whatever height it was zeroed at
+fn every_built_in_post_leaves_spindle_waits_and_bit_changes_to_the_machine() {
+    // ISC-48, "G-code says what, the machine decides how": no spin-up wait, no trip to a
+    // change position, no bit change made a stop; the post's own M6, the spindle started
+    // again, and a lift to the safe height before the first sideways move
+    use powerwhittle_core::document::{Along, Job};
+    for (file, text) in BUILT_IN {
+        let post = Post::parse(text).unwrap_or_else(|e| panic!("{file} loads: {e}"));
+        let job = match post.wraps() {
+            Some("X") => Job::rotary(300.0, 50.0, Along::Y),
+            Some(_) => Job::rotary(300.0, 50.0, Along::X),
+            None => Job::default(),
+        };
+        let lines = render_with(
+            &post,
+            job,
+            vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")],
+        );
+        let words: Vec<Vec<String>> = lines.iter().map(|l| gm_words(l)).collect();
+        let has = |at: usize, codes: &[&str]| words[at].iter().any(|w| codes.contains(&w.as_str()));
+        let every = 0..lines.len();
+        assert!(
+            !every.clone().any(|at| has(at, &["G4"])),
+            "{file}: no wait for the spindle: {lines:#?}"
+        );
+        assert!(
+            !every.clone().any(|at| has(at, &["M0", "M1"])),
+            "{file}: no stop for a bit change: {lines:#?}"
+        );
+        let change = every
+            .clone()
+            .rfind(|&at| has(at, &["M6"]))
+            .unwrap_or_else(|| panic!("{file}: the bit change is M6: {lines:#?}"));
+        assert!(
+            lines[change].split_whitespace().any(|w| w == "T2"),
+            "{file}: M6 with the bit number: {lines:#?}"
+        );
+        let sideways = (change + 1..lines.len())
+            .find(|&at| {
+                has(at, &["G0", "G1"])
+                    && axis_words(&lines[at])
+                        .iter()
+                        .any(|&c| matches!(c, 'X' | 'Y' | 'A'))
+            })
+            .unwrap_or_else(|| panic!("{file}: a move after the change: {lines:#?}"));
+        assert!(
+            (change + 1..sideways).any(|at| has(at, &["M3", "M4"])),
+            "{file}: the spindle starts again before the next move: {lines:#?}"
+        );
+        assert!(
+            (change + 1..sideways).any(|at| has(at, &["G0"]) && axis_words(&lines[at]) == ['Z']),
+            "{file}: lifts straight up before the first sideways move: {lines:#?}"
+        );
+    }
+}
+
+#[test]
+fn after_a_bit_change_the_next_move_says_both_x_and_y() {
+    // the controller or sender may take the head elsewhere to change the bit: a post that
+    // only prints what changed must not leave out an X or Y the head may no longer be at
     let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let posts: Vec<Post> = BUILT_IN
+    let grbl = Post::parse(include_str!("../posts/grbl_arcs_mm.pp")).unwrap();
+    // the first toolpath ends at X25.4 Y25.4; the second starts at the same X
+    let mut second = toolpath("B", "3 mm");
+    for m in &mut second.moves {
+        m.to.x = 25.4 - m.to.x;
+    }
+    let lines = render_with(&grbl, job, vec![toolpath("A", "6 mm"), second]);
+    let change = lines
         .iter()
-        .filter(|(name, _)| !name.contains("wrap"))
-        .map(|(_, text)| Post::parse(text).unwrap())
-        .flat_map(|p| [p.with_pauses(Pause::default()), p])
-        .collect();
-    for post in &posts {
-        let lines = render_with(post, job, two());
-        let change = lines
-            .iter()
-            .rposition(|l| l.contains("M0") || l.contains("M6"))
-            .unwrap_or_else(|| panic!("a bit change: {lines:#?}"));
-        let rapid = lines[change..]
-            .iter()
-            .find(|l| l.starts_with("G0") && (l.contains('X') || l.contains('Y')))
-            .unwrap_or_else(|| panic!("a rapid after the change: {lines:#?}"));
-        let lifted = lines[change..]
-            .iter()
-            .take_while(|l| *l != rapid)
-            .any(|l| l.starts_with("G0") && l.contains('Z'));
-        assert!(
-            lifted,
-            "{}: no straight lift before the first sideways rapid after the change: {lines:#?}",
-            post.name
-        );
-    }
-}
-
-#[test]
-fn pausing_for_tools_swaps_a_tool_changer_for_a_stop_to_change_by_hand() {
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let atc = Post::parse(include_str!("../posts/fluidnc_atc_mm.pp")).unwrap();
-    assert!(!atc.pauses_for_tools(), "an ATC post changes tools itself");
-    let paused = atc.with_pauses(Pause::default());
-    assert!(paused.pauses_for_tools());
-    let lines = render_with(&paused, job, two());
-    assert!(!lines.iter().any(|l| l.contains("M6")), "{lines:#?}");
-    assert!(
-        lines.iter().any(|l| l.starts_with("(First tool T1: 6 mm")),
-        "{lines:#?}"
-    );
-    let at = lines.iter().position(|l| l == "M0").expect("a stop");
-    assert!(lines[at - 1].contains("3 mm"), "names the tool: {lines:#?}");
-    // a post that already pauses keeps its own bit change
-    let grbl = Post::parse(include_str!("../posts/grbl_straight_mm.pp")).unwrap();
-    assert!(grbl.pauses_for_tools());
-    assert_eq!(grbl.with_pauses(Pause::default()).blocks, grbl.blocks);
-    // one without any bit change gets one
-    let plain = Post::parse(
-        "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-             begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
-             begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
-    )
-    .unwrap();
-    assert!(!plain.changes_tools());
-    let paused = plain.with_pauses(Pause::default());
-    assert!(paused.changes_tools() && paused.pauses_for_tools());
-    let lines = render_with(&paused, job, two());
-    assert_eq!(lines.iter().filter(|l| *l == "M0").count(), 1, "{lines:#?}");
-}
-
-#[test]
-fn a_pause_can_take_the_head_to_the_change_position_and_wait_as_long_as_asked() {
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let pause = Pause {
-        spin_up: Some(7.5),
-        park: Some([10.0, 250.0, 60.0]),
-    };
-    // Cut Craft's own pause, and a GRBL post's that already pauses, both get them
-    let atc = Post::parse(include_str!("../posts/fluidnc_atc_mm.pp")).unwrap();
-    let grbl = Post::parse(include_str!("../posts/grbl_arcs_mm.pp")).unwrap();
-    for post in [atc.with_pauses(pause), grbl.with_pauses(pause)] {
-        let lines = render_with(&post, job, two());
-        let stop = lines.iter().position(|l| l == "M0").expect("a stop");
-        let up = lines[..stop]
-            .iter()
-            .rposition(|l| l.starts_with("G0 Z60"))
-            .unwrap_or_else(|| panic!("lifts to the change height: {lines:#?}"));
-        let over = lines[..stop]
-            .iter()
-            .rposition(|l| l.starts_with("G0 X10") && l.contains("Y250"))
-            .unwrap_or_else(|| panic!("goes to the change position: {lines:#?}"));
-        assert!(up < over, "lifts before moving across: {lines:#?}");
-        assert!(
-            lines[stop..].iter().any(|l| l == "G4 P7.50"),
-            "waits 7.5 s, in the post's own dwell format: {lines:#?}"
-        );
-        assert!(
-            lines[stop..]
-                .iter()
-                .any(|l| l.contains("Waits 7.5 s for the spindle")),
-            "{lines:#?}"
-        );
-        assert!(!lines[stop..].iter().any(|l| l == "G4 P3"), "{lines:#?}");
-    }
-    // never lower than the safe Z, so the trip there clears the work
-    let low = Pause {
-        spin_up: None,
-        park: Some([0.0, 0.0, 0.5]),
-    };
-    let lines = render_with(&grbl.with_pauses(low), job, two());
-    assert!(
-        !lines.iter().any(|l| l.starts_with("G0 Z0.5")),
-        "{lines:#?}"
-    );
-    // no position, no own wait: the post's pause as it was
-    assert_eq!(grbl.with_pauses(Pause::default()).blocks, grbl.blocks);
-    // a rotary post would print Y as an angle: it stays where it lifted
-    let wrap = Post::parse(include_str!("../posts/grbl_wrap_x_a_mm.pp")).unwrap();
-    let paused = wrap.with_pauses(pause);
-    assert!(
-        !paused.blocks["TOOLCHANGE"]
-            .iter()
-            .any(|l| l.contains("PARK"))
-    );
-}
-
-#[test]
-fn the_spin_up_after_a_pause_is_in_the_units_the_post_gives_its_dwells() {
-    // a controller that reads G4 P in milliseconds (Mach3's "dwell in ms", Fanuc style):
-    // its post says so with a multiplier, and the spin-up follows it, never 3 ms for 3 s
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let ms = Post::parse(&format!(
-        "{BASIC}\nVAR DWELL_TIME = [DWELL|A|P|1.0|1000]\nbegin DWELL_MOVE\n\"G4 [DWELL]\"\n"
-    ))
-    .unwrap();
-    let mach3 = Post::parse(include_str!("../posts/mach3_arcs_mm.pp")).unwrap();
-    let three = Pause {
-        spin_up: Some(3.0),
-        park: None,
-    };
-    for (post, wait) in [(&ms, "G4 P3000"), (&mach3, "G4 P3.00")] {
-        let lines = render_with(&post.with_pauses(three), job, two());
-        let stop = lines.iter().position(|l| l == "M0").expect("a stop");
-        assert!(
-            lines[stop..].iter().any(|l| l == wait),
-            "{wait}: {lines:#?}"
-        );
-        assert!(
-            lines[stop..].iter().any(|l| l.contains("Waits 3 s")),
-            "{lines:#?}"
-        );
-    }
-    let asked = Pause {
-        spin_up: Some(4.0),
-        park: None,
-    };
-    let lines = render_with(&ms.with_pauses(asked), job, two());
-    assert!(lines.iter().any(|l| l == "G4 P4000"), "{lines:#?}");
-}
-
-#[test]
-fn after_the_change_position_the_next_move_says_both_x_and_y() {
-    // the last toolpath ends at X25.4 Y25.4 and the next starts at X0 Y0; a post that only
-    // prints what changed must not leave out X or Y the head is no longer at
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let grbl = Post::parse(include_str!("../posts/grbl_arcs_mm.pp")).unwrap();
-    let pause = Pause {
-        spin_up: None,
-        park: Some([0.0, 250.0, 60.0]),
-    };
-    let lines = render_with(&grbl.with_pauses(pause), job, two());
-    let stop = lines.iter().position(|l| l == "M0").expect("a stop");
-    let across = lines[stop..]
+        .position(|l| l.starts_with("M6"))
+        .unwrap_or_else(|| panic!("a bit change: {lines:#?}"));
+    let across = lines[change..]
         .iter()
         .find(|l| l.starts_with("G0") && (l.contains('X') || l.contains('Y')))
         .unwrap_or_else(|| panic!("a rapid across: {lines:#?}"));
     assert!(
-        across.contains("X0.000") && across.contains("Y0.000"),
+        across.contains("X25.400") && across.contains("Y0.000"),
         "{lines:#?}"
     );
 }
 
 #[test]
-fn a_post_writing_its_own_letters_still_gets_them_at_a_pause() {
-    // `X[X]` and `G4 P[DWELL]` posts give their formats no letter
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let bare = Post::parse(
-        "POST_NAME = \"Bare (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-         VAR X_POSITION = [X|C||1.3]\nVAR Y_POSITION = [Y|C||1.3]\nVAR Z_POSITION = [Z|C||1.3]\n\
-         VAR DWELL_TIME = [DWELL|A||1.1]\n\
-         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 X[X] Y[Y] Z[Z]\"\n\
-         begin FEED_MOVE\n\"G1 X[X] Y[Y] Z[Z]\"\n",
-    )
-    .unwrap();
-    let pause = Pause {
-        spin_up: Some(2.0),
-        park: Some([5.0, 6.0, 40.0]),
-    };
-    let lines = render_with(&bare.with_pauses(pause), job, two());
-    assert!(lines.iter().any(|l| l == "G0 Z40.000"), "{lines:#?}");
-    assert!(lines.iter().any(|l| l == "G0 X5.000 Y6.000"), "{lines:#?}");
-    assert!(lines.iter().any(|l| l == "G4 P2.0"), "{lines:#?}");
-}
-
-#[test]
-fn the_spin_up_waits_after_spindle_on_when_the_tool_change_does_not_start_it() {
-    let job = powerwhittle_core::document::Job::default();
-    let two = || vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")];
-    let post = Post::parse(
-        "POST_NAME = \"Own pause (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-         VAR SPINDLE_SPEED = [S|A|S|1.0]\n\
-         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
-         begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n\
-         begin TOOLCHANGE\n\"M5\"\n\"(change to [TOOLNAME])\"\n\"M0\"\n\
-         begin SPINDLE_ON\n\"[S] M3\"\n",
-    )
-    .unwrap();
-    assert!(post.pauses_for_tools());
-    let pause = Pause {
-        spin_up: Some(5.0),
-        park: None,
-    };
-    let lines = render_with(&post.with_pauses(pause), job, two());
-    let stop = lines.iter().position(|l| l == "M0").expect("a stop");
-    let on = stop
-        + lines[stop..]
-            .iter()
-            .position(|l| l.ends_with("M3"))
-            .expect("starts");
-    let wait = lines
+fn a_post_of_your_own_keeps_its_bit_change_as_written() {
+    // PowerWhittle writes the post's tool change as it is: a stop in it stays the post's
+    // own, and nothing is added to it
+    let lines = render(BASIC, vec![toolpath("A", "6 mm"), toolpath("B", "3 mm")]);
+    let stop = lines
         .iter()
-        .position(|l| l.starts_with("G4"))
-        .expect("waits");
-    assert!(on < wait, "waits once the spindle turns: {lines:#?}");
+        .position(|l| l == "M0")
+        .expect("the post's own stop");
+    assert_eq!(
+        lines[stop - 2..=stop + 1],
+        ["M5", "(change to 3 mm)", "M0", "S18000 M3"]
+    );
+    assert!(!lines.iter().any(|l| l.starts_with("G4")), "{lines:#?}");
 }
 
 #[test]
@@ -885,12 +785,10 @@ fn every_made_variant_writes_its_units_tool_changes_arcs_and_wrapping() {
         let any = |s: &str| lines.iter().any(|l| l.contains(s));
         let has = |s: &str| lines.iter().any(|l| l == s);
         assert_eq!(any("G20"), file.contains("inch"), "{file}");
-        if file.starts_with("grbl") {
-            assert!(has("M0") && !any("M6"), "{file}: {lines:?}");
-        } else if file.starts_with("mach3") {
+        if file.starts_with("mach3") {
             assert!(has("T2 M6") && !any("TT"), "{file}: {lines:?}");
         } else {
-            assert!(has("M6 T2"), "{file}: {lines:?}");
+            assert!(has("M6 T2") && !has("M0"), "{file}: {lines:?}");
         }
         assert_eq!(has("G91.1"), file.starts_with("mach3_arcs"), "{file}");
         if along.is_some() {

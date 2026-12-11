@@ -82,26 +82,35 @@ fn each_bit_changed_by_hand_is_a_reminder_to_set_z_zero_again() {
     );
     assert!(said[0].contains("before running each file"), "{}", said[0]);
     assert!(said[0].contains("on top of the material"), "{}", said[0]);
-    let paused = findings(&doc, None, &[ids], ToolChanges::Pause);
-    assert!(messages(&paused)[0].contains("at each pause"));
+    let one_file = findings(&doc, None, &[ids], ToolChanges::BySender);
+    assert!(messages(&one_file)[0].contains("at each bit change"));
 }
 
 #[test]
-fn pausing_on_standard_grbl_warns_it_cannot_jog_to_set_z_zero() {
+fn one_file_on_standard_grbl_warns_the_sender_must_carry_out_m6() {
     let (doc, ids) = job(&[("Pocket", "End Mill"), ("Text", "V-Bit")]);
     let plan = [ids];
     let grbl = machine(Firmware::Grbl);
-    let found = findings(&doc, Some(&grbl), &plan, ToolChanges::Pause);
+    let found = findings(&doc, Some(&grbl), &plan, ToolChanges::BySender);
     assert!(
-        messages(&found).iter().any(|m| m.contains("cannot jog")),
+        messages(&found)
+            .iter()
+            .any(|m| m.contains("refuses M6") && m.contains("sender")),
         "{found:?}"
     );
-    // separate files, or a controller that can jog when paused: no such warning
+    // with no machine set up it may be standard GRBL, so it is said there too
+    let unknown = findings(&doc, None, &plan, ToolChanges::BySender);
+    assert!(messages(&unknown).iter().any(|m| m.contains("refuses M6")));
+    // separate files, or a controller that carries out M6 itself: no such warning
     let files = findings(&doc, Some(&grbl), &plan, ToolChanges::SeparateFiles);
-    assert!(!messages(&files).iter().any(|m| m.contains("cannot jog")));
-    let mach = machine(Firmware::Mach);
-    let found = findings(&doc, Some(&mach), &plan, ToolChanges::Pause);
-    assert!(!messages(&found).iter().any(|m| m.contains("cannot jog")));
+    assert!(!messages(&files).iter().any(|m| m.contains("refuses M6")));
+    for firmware in [Firmware::GrblHal, Firmware::FluidNc, Firmware::Mach] {
+        let found = findings(&doc, Some(&machine(firmware)), &plan, ToolChanges::BySender);
+        assert!(
+            !messages(&found).iter().any(|m| m.contains("refuses M6")),
+            "{firmware:?}"
+        );
+    }
 }
 
 #[test]

@@ -11,8 +11,9 @@ same name as; the rest are left alone.
 
 Each machine comes with four posts, **PowerWhittle GRBL Arcs** and **GRBL Straight** (lines
 only), in mm and in inches, with Arcs in the machine's own units as its default. They suit
-grbl 1.1 and grblHAL: a tool change stops the spindle and pauses (M0) for you to change and
-zero the tool, then resume from your sender.
+grbl 1.1 and grblHAL: a tool change is `M6` with the bit number, carried out by your sender or
+controller (gSender's tool change options, grblHAL's tool change mode), which stops for you to
+change and zero the bit. Standard grbl refuses `M6` itself, so use a sender that carries it out.
 
 PowerWhittle also has, for GRBL, Mach3 and FluidNC (with a tool changer), in mm and in inches:
 **Arcs**, **Straight**, and rotary **Rotary A, cylinder along X** / **Rotary A, cylinder along

@@ -9,6 +9,7 @@
 + PowerWhittle  2026-10-24 First version: wrapped onto A, inverse time
 + PowerWhittle  2026-10-27 A as the machine's 4th axis
 + PowerWhittle  2026-10-31 Dwell written as G4
++ PowerWhittle  2026-12-05 No spin-up wait: the controller's own (FluidNC spinup_ms)
 
 POST_NAME = "PowerWhittle FluidNC ATC Rotary A, G93 (mm) (*.nc)"
 FILE_EXTENSION = "nc"
@@ -47,7 +48,6 @@ begin HEADER
 "M6 [T]"
 "(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
 "[S] M3"
-"G4 P3"
 "G93"
 
 begin INITIAL_RAPID_MOVE
@@ -73,7 +73,6 @@ begin TOOLCHANGE
 "M6 [T]"
 "(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
 "[S] M3"
-"G4 P3"
 "G93"
 
 begin NEW_SEGMENT

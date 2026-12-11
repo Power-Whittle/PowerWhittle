@@ -1008,7 +1008,7 @@ pub(super) const TICK_TO_SAVE: &str =
     "Tick each ✖ and ⚠ under Checks before cutting to say you have read it, then save";
 
 /// Save Toolpaths' bit changes: a file for each tool, the tool changer (when the machine
-/// has one), or a pause to change the bit by hand.
+/// has one), or one file whose bit changes (the post's M6) the sender carries out.
 pub(super) fn tool_changes_section(
     ui: &mut egui::Ui,
     changes: &mut files::ToolChanges,
@@ -1033,10 +1033,10 @@ pub(super) fn tool_changes_section(
     });
     ui.radio_value(
         changes,
-        ToolChanges::Pause,
-        tr!("views-one-file-pause-to-change"),
+        ToolChanges::BySender,
+        tr!("views-one-file-the-sender-changes"),
     )
-    .on_hover_hint(tr!("views-the-machine-stops-m0-at"));
+    .on_hover_hint(tr!("views-each-bit-change-is-m6"));
 }
 
 /// What Save Toolpaths says while tiling is on, with `tiles` tiles.

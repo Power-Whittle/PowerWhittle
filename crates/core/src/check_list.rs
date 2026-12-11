@@ -227,8 +227,8 @@ impl Check {
             }
             Self::BitChanges => {
                 "When bits are changed by hand, you are reminded to set Z zero again with \
-                 each new bit, warned when the controller cannot jog while paused to do so, \
-                 and shown the new cutting order when Group by bit changes it, so the \
+                 each new bit, warned when the controller refuses the post's bit change (M6) \
+                 so the sender must carry it out, and shown the new cutting order when Group by bit changes it, so the \
                  second bit does not cut at the first bit's height or in the wrong order"
             }
             Self::BitShapes => {

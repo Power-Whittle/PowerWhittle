@@ -136,9 +136,9 @@ are greyed and say so.
 - Machine: Install Post-Processor (real grbl / FluidNC posts load, rotary G93 ones included).
   Install Offline Package adds the machines in a package (`machines/*.json`: Genmitsu,
   FoxAlien, Sienci, Carbide 3D, Two Trees hobby routers, on PowerWhittle GRBL (mm), whose tool
-  change pauses with M0), skipping names already there; Search for Machine Online opens
+  change is M6 for the sender to carry out), skipping names already there; Search for Machine Online opens
   `machines/` in the repository. PowerWhittle's own posts: FluidNC ATC (flat and wrapped A),
-  and for FluidNC ATC, GRBL (tool changes pause with M0) and Mach3 (`.tap`; T M6, G91.1
+  and for FluidNC ATC, GRBL (tool changes M6 for the sender) and Mach3 (`.tap`; T M6, G91.1
   arcs), in mm and inches: Arcs, Straight, and Rotary A, cylinder along X / Y with or without
   G93 (GRBL's named grblHAL; machines' old "Wrap Y / X to A" names are renamed on loading); all
   written for PowerWhittle (the variants were made from three templates; edit them together).
@@ -180,8 +180,8 @@ are greyed and say so.
   the order never changes); Add Side to Toolpath Name on double-sided jobs. Tool Changes:
   Separate File for Each Tool (`name_N_Tool`; the default without a tool changer, and the
   only way with a post that cannot change tools), Tool Changer (ATC; the default with one,
-  greyed without), or One File, Pause to Change the Tool (M0, the post's own tool change if
-  it already stops, else PowerWhittle's). The checks before cutting are listed in the form;
+  greyed without), or One File, the Sender Changes the Bit (the post's own tool change, M6,
+  carried out by the sender or controller; PowerWhittle adds no stop, wait or change position). The checks before cutting are listed in the form;
   Save is greyed while any must be fixed.
 - Checks before saving (PowerWhittle's own, `core/preflight`): the toolpaths are simulated in
   cutting order. Errors stop the save: a rapid move into material still there (crash), a

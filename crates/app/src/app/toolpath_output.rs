@@ -460,15 +460,15 @@ impl CutCraftApp {
 
     /// How tools are changed unless the form says otherwise: by the tool changer when the
     /// active machine has one, else as its Machine Configuration says (a file for each
-    /// tool, or one file that pauses).
+    /// tool, or one file whose bit changes the sender carries out).
     pub(super) fn default_changes(&self) -> files::ToolChanges {
         let machine = self.machines.active();
         if self.has_tool_changer() {
             files::ToolChanges::ToolChanger
         } else if machine
-            .is_some_and(|m| m.hand_changes == powerwhittle_machines::HandChanges::Pause)
+            .is_some_and(|m| m.hand_changes == powerwhittle_machines::HandChanges::BySender)
         {
-            files::ToolChanges::Pause
+            files::ToolChanges::BySender
         } else {
             files::ToolChanges::SeparateFiles
         }
