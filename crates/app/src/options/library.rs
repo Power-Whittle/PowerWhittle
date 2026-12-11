@@ -2,6 +2,9 @@
 
 use super::{Deserialize, JsonSchema, Serialize};
 
+/// The Library page's key.
+pub const LIBRARY: &str = "library";
+
 /// The Library tab: its index of your files.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[allow(

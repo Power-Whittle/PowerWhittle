@@ -39,14 +39,26 @@ icons-get-more = Get Icon Themes…
 icons-fallback = Anything a set has no picture for keeps its flat icon. The icons change once you press Apply.
 # Status bar, when the icon set chosen is gone (removed in Gadgets ▸ Add-ons).
 icons-set-missing = The icon set you chose is not installed any more, so the flat icons are shown.
-# The Modules page.
-modules-none-installed = No modules are installed. Modules bring more tools; get them in Gadgets ▸ Add-ons.
-modules-no-settings = This module has no settings.
-modules-uses-google-ai = Draws with Google AI using your Google AI key, saved once on the Google AI page.
+# The Add-ons page: every add-on installed, of every kind, with its updates and settings.
+addons-page-about = Every add-on you have installed, whatever kind it is: its version, its updates, and its settings.
+addons-none-installed = No add-ons are installed. Add-ons bring more tools, icons and languages; get them in Gadgets ▸ Add-ons.
+addons-no-settings = It has no settings.
+addons-settings-on-page = Its settings are on the page
+addons-used-by-tool = Used by the { $tool } tool.
+addons-put-in-by-hand = Put in the add-ons folder by hand, so it can't be updated from here.
+addons-update-to = Update to { $version }
+    .tooltip = Downloads the newer version and puts it in place of this one
+addons-get-more = Get More Add-ons…
+    .tooltip = Opens Gadgets ▸ Add-ons, where add-ons are found and installed
+addons-kind-tool = tool
+addons-kind-module = module
+addons-kind-icons = icon theme
+addons-kind-language = language pack
+addons-kind-gadget = gadget
+# A module's own settings, on the Add-ons page.
+modules-uses-google-ai = Draws with Google AI, using the key saved once on the page
 modules-secret = Typed hidden
     .tooltip = Kept on this computer only: never shown in full, and left out of job files, bug reports and backups unless you ask
-modules-get-more = Get Modules…
-    .tooltip = Opens Gadgets ▸ Add-ons, where modules are found and installed
 
 # The list of pages, its chapters and Find (src/app/options_guide.rs).
 options-chapter-looks = How it looks
@@ -76,7 +88,7 @@ options-page-confirmations = The questions PowerWhittle asks before doing someth
 options-page-import = How drawings, pictures and models come in, and how they go out.
 options-page-library = Where your Library keeps its models and pictures, and how it looks for new ones.
 options-page-backups = The copies PowerWhittle keeps of your settings and jobs, so a mistake can be undone.
-options-page-modules = The add-on tools you have installed, and their own settings.
+options-page-modules = Every add-on you have installed, with its version, its updates and its settings.
 options-page-updates = Checking for a newer PowerWhittle, and the team's announcements.
 options-page-bug-reports = What PowerWhittle may send to help fix a crash. Nothing goes without you saying so.
 options-page-google-ai = Asking Google's AI for pictures and ideas, with your own key.

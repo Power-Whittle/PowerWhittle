@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-06
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -12,6 +12,23 @@ Some add-ons add operations to a part of PowerWhittle rather than a tool of thei
 **ADV-Lib and Tag** add-on, for one, lets the [Library](help:clipart_library) suggest tags from
 each file's picture and find files by meaning. Once installed, those show in the Library by
 themselves.
+
+## Everything installed, in one place
+
+**Edit ▸ Options ▸ Add-ons** lists every add-on you have installed, whatever kind it is:
+tools, modules, icon themes, language packs and gadgets. Each shows its version and whether it
+is official, and:
+
+- **Update to …** when a newer version is out. Opening the page looks for newer versions
+  once; press the button and the newer one is downloaded and put in place.
+- Its settings: a module's own settings are right there under its name. An add-on whose
+  settings live on another page links to it: **ADV-Lib and Tag** to **Library**, an icon
+  theme to **Icons**, a language pack to **Language**, and a module that draws with Google
+  AI to **Google AI**.
+- The tool it works through, for a tool add-on such as **Depth**, which is used by **Relief
+  from Photo**.
+
+**Get More Add-ons…** at the foot opens **Gadgets ▸ Add-ons…** to install more.
 
 ## Steps
 
@@ -56,9 +73,9 @@ Advanced** apply). Either way, if it fails, the tool says why, the way any tool 
 nothing in the job changes.
 
 Some modules need a setting of their own before their tools work, such as the key for a
-web service a module draws with. Put it in **Edit ▸ Options ▸ Modules**:
+web service a module draws with. Put it in **Edit ▸ Options ▸ Add-ons**:
 
-1. Open **Edit ▸ Options** and choose **Modules** on the left.
+1. Open **Edit ▸ Options** and choose **Add-ons** on the left.
 2. Find the module by its name. Under it are the settings it asks for.
 3. Type the setting in, such as the module's **API key**. A key or password shows as dots
    while you type.

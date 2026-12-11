@@ -15,7 +15,7 @@ PowerWhittle does. Start by copying one.
 
 **Lua or Rust?** Write it in Lua when the tool only works on the selected vectors and its
 settings: there is nothing to build, and one script runs on every system. Write it in Rust
-when it needs a file, a web service (an API key from Settings ▸ Modules), a model or heavy
+when it needs a file, a web service (an API key from Options ▸ Add-ons), a model or heavy
 work, or when it should become a built-in tool later without a rewrite.
 
 ## The folder
@@ -159,7 +159,7 @@ favourite or saved form settings for it need setting again.
 | `words/<language>.ftl`               | `crates/i18n/locales/<language>/tools.ftl` and the Translations repository |
 | `help/<tool id>.md` and its pictures | `crates/help/pages/tools/<command id>.md` and `crates/help/pictures/`      |
 | `[[tip]]`s                           | `crates/app/src/app/tips/list.rs`                                          |
-| `[[setting]]`s (Settings ▸ Modules)  | a section of `Options` (`crates/app/src/options`), secrets kept out of backups as `crates/backup` lists them |
+| `[[setting]]`s (Options ▸ Add-ons)  | a section of `Options` (`crates/app/src/options`), secrets kept out of backups as `crates/backup` lists them |
 
 Then remove the module from the add-ons list (`addon::OFFICIAL`) and archive its repository, so
 nobody installs both. The help rule and every other rule for a built-in tool apply from then

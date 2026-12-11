@@ -22,7 +22,7 @@ struct Brought {
     abouts: HashMap<&'static str, &'static str>,
     /// Each module tool's picture: its icon key and file.
     icons: Vec<(String, PathBuf)>,
-    /// Each module's own settings: what Options ▸ Modules shows, and where its tools read them.
+    /// Each module's own settings: what Options ▸ Add-ons shows, and where its tools read them.
     settings: Vec<(Asked, Settings)>,
     /// Each module's folder, by id, for the pictures it brings for icon themes.
     folders: Vec<(String, PathBuf)>,
@@ -52,7 +52,7 @@ pub enum TipPicture {
     Tool(&'static str),
 }
 
-/// A module's own settings, as Options ▸ Modules lists them.
+/// A module's own settings, as Options ▸ Add-ons lists them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Asked {
     pub id: String,
@@ -115,7 +115,7 @@ pub fn with_settings() -> Vec<Asked> {
     asked
 }
 
-/// Hands each loaded module the settings set for it in Options ▸ Modules, for its tools'
+/// Hands each loaded module the settings set for it in Options ▸ Add-ons, for its tools'
 /// next run. Called whenever the options are read or applied.
 pub fn use_settings(chosen: &crate::options::ModuleSettings) {
     let Ok(brought) = BROUGHT.read() else {

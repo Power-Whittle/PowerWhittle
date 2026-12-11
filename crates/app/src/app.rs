@@ -72,6 +72,7 @@ mod settings;
 mod settings_3d;
 mod shape_ways;
 pub use settings::*;
+mod addons_page;
 mod bit_changes;
 mod bit_limits;
 #[cfg(test)]
@@ -98,7 +99,6 @@ mod mac;
 mod machine_fit;
 mod machine_setup;
 mod meshes_3d;
-mod modules_page;
 mod motion_3d;
 mod new_settings;
 mod node_editing;

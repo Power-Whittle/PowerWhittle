@@ -49,7 +49,7 @@ const FILES: &str = "settings/";
 /// [`Choice::secrets`] is set. Each is a file and the path of keys to the value.
 pub const SECRETS: [(&str, &[&str]); 2] = [
     ("options.json", &["web_api", "token"]),
-    // the keys and passwords modules ask for in Options ▸ Modules
+    // the keys and passwords modules ask for in Options ▸ Add-ons
     ("options.json", &["modules", "secrets"]),
 ];
 

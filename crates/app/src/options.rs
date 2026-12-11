@@ -48,10 +48,10 @@ pub struct Options {
     #[serde(default)]
     #[schemars(title = "Icons", extend("x-section" = true))]
     pub icons: IconChoice,
-    /// Each installed module's own settings, such as the key a module needs for a web
-    /// service. Modules are installed from Gadgets ▸ Add-ons.
+    /// Every add-on installed (tools, modules, icon themes, language packs and gadgets): its
+    /// version, its updates, and its settings. Add-ons are installed from Gadgets ▸ Add-ons.
     #[serde(default)]
-    #[schemars(title = "Modules", extend("x-section" = true))]
+    #[schemars(title = "Add-ons", extend("x-section" = true))]
     pub modules: ModuleSettings,
     /// How PowerWhittle starts, and what every new job starts with: the material, where X0 Y0
     /// and Z zero are, the rapid heights and home (the job settings under it).

@@ -183,7 +183,7 @@ fn the_modules_own_settings_reach_its_program_and_its_words_reach_the_user() {
     let refused = needs_key.run_json(&doc, &json!({})).unwrap_err();
     assert_eq!(
         refused,
-        CommandError::Failed("Set your API key in Settings ▸ Modules first.".into())
+        CommandError::Failed("Set your API key in Options ▸ Add-ons first.".into())
     );
     module
         .settings

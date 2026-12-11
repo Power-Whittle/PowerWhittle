@@ -87,7 +87,7 @@ _Avoid_: last selected, key object, cutter (a cutter is a bit)
 ## Modules
 
 **Module**:
-Tools that come from outside PowerWhittle, an add-on of kind `module` (a `.zip` installed like any add-on), each described once in the module's `module.toml` and shown, named, placed and run exactly like a built-in tool. The work is done by the module's own program, never inside PowerWhittle, or by a plain Lua script in the gadgets' sandbox. Its settings are under Settings ▸ Modules. Modules are for new tools; one can later be **adopted** as a built-in tool (docs/modules.md). See ADR 0004.
+Tools that come from outside PowerWhittle, an add-on of kind `module` (a `.zip` installed like any add-on), each described once in the module's `module.toml` and shown, named, placed and run exactly like a built-in tool. The work is done by the module's own program, never inside PowerWhittle, or by a plain Lua script in the gadgets' sandbox. Its settings are under Options ▸ Add-ons. Modules are for new tools; one can later be **adopted** as a built-in tool (docs/modules.md). See ADR 0004.
 _Avoid_: plugin, extension, chapter (in the UI); add-on is the wider word that also covers language packs and icon themes
 
 ## Relationships
