@@ -100,6 +100,7 @@ impl CutCraftApp {
             font,
         );
         self.paint_cube_buttons(ui, cube, buttons);
+        crate::marks::note(ui, "view-cube", cube.rect());
     }
 
     /// Moves a smooth turn under way on to this frame's view, asking for the next frame.
@@ -129,6 +130,9 @@ impl CutCraftApp {
                 egui::Sense::hover()
             };
             let response = ui.interact(cube.button_rect(button), id, sense);
+            if button == CubeButton::Home {
+                crate::marks::note(ui, "view-cube-home", response.rect);
+            }
             shown.push((button, on, response.hovered()));
             let response = response.on_hover_text(tip(goal, button, on));
             if button == CubeButton::Home {

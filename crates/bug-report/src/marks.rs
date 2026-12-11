@@ -1,12 +1,15 @@
-//! Where things were drawn on screen, by name, so the help pictures (`--help-pictures`) can
-//! ring the button or setting a step is about, whatever the window's layout, and a hint or a
-//! check can ring the setting it sends the person to ([`spotlight`]). Keeping the places is
-//! off, and free, unless the help pictures are being taken.
+//! Where things were drawn on screen, by name, so the help pictures (`--help-pictures`) and
+//! the tutorial videos (`--tutorial-capture`) can ring the button or setting a step is about,
+//! whatever the window's layout, and a hint or a check can ring the setting it sends the person
+//! to ([`spotlight`]). Keeping the places is off, and free, unless one of those is being taken.
 //!
 //! Names: `tool:<tool id>` for a tool's button, `field:<setting key>` for a form's setting
 //! (its name and its box together), `button:<words>` for a form's own buttons, `list:<name>`
 //! for the tab of a list in the browser (Sheets, Layers…), `machine:<setting>` for a setting
-//! in Machine Configuration, `zone:<name>` for a keep-out zone in the views.
+//! in Machine Configuration, `zone:<name>` for a keep-out zone in the views,
+//! `ribbon-tab:<name>` for a tab of the Ribbon, `view2d` for the 2D view, `view-cube` and
+//! `view-cube-home` for the 3D view's cube and its Home button, `status-bar` for the bar along
+//! the bottom.
 
 use eframe::egui;
 

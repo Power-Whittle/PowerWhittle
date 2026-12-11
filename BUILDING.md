@@ -130,6 +130,28 @@ Do this once on a new machine or a fresh clone.
    .githooks/pre-commit
    ```
 
+## Capture a tutorial video's frames
+
+```bash
+cargo run -p powerwhittle -- --tutorial-capture overview some-folder
+```
+
+The app plays the tutorial called `overview`, one scene for each spoken line, and quits. It
+saves each scene as `some-folder/frames/NN-<beat>.png` (the whole window, nothing drawn on it)
+and writes `some-folder/timeline.json`: the window's size in pixels, and where in each frame the
+thing its line is about is. The tutorials are in `crates/app/src/tutorials/`; a test plays each
+one and fails when a line's button has moved out of sight or been renamed.
+
+Frames are 3840 x 2160, or 2560 x 1440 when the screen has no room for that; the timeline says
+which. Leave the mouse alone while it runs, as the app still listens to it. On Linux with
+KWin installed, a virtual screen gives the full size and keeps your own mouse out of it:
+
+```bash
+dbus-run-session -- kwin_wayland --virtual --width 3840 --height 2160 --no-lockscreen \
+  --no-global-shortcuts --socket wayland-tutorials --xwayland --exit-with-session \
+  "target/debug/powerwhittle --tutorial-capture overview some-folder"
+```
+
 ## Cut a versioned release
 
 The version only changes when you decide to release, and then by one step. Merging pull

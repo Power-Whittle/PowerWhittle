@@ -55,6 +55,7 @@ mod split_views;
 mod tool_database;
 mod toolpath_list;
 mod toolpaths;
+mod tutorials;
 mod unsigned_code;
 mod updating;
 mod variables;

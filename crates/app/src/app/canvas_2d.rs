@@ -165,6 +165,7 @@ impl CutCraftApp {
         self.view_menu(ui, &canvas, reach);
         self.view_buttons(ui, area);
         self.views_drawn.drawn_2d(canvas.transform, area);
+        crate::marks::note(ui, "view2d", area);
         self.cursor = canvas.cursor();
         self.act_2d(ui, gesture, &canvas, reach, area, modes);
     }

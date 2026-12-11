@@ -19,6 +19,9 @@ pub enum Start {
     /// `--help-pictures [DIR [TOOL…]]`: the help pages' step pictures (see `help_pictures.rs`),
     /// every tour's or only the tools named.
     HelpPictures(PathBuf, Vec<String>),
+    /// `--tutorial-capture ID DIR`: the frames and timeline a tutorial video is made from
+    /// (see `tutorials.rs`).
+    TutorialCapture(String, PathBuf),
     /// Anything else: the app, opening the file named if there is one (Open With, or a
     /// file dragged onto the launcher: the desktop entry passes it as `%f`).
     App(Option<PathBuf>),
@@ -59,12 +62,12 @@ pub fn parse(mut args: impl Iterator<Item = String>) -> Result<(Start, Logging),
             _ => rest.push(arg),
         }
     }
-    Ok((start(rest.into_iter()), logging))
+    Ok((start(rest.into_iter())?, logging))
 }
 
 /// What the arguments other than the log's ask for.
-fn start(mut args: impl Iterator<Item = String>) -> Start {
-    match args.next().as_deref() {
+fn start(mut args: impl Iterator<Item = String>) -> Result<Start, String> {
+    Ok(match args.next().as_deref() {
         Some("--version" | "-V") => Start::Version,
         Some("--help" | "-h") => Start::Help,
         Some("--screenshots") => Start::Screenshots(
@@ -77,9 +80,19 @@ fn start(mut args: impl Iterator<Item = String>) -> Start {
                 .map_or_else(|| "crates/help/pictures".into(), Into::into);
             Start::HelpPictures(dir, args.collect())
         }
+        Some("--tutorial-capture") => match (args.next(), args.next()) {
+            (Some(id), Some(dir)) => Start::TutorialCapture(id, dir.into()),
+            _ => {
+                return Err(
+                    "--tutorial-capture takes a tutorial's id and a folder, such as \
+                            --tutorial-capture overview frames"
+                        .to_owned(),
+                );
+            }
+        },
         Some(file) if !file.starts_with('-') => Start::App(Some(file.into())),
         _ => Start::App(None),
-    }
+    })
 }
 
 /// What `--version` prints.
@@ -103,7 +116,9 @@ pub fn help() -> String {
          -h, --help           print this and stop\n  \
          --screenshots [DIR]  save the README's pictures in DIR (docs/screenshots)\n  \
          --help-pictures [DIR [TOOL...]]\n                       \
-         save the help pages' step pictures in DIR (crates/help/pictures)\n",
+         save the help pages' step pictures in DIR (crates/help/pictures)\n  \
+         --tutorial-capture ID DIR\n                       \
+         save the frames of the tutorial video ID, and where things are in them, in DIR\n",
         version()
     )
 }
@@ -395,6 +410,22 @@ mod tests {
                 vec!["pocket_toolpath".into(), "draw_circle".into()]
             )
         );
+    }
+
+    #[test]
+    fn a_tutorial_capture_needs_its_tutorial_and_its_folder() {
+        assert_eq!(
+            parse(args(&["--tutorial-capture", "overview", "out"])),
+            Start::TutorialCapture("overview".into(), "out".into())
+        );
+        for short in [
+            &["--tutorial-capture"][..],
+            &["--tutorial-capture", "overview"],
+        ] {
+            let why = super::parse(args(short)).expect_err("too little said");
+            assert!(why.contains("a tutorial's id and a folder"), "{why}");
+        }
+        assert!(help().contains("--tutorial-capture ID DIR"));
     }
 
     #[test]

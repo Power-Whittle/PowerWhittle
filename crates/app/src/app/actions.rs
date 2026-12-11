@@ -156,6 +156,7 @@ impl CutCraftApp {
             form_back: None,
             shots: None,
             help_shots: None,
+            tutorial: None,
             space_mouse: None,
             my_gadgets: mine,
             installed_addons: vec![],

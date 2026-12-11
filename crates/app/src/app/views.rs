@@ -120,6 +120,10 @@ impl CutCraftApp {
             shots.step(self, ctx);
             self.help_shots = Some(shots);
         }
+        if let Some(mut capture) = self.tutorial.take() {
+            capture.step(self, ctx);
+            self.tutorial = Some(capture);
+        }
     }
 
     /// Whether Model ▸ Model Resolution's item `id` is the job's resolution; `None` for any
@@ -502,7 +506,7 @@ impl CutCraftApp {
         crate::form::row_split::set_rows(ctx, self.options.appearance.setting_rows);
         super::chrome::set_menu_groups(ctx, self.options.appearance.menu_groups);
         // pictures being taken show each screen as it settles, never half faded in
-        let taking = self.shots.is_some() || self.help_shots.is_some();
+        let taking = self.shots.is_some() || self.help_shots.is_some() || self.tutorial.is_some();
         super::chrome::set_transitions(ctx, self.options.appearance.screen_transitions && !taking);
     }
 

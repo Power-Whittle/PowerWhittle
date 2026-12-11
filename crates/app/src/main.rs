@@ -85,6 +85,13 @@ fn main() {
         startup::Start::Help => return startup::print(&startup::help()),
         startup::Start::Screenshots(dir) => (Some(app::Pictures::Readme(dir)), None),
         startup::Start::HelpPictures(dir, tools) => (Some(app::Pictures::Help(dir, tools)), None),
+        startup::Start::TutorialCapture(id, dir) => match app::Pictures::of_tutorial(&id, dir) {
+            Ok(pictures) => (Some(pictures), None),
+            Err(why) => {
+                eprintln!("{why}");
+                std::process::exit(2);
+            }
+        },
         startup::Start::App(open) => (None, open),
     };
     // the first start after the rename from Cut Craft: the settings come over before

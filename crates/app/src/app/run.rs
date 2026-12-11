@@ -2,7 +2,7 @@
 
 use super::{
     APP_ID, CutCraftApp, DIALOG_FOLDER, DIALOG_PARENT, app_icon, egui, files, help_pictures, mac,
-    readable, screenshots, view3d,
+    readable, screenshots, tutorials, view3d,
 };
 
 impl eframe::App for CutCraftApp {
@@ -21,6 +21,17 @@ impl eframe::App for CutCraftApp {
             *folder = job_folder;
         }
         self.pass(ui);
+    }
+
+    fn raw_input_hook(&mut self, _: &egui::Context, raw: &mut egui::RawInput) {
+        // a tutorial's own pointer, resting where its line points
+        if let Some(moved) = self
+            .tutorial
+            .as_mut()
+            .and_then(tutorials::Capture::pointer_move)
+        {
+            raw.events.push(moved);
+        }
     }
 }
 
@@ -44,6 +55,15 @@ pub enum Pictures {
     /// The help pages' step pictures ([`help_pictures`]), into this folder: every tour's, or
     /// only the tools named.
     Help(std::path::PathBuf, Vec<String>),
+    /// A tutorial video's frames and timeline ([`tutorials`]), into this folder.
+    Tutorial(&'static tutorials::Tutorial, std::path::PathBuf),
+}
+
+impl Pictures {
+    /// The frames of the tutorial called `id`, into `dir`; or what is wrong with the name.
+    pub fn of_tutorial(id: &str, dir: std::path::PathBuf) -> Result<Self, String> {
+        Ok(Self::Tutorial(tutorials::tutorial(id)?, dir))
+    }
 }
 
 impl CutCraftApp {
@@ -58,6 +78,9 @@ impl CutCraftApp {
             Pictures::Readme(dir) => self.shots = Some(screenshots::Shots::new(dir)),
             Pictures::Help(dir, only) => {
                 self.help_shots = Some(help_pictures::HelpShots::new(ctx, dir, &only));
+            }
+            Pictures::Tutorial(tutorial, dir) => {
+                self.tutorial = Some(tutorials::Capture::new(ctx, tutorial, dir));
             }
         }
     }

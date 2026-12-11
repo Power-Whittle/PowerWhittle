@@ -44,6 +44,19 @@ pub enum Mark {
     Selected,
 }
 
+impl Mark {
+    /// What a tutorial's timeline calls it: its place's name, or the shapes it is.
+    pub(super) fn name(self) -> Option<String> {
+        match self {
+            Self::None => None,
+            Self::At(name) => Some(name.to_owned()),
+            Self::Shape(x, y) => Some(format!("shape:{x},{y}")),
+            Self::Everything => Some("shapes:all".to_owned()),
+            Self::Selected => Some("shapes:selected".to_owned()),
+        }
+    }
+}
+
 /// One step: its words, how the app is set up for it, and what to ring.
 pub struct Step {
     pub caption: &'static str,
@@ -106,12 +119,11 @@ impl HelpShots {
             return;
         };
         let Some(since) = self.since else {
-            set_up(step, app, ctx);
+            set_up(step.setup, step.mark, app, ctx);
             self.since = Some(now);
             return;
         };
-        // a calculation or a 3D preview still going: wait for it
-        if app.busy.is_some() || (app.view == View::ThreeD && now - since < HOLD_3D_SECONDS) {
+        if !settled(app, now - since) {
             return;
         }
         let place = where_is(app, ctx, step.mark);
@@ -119,10 +131,8 @@ impl HelpShots {
             ring(ctx, rect, self.step + 1);
         }
         if !self.asked {
-            if now - since >= HOLD_SECONDS {
-                powerwhittle_bug_report::take_screenshot(ctx, &self.shot);
-                self.asked = true;
-            }
+            powerwhittle_bug_report::take_screenshot(ctx, &self.shot);
+            self.asked = true;
             return;
         }
         let Some(image) = powerwhittle_bug_report::taken(&self.shot) else {
@@ -145,15 +155,31 @@ impl HelpShots {
     }
 }
 
-/// Sets the app up for `step` as a person following the steps would have it: the list the
+/// Whether a scene set up `seconds` ago can be captured: no calculation is still going, and
+/// its forms, or its 3D preview, have had time to settle.
+pub(super) fn settled(app: &CutCraftApp, seconds: f64) -> bool {
+    let hold = if app.view == View::ThreeD {
+        HOLD_3D_SECONDS
+    } else {
+        HOLD_SECONDS
+    };
+    app.busy.is_none() && seconds >= hold
+}
+
+/// Sets the app up for a step as a person following the steps would have it: the list the
 /// step before opened closed (as the click that took that step closes it), the step's own
-/// setup, then what it rings brought into sight ([`CutCraftApp::reveal`]: the Ribbon tab
-/// holding a tool, the browser's list holding a row) and scrolled to. The help pictures and
-/// the How-to suite both set steps up here.
-pub(super) fn set_up(step: &Step, app: &mut CutCraftApp, ctx: &egui::Context) {
+/// `setup`, then what it rings (`mark`) brought into sight ([`CutCraftApp::reveal`]: the Ribbon tab
+/// holding a tool, the browser's list holding a row) and scrolled to. The help pictures,
+/// the tutorials and the How-to suite all set steps up here.
+pub(super) fn set_up(
+    setup: fn(&mut CutCraftApp, &egui::Context),
+    mark: Mark,
+    app: &mut CutCraftApp,
+    ctx: &egui::Context,
+) {
     egui::Popup::close_all(ctx);
-    (step.setup)(app, ctx);
-    if let Mark::At(name) = step.mark {
+    setup(app, ctx);
+    if let Mark::At(name) = mark {
         app.reveal(name);
         crate::marks::want(ctx, name);
     }
