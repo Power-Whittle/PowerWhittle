@@ -173,6 +173,20 @@ const SCENES: &[Scene] = &[
     }),
     ("save-anyway-errors", save_anyway_errors),
     ("machine-damage", machine_damage),
+    // Help: Checks before cutting ▸ Going to what needs fixing
+    ("checks-go-to", |app, ctx| {
+        use powerwhittle_core::preflight::{Check, Place};
+        let deep = "Profile cuts 2.0 mm below the material, into the spoilboard. Check the \
+                    material thickness in Job Setup and the toolpath's cut depth";
+        checks_go_to(app, ctx, Check::Spoilboard, deep, Place::Depth);
+    }),
+    ("checks-go-to-bit", |app, ctx| {
+        use powerwhittle_core::preflight::{Check, Place};
+        let fast = "Profile: feed 6000 mm/min is faster than Shop Router can go (5000 mm/min)";
+        checks_go_to(app, ctx, Check::MachineSpeeds, fast, Place::Bit);
+    }),
+    // Help: Keeps out of keep-out zones
+    ("checks-go-to-clamp", checks_go_to_clamp),
     ("tool-number-taken", tool_number_taken),
     // Help: Post-Processor Management (the filters, then Edit Capabilities)
     ("post-filters", |app, ctx| post_window(app, ctx, false)),
@@ -485,7 +499,7 @@ fn checks_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     draw_shapes(app);
     toolpaths(app, ctx);
     app.invoke(ctx, "reset_preview");
-    app.view = View::TwoD;
+    (app.view, app.split) = (View::TwoD, None);
     app.machines.add();
     if let Some(m) = app.machines.active_mut() {
         m.name = "Shop Router".into();
@@ -594,6 +608,49 @@ fn guide_lines(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.guide_action(&format!("{}props:0", crate::gui::GUIDE));
 }
 
+/// Go to toolpath pressed under what `check` found (`says`) in the job the checks were made
+/// for: its form open, the setting at `place` ringed.
+fn checks_go_to(
+    app: &mut CutCraftApp,
+    ctx: &egui::Context,
+    check: powerwhittle_core::preflight::Check,
+    says: &str,
+    place: powerwhittle_core::preflight::Place,
+) {
+    (app.save_form, app.form) = (None, None);
+    let toolpath = app.doc.toolpaths.keys().next().copied();
+    let found = powerwhittle_core::preflight::Finding::warning(check, says.to_owned());
+    app.go_to(ctx, &found.about(toolpath), place);
+}
+
+/// Go to keep-out zone pressed under a cut into a clamp: the toolpath picked, the clamp lit
+/// in both views.
+fn checks_go_to_clamp(app: &mut CutCraftApp, ctx: &egui::Context) {
+    use powerwhittle_core::keep_out::KeepOutZone;
+    use powerwhittle_core::preflight::{Check, Finding, Place};
+    (app.save_form, app.form) = (None, None);
+    app.split = Some(Split::SideBySide);
+    let Some((id, toolpath)) = app.doc.toolpaths.iter().next() else {
+        return;
+    };
+    let start = toolpath
+        .moves
+        .first()
+        .map_or(Point::ZERO, |m| Point::new(m.to.x, m.to.y));
+    let clamp = powerwhittle_core::geometry::Path::polyline(
+        &[(-25.0, -15.0), (25.0, -15.0), (25.0, 15.0), (-25.0, 15.0)]
+            .map(|(x, y)| start + Point::new(x, y)),
+        true,
+    );
+    let into = Finding::damage(
+        Check::KeepOut,
+        "Profile would cut into the keep-out zone \"Clamp 1\"".to_owned(),
+    )
+    .about(Some(*id));
+    app.doc.keep_out = vec![KeepOutZone::new("Clamp 1", clamp)];
+    app.go_to(ctx, &into, Place::KeepOut);
+}
+
 /// The checks part-way: the settings checked, the machine's being checked.
 fn checks_running(app: &mut CutCraftApp, ctx: &egui::Context) {
     checks_job(app, ctx);
@@ -680,7 +737,7 @@ fn machine_damage(app: &mut CutCraftApp, _: &egui::Context) {
 
 /// The Bit Library: a bit given a bit number another bit has.
 fn tool_number_taken(app: &mut CutCraftApp, ctx: &egui::Context) {
-    app.save_form = None;
+    (app.save_form, app.form, app.split) = (None, None, None);
     // nothing pinned over the Bit Library's window
     app.pages.set_pinned(super::Page::Toolpaths, false);
     if let Some(first) = app.tools.tools.first_mut() {

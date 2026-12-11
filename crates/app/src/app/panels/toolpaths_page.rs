@@ -6,6 +6,7 @@ use super::{
     Page, Places, SAVE_FOR_MACHINE, SAVE_NEEDS, SELECTION_COUNT_HINT, Screen, Units, VIEW_GCODE,
     VIEW_GCODE_ABOUT, egui, gui, step_heading, toolpath_row, tr,
 };
+use crate::app::go_to::Asked;
 
 impl CutCraftApp {
     /// The Toolpaths page: the job and its tools and the sub-tabs Make, Preview and Save
@@ -94,8 +95,10 @@ impl CutCraftApp {
         let changes = self.default_changes();
         let found = self.save_checks(&plan, changes).map(<[_]>::to_vec);
         let skipped = self.not_checked(&plan, changes);
-        if self.check_list(ui, found.as_deref(), &skipped, false) {
-            self.check_again();
+        match self.check_list(ui, found.as_deref(), &skipped, false) {
+            Some(Asked::Again) => self.check_again(),
+            Some(Asked::GoTo(finding, place)) => self.go_to(ui.ctx(), &finding, place),
+            None => {}
         }
         let stale = self.doc.toolpaths.values().filter(|t| t.stale).count();
         ui.add_space(ui.spacing().item_spacing.y);

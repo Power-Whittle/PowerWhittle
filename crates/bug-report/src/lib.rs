@@ -16,6 +16,7 @@ mod dialog_keys;
 mod github;
 pub mod hint;
 pub mod logs;
+pub mod marks;
 pub mod number;
 pub mod privacy;
 pub mod relay;

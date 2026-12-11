@@ -42,6 +42,7 @@ mod form_tab_strip;
 mod gcode_view;
 mod generate_border;
 mod gestures_2d;
+mod go_to;
 mod google_ai_page;
 mod guide;
 mod handle_drag;
@@ -798,6 +799,8 @@ pub(crate) struct CutCraftApp {
     save_anyway: Option<gcode_view::SaveAnyway>,
     /// Save or Send pressed in Save Toolpaths, waiting for its window to close.
     save_after: Option<gcode_view::SaveAfter>,
+    /// What Go to, in the checks before cutting, rang last.
+    went_to: Option<go_to::WentTo>,
     /// Save Toolpaths' form, opened again once its save has asked all it asks.
     form_back: Option<SaveForm>,
     /// What a save of toolpaths carries from the checks before cutting to its files.
