@@ -47,6 +47,7 @@ pub enum Layers {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[expect(clippy::struct_excessive_bools, reason = "the tick boxes of the form")]
 pub struct Selector {
     /// Pick vectors whose ends do not meet
     pub open_vectors: bool,
@@ -69,6 +70,20 @@ pub struct Selector {
     #[serde(default)]
     #[schemars(extend("x-show-when" = {"layers": "selected_layers"}))]
     pub layer_names: Vec<String>,
+    /// Pick only vectors whose Z (the height a drawing file gave them; none counts as 0) is
+    /// from one height to the other, both included. Works with the filters above: a vector
+    /// must pass them all
+    #[serde(default)]
+    #[schemars(title = "Only vectors at a Z")]
+    pub by_z: bool,
+    /// One end of the Z range, in mm (below the surface is negative)
+    #[serde(default)]
+    #[schemars(title = "Z from", extend("x-unit" = "mm", "x-show-when" = {"by_z": true}))]
+    pub z_from: f64,
+    /// The other end of the Z range, in mm; the same as Z from picks one height
+    #[serde(default)]
+    #[schemars(title = "Z to", extend("x-unit" = "mm", "x-show-when" = {"by_z": true}))]
+    pub z_to: f64,
     /// The toolpath's bit's diameter, for [`Circles::MatchingBit`]: read from the toolpath's
     /// settings by [`Selector::of`], never kept
     #[serde(skip)]
@@ -108,6 +123,9 @@ impl Default for Selector {
             tolerance: 0.1,
             layers: Layers::AllVisibleLayers,
             layer_names: vec![],
+            by_z: false,
+            z_from: 0.0,
+            z_to: 0.0,
             bit_diameter: None,
             depth_from_z: false,
             z_offset: 0.0,
@@ -161,10 +179,20 @@ impl Selector {
                 .layer(doc.layer_of(id))
                 .is_some_and(|l| self.layer_names.contains(&l.name)),
         };
+        // both ends included, so a vector exactly at a height passes; either order
+        let (low, high) = (self.z_from.min(self.z_to), self.z_from.max(self.z_to));
+        let at_z = |id: EntityId| {
+            !self.by_z || {
+                let z = doc.vector_z(id).unwrap_or(0.0);
+                low <= z && z <= high
+            }
+        };
         doc.vectors
             .iter()
             // construction lines are never cut
-            .filter(|(id, path)| !doc.is_construction(**id) && on_layer(**id) && keep(path))
+            .filter(|(id, path)| {
+                !doc.is_construction(**id) && on_layer(**id) && at_z(**id) && keep(path)
+            })
             .map(|(&id, _)| id)
             .collect()
     }

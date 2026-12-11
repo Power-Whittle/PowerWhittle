@@ -92,7 +92,7 @@ impl CutCraftApp {
         }
     }
 
-    /// The Design page open on its `tab` tab (Library, Components), as its icon shows.
+    /// The Design page open on its `tab` tab (Components), as its icon shows.
     pub(super) fn open_design_tab(&mut self, tab: &str) {
         self.set_design_tab(
             DESIGN_TABS

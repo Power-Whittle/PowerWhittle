@@ -12,5 +12,4 @@ tool-database-points = { $count ->
     }
 tool-database-from-slot = из гнезда T{ $slot } устройства смены инструмента станка { $machine }
 tool-database-taken-as = не задано: принято как { $shown }
-tool-database-from-class-range = { $tool }: из диапазона класса «{ $class }», подача { $feed } mm/min при { $speed } об/мин
 tool-database-class-span = От { $soft } ({ $soft_hardness }) до { $hard } ({ $hard_hardness }), { $scale }: промежуточный материал режется с промежуточными подачами по его твёрдости, если у него нет собственных подач

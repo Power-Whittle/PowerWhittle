@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-10
 see-also: toolpaths, save_toolpaths, protect_the_machine
 ---
 
@@ -42,6 +42,54 @@ Each check then shows how it came out, with what needs you first:
 
 Point at a check's name to see what it protects you from. Press its **?** for its own page,
 with how to fix what it found.
+
+## Going to what needs fixing
+
+Under each thing a check found are one or two buttons that take you to where it is put
+right:
+
+- **Go to toolpath** opens that toolpath's settings.
+- **Go to Job Setup** or **Go to Material Setup** opens the material's size, clearance or
+  zero.
+- **Go to Machine Configuration** opens what your machine can do. Change a limit there only
+  when it is wrong for your machine, never just to get past a check.
+- **Go to keep-out zone** picks the toolpath and lights up the clamp it cuts into, in the 2D
+  and 3D views.
+- **Go to Tool Changer** and **Go to Bit Library** open those windows.
+- **Recalculate** makes an out-of-date toolpath again, there and then, and the checks run
+  again.
+
+![Go to toolpath: the cut depth to look at has a ring round it](pictures/checks/go-to-setting.png)
+
+The setting to look at is scrolled into view with a **ring round it**, and the status bar
+at the bottom says what was found (point at it to read all of a long one). For a feed or
+speed, the ring is round the **Bit**: **Edit…** there changes the bit itself, in your
+[Bit Library](help:tool_database). The ring goes when you change the setting or close the form. Nothing in your job changes until you change it and press **Calculate** (or **Apply**).
+Then open Save Toolpaths again and the checks run on the new toolpath.
+
+A toolpath with no single setting to blame, such as a 3D finishing cut that goes as deep as
+the model does, opens without a ring: the toolpath itself is picked in the list and lit in
+the view. A reminder with nothing to change has no button.
+
+### Filling in a safe number
+
+![Use 5000 mm/min, under a feed faster than the machine moves](pictures/checks/use-number.png)
+
+Where one number is known to put it right, a **Use** button comes first, such as
+**Use 5000 mm/min**:
+
+1. Press it. The toolpath's settings open with the number filled in.
+2. Look it over, and press **Calculate** to make the toolpath with it.
+3. Open Save Toolpaths again: the checks run on the new toolpath.
+
+- A **feed** or **plunge rate** too fast for the machine becomes the fastest it moves.
+- A **spindle speed** it cannot turn becomes the nearest it can. The feed rate changes with
+  it, so each tooth still takes the same bite.
+- A **cut depth** past the bottom of the material ends at the bottom. If the material is
+  really thicker than the job says, put its thickness right in Job Setup instead.
+
+Use changes that toolpath only, never the bit in your Bit Library. Where more than one answer
+could be right, there is no Use button: the problem lists what you can do.
 
 ## Ticking each warning and error
 
@@ -142,6 +190,8 @@ back, it stays ticked; a new or changed warning needs a new tick.
 
 **Feeds and speeds**
 
+- [Material known for every toolpath](help:check_material)
+- [Chip load and power right for the material](help:check_chip_load)
 - [Bits from a maker's catalogue](help:check_generic_tool)
 - [Feeds and speeds as the maker gives](help:check_makers_figures)
 

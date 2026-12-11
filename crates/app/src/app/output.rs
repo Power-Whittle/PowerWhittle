@@ -8,7 +8,7 @@
 
 use super::{EntityId, SaveForm, files};
 use powerwhittle_core::document::Document;
-use powerwhittle_core::preflight::{Check, Finding, Severity};
+use powerwhittle_core::preflight::{Check, Finding, Place, Severity};
 use powerwhittle_i18n::tr;
 use powerwhittle_machines::{Library, Machine};
 use powerwhittle_post::Post;
@@ -313,15 +313,15 @@ pub(super) fn zones_entered(
 
 /// The warning when the tool changer is chosen but the machine has none set up.
 pub(super) fn no_tool_changer() -> Finding {
-    Finding {
-        severity: Severity::Warning,
-        message: "Tool changer (ATC) is chosen, but the machine has no tool changer set up: \
-                  the file changes bits with M6, which a machine without one stops on or \
-                  ignores, cutting on with the wrong bit. Choose Separate file for each bit, \
-                  or add the tool changer's slots in Machine Configuration"
+    let none = Finding::warning(
+        Check::ToolChanger,
+        "Tool changer (ATC) is chosen, but the machine has no tool changer set up: \
+         the file changes bits with M6, which a machine without one stops on or \
+         ignores, cutting on with the wrong bit. Choose Separate file for each bit, \
+         or add the tool changer's slots in Machine Configuration"
             .into(),
-        check: Check::ToolChanger,
-    }
+    );
+    none.at(&[Place::MachineToolChanger])
 }
 
 /// The errors (Must fix) in `found`.

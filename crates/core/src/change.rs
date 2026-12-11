@@ -216,6 +216,11 @@ pub enum Edit {
         before: BTreeMap<String, f64>,
         after: BTreeMap<String, f64>,
     },
+    /// Replaces what was typed for the document variables that are sums.
+    SetVariableSums {
+        before: BTreeMap<String, String>,
+        after: BTreeMap<String, String>,
+    },
     /// Double-sided jobs: which side is worked on (bottom or not) and what is on the other.
     SetSide {
         before: (bool, SheetObjects),
@@ -346,6 +351,10 @@ impl Edit {
                 after: before,
             },
             Self::SetVariables { before, after } => Self::SetVariables {
+                before: after,
+                after: before,
+            },
+            Self::SetVariableSums { before, after } => Self::SetVariableSums {
                 before: after,
                 after: before,
             },
@@ -1214,6 +1223,8 @@ impl History {
         }
         // points snapped to what moved follow it
         let change = crate::constraint::keeping(doc, change).marking_stale(doc);
+        // toolpaths whose boxes hold a sum of what changed take its new numbers
+        let change = crate::formulas::following(doc, change);
         doc.apply(&change)?;
         self.last_notes.clone_from(&change.notes);
         self.undo.push(change);

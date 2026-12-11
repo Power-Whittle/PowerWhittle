@@ -81,6 +81,9 @@ pub enum Needs {
     Laser,
     /// A 4th axis turning the material (Machine Configuration's 4th axis).
     Rotary,
+    /// A bank of drills on the head (Machine Configuration's Drill Bank). Most hobby
+    /// machines have none: their drills are changed by hand like any bit.
+    DrillBank,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -598,6 +601,10 @@ impl Registry {
         crate::locked_face::apply(&doc.job, &mut fresh, &settings)?;
         if let Some(selector) = settings.get("selector") {
             fresh.params["selector"] = selector.clone();
+        }
+        // the sums typed in its boxes, which its own settings do not keep
+        if let Some(sums) = settings.get(crate::formulas::KEY) {
+            fresh.params[crate::formulas::KEY] = sums.clone();
         }
         // its preview colour and notes are the toolpath's own, not its settings
         for key in crate::toolpath::OWN_PARAMS {

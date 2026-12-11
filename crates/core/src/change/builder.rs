@@ -756,6 +756,13 @@ impl ChangeBuilder<'_> {
         }
     }
 
+    pub fn set_variable_sums(&mut self, after: BTreeMap<String, String>) {
+        if self.doc.variable_sums != after {
+            let before = self.doc.variable_sums.clone();
+            self.edits.push(Edit::SetVariableSums { before, after });
+        }
+    }
+
     /// The sheet list as this change has left it.
     pub fn sheets(&self) -> &[Sheet] {
         &self.sheets.0

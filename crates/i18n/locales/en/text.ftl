@@ -155,7 +155,7 @@ text-draw-circle-drag-from-the-1c15c7 = Draw Circle: drag from the centre out to
 text-draw-ellipse-drag-a-box-65e661 = Draw Ellipse: drag a box for it to fit
 text-draw-polygon-drag-from-the-36c6f4 = Draw Polygon: drag from the centre out to a corner
 text-draw-star-drag-from-the-9b8d3d = Draw Star: drag from the centre out to a point
-text-dimensions-drag-from-the-first-f12fe1 = Dimensions: drag from the first point to the second
+text-dimensions-drag-from-the-first-a77071 = Dimensions: drag from the first point to the second, or drag the text of the one being edited to move it
 text-draw-freehand-drag-to-draw-6cf833 = Draw Freehand: drag to draw
 text-sculpting-drag-over-the-model-5af148 = Sculpting: drag over the model to work it with the brush
 text-cross-section-drag-a-line-8368f2 = Cross Section: drag a line across the model
@@ -390,6 +390,11 @@ text-from-the-controller-s-settings-586243 = From the controller's settings (GRB
 text-cornering-f61d98 = Cornering
 text-how-far-the-controller-lets-a839b6 = How far the controller lets the bit stray from a sharp corner to keep its speed through it (junction deviation, GRBL $11); 0 is the usual 0.01 mm. The cutting time estimates use it
 text-spindle-7445dc = Spindle
+text-the-spindle-s-slowest-and-d49037 = The spindle's slowest and fastest speed. Feeds by material keep every speed they give between them; 0 is not given (10,000 to 24,000 rpm is then assumed)
+text-spindle-power-27013d = Spindle power
+text-on-the-spindle-s-label-429e06 = On the spindle's label or in its manual (a router's input watts are more than it gives). Feeds by material take less depth per pass when a cut needs more power than this; 0 is not given (0.5 kW is then assumed). Power seldom limits cuts in wood
+text-rated-speed-552ce6 = Rated speed
+text-the-speed-the-spindle-gives-d50384 = The speed the spindle gives its full power at (often its fastest, or 24,000 rpm for a water-cooled spindle). Slower than this it gives less; 0 is not given (its fastest speed is then used)
 text-only-the-bit-s-flutes-6c6d15 = Only the bit's flutes cut. On a deep cut the collet nut or the spindle above it can run into material still standing beside the cut: the preview and Save Toolpaths warn of it. Measure across the nut and the spindle with a ruler
 text-holder-per-bit-51b74f = Holder per bit
 text-tick-for-a-tool-changer-0d97c9 = Tick for a tool changer whose bits each sit in a holder of their own: each bit can then have its own collet nut and spindle sizes in the Bit Library. A bit without them uses the sizes above
@@ -458,6 +463,20 @@ text-some-older-controllers-only-read-c22153 = Some older controllers only read 
 text-machine-files-fb0ad3 = Machine Files…
 text-see-upload-rename-and-delete-d16e50 = See, upload, rename and delete the files on the machine
 text-set-the-machine-s-files-9f8b52 = Set the machine's files folder first
+
+## tool-database/src/manager/chip_load.rs
+text-how-thick-a-chip-each-75e2b3 = How thick a chip each flute takes: the bit maker's figure. Feeds by material start from it for every material, so one number serves them all
+text-target-67f168 = Target
+text-the-chip-load-the-bit-27d0ef = The chip load the bit is made for, from its maker's chart for wood. Not set: what its own feed and spindle speed give
+text-thinnest-20cdac = Thinnest
+text-the-thinnest-chip-it-may-b88c06 = The thinnest chip it may cut: thinner rubs and burns rather than cuts. Not set: half the target
+text-thickest-2e5a76 = Thickest
+text-the-thickest-chip-it-may-917832 = The thickest chip it may cut: thicker strains or breaks the bit. Not set: one and a half times the target
+text-adjusted-from-cut-results-66ce37 = Adjusted from cut results
+text-each-material-s-chip-load-97c42b = Each material's chip load for this bit, raised for burn marks or dust and lowered for chatter, tear-out or bogging. Undo takes back the last result
+text-proven-7cc689 = proven
+text-undo-fd4acf = Undo
+text-take-back-the-last-cut-ec315f = Take back the last cut result
 
 ## tool-database/src/manager/form.rs
 text-not-loaded-947374 = (not loaded)
@@ -540,22 +559,32 @@ text-a-maker-s-catalogue-kept-507b05 = A maker's catalogue, kept as it came: cop
 text-copy-all-to-my-bits-1013d2 = Copy All to My Bits
 text-every-bit-in-this-group-346aa3 = Every bit in this group, each into its maker ▸ type group
 
+## tool-database/src/material_fields.rs
+text-use-the-class-s-default-cbb88c = Use the class's default
+text-from-its-class-51de33 = from its class
+text-surface-speed-5d31ff = Surface speed
+text-how-fast-the-bit-s-342547 = How fast the bit's edge moves through it: it sets the spindle speed for each bit size. Left to its class, it is placed between the class's softest and hardest by its hardness
+text-chip-factor-f9916e = Chip factor
+text-what-each-bit-s-target-565eca = What each bit's target chip load is multiplied by for this material: 1 for wood, less for metals (a thinner chip), more for foam
+text-cutting-energy-1d7711 = Cutting energy
+text-the-energy-to-cut-away-1c68a7 = The energy to cut away a cubic millimetre, J/mm³: how much spindle power a cut needs. Only matters when the spindle is small for the cut, which is rare in wood
+text-class-defaults-51c66f = Class defaults
+text-for-its-materials-that-give-064042 = For its materials that give no surface speed or cutting energy of their own: each is placed between the softest and hardest values by its hardness. The starter numbers are samples that lean slow; change them to suit your bits
+text-softest-6e6f57 = Softest
+text-hardest-5d07e4 = Hardest
+
 ## tool-database/src/materials.rs
 text-new-material-d347fa = New Material
 text-deletes-the-material-and-every-d484cd = Deletes the material and every bit's feeds for it
 text-pick-a-class-or-material-27b10d = Pick a class or material in the list
 text-class-f97d9f = Class
 text-hardness-8f4487 = Hardness
-text-where-it-sits-in-its-a9ceba = Where it sits in its class: a bit's feeds for the class are placed between its softest and hardest materials by this
-text-bits-with-feeds-and-speeds-6f5fbb = Bits with feeds and speeds for it
+text-where-it-sits-in-its-6d2be5 = Where it sits in its class, and how its class's surface speed and cutting energy are placed for it when it has none of its own. 0 is not known: it is taken as halfway through its class
+text-bits-with-feeds-and-speeds-3222b6 = Bits with feeds and speeds of their own for it
+text-feeds-typed-for-this-material-27d491 = Feeds typed for this material in a bit: they win over the feeds worked out for it. Every other bit's are worked out from its chip load
 text-remove-its-feeds-for-this-eb18bc = Remove its feeds for this material
 text-add-tool-542186 = Add Tool…
-text-pick-a-bit-with-the-ac61c7 = Pick a bit with the bit selector: it gets feeds and speeds for this material
-text-bits-with-feeds-and-speeds-5cb4a9 = Bits with feeds and speeds for the class
-text-remove-its-feeds-for-this-be329b = Remove its feeds for this class
-text-softest-6e6f57 = Softest
-text-hardest-5d07e4 = Hardest
-text-pick-a-bit-with-the-afb0a6 = Pick a bit with the bit selector: it gets feeds and speeds for the whole class
+text-pick-a-bit-with-the-a75fab = Pick a bit with the bit selector: it gets feeds and speeds of its own for this material, as worked out for it now, to change by hand
 text-feed-61b245 = Feed
 text-plunge-e83a3a = Plunge
 text-clearing-d5895e = Clearing

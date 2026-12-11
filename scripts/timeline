@@ -84,8 +84,8 @@ pr)
 release)
   tag=$2 when=$3 url=$4
   title="Released $tag"
-  # Release N is tagged vN.0.0 (crates/build-name)
-  if [[ $tag =~ ^v([1-9][0-9]*)\.0\.0$ ]]; then
+  # Release N is tagged release-N (scripts/release-tag); Release 1 and 2 were vN.0.0
+  if [[ $tag =~ ^release-([1-9][0-9]*)$ || $tag =~ ^v([1-9][0-9]*)\.0\.0$ ]]; then
     title="Released Release ${BASH_REMATCH[1]}"
   fi
   # shellcheck disable=SC2016 # GraphQL variables

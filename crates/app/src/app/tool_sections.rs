@@ -677,6 +677,40 @@ fn circles_choice(
     }
 }
 
+/// A toolpath selector's Only vectors at a Z: the tick, and the two heights between which a
+/// vector's Z must be, both included.
+fn z_filter(ui: &mut egui::Ui, selector: &mut powerwhittle_core::selector::Selector, units: Units) {
+    ui.checkbox(&mut selector.by_z, tr!("selector-by-z"))
+        .on_hover_hint(tr!("selector-by-z.tooltip"));
+    if !selector.by_z {
+        return;
+    }
+    let per = units.per();
+    ui.indent("by_z", |ui| {
+        ui.horizontal(|ui| {
+            for (value, label) in [
+                (&mut selector.z_from, tr!("selector-z-from")),
+                (&mut selector.z_to, tr!("selector-z-to")),
+            ] {
+                ui.label(label.clone());
+                let mut shown = *value / per;
+                if ui
+                    .add(
+                        powerwhittle_bug_report::number::Number::new(&mut shown)
+                            .name(label)
+                            .range(-1000.0 / per..=1000.0 / per)
+                            .speed(0.1 / per)
+                            .suffix(format!(" {}", units.suffix())),
+                    )
+                    .changed()
+                {
+                    *value = shown * per;
+                }
+            }
+        });
+    });
+}
+
 /// A toolpath selector's Cut depth from the vectors' Z: the tick, its offset, and the depth
 /// it gives (or, orange, that none of the vectors has a Z, so the depth typed stands).
 fn depth_from_z(
@@ -761,7 +795,7 @@ fn selector_count(
 }
 
 /// `value` to three places at most, without trailing zeros.
-pub(super) fn trimmed(value: f64) -> String {
+pub(crate) fn trimmed(value: f64) -> String {
     let text = format!("{value:.3}");
     text.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
@@ -837,6 +871,7 @@ pub(super) fn selector_section(
                 }
             }
         }
+        z_filter(ui, &mut selector, units);
         depth_from_z(ui, &mut selector, doc, units);
     });
     let after = on.then_some(selector);

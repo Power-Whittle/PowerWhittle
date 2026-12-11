@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-09
 see-also: drilling_toolpath, keyhole_toolpath
 ---
 
@@ -9,7 +9,7 @@ see-also: drilling_toolpath, keyhole_toolpath
 
    ![Step 1](pictures/drill_bank_toolpath/step-1.png)
 
-2. On the Toolpaths page, press **Drill Bank** (under Holes).
+2. On the Toolpaths page, press **Drill Bank** (under Holes). It shows once the machine's **Drill Bank** is set up in Machine Configuration.
 
    ![Step 2](pictures/drill_bank_toolpath/step-2.png)
 
@@ -23,6 +23,6 @@ see-also: drilling_toolpath, keyhole_toolpath
 
 ## Good to know
 
-No drill bank? Use [Drilling](help:drilling_toolpath): one bit drills the holes one at a time.
+No drill bank? Use [Drilling](help:drilling_toolpath): one drill, changed by hand like any bit, drills the holes one at a time. Drill Bank stays off the Toolpaths page until Machine Configuration says the head has one.
 
 The **Bit** box on the form says which bit cuts it: **Select…** picks another from the [Bit Library](help:tool_database), and **Edit…** changes its sizes, feeds and speeds there.

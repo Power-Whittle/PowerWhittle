@@ -326,6 +326,8 @@ fn a_mouse_button_set_as_a_shortcut_runs_its_action() {
 fn setting_a_shortcut_takes_the_next_button_and_asks_before_taking_another_buttons() {
     use super::shortcuts_page::Edit;
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     let at = view_middle(&h);
     h.open_shortcut_options();
     h.frame(vec![]);

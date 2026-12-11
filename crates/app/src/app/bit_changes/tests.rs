@@ -98,6 +98,9 @@ fn one_file_on_standard_grbl_warns_the_sender_must_carry_out_m6() {
             .any(|m| m.contains("refuses M6") && m.contains("sender")),
         "{found:?}"
     );
+    // with no machine set up it may be standard GRBL, so it is said there too
+    let unknown = findings(&doc, None, &plan, ToolChanges::BySender);
+    assert!(messages(&unknown).iter().any(|m| m.contains("refuses M6")));
     // separate files, or a controller that carries out M6 itself: no such warning
     let files = findings(&doc, Some(&grbl), &plan, ToolChanges::SeparateFiles);
     assert!(!messages(&files).iter().any(|m| m.contains("refuses M6")));

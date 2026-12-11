@@ -917,3 +917,42 @@ fn growing_a_part_keeps_what_was_cut_and_adds_uncut_cells() {
         .including(part_of(&job, (30.0, 30.0), (40.0, 40.0)));
     assert_eq!(same, grown, "already covered");
 }
+
+#[test]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the graphics card keeps heights as f32; this rounds them the same way"
+)]
+fn a_cut_through_a_board_the_card_rounds_is_still_through() {
+    // 3/4" (19.05 mm) is not exact in f32: the card's cut stops 0.0000008 mm above the
+    // underside, and the kerf must still count as cut through (#859).
+    let job = Job {
+        width: 100.0,
+        height: 100.0,
+        thickness: 19.05,
+        ..Job::default()
+    };
+    let mut m = Material::new(&job, 200);
+    m.cut(&toolpath(&[
+        (30.0, 30.0, -19.05),
+        (70.0, 30.0, -19.05),
+        (70.0, 70.0, -19.05),
+        (30.0, 70.0, -19.05),
+        (30.0, 30.0, -19.05),
+    ]));
+    for h in &mut m.heights {
+        *h = f64::from(*h as f32);
+    }
+    assert!(
+        m.at(Point::new(30.0, 50.0)).is_some_and(|h| m.through(h)),
+        "the kerf is cut through"
+    );
+    assert!(
+        m.remove_piece(Point::new(5.0, 5.0)) > 0,
+        "the waste comes away"
+    );
+    assert!(
+        m.at(Point::new(50.0, 50.0)).is_some_and(|h| !h.is_nan()),
+        "the part stays"
+    );
+}

@@ -71,6 +71,19 @@ pub struct Number<'a, N: Numeric> {
     parser: Option<Parser<'a>>,
     trim_zeros: bool,
     name: String,
+    assist: Option<Assist<'a>>,
+}
+
+/// Help while a sum is typed in a box ([`Number::assist`]): what was typed in it before, the
+/// names a sum may use, offered as chips to click in, and where what is typed is told.
+pub struct Assist<'a> {
+    /// What was typed in the box last time (a sum such as `depth / 2`): shown in place of the
+    /// number when typing starts.
+    pub remembered: Option<String>,
+    /// Each name a sum may use, with its value as shown on its chip.
+    pub names: Vec<(String, String)>,
+    /// Set to what was typed when a sum typed in is taken.
+    pub typed: &'a mut Option<String>,
 }
 
 impl<'a, N: Numeric> Number<'a, N> {
@@ -92,6 +105,7 @@ impl<'a, N: Numeric> Number<'a, N> {
             parser: None,
             trim_zeros: false,
             name: String::new(),
+            assist: None,
         }
     }
 
@@ -148,6 +162,13 @@ impl<'a, N: Numeric> Number<'a, N> {
         self
     }
 
+    /// Typing in the box shows what was typed there before and offers names as chips, and
+    /// says what was typed once it is taken (see [`Assist`]).
+    pub fn assist(mut self, assist: Assist<'a>) -> Self {
+        self.assist = Some(assist);
+        self
+    }
+
     /// Reads what is typed (a sum, say) in place of a plain number.
     pub fn custom_parser(mut self, parser: impl 'a + Fn(&str) -> Option<f64>) -> Self {
         self.parser = Some(Box::new(parser));
@@ -180,20 +201,26 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             parser,
             trim_zeros,
             name,
+            assist,
             ..
         } = self;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 1.0;
-            let mut drag = egui::DragValue::new(&mut *value).range(range.clone());
-            if let Some(speed) = speed {
-                drag = drag.speed(speed);
+            // with help offered, a sum is typed in a box of its own (see `typed_box`)
+            let key = ui.next_auto_id().with("number_typing");
+            let mut assist = assist;
+            if let Some(help) = assist.as_mut()
+                && let Some(state) = ui.data(|d| d.get_temp::<Typing>(key))
+            {
+                let parse = parser.as_ref();
+                return typed_box(ui, key, state, help, parse, (value, &range, integer));
             }
-            if !prefix.is_empty() {
-                drag = drag.prefix(prefix);
-            }
-            if !suffix.is_empty() {
-                drag = drag.suffix(suffix.clone());
-            }
+            // no speed said: egui's own (1), and an empty prefix or suffix shows nothing
+            let mut drag = egui::DragValue::new(&mut *value)
+                .range(range.clone())
+                .speed(speed.unwrap_or(1.0))
+                .prefix(prefix)
+                .suffix(suffix.clone());
             if let Some(d) = max_decimals {
                 drag = drag.max_decimals(d);
             }
@@ -210,6 +237,11 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             }
             let unit = suffix.trim();
             let field = ui.add(drag);
+            if let Some(help) = &assist
+                && field.has_focus()
+            {
+                start_typing(ui, key, field.id, help, value.to_f64(), max_decimals);
+            }
             if field.hovered() {
                 crate::hint::hint(ui.ctx(), VALUE_HINT);
             }
@@ -256,6 +288,224 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             response
         })
         .inner
+    }
+}
+
+/// A box being typed in, with help ([`Assist`]): its text, whether it takes the keys next
+/// frame (all of it picked, for typing over, or the cursor at its end), and where its chips
+/// were, so a click on one is not taken for leaving the box.
+#[derive(Clone, Default)]
+struct Typing {
+    text: String,
+    /// What it started from: left as it was, the value is not touched.
+    from: String,
+    focus: bool,
+    select_all: bool,
+    chips: Option<egui::Rect>,
+}
+
+/// Clicked into, a box with help is typed in as text from now on, starting from the sum it
+/// was last given (or its value), all of it picked to type over.
+fn start_typing(
+    ui: &egui::Ui,
+    key: egui::Id,
+    field: egui::Id,
+    help: &Assist<'_>,
+    value: f64,
+    places: Option<usize>,
+) {
+    let text = help
+        .remembered
+        .clone()
+        .unwrap_or_else(|| trimmed_value(value, places));
+    let state = Typing {
+        from: text.clone(),
+        text,
+        focus: true,
+        select_all: true,
+        chips: None,
+    };
+    ui.data_mut(|d| d.insert_temp(key, state));
+    ui.memory_mut(|m| m.surrender_focus(field));
+    ui.ctx().request_repaint();
+}
+
+/// The box while a sum is typed in it: the chips of the names that fit the word being typed
+/// under it, and on Enter or leaving it the sum worked out into `value` (kept in `range`,
+/// whole when `integer`) and told as typed. Escape, or a sum that is no number, leaves the
+/// value as it was.
+fn typed_box<N: Numeric>(
+    ui: &mut egui::Ui,
+    key: egui::Id,
+    mut state: Typing,
+    help: &mut Assist<'_>,
+    parse: Option<&Parser<'_>>,
+    (value, range, integer): (&mut N, &RangeInclusive<f64>, bool),
+) -> egui::Response {
+    let edit_id = key.with("edit");
+    let width = ui.spacing().interact_size.x * 2.0;
+    let mut response = ui.add(
+        egui::TextEdit::singleline(&mut state.text)
+            .id(edit_id)
+            .desired_width(width),
+    );
+    // typing is no change yet: only a sum taken is (see below)
+    response.flags.remove(egui::response::Flags::CHANGED);
+    // the arrows' room kept, so nothing beside the box moves
+    let height = response.rect.height();
+    ui.allocate_exact_size(
+        egui::vec2((height * 0.75).max(10.0), height),
+        egui::Sense::hover(),
+    );
+    if std::mem::take(&mut state.focus) {
+        response.request_focus();
+        if let Some(mut edit) = egui::TextEdit::load_state(ui.ctx(), edit_id) {
+            let end = egui::text::CCursor::new(state.text.chars().count());
+            let from = if state.select_all {
+                egui::text::CCursor::new(0)
+            } else {
+                end
+            };
+            edit.cursor
+                .set_char_range(Some(egui::text::CCursorRange::two(from, end)));
+            edit.store(ui.ctx(), edit_id);
+        }
+    }
+    let was_on_chips = state.chips.take();
+    let picked = chips(
+        ui,
+        key,
+        &response,
+        &help.names,
+        &state.text,
+        &mut state.chips,
+    );
+    if let Some(name) = picked {
+        state.text = with_last_word(&state.text, &name);
+        state.focus = true;
+        state.select_all = false;
+        ui.data_mut(|d| d.insert_temp(key, state));
+        ui.ctx().request_repaint();
+        return response;
+    }
+    if response.lost_focus() {
+        let (escaped, entered, pointer) = ui.input(|i| {
+            (
+                i.key_pressed(egui::Key::Escape),
+                i.key_pressed(egui::Key::Enter),
+                i.pointer.interact_pos(),
+            )
+        });
+        // a click on a chip takes the keys from the box for a moment: typing goes on
+        let on_chips = was_on_chips
+            .zip(pointer)
+            .is_some_and(|(r, p)| r.contains(p));
+        if on_chips && !escaped && !entered {
+            state.focus = true;
+            state.select_all = false;
+            ui.data_mut(|d| d.insert_temp(key, state));
+            return response;
+        }
+        ui.data_mut(|d| d.remove::<Typing>(key));
+        // clicked in and out: no change, not even the places shown rounded off
+        if state.text == state.from {
+            return response;
+        }
+        let parsed = match parse {
+            Some(p) => p(&state.text),
+            None => state.text.trim().parse().ok(),
+        };
+        if !escaped && let Some(n) = parsed {
+            let n = n.clamp(*range.start(), *range.end());
+            let n = if integer { n.round() } else { n };
+            *value = N::from_f64(n);
+            *help.typed = Some(state.text.trim().to_owned());
+            response.mark_changed();
+        }
+        return response;
+    }
+    ui.data_mut(|d| d.insert_temp(key, state));
+    response
+}
+
+/// Under the box being typed in: a chip for each name that starts as the word being typed
+/// at the end does, its value beside it. Where they were drawn
+/// goes in `drawn`; the name of the one clicked.
+fn chips(
+    ui: &egui::Ui,
+    key: egui::Id,
+    under: &egui::Response,
+    names: &[(String, String)],
+    text: &str,
+    drawn: &mut Option<egui::Rect>,
+) -> Option<String> {
+    let word = last_word(text).to_ascii_lowercase();
+    // only once a name is being typed: a click in the box leaves the fields below it clear
+    if word.is_empty() {
+        return None;
+    }
+    let fitting: Vec<&(String, String)> = names
+        .iter()
+        .filter(|(n, _)| {
+            n.to_ascii_lowercase().starts_with(&word) && !n.eq_ignore_ascii_case(&word)
+        })
+        .take(12)
+        .collect();
+    if fitting.is_empty() {
+        return None;
+    }
+    let mut picked = None;
+    let area = egui::Area::new(key.with("chips"))
+        .order(egui::Order::Foreground)
+        .fixed_pos(under.rect.left_bottom() + egui::vec2(0.0, 2.0))
+        .show(ui.ctx(), |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.set_max_width(ui.spacing().interact_size.x * 7.0);
+                ui.horizontal_wrapped(|ui| {
+                    for (name, shown) in fitting {
+                        let words = egui::RichText::new(format!("{name}  {shown}"));
+                        let chip = egui::Button::new(words).corner_radius(10.0).small();
+                        if ui.add(chip).on_hover_text(shown).clicked() {
+                            picked = Some(name.clone());
+                        }
+                    }
+                });
+            });
+        });
+    *drawn = Some(area.response.rect);
+    picked
+}
+
+/// The name being typed at the end of `text`: its last run of letters, digits and _, when it
+/// starts with a letter (a number's digits are no name).
+fn last_word(text: &str) -> &str {
+    let start = text
+        .char_indices()
+        .rev()
+        .take_while(|(_, c)| c.is_ascii_alphanumeric() || *c == '_')
+        .last()
+        .map_or(text.len(), |(i, _)| i);
+    let word = &text[start..];
+    if word.starts_with(|c: char| c.is_ascii_alphabetic()) {
+        word
+    } else {
+        ""
+    }
+}
+
+/// `text` with the name being typed at its end made `name` (or `name` added).
+fn with_last_word(text: &str, name: &str) -> String {
+    let word = last_word(text);
+    format!("{}{name}", &text[..text.len() - word.len()])
+}
+
+/// A value as typing starts on it: the places it has, up to `places` (six when not said).
+fn trimmed_value(value: f64, places: Option<usize>) -> String {
+    let s = format!("{value:.*}", places.unwrap_or(6));
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.').to_owned()
+    } else {
+        s
     }
 }
 
@@ -833,3 +1083,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod assist_tests;

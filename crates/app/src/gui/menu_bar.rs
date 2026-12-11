@@ -381,6 +381,7 @@ impl MenuSystem {
                         ),
                         sep(),
                         b("back_up_settings"),
+                        b("restore_settings"),
                         b("check_for_updates"),
                         b("first_run_setup"),
                         b("about_cut_craft"),

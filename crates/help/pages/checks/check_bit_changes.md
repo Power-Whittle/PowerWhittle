@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-10
 see-also: checks_before_cutting, save_toolpaths, check_tool_changer, check_zeroing
 ---
 

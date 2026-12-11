@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-09
 see-also: span_to_bezier, node_edit, move_node, smooth_point
 ---
 
@@ -22,7 +22,11 @@ see-also: span_to_bezier, node_edit, move_node, smooth_point
   that corner: a longer handle pulls the curve further out.
 - At a smooth corner (made with [Smooth Point](help:smooth_point)) the handles either side
   line up. Dragging one turns the other the opposite way, keeping its length, so the corner
-  stays smooth. At a sharp corner the other handle stays where it is.
+  stays smooth. At a sharp corner the other handle stays where it is. This is **Keep Bezier
+  Tangency**, on to start with: right-click a node in Node Edit to untick it, and every handle
+  then moves on its own.
+- To bend a curve without finding its handles, drag the curve itself
+  ([Move Span](help:move_span)).
 - Hold **Alt** while you drag to move one handle on its own: the other stays put, and a
   smooth corner becomes a sharp one. Hold **Shift** to turn the handle in 15° steps round
   its corner, keeping its length. The status bar names what each key does while you hold
@@ -35,7 +39,7 @@ see-also: span_to_bezier, node_edit, move_node, smooth_point
   way along. This undoes any bend that side had, so shape it again afterwards.
 - Snapping never pulls a handle drag onto a nearby node: press on the round dot and it is the
   handle that moves.
-- Undo (Ctrl+Z) takes back a drag.
+- Undo (Ctrl+Z) takes back a drag, the whole drag in one step.
 
 ## Settings
 

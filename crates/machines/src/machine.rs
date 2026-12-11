@@ -34,6 +34,12 @@ pub struct Machine {
     pub junction_deviation: f64,
     /// The spindle's slowest and fastest speed, rpm (0 when not given).
     pub spindle: [f64; 2],
+    /// The spindle's power, kW (0 when not given: feeds by material then assume a small
+    /// spindle, 0.5 kW). Added with feeds and speeds by material.
+    pub spindle_kw: f64,
+    /// The speed the spindle gives its full power at, rpm; below it the power falls with
+    /// the speed (0 when not given: its fastest speed).
+    pub rated_rpm: f64,
     /// Show the bed size in inches.
     pub inches: bool,
     /// The associated posts by name (`POST_NAME`), in the order shown.
@@ -187,6 +193,20 @@ impl Firmware {
 }
 
 impl Machine {
+    /// What feeds and speeds by material may use: its spindle's speeds and power, and its
+    /// fastest cutting feed, the slower of X and Y's max rates (one not given is left out).
+    /// 0 for each not given.
+    pub fn spindle_limits(&self) -> powerwhittle_core::feeds_speeds::SpindleLimits {
+        let feeds = self.max_rate[..2].iter().copied().filter(|r| *r > 0.0);
+        powerwhittle_core::feeds_speeds::SpindleLimits {
+            min_rpm: self.spindle[0],
+            max_rpm: self.spindle[1],
+            max_feed: feeds.fold(0.0, |a, r| if a > 0.0 { a.min(r) } else { r }),
+            power_kw: self.spindle_kw,
+            rated_rpm: self.rated_rpm,
+        }
+    }
+
     /// The firmware its controller runs: the one picked, else the one its Controller text
     /// names, else standard GRBL.
     pub fn firmware(&self) -> Firmware {
@@ -214,6 +234,7 @@ impl Machine {
             Needs::Nothing => true,
             Needs::Laser => self.laser,
             Needs::Rotary => self.has_rotary(),
+            Needs::DrillBank => self.drill_bank.is_some(),
         }
     }
 
@@ -509,6 +530,36 @@ mod tests {
         );
         let old: Machine = serde_json::from_str(r#"{"name": "Old"}"#).unwrap();
         assert!(!old.laser);
+    }
+
+    #[test]
+    fn feeds_by_material_get_the_spindle_and_the_slower_of_x_and_y() {
+        let old: Machine = serde_json::from_str(r#"{"name": "Old"}"#).unwrap();
+        let limits = old.spindle_limits();
+        assert_eq!(
+            (limits.power_kw, limits.rated_rpm, limits.max_feed),
+            (0.0, 0.0, 0.0)
+        );
+        let m = Machine {
+            spindle: [8000.0, 24000.0],
+            spindle_kw: 1.5,
+            rated_rpm: 24000.0,
+            max_rate: [6000.0, 4000.0, 1000.0],
+            ..Machine::default()
+        };
+        let limits = m.spindle_limits();
+        assert_eq!((limits.min_rpm, limits.max_rpm), (8000.0, 24000.0));
+        assert_eq!((limits.power_kw, limits.rated_rpm), (1.5, 24000.0));
+        assert_eq!(limits.max_feed, 4000.0, "the slower of X and Y, never Z");
+        let y_unset = Machine {
+            max_rate: [6000.0, 0.0, 1000.0],
+            ..Machine::default()
+        };
+        assert_eq!(
+            y_unset.spindle_limits().max_feed,
+            6000.0,
+            "one not given is left out"
+        );
     }
 
     #[test]

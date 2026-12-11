@@ -59,3 +59,15 @@ fn processor_time_grows_while_working() {
         start.elapsed()
     );
 }
+
+/// A program started lowered runs at the lowered priority (or lower), whatever the thread
+/// that started it.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_program_started_lowered_runs_lowered() {
+    let mut command = std::process::Command::new("nice");
+    powerwhittle_priority::lower_program(&mut command);
+    let out = command.output().unwrap();
+    let nice: i32 = String::from_utf8_lossy(&out.stdout).trim().parse().unwrap();
+    assert!(nice >= powerwhittle_priority::NICE, "nice {nice}");
+}

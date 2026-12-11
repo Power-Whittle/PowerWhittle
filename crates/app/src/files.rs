@@ -682,6 +682,10 @@ pub use powerwhittle_core::file::config_dir;
 /// Opens `path` (a folder, or a file such as a PDF to print) with the platform's own
 /// program for it.
 pub fn show_folder(path: &Path) -> std::io::Result<()> {
+    // the tests press every button: none opens a window outside PowerWhittle
+    if cfg!(test) {
+        return Ok(());
+    }
     powerwhittle_bug_report::open_with_platform(path.as_os_str())
 }
 
@@ -694,6 +698,9 @@ pub fn locate(file: &Path) -> std::io::Result<()> {
             std::io::ErrorKind::NotFound,
             "the file isn't there any more",
         ));
+    }
+    if cfg!(test) {
+        return Ok(());
     }
     if cfg!(windows) {
         return std::process::Command::new("explorer")

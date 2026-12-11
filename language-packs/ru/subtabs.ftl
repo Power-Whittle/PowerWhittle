@@ -25,7 +25,6 @@ page-tab-design = Дизайн
 page-tab-sheets = Листы
 page-tab-layers = Слои
 page-tab-components = Компоненты
-page-tab-library = Библиотека
 page-tab-toolpaths = Траектории
 page-tab-checks = Проверки
 page-tab-model = Модель

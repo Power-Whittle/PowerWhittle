@@ -730,7 +730,7 @@ fn the_arrow_keys_nudge_the_selection() {
 }
 
 #[test]
-fn the_clipart_tab_shows_a_library_folder_and_imports_what_is_double_clicked() {
+fn the_library_window_shows_a_library_folder_and_imports_what_is_double_clicked() {
     let dir = std::env::temp_dir().join(format!("cut-craft-clipart-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
@@ -738,7 +738,7 @@ fn the_clipart_tab_shows_a_library_folder_and_imports_what_is_double_clicked() {
     std::fs::write(dir.join("notes.txt"), "not clipart").unwrap();
     let mut h = Harness::new();
     h.pin(Page::Design);
-    h.show_design_tab(DESIGN_TABS[4]);
+    h.invoke("clipart_library");
     h.given_clipart_folders(vec![dir.clone()]);
     h.frame(vec![]);
     let importable = ["bmp".to_owned()].into();
@@ -758,8 +758,8 @@ fn the_clipart_tab_shows_a_library_folder_and_imports_what_is_double_clicked() {
         .expect("the picture is in the browser");
     h.double_click(at);
     assert_eq!(h.doc().bitmaps.len(), 1, "double-clicking imports it");
-    // dragged onto the 2D view, it goes where it is dropped
-    let to = h.at(120.0, 90.0);
+    // dragged onto the 2D view beside the Library window, it goes where it is dropped
+    let to = egui::pos2(1220.0, 400.0);
     h.drag(at, to);
     assert_eq!(h.doc().bitmaps.len(), 2, "dropping imports another");
     let dropped = h.doc().bitmaps.values().last().unwrap().rect;

@@ -599,8 +599,9 @@ mod tests {
             .iter()
             .copied()
             .partition(|g| g.name == "Import");
-        // 46 since the menu-only tools got buttons (#230) alongside Embellish (#236)
-        assert!(count(&rest) <= 46, "{}", count(&rest));
+        // 46 since the menu-only tools got buttons (#230) alongside Embellish (#236); 47 with
+        // Clipart Library in File Operations (Matthew, 2026-12-06)
+        assert!(count(&rest) <= 47, "{}", count(&rest));
         assert_eq!(count(&import), import[0].tools.len());
         // the four Create Shape buttons become one, the two Reset buttons one, and Generate
         // Border and Ornament one

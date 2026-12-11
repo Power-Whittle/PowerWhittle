@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-09
 see-also: drill_bank_toolpath, profile_toolpath
 ---
 
@@ -27,6 +27,8 @@ see-also: drill_bank_toolpath, profile_toolpath
 
 ## Good to know
 
-For holes bigger than the bit, cut them with a [Profile](help:profile_toolpath) set to Inside instead.
+The bit is yours to choose. Drilling goes straight down at each centre with the bit on the form, and says nothing when that bit is wider or narrower than the circles you drew. Before you start the job, make sure the right drill is in the chuck. Its number in the G-code (T1, T2…) tells you which one.
+
+For a hole much bigger than any drill you have, cut it with a [Profile](help:profile_toolpath) set to Inside instead.
 
 The **Bit** box on the form says which bit cuts it: **Select…** picks another from the [Bit Library](help:tool_database), and **Edit…** changes its sizes, feeds and speeds there.

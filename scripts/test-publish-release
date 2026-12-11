@@ -63,6 +63,12 @@ rm -rf "$work/state" "$work/log"; mkdir -p "$work/state"
 PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
   "$here/publish-release" v2.0.0 "$work/dist" >"$work/out" 2>&1 || fail "release 2: failed: $(cat "$work/out")"
 log | grep -q -- "--title PowerWhittle Release 2 " || fail "release 2: title isn't Release 2: $(log)"
+# from Release 3, Release N is tagged release-N, titled the same way
+rm -rf "$work/state" "$work/log"; mkdir -p "$work/state"
+PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
+  "$here/publish-release" release-3 "$work/dist" >"$work/out" 2>&1 || fail "release 3: failed: $(cat "$work/out")"
+log | grep -q "^release create release-3 " || fail "release 3: not made under release-3: $(log)"
+log | grep -q -- "--title PowerWhittle Release 3 " || fail "release 3: title isn't Release 3: $(log)"
 
 # a later build adds to it and makes nothing
 run exists || fail "later: failed: $(cat "$work/out")"
@@ -138,6 +144,18 @@ rm -f "$work/log"
 PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
   "$here/publish-release" v1.2.3 "$work/dist" >"$work/out" 2>&1 || fail "older out: failed: $(cat "$work/out")"
 log | grep -q "release upload" || fail "older out: did not upload: $(log)"
+
+# the two kinds of tag sort together: release-3 is newer than v2.0.0, older than release-10
+printf '%s\n' release-10 v2.0.0 >"$work/state/releases"
+rm -f "$work/log"
+PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
+  "$here/publish-release" release-3 "$work/dist" >"$work/out" 2>&1 || fail "release-10 out: failed: $(cat "$work/out")"
+grep -q "release-10 is already out" "$work/out" || fail "release-10 out: release-3 was not skipped: $(cat "$work/out")"
+printf '%s\n' v2.0.0 v1.0.0 v0.7.10 >"$work/state/releases"
+rm -f "$work/log"
+PATH="$work/bin:$PATH" GH_LOG="$work/log" GH_STATE="$work/state" GITHUB_REPOSITORY=o/r \
+  "$here/publish-release" release-3 "$work/dist" >"$work/out" 2>&1 || fail "after v2.0.0: failed: $(cat "$work/out")"
+log | grep -q "release upload" || fail "after v2.0.0: release-3 did not upload: $(log)"
 
 # nothing built: nothing to publish
 rm "$work/dist"/*

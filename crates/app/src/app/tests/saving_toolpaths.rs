@@ -717,7 +717,28 @@ fn first_time_setup_picks_the_machine_units_and_material_for_new_jobs() {
     h.edit_first_run(|setup| setup.pick_model(longmill));
     h.frame(vec![]);
     h.frame(vec![]);
-    let start = h.text_at("Start using PowerWhittle").unwrap();
+    // a page at a time: the welcome, then each question, then the job ticket
+    let go = h.text_at("Let's go").expect("the welcome's button");
+    h.click(go, Modifiers::NONE);
+    for page in 2..=6 {
+        h.frame(vec![]);
+        h.frame(vec![]);
+        let next = h
+            .text_at("Next")
+            .unwrap_or_else(|| panic!("Next on page {page}"));
+        h.click(next, Modifiers::NONE);
+    }
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(
+        h.text_at("Your workshop is ready!").is_some(),
+        "the last page"
+    );
+    assert!(
+        h.text_at("Sienci LongMill MK2 30x30").is_some(),
+        "on the ticket"
+    );
+    let start = h.text_at("Start with a blank job").unwrap();
     h.click(start, Modifiers::NONE);
     h.frame(vec![]);
     assert!(!h.first_run_open(), "closed");
@@ -852,8 +873,9 @@ fn skipping_first_time_setup_keeps_todays_start() {
     h.open_first_run();
     h.frame(vec![]);
     h.frame(vec![]);
+    h.frame(vec![]);
     assert!(!h.first_run().ready(), "nothing picked yet");
-    let skip = h.text_at("Skip for now").unwrap();
+    let skip = h.text_at("Skip setup").unwrap();
     h.click(skip, Modifiers::NONE);
     h.frame(vec![]);
     assert!(!h.first_run_open() && h.options().first_run_done);
@@ -1161,11 +1183,10 @@ fn save_toolpaths_window_steps_aside_while_the_save_asks_then_comes_back() {
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Warning,
-            message: "Air cutting".to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }],
+        vec![powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            "Air cutting".to_owned(),
+        )],
     );
     h.frame(vec![]);
     h.frame(vec![]);
@@ -1236,11 +1257,10 @@ fn view_gcode_closes_when_saving_starts_so_it_cannot_cover_the_file_dialog() {
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Warning,
-            message: "Air cutting".to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }],
+        vec![powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            "Air cutting".to_owned(),
+        )],
     );
     h.given_save_waiting(form, false);
     for _ in 0..3 {
@@ -1353,4 +1373,36 @@ fn save_toolpaths_buttons_sit_at_the_foot_with_the_checks_filling_the_window() {
         list.height() > line * 12.0,
         "taller than the old nine lines: {list:?}"
     );
+}
+
+#[test]
+fn the_welcome_stays_still_from_page_to_page() {
+    let mut h = Harness::at_start();
+    h.open_first_run();
+    // a window sizes itself unseen on its first frame, and centres on that size on its second
+    h.frame(vec![]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let skip = h.text_at("Skip setup").expect("Skip setup");
+    for _ in 0..4 {
+        h.frame(vec![]);
+        assert_eq!(
+            h.text_at("Skip setup"),
+            Some(skip),
+            "still while it settles"
+        );
+    }
+    // on to Crash reports: the job ticket after it has its two ways to start in place of Skip
+    for _ in 0..5 {
+        h.edit_first_run(|setup| setup.step = setup.step.next());
+        h.frame(vec![]);
+        h.frame(vec![]);
+        let now = h.text_at("Skip setup").expect("Skip setup");
+        // within half a point: rounding, not a move anyone sees
+        assert!(
+            now.distance(skip) < 0.5,
+            "still on {:?}: {now:?} after {skip:?}",
+            h.first_run().step
+        );
+    }
 }

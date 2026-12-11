@@ -25,7 +25,6 @@ page-tab-design = Design
 page-tab-sheets = Sheets
 page-tab-layers = Layers
 page-tab-components = Components
-page-tab-library = Library
 page-tab-toolpaths = Toolpaths
 page-tab-checks = Checks
 page-tab-model = Model

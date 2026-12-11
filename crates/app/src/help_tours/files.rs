@@ -465,8 +465,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "On the Design page, press **Clipart Library** (under Import).",
-                setup: |app, _| on_design_tab(app, 4),
+                caption: "Press **Clipart Library** on the toolbar, at the end of **File Operations** (it is under **Import** too).",
+                setup: |app, _| on_design_tab(app, 0),
                 mark: Mark::At("tool:clipart_library"),
             },
             Step {
