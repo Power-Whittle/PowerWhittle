@@ -152,6 +152,8 @@ mod tools_materials;
 mod trace_window;
 mod turn_rings;
 mod turning;
+#[path = "tutorials.rs"]
+mod tutorials;
 mod units_ask;
 mod updates;
 mod variables_window;
@@ -831,6 +833,8 @@ pub(crate) struct CutCraftApp {
     shots: Option<screenshots::Shots>,
     /// `--help-pictures`: the help pages' step pictures being taken.
     help_shots: Option<help_pictures::HelpShots>,
+    /// `--tutorial-capture`: a tutorial video's frames being taken.
+    tutorial: Option<tutorials::Capture>,
     /// What Cut and Copy last took, pasted back in place.
     clipboard: Vec<powerwhittle_core::geometry::Path>,
     /// What the copied vectors were part of: groups, layers, text and part names.

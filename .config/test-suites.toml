@@ -172,6 +172,8 @@ modules = [
   "app::help_tours",
   "app::screenshots",
   "app::tests::how_to",
+  "app::tests::tutorials",
+  "app::tutorials",
 ]
 # its tests drive the app with the whole-app tests' Harness; the marks ring what a step is about
 paths = ["crates/app/src/app/tests.rs", "crates/bug-report/src/marks.rs"]

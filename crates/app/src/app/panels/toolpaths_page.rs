@@ -857,7 +857,7 @@ impl CutCraftApp {
         };
         ui.data_mut(|d| d.insert_temp(kept, full.clone()));
         let row = ui.spacing().interact_size.y;
-        ui.allocate_ui_with_layout(
+        let bar = ui.allocate_ui_with_layout(
             egui::vec2(ui.available_width(), row),
             Layout::right_to_left(Align::Center),
             |ui| {
@@ -927,6 +927,7 @@ impl CutCraftApp {
                 });
             },
         );
+        crate::marks::note(ui, "status-bar", bar.response.rect);
         if swap {
             let to = match self.doc.job.units {
                 Units::Mm => "units_inch",

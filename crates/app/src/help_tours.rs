@@ -43,20 +43,20 @@ pub fn every_tour() -> impl Iterator<Item = &'static Tour> {
     GROUPS.iter().flat_map(|group| group.iter())
 }
 
-const CIRCLE_X: f64 = 200.0;
-const CIRCLE_Y: f64 = 150.0;
-const CIRCLE_R: f64 = 90.0;
+pub(super) const CIRCLE_X: f64 = 200.0;
+pub(super) const CIRCLE_Y: f64 = 150.0;
+pub(super) const CIRCLE_R: f64 = 90.0;
 
 fn circle() -> serde_json::Value {
     serde_json::json!({ "center": { "x": CIRCLE_X, "y": CIRCLE_Y }, "radius": CIRCLE_R })
 }
 
 const RECT_X: f64 = 60.0;
-const RECT_Y: f64 = 60.0;
+pub(super) const RECT_Y: f64 = 60.0;
 const RECT_W: f64 = 260.0;
 /// The rectangle beside the circle in [`two_shapes`].
-const RECT2_X: f64 = CIRCLE_X + CIRCLE_R + 40.0;
-const RECT_H: f64 = 160.0;
+pub(super) const RECT2_X: f64 = CIRCLE_X + CIRCLE_R + 40.0;
+pub(super) const RECT_H: f64 = 160.0;
 const STAR_X: f64 = 200.0;
 const STAR_Y: f64 = 150.0;
 const STAR_R: f64 = 100.0;
@@ -76,7 +76,7 @@ fn star() -> serde_json::Value {
 }
 
 /// A circle and, off to its right, a rectangle.
-fn two_shapes(app: &mut CutCraftApp) {
+pub(super) fn two_shapes(app: &mut CutCraftApp) {
     draw(app, "draw_circle", circle());
     let mut rect = rectangle();
     rect["x"] = RECT2_X.into();
@@ -101,7 +101,7 @@ fn with(app: &CutCraftApp, id: &str, overrides: &serde_json::Value) -> serde_jso
 }
 
 /// Presses the open form's Calculate.
-fn calculate(app: &mut CutCraftApp, _: &egui::Context) {
+pub(super) fn calculate(app: &mut CutCraftApp, _: &egui::Context) {
     if let Some(open) = &app.form {
         let (id, params) = (open.id, open.params.clone());
         app.calculate_checked(id, &params);
@@ -146,7 +146,7 @@ fn fitted(app: &mut CutCraftApp, needs: powerwhittle_core::Needs) {
     }
 }
 
-fn fresh_job(app: &mut CutCraftApp, ctx: &egui::Context) {
+pub(super) fn fresh_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     app.form = None;
     // a new install's settings, whatever the last tour changed (a toolbar of its own, a
     // pinned tool, a shape's way of drawing), in the Ribbon, the layout it starts in; the
@@ -199,7 +199,7 @@ fn draw(app: &mut CutCraftApp, id: &str, params: serde_json::Value) {
 }
 
 /// Selects the shape through `(x, y)` of the job.
-fn select(app: &mut CutCraftApp, x: f64, y: f64) {
+pub(super) fn select(app: &mut CutCraftApp, x: f64, y: f64) {
     let at = app.doc.job.area().min + Point::new(x, y);
     app.doc.selection = app.doc.pick(at, 2.0).into_iter().collect();
 }
@@ -422,7 +422,7 @@ fn on_design_tab(app: &mut CutCraftApp, tab: usize) {
 }
 
 /// The Ribbon on its tab called `name` (`RIBBON_TABS`), as a click on the tab leaves it.
-fn on_ribbon_tab(app: &mut CutCraftApp, name: &str) {
+pub(super) fn on_ribbon_tab(app: &mut CutCraftApp, name: &str) {
     if let Some(tab) = super::RIBBON_TABS.iter().position(|t| *t == name) {
         (app.ribbon_tab, app.toolbars.ribbon) = (tab, None);
     }

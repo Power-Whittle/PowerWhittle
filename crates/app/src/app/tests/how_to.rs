@@ -35,7 +35,7 @@ fn play_tours<'a>(tours: impl Iterator<Item = &'a crate::app::help_pictures::Tou
                 // found only if this step draws it, not from an earlier step
                 crate::marks::forget(&h.ctx, name);
             }
-            set_up(step, &mut h.app, &h.ctx);
+            set_up(step.setup, step.mark, &mut h.app, &h.ctx);
             // forms open and settle; calculations finish in place (the harness waits for them)
             for _ in 0..4 {
                 h.frame(vec![]);

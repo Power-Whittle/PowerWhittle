@@ -178,6 +178,7 @@ impl CutCraftApp {
                 page_tab_name(tab)
             };
             let response = ui.selectable_label(on, name);
+            crate::marks::note(ui, &format!("ribbon-tab:{tab}"), response.rect);
             if response.clicked() {
                 if canvas && on {
                     self.close_header_list();
