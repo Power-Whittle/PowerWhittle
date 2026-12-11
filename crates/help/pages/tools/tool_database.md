@@ -38,9 +38,11 @@ results** lists the bit's nudge for each material, with **Undo**. The nudges com
 ## Bit numbers
 
 A tool changer picks bits by their **Bit Number** (T1, T2...). Give each bit its own number;
-**0** means you change the bit by hand, and any number of bits may share 0. When you type a
-number another bit already has, the Bit Library says so in red under it. Nothing is
-refused, and the checks before cutting call it out again when you save
+**0** means the bit has no number of its own, and any number of bits may share 0: when you
+save, PowerWhittle writes it with the lowest number no other bit of the job has (on a machine
+with a tool changer, its slot). When you type a number another bit already has, the Bit
+Library says so in red under it. Nothing is refused, and the checks before cutting call it
+out again when you save
 ([Each bit its own number](help:check_tool_numbers)).
 
 ![The red note under a bit number another bit has](pictures/checks/tool-number-taken.png)

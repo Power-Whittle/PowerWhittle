@@ -138,6 +138,13 @@ fn shown() -> bool {
 }
 
 impl Toolpath {
+    /// Whether its bit is one a tool changer fits: not a laser, which is fitted beside the
+    /// spindle, nor a drill bank, whose head carries its own drills. Neither is in a slot.
+    #[must_use]
+    pub fn bit_from_a_slot(&self) -> bool {
+        self.power.is_empty() && self.tool.shape != ToolShape::Laser && self.drill_bank.is_none()
+    }
+
     /// Its notes for the Toolpath Summary.
     pub fn summary_notes(&self) -> &str {
         self.params

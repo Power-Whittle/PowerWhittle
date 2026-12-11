@@ -48,18 +48,24 @@ pub(super) fn check(
         );
         found.push(fast.instead(Instead::Plunge(z)));
     }
+    // a bit given no number (auto numbering off) is refused by `magazine::check` instead
+    let refused = limits.numbers.not_numbered().contains(&tool.name.as_str());
     if !limits.slots.is_empty()
+        && !refused
         && !limits
             .slots
             .iter()
             .any(|s| s.as_deref() == Some(tool.name.as_str()))
     {
+        let saved_as = limits.numbers.of(&tool.name).map_or_else(String::new, |n| {
+            format!(" It is saved as T{n}, past the last slot.")
+        });
         found.push(Finding::warning(
             Check::ToolChanger,
             format!(
                 "{name}: {} is not loaded in the tool changer of {}, so the machine will stop \
-             and ask for it. Load it in a slot in Machine Configuration; if it is no longer \
-             in the Bit Library, pick a tool again with the toolpath's Select…",
+             and ask for it.{saved_as} Load it in a slot in Machine Configuration; if it is no \
+             longer in the Bit Library, pick a tool again with the toolpath's Select…",
                 tool.name, limits.name
             ),
         ));

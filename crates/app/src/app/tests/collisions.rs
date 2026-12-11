@@ -287,11 +287,18 @@ fn a_tool_changer_loads_tools_and_the_gcode_calls_their_slots() {
         params["tool"]["name"], "3 mm End Mill",
         "picked by its holder"
     );
-    // a tool not in the magazine is changed by hand: T0
+    // a bit not in the magazine has no number while auto numbering is off: not saved
     h.edit_machine(|m| m.slots[2] = None);
+    let why = h.save_through(&post, &out).unwrap_err();
+    assert!(
+        why.contains("3 mm End Mill") && why.contains("magazine"),
+        "{why}"
+    );
+    // ticked: numbered past the last of the five slots, for a change by hand
+    h.edit_machine(|m| m.auto_numbers = true);
     h.save_through(&post, &out).unwrap();
     let gcode = std::fs::read_to_string(&out).unwrap();
-    assert!(gcode.contains("M6 T0"), "{gcode}");
+    assert!(gcode.contains("M6 T6"), "{gcode}");
     let _ = std::fs::remove_file(out);
 }
 
@@ -893,7 +900,7 @@ fn changing_the_tool_changer_checks_the_toolpaths_again() {
 #[test]
 fn loading_bits_in_the_tool_database_checks_the_toolpaths_again() {
     // the Bit Library's OK puts bits in the tool changer's slots; the checks made with
-    // the slots empty must not still say they are missing
+    // the slots empty must not still say they are missing (not in the magazine)
     use crate::files::ToolChanges;
     let mut h = Harness::new();
     two_tools(&mut h);
@@ -904,7 +911,7 @@ fn loading_bits_in_the_tool_database_checks_the_toolpaths_again() {
         h.save_checks(&plan, ToolChanges::ToolChanger)
             .expect("checked")
             .iter()
-            .filter(|f| f.message.contains("not loaded in the tool changer"))
+            .filter(|f| f.check == powerwhittle_core::check_list::Check::ToolChanger)
             .count()
     };
     assert_eq!(unloaded(&mut h), 2, "neither bit is loaded yet");
@@ -1249,4 +1256,151 @@ fn saving_without_ticking_warnings_lets_them_through_still_shown() {
     // the warnings still show, the last of them a scroll down the list
     let list = h.text_at("Material known for every toolpath").unwrap();
     assert!(h.scroll_to(list, "Bits from a maker's catalogue").is_some());
+}
+
+/// The `M6 T…` line of each file `texts` holds, in order.
+fn bit_change_lines(texts: &[(std::path::PathBuf, String)]) -> Vec<Vec<String>> {
+    texts
+        .iter()
+        .map(|(_, text)| {
+            text.lines()
+                .filter(|l| l.starts_with("M6 T"))
+                .map(str::to_owned)
+                .collect()
+        })
+        .collect()
+}
+
+/// Save Toolpaths' form for every shown toolpath, bits changed as `changes`.
+fn every_toolpath(changes: crate::files::ToolChanges) -> SaveForm {
+    SaveForm {
+        mode: crate::files::SaveMode::VisibleToOneFile,
+        group: false,
+        post: None,
+        add_side: false,
+        changes,
+        job_sheet: false,
+    }
+}
+
+#[test]
+fn a_toolpath_with_a_bit_not_in_the_magazine_is_refused_as_it_is_made_unless_auto_numbering_is_on()
+{
+    let mut h = Harness::new();
+    h.given_machine();
+    h.edit_machine(|m| {
+        m.set_slot_count(2);
+        m.slots[0] = Some("3 mm End Mill".into());
+    });
+    assert!(!h.machine().unwrap().auto_numbers, "off unless ticked");
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("profile_toolpath");
+    let mut params = h.form_settings().clone();
+    params["tool"]["name"] = "6 mm End Mill".into();
+    let why = h.run("profile_toolpath", &params).unwrap_err();
+    for part in [
+        "Not made",
+        "6 mm End Mill",
+        "magazine of My Machine",
+        "Load 6 mm End Mill in a slot",
+        "Allow auto tool numbering for bits not in the magazine",
+    ] {
+        assert!(why.contains(part), "{part} in {why}");
+    }
+    assert!(h.doc().toolpaths.is_empty(), "nothing made");
+    // a laser is never in a slot: not refused for it
+    h.invoke("laser_cut_fill_toolpath");
+    let laser = h.form_settings().clone();
+    h.run("laser_cut_fill_toolpath", &laser).unwrap();
+    h.invoke("undo");
+    // a bit in the magazine is made as ever
+    params["tool"]["name"] = "3 mm End Mill".into();
+    h.run("profile_toolpath", &params).unwrap();
+    // ticked: the bit off the magazine is made too
+    h.edit_machine(|m| m.auto_numbers = true);
+    params["tool"]["name"] = "6 mm End Mill".into();
+    h.run("profile_toolpath", &params).unwrap();
+    assert_eq!(h.doc().toolpaths.len(), 2);
+}
+
+#[test]
+fn a_bit_not_in_the_magazine_is_refused_at_save_unless_auto_numbering_is_on() {
+    use crate::files::ToolChanges;
+    use powerwhittle_core::preflight::Severity;
+    let mut h = Harness::new();
+    // made before the machine was set up, so only the save can catch it
+    two_tools(&mut h);
+    h.given_machine();
+    h.edit_machine(|m| {
+        m.set_slot_count(3);
+        m.slots[1] = Some("6 mm End Mill".into());
+    });
+    let dir = std::env::temp_dir().join(format!("cut-craft-magazine-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("job.nc");
+    let made = chrono::NaiveDateTime::default();
+    for changes in [ToolChanges::ToolChanger, ToolChanges::SeparateFiles] {
+        let form = every_toolpath(changes);
+        let post = h.form_post(&form).unwrap();
+        // a must fix in the checks before cutting, naming the bit and the magazine
+        let plan = h.plan(&form, &post).unwrap();
+        let found = h.preflight(&plan, changes);
+        let must_fix: Vec<_> = found
+            .iter()
+            .filter(|f| f.severity == Severity::Error && f.message.contains("magazine"))
+            .collect();
+        assert_eq!(must_fix.len(), 1, "{changes:?}: {found:?}");
+        assert!(must_fix[0].message.contains("3 mm End Mill"));
+        assert!(
+            h.save_toolpaths_to(&form, &post, &path).is_err(),
+            "{changes:?}"
+        );
+        // and even past the checks (Save Anyway), the files are not written
+        let why = h.toolpath_texts(&form, &post, &path, made).unwrap_err();
+        assert!(
+            why.contains("3 mm End Mill") && why.contains("magazine"),
+            "{why}"
+        );
+    }
+    let written = std::fs::read_dir(&dir).unwrap().count();
+    assert_eq!(written, 0, "nothing saved");
+    // ticked: the bit off the magazine is numbered past the last slot, in every file
+    h.edit_machine(|m| m.auto_numbers = true);
+    let apart = every_toolpath(ToolChanges::SeparateFiles);
+    let post = h.form_post(&apart).unwrap();
+    let texts = h.toolpath_texts(&apart, &post, &path, made).unwrap();
+    assert_eq!(texts.len(), 2, "a file for each bit");
+    assert_eq!(
+        bit_change_lines(&texts),
+        [vec!["M6 T2".to_owned()], vec!["M6 T4".to_owned()]],
+        "the slot, then the first number past the last slot"
+    );
+    let together = every_toolpath(ToolChanges::ToolChanger);
+    let texts = h.toolpath_texts(&together, &post, &path, made).unwrap();
+    assert_eq!(
+        bit_change_lines(&texts),
+        [vec!["M6 T2".to_owned(), "M6 T4".to_owned()]],
+        "the same numbers in one file"
+    );
+    h.save_toolpaths_to(&apart, &post, &path).unwrap();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_files_of_a_save_without_a_tool_changer_never_give_two_bits_one_number() {
+    use crate::files::ToolChanges;
+    let mut h = Harness::new();
+    two_tools(&mut h);
+    let form = every_toolpath(ToolChanges::SeparateFiles);
+    let post = h.form_post(&form).unwrap();
+    let path = std::env::temp_dir().join("never-written.nc");
+    let texts = h
+        .toolpath_texts(&form, &post, &path, chrono::NaiveDateTime::default())
+        .unwrap();
+    let lines = bit_change_lines(&texts);
+    assert_eq!(lines.len(), 2, "a file for each bit: {lines:?}");
+    assert_eq!(lines[0].len(), 1);
+    assert_eq!(lines[1].len(), 1);
+    assert_ne!(lines[0], lines[1], "each file asks for its own bit");
+    assert!(!path.exists());
 }

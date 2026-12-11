@@ -938,7 +938,7 @@ pub fn tool_changer(
     machine: &mut Machine,
     tools: Option<&[(String, u32)]>,
 ) -> (bool, Option<usize>) {
-    let before = machine.slots.clone();
+    let before = (machine.slots.clone(), machine.auto_numbers);
     let mut select = None;
     ui.group(|ui| {
         ui.set_width(ui.available_width());
@@ -955,7 +955,7 @@ pub fn tool_changer(
         }
         if !has {
             ui.weak(powerwhittle_i18n::t!(
-                "Bit changes are by hand; bits are numbered in the order they are used"
+                "Bit changes are by hand; each bit is its own Bit Number, else the lowest number no other bit has"
             ));
             return;
         }
@@ -969,6 +969,7 @@ pub fn tool_changer(
                 machine.set_slot_count(count);
             }
         });
+        auto_numbering(ui, machine);
         let Some(tools) = tools else {
             egui::Grid::new("atc_slots").num_columns(2).show(ui, |ui| {
                 for (i, tool) in machine.slots.iter().enumerate() {
@@ -1031,7 +1032,22 @@ pub fn tool_changer(
             });
         });
     });
-    (machine.slots != before, select)
+    let changed = machine.slots != before.0 || machine.auto_numbers != before.1;
+    (changed, select)
+}
+
+/// Allow auto tool numbering for bits not in the magazine: whether a bit not in a slot is
+/// numbered after the last slot and changed by hand, or refused.
+fn auto_numbering(ui: &mut egui::Ui, machine: &mut Machine) {
+    ui.checkbox(
+        &mut machine.auto_numbers,
+        powerwhittle_i18n::t!("Allow auto tool numbering for bits not in the magazine"),
+    )
+    .on_hover_hint(powerwhittle_i18n::t!(
+        "Ticked: a bit not in a slot gets its own number after the last slot, the same in \
+         every file, and you change it by hand. Unticked: a toolpath using such a bit is \
+         refused when it is made and when it is saved"
+    ));
 }
 
 /// Bit Changes: how a job with several bits is saved without a tool changer (a file for

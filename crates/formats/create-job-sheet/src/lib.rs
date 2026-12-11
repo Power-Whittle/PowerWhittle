@@ -95,8 +95,11 @@ pub struct Setup {
     /// still there; none (or one not there) is printed as NO LOCAL FILE in red.
     pub outputs: Vec<(String, bool)>,
     /// The machine's tool changer: the tool in each slot by name, slot 1 first; empty for
-    /// none, when the tools are numbered as the post numbers them.
+    /// none, when each bit is its own Bit Number, else the lowest number no other bit has.
     pub slots: Vec<Option<String>>,
+    /// Machine Configuration's "Allow auto tool numbering for bits not in the magazine": a
+    /// bit not in the tool changer is numbered past its last slot and changed by hand.
+    pub auto_numbers: bool,
     /// When the sheet was made, as it is printed.
     pub printed: String,
     /// What the run times go by: the rapid rate, the machine's speeds, accelerations and
@@ -122,6 +125,7 @@ impl Default for Setup {
             post: String::new(),
             outputs: vec![],
             slots: vec![],
+            auto_numbers: false,
             printed: String::new(),
             motion: powerwhittle_core::cut_time::Motion {
                 rapid: RAPID,
@@ -148,6 +152,7 @@ fn notes_context(setup: &Setup) -> powerwhittle_core::notes::Context {
         machine: setup.machine.clone(),
         post: setup.post.clone(),
         slots: setup.slots.clone(),
+        auto_numbers: setup.auto_numbers,
         date,
         time,
         motion: setup.motion.clone(),
@@ -294,15 +299,25 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
             .position(|v| std::ptr::eq(*v, t))
             .map_or(0.0, |i| times[i])
     };
-    let tools = powerwhittle_post::tools_and_numbers(&visible, &setup.slots);
-    let number = |name: &str| tools.iter().find(|(t, _)| t == name).map_or(0, |&(_, n)| n);
+    // numbered as the saved files number them: from the whole job, not only what is shown
+    let numbers = powerwhittle_post::BitNumbers::of_job(doc, &setup.slots, setup.auto_numbers);
+    // each bit the shown toolpaths use, once, in the order first used
+    let mut tools: Vec<&str> = vec![];
+    for t in &visible {
+        if !tools.contains(&t.tool.name.as_str()) {
+            tools.push(&t.tool.name);
+        }
+    }
     let has_changer = !setup.slots.is_empty();
+    let last_slot = u32::try_from(setup.slots.len()).unwrap_or(u32::MAX);
     let slot_heading = if has_changer { "Slot" } else { "Bit number" };
-    // on a machine with a tool changer, its slot or a change by hand; else the post's T
-    let slot = |n: u32| match (has_changer, n) {
-        (false, n) => format!("T{n}"),
-        (true, 0) => "By hand".to_owned(),
-        (true, n) => n.to_string(),
+    // on a machine with a tool changer, its slot, or its number past the last slot for a
+    // change by hand, or none when auto numbering is off; else the post's T
+    let slot = |name: &str| match (has_changer, numbers.of(name)) {
+        (_, None) => "Not in the magazine".to_owned(),
+        (false, Some(n)) => format!("T{n}"),
+        (true, Some(n)) if n > last_slot => format!("T{n}, by hand"),
+        (true, Some(n)) => n.to_string(),
     };
     let changes = visible
         .windows(2)
@@ -355,8 +370,8 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
             "<h2>Bits</h2><table><tr><th>{slot_heading}</th><th>Tool</th><th>Diameter</th>\
              <th>Toolpaths</th><th>Run time</th></tr>"
         );
-        for (name, n) in &tools {
-            let using: Vec<_> = visible.iter().filter(|t| &t.tool.name == name).collect();
+        for &name in &tools {
+            let using: Vec<_> = visible.iter().filter(|t| t.tool.name == name).collect();
             let names = using
                 .iter()
                 .map(|t| escape(&t.name))
@@ -369,7 +384,7 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
             let _ = write!(
                 h,
                 "<tr><td>{}</td><td>{}</td><td>{diameter}</td><td>{names}</td><td>{}</td></tr>",
-                slot(*n),
+                slot(name),
                 escape(name),
                 hms(time),
             );
@@ -416,7 +431,7 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 i + 1,
                 escape(&t.name),
-                slot(number(&t.tool.name)),
+                slot(&t.tool.name),
                 escape(&t.tool.name),
                 hms(minutes(t)),
             );
@@ -433,7 +448,7 @@ pub fn sheet_for(doc: &Document, style: &Style, setup: &Setup) -> Result<String,
              <tr><th>Spindle speed</th><td>{:.0} rpm</td></tr><tr><th>Estimated time</th><td>{}</td></tr></table>",
             escape(&t.name),
             escape(&tool.name),
-            slot(number(&tool.name)),
+            slot(&tool.name),
             len(tool.diameter),
             job.units.feed(tool.feed_rate, 0),
             job.units.feed(tool.plunge_rate, 0),
@@ -884,15 +899,22 @@ mod tests {
             "<th>Total run time</th>",
             "<h2>Bits</h2>",
             "<th>Slot</th>",
-            // the V-bit is in slot 2; the first tool is not in the changer: by hand
+            // the V-bit is in slot 2; the first bit is not in the magazine, auto numbering off
             "<td>2</td><td>60° V-Bit</td>",
-            "<td>By hand</td>",
+            "<td>Not in the magazine</td>",
             "<th>Bit changes</th><td>1</td>",
             "<th>Slot</th><td>2</td>",
             "@media print",
         ] {
             assert!(html.contains(part), "missing {part}");
         }
+        // with auto numbering, it is numbered past the last slot, for a change by hand
+        let auto = Setup {
+            auto_numbers: true,
+            ..setup.clone()
+        };
+        let html = sheet_for(&doc, &Style::default(), &auto).unwrap();
+        assert!(html.contains("<td>T3, by hand</td>"), "{html}");
         // without a tool changer the column is the bit number, in the order used
         let plain = sheet_for(&doc, &Style::default(), &Setup::default()).unwrap();
         assert!(plain.contains("<th>Bit number</th>") && plain.contains("<td>T2</td>"));

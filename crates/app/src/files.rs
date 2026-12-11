@@ -98,18 +98,19 @@ pub fn export(registry: &Registry, id: &str, doc: &Document, path: &Path) -> Res
     write_atomic(path, &bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
-/// Writes the toolpaths through `post` to `path`, tools numbered by their tool changer
-/// `slots` (empty: in the order used); `job` is the saved job they come from.
+/// Writes the toolpaths through `post` to `path`, each bit written with its number in
+/// `numbers` (worked out for the whole job: [`powerwhittle_post::BitNumbers::of_job`]); `job`
+/// is the saved job they come from.
 #[cfg(test)]
 pub fn save_through(
     post: &Post,
-    slots: &[Option<String>],
+    numbers: &powerwhittle_post::BitNumbers,
     doc: &Document,
     path: &Path,
     job: Option<&Path>,
 ) -> Result<(), String> {
     let made = chrono::Local::now().naive_local();
-    let text = render_through(post, slots, doc, path, job, made, &[])?;
+    let text = render_through(post, numbers, doc, path, job, made, &[])?;
     write_text(path, &text)
 }
 
@@ -118,7 +119,7 @@ pub fn save_through(
 /// comment lines (`powerwhittle_core::notes::gcode_lines`).
 pub fn render_through(
     post: &Post,
-    slots: &[Option<String>],
+    numbers: &powerwhittle_post::BitNumbers,
     doc: &Document,
     path: &Path,
     job: Option<&Path>,
@@ -129,7 +130,7 @@ pub fn render_through(
         path,
         job,
         made,
-        slots,
+        numbers,
         notes,
     };
     post.render(doc, &file)

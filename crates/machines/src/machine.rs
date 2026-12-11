@@ -49,6 +49,11 @@ pub struct Machine {
     /// An automatic tool changer: the tool loaded in each slot by name, slot 1 first;
     /// empty when the machine has none (bit changes are by hand).
     pub slots: Vec<Option<String>>,
+    /// Allow auto tool numbering for bits not in the magazine: with a tool changer, a bit not
+    /// loaded in a slot is given its own number past the last slot (the same in every file of
+    /// a save) and changed by hand. Off (the default, and for machines saved before it): a
+    /// toolpath using such a bit is refused when it is made and when it is saved.
+    pub auto_numbers: bool,
     /// A 4th axis (A) turning the material, for rotary jobs (2.5 axes + A): those are saved
     /// through the machine's post that wraps their side round onto A.
     pub rotary: bool,
@@ -577,6 +582,21 @@ mod tests {
             "a slot taken away unloads it"
         );
         assert_eq!(machine.slots.len(), 3);
+    }
+
+    #[test]
+    fn auto_numbering_is_off_for_a_machine_saved_before_it_and_kept_once_ticked() {
+        let old: Machine =
+            serde_json::from_str(r#"{"name": "Old", "slots": ["6 mm End Mill", null]}"#).unwrap();
+        assert!(!old.auto_numbers, "off unless ticked");
+        assert_eq!(old.slots.len(), 2);
+        let ticked = Machine {
+            auto_numbers: true,
+            ..old
+        };
+        let again: Machine =
+            serde_json::from_str(&serde_json::to_string(&ticked).unwrap()).unwrap();
+        assert!(again.auto_numbers);
     }
 
     #[test]

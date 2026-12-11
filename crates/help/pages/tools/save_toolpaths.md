@@ -68,6 +68,11 @@ Under **Bit Changes**, Save Toolpaths offers three ways to save a job that uses 
   for `M6`). Standard GRBL refuses `M6` itself, so use this there only with a sender that
   carries out bit changes.
 
+Each bit is written with one number for the whole job, the same in every file of a save, so
+no bit change ever asks for the bit already loaded. On a machine with a tool changer that is
+its slot; a bit not in a slot is refused unless Machine Configuration allows it a number of
+its own ([Bits loaded in the tool changer](help:check_tool_changer)).
+
 PowerWhittle writes what to cut and with which bit; how the machine does it is the
 machine's. The file has no wait for the spindle to come up to speed (set it in your
 controller, such as FluidNC's `spinup_ms`) and no trip to a bit change position (your sender

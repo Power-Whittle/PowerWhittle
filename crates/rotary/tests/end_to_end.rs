@@ -9,7 +9,7 @@ use powerwhittle_core::document::{Along, Document, Job};
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::rotary_axis::RotaryAxis;
 use powerwhittle_core::{Change, Command};
-use powerwhittle_post::{File, Post};
+use powerwhittle_post::{BitNumbers, File, Post};
 use powerwhittle_rotary::gcode::{Reading, read};
 use powerwhittle_rotary::{Cutter, Pose, Stock, Voxels};
 
@@ -80,7 +80,7 @@ fn file(doc: &Document, axis: RotaryAxis) -> String {
             path: std::path::Path::new("/jobs/box.nc"),
             job: None,
             made: chrono::NaiveDateTime::default(),
-            slots: &[],
+            numbers: &BitNumbers::of_job(doc, &[], false),
             notes: &[],
         },
     )

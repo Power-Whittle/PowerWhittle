@@ -112,6 +112,40 @@ impl CutCraftApp {
         })
     }
 
+    /// Why `change` may not be made: a toolpath it makes uses a bit not loaded in the active
+    /// machine's tool changer while its "Allow auto tool numbering for bits not in the
+    /// magazine" is off, so the bit has no number to be saved with. Each such bit is named,
+    /// with the toolpaths that use it and what to do.
+    pub(super) fn magazine_refusal(&self, change: &Change) -> Option<String> {
+        let machine = self
+            .machines
+            .active()
+            .filter(|m| !m.slots.is_empty() && !m.auto_numbers)?;
+        let mut refused: Vec<(&str, Vec<&str>)> = vec![];
+        for toolpath in change.toolpaths_making() {
+            let bit = toolpath.tool.name.as_str();
+            if !toolpath.bit_from_a_slot() || machine.slot_of(bit).is_some() {
+                continue;
+            }
+            match refused.iter_mut().find(|(b, _)| *b == bit) {
+                Some((_, using)) => using.push(&toolpath.name),
+                None => refused.push((bit, vec![&toolpath.name])),
+            }
+        }
+        let said: Vec<String> = refused
+            .iter()
+            .map(|(bit, using)| {
+                tr!(
+                    "machines-not-in-magazine",
+                    toolpaths = using.join(", "),
+                    bit = *bit,
+                    machine = machine.name.as_str()
+                )
+            })
+            .collect();
+        (!said.is_empty()).then(|| said.join(". "))
+    }
+
     /// Recalculate Toolpath: the selected one, worked out again.
     pub(super) fn recalculate_selected(&mut self) {
         if let Some(id) = self.toolpath_pick.picked() {
@@ -678,6 +712,7 @@ impl CutCraftApp {
                     max_rate: m.max_rate,
                     spindle: m.spindle,
                     slots: m.slots.clone(),
+                    numbers: self.bit_numbers(),
                     left: None,
                     library: None,
                     feeds: vec![],

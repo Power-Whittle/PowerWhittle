@@ -99,7 +99,7 @@ impl Making {
                 path: std::path::Path::new("preview.nc"),
                 job: None,
                 made: chrono::NaiveDateTime::default(),
-                slots: &[],
+                numbers: &powerwhittle_post::BitNumbers::of_job(&doc, &[], false),
                 notes: &[],
             };
             let text = self.post.render(&doc, &file).ok()?;

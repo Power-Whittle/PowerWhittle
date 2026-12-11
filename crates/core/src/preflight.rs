@@ -220,6 +220,10 @@ pub struct Limits {
     pub spindle: [f64; 2],
     /// The tool loaded in each tool changer slot; empty without a tool changer.
     pub slots: Vec<Option<String>>,
+    /// The number each bit of the job is saved with, as the machine's tool changer and its
+    /// "Allow auto tool numbering for bits not in the magazine" give them, whichever way this
+    /// save changes the bits: a bit given none is never saved. Empty: nothing is refused.
+    pub numbers: crate::bit_numbers::BitNumbers,
     /// Material left behind is mentioned only where it is more than this, mm (Options ▸
     /// Confirmation Choices); `None` for the usual [`crate::checks::LEFT`].
     pub left: Option<f64>,
@@ -282,6 +286,7 @@ pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Fi
         progress::stage(&Phase::Machine.stage(""));
         zeroing(doc, &mut found);
         machine(doc, toolpaths, limits, &mut found);
+        magazine::check(toolpaths, limits, &mut found);
         keep_out(doc, toolpaths, ids, limits, &mut found);
         tool_numbers(toolpaths, &mut found);
         bit_shapes::check(toolpaths, ids, limits, doc.job.units, &mut found);
@@ -1420,6 +1425,7 @@ fn cut_before(material: &Material, at: DVec3, n: u32) -> bool {
 
 mod bit_shapes;
 mod feeds;
+mod magazine;
 mod on_machine;
 #[cfg(test)]
 mod tests;

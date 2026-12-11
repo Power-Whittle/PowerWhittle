@@ -64,9 +64,14 @@ impl Output<'_> {
         self.machine.is_some_and(|m| !m.slots.is_empty())
     }
 
-    /// The tool changer's slots, slot 1 first; none without one.
-    pub(super) fn slots(&self) -> Vec<Option<String>> {
-        self.machine.map_or_default(|m| m.slots.clone())
+    /// The number each bit of the job is saved with, worked out once from every toolpath of
+    /// the job, so each file of a save (a file for each bit, each tile) and every save gives
+    /// a bit the same number and no two bits one: see [`powerwhittle_post::BitNumbers`].
+    pub(super) fn bit_numbers(&self) -> powerwhittle_post::BitNumbers {
+        let (slots, auto) = self
+            .machine
+            .map_or((&[][..], false), |m| (m.slots.as_slice(), m.auto_numbers));
+        powerwhittle_post::BitNumbers::of_job(self.doc, slots, auto)
     }
 
     /// The post the form saves through: the one picked, else the machine's default, written
@@ -208,7 +213,7 @@ impl Output<'_> {
                 "Top"
             },
         );
-        let slots = self.slots();
+        let numbers = self.bit_numbers();
         let per_tool = split_for(form, post);
         let parts = files::save_files(
             post,
@@ -242,11 +247,11 @@ impl Output<'_> {
                         continue;
                     }
                     let text =
-                        files::render_through(post, &slots, &in_tile, &named, job, made, &notes)?;
+                        files::render_through(post, &numbers, &in_tile, &named, job, made, &notes)?;
                     texts.push((named, text));
                 }
             } else {
-                let text = files::render_through(post, &slots, part, path, job, made, &notes)?;
+                let text = files::render_through(post, &numbers, part, path, job, made, &notes)?;
                 texts.push((path.clone(), text));
             }
         }

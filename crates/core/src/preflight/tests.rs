@@ -2,6 +2,8 @@ use super::*;
 use crate::document::Job;
 use crate::toolpath::{Move, Tool};
 
+mod magazine;
+
 fn job() -> Document {
     Document {
         job: Job {
@@ -613,6 +615,7 @@ fn checks_that_cannot_be_made_say_why() {
         max_rate: [5000.0, 5000.0, 1000.0],
         spindle: [10000.0, 24000.0],
         slots: vec![Some("6 mm End Mill".into())],
+        numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: Some(std::collections::BTreeMap::new()),
         feeds: vec![],
@@ -951,6 +954,7 @@ fn the_machine_limits_are_checked() {
         max_rate: [1000.0, 1200.0, 300.0],
         spindle: [10000.0, 16000.0],
         slots: vec![Some("3 mm Ball Nose".into()), None],
+        numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: None,
         feeds: vec![],

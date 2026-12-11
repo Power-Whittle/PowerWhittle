@@ -40,7 +40,7 @@ impl Harness {
         post: &powerwhittle_post::Post,
         path: &std::path::Path,
     ) -> Result<(), String> {
-        files::save_through(post, &self.app.slots(), &self.app.doc, path, None)
+        files::save_through(post, &self.app.bit_numbers(), &self.app.doc, path, None)
     }
 
     /// Save Toolpaths' window set as `form`, saving through `post` to `path`: what it said.
