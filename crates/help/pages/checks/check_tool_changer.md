@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-10
 see-also: checks_before_cutting, check_tool_numbers, check_bit_changes, save_toolpaths
 ---
 
@@ -25,6 +25,9 @@ in the magazine**.
   such bit is T7, the next T8, in the order the toolpaths list them. The bit keeps that
   number in every file of a save, and in every save of the job. The check warns that the
   machine will stop for you to change it by hand.
+
+A laser or a drill bank is never in a slot, so its toolpaths are never refused: each gets a
+number after the last slot, ticked or not.
 
 It also warns when **Tool changer (ATC)** is chosen under Bit changes for a machine with no
 tool changer set up.

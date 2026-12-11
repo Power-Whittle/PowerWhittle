@@ -148,3 +148,10 @@ impl Harness {
         self.choose(items, path);
     }
 }
+
+impl Harness {
+    /// Whether the Library's window is open.
+    pub(in super::super) fn library_open(&self) -> bool {
+        self.app.clipart.window_open()
+    }
+}

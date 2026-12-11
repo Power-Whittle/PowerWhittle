@@ -2,6 +2,8 @@ use super::*;
 use crate::document::Job;
 use crate::toolpath::{Move, Tool};
 
+mod magazine;
+
 fn job() -> Document {
     Document {
         job: Job {
@@ -67,7 +69,7 @@ fn mv(kind: MoveKind, x: f64, y: f64, z: f64) -> Move {
 }
 
 /// Down at (x0, y), along to x1 at `depth`, and back up.
-fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath {
+pub(super) fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath {
     Toolpath {
         name: name.into(),
         strategy: "profile_toolpath".into(),
@@ -558,7 +560,8 @@ fn feeds_and_speeds_changed_from_the_makers_figures_are_called_out() {
         .collect();
     assert_eq!(changed.len(), 1, "{found:?}");
     assert!(
-        changed[0].contains("feed rate of 1500 mm/min is 50% above the maker's 1000 mm/min"),
+        changed[0]
+            .contains("feed rate of 1500 mm/min is 50% above the 1000 mm/min picking it gives"),
         "{}",
         changed[0]
     );
@@ -615,6 +618,7 @@ fn checks_that_cannot_be_made_say_why() {
         numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: Some(std::collections::BTreeMap::new()),
+        feeds: vec![],
         holding: crate::collision::Holding::default(),
         rotary: None,
         protect: Protect::default(),
@@ -953,6 +957,7 @@ fn the_machine_limits_are_checked() {
         numbers: crate::bit_numbers::BitNumbers::default(),
         left: None,
         library: None,
+        feeds: vec![],
         holding: crate::collision::Holding::default(),
         rotary: None,
         protect: Protect::default(),
@@ -1408,62 +1413,72 @@ fn bits_differ_by_shape_not_by_name_feeds_or_number() {
     );
 }
 
+/// Each finding about a toolpath says which, even where two share a name and are told apart
+/// in the words, so Go to opens the right one.
 #[test]
-fn a_bit_not_in_the_magazine_must_be_fixed_unless_auto_numbering_is_on() {
-    use crate::bit_numbers::BitNumbers;
-    let cut = slot("Slot", 50.0, 20.0, 180.0, 3.0);
-    let slots = vec![Some("3 mm Ball Nose".into()), None];
-    let limits = |auto: bool| Limits {
-        name: "Shop ATC".into(),
-        slots: slots.clone(),
-        numbers: BitNumbers::new([&cut], &slots, auto),
+fn a_finding_says_which_of_the_jobs_toolpaths_it_is_about_and_where_to_fix_it() {
+    let mut doc = job();
+    let mut fast = slot("Slot", 50.0, 20.0, 180.0, 3.0);
+    fast.tool.feed_rate = 9000.0;
+    let mut old = slot("Slot", 150.0, 20.0, 180.0, 3.0);
+    old.stale = true;
+    doc.toolpaths.insert(EntityId(7), fast);
+    doc.toolpaths.insert(EntityId(9), old);
+    let limits = Limits {
+        max_rate: [4000.0, 4000.0, 0.0],
+        bed: [100.0, 100.0],
         ..Limits::default()
     };
-    let off = check(&job(), &[&cut], &limits(false));
-    let changer: Vec<&Finding> = off
-        .iter()
-        .filter(|f| f.check == Check::ToolChanger)
-        .collect();
-    assert_eq!(changer.len(), 1, "one finding, not a warning too: {off:?}");
-    assert_eq!(changer[0].severity, Severity::Error);
-    let said = &changer[0].message;
-    for part in [
-        "Slot",
-        "6 mm End Mill",
-        "magazine of Shop ATC",
-        "Load it in a slot",
-    ] {
-        assert!(said.contains(part), "{part} in {said}");
-    }
-    // ticked: numbered past the last slot, and only the warning that it is changed by hand
-    let on = check(&job(), &[&cut], &limits(true));
-    let changer: Vec<&Finding> = on
-        .iter()
-        .filter(|f| f.check == Check::ToolChanger)
-        .collect();
-    assert_eq!(changer.len(), 1, "{on:?}");
-    assert_eq!(changer[0].severity, Severity::Warning);
-    assert!(
-        changer[0].message.contains("saved as T3"),
-        "{}",
-        changer[0].message
+    let checked: Vec<&Toolpath> = doc.toolpaths.values().collect();
+    let found = check(&doc, &checked, &limits);
+    let one = |check: Check| {
+        let all: Vec<&Finding> = found.iter().filter(|f| f.check == check).collect();
+        assert_eq!(all.len(), 1, "{check:?} in {found:?}");
+        all[0]
+    };
+    let speeds = one(Check::MachineSpeeds);
+    assert_eq!(speeds.toolpath, Some(EntityId(7)));
+    assert_eq!(speeds.reachable().collect::<Vec<_>>(), [Place::Bit]);
+    let stale = one(Check::UpToDate);
+    assert_eq!(stale.toolpath, Some(EntityId(9)));
+    assert_eq!(stale.reachable().collect::<Vec<_>>(), [Place::Recalculate]);
+    // the whole job's: no toolpath of its own, still somewhere to go
+    let bed = one(Check::Bed);
+    assert_eq!(bed.toolpath, None);
+    assert_eq!(
+        bed.reachable().collect::<Vec<_>>(),
+        [Place::MaterialSize, Place::MachineBed]
     );
 }
 
+/// A toolpath that is not one of the job's has no form to open: nowhere to go is offered.
 #[test]
-fn a_bit_not_in_the_magazine_is_refused_whichever_way_the_bits_are_changed() {
-    use crate::bit_numbers::BitNumbers;
-    let cut = slot("Slot", 50.0, 20.0, 180.0, 3.0);
-    // a file for each bit: the tool changer's slots are not checked, its numbers still are
-    let limits = Limits {
-        numbers: BitNumbers::new([&cut], &[Some("3 mm Ball Nose".into())], false),
-        ..Limits::default()
+fn a_toolpath_not_in_the_job_offers_no_form_to_open() {
+    let mut loose = slot("Loose", 50.0, 20.0, 180.0, 3.0);
+    loose.tool.feed_rate = 0.0;
+    let found = check(&job(), &[&loose], &Limits::default());
+    let feed = found.iter().find(|f| f.check == Check::CanCut).unwrap();
+    assert_eq!(feed.toolpath, None);
+    assert_eq!(feed.reachable().count(), 0);
+}
+
+/// Where one check finds different things, each goes to its own fix.
+#[test]
+fn a_finding_with_a_fix_of_its_own_goes_there() {
+    let mut doc = job();
+    let mut empty = slot("Empty", 50.0, 20.0, 180.0, 3.0);
+    empty.moves.clear();
+    let mut through = slot("Through", 150.0, 20.0, 180.0, 18.0);
+    through.params = serde_json::json!({ "project_onto_model": true, "depth": 3.0 });
+    doc.toolpaths.insert(EntityId(1), empty);
+    doc.toolpaths.insert(EntityId(2), through);
+    let checked: Vec<&Toolpath> = doc.toolpaths.values().collect();
+    let found = check(&doc, &checked, &Limits::default());
+    let places = |check: Check| {
+        (found.iter().find(|f| f.check == check))
+            .unwrap_or_else(|| panic!("{check:?} in {found:?}"))
+            .places
     };
-    let found = check(&job(), &[&cut], &limits);
-    assert!(
-        found
-            .iter()
-            .any(|f| f.check == Check::ToolChanger && f.severity == Severity::Error),
-        "{found:?}"
-    );
+    assert_eq!(places(Check::CanCut), [Place::Recalculate]);
+    assert_eq!(places(Check::LooseParts), [Place::OntoModel]);
 }

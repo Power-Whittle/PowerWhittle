@@ -59,13 +59,15 @@ jobs:
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           number=${version%%.*}
           scripts/release-whats-new <<<"$out" > crates/app/whats-new.md
-          branch="release-$number"
+          # not "release-N": that is Release N's tag (scripts/release-tag), and a branch of the
+          # same name would make the two ambiguous
+          branch="cut-release-$number"
           git switch -c "$branch"
           git add Cargo.toml Cargo.lock crates/app/whats-new.md
           git commit -m "Release $number"
           git push -u origin "$branch"
           {
-            echo "Release $number, cut by Release day. When this merges, Release tag tags v$version and the Builds publish it."
+            echo "Release $number, cut by Release day. When this merges, Release tag tags release-$number and the Builds publish it."
             echo
             echo "What's new (the start page):"
             echo

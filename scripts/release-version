@@ -7,7 +7,8 @@
 # It writes the root Cargo.toml and Cargo.lock, then prints the pull requests merged since the
 # last release, sorted into New and Fixed by their title's kind (scripts/next-version), as a draft
 # for crates/app/whats-new.md, and the steps left. The release goes in through a
-# "chore: release N" pull request; when that merges, Release tag tags it vN.0.0 and Builds
+# "chore: release N" pull request; when that merges, Release tag tags it release-N
+# (scripts/release-tag) and Builds
 # publishes it as "PowerWhittle Release N" (BUILDING.md, "Cut a release").
 # Tests: scripts/test-release-version.
 set -euo pipefail
@@ -21,15 +22,18 @@ if (($#)); then
 fi
 
 current=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-if ! git rev-parse -q --verify "refs/tags/v$current" >/dev/null; then
+if ! "$here/release-tag" tagged "$current"; then
   cat >&2 <<EOF
-Cargo.toml says $current, but there is no tag v$current, so $current hasn't been released yet.
+Cargo.toml says $current, but there is no tag $("$here/release-tag" "$current") for it, so $current hasn't been released yet.
 A "chore: release ${current%%.*}" pull request is probably waiting: merge that one (Release tag then
 tags and publishes it) instead of moving the version again. Run "git fetch --tags" if the tag
 might exist on GitHub already.
 EOF
   exit 1
 fi
+# the tag $current was released under: release-N, or vN.0.0 from before release-N tags
+last=$("$here/release-tag" "$current")
+git rev-parse -q --verify "refs/tags/$last" >/dev/null || last=v$current
 next=$("$here/next-version" bump "$current" release)
 number=${next%%.*}
 
@@ -57,14 +61,14 @@ while IFS= read -r sha; do
     minor) new+=("$title") ;;
     patch) fixed+=("$title") ;;
   esac
-done < <(git rev-list --first-parent --reverse "v$current..HEAD")
+done < <(git rev-list --first-parent --reverse "$last..HEAD")
 
 echo
 if ((${#new[@]} + ${#fixed[@]} == 0)); then
-  echo "Nothing users run has changed since v$current (only docs:, chore:, ci: and the like)."
+  echo "Nothing users run has changed since $last (only docs:, chore:, ci: and the like)."
   echo
 else
-  echo "Merged since v$current, a draft for crates/app/whats-new.md (keep about four short lines):"
+  echo "Merged since $last, a draft for crates/app/whats-new.md (keep about four short lines):"
   echo
   if ((${#new[@]})); then
     echo New
@@ -110,5 +114,5 @@ Next:
 1. Write crates/app/whats-new.md.$retake
 2. Commit Cargo.toml, Cargo.lock and crates/app/whats-new.md$pictures on a branch, and
    open a pull request titled "chore: release $number".
-3. When CI is green, merge it. Release tag tags v$next and Builds publishes Release $number.
+3. When CI is green, merge it. Release tag tags $("$here/release-tag" "$next") and Builds publishes Release $number.
 EOF

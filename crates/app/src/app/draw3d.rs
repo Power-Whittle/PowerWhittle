@@ -108,10 +108,7 @@ impl CutCraftApp {
             gesture if crate::clicked_shape::TOOLS.contains(&id) => {
                 self.clicked_preview(id, gesture, pointer)
             }
-            Some(Gesture::Dragging(drag)) => match self.text_arc_drag(drag, reach) {
-                Some(bent) => self.text_preview(&bent),
-                None => self.preview(id, drag),
-            },
+            Some(Gesture::Dragging(drag)) => self.drag_preview(id, drag, reach),
             _ => vec![],
         }
     }

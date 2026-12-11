@@ -1,7 +1,7 @@
 //! Bits not in the tool changer's magazine while auto numbering is off: they have no number
 //! to be written with, so a toolpath using one is a must fix ([`crate::bit_numbers`]).
 
-use super::{Check, Finding, Limits, Toolpath, machine_name};
+use super::{Check, Finding, Limits, Place, Toolpath, machine_name};
 
 /// Bits the toolpaths use that are not in the machine's tool changer while its "Allow auto
 /// tool numbering for bits not in the magazine" is off: they have no number to be saved
@@ -17,13 +17,14 @@ pub(super) fn check(toolpaths: &[&Toolpath], limits: &Limits, found: &mut Vec<Fi
         if using.is_empty() {
             continue;
         }
-        found.push(Finding::error(
+        let missing = Finding::error(
             Check::ToolChanger,
             format!(
                 "{}: {}",
                 using.join(", "),
                 crate::bit_numbers::not_in_magazine(bit, &machine_name(limits))
             ),
-        ));
+        );
+        found.push(missing.at(&[Place::ToolChanger, Place::MachineToolChanger]));
     }
 }

@@ -7,6 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+# the release's name in file names: release-3 (scripts/release-tag)
+label=$(scripts/release-tag "$version")
 for target in aarch64-apple-darwin x86_64-apple-darwin; do
     cargo build --release -p powerwhittle --target "$target"
 done
@@ -81,6 +83,6 @@ cp -R "$app" "$stage/"
 ln -s /Applications "$stage/Applications"
 cp LICENSE "$stage/LICENSE.txt"
 cp -R credits "$stage/Credits"
-dmg="dist/PowerWhittle-${version}-macos.dmg"
+dmg="dist/PowerWhittle-${label}-macos.dmg"
 hdiutil create -volname "PowerWhittle" -srcfolder "$stage" -ov -format UDZO "$dmg"
 echo "$dmg"

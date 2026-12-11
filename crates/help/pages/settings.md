@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-05
-see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
+reviewed: 2026-12-10
+see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
 # Changing settings
@@ -9,6 +9,44 @@ see-also: clipart_library, checks_before_cutting, toolbars, backups, view_2d, pe
 the mouse and shortcuts, toolpath previews, the [language](help:language), the
 [icons](help:icons), the settings of the [modules](help:addons) you installed, your
 [Google AI key](help:google_ai), the Web API and more.
+
+## Finding your way round
+
+The pages are listed under five headings: **How it looks**, **How you work**, **Files and
+add-ons**, **Internet and privacy** and **Under the hood**. Each page has its own coloured
+picture, the same in the list and over the page, with a line saying what the page is for
+and **Tell me more**, which opens its help.
+
+Every setting says what it does in small words under its name, so nothing needs hovering
+to understand. Settings that belong together sit in a box with a heading, such as **View
+cube** or **Background**, and a setting that only matters with another one (a gradient's
+second colour, say) shows only while that one is picked.
+
+![Options ▸ 3D View: the page's picture and what it is for, then each setting explained under its name](pictures/options-3d-view.png)
+
+### Find a setting
+
+Type in **Find a setting** over the list. Every setting on any page whose name or
+explanation holds the words is listed, with its page. Click one and the page opens with
+the setting brought into sight and lit up for a moment.
+
+![Find a setting: dark turns up the theme, the 2D view's colours and more](pictures/options-find.png)
+
+### New settings after an update
+
+The first time PowerWhittle starts after an update that added settings, it shows them:
+each one explained, under its page, ready to change there and then.
+
+![New settings to try: each new setting under its page, explained](pictures/options-new-settings.png)
+
+- **Use these settings** keeps them as shown.
+- **Show me in Options** opens Options at the first one. Each new setting, and its page in
+  the list, says **New** until PowerWhittle closes.
+- **Ask me next time** changes nothing and shows them again at the next start.
+
+A new install, or one updated from a version before this was kept, is not asked.
+
+## Applying a change
 
 A change you make there does **not** take effect straight away. It waits until you press
 **Apply**, so you can try a few changes, look them over, and still back out.
@@ -68,6 +106,47 @@ opens. Left off, PowerWhittle opens straight to a blank job and New makes anothe
 **Reset to defaults** on this page puts back PowerWhittle's own starting job: 600 × 400 × 20 mm,
 single sided, Z zero on top, X0 Y0 at the bottom left.
 
+## Feeds and Speeds: what each bit cuts each material with
+
+The **Feeds and Speeds** page shows what a toolpath would cut with, before you make one, and
+holds every number that is worked out from in one place.
+
+![Options at Feeds and Speeds: Try it with a 1/4 in bit in hard maple, and the start of the safe zone chart](pictures/options-feeds.png)
+
+1. Under **Try it**, pick a **Bit** and a **Material**. The feed, spindle speed, plunge,
+   depth per pass and chip load are what a toolpath gets.
+2. Set **Cut depth** to see how many passes the whole cut takes. To try a pocket, set
+   **Stepover** to the pocket's: under half the bit's width, the bit can feed faster. Leave it
+   at 100 % for a cut as wide as the bit, such as a profile.
+3. Read the line under it: it says which material the numbers are for. **No material** uses the
+   one picked in the Bit Library, if there is one. In orange, the line says no material is
+   known and the bit's own feeds are used, which may be too fast for a hard material: name the
+   material in [Job Setup](help:job_setup).
+4. Under **Materials**, pick a class (Wood, Metals, Plastics, Composites) to see each of its
+   materials in the **safe zone** chart, and how fast the bit cuts it in the bars below. Click
+   a dot or a bar to try that material. [How to read the chart](help:feeds_and_speeds) is
+   under The safe zone chart.
+
+A line starting with • under the results says what held the numbers back, such as the spindle's
+fastest speed.
+
+You can stop there. To change a number, open **Numbers** for a material's, or use **Class
+defaults**, **Safety margin**, **This bit's chip load** and **Machine** below. The results
+change as you type, and nothing is kept until you press **Apply**. What each number means is
+in [Feeds and speeds by material](help:feeds_and_speeds).
+
+Everything on the page reads, and is typed, in the open job's units: mm, mm/min and m/min, or
+inches, in/min and ft/min. Change them with **Edit ▸ Units**: every number is converted, so it
+still means the same. (The Bit Library shows each bit in the bit's own units.)
+
+The page's numbers are the same ones as in the Materials Library, the Bit Library and Machine
+Configuration, so while one of those windows is open the page waits: close it first.
+Toolpaths already made keep their feeds: to use the new numbers in one, open it with **Edit
+Toolpath**, press **Use These Feeds** under its bit, then **Calculate**.
+
+**Reset to defaults** on this page puts back PowerWhittle's own materials, class defaults and
+safety margin. Materials you added, your bits and your machine stay as they are.
+
 ## Performance: keeping the computer responsive
 
 The **Performance** page sets how much of the computer calculations may use (80% of the
@@ -96,13 +175,12 @@ ticked under it is remembered for next time.
 
 Like every page, the ticks wait for **Apply**.
 
-## Library: sharing tags between computers
+## Library: where it keeps what it knows
 
-**Options ▸ Library ▸ Keep the Library index** sets where the
-[Library](help:clipart_library) keeps what it knows about your files, such as their tags.
-**In PowerWhittle's settings folder**, the default, keeps it on this computer only.
-**In each library folder** writes it into a hidden `.powerwhittle-library` folder in each
-library folder, so computers that share a network folder share its tags and previews.
+The [Library](help:clipart_library) keeps what it knows about your files (their tags,
+previews, and when you last used them) in a hidden `.powerwhittle-library` folder inside each
+library folder. It goes wherever the folder goes, so it comes back after a reinstall or a move,
+and computers that share a network folder share it. There is nothing to set.
 
 **Options ▸ Library ▸ Group variants** (on by default) shows files named alike but for an
 ending such as `_2` or `_original` as one tile with a count on it. See
@@ -135,6 +213,10 @@ The other windows that hold settings work the same way:
   and **4th axis** if it has a rotary. The [laser toolpaths](help:laser_cut_fill_toolpath)
   and the [rotary toolpaths](help:rotary_machining_toolpath) show on the Toolpaths page only
   for a machine that has them, so a machine without them has fewer tools to wade through.
+- In **Machine Configuration ▸ Limits**, **Spindle power** (kW, with horsepower beside it)
+  and **Rated speed** tell [feeds and speeds by material](help:feeds_and_speeds) how much
+  your spindle can take; the **Spindle** slowest and fastest keep its speeds in range. 0 is
+  not given, and a safe value is assumed.
 - Closing any of them with its own close box while changes wait asks **Apply your
   changes?** first, just as Options does.
 

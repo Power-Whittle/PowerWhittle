@@ -124,7 +124,7 @@ impl CutCraftApp {
         let mut refused: Vec<(&str, Vec<&str>)> = vec![];
         for toolpath in change.toolpaths_making() {
             let bit = toolpath.tool.name.as_str();
-            if machine.slot_of(bit).is_some() {
+            if !toolpath.bit_from_a_slot() || machine.slot_of(bit).is_some() {
                 continue;
             }
             match refused.iter_mut().find(|(b, _)| *b == bit) {
@@ -715,6 +715,7 @@ impl CutCraftApp {
                     numbers: self.bit_numbers(),
                     left: None,
                     library: None,
+                    feeds: vec![],
                     holding: m.holding(),
                     rotary: m.has_rotary().then_some(m.rotary_axis),
                     protect: m.protect,
@@ -735,17 +736,19 @@ impl CutCraftApp {
         if changes != files::ToolChanges::ToolChanger {
             limits.slots.clear();
         }
-        let mut library = std::collections::BTreeMap::new();
-        for toolpath in ids.iter().filter_map(|id| self.doc.toolpaths.get(id)) {
-            let name = &toolpath.tool.name;
-            // a bit copied in from a maker's catalogue is compared with the catalogue's
-            let catalogue =
-                (self.tools.tools.iter()).find(|t| t.name == *name && self.tools.is_catalogue(t));
-            if let Some(listed) = catalogue.or_else(|| self.tools.get(name)) {
-                library.insert(name.clone(), listed.for_material(&self.tools.material));
-            }
-        }
-        limits.library = Some(library);
+        // each toolpath for the material it cuts: a bit copied in from a maker's catalogue is
+        // compared with the catalogue's, with the feeds picking it gives for that material
+        let feeds = self.feeds();
+        limits.feeds = (ids.iter())
+            .filter_map(|id| self.doc.toolpaths.get(id))
+            .map(|toolpath| feeds.judge(&self.doc, toolpath))
+            .collect();
+        limits.library = Some(
+            (ids.iter().filter_map(|id| self.doc.toolpaths.get(id)))
+                .zip(&limits.feeds)
+                .filter_map(|(t, judged)| Some((t.tool.name.clone(), judged.compared.clone()?)))
+                .collect(),
+        );
         limits
     }
 

@@ -61,6 +61,9 @@ const SCENES: &[Scene] = &[
     ("rotary-wrap-bands-dark", |_, _| {}),
     // Help: Toolpaths ▸ Looking at the G-code
     ("view-gcode", view_gcode),
+    // Help: Document Variables, as a spreadsheet
+    ("document-variables", document_variables),
+    ("number-box-sum", number_box_sum),
     // Help: Updates (one-click install and relaunch)
     ("update-offer", |app, _| {
         update_window(app, update_offer(Ok(())));
@@ -87,8 +90,11 @@ const SCENES: &[Scene] = &[
         );
     }),
     ("update-by-hand", |app, _| {
-        let version = next_version();
-        let steps = powerwhittle_updater::Install::flatpak_steps(&version);
+        let bundle = format!(
+            "powerwhittle-release-{}-x86_64.flatpak",
+            next_version().major
+        );
+        let steps = powerwhittle_updater::Install::flatpak_steps(&bundle);
         update_window(app, update_offer(Err(steps)));
     }),
     // Help: 3D View ▸ Changing a model's height (each builds on the one before)
@@ -167,6 +173,22 @@ const SCENES: &[Scene] = &[
     }),
     ("save-anyway-errors", save_anyway_errors),
     ("machine-damage", machine_damage),
+    // Help: Checks before cutting ▸ Filling in a safe number
+    ("checks-use", checks_use),
+    // Help: Checks before cutting ▸ Going to what needs fixing
+    ("checks-go-to", |app, ctx| {
+        use powerwhittle_core::preflight::{Check, Place};
+        let deep = "Profile cuts 2.0 mm below the material, into the spoilboard. Check the \
+                    material thickness in Job Setup and the toolpath's cut depth";
+        checks_go_to(app, ctx, Check::Spoilboard, deep, Place::Depth);
+    }),
+    ("checks-go-to-bit", |app, ctx| {
+        use powerwhittle_core::preflight::{Check, Place};
+        let fast = "Profile: feed 6000 mm/min is faster than Shop Router can go (5000 mm/min)";
+        checks_go_to(app, ctx, Check::MachineSpeeds, fast, Place::Bit);
+    }),
+    // Help: Keeps out of keep-out zones
+    ("checks-go-to-clamp", checks_go_to_clamp),
     ("tool-number-taken", tool_number_taken),
     // Help: Post-Processor Management (the filters, then Edit Capabilities)
     ("post-filters", |app, ctx| post_window(app, ctx, false)),
@@ -221,6 +243,18 @@ const SCENES: &[Scene] = &[
         app.open_job_defaults();
         ctx.set_embed_viewports(true);
     }),
+    // Help: Changing settings ▸ Feeds and Speeds
+    ("options-feeds", options_feeds),
+    // Help: Feeds and speeds by material ▸ On the toolpath's form, and Tell it how it cut
+    ("form-feeds-no-material", |app, ctx| {
+        form_feeds(app, ctx, "");
+    }),
+    ("form-feeds-results", |app, ctx| {
+        form_feeds(app, ctx, "Walnut");
+        if let Some(params) = app.form.as_ref().map(|f| f.params.clone()) {
+            let _ = app.apply_form("pocket_toolpath", &params);
+        }
+    }),
     // Help: Toolpaths ▸ Pressing Calculate again
     ("calculate-again", calculate_again),
     // Help: Your first job (the blank sheet, then the sample sign)
@@ -269,6 +303,41 @@ const SCENES: &[Scene] = &[
     ("options-appearance", |app, ctx| {
         everyday(app);
         app.options_editor.open_at("appearance");
+        ctx.set_embed_viewports(true);
+    }),
+    // Help: Changing settings (a page as it opens: its tile, what it is for, and each
+    // setting explained under its name)
+    ("options-3d-view", |app, ctx| {
+        everyday(app);
+        app.options_editor.open_at("view_3d");
+        ctx.set_embed_viewports(true);
+    }),
+    ("options-3d-view-dark", |_, _| {}),
+    // Help: Changing settings ▸ Find
+    ("options-find", |app, ctx| {
+        everyday(app);
+        app.options_editor.open_at("view_3d");
+        app.options_editor.find = "dark".into();
+        ctx.set_embed_viewports(true);
+    }),
+    // Help: First-Time Setup, a picture of each page of the welcome
+    ("welcome-1", |app, ctx| welcome_page(app, ctx, 0)),
+    ("welcome-1-dark", |_, _| {}),
+    ("welcome-2", |app, ctx| welcome_page(app, ctx, 1)),
+    ("welcome-3", |app, ctx| welcome_page(app, ctx, 2)),
+    ("welcome-4", |app, ctx| welcome_page(app, ctx, 3)),
+    ("welcome-5", |app, ctx| welcome_page(app, ctx, 4)),
+    ("welcome-6", |app, ctx| welcome_page(app, ctx, 5)),
+    ("welcome-7", |app, ctx| welcome_page(app, ctx, 6)),
+    ("welcome-7-dark", |_, _| {}),
+    // Help: Changing settings ▸ New settings (offered after an update)
+    ("new-settings", |app, ctx| {
+        everyday(app);
+        app.first_run = None;
+        let mut seen = super::new_settings::every_setting_kept();
+        seen.retain(|k| !k.starts_with("view_3d.cube") && k != "general.show_tips_at_startup");
+        app.options.settings_seen = seen;
+        app.new_settings_at_startup(false);
         ctx.set_embed_viewports(true);
     }),
     // Help: Help Contents (the Help window open on it)
@@ -432,7 +501,7 @@ fn checks_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     draw_shapes(app);
     toolpaths(app, ctx);
     app.invoke(ctx, "reset_preview");
-    app.view = View::TwoD;
+    (app.view, app.split) = (View::TwoD, None);
     app.machines.add();
     if let Some(m) = app.machines.active_mut() {
         m.name = "Shop Router".into();
@@ -472,6 +541,42 @@ fn options_not_applied(app: &mut CutCraftApp, ctx: &egui::Context) {
     ctx.set_embed_viewports(true);
 }
 
+/// Edit ▸ Options at Feeds and Speeds, its tester on the job's maple and a small router.
+fn options_feeds(app: &mut CutCraftApp, ctx: &egui::Context) {
+    everyday(app);
+    if app.machines.machines.is_empty() {
+        app.machines.add();
+    }
+    if let Some(m) = app.machines.active_mut() {
+        m.name = "Shop Router".into();
+        m.spindle = [10000.0, 24000.0];
+        (m.spindle_kw, m.rated_rpm) = (1.5, 24000.0);
+        m.max_rate = [5000.0, 5000.0, 1500.0];
+    }
+    app.doc.sheets[0].material = "Hard Maple".into();
+    app.options_editor.open_at(crate::options::FEEDS);
+    let mut page = app.take_feeds_page();
+    (page.bit, page.cut_depth) = ("1/4 in End Mill".into(), 18.0);
+    app.options_editor.feeds = Some(page);
+    ctx.set_embed_viewports(true);
+}
+
+/// A pocket's form open on a rounded rectangle, in a job cut from `material`.
+fn form_feeds(app: &mut CutCraftApp, ctx: &egui::Context, material: &str) {
+    everyday(app);
+    draw_shapes(app);
+    app.doc.sheets[0].material = material.into();
+    let o = app.doc.job.area().min;
+    app.doc.selection = app
+        .doc
+        .pick(o + Point::new(40.0, 110.0), 2.0)
+        .into_iter()
+        .collect();
+    app.pages.set_pinned(super::Page::Toolpaths, true);
+    app.invoke(ctx, "pocket_toolpath");
+    app.choose_tool("6 mm End Mill");
+}
+
 /// The everyday help pages' start: a new blank job in the 2D view, every window and form
 /// put away and nothing pinned over the view.
 fn everyday(app: &mut CutCraftApp) {
@@ -503,6 +608,49 @@ fn guide_lines(app: &mut CutCraftApp, ctx: &egui::Context) {
         Guide::horizontal(o.y + 110.0),
     ]);
     app.guide_action(&format!("{}props:0", crate::gui::GUIDE));
+}
+
+/// Go to toolpath pressed under what `check` found (`says`) in the job the checks were made
+/// for: its form open, the setting at `place` ringed.
+fn checks_go_to(
+    app: &mut CutCraftApp,
+    ctx: &egui::Context,
+    check: powerwhittle_core::preflight::Check,
+    says: &str,
+    place: powerwhittle_core::preflight::Place,
+) {
+    (app.save_form, app.form) = (None, None);
+    let toolpath = app.doc.toolpaths.keys().next().copied();
+    let found = powerwhittle_core::preflight::Finding::warning(check, says.to_owned());
+    app.go_to(ctx, &found.about(toolpath), place);
+}
+
+/// Go to keep-out zone pressed under a cut into a clamp: the toolpath picked, the clamp lit
+/// in both views.
+fn checks_go_to_clamp(app: &mut CutCraftApp, ctx: &egui::Context) {
+    use powerwhittle_core::keep_out::KeepOutZone;
+    use powerwhittle_core::preflight::{Check, Finding, Place};
+    (app.save_form, app.form) = (None, None);
+    app.split = Some(Split::SideBySide);
+    let Some((id, toolpath)) = app.doc.toolpaths.iter().next() else {
+        return;
+    };
+    let start = toolpath
+        .moves
+        .first()
+        .map_or(Point::ZERO, |m| Point::new(m.to.x, m.to.y));
+    let clamp = powerwhittle_core::geometry::Path::polyline(
+        &[(-25.0, -15.0), (25.0, -15.0), (25.0, 15.0), (-25.0, 15.0)]
+            .map(|(x, y)| start + Point::new(x, y)),
+        true,
+    );
+    let into = Finding::damage(
+        Check::KeepOut,
+        "Profile would cut into the keep-out zone \"Clamp 1\"".to_owned(),
+    )
+    .about(Some(*id));
+    app.doc.keep_out = vec![KeepOutZone::new("Clamp 1", clamp)];
+    app.go_to(ctx, &into, Place::KeepOut);
 }
 
 /// The checks part-way: the settings checked, the machine's being checked.
@@ -589,9 +737,26 @@ fn machine_damage(app: &mut CutCraftApp, _: &egui::Context) {
     }
 }
 
+/// A feed faster than the machine moves, with Use and the machine's own beside Go to.
+fn checks_use(app: &mut CutCraftApp, _: &egui::Context) {
+    use powerwhittle_core::preflight::{Check, Finding, Instead};
+    let fast = Finding::warning(
+        Check::MachineSpeeds,
+        "Profile: the feed rate of 6 mm End Mill is 6000 mm/min, faster than Shop Router moves \
+         (5000 mm/min). It will cut slower than planned; lower the feed rate to match"
+            .to_owned(),
+    )
+    .about(app.doc.toolpaths.keys().next().copied())
+    .instead(Instead::Feed(5000.0));
+    for found in app.save_checks.iter_mut().filter_map(|c| c.found.as_mut()) {
+        found.retain(|f| f.check != Check::Bed);
+        found.insert(0, fast.clone());
+    }
+}
+
 /// The Bit Library: a bit given a bit number another bit has.
 fn tool_number_taken(app: &mut CutCraftApp, ctx: &egui::Context) {
-    app.save_form = None;
+    (app.save_form, app.form, app.split) = (None, None, None);
     // nothing pinned over the Bit Library's window
     app.pages.set_pinned(super::Page::Toolpaths, false);
     if let Some(first) = app.tools.tools.first_mut() {
@@ -738,6 +903,15 @@ impl Shots {
         let Some(&(name, setup)) = SCENES.get(self.scene) else {
             std::process::exit(0);
         };
+        // POWERWHITTLE_SCENES=options,welcome takes only the scenes whose names hold one of
+        // those words (a scene that builds on the one before may then look different)
+        if let Ok(only) = std::env::var("POWERWHITTLE_SCENES")
+            && !only.split(',').any(|w| !w.is_empty() && name.contains(w))
+        {
+            self.scene += 1;
+            ctx.request_repaint();
+            return;
+        }
         let Some(since) = self.since else {
             ctx.set_theme(if name.ends_with(DARK) {
                 egui::ThemePreference::Dark
@@ -806,6 +980,46 @@ fn side_by_side(light: &egui::ColorImage, dark: &egui::ColorImage, half: u32) ->
     image::imageops::overlay(&mut both, &dark, i64::from(half + HALF_GAP), 0);
     let size = [both.width(), both.height()].map(|n| n as usize);
     egui::ColorImage::from_rgba_premultiplied(size, both.as_raw())
+}
+
+/// Variables chained from the material and each other, in their spreadsheet.
+fn document_variables(app: &mut CutCraftApp, _: &egui::Context) {
+    app.gcode_view = None;
+    app.form = None;
+    app.pages.set_pinned(super::Page::Toolpaths, false);
+    app.doc = powerwhittle_core::document::Document::default();
+    draw_shapes(app);
+    let variables = serde_json::json!({ "variables": [
+        { "name": "depth", "value": "thickness - 2" },
+        { "name": "pocket", "value": "depth / 2" },
+        { "name": "margin", "value": "6" },
+        { "name": "inside", "value": "width - 2 * margin" },
+        { "name": "X", "value": "3" },
+        { "name": "y", "value": "2" },
+        { "name": "Z", "value": "X + y" },
+        { "name": "A", "value": "Z + y" },
+    ]});
+    app.apply("document_variables", &variables)
+        .expect("the variables work out");
+    app.open_variables();
+}
+
+/// A profile toolpath's form whose Cut Depth box holds a sum of a document variable: its ƒ.
+fn number_box_sum(app: &mut CutCraftApp, ctx: &egui::Context) {
+    app.variables_window = None;
+    app.doc.selection = app.doc.vectors.keys().copied().take(1).collect();
+    app.invoke(ctx, "profile_toolpath");
+    if let Some(form) = app.form.as_mut() {
+        let pocket = app.doc.variables.get("pocket").copied().unwrap_or(8.0);
+        form.params["depth"] = serde_json::json!(pocket);
+        powerwhittle_core::formulas::set(
+            &mut form.params,
+            "depth",
+            Some("pocket"),
+            1.0,
+            app.doc.job.units,
+        );
+    }
 }
 
 /// A new job with shapes drawn on it, the Design tab open.
@@ -1210,6 +1424,13 @@ fn height_taller(app: &mut CutCraftApp, _: &egui::Context) {
         let _ = app.apply("component_properties", &params);
     }
     app.status.set_message("Shape height 180%");
+}
+
+/// The welcome open at its page `n` (from 0), over a blank job.
+fn welcome_page(app: &mut CutCraftApp, ctx: &egui::Context, n: usize) {
+    everyday(app);
+    app.first_run_at(n);
+    ctx.set_embed_viewports(true);
 }
 
 #[cfg(test)]

@@ -14,3 +14,4 @@ machines-bit-changes = { $grouped ->
 machines-both-arms = { $name } (both arms)
 # A toolpath refused as it is made: $toolpaths, the toolpaths (joined by ", "); $bit, the bit they use; $machine, the active machine's name.
 machines-not-in-magazine = Not made: { $toolpaths } uses { $bit }, which is not in the magazine of { $machine }'s tool changer, and auto tool numbering is off. Load { $bit } in a slot in Machine Configuration, or tick "Allow auto tool numbering for bits not in the magazine" there
+machines-spindle-hp = { $hp } hp

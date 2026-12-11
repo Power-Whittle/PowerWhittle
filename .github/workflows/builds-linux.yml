@@ -3,7 +3,7 @@
 # from the Actions tab, and on a release tag; each build is the run's artifact.
 # Each computer is built by its own workflow (builds-linux.yml, builds-windows.yml,
 # builds-macos.yml), so one failing or waiting for a runner holds back none of the others.
-# On a v* tag (pushed, or started on the tag by Release tag) each signs its own files and adds
+# On a release tag (pushed, or started on the tag by Release tag) each signs its own files and adds
 # them to the release, and whichever finishes first publishes it (publish-release.yml).
 name: Builds (Linux)
 
@@ -11,11 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release this v* tag (built from the tag, with this branch's workflow). Empty: just build this branch."
+        description: "Release this tag (release-N) (built from the tag, with this branch's workflow). Empty: just build this branch."
         required: false
         default: ""
   push:
-    tags: ["v*"]
+    tags: ["release-*", "v*"]
     # not on every push: CI already builds and tests each one
     branches: ["**"]
     paths:
@@ -39,9 +39,9 @@ concurrency:
   cancel-in-progress: ${{ !inputs.tag && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
-  # what the program calls itself (crates/build-name): a v* tag's build is "Release N"; a
+  # what the program calls itself (crates/build-name): a release tag's build is "Release N"; a
   # branch's build is a test build, "Release N - Test build a1b2"
-  POWERWHITTLE_BUILD_KIND: ${{ (inputs.tag || startsWith(github.ref, 'refs/tags/v')) && 'release' || 'test' }}
+  POWERWHITTLE_BUILD_KIND: ${{ (inputs.tag || startsWith(github.ref, 'refs/tags/release-') || startsWith(github.ref, 'refs/tags/v')) && 'release' || 'test' }}
 
 jobs:
   linux:
@@ -67,7 +67,7 @@ jobs:
       - name: Package the program
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          name="powerwhittle-${version}-linux-x86_64"
+          name="powerwhittle-$(scripts/release-tag "$version")-linux-x86_64"
           mkdir -p "dist/$name"
           cp target/release/powerwhittle "dist/$name/powerwhittle"
           # the same program under its old name too, for copies from before the rename, whose updater looks only for that name
@@ -129,13 +129,13 @@ jobs:
       # and Fedora
       - name: Install the .deb and the .rpm
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          label=$(scripts/release-tag)
           docker run --rm -v "$PWD/dist:/dist:ro" ubuntu:22.04 bash -c \
             "sed -i 's#security.ubuntu.com#archive.ubuntu.com#' /etc/apt/sources.list \
              && apt-get -o Acquire::Retries=5 update -qq && apt-get -o Acquire::Retries=5 install -y -qq \
-             /dist/powerwhittle_${version}_amd64.deb >/dev/null && powerwhittle --version"
+             /dist/powerwhittle_${label}_amd64.deb >/dev/null && powerwhittle --version"
           docker run --rm -v "$PWD/dist:/dist:ro" fedora:latest bash -c \
-            "dnf install -y -q --setopt=retries=10 /dist/powerwhittle-${version}-1.x86_64.rpm && powerwhittle --version"
+            "dnf install -y -q --setopt=retries=10 /dist/powerwhittle-${label}-1.x86_64.rpm && powerwhittle --version"
       # A bare Ubuntu, the oldest supported, without the window's libraries or a screen: the
       # AppImage must print its version, and a start must say why the window can't open (the
       # library it lacks, and the package to install) rather than fail silently.
@@ -145,12 +145,13 @@ jobs:
           bare() {
             docker run --rm -v "$PWD/dist:/dist:ro" -e APPIMAGE_EXTRACT_AND_RUN=1 "$@"
           }
-          image=dist/PowerWhittle-${version}-x86_64.AppImage
+          image=dist/PowerWhittle-$(scripts/release-tag)-x86_64.AppImage
           out=$(bare ubuntu:22.04 "/$image" --version)
           echo "$out"
-          # "PowerWhittle Release 1 (version 1.0.0)", or a test build's name (crates/build-name)
-          if [[ $out != "PowerWhittle Release "*" (version $version)" ]]; then
-            echo "::error::--version printed '$out', not 'PowerWhittle Release … (version $version)'"
+          # "PowerWhittle Release 1", or a test build's name (crates/build-name); never the
+          # dotted version
+          if [[ $out != "PowerWhittle Release "* || $out == *"$version"* ]]; then
+            echo "::error::--version printed '$out', not 'PowerWhittle Release …'"
             exit 1
           fi
           # no X server: the X11 libraries are the first thing missing
@@ -175,7 +176,7 @@ jobs:
             dist/*.deb
             dist/*.rpm
 
-  # On a v* tag: this computer's own tests (format, Clippy, every test) on the tagged code.
+  # On a release tag: this computer's own tests (format, Clippy, every test) on the tagged code.
   # Its files are published only once these pass.
   tests:
     if: inputs.tag != '' || startsWith(github.ref, 'refs/tags/')
@@ -184,7 +185,7 @@ jobs:
       os: ubuntu-latest
       ref: ${{ inputs.tag }}
 
-  # On a v* tag: signs these and adds them to the release, publishing it if this computer's
+  # On a release tag: signs these and adds them to the release, publishing it if this computer's
   # builds are the first to finish. The other computers' builds don't wait for these, nor
   # these for them.
   release:

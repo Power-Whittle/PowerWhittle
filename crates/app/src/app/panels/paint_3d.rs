@@ -752,21 +752,25 @@ impl CutCraftApp {
         }
         // the keep-out zones in red, closed, over whatever they cover
         let danger = egui::Stroke::new(2.0 * stroke.width, ui.visuals().error_fg_color);
-        let zones: Vec<_> = if shown.keep_out_3d {
-            self.doc.named_keep_out().collect()
-        } else {
-            vec![]
-        };
-        for zone in zones {
+        // (one the checks before cutting went to is lit, zones shown or not)
+        for zone in self.doc.named_keep_out() {
+            let lit = crate::marks::spotlit(ui.ctx(), &crate::marks::zone(&zone.name));
+            if !shown.keep_out_3d && !lit {
+                continue;
+            }
             let mut points = zone.path.flatten(powerwhittle_core::polygon::TOLERANCE);
             points.extend(points.first().copied());
             let z = view3d::vector_plane(surface, &points);
             let line: Vec<_> = points.iter().map(|&p| local(p, z)).collect();
             for run in in_sight(&line) {
+                if lit {
+                    let halo = crate::view2d::zone_halo(ui, danger);
+                    painter.add(egui::Shape::line(run.clone(), halo));
+                }
                 painter.add(egui::Shape::line(run, danger));
             }
             // its name at its top-left corner, as in the 2D view
-            if shown.keep_out_labels {
+            if shown.keep_out_labels || lit {
                 let b = zone.path.bounds();
                 let corner = local(powerwhittle_core::geometry::Point::new(b.min.x, b.max.y), z);
                 crate::view2d::zone_label(painter, ui, screen(corner), &zone.label());

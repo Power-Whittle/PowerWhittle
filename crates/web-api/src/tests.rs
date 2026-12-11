@@ -324,7 +324,7 @@ mod job {
 
     #[test]
     fn the_toolpath_list_gives_each_ones_time_and_what_to_look_at() {
-        use powerwhittle_core::preflight::{Finding, Severity};
+        use powerwhittle_core::preflight::{Check, Finding};
         use powerwhittle_core::toolpath::Toolpath;
         let mut doc = sample_document();
         let t = |name: &str, stale: bool| Toolpath {
@@ -347,11 +347,7 @@ mod job {
         doc.toolpaths.insert(EntityId(51), t("Pocket", true));
         let checks = std::collections::BTreeMap::from([(
             EntityId(50),
-            vec![Finding {
-                severity: Severity::Error,
-                message: "Too deep for the bit".into(),
-                check: powerwhittle_core::preflight::Check::Reach,
-            }],
+            vec![Finding::error(Check::Reach, "Too deep for the bit".into())],
         )]);
         let list = crate::job::toolpaths(
             &doc,

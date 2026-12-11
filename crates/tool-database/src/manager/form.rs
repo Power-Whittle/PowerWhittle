@@ -97,7 +97,10 @@ pub(super) fn tool_details(
     (groups, formats): (&[String], &mut BTreeMap<String, String>),
     (look, loaded, taken): (&Look, Option<(&str, usize)>, &[String]),
     material: &str,
-    library: Option<&powerwhittle_core::material_library::MaterialLibrary>,
+    library: Option<(
+        &powerwhittle_core::material_library::MaterialLibrary,
+        powerwhittle_core::feeds_speeds::SpindleLimits,
+    )>,
 ) {
     // the drawing in a card of its own right of Bit Info, so it does not push the cutting
     // data down; under it when the window is too narrow for both
@@ -133,13 +136,24 @@ pub(super) fn tool_details(
         ));
     }
     copy_settings_from(ui, tool, material);
+    // a material with no data of its own: worked out for it from the bit's chip load
     let mut shown = match library {
-        Some(library) => tool.for_material_in(material, library),
-        None => tool.for_material(material),
+        Some((library, spindle)) if !material.is_empty() => {
+            use powerwhittle_core::feeds_speeds::Pick;
+            tool.for_pick(
+                &Pick::Materials(vec![material.to_owned()]),
+                library,
+                spindle,
+            )
+        }
+        _ => tool.for_material(material),
     };
     let before = shown.cutting("");
     section(ui, "Cutting Parameters", |ui| cutting(ui, &mut shown));
     section(ui, "Feeds and Speeds", |ui| feeds(ui, &mut shown));
+    if tool.shape != ToolShape::Laser {
+        section(ui, "Chip Load", |ui| super::chip_load::chip_load(ui, tool));
+    }
     keep_cutting(tool, &shown, material, &before);
     tool.renamed(material);
 }

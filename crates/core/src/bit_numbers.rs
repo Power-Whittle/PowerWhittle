@@ -7,8 +7,10 @@
 //! On a machine with a tool changer a bit loaded in a slot is that slot's number. A bit not
 //! loaded gets its own number past the last slot when the machine allows it (Machine
 //! Configuration's "Allow auto tool numbering for bits not in the magazine"), else it has
-//! none and is refused where it would be made or saved. Without a tool changer a bit is its
-//! own Bit Number, else the lowest number no other bit of the job has.
+//! none and is refused where it would be made or saved. A laser and a drill bank are never in
+//! a slot ([`Toolpath::bit_from_a_slot`]), so they get a number past the last one either way.
+//! Without a tool changer a bit is its own Bit Number, else the lowest number no other bit of
+//! the job has.
 
 use crate::document::Document;
 use crate::toolpath::Toolpath;
@@ -31,16 +33,22 @@ impl BitNumbers {
         auto_numbers: bool,
     ) -> Self {
         let mut used: Vec<(&str, u32)> = vec![];
+        let mut from_a_slot = std::collections::BTreeSet::new();
         for toolpath in toolpaths {
             let tool = &toolpath.tool;
             if !used.iter().any(|(name, _)| *name == tool.name) {
                 used.push((&tool.name, tool.number));
             }
+            if toolpath.bit_from_a_slot() {
+                from_a_slot.insert(tool.name.as_str());
+            }
         }
         let bits = if slots.is_empty() {
             own_numbers(&used)
         } else {
-            by_slot(&used, slots, auto_numbers)
+            by_slot(&used, slots, |bit| {
+                auto_numbers || !from_a_slot.contains(bit)
+            })
         };
         let numbers = Self { bits };
         debug_assert!(
@@ -128,12 +136,12 @@ fn own_numbers(used: &[(&str, u32)]) -> Vec<(String, Option<u32>)> {
         .collect()
 }
 
-/// With a tool changer: each bit its slot, else (with `auto_numbers`) the next number past the
-/// last slot, in the order the bits are listed; else none.
+/// With a tool changer: each bit its slot, else (where it `may_be_past` them) the next number
+/// past the last slot, in the order the bits are listed; else none.
 fn by_slot(
     used: &[(&str, u32)],
     slots: &[Option<String>],
-    auto_numbers: bool,
+    may_be_past: impl Fn(&str) -> bool,
 ) -> Vec<(String, Option<u32>)> {
     let mut next = u32::try_from(slots.len()).unwrap_or(u32::MAX);
     used.iter()
@@ -143,7 +151,7 @@ fn by_slot(
                 .position(|s| s.as_deref() == Some(name))
                 .and_then(|i| u32::try_from(i + 1).ok());
             let number = slot.or_else(|| {
-                auto_numbers.then(|| {
+                may_be_past(name).then(|| {
                     next = next.saturating_add(1);
                     next
                 })
@@ -300,6 +308,26 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_laser_or_a_drill_bank_is_never_refused_for_not_being_in_a_slot() {
+        let mut laser = cut("Laser", 0);
+        laser.tool.shape = crate::toolpath::ToolShape::Laser;
+        let mut bank = cut("5 mm Drill", 0);
+        bank.drill_bank = Some(crate::drill_bank::BankToolpath::default());
+        let magazine = slots(&[Some("6 mm"), None]);
+        let job = [laser, cut("6 mm", 0), cut("V-Bit", 0), bank];
+        let n = BitNumbers::new(&job, &magazine, false);
+        assert_eq!(
+            numbers(&n),
+            [
+                ("Laser", Some(3)),
+                ("6 mm", Some(1)),
+                ("V-Bit", None),
+                ("5 mm Drill", Some(4)),
+            ]
+        );
     }
 
     #[test]

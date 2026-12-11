@@ -71,15 +71,16 @@ impl CutCraftApp {
         // where a point was placed on a snap: kept there once drawn
         let mut placed = vec![];
         // in Node Edit, a press on a Bézier handle stays on the handle: snapping it onto a
-        // nearby node would turn the handle drag into a node drag
-        let handle_at = |at: Point| -> Option<f64> {
-            (self.view_tool == Some(ViewTool::NodeEdit))
-                .then(|| self.nearest_handle(at))
-                .flatten()
-        };
+        // nearby node would turn the handle drag into a node drag. A press on a span stays
+        // on the span too: snapped off it, the span drag would pick a box instead
+        let node_edit = self.view_tool == Some(ViewTool::NodeEdit);
+        let handle_at =
+            |at: Point| -> Option<f64> { node_edit.then(|| self.nearest_handle(at)).flatten() };
+        let on_span = |at: Point| node_edit && self.span_grab(at, reach).is_some();
         let mut snap = |mut drag: Drag| {
             let mut first = find(last, drag.start);
-            if arc_grip || handle_at(drag.start).is_some_and(|d| d <= reach) {
+            if arc_grip || handle_at(drag.start).is_some_and(|d| d <= reach) || on_span(drag.start)
+            {
                 first = None;
             }
             drag.start = to(first, drag.start);
@@ -116,10 +117,12 @@ impl CutCraftApp {
     /// a triangle on a middle, a circle where a line touches a curve, a right angle where it
     /// meets one square on, a plus on a centre, a diamond on a quarter point, a circled X
     /// where spans cross, an hourglass on the nearest point, three dots running on past an
-    /// end, a cross elsewhere) and its name beside it;
+    /// end, a cross elsewhere) and its name beside it, with what a lined-up point lines up with
+    /// ([`Self::paint_lined_up`]);
     /// the status bar says what it means.
-    pub(super) fn paint_snap(ui: &egui::Ui, canvas: &Canvas, hit: Snap) {
+    pub(super) fn paint_snap(&self, ui: &egui::Ui, canvas: &Canvas, hit: Snap) {
         const SIZE: f32 = 6.0;
+        self.paint_lined_up(ui, canvas, hit);
         let colour = egui::Color32::from_rgb(0, 160, 60);
         let painter = ui.painter_at(canvas.area);
         let at = canvas.transform.to_screen(hit.at);
@@ -131,6 +134,32 @@ impl CutCraftApp {
             egui::FontId::proportional(12.0),
             colour,
         );
+    }
+
+    /// Where Smart snapping lined the pointer up: each point it lines up with lit (a small
+    /// filled square) and a dashed guide line from it to the pointer, so the user sees what
+    /// the point is level with or straight above.
+    fn paint_lined_up(&self, ui: &egui::Ui, canvas: &Canvas, hit: Snap) {
+        if hit.kind != powerwhittle_core::snap::SnapKind::Aligned {
+            return;
+        }
+        let colour = egui::Color32::from_rgb(0, 160, 60);
+        let painter = ui.painter_at(canvas.area);
+        let to = canvas.transform.to_screen(hit.at);
+        for from in self.options.snapping.lined_up_with(&self.doc, hit.at) {
+            let from = canvas.transform.to_screen(from);
+            painter.extend(egui::Shape::dashed_line(
+                &[from, to],
+                egui::Stroke::new(1.0, colour),
+                6.0,
+                4.0,
+            ));
+            painter.rect_filled(
+                egui::Rect::from_center_size(from, egui::vec2(6.0, 6.0)),
+                0.0,
+                colour,
+            );
+        }
     }
 
     /// One snap marker of `kind`, `size` pixels from its middle to its edge.

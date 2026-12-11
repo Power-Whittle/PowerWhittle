@@ -61,6 +61,13 @@ impl CutCraftApp {
         }
     }
 
+    /// The Add-ons window; what is installed is read again when it changes that.
+    pub(super) fn addons_window(&mut self, ctx: &egui::Context) {
+        if self.addons.window(ctx) {
+            self.refresh_installed();
+        }
+    }
+
     /// Reads which add-ons are installed again, and lists them with the gadgets in Gadgets ▸
     /// My Gadgets.
     pub(super) fn refresh_installed(&mut self) {

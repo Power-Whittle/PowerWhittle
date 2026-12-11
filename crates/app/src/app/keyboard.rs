@@ -7,11 +7,12 @@ use super::{
 };
 
 /// Dialog windows (each by the name its id is made from) whose help page is named otherwise.
-pub(super) const DIALOG_PAGES: [(&str, &str); 12] = [
+pub(super) const DIALOG_PAGES: [(&str, &str); 13] = [
     ("options", "settings"),
     ("addons_window", "addons"),
     ("updates_window", "updates"),
     ("back_up_settings", "backups"),
+    ("restore_settings", "backups"),
     ("snapping_options", "snapping"),
     ("did_you_know", "tips"),
     ("clearing_settings", "toolpaths"),

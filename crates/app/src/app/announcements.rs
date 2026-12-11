@@ -118,6 +118,7 @@ impl CutCraftApp {
         if !self.options.updates.show_announcements
             || self.first_run.is_some()
             || self.layout_question.is_some()
+            || self.new_settings.is_some()
         {
             return false;
         }
@@ -163,6 +164,7 @@ impl CutCraftApp {
         if !self.options.updates.show_announcements
             || self.first_run.is_some()
             || self.layout_question.is_some()
+            || self.new_settings.is_some()
         {
             return;
         }

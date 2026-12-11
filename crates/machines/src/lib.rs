@@ -16,6 +16,7 @@ pub use catalogue::{Controller, catalogue, makers};
 pub use library::{Entry, Library};
 pub use machine::{Firmware, HandChanges, Machine, Machines, NO_A_AXIS};
 pub use manager::{
-    FolderFor, Look, MachineManager, MachineOutcome, PostManager, PostOutcome, tool_changer,
+    FolderFor, Look, MachineManager, MachineOutcome, PostManager, PostOutcome, Setting,
+    tool_changer,
 };
 pub use post_choice::{post_choices, post_for, wraps_for};

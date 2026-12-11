@@ -161,7 +161,12 @@ impl CutCraftApp {
         // shapes like it (a trimmed rectangle is a polyline now)
         let remembered = self.doc.made_by(id).and_then(|m| {
             let cmd = self.registry.get(&m.tool)?;
-            Some((cmd.id(), cmd.params_from(path, &m.settings)?))
+            let mut params = cmd.params_from(path, &m.settings)?;
+            // the sums its boxes were given, shown in them again
+            if let Some(kept) = m.settings.get(powerwhittle_core::formulas::KEY) {
+                params[powerwhittle_core::formulas::KEY] = kept.clone();
+            }
+            Some((cmd.id(), params))
         });
         let (command, params) = remembered.or_else(|| self.registry.drawn_by(&self.doc, path))?;
         Some((id, command, params))
@@ -520,6 +525,10 @@ impl CutCraftApp {
     ) -> Result<(), String> {
         let change = self.kept_on_snaps(id, change?);
         let change = self.remembering_the_maker(id, params, change);
+        // the sums typed in its boxes, kept on what it makes
+        let change = powerwhittle_core::formulas::onto_toolpaths(id, params, change);
+        // shapes drawn from sums a changed variable is in, drawn again
+        let change = powerwhittle_core::formulas::redrawing(&self.doc, &self.registry, change);
         if let Some(why) = self.keep_out_refusal(&change) {
             return Err(why);
         }

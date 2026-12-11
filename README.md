@@ -335,7 +335,7 @@ Each starts the program on its runner to check it keeps running with its window 
 - **Windows:** a release build, packed as a `.zip`.
 
 Each runs when its workflow or the packaging changes on a pushed branch, from the Actions tab,
-and on a `v*` tag, when it signs its files and adds them to that release (`publish-release.yml`,
+and on a release tag (`release-N`), when it signs its files and adds them to that release (`publish-release.yml`,
 `scripts/publish-release`) once that computer's own tests pass: the first to finish publishes
 the release and the others add to it. One that finishes after a newer release is out skips
 its older version and ships with the newer one.

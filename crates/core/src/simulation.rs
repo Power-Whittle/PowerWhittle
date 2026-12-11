@@ -12,8 +12,11 @@ use crate::work::{by_rows, cores};
 /// cut on a big job has thousands of cells inside the bit's width that its tip is far above.
 pub const LOOKED: f64 = 5.0;
 
-/// How near its underside a cell counts as cut right through, mm.
-pub const THROUGH: f64 = 1e-9;
+/// How near its underside a cell counts as cut right through, mm. The graphics card cuts in
+/// f32, which can't hold most thicknesses exactly (3/4" is 19.049999 there), so a cut right
+/// through can stop a millionth of a millimetre short; a tenth of a micron covers that with
+/// room to spare and is far below anything a bit leaves (#859).
+pub const THROUGH: f64 = 1e-4;
 
 /// The material seen from above: a grid of square cells, each holding the height of the
 /// surface over it (0 is the top of the material, `bottom` its underside).

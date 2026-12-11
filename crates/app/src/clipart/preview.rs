@@ -9,17 +9,19 @@ use image::{Rgba, RgbaImage};
 use powerwhittle_core::component::Component;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_i18n::tr;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 
+mod drawing;
 mod facing;
+pub use drawing::DRAWINGS;
 pub use facing::Turn;
 
 /// A preview's edge, in pixels.
 pub const SIZE: u32 = 128;
-/// The clear border round a model, in pixels.
+/// The clear border round a model, in pixels of a tile's preview (more in a larger one).
 const MARGIN: f64 = 4.0;
 /// Files previewed as models.
 pub const MODELS: [&str; 3] = ["stl", "obj", "ccclip"];
@@ -57,16 +59,34 @@ pub fn render_at(model: &Path, size: u32) -> Result<RgbaImage, String> {
 
 /// `model` seen from its best side (or the other side, when `over`), `size` pixels square;
 /// and how big it is seen that way (across, up, deep).
-#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
 fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64; 3]), String> {
-    let bytes = std::fs::read(model).map_err(|e| {
-        tr!(
-            "clipart-could-not-read",
-            name = name(model),
-            error = e.to_string()
-        )
-    })?;
-    let image = if extension(model) == "ccclip" {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::drawn(&read(model)?, size)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
+    let (heights, measured) = seen_turned(model, size, over)?;
+    let image =
+        shade(&heights).ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))?;
+    Ok((image, measured))
+}
+
+/// How big `model` is seen from its best side (or the other side, when `over`): across,
+/// up and deep, as its preview shows it, without drawing the preview. For the shape ticks.
+pub fn measure(model: &Path, over: bool) -> Result<[f64; 3], String> {
+    if DRAWINGS.contains(&extension(model).as_str()) {
+        return drawing::size(&read(model)?)
+            .ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)));
+    }
+    // at the tile's size, so it is found facing the way its preview shows it
+    seen_turned(model, SIZE, over).map(|(_, size)| size)
+}
+
+/// `model`'s heights seen from its best side (or the other side, when `over`), `size`
+/// pixels square, and how big it is seen that way.
+#[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
+fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]), String> {
+    let bytes = read(model)?;
+    let seen = if extension(model) == "ccclip" {
         let k = fmt_export_as_3d_clipart::read_clip(&bytes)
             .map_err(|e| format!("{}: {e}", name(model)))?;
         let (width, depth) = (k.columns as f64 * k.cell, k.rows as f64 * k.cell);
@@ -74,13 +94,27 @@ fn render_turned(model: &Path, size: u32, over: bool) -> Result<(RgbaImage, [f64
         let (lo, hi) = shown.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| {
             (lo.min(h), hi.max(h))
         });
-        shade(&from_component(&k, size as usize)).map(|i| (i, [width, depth, (hi - lo).max(0.0)]))
+        Some((
+            from_component(&k, size as usize),
+            [width, depth, (hi - lo).max(0.0)],
+        ))
     } else {
         let triangles =
             fmt_import_stl::triangles(&bytes).map_err(|e| format!("{}: {e}", name(model)))?;
-        facing::seen(&triangles, size as usize, over).and_then(|(h, s)| Some((shade(&h)?, s)))
+        facing::seen(&triangles, size as usize, over)
     };
-    image.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+    seen.ok_or_else(|| tr!("clipart-nothing-to-show", name = name(model)))
+}
+
+/// `file`'s bytes, or why they can't be read.
+fn read(file: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(file).map_err(|e| {
+        tr!(
+            "clipart-could-not-read",
+            name = name(file),
+            error = e.to_string()
+        )
+    })
 }
 
 /// The preview of `model` for a tile, [`SIZE`] pixels square at most.
@@ -145,9 +179,12 @@ fn made(
     let file = stamp
         .or_else(|| self::stamp(source))
         .map(|s| cache_name(s, size));
-    let shared = (how.shared.as_deref()).and_then(|dir| Some(dir.join(file.as_ref()?)));
+    let shared = (how.shared.as_deref()).and_then(|dir| Some(sharded(dir, file.as_deref()?)));
     let kept = cache.and_then(|dir| Some(dir.join(file.as_ref()?)));
     let alone = picture == Some(model);
+    if let (Some(dir), Some(name), Some(at)) = (how.shared.as_deref(), &file, &shared) {
+        move_in(&dir.join(name), kept.as_deref(), at);
+    }
     if let Some(image) = shared.as_deref().and_then(|p| image::open(p).ok()) {
         return (
             Ok(image.into_rgba8()),
@@ -184,6 +221,33 @@ fn made(
                     alone.then_some(size_of),
                 )
             }),
+        // reading a model is the slow part: drawn once at the larger size, and kept at both,
+        // so resting the pointer on its tile later shows it at once
+        None if size < LARGE => match kept_large(stamp.or_else(|| self::stamp(source)), cache, how)
+            .map_or_else(
+                || render_turned(model, LARGE, how.turn.over).map(|(i, s)| (i, Some(s), true)),
+                |large| Ok((large, None, false)),
+            ) {
+            Ok((large, s, drawn)) => {
+                if !drawn {
+                    let small = image::DynamicImage::ImageRgba8(large)
+                        .resize(size, size, image::imageops::FilterType::Triangle)
+                        .into_rgba8();
+                    return keep_made(small, shared.as_deref(), kept, None);
+                }
+                let s = s.unwrap_or_default();
+                let large = how.turn.apply(large);
+                if let Some(name) = stamp.or_else(|| self::stamp(source)) {
+                    keep(&large, how, cache, &cache_name(name, LARGE));
+                }
+                let small = image::DynamicImage::ImageRgba8(large)
+                    .resize(size, size, image::imageops::FilterType::Triangle)
+                    .into_rgba8();
+                // turned already
+                return keep_made(small, shared.as_deref(), kept, measured(Some(s)));
+            }
+            Err(e) => Err(e),
+        },
         None => render_turned(model, size, how.turn.over).map(|(i, s)| (i, Some(s))),
     };
     let (image, model_size) = match made {
@@ -191,17 +255,47 @@ fn made(
         Err(e) => return (Err(e), None),
     };
     let image = how.turn.apply(image);
-    let save = |at: &Path| {
-        std::fs::create_dir_all(at.parent().unwrap_or(Path::new(".")))
-            .and_then(|()| image.save(at).map_err(std::io::Error::other))
-    };
-    // a preview that can't be kept is made again next time: nothing is lost
-    if shared.as_deref().is_none_or(|at| save(at).is_err())
+    keep_made(image, shared.as_deref(), kept, measured(model_size))
+}
+
+/// `image` as made, kept in the sidecar at `shared`, else in the settings' cache at `kept`.
+/// A preview that can't be kept is made again next time: nothing is lost.
+fn keep_made(
+    image: RgbaImage,
+    shared: Option<&Path>,
+    kept: Option<PathBuf>,
+    measured: Option<[f64; 3]>,
+) -> (Result<RgbaImage, String>, Option<[f64; 3]>) {
+    if shared.is_none_or(|at| save(&image, at).is_err())
         && let Some(kept) = kept
     {
-        let _ = save(&kept);
+        let _ = save(&image, &kept);
     }
-    (Ok(image), measured(model_size))
+    (Ok(image), measured)
+}
+
+/// The larger preview kept by `stamp`, made `how` says (turned already), if there is one.
+fn kept_large(stamp: Option<u64>, cache: Option<&Path>, how: &How) -> Option<RgbaImage> {
+    let name = cache_name(stamp?, LARGE);
+    let shared = (how.shared.as_deref()).map(|dir| sharded(dir, &name));
+    let at = (shared.filter(|p| p.is_file())).or_else(|| cache.map(|d| d.join(&name)))?;
+    Some(image::open(at).ok()?.into_rgba8())
+}
+
+/// Keeps `image` as preview `name`, made `how` says: in the sidecar, else in `cache`.
+fn keep(image: &RgbaImage, how: &How, cache: Option<&Path>, name: &str) {
+    let shared = (how.shared.as_deref()).map(|dir| sharded(dir, name));
+    if shared.as_deref().is_none_or(|at| save(image, at).is_err())
+        && let Some(dir) = cache
+    {
+        let _ = save(image, &dir.join(name));
+    }
+}
+
+/// Writes `image` to `at`, making its folder first.
+fn save(image: &RgbaImage, at: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(at.parent().unwrap_or(Path::new(".")))
+        .and_then(|()| image.save(at).map_err(std::io::Error::other))
 }
 
 /// The file of `model`'s preview `size` pixels across, kept by `stamp` and made `how`
@@ -216,7 +310,7 @@ pub fn kept_file(
 ) -> Result<PathBuf, String> {
     made(model, picture, cache, size, Some(stamp), how).0?;
     let file = cache_name(stamp, size);
-    (how.shared.as_deref().map(|d| d.join(&file)))
+    (how.shared.as_deref().map(|d| sharded(d, &file)))
         .filter(|p| p.is_file())
         .or_else(|| cache.map(|d| d.join(&file)).filter(|p| p.is_file()))
         .ok_or_else(|| tr!("clipart-preview-not-kept", name = name(model)))
@@ -241,6 +335,39 @@ pub fn prune(cache: &Path, unused: std::time::Duration) {
             let _ = std::fs::remove_file(path);
         }
     }
+}
+
+/// Where preview `name` is kept in sidecar folder `dir`: in a folder named for its first two
+/// characters (`previews/a3/a3f9….png`), so no one folder holds tens of thousands of files,
+/// which slows file managers and network shares.
+fn sharded(dir: &Path, name: &str) -> PathBuf {
+    dir.join(name.get(..2).unwrap_or("00")).join(name)
+}
+
+/// Brings a preview into the sidecar at `at`, once, if it isn't there: from where it was kept
+/// in the sidecar before previews went into folders (`flat`, moved), or from this computer's
+/// own cache (`kept`, copied, so nothing has to be drawn again). Nothing is lost if it can't
+/// be: the preview is read from where it is, or drawn again.
+fn move_in(flat: &Path, kept: Option<&Path>, at: &Path) {
+    if at.is_file() {
+        return;
+    }
+    let from = if flat.is_file() {
+        Some((flat, true))
+    } else {
+        kept.filter(|k| k.is_file()).map(|k| (k, false))
+    };
+    let Some((from, moved)) = from else {
+        return;
+    };
+    if std::fs::create_dir_all(at.parent().unwrap_or(Path::new("."))).is_err() {
+        return;
+    }
+    let _ = if moved {
+        std::fs::rename(from, at)
+    } else {
+        std::fs::copy(from, at).map(|_| ())
+    };
 }
 
 /// The cached preview's file name for a [`stamp`] at `size` (the size in it when it isn't
@@ -316,7 +443,9 @@ fn fit(width: f64, depth: f64, pixels: usize) -> Option<(f64, f64, f64)> {
     if span.is_nan() || span <= 0.0 {
         return None;
     }
-    let room = pixels as f64 - 2.0 * MARGIN;
+    // the same share of the picture at any size, so a larger one shrunk to a tile keeps it
+    let margin = MARGIN * (pixels as f64 / f64::from(SIZE)).max(1.0);
+    let room = pixels as f64 - 2.0 * margin;
     let scale = room / span;
     Some((
         scale,
@@ -505,25 +634,45 @@ pub struct Previews {
     send: Sender<Made>,
     /// Workers started so far (started as they are first needed).
     workers: usize,
+    /// Previews already kept on disk, only to be read back: a lane of their own, so they
+    /// never wait behind a big model being drawn for the first time.
+    kept: Arc<Jobs>,
+    /// Workers reading kept previews started so far.
+    kept_workers: usize,
     /// Where previews are kept between runs; `None` makes them again each run.
     cache: Option<PathBuf>,
     /// Counts the frames drawn, so the least recently shown pictures are let go first.
     frame: u64,
-    /// Each preview's edge, in pixels.
+    /// Each preview's edge as made and kept, in pixels.
     size: u32,
+    /// The edge the tiles are shown at now, in pixels: previews smaller than this are made
+    /// again this sharp (cut from the [`LARGE`] one), the smaller shown until they are in.
+    want: u32,
     /// Pictures kept on the graphics card at most.
     keep: usize,
     /// Threads making previews at most.
     threads: usize,
+    /// Whether drawing a preview waits its turn with the Library's other file work
+    /// ([`super::limits::in_turn`]): the tiles', not the one pop-up preview's.
+    gated: bool,
+    /// The models being drawn this moment (not those waiting their turn): their tiles spin.
+    working: Arc<Mutex<HashSet<PathBuf>>>,
     /// How big each model (or picture) made was found to be, until taken.
     measured: Vec<(PathBuf, [f64; 3])>,
 }
 
-/// A model, the picture beside it if it has one, the [`stamp`] asked for, and how.
-type Job = (PathBuf, Option<PathBuf>, u64, How);
-/// A model, the [`stamp`] asked for, its preview or why it has none, and how big it was
-/// found to be.
-type Made = (PathBuf, u64, Result<RgbaImage, String>, Option<[f64; 3]>);
+/// A model, the picture beside it if it has one, the [`stamp`] asked for, how, and how many
+/// pixels across.
+type Job = (PathBuf, Option<PathBuf>, u64, How, u32);
+/// A model, the [`stamp`] asked for, its preview or why it has none, how big it was found to
+/// be, and how many pixels across the preview was asked for.
+type Made = (
+    PathBuf,
+    u64,
+    Result<RgbaImage, String>,
+    Option<[f64; 3]>,
+    u32,
+);
 
 /// Previews waiting to be made, and whether the workers should stop.
 #[derive(Default)]
@@ -540,7 +689,9 @@ struct Waiting {
 
 enum Shown {
     Waiting,
-    Ready(egui::TextureHandle, u64),
+    /// On the graphics card: the frame it was last shown, and how many pixels across it was
+    /// asked for (a sharper one may be on its way).
+    Ready(egui::TextureHandle, u64, u32),
     Failed(String),
 }
 
@@ -550,6 +701,9 @@ pub enum Preview<'a> {
     Ready(&'a egui::TextureHandle),
     Failed(&'a str),
 }
+
+/// Threads reading kept previews back: a few, as each is quick.
+const KEPT_THREADS: usize = 2;
 
 /// Pictures kept on the graphics card at most unless Options ▸ Advanced says otherwise; ones
 /// scrolled past come back from the cache.
@@ -564,8 +718,13 @@ impl Default for Previews {
 impl Previews {
     /// Tiles' previews, [`SIZE`] pixels across.
     pub fn new(cache: Option<PathBuf>) -> Self {
-        let threads = powerwhittle_core::work::cores().saturating_sub(1).max(1);
-        Self::sized(cache, SIZE, super::limits::keep(), threads)
+        // as many as may work at once: more would only wait
+        let threads = super::limits::AT_ONCE
+            .min(powerwhittle_core::work::cores())
+            .max(1);
+        let mut previews = Self::sized(cache, SIZE, super::limits::keep(), threads);
+        previews.gated = true;
+        previews
     }
 
     /// Previews `size` pixels across, at most `keep` of them on the graphics card, made by
@@ -578,11 +737,16 @@ impl Previews {
             done,
             send,
             workers: 0,
+            kept: Arc::default(),
+            kept_workers: 0,
             cache,
             frame: 0,
             size,
+            want: size,
             keep,
             threads,
+            working: Arc::default(),
+            gated: false,
             measured: vec![],
         }
     }
@@ -602,11 +766,18 @@ impl Previews {
         stamp: u64,
         how: &How,
     ) -> Preview<'_> {
-        if self.shown.get(model).is_none_or(|(had, _)| *had != stamp) {
-            self.ask(model, picture, stamp, how);
+        match self.shown.get(model) {
+            Some((had, _)) if *had != stamp => self.ask(model, picture, stamp, how, true),
+            None => self.ask(model, picture, stamp, how, true),
+            // shown, but blurred at the size the tiles are now: a sharper one, the old shown
+            // until it is in
+            Some((_, Shown::Ready(_, _, made))) if *made < self.want => {
+                self.ask(model, picture, stamp, how, false);
+            }
+            Some(_) => {}
         }
         match self.shown.get_mut(model).map(|(_, shown)| shown) {
-            Some(Shown::Ready(texture, seen)) => {
+            Some(Shown::Ready(texture, seen, _)) => {
                 *seen = self.frame;
                 Preview::Ready(texture)
             }
@@ -615,39 +786,65 @@ impl Previews {
         }
     }
 
-    fn ask(&mut self, model: &Path, picture: Option<&Path>, stamp: u64, how: &How) {
-        self.shown.insert(model.to_owned(), (stamp, Shown::Waiting));
-        let mut waiting = self
-            .jobs
-            .waiting
-            .lock()
-            .expect("no worker panics holding it");
-        waiting.jobs.push((
+    /// Asks for `model`'s preview as sharp as the tiles want it; `fresh` (a new or changed
+    /// file) shows it waiting meanwhile, else what is shown stays until the sharper one is
+    /// in (and is marked as asked for that size, so it is asked for once).
+    fn ask(&mut self, model: &Path, picture: Option<&Path>, stamp: u64, how: &How, fresh: bool) {
+        let px = self.want;
+        match self.shown.get_mut(model) {
+            Some((_, Shown::Ready(_, _, made))) if !fresh => *made = px,
+            _ => {
+                self.shown.insert(model.to_owned(), (stamp, Shown::Waiting));
+            }
+        }
+        let job = (
             model.to_owned(),
             picture.map(Path::to_owned),
             stamp,
             how.clone(),
-        ));
-        drop(waiting);
-        self.jobs.ready.notify_one();
-        if self.workers < self.threads {
-            self.workers += 1;
-            let (jobs, send, cache) = (self.jobs.clone(), self.send.clone(), self.cache.clone());
+            px,
+        );
+        let kept = self.is_kept(stamp, how, px);
+        let (jobs, workers, most) = if kept {
+            (self.kept.clone(), &mut self.kept_workers, KEPT_THREADS)
+        } else {
+            (self.jobs.clone(), &mut self.workers, self.threads)
+        };
+        (jobs.waiting.lock().expect("no worker panics holding it"))
+            .jobs
+            .push(job);
+        jobs.ready.notify_one();
+        if *workers < most {
+            *workers += 1;
+            let (send, cache) = (self.send.clone(), self.cache.clone());
+            let working = self.working.clone();
             let size = self.size;
+            // a kept one is only read back, quickly: it never waits behind one being drawn
+            let gated = self.gated && !kept;
             let spawned = powerwhittle_core::work::background("clipart previews", move || {
-                work(&jobs, &send, cache.as_deref(), size);
+                work(&jobs, &send, cache.as_deref(), size, gated, &working);
             });
             if spawned.is_err() {
-                self.workers -= 1;
+                *workers -= 1;
             }
         }
+    }
+
+    /// Whether the preview kept by `stamp`, made `how` says, is already on disk: in the
+    /// sidecar, where it was before the sidecar was sharded, or in the settings' cache.
+    fn is_kept(&self, stamp: u64, how: &How, px: u32) -> bool {
+        // a sharper one than kept is cut from the larger kept one
+        let name = cache_name(stamp, if px > self.size { LARGE } else { self.size });
+        let shared = (how.shared.as_deref())
+            .is_some_and(|d| sharded(d, &name).is_file() || d.join(&name).is_file());
+        shared || (self.cache.as_deref()).is_some_and(|c| c.join(&name).is_file())
     }
 
     /// Takes in the previews made since the last frame; repaints until all asked for are
     /// in. Called once a frame, before the tiles.
     pub fn update(&mut self, ctx: &egui::Context) {
         self.frame += 1;
-        for (model, stamp, made, measured) in self.done.try_iter() {
+        for (model, stamp, made, measured, px) in self.done.try_iter() {
             if let Some(measured) = measured {
                 self.measured.push((model.clone(), measured));
             }
@@ -663,8 +860,11 @@ impl Previews {
                     let size = [image.width() as usize, image.height() as usize];
                     let picture = egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw());
                     let name = format!("clipart {}", model.display());
-                    let texture = ctx.load_texture(name, picture, egui::TextureOptions::LINEAR);
-                    Shown::Ready(texture, self.frame)
+                    // smoothed as it is drawn smaller, as well as larger
+                    let smooth = egui::TextureOptions::LINEAR
+                        .with_mipmap_mode(Some(egui::TextureFilter::Linear));
+                    let texture = ctx.load_texture(name, picture, smooth);
+                    Shown::Ready(texture, self.frame, px)
                 }
                 Err(e) => Shown::Failed(e),
             };
@@ -677,12 +877,15 @@ impl Previews {
         if ready.count() > self.keep {
             let mut seen: Vec<(u64, PathBuf)> = (self.shown.iter())
                 .filter_map(|(p, (_, s))| match s {
-                    Shown::Ready(_, seen) => Some((*seen, p.clone())),
+                    Shown::Ready(_, seen, _) => Some((*seen, p.clone())),
                     _ => None,
                 })
                 .collect();
             seen.sort();
-            for (_, p) in &seen[..seen.len() - self.keep] {
+            // the oldest go, never one on screen (shown last frame): with more tiles shown
+            // than kept, those would push each other out and be read again every frame
+            let on_screen = self.frame.saturating_sub(1);
+            for (_, p) in (seen[..seen.len() - self.keep].iter()).filter(|(s, _)| *s < on_screen) {
                 self.shown.remove(p);
             }
         }
@@ -715,16 +918,57 @@ impl Previews {
             .count()
     }
 
+    /// Whether `model`'s preview is being drawn this moment, rather than waiting its turn.
+    pub fn drawing(&self, model: &Path) -> bool {
+        (self.working.lock())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(model)
+    }
+
     /// Drops the previews still waiting (another folder is being looked in).
     pub fn forget_waiting(&mut self) {
+        // taken out under the lock, which is let go before the next
+        let kept: Vec<Job> = std::mem::take(
+            &mut self
+                .kept
+                .waiting
+                .lock()
+                .expect("no worker panics holding it")
+                .jobs,
+        );
+        for (model, ..) in kept {
+            self.forget(&model);
+        }
         let mut waiting = self
             .jobs
             .waiting
             .lock()
             .expect("no worker panics holding it");
-        for (model, ..) in waiting.jobs.drain(..) {
-            self.shown.remove(&model);
+        let dropped = std::mem::take(&mut waiting.jobs);
+        drop(waiting);
+        for (model, ..) in dropped {
+            self.forget(&model);
         }
+    }
+
+    /// Forgets a preview no longer being made: one waiting goes, one shown while a sharper was
+    /// on its way stays, to be asked for sharper again when next shown.
+    fn forget(&mut self, model: &Path) {
+        match self.shown.get_mut(model) {
+            Some((_, Shown::Ready(_, _, made))) => *made = 0,
+            _ => {
+                self.shown.remove(model);
+            }
+        }
+    }
+
+    /// Tiles shown `pixels` across from now: previews are made that sharp, in steps of 64
+    /// pixels from the size they are kept at up to [`LARGE`].
+    pub fn want(&mut self, pixels: f32) {
+        // whole steps of a small, positive width
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let steps = (pixels.max(0.0) / 64.0).ceil() as u32;
+        self.want = (steps * 64).clamp(self.size, LARGE.max(self.size));
     }
 }
 
@@ -800,20 +1044,54 @@ impl Default for Enlarged {
 
 impl Drop for Previews {
     fn drop(&mut self) {
-        if let Ok(mut waiting) = self.jobs.waiting.lock() {
-            waiting.stop = true;
+        for jobs in [&self.jobs, &self.kept] {
+            if let Ok(mut waiting) = jobs.waiting.lock() {
+                waiting.stop = true;
+            }
+            jobs.ready.notify_all();
         }
-        self.jobs.ready.notify_all();
+    }
+}
+
+/// A model marked as being drawn until dropped, however the drawing ends.
+struct Drawing<'a> {
+    working: &'a Mutex<HashSet<PathBuf>>,
+    model: &'a Path,
+}
+
+impl<'a> Drawing<'a> {
+    fn start(working: &'a Mutex<HashSet<PathBuf>>, model: &'a Path) -> Self {
+        let mut now = working
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        now.insert(model.to_owned());
+        Self { working, model }
+    }
+}
+
+impl Drop for Drawing<'_> {
+    fn drop(&mut self) {
+        let mut now = (self.working.lock()).unwrap_or_else(std::sync::PoisonError::into_inner);
+        now.remove(self.model);
     }
 }
 
 /// A worker: makes the newest asked-for preview until told to stop.
-fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
+fn work(
+    jobs: &Jobs,
+    send: &Sender<Made>,
+    cache: Option<&Path>,
+    size: u32,
+    gated: bool,
+    working: &Mutex<HashSet<PathBuf>>,
+) {
+    // the Library's work gives way to everything else
+    powerwhittle_priority::lower_this_thread();
     loop {
         let Ok(mut waiting) = jobs.waiting.lock() else {
             return;
         };
-        let (model, picture, stamp, how) = loop {
+        let (model, picture, stamp, how, px) = loop {
             if waiting.stop {
                 return;
             }
@@ -827,390 +1105,37 @@ fn work(jobs: &Jobs, send: &Sender<Made>, cache: Option<&Path>, size: u32) {
             };
         };
         drop(waiting);
-        let (made, measured) = made(&model, picture.as_deref(), cache, size, Some(stamp), &how);
-        if send.send((model, stamp, made, measured)).is_err() {
+        let draw = || {
+            // spinning on its tile while drawn, not while it waits its turn
+            let _drawing = Drawing::start(working, &model);
+            if px > size {
+                // sharper than kept: cut from the larger one (kept, else made and kept now)
+                let (large, measured) =
+                    made(&model, picture.as_deref(), cache, LARGE, Some(stamp), &how);
+                let cut = large.map(|l| {
+                    if px < l.width().max(l.height()) {
+                        image::DynamicImage::ImageRgba8(l)
+                            .resize(px, px, image::imageops::FilterType::CatmullRom)
+                            .into_rgba8()
+                    } else {
+                        l
+                    }
+                });
+                (cut, measured)
+            } else {
+                made(&model, picture.as_deref(), cache, size, Some(stamp), &how)
+            }
+        };
+        let (made, measured) = if gated {
+            super::limits::in_turn(draw)
+        } else {
+            draw()
+        };
+        if send.send((model, stamp, made, measured, px)).is_err() {
             return;
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::path::PathBuf;
-
-    fn temp(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("cut-craft-preview-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
-
-    /// A square pyramid 10 wide and 5 high, its peak at the centre, closed underneath.
-    fn pyramid() -> Vec<[DVec3; 3]> {
-        let peak = DVec3::new(5.0, 5.0, 5.0);
-        let c = [
-            DVec3::new(0.0, 0.0, 0.0),
-            DVec3::new(10.0, 0.0, 0.0),
-            DVec3::new(10.0, 10.0, 0.0),
-            DVec3::new(0.0, 10.0, 0.0),
-        ];
-        // its sides, and its base closing it as a model's is
-        (0..4)
-            .map(|i| [c[i], c[(i + 1) % 4], peak])
-            .chain([[c[0], c[2], c[1]], [c[0], c[3], c[2]]])
-            .collect()
-    }
-
-    fn alpha(image: &RgbaImage, x: u32, y: u32) -> u8 {
-        image.get_pixel(x, y).0[3]
-    }
-
-    fn brightness(image: &RgbaImage, x: u32, y: u32) -> u32 {
-        image.get_pixel(x, y).0[..3]
-            .iter()
-            .map(|&c| u32::from(c))
-            .sum()
-    }
-
-    /// A model lying down is seen from above, filling the picture but for a margin: solid where it is,
-    /// clear round it.
-    #[test]
-    fn model_seen_from_above() {
-        let image = shade_triangles(&pyramid()).unwrap();
-        assert_eq!(image.dimensions(), (SIZE, SIZE));
-        assert_eq!(alpha(&image, SIZE / 2, SIZE / 2), 255);
-        assert_eq!(alpha(&image, 1, 1), 0, "the margin is clear");
-    }
-
-    /// Light comes from the top left, so the faces turned that way are brighter: the shape
-    /// reads as raised, not as a flat silhouette.
-    #[test]
-    fn lit_from_top_left() {
-        let image = shade_triangles(&pyramid()).unwrap();
-        let (q, h) = (SIZE / 4, SIZE / 2);
-        let left = brightness(&image, q, h);
-        let right = brightness(&image, SIZE - q, h);
-        let top = brightness(&image, h, q);
-        let bottom = brightness(&image, h, SIZE - q);
-        assert!(left > right, "left {left} right {right}");
-        assert!(top > bottom, "top {top} bottom {bottom}");
-    }
-
-    /// A long model keeps its proportions: it is not stretched to the square.
-    #[test]
-    fn keeps_proportions() {
-        let long: Vec<_> = pyramid()
-            .into_iter()
-            .map(|t| t.map(|p| DVec3::new(p.x * 4.0, p.y, p.z)))
-            .collect();
-        let image = shade_triangles(&long).unwrap();
-        assert_eq!(alpha(&image, SIZE / 2, SIZE / 2), 255);
-        assert_eq!(
-            alpha(&image, SIZE / 2, SIZE / 5),
-            0,
-            "above a flat model is clear"
-        );
-    }
-
-    #[test]
-    fn nothing_to_see() {
-        assert!(shade_triangles(&[]).is_none());
-    }
-
-    #[test]
-    fn renders_stl_and_clipart_files() {
-        use powerwhittle_core::component::{Combine, Component};
-        use powerwhittle_core::geometry::{Point, Rect};
-        let dir = temp("files");
-        let stl = dir.join("pyramid.STL");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        assert_eq!(alpha(&render(&stl).unwrap(), SIZE / 2, SIZE / 2), 255);
-
-        // a 4 x 2 block, but for its top left cell
-        let area = Rect {
-            min: Point::ZERO,
-            max: Point::new(4.0, 2.0),
-        };
-        let k = Component::from_fn("blocks", Combine::Add, area, 1.0, |p| {
-            (p.x > 1.0 || p.y < 1.0).then_some(p.x)
-        });
-        let clip = dir.join("blocks.ccclip");
-        std::fs::write(&clip, fmt_export_as_3d_clipart::clip_bytes(&k).unwrap()).unwrap();
-        let image = render(&clip).unwrap();
-        assert_eq!(alpha(&image, SIZE / 2 + 2, SIZE / 2 + 2), 255);
-        assert_eq!(alpha(&image, SIZE / 2, 2), 0);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// A file that is not a model says so, naming it, rather than showing a blank tile.
-    #[test]
-    fn a_broken_file_says_so() {
-        let dir = temp("broken");
-        let bad = dir.join("broken.stl");
-        std::fs::write(&bad, "not a model").unwrap();
-        let e = render(&bad).unwrap_err();
-        assert!(e.contains("broken.stl"), "{e}");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// A model is rendered once: the preview is kept in the cache and read from there
-    /// until the model changes.
-    #[test]
-    fn rendered_once() {
-        let dir = temp("once");
-        let cache = dir.join("cache");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let first = preview(&stl, None, Some(&cache)).unwrap();
-        let kept: Vec<_> = std::fs::read_dir(&cache).unwrap().flatten().collect();
-        assert_eq!(kept.len(), 1);
-        // the cached picture is what is shown, even when the renderer would now fail
-        std::fs::write(kept[0].path(), {
-            let mut marked = first.clone();
-            marked.put_pixel(0, 0, image::Rgba([1, 2, 3, 255]));
-            let mut png = vec![];
-            marked
-                .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
-                .unwrap();
-            png
-        })
-        .unwrap();
-        let again = preview(&stl, None, Some(&cache)).unwrap();
-        assert_eq!(again.get_pixel(0, 0).0, [1, 2, 3, 255]);
-        // a changed model is rendered again
-        let bigger: Vec<_> = pyramid()
-            .into_iter()
-            .map(|t| t.map(|p| p * 2.0))
-            .chain(pyramid())
-            .collect();
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&bigger)).unwrap();
-        let changed = preview(&stl, None, Some(&cache)).unwrap();
-        assert_eq!(changed.get_pixel(0, 0).0[3], 0);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// A picture beside the model (mydesign.png for mydesign.stl) is its preview: the model
-    /// is not read at all.
-    #[test]
-    fn picture_beside_the_model() {
-        let dir = temp("beside");
-        let stl = dir.join("mydesign.stl");
-        std::fs::write(&stl, "not even a model").unwrap();
-        let png = dir.join("mydesign.png");
-        RgbaImage::from_pixel(400, 200, image::Rgba([10, 200, 30, 255]))
-            .save(&png)
-            .unwrap();
-        let image = preview(&stl, Some(&png), None).unwrap();
-        assert!(image.width() <= SIZE && image.height() <= SIZE);
-        assert_eq!(image.width(), SIZE, "scaled down to fit, keeping its shape");
-        assert_eq!(image.get_pixel(5, 5).0, [10, 200, 30, 255]);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// Previews are made off the drawing thread and turn up a frame or so later.
-    #[test]
-    fn made_in_the_background() {
-        let dir = temp("background");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let bad = dir.join("bad.stl");
-        std::fs::write(&bad, "nope").unwrap();
-        let mut previews = Previews::new(None);
-        let ctx = egui::Context::default();
-        assert!(matches!(previews.get(&stl, None, 1), Preview::Waiting));
-        let _ = previews.get(&bad, None, 1);
-        let start = std::time::Instant::now();
-        loop {
-            previews.update(&ctx);
-            let ready = matches!(previews.get(&stl, None, 1), Preview::Ready(_));
-            if ready && matches!(previews.get(&bad, None, 1), Preview::Failed(_)) {
-                break;
-            }
-            assert!(start.elapsed().as_secs() < 10, "no preview after 10 s");
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// A model changed while the tab is open (its stamp changes) is previewed again, and a
-    /// preview made from the old file is not shown for the new one.
-    /// A larger preview is drawn at its own size, not the tile's stretched, and kept apart
-    /// from the tile's in the cache.
-    #[test]
-    fn larger_previews_are_drawn_larger() {
-        let dir = temp("larger");
-        let cache = dir.join("cache");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let small = preview(&stl, None, Some(&cache)).unwrap();
-        let large = preview_at(&stl, None, Some(&cache), LARGE).unwrap();
-        assert_eq!(small.dimensions(), (SIZE, SIZE));
-        assert_eq!(large.dimensions(), (LARGE, LARGE));
-        assert_eq!(alpha(&large, LARGE / 2, LARGE / 2), 255);
-        assert_eq!(
-            std::fs::read_dir(&cache).unwrap().count(),
-            2,
-            "one of each kept"
-        );
-        // and read back from the cache at the size asked for
-        let again = preview_at(&stl, None, Some(&cache), LARGE).unwrap();
-        assert_eq!(again.dimensions(), (LARGE, LARGE));
-        let png = dir.join("wide.png");
-        image::RgbImage::new(2000, 1000).save(&png).unwrap();
-        let picture = preview_at(&stl, Some(&png), None, LARGE).unwrap();
-        assert_eq!(picture.dimensions(), (LARGE, LARGE / 2));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// Passing the pointer over many tiles doesn't queue a larger preview for each: only
-    /// the one hovered last is wanted.
-    #[test]
-    fn only_the_last_hovered_is_enlarged() {
-        let dir = temp("enlarged");
-        let mut enlarged = Enlarged::new(None);
-        // no worker has started on them yet: all three are still waiting
-        let mut waiting = enlarged.previews.jobs.waiting.lock().unwrap();
-        waiting.stop = true;
-        drop(waiting);
-        for name in ["a.stl", "b.stl", "c.stl"] {
-            let _ = enlarged.get(&dir.join(name), None, 1);
-        }
-        assert_eq!(enlarged.asked(), 1);
-        assert!(matches!(
-            enlarged.get(&dir.join("c.stl"), None, 1),
-            Preview::Waiting
-        ));
-        assert_eq!(
-            enlarged.asked(),
-            1,
-            "asking again for the same one keeps it"
-        );
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn a_changed_model_is_previewed_again() {
-        let dir = temp("changed");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let before = stamp(&stl).unwrap();
-        let mut previews = Previews::new(None);
-        let ctx = egui::Context::default();
-        let start = std::time::Instant::now();
-        while !matches!(previews.get(&stl, None, before), Preview::Ready(_)) {
-            previews.update(&ctx);
-            assert!(start.elapsed().as_secs() < 10, "no preview after 10 s");
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-        let twice: Vec<_> = pyramid().into_iter().chain(pyramid()).collect();
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&twice)).unwrap();
-        let after = stamp(&stl).unwrap();
-        assert_ne!(before, after);
-        assert!(matches!(previews.get(&stl, None, after), Preview::Waiting));
-        // the old preview, coming in late, is not taken for the new file's
-        previews
-            .send
-            .send((stl.clone(), before, Ok(RgbaImage::new(1, 1)), None))
-            .unwrap();
-        previews.forget_waiting();
-        let _ = previews.get(&stl, None, after);
-        previews.update(&ctx);
-        let shown = previews.shown.get(&stl).map(|(s, _)| *s);
-        assert_eq!(shown, Some(after));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// A pyramid stood up, its base in the X-Z plane and its point towards -Y, as a relief
-    /// saved standing up is.
-    fn standing() -> Vec<[DVec3; 3]> {
-        pyramid()
-            .into_iter()
-            .map(|t| t.map(|p| DVec3::new(p.x, -p.z, p.y)))
-            .collect()
-    }
-
-    /// A model saved standing up is seen face on: along its thinnest side, from the side
-    /// with its shape (its point), not from its top edge.
-    #[test]
-    fn a_standing_model_is_seen_face_on() {
-        let image = shade_triangles(&standing()).unwrap();
-        let (q, h) = (SIZE / 4, SIZE / 2);
-        // seen from above it would be a thin strip across the middle
-        assert_eq!(alpha(&image, h, q), 255, "not just its top edge");
-        assert_eq!(alpha(&image, h, SIZE - q), 255);
-        // and from the front: lit like the pyramid lying down
-        assert!(brightness(&image, q, h) > brightness(&image, SIZE - q, h));
-        assert!(brightness(&image, h, q) > brightness(&image, h, SIZE - q));
-    }
-
-    /// A model with a flat back is seen from its front, whichever way it faces.
-    #[test]
-    fn seen_from_the_side_with_its_shape() {
-        let backwards: Vec<_> = standing()
-            .into_iter()
-            .map(|t| t.map(|p| DVec3::new(-p.x, -p.y, p.z)))
-            .collect();
-        let image = shade_triangles(&backwards).unwrap();
-        let (q, h) = (SIZE / 4, SIZE / 2);
-        assert!(brightness(&image, q, h) > brightness(&image, SIZE - q, h));
-        assert!(brightness(&image, h, q) > brightness(&image, h, SIZE - q));
-    }
-
-    /// A preview kept in a shared folder is read from there by the next computer (even
-    /// with the model gone from it); turned, it is made turned.
-    #[test]
-    fn shared_and_turned() {
-        let dir = temp("shared");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let shared = dir.join("shared");
-        let how = How {
-            turn: Turn::default(),
-            shared: Some(shared.clone()),
-        };
-        let (first, size) = made(&stl, None, None, SIZE, Some(7), &how);
-        let first = first.unwrap();
-        assert_eq!(size, Some([10.0, 10.0, 5.0]), "the pyramid's size");
-        assert!(shared.join(cache_name(7, SIZE)).exists());
-        std::fs::remove_file(&stl).unwrap();
-        assert_eq!(
-            made(&stl, None, None, SIZE, Some(7), &how).0.unwrap(),
-            first
-        );
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        let turned = How {
-            turn: Turn::default().turned(1),
-            shared: None,
-        };
-        let image = made(&stl, None, None, SIZE, Some(8), &turned).0.unwrap();
-        assert_eq!(image, image::imageops::rotate90(&first));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    /// Previews unused for a long time (their files deleted, moved or changed) are cleared
-    /// out; ones in use are kept, as reading one marks it used.
-    #[test]
-    fn unused_previews_cleared() {
-        let dir = temp("prune");
-        let cache = dir.join("cache");
-        let stl = dir.join("pyramid.stl");
-        std::fs::write(&stl, fmt_export_as_stl::binary_stl(&pyramid())).unwrap();
-        preview(&stl, None, Some(&cache)).unwrap();
-        let old = cache.join("0123456789abcdef.png");
-        std::fs::write(&old, "").unwrap();
-        let long_ago = std::time::SystemTime::now() - crate::clipart::limits::unused() * 2;
-        for f in std::fs::read_dir(&cache).unwrap().flatten() {
-            let file = std::fs::File::options().write(true).open(f.path()).unwrap();
-            file.set_modified(long_ago).unwrap();
-        }
-        // the model's preview is used again, the other isn't
-        preview(&stl, None, Some(&cache)).unwrap();
-        prune(&cache, crate::clipart::limits::unused());
-        let left: Vec<_> = std::fs::read_dir(&cache).unwrap().flatten().collect();
-        assert_eq!(left.len(), 1);
-        assert!(!old.exists());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}
+mod tests;

@@ -6,7 +6,7 @@
 
 use super::{EntityId, files};
 use powerwhittle_core::document::{Document, ZZero};
-use powerwhittle_core::preflight::{Check, Finding};
+use powerwhittle_core::preflight::{Check, Finding, Place};
 use powerwhittle_machines::Machine;
 
 /// What the bit changes of `plan` (file by file, in cutting order) need looking at, saved
@@ -25,14 +25,15 @@ pub(super) fn findings(
         .collect();
     let mut found = vec![];
     if let Some(order) = reordered(doc, &cut) {
-        found.push(Finding::warning(
+        let grouped = Finding::warning(
             Check::BitChanges,
             format!(
                 "Group by bit is on (Machine Configuration), so the toolpaths are cut bit by \
                  bit, not in the order they are listed: {order}. Check nothing is cut free \
                  before the work inside it is done; turn Group by bit off to cut in list order"
             ),
-        ));
+        );
+        found.push(grouped.at(&[Place::MachineBitChanges]));
     }
     let bits = runs(doc, &cut);
     if bits.len() < 2 || changes == files::ToolChanges::ToolChanger {
@@ -58,16 +59,18 @@ pub(super) fn findings(
             bits.join(", then ")
         ),
     ));
-    if changes == files::ToolChanges::BySender && machine.is_some_and(Machine::refuses_m6) {
-        found.push(Finding::warning(
+    // with no machine set up the controller is not known, and it may well be standard GRBL
+    if changes == files::ToolChanges::BySender && machine.is_none_or(Machine::refuses_m6) {
+        let refused = Finding::warning(
             Check::BitChanges,
             "One file is chosen, with each bit change the post's M6, but standard GRBL \
              refuses M6 itself: set your sender to carry out bit changes (gSender's \
-             settings for bit changes) before running it. Or choose Separate file for each tool, or \
-             pick the controller's firmware in Machine Configuration if it is not standard \
-             GRBL"
+             settings for bit changes) before running it. Or choose Separate file for each \
+             bit, or pick the controller's firmware in Machine Configuration if it is not \
+             standard GRBL"
                 .to_owned(),
-        ));
+        );
+        found.push(refused.at(&[Place::MachineFirmware]));
     }
     found
 }

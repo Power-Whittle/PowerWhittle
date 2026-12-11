@@ -14,6 +14,8 @@ pub(super) struct OptionsEditor {
     /// Job Defaults' job settings as being edited, and why the job they make was refused,
     /// if it was (kept as typed until it is put right).
     pub(super) job_defaults_form: Option<(Value, Option<String>)>,
+    /// Feeds and Speeds' page, with its changes not applied yet, once it has been shown.
+    pub(super) feeds: Option<powerwhittle_tool_database::feeds_page::FeedsPage>,
     /// The category shown, by its place in the list.
     pub(super) page: usize,
     /// Show advanced settings is ticked: the Advanced category lists. Off at every start,
@@ -21,6 +23,12 @@ pub(super) struct OptionsEditor {
     pub(super) show_advanced: bool,
     /// The category to show when the window next draws, by its key.
     goto: Option<&'static str>,
+    /// What is typed in Find, over the list of pages: while it holds words, the list shows
+    /// the settings they turn up instead.
+    pub(super) find: String,
+    /// The settings new since this computer last had PowerWhittle, by page key then setting
+    /// key, marked New until the window is closed.
+    pub(super) new: Vec<(String, String)>,
 }
 
 impl OptionsEditor {
@@ -35,10 +43,11 @@ impl OptionsEditor {
         self.goto.take()
     }
 
-    /// Closes the window, throwing away what was not applied (Job Defaults' form too).
+    /// Closes the window, throwing away what was not applied (on Job Defaults and Feeds and Speeds too).
     pub(super) fn close(&mut self) {
         self.window.close();
         self.job_defaults_form = None;
+        self.feeds = None;
     }
 }
 

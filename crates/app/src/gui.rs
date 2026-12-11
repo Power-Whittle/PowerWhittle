@@ -464,12 +464,17 @@ pub struct MenuSystem {
     pub menus: Vec<Menu>,
 }
 
-/// The node-editing popup for the node or span at `at`.
 /// Edit Polyline's action: drawing on from an open vector's end node, `edit_polyline:` then
 /// the vector's id and `start` or `end`.
 pub const EDIT_POLYLINE: &str = "edit_polyline:";
 
-pub fn node_menu(doc: &Document, at: &powerwhittle_core::nodes::NodeAt) -> Vec<MenuItem> {
+/// The node-editing popup for the node or span at `at`, Keep Bezier Tangency ticked when
+/// `keep_tangency`.
+pub fn node_menu(
+    doc: &Document,
+    at: &powerwhittle_core::nodes::NodeAt,
+    keep_tangency: bool,
+) -> Vec<MenuItem> {
     // Node Position starts at the node itself, not at the click near it
     let node = at
         .path(doc)
@@ -514,6 +519,7 @@ pub fn node_menu(doc: &Document, at: &powerwhittle_core::nodes::NodeAt) -> Vec<M
     }
     items.extend([
         MenuItem::separator(),
+        MenuItem::built_in("keep_bezier_tangency").checked(keep_tangency),
         MenuItem::with_action("Exit Node Editing", "node_edit"),
     ]);
     items

@@ -179,4 +179,28 @@ impl Harness {
     pub(in super::super) fn automatic_backups(&self) -> Option<powerwhittle_backup::Automatic> {
         self.app.automatic_backups()
     }
+
+    /// Opens the backup `file` to restore, as choosing it in Help ▸ Restore Settings… does.
+    pub(in super::super) fn restore_from(&mut self, file: &std::path::Path) {
+        self.app.open_restore(file);
+    }
+
+    /// Whether Restore Settings' preview is open.
+    pub(in super::super) fn restoring(&self) -> bool {
+        self.app.restoring()
+    }
+
+    /// Picks `way` for `part` in Restore Settings' preview.
+    pub(in super::super) fn restore_way(
+        &mut self,
+        part: powerwhittle_backup::Part,
+        way: powerwhittle_backup::Way,
+    ) {
+        self.app.restore_way(part, way);
+    }
+
+    /// Whether the Bit Library in use has a bit called `name`.
+    pub(in super::super) fn has_bit(&self, name: &str) -> bool {
+        self.app.tools.get(name).is_some()
+    }
 }

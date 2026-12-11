@@ -1,0 +1,44 @@
+# Where each tag sits in the Library's tag tree. One place a line:
+#
+#   Place/Inside it = tag | another tag
+#
+# A tag may be listed in several places: a file is shown in every place its tags are in (a
+# bald eagle under Animals ▸ Birds and under Patriotic). Plurals find their tag ("eagles" is
+# "eagle"). A tag listed nowhere is shown under Unsorted until it is put somewhere from its
+# menu in the tree. Tags name what a piece shows, never what it is made of.
+
+Animals/Birds = eagle | bald eagle | owl | hawk | falcon | bird | songbird | hummingbird | duck | goose | rooster | chicken | hen | turkey | parrot | peacock | swan | dove | cardinal | crow | raven | pelican | heron | penguin | flamingo | robin | woodpecker | phoenix
+Animals/Farm = horse | pony | bull | cow | calf | pig | sheep | lamb | goat | rooster | chicken | hen | turkey | duck | goose | donkey | mule
+Animals/Wild = deer | stag | buck | doe | elk | moose | bear | grizzly | wolf | fox | bison | buffalo | lion | tiger | leopard | cheetah | elephant | giraffe | zebra | rhino | hippo | monkey | gorilla | rabbit | hare | squirrel | raccoon | beaver | otter | kangaroo | koala | panda | cougar | lynx | boar
+Animals/Pets = dog | puppy | cat | kitten | horse | rabbit | parrot | paw print
+Animals/Sea = fish | trout | bass | salmon | shark | whale | dolphin | octopus | turtle | crab | lobster | seahorse | starfish | seal | jellyfish | mermaid
+Animals/Reptiles and Frogs = turtle | frog | toad | snake | lizard | gecko | crocodile | alligator
+Animals/Insects = butterfly | bee | dragonfly | ladybug | spider | moth | beetle
+Animals/Fantasy and Extinct = dragon | unicorn | griffin | phoenix | pegasus | dinosaur | t rex
+People/Faces and Figures = portrait | face | woman | man | girl | boy | child | baby | couple | family | hand | hands
+People/Characters = knight | soldier | cowboy | native american | firefighter | police | viking | pirate | wizard | witch | samurai | ninja
+Fantasy and Myth = angel | fairy | mermaid | dragon | unicorn | griffin | phoenix | pegasus | wizard | witch
+Spooky = skull | skeleton | halloween | pumpkin | jack o lantern | bat | ghost | witch | spider
+Religious = cross | crucifix | jesus | virgin mary | mary | saint | last supper | nativity | angel | praying hands | church | star of david | buddha | dove
+Holidays/Christmas = christmas | christmas tree | santa claus | santa | snowman | reindeer | nativity | star | angel | bell | candle | wreath | ornament | snowflake
+Holidays/Halloween = halloween | pumpkin | jack o lantern | skull | bat | ghost | witch | skeleton
+Holidays/Easter = easter | easter egg | bunny | rabbit | cross
+Holidays/Thanksgiving = thanksgiving | turkey | pumpkin | wheat
+Holidays/Valentine's and Weddings = valentine | heart | wedding | couple | rose | love
+Holidays/Birthdays = birthday | cake | balloon
+Holidays/Fourth of July = fourth of july | american flag | flag | eagle | eagle and flag | fireworks
+Patriotic and Military = american flag | flag | eagle | bald eagle | eagle and flag | military | army | navy | marines | air force | coast guard | veteran | soldier | badge | coat of arms | shield | sword | gun | rifle | tank | usa | america | fourth of july
+Service = firefighter | fire department | police | badge | military | army | navy | marines | air force | coast guard | nurse | doctor
+Heraldry and Symbols = coat of arms | shield | crest | crown | fleur de lis | tree of life | yin yang | celtic knot | dreamcatcher | horseshoe | anchor | compass | key | heart | star | cross
+Sports and Hobbies/Sports = football | baseball | basketball | soccer | golf | hockey | tennis | bowling | volleyball | wrestling
+Sports and Hobbies/Outdoors = fishing | hunting | camping | hiking | deer | trout | bass | duck | cabin | canoe | kayak
+Sports and Hobbies/Music = music | guitar | piano | violin | drum | note | musical note
+Vehicles = car | truck | motorcycle | tractor | train | airplane | plane | ship | boat | sailboat | bicycle | bike | jeep | bus | helicopter | rocket
+Nature and Places/Nature = tree | forest | mountain | mountains | lake | river | waterfall | ocean | sea | beach | sun | moon | star | landscape | sunset | wave | waves | cloud
+Nature and Places/Buildings = cabin | house | home | barn | lighthouse | bridge | castle | windmill | church | city | skyline
+Plants and Food/Flowers = flower | rose | sunflower | lily | tulip | daisy | lotus | orchid | poppy | wreath
+Plants and Food/Plants = leaf | leaves | vine | tree | cactus | mushroom | wheat | oak | maple | palm | ivy | tree of life
+Plants and Food/Food and Drink = grapes | fruit | apple | coffee | wine | beer | bread | cake
+Objects = anchor | compass | clock | key | horseshoe | tools | hammer | wrench | crown | dreamcatcher | feather | map | globe | book | candle | bell | mask | lantern | wheel
+Patterns and Borders = abstract pattern | pattern | geometric | decorative border | border | picture frame | frame | ornament | celtic knot | knot | mandala | rosette | scroll | acanthus | filigree
+Lettering = lettering | letters | letter | name | sign | monogram | alphabet | number | text | quote

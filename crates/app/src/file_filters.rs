@@ -98,13 +98,15 @@ pub enum Dialog<'a> {
     UploadToMachine,
     /// Help ▸ Back Up Settings' Save Backup….
     SaveBackup,
+    /// Help ▸ Restore Settings: the backup to restore.
+    OpenBackup,
     SheetPhoto,
 }
 
 #[cfg(test)]
 impl Dialog<'static> {
     /// Every dialog, for the tests; exporters are covered by [`Dialog::Export`] on each one.
-    pub const ALL: [Dialog<'static>; 27] = [
+    pub const ALL: [Dialog<'static>; 28] = [
         Dialog::OpenJob,
         Dialog::SaveJob,
         Dialog::JobTemplate,
@@ -134,6 +136,7 @@ impl Dialog<'static> {
         Dialog::JobSheetLogo,
         Dialog::UploadToMachine,
         Dialog::SaveBackup,
+        Dialog::OpenBackup,
         Dialog::SheetPhoto,
     ];
 }
@@ -214,7 +217,7 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
             Filter::new("G-code programs", &GCODE_EXTENSIONS),
             Filter::new("All files", &["*"]),
         ],
-        Dialog::SaveBackup => vec![Filter::new(
+        Dialog::SaveBackup | Dialog::OpenBackup => vec![Filter::new(
             "PowerWhittle backup",
             &[powerwhittle_backup::EXTENSION],
         )],
@@ -362,6 +365,7 @@ mod tests {
             (Dialog::JobSheetLogo, &["png", "jpg", "jpeg", "gif"]),
             (Dialog::UploadToMachine, &GCODE_EXTENSIONS),
             (Dialog::SaveBackup, &["ccbackup"]),
+            (Dialog::OpenBackup, &["ccbackup"]),
             (
                 Dialog::SheetPhoto,
                 &["jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"],

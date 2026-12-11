@@ -113,6 +113,33 @@ fn set_size_items_one_by_one_with_link_xy_goes_by_the_box_typed() {
 }
 
 #[test]
+fn set_sizes_z_settings_follow_whether_components_are_selected() {
+    let mut h = Harness::new();
+    h.open_document(powerwhittle_core::testing::domed());
+    h.invoke("set_size");
+    h.frame(vec![]);
+    let components = |h: &Harness| h.form_settings()["components"].as_bool();
+    assert_eq!(components(&h), Some(false), "nothing selected yet");
+    assert!(h.text_at("Auto Scale Z").is_none(), "no Z settings yet");
+    h.given_document(|doc| doc.selected_components = [EntityId(1)].into());
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert_eq!(
+        components(&h),
+        Some(true),
+        "a component picked with the form open"
+    );
+    assert!(h.text_at("Auto Scale Z").is_some(), "{:?}", h.texts());
+    let top = |h: &Harness| h.doc().components[&EntityId(1)].height_range().unwrap().1;
+    let before = top(&h);
+    h.set_form_value("/scale_z", "auto_scale_z".into());
+    h.set_form_value("/width", 32.0.into());
+    h.frame(vec![]);
+    click_button(&mut h, "Apply");
+    assert!((top(&h) - 2.0 * before).abs() < 0.2, "{}", top(&h));
+}
+
+#[test]
 fn the_import_form_lifts_aligns_and_follows_a_drag_as_it_goes() {
     let mut h = Harness::new();
     let file = pyramid_stl("align");

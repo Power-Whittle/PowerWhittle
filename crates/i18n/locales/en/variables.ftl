@@ -1,0 +1,16 @@
+variables-title = Document Variables
+variables-name = Name
+variables-formula = Formula
+variables-value = Value ({ $units })
+variables-name-hint = name
+variables-formula-hint = a number, or thickness - 2
+variables-trouble = ⚠ see why
+variables-bad-name = A name starts with a letter, then letters, digits or _.
+variables-taken-name = { $name } already means the material or π in sums: pick another name.
+variables-twice = { $name } is named twice. Rename one of them.
+variables-add = + Add variable
+    .tooltip = A new row: give it a name, then a number or a sum
+variables-delete =
+    .tooltip = Delete this variable
+variables-waiting = Not kept yet: a row is in trouble (hover it to see why)
+variables-hint = A formula can add, take away, multiply and divide (+ - * /) numbers, thickness, width, height and other variables. Use a variable in any number box by its name.

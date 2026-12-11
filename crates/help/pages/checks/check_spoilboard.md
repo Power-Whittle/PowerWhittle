@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-10
 see-also: checks_before_cutting, check_reach, protect_the_machine
 ---
 
@@ -44,6 +44,7 @@ depth is wrong.
 ## How to fix it
 
 Measure the material and check the **Thickness** in Job Setup, then the toolpath's
-**Cut Depth**.
+**Cut Depth**. If the thickness is right, press **Use** under the problem (such as **Use 20 mm**):
+the cut then ends at the bottom of the material. Press **Calculate** to make it.
 
 See also [Checks before cutting](help:checks_before_cutting).

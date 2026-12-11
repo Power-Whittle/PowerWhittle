@@ -39,6 +39,8 @@ impl CutCraftApp {
             Ok(machines) => {
                 self.machines = machines;
                 self.machines_path = Some(path.to_owned());
+                // read well (again, after a restore): changes are saved once more
+                self.machines_unsaved = false;
             }
             Err(e) => {
                 log::warn!("machines not read: {e}");

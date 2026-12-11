@@ -1253,8 +1253,9 @@ fn saving_without_ticking_warnings_lets_them_through_still_shown() {
         h.text_at("Save Toolpaths and Send to Machine do not wait for the ⚠ ticks (Options ▸ Toolpaths): read each before you cut")
             .is_some()
     );
-    // the warnings still show
-    assert!(h.text_at("Bits from a maker's catalogue").is_some());
+    // the warnings still show, the last of them a scroll down the list
+    let list = h.text_at("Material known for every toolpath").unwrap();
+    assert!(h.scroll_to(list, "Bits from a maker's catalogue").is_some());
 }
 
 /// The `M6 T…` line of each file `texts` holds, in order.
@@ -1307,6 +1308,11 @@ fn a_toolpath_with_a_bit_not_in_the_magazine_is_refused_as_it_is_made_unless_aut
         assert!(why.contains(part), "{part} in {why}");
     }
     assert!(h.doc().toolpaths.is_empty(), "nothing made");
+    // a laser is never in a slot: not refused for it
+    h.invoke("laser_cut_fill_toolpath");
+    let laser = h.form_settings().clone();
+    h.run("laser_cut_fill_toolpath", &laser).unwrap();
+    h.invoke("undo");
     // a bit in the magazine is made as ever
     params["tool"]["name"] = "3 mm End Mill".into();
     h.run("profile_toolpath", &params).unwrap();

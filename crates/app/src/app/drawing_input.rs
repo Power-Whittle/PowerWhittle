@@ -86,6 +86,13 @@ impl CutCraftApp {
                     self.set_text_params(&bent);
                 }
             }
+            Some(Gesture::Dropped { drag, .. })
+                if id == "dimensions" && self.dimension_text_drag(drag, reach).is_some() =>
+            {
+                if let Some(moved) = self.dimension_text_drag(drag, reach) {
+                    self.reapply_form("dimensions", &moved);
+                }
+            }
             Some(Gesture::Click { at, shift: true }) => self.shift_click_shape(id, at, reach),
             Some(Gesture::Dropped { drag, .. }) => self.draw(id, drag),
             _ => {}
@@ -174,11 +181,46 @@ impl CutCraftApp {
     /// The text settings `p` into Draw Text's form, and the text made again with them.
     fn set_text_params(&mut self, p: &cmd_draw_text::Params) {
         let value = serde_json::to_value(p).expect("text settings serialise");
+        self.reapply_form("draw_text", &value);
+    }
+
+    /// Settings `params` into tool `id`'s form, and what it edits made again with them.
+    fn reapply_form(&mut self, id: &str, params: &Value) {
         if let Some(form) = self.form.as_mut() {
-            form.params = value.clone();
+            form.params = params.clone();
         }
-        if let Err(e) = self.apply_form("draw_text", &value) {
+        if let Err(e) = self.apply_form(id, params) {
             self.status.set_message(&e);
+        }
+    }
+
+    /// Dimensions open on a dimension drawn before: its settings, as the form has them.
+    fn edited_dimension(&self) -> Option<cmd_dimensions::Params> {
+        let form = self.form.as_ref().filter(|f| f.id == "dimensions")?;
+        let p: cmd_dimensions::Params = serde_json::from_value(form.params.clone()).ok()?;
+        p.replaces.is_some().then_some(p)
+    }
+
+    /// A drag from the text of the dimension Dimensions is editing: its settings with the
+    /// text moved by the drag.
+    pub(super) fn dimension_text_drag(&self, drag: Drag, reach: f64) -> Option<Value> {
+        let p = self.edited_dimension()?;
+        let moved = cmd_dimensions::text_drag(&self.doc, &p, drag, reach)?;
+        Some(serde_json::to_value(moved).expect("dimension settings serialise"))
+    }
+
+    /// What a drag with drawing tool `id` shows as it goes: the edited text bent, the edited
+    /// dimension's text moved, or else what the tool would draw.
+    pub(super) fn drag_preview(&self, id: &str, drag: Drag, reach: f64) -> Vec<Path> {
+        if let Some(bent) = self.text_arc_drag(drag, reach) {
+            return self.text_preview(&bent);
+        }
+        let moved = self.dimension_text_drag(drag, reach);
+        match (moved, self.registry.get(id)) {
+            (Some(moved), Some(cmd)) => cmd
+                .run_json(&self.doc, &moved)
+                .map_or_default(|change| change.added().cloned().collect()),
+            _ => self.preview(id, drag),
         }
     }
 
@@ -259,7 +301,15 @@ impl CutCraftApp {
             let group = self.doc.vector_groups.get(&v)?;
             let record = self.doc.texts.get(group)?;
             (record["command"] == id).then(|| {
-                let mut params = record.clone();
+                // a setting the tool gained since the shape was made takes its default
+                let mut params = self
+                    .registry
+                    .get(id)
+                    .map_or(Value::Null, powerwhittle_core::DynCommand::default_params);
+                match (params.as_object_mut(), record.as_object()) {
+                    (Some(all), Some(kept)) => all.extend(kept.clone()),
+                    _ => params = record.clone(),
+                }
                 params["replaces"] = Value::from(*group);
                 (v, params)
             })
@@ -419,12 +469,41 @@ impl CutCraftApp {
             }
             return;
         }
-        if let Some(params) = draft.params(closed) {
+        if let Some(drawn) = draft.params(closed) {
+            // the form keeps its own settings (the way it draws), takes the points, and says
+            // the line's length and angle too
+            let mut params = self
+                .form
+                .as_ref()
+                .filter(|f| f.id == "draw_polyline")
+                .map_or_else(|| drawn.clone(), |f| f.params.clone());
+            if let Some(o) = params.as_object_mut() {
+                for key in ["points", "closed", "curves"] {
+                    match drawn.get(key) {
+                        Some(v) => o.insert(key.to_owned(), v.clone()),
+                        None => o.remove(key),
+                    };
+                }
+            }
+            if let Ok(mut p) = serde_json::from_value::<cmd_draw_polyline::Params>(params.clone()) {
+                let way = p.way;
+                p.way = cmd_draw_polyline::Way::Points;
+                p.in_step();
+                p.way = way;
+                if let (Ok(Value::Object(typed)), Some(o)) =
+                    (serde_json::to_value(p), params.as_object_mut())
+                {
+                    o.extend(typed);
+                }
+            }
             if let Some(form) = &mut self.form {
                 form.params.clone_from(&params);
             }
-            if let Err(e) = self.apply("draw_polyline", &params) {
-                self.status.set_message(&e);
+            let before = self.entity_ids();
+            match self.apply("draw_polyline", &params) {
+                // the form goes on changing the line it made, as after a drag
+                Ok(()) => self.remember_drawn(&before),
+                Err(e) => self.status.set_message(&e),
             }
         }
     }

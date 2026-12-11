@@ -104,11 +104,7 @@ impl Fixture {
 }
 
 fn finding(severity: Severity, message: &str) -> Finding {
-    Finding {
-        severity,
-        message: message.into(),
-        check: Check::UpToDate,
-    }
+    Finding::new(severity, Check::UpToDate, message.into())
 }
 
 #[test]
@@ -247,11 +243,7 @@ fn errors_are_asked_about_every_time_each_ticked_on_its_own() {
 #[test]
 fn a_job_that_will_not_run_says_so() {
     let found = [
-        Finding {
-            severity: Severity::Error,
-            message: "Pocket has no feed rate".into(),
-            check: Check::CanCut,
-        },
+        Finding::error(Check::CanCut, "Pocket has no feed rate".into()),
         finding(Severity::Error, "Drill would crash"),
     ];
     let Verdict::Ask(asking) = verdict(&found, &BTreeSet::new(), &[]) else {
@@ -482,11 +474,10 @@ fn a_failed_save_puts_the_earlier_files_back() {
 
 #[test]
 fn a_risk_of_damage_to_the_machine_is_refused_whatever_is_ticked_or_answered() {
-    let damage = Finding {
-        severity: Severity::Damage,
-        message: "The toolpaths cover 800 mm × 600 mm, more than the bed".into(),
-        check: Check::Bed,
-    };
+    let damage = Finding::damage(
+        Check::Bed,
+        "The toolpaths cover 800 mm × 600 mm, more than the bed".into(),
+    );
     let found = [
         damage.clone(),
         finding(Severity::Warning, "Text is out of date"),

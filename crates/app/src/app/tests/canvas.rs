@@ -185,10 +185,9 @@ fn enter_in_an_empty_find_box_runs_nothing() {
 }
 
 #[test]
-fn the_library_components_and_toolpaths_actions_open_their_chips() {
+fn the_components_and_toolpaths_actions_open_their_chips() {
     let mut h = canvas();
     for (id, tab) in [
-        ("clipart_library", "Library"),
         ("component_levels", "Components"),
         ("show_toolpaths_tab", "Toolpaths"),
     ] {

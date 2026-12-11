@@ -64,22 +64,22 @@ fn about(layout: WindowLayout) -> String {
     }
 }
 
-/// Each layout card's width: all across, as wide as fits in most of a `screen` that wide,
-/// up to fourteen `row`s. Sized from the screen, not from the window it is in, which
-/// sizes itself to its cards: measured from that, it would grow a little every frame.
-fn card_width(screen: f32, edges: f32, gap: f32, row: f32) -> f32 {
+/// Each layout card's width: all across, as wide as fits in `room`, up to fourteen `row`s.
+/// The room is given, not measured from the window the cards are in, which sizes itself to
+/// its cards: measured from that, it would grow a little every frame.
+fn card_width(room: f32, edges: f32, gap: f32, row: f32) -> f32 {
     let across = f32::from(u8::try_from(WindowLayout::ALL.len()).unwrap_or(u8::MAX));
-    let room = 0.85 * screen - (across - 1.0) * gap - across * edges;
+    let room = room - (across - 1.0) * gap - across * edges;
     (room / across).clamp(row, 14.0 * row)
 }
 
-/// The layouts side by side, each its picture, name and what it is like; a click
-/// on any part picks it.
-pub(super) fn layout_choices(ui: &mut egui::Ui, chosen: &mut WindowLayout) {
+/// The layouts side by side in `room` points across, each its picture, name and what it is
+/// like; a click on any part picks it.
+pub(super) fn layout_choices(ui: &mut egui::Ui, chosen: &mut WindowLayout, room: f32) {
     let frame = egui::Frame::group(ui.style());
     let edges = frame.total_margin().sum().x;
     let width = card_width(
-        ui.ctx().content_rect().width(),
+        room,
         edges,
         ui.spacing().item_spacing.x,
         ui.spacing().interact_size.y,
@@ -161,7 +161,9 @@ impl CutCraftApp {
                 ui.label(tr!("layout-choice-every-tool-in-each"));
             }
             ui.add_space(ui.spacing().item_spacing.y);
-            layout_choices(ui, &mut question.chosen);
+            // most of the screen: this window sizes itself to the cards
+            let room = 0.85 * ui.ctx().content_rect().width();
+            layout_choices(ui, &mut question.chosen, room);
             ui.add_space(ui.spacing().item_spacing.y);
             ui.weak(tr!("layout-choice-change-any-time"));
             ui.separator();

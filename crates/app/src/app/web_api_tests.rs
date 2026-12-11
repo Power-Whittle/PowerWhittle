@@ -312,7 +312,12 @@ fn the_web_api_has_a_help_page_with_its_pictures_linked_from_contents() {
             shown.insert(name.to_owned());
         }
     }
-    assert_eq!(shown.len(), carried.len(), "every picture carried is shown");
+    // the welcome's pictures are drawn by the welcome itself (`first_run::wizard::tests`)
+    let for_help = carried
+        .iter()
+        .filter(|n| !n.starts_with("welcome/"))
+        .count();
+    assert_eq!(shown.len(), for_help, "every picture carried is shown");
 }
 
 #[test]
