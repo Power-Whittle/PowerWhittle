@@ -449,9 +449,7 @@ impl CutCraftApp {
         self.updates_window(ctx);
         self.backup_windows(ctx);
         self.clipart_window(ctx);
-        if self.addons.window(ctx) {
-            self.refresh_installed();
-        }
+        self.addons_window(ctx);
         self.welcome_windows(ctx);
         self.fade_screen(ui);
         match self.screen {
