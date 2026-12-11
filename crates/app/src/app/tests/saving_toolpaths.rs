@@ -1183,11 +1183,10 @@ fn save_toolpaths_window_steps_aside_while_the_save_asks_then_comes_back() {
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Warning,
-            message: "Air cutting".to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }],
+        vec![powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            "Air cutting".to_owned(),
+        )],
     );
     h.frame(vec![]);
     h.frame(vec![]);
@@ -1258,11 +1257,10 @@ fn view_gcode_closes_when_saving_starts_so_it_cannot_cover_the_file_dialog() {
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Warning,
-            message: "Air cutting".to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }],
+        vec![powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            "Air cutting".to_owned(),
+        )],
     );
     h.given_save_waiting(form, false);
     for _ in 0..3 {

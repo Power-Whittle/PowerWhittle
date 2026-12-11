@@ -211,6 +211,7 @@ impl CutCraftApp {
             menu_at: None,
             guide_props: None,
             tool_changer_window: false,
+            went_to: None,
             variables_window: None,
             fit_import: None,
             measure_rows: Vec::new(),

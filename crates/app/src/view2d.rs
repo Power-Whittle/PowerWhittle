@@ -714,8 +714,18 @@ impl Canvas {
         // top-left corner while labels are shown
         let zone = Stroke::new(2.0 * datum.width, visuals.error_fg_color);
         for z in doc.named_keep_out() {
+            // the one the checks before cutting went to
+            let lit = crate::marks::spotlit(ui.ctx(), &crate::marks::zone(&z.name));
+            if lit {
+                let mut outline = screen(&z.path);
+                // closed by its last point: joined there instead, so wide a line has no notch
+                if outline.len() > 1 && outline.first() == outline.last() {
+                    outline.pop();
+                }
+                painter.add(Shape::closed_line(outline, zone_halo(ui, zone)));
+            }
             painter.add(Shape::line(screen(&z.path), zone));
-            if display.keep_out_labels {
+            if display.keep_out_labels || lit {
                 let b = z.path.bounds();
                 let corner = t.to_screen(Point::new(b.min.x, b.max.y));
                 zone_label(painter, ui, corner, &z.label());
@@ -1362,6 +1372,11 @@ fn to_f32(v: f64) -> f32 {
 
 /// How strongly the active toolpath tile is shaded in the 2D view.
 const ACTIVE_TILE_SHADE: f32 = 0.15;
+
+/// The wider line under a lit keep-out zone's `outline`, in the colour settings are ringed in.
+pub fn zone_halo(ui: &egui::Ui, outline: Stroke) -> Stroke {
+    Stroke::new(4.0 * outline.width, ui.visuals().selection.stroke.color)
+}
 
 /// A keep-out zone's label ("Keep-out: Clamp 1"), small, in the warning colour on the
 /// panel's background so it reads over whatever is under it, its top-left corner just in

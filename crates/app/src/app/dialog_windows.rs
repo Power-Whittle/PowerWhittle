@@ -1,11 +1,13 @@
 //! The app's smaller windows: Tool Changer, Save Toolpaths, Job Sheet, Part Labels, Clearing, Save
 //! STL, previews and saving straight away.
 
+use super::go_to::Asked;
 use super::panels::{VIEW_GCODE, VIEW_GCODE_ABOUT};
 use super::send::NO_MACHINE_FOLDER;
 use super::views::{TICK_TO_SAVE, files_section, post_combo, tool_changes_section};
 use super::{CutCraftApp, Drag, EntityId, Path, dialog_size, egui, saving_path};
 use powerwhittle_bug_report::hint::HoverHint;
+use powerwhittle_core::preflight::Place;
 use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
@@ -122,7 +124,7 @@ impl CutCraftApp {
         let skipped = plan
             .as_ref()
             .map_or_else(|_| vec![], |p| self.not_checked(p, form.changes));
-        let mut again = false;
+        let mut asked = None;
         let (id, size) = (egui::Id::unique("save_toolpaths"), dialog_size(ctx));
         powerwhittle_bug_report::dialog_with_panels(
             ctx,
@@ -152,14 +154,11 @@ impl CutCraftApp {
                         .auto_shrink(false)
                         .show(ui, |ui| {
                             machine_changed = self.save_form_settings(ui, &mut form, &plan);
-                            again = self.check_list(ui, found.as_deref(), &skipped, true);
+                            asked = self.check_list(ui, found.as_deref(), &skipped, true);
                         });
                 });
             },
         );
-        if again {
-            self.check_again();
-        }
         if let Some(n) = machine_changed {
             self.machines.active = n;
             form.post = None;
@@ -168,6 +167,18 @@ impl CutCraftApp {
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);
+        match asked {
+            Some(Asked::Again) => self.check_again(),
+            Some(Asked::GoTo(finding, place)) => {
+                // out of the way of where it goes; Recalculate goes nowhere, and the checks
+                // here run again on what it makes
+                if place != Place::Recalculate {
+                    self.save_form = None;
+                }
+                self.go_to(ctx, &finding, place);
+            }
+            None => {}
+        }
     }
 
     /// Save Toolpaths' settings over the checks: the machine and post, which toolpaths go

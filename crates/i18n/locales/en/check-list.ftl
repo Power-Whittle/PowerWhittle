@@ -24,3 +24,20 @@ check-list-switch-off-to-save = No tick: this could damage the machine. Put it r
 check-list-damage-message = Could damage the machine: { $message }
 # A check's problem that has to be fixed before cutting.
 check-list-must-fix-message = Must fix: { $message }
+
+# src/app/go_to.rs: the buttons under what a check found, and what pointing at each says.
+check-list-recalculate = Recalculate
+check-list-recalculate-hint = Make this toolpath again from the design as it is now, with the same settings. The checks then run again
+check-list-go-to-toolpath = Go to toolpath
+check-list-go-to-zone = Go to keep-out zone
+check-list-go-to-material-size = Go to Job Setup: material size
+check-list-go-to-clearance = Go to Job Setup: clearance
+check-list-go-to-cylinder = Go to Job Setup: cylinder
+check-list-go-to-material-setup = Go to Material Setup
+check-list-go-to-machine = Go to Machine Configuration
+check-list-go-to-tool-changer = Go to Tool Changer
+check-list-go-to-bit-library = Go to Bit Library
+check-list-go-to-setting-hint = Open the setting to look at, with a ring round it. Nothing is changed until you change it
+check-list-go-to-form-hint = Open this toolpath's settings. Nothing is changed until you change it
+check-list-go-to-zone-hint = Show the toolpath and light up the keep-out zone it cuts into. Then move the part or the zone, and recalculate
+check-list-go-to-window-hint = Open the window where this is set. Nothing is changed until you change it

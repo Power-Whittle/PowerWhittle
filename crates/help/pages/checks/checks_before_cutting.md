@@ -43,6 +43,31 @@ Each check then shows how it came out, with what needs you first:
 Point at a check's name to see what it protects you from. Press its **?** for its own page,
 with how to fix what it found.
 
+## Going to what needs fixing
+
+Under each thing a check found are one or two buttons that take you to where it is put
+right:
+
+- **Go to toolpath** opens that toolpath's settings.
+- **Go to Job Setup** or **Go to Material Setup** opens the material's size, clearance or
+  zero.
+- **Go to Machine Configuration** opens what your machine can do. Change a limit there only
+  when it is wrong for your machine, never just to get past a check.
+- **Go to keep-out zone** picks the toolpath and lights up the clamp it cuts into, in the 2D
+  and 3D views.
+- **Recalculate** makes an out-of-date toolpath again, there and then, and the checks run
+  again.
+
+![Go to toolpath: the cut depth to look at has a ring round it](pictures/checks/go-to-setting.png)
+
+The setting to look at is scrolled into view with a **ring round it**, and the status bar
+at the bottom says what was found. The ring goes when you change the setting or close the
+form. Nothing in your job changes until you change it and press **Calculate** (or **Apply**).
+Then open Save Toolpaths again and the checks run on the new toolpath.
+
+A toolpath with no single setting to blame, such as a 3D finishing cut that goes as deep as
+the model does, opens without a ring. A reminder with nothing to change has no button.
+
 ## Ticking each warning and error
 
 ![Every warning ticked, Save Toolpaths ready](pictures/checks/checks-ticked.png)

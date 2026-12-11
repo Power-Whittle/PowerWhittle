@@ -1199,11 +1199,11 @@ fn the_collet_hitting_the_wood_is_always_asked_about_before_saving() {
     let post = h.form_post(&form).unwrap();
     let message = "Profile 1: the collet nut would hit the material".to_owned();
     let found = |severity| {
-        vec![powerwhittle_core::preflight::Finding {
+        vec![powerwhittle_core::preflight::Finding::new(
             severity,
-            message: message.clone(),
-            check: powerwhittle_core::preflight::Check::Collisions,
-        }]
+            powerwhittle_core::preflight::Check::Collisions,
+            message.clone(),
+        )]
     };
     // an ordinary warning, ticked as read, saves without asking again
     h.tick_as_read(&message);

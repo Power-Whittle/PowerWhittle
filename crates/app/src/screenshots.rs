@@ -162,6 +162,10 @@ const SCENES: &[Scene] = &[
     ("help-question", |app, _| {
         help_window(app, "contents", "how do I cut out a sign with bridges?");
     }),
+    // Help: Checks before cutting ▸ Going to what needs fixing
+    ("checks-go-to", checks_go_to),
+    // Help: Keeps out of keep-out zones
+    ("checks-go-to-clamp", checks_go_to_clamp),
     // Help: Checks before cutting (each builds on the one before)
     ("checks-running", checks_running),
     ("checks-found", checks_found),
@@ -485,7 +489,7 @@ fn checks_job(app: &mut CutCraftApp, ctx: &egui::Context) {
     draw_shapes(app);
     toolpaths(app, ctx);
     app.invoke(ctx, "reset_preview");
-    app.view = View::TwoD;
+    (app.view, app.split) = (View::TwoD, None);
     app.machines.add();
     if let Some(m) = app.machines.active_mut() {
         m.name = "Shop Router".into();
@@ -592,6 +596,49 @@ fn guide_lines(app: &mut CutCraftApp, ctx: &egui::Context) {
         Guide::horizontal(o.y + 110.0),
     ]);
     app.guide_action(&format!("{}props:0", crate::gui::GUIDE));
+}
+
+/// Go to toolpath pressed under a cut into the spoilboard: its form, the cut depth ringed.
+fn checks_go_to(app: &mut CutCraftApp, ctx: &egui::Context) {
+    use powerwhittle_core::preflight::{Check, Finding, Place};
+    checks_job(app, ctx);
+    app.save_form = None;
+    let toolpath = app.doc.toolpaths.keys().next().copied();
+    let deep = Finding::warning(
+        Check::Spoilboard,
+        "Profile cuts 2.0 mm below the material, into the spoilboard. Check the material \
+         thickness in Job Setup and the toolpath's cut depth"
+            .to_owned(),
+    );
+    app.go_to(ctx, &deep.about(toolpath), Place::Depth);
+}
+
+/// Go to keep-out zone pressed under a cut into a clamp: the toolpath picked, the clamp lit
+/// in both views.
+fn checks_go_to_clamp(app: &mut CutCraftApp, ctx: &egui::Context) {
+    use powerwhittle_core::keep_out::KeepOutZone;
+    use powerwhittle_core::preflight::{Check, Finding, Place};
+    checks_job(app, ctx);
+    (app.save_form, app.split) = (None, Some(Split::SideBySide));
+    let Some((id, toolpath)) = app.doc.toolpaths.iter().next() else {
+        return;
+    };
+    let start = toolpath
+        .moves
+        .first()
+        .map_or(Point::ZERO, |m| Point::new(m.to.x, m.to.y));
+    let clamp = powerwhittle_core::geometry::Path::polyline(
+        &[(-25.0, -15.0), (25.0, -15.0), (25.0, 15.0), (-25.0, 15.0)]
+            .map(|(x, y)| start + Point::new(x, y)),
+        true,
+    );
+    let into = Finding::damage(
+        Check::KeepOut,
+        "Profile would cut into the keep-out zone \"Clamp 1\"".to_owned(),
+    )
+    .about(Some(*id));
+    app.doc.keep_out = vec![KeepOutZone::new("Clamp 1", clamp)];
+    app.go_to(ctx, &into, Place::KeepOut);
 }
 
 /// The checks part-way: the settings checked, the machine's being checked.
