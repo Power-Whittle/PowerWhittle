@@ -206,6 +206,8 @@ pub struct Capture {
     /// Where the capture last put the pointer, and where the beat wants it.
     at: Option<egui::Pos2>,
     to: Option<egui::Pos2>,
+    /// A beat has just started: the pointer leaves the window first, wherever it is.
+    leaving: bool,
 }
 
 impl Capture {
@@ -226,11 +228,22 @@ impl Capture {
             shot: powerwhittle_bug_report::Shot::default(),
             at: None,
             to: None,
+            leaving: false,
         }
+    }
+
+    /// Takes the pointer off the window for a new beat: the last beat's, or the desktop's own,
+    /// which may have been over the window since it opened.
+    fn let_go(&mut self) {
+        (self.to, self.leaving) = (None, true);
     }
 
     /// The pointer's move to where the beat wants it, when it is not there yet.
     pub fn pointer_move(&mut self) -> Option<egui::Event> {
+        if std::mem::take(&mut self.leaving) {
+            self.at = None;
+            return Some(egui::Event::PointerGone);
+        }
         let moved = self.at != self.to;
         self.at = self.to;
         moved.then(|| {
@@ -256,7 +269,7 @@ impl Capture {
         };
         let Some(since) = self.since else {
             start(beat, app, ctx);
-            self.to = None;
+            self.let_go();
             self.since = Some(now);
             return;
         };

@@ -126,3 +126,15 @@ fn every_beat_has_an_id_of_its_own_fit_for_a_file_name() {
         assert!(!seen.is_empty(), "{}: no beats", tutorial.id);
     }
 }
+
+#[test]
+fn each_beat_starts_with_the_pointer_off_the_window() {
+    let ctx = egui::Context::default();
+    let mut capture = Capture::new(&ctx, tutorial("overview").unwrap(), PathBuf::new());
+    // the desktop's own pointer may be over the window, which the capture never put there
+    for _ in 0..2 {
+        capture.let_go();
+        assert_eq!(capture.pointer_move(), Some(egui::Event::PointerGone));
+        assert_eq!(capture.pointer_move(), None, "once is enough");
+    }
+}
