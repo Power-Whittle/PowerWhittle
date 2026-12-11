@@ -5,8 +5,9 @@
 //! are PowerWhittle's own. Every message says how to put the problem right.
 
 pub use crate::check_list::{Check, Phase};
+pub use crate::check_place::Place;
 use crate::checks::{LEFT, problems_by_check};
-use crate::document::{Along, Document};
+use crate::document::{Along, Document, EntityId};
 use crate::progress;
 use crate::simulation::Material;
 use crate::toolpath::{MoveKind, Tool, ToolShape, Toolpath};
@@ -79,39 +80,56 @@ pub struct Finding {
     pub severity: Severity,
     pub message: String,
     pub check: Check,
+    /// The job's toolpath it is about; `None` when it is about the whole job, or the
+    /// toolpath checked is not one of the job's.
+    pub toolpath: Option<EntityId>,
+    /// Where it is put right, the likeliest first; empty when there is nothing to change.
+    pub places: &'static [Place],
 }
 
 impl Finding {
-    pub fn damage(check: Check, message: String) -> Self {
+    /// A finding put right where its check's usually are ([`Check::places`]).
+    pub fn new(severity: Severity, check: Check, message: String) -> Self {
         Self {
-            severity: Severity::Damage,
+            severity,
             message,
             check,
+            toolpath: None,
+            places: check.places(),
         }
+    }
+
+    pub fn damage(check: Check, message: String) -> Self {
+        Self::new(Severity::Damage, check, message)
     }
 
     pub fn error(check: Check, message: String) -> Self {
-        Self {
-            severity: Severity::Error,
-            message,
-            check,
-        }
+        Self::new(Severity::Error, check, message)
     }
 
     pub fn must_ask(check: Check, message: String) -> Self {
-        Self {
-            severity: Severity::MustAsk,
-            message,
-            check,
-        }
+        Self::new(Severity::MustAsk, check, message)
     }
 
     pub fn warning(check: Check, message: String) -> Self {
-        Self {
-            severity: Severity::Warning,
-            message,
-            check,
-        }
+        Self::new(Severity::Warning, check, message)
+    }
+
+    /// The same finding, put right at `places` in place of its check's usual ones.
+    #[must_use]
+    pub fn at(self, places: &'static [Place]) -> Self {
+        Self { places, ..self }
+    }
+
+    /// The same finding, about `toolpath`.
+    #[must_use]
+    pub fn about(self, toolpath: Option<EntityId>) -> Self {
+        Self { toolpath, ..self }
+    }
+
+    /// The places that can be gone to: a toolpath's own only when it is known which.
+    pub fn reachable(&self) -> impl Iterator<Item = Place> + '_ {
+        (self.places.iter().copied()).filter(|p| self.toolpath.is_some() || !p.of_a_toolpath())
     }
 }
 
@@ -213,6 +231,17 @@ pub struct Limits {
 /// Everything found checking `toolpaths`, cut in the order given, on `limits`' machine:
 /// errors first, then warnings, each in toolpath order.
 pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Finding> {
+    // which of the job's each is, in the order checked; looked up before any is copied to be
+    // told apart
+    let ids: Vec<Option<EntityId>> = toolpaths
+        .iter()
+        .map(|&checked| {
+            (doc.toolpaths.iter())
+                .find(|(_, t)| std::ptr::eq(*t, checked))
+                .map(|(&id, _)| id)
+        })
+        .collect();
+    let ids = ids.as_slice();
     let told_apart = told_apart(toolpaths);
     let toolpaths: Vec<&Toolpath> = told_apart
         .iter()
@@ -230,37 +259,40 @@ pub fn check(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits) -> Vec<Fi
             }
             progress::stage(&Phase::Settings.stage(&toolpath.name));
             progress::part(i, toolpaths.len(), || {
-                settings(doc, toolpath, limits, limits.feeds.get(i), &mut found);
+                let mut its = vec![];
+                settings(doc, toolpath, limits, limits.feeds.get(i), &mut its);
+                found.extend(its.into_iter().map(|f| f.about(ids[i])));
             });
         }
     });
     if !progress::cancelled() {
-        feeds::materials(toolpaths, limits, &mut found);
+        feeds::materials(toolpaths, ids, limits, &mut found);
         progress::stage(&Phase::Machine.stage(""));
         zeroing(doc, &mut found);
         machine(doc, toolpaths, limits, &mut found);
-        keep_out(doc, toolpaths, limits, &mut found);
+        keep_out(doc, toolpaths, ids, limits, &mut found);
         tool_numbers(toolpaths, &mut found);
-        bit_shapes::check(toolpaths, limits, doc.job.units, &mut found);
+        bit_shapes::check(toolpaths, ids, limits, doc.job.units, &mut found);
         rotary_setup(doc, toolpaths, limits, &mut found);
         support_last(doc, toolpaths, &mut found);
     }
     if doc.job.rotary.is_none() && !progress::cancelled() {
         progress::stage(&Phase::Cutting.stage(""));
-        progress::part(1, 2, || simulate(doc, toolpaths, &mut found));
+        progress::part(1, 2, || simulate(doc, toolpaths, ids, &mut found));
     }
     if !progress::cancelled() {
         progress::stage(&Phase::Collisions.stage(""));
         let clamps: Vec<_> = doc.named_keep_out().cloned().collect();
         let hits = crate::collision::find(&doc.job, toolpaths, &limits.holding, &clamps);
         // a warning never switched off: saved only once the user agrees
-        found.extend(toolpaths.iter().zip(&hits).filter_map(|(t, hits)| {
+        let each = || toolpaths.iter().zip(&hits).zip(ids);
+        found.extend(each().filter_map(|((t, hits), &id)| {
             crate::collision::sentence(&t.name, &t.tool, hits, doc.job.units)
-                .map(|m| Finding::must_ask(Check::Collisions, m))
+                .map(|m| Finding::must_ask(Check::Collisions, m).about(id))
         }));
-        found.extend(toolpaths.iter().zip(&hits).filter_map(|(t, hits)| {
+        found.extend(each().filter_map(|((t, hits), &id)| {
             crate::collision::flutes_sentence(&t.name, &t.tool, hits, doc.job.units)
-                .map(|m| Finding::warning(Check::Reach, m))
+                .map(|m| Finding::warning(Check::Reach, m).about(id))
         }));
     }
     // stable: each severity keeps toolpath order
@@ -308,13 +340,14 @@ fn settings(
     let (name, tool) = (&toolpath.name, &toolpath.tool);
     // nothing written for it (left out of the files), so nothing harmful: said as a warning
     if toolpath.moves.is_empty() {
-        found.push(Finding::warning(
+        let empty = Finding::warning(
             Check::CanCut,
             format!(
                 "{name} has no moves, so it is left out of the files: recalculate it, or \
              untick it in the toolpath list"
             ),
-        ));
+        );
+        found.push(empty.at(&[Place::Recalculate]));
         return;
     }
     if toolpath.stale {
@@ -379,11 +412,26 @@ fn settings(
     found.extend(
         problems_by_check(doc, toolpath, limits.left.unwrap_or(LEFT))
             .into_iter()
-            .map(|(check, problem)| Finding::warning(check, problem)),
+            .map(|(check, problem)| {
+                Finding::warning(check, problem).at(put_right(check, toolpath))
+            }),
     );
     feeds::library(toolpath, limits, judged, doc.job.units, found);
     if let Some(judged) = judged {
         feeds::chip(toolpath, judged, doc.job.units, found);
+    }
+}
+
+/// Where what `check` finds in `toolpath`'s own settings ([`problems_by_check`]) is put right:
+/// where that check's usually are, but for a toolpath that has no such setting.
+fn put_right(check: Check, toolpath: &Toolpath) -> &'static [Place] {
+    let profile = toolpath.strategy == "profile_toolpath";
+    match check {
+        // a drag knife over a surface that is not flat
+        Check::CanCut => &[Place::Form],
+        Check::LooseParts if !profile => &[Place::Form],
+        Check::LooseParts if toolpath.params["project_onto_model"] == true => &[Place::OntoModel],
+        _ => check.places(),
     }
 }
 
@@ -400,13 +448,14 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
         .fold(0.0, f64::max);
     let below = deepest - doc.job.thickness;
     if flattens_spoilboard(toolpath) {
-        found.push(Finding::warning(
+        let reminder = Finding::warning(
             Check::Spoilboard,
             format!(
                 "{name} flattens the spoilboard, not the material: take everything off the bed, \
              zero X and Y at the spoilboard's front-left corner and Z on top of it"
             ),
-        ));
+        );
+        found.push(reminder.at(&[]));
     } else if doc.job.thickness > 0.0 {
         let protect = limits.protect;
         let units = doc.job.units;
@@ -531,7 +580,13 @@ fn on_machine(
 /// risk of damage to the machine unless its keep-out check is switched off. In a tiled job
 /// the machine's zones, fixed to the bed, are checked against each tile's moves where its
 /// file has them.
-fn keep_out(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits, found: &mut Vec<Finding>) {
+fn keep_out(
+    doc: &Document,
+    toolpaths: &[&Toolpath],
+    ids: &[Option<EntityId>],
+    limits: &Limits,
+    found: &mut Vec<Finding>,
+) {
     if !limits.protect.keep_out {
         return;
     }
@@ -575,7 +630,7 @@ fn keep_out(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits, found: &mu
         if names.is_empty() {
             continue;
         }
-        found.push(Finding::damage(
+        let hit = Finding::damage(
             Check::KeepOut,
             format!(
                 "{} would cut into the keep-out zone{} {}, where the bit could hit a clamp \
@@ -584,7 +639,8 @@ fn keep_out(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits, found: &mu
                 if names.len() == 1 { "" } else { "s" },
                 names.join(" and ")
             ),
-        ));
+        );
+        found.push(hit.about(ids[i]));
     }
 }
 
@@ -680,7 +736,7 @@ fn support_last(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding
         .map(|t| t.name.as_str())
         .collect();
     if !later.is_empty() {
-        found.push(Finding::warning(
+        let order = Finding::warning(
             Check::RotarySetup,
             format!(
                 "{} has Cut Away the Support ticked, but {} cut after it, when the part is \
@@ -688,7 +744,9 @@ fn support_last(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding
                 toolpaths[first].name,
                 later.join(", ")
             ),
-        ));
+        );
+        // the list's order is changed, not a setting
+        found.push(order.at(&[]));
     }
 }
 
@@ -753,13 +811,14 @@ fn rotary_setup(
             .iter()
             .any(|t| t.strategy.starts_with("rotary_") && t.strategy != "rotary_lathe_toolpath")
     {
-        found.push(Finding::warning(
+        let mark = Finding::warning(
             Check::RotarySetup,
             "No toolpath cuts a registration mark at A=0. Tick Registration mark in Rotary \
              Finishing, or pencil a line on the material at A=0, so the part can be put back \
              exactly as it was if the job has to be started again"
                 .to_owned(),
-        ));
+        );
+        found.push(mark.at(&[]));
     }
     let off_axis = toolpaths
         .iter()
@@ -786,7 +845,7 @@ fn rotary_setup(
     }
     room(&job, doc.job.turning_gap(), &axis, toolpaths, found);
     if job.along != axis.along {
-        found.push(Finding::warning(
+        let across = Finding::warning(
             Check::RotarySetup,
             format!(
                 "This job's cylinder lies along {}, but the machine's rotary lies along {}: \
@@ -794,7 +853,8 @@ fn rotary_setup(
                 job.along.letter(),
                 axis.along.letter()
             ),
-        ));
+        );
+        found.push(across.at(&[Place::CylinderDirection, Place::MachineRotary]));
     }
 }
 
@@ -875,14 +935,15 @@ fn room(
     }
     if let Some(above) = axis.room_above() {
         if swing + 1e-9 >= above {
-            found.push(Finding::warning(
+            let tall = Finding::warning(
                 Check::RotarySetup,
                 format!(
                     "The {shape} swing {swing:.1} mm out from the turning axis, but with Z all \
                      the way up the bit is only {above:.1} mm above it: A can't turn the \
                      material under the bit. Use smaller material, or a shorter bit"
                 ),
-            ));
+            );
+            found.push(tall.at(&[Place::MaterialSize]));
         }
         let highest = toolpaths
             .iter()
@@ -891,14 +952,15 @@ fn room(
         if let Some((t, high)) = highest
             && high > above + 1e-9
         {
-            found.push(Finding::warning(
+            let lifted = Finding::warning(
                 Check::RotarySetup,
                 format!(
                     "\"{}\" lifts the bit {high:.1} mm above the turning axis, higher than Z \
                      can go ({above:.1} mm): lower the clearance (Z1) in Job Setup",
                     t.name
                 ),
-            ));
+            );
+            found.push(lifted.at(&[Place::Clearance]));
         }
     }
     // A turning with the bit lower than the material swings: the file lifts it clear first,
@@ -914,7 +976,7 @@ fn room(
     let low = turned_low(toolpaths, radius, lift, round);
     for (t, low) in toolpaths.iter().zip(low) {
         if low {
-            found.push(Finding::warning(
+            let turned = Finding::warning(
                 Check::RotarySetup,
                 format!(
                     "\"{}\" turns A, and the file lifts the bit {lift:.1} mm above the turning \
@@ -923,7 +985,8 @@ fn room(
                      Setup",
                     t.name,
                 ),
-            ));
+            );
+            found.push(turned.at(&[Place::MaterialSize, Place::Clearance]));
         }
     }
 }
@@ -1194,7 +1257,12 @@ fn machine(doc: &Document, toolpaths: &[&Toolpath], limits: &Limits, found: &mut
 /// Cuts the toolpaths in order from uncut material, finding rapid moves that hit it and
 /// cutting moves that take nothing off.
 #[expect(clippy::cast_precision_loss, reason = "a fraction for a progress bar")]
-fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
+fn simulate(
+    doc: &Document,
+    toolpaths: &[&Toolpath],
+    ids: &[Option<EntityId>],
+    found: &mut Vec<Finding>,
+) {
     let job = &doc.job;
     let units = job.units;
     // a point's X or Y as the status bar shows it
@@ -1213,7 +1281,7 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
         .sum::<usize>()
         .max(1) as f64;
     let mut moved = 0.0;
-    for (n, toolpath) in (1..).zip(toolpaths) {
+    for ((n, toolpath), &id) in (1..).zip(toolpaths).zip(ids) {
         // what this toolpath cuts is marked as its own
         material.cutting = n;
         // a laser burns rather than cuts away; the spoilboard is flattened with nothing on it
@@ -1238,7 +1306,7 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
                 1 => String::new(),
                 n => format!(" ({n} rapid moves in all)"),
             };
-            found.push(Finding::error(
+            let crash = Finding::error(
                 Check::Rapids,
                 format!(
                     "{name} would crash: a rapid move to X{} Y{} goes {} into material that is \
@@ -1249,7 +1317,8 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
                     position(at.y),
                     units.length(into, 1)
                 ),
-            ));
+            );
+            found.push(crash.about(id));
         }
         if cutting > 0.0 && air > AIR_LENGTH && air / cutting > AIR_SHARE {
             let minutes = if tool.feed_rate > 0.0 {
@@ -1257,7 +1326,7 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
             } else {
                 String::new()
             };
-            found.push(Finding::warning(
+            let in_air = Finding::warning(
                 Check::AirCutting,
                 format!(
                     "{name} cuts air for {:.0}% of its cutting ({:.1} m{minutes}), where the \
@@ -1266,7 +1335,8 @@ fn simulate(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
                     100.0 * air / cutting,
                     air / 1000.0
                 ),
-            ));
+            );
+            found.push(in_air.about(id));
         }
     }
 }

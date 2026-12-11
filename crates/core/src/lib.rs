@@ -8,6 +8,7 @@ pub mod bitmap;
 pub mod calc;
 mod change;
 pub mod check_list;
+pub mod check_place;
 pub mod checks;
 pub mod collision;
 mod command;

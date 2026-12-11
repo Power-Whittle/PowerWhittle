@@ -2,7 +2,7 @@
 //! known at all, and whether the chip and the spindle's power suit it.
 
 use super::{Check, Finding, Limits, MAKERS_SHARE};
-use crate::document::Units;
+use crate::document::{EntityId, Units};
 use crate::toolpath::{MoveKind, Toolpath};
 use crate::toolpath_feeds::{Allowed, Judged, Unsure};
 
@@ -11,18 +11,27 @@ use crate::toolpath_feeds::{Allowed, Judged, Unsure};
 const SLACK: f64 = 0.02;
 
 /// Every toolpath that cuts with its bit's own feeds because its material is not named or
-/// not known, in one warning.
-pub(super) fn materials(toolpaths: &[&Toolpath], limits: &Limits, found: &mut Vec<Finding>) {
-    let unsure: Vec<String> = toolpaths
+/// not known, in one warning about the first of them: once put right, it is about the next.
+pub(super) fn materials(
+    toolpaths: &[&Toolpath],
+    ids: &[Option<EntityId>],
+    limits: &Limits,
+    found: &mut Vec<Finding>,
+) {
+    let (unsure, which): (Vec<String>, Vec<Option<EntityId>>) = toolpaths
         .iter()
         .zip(&limits.feeds)
-        .filter(|(t, _)| !t.moves.is_empty())
-        .filter_map(|(t, judged)| Some(format!("{}: {}", t.name, why(judged.unsure.as_ref()?))))
-        .collect();
-    if unsure.is_empty() {
+        .zip(ids)
+        .filter(|((t, _), _)| !t.moves.is_empty())
+        .filter_map(|((t, judged), &id)| {
+            let why = why(judged.unsure.as_ref()?);
+            Some((format!("{}: {why}", t.name), id))
+        })
+        .unzip();
+    let Some(&first) = which.first() else {
         return;
-    }
-    found.push(Finding::warning(
+    };
+    let unknown = Finding::warning(
         Check::Material,
         format!(
             "Some toolpaths cut with their bit's own feeds and speeds, not ones for your \
@@ -31,7 +40,8 @@ pub(super) fn materials(toolpaths: &[&Toolpath], limits: &Limits, found: &mut Ve
              and Calculate. If the bit's own feeds suit your material, tick this",
             unsure.join("; ")
         ),
-    ));
+    );
+    found.push(unknown.about(first));
 }
 
 /// Why a toolpath's material is not known: "layer Letters has no material".
