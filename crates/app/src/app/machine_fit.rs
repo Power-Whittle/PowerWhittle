@@ -22,6 +22,11 @@ pub(super) fn lacks(machine: Option<&Machine>, needs: Needs) -> Option<&'static 
             "This machine has no laser fitted, so it cannot cut this toolpath: tick Laser \
              fitted in Machine Configuration, or make the machine with the laser the active one"
         }
+        Needs::DrillBank => {
+            "This machine has no drill bank, so it cannot cut this toolpath: describe the \
+             head's drills under Drill Bank in Machine Configuration, or use a Drilling \
+             toolpath, which drills with one bit changed by hand"
+        }
         Needs::Rotary | Needs::Nothing => {
             "This machine has no 4th axis, so it cannot cut this toolpath: tick 4th axis in \
              Machine Configuration (its firmware must drive an A axis), or make the machine \

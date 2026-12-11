@@ -139,6 +139,10 @@ selector-count = { $count ->
     }
 selector-count-split = ({ $open } open, { $closed } closed)
 selector-none = No vectors match: this toolpath would cut nothing. Turn some filters off, or loosen them
+selector-by-z = Only vectors at a Z
+    .tooltip = Pick only vectors whose Z (the height a drawing file gave them; none counts as 0) is from one height to the other, both included. A vector must pass this and every filter above
+selector-z-from = Z from
+selector-z-to = to
 selector-depth-from-z = Cut depth from the vectors' Z
     .tooltip = Cut as deep as the Z the drawing file gave these vectors (a DXF's heights), the one furthest from 0, with the offset added. The Cut Depth above follows it, and changes when the vectors do
 selector-z-offset = Offset

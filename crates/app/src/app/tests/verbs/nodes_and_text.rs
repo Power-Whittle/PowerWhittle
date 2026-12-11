@@ -105,6 +105,12 @@ impl Harness {
         self.app.preview(id, drag)
     }
 
+    /// What the 2D view shows while `drag` goes on with drawing tool `id` (a moved text, or
+    /// what the tool would draw).
+    pub(in super::super) fn drag_preview(&self, id: &str, drag: Drag) -> Vec<Path> {
+        self.app.drag_preview(id, drag, 1.0)
+    }
+
     /// Draws with `id` as `drag` does on the view.
     pub(in super::super) fn draw(&mut self, id: &'static str, drag: Drag) {
         self.app.draw(id, drag);

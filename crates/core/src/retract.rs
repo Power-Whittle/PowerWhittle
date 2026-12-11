@@ -6,7 +6,8 @@
 
 use glam::DVec3;
 
-use crate::document::Job;
+use crate::document::{Along, Job};
+use crate::rotary_axis;
 use crate::toolpath::{Move, MoveKind, Toolpath};
 
 /// Sideways or vertical gaps smaller than this are rounding, not travel, mm.
@@ -23,78 +24,119 @@ pub fn safe_z(job: &Job) -> f64 {
     }
 }
 
-/// `toolpath` with a lift to `safe` before every sideways rapid that starts below it, and
-/// every sideways rapid aimed below it crossing at `safe` and then going straight down. The
+/// Where the bit really is at each of a toolpath's moves. A bit held off the turning axis has
+/// its moves kept where its tip cuts on the unrolled material. There a straight lift looks
+/// like a move round the material, and a lift straight up would turn A with the bit still in
+/// the cut, so the rule works with how far A is turned and how high the bit is, as the post
+/// writes them.
+struct Places {
+    /// The material's radius and which of X and Y goes round it; none when the moves are
+    /// already where the bit is.
+    held: Option<(f64, usize)>,
+}
+
+impl Places {
+    fn of(toolpath: &Toolpath, job: &Job) -> Self {
+        let held = job
+            .rotary
+            .filter(|_| !toolpath.across.is_empty())
+            .map(|r| (r.diameter / 2.0, usize::from(r.along == Along::X)));
+        Self { held }
+    }
+
+    /// Where the bit is for a move to `to`, held `across` off the axis.
+    fn bit(&self, mut to: DVec3, across: f64) -> DVec3 {
+        if let Some((radius, round)) = self.held {
+            (to[round], to.z) = rotary_axis::held_at(radius, to[round], to.z, across);
+        }
+        to
+    }
+
+    /// The move that puts the bit at `bit`, held `across`: what [`Self::bit`] undoes.
+    fn kept(&self, mut bit: DVec3, across: f64) -> DVec3 {
+        if let Some((radius, round)) = self.held {
+            (bit[round], bit.z) = rotary_axis::tip_of(radius, bit[round], bit.z, across);
+        }
+        bit
+    }
+}
+
+/// Whether the bit travels sideways from `a` to `b`: each where it is, and how far across the
+/// turning axis it is held.
+fn sideways(a: (DVec3, f64), b: (DVec3, f64)) -> bool {
+    a.0.truncate().distance(b.0.truncate()) > NEAR || (a.1 - b.1).abs() > NEAR
+}
+
+/// `toolpath` with a lift to safe Z before every sideways rapid that starts below it, and
+/// every sideways rapid aimed below it crossing at safe Z and then going straight down. The
 /// moves' powers, feeds and across offsets, and a drill bank's plunges, stay with their moves;
 /// the added moves are rapids, with the laser off and at the tool's own rate.
 #[must_use]
-pub fn retracted(mut toolpath: Toolpath, safe: f64) -> Toolpath {
-    let moves = &toolpath.moves;
-    // the bit starts each toolpath at safe Z, above wherever the first move goes
-    let mut at = moves
-        .first()
-        .map_or(DVec3::ZERO, |m| m.to.truncate().extend(safe));
-    let mut out: Vec<Move> = Vec::with_capacity(moves.len());
-    // which of the old moves each new one came from (an added one: the move it leads to)
-    let mut origin: Vec<usize> = Vec::with_capacity(moves.len());
-    // the across offset each added move holds: where the bit already was, or where it goes
-    let mut held: Vec<Option<usize>> = Vec::with_capacity(moves.len());
-    for (i, m) in moves.iter().enumerate() {
-        let sideways = (m.to.truncate() - at.truncate()).length() > NEAR;
-        if m.kind == MoveKind::Rapid && sideways {
-            if at.z < safe - NEAR {
+pub fn retracted(mut toolpath: Toolpath, job: &Job) -> Toolpath {
+    let safe = safe_z(job);
+    let count = toolpath.moves.len();
+    // a list that does not match its moves is left as it is, for the post to refuse: moves
+    // added here could make the two the same length again, each at another move's place
+    if [&toolpath.power, &toolpath.feeds, &toolpath.across]
+        .iter()
+        .any(|list| !list.is_empty() && list.len() != count)
+    {
+        return toolpath;
+    }
+    let places = Places::of(&toolpath, job);
+    let across = |i: usize| toolpath.across.get(i).copied().unwrap_or(0.0);
+    let mut out: Vec<Move> = Vec::with_capacity(count);
+    // for each new move, the old one it goes with, and how far across it is held when it is
+    // an added one
+    let mut origin: Vec<(usize, Option<f64>)> = Vec::with_capacity(count);
+    let mut before: Option<(DVec3, f64)> = None;
+    for (i, m) in toolpath.moves.iter().enumerate() {
+        let to = (places.bit(m.to, across(i)), across(i));
+        // the bit starts each toolpath at safe Z, above wherever the first move goes
+        let from = before.unwrap_or((to.0.with_z(safe), to.1));
+        if m.kind == MoveKind::Rapid && sideways(from, to) {
+            let mut add = |(bit, held): (DVec3, f64), with: usize| {
                 out.push(Move {
                     kind: MoveKind::Rapid,
-                    to: at.truncate().extend(safe),
+                    to: places.kept(bit.with_z(safe), held),
                 });
-                origin.push(i);
-                held.push(Some(i.saturating_sub(1)));
+                origin.push((with, Some(held)));
+            };
+            if from.0.z < safe - NEAR {
+                // goes with the move before it: a drill bank lifts out of one hit before it
+                // changes drills for the next
+                add(from, i.saturating_sub(1));
             }
-            if m.to.z < safe - NEAR {
-                out.push(Move {
-                    kind: MoveKind::Rapid,
-                    to: m.to.truncate().extend(safe),
-                });
-                origin.push(i);
-                held.push(Some(i));
+            if to.0.z < safe - NEAR {
+                add(to, i);
             }
         }
         out.push(*m);
-        origin.push(i);
-        held.push(None);
-        at = m.to;
+        origin.push((i, None));
+        before = Some(to);
     }
-    if out.len() == moves.len() {
+    if out.len() == count {
         return toolpath;
     }
-    let count = toolpath.moves.len();
-    // a list that does not match its moves is left as it is, for the post to refuse
-    let spread = |values: &[f64], added: f64| -> Vec<f64> {
-        if values.len() != count {
-            return values.to_vec();
+    let spread = |values: &[f64]| -> Vec<f64> {
+        if values.is_empty() {
+            return vec![];
         }
         origin
             .iter()
-            .zip(&held)
-            .map(|(&o, h)| match h {
-                None => values.get(o).copied().unwrap_or(added),
-                Some(_) => added,
-            })
+            .map(|&(i, added)| if added.is_some() { 0.0 } else { values[i] })
             .collect()
     };
-    toolpath.power = spread(&toolpath.power, 0.0);
-    toolpath.feeds = spread(&toolpath.feeds, 0.0);
-    if toolpath.across.len() == count {
-        let across = &toolpath.across;
+    let (power, feeds) = (spread(&toolpath.power), spread(&toolpath.feeds));
+    if !toolpath.across.is_empty() {
         toolpath.across = origin
             .iter()
-            .zip(&held)
-            .map(|(&o, h)| across.get(h.unwrap_or(o)).copied().unwrap_or(0.0))
+            .map(|&(i, added)| added.unwrap_or_else(|| toolpath.across[i]))
             .collect();
     }
-    // a drill bank's plunges keep their moves, and the lifts that lead to them
+    (toolpath.power, toolpath.feeds) = (power, feeds);
     if let Some(bank) = &mut toolpath.drill_bank {
-        let at = |old: usize| origin.partition_point(|&o| o < old);
+        let at = |old: usize| origin.partition_point(|&(i, _)| i < old);
         for hit in &mut bank.hits {
             (hit.start, hit.end) = (at(hit.start), at(hit.end));
         }
@@ -103,16 +145,20 @@ pub fn retracted(mut toolpath: Toolpath, safe: f64) -> Toolpath {
     toolpath
 }
 
-/// The first sideways rapid in `moves` that starts or ends below `safe`: its index, if any.
+/// The first sideways rapid in `toolpath` that starts or ends below safe Z: its index, if any.
 #[must_use]
-pub fn low_rapid(moves: &[Move], safe: f64) -> Option<usize> {
-    let mut at = moves.first()?.to.truncate().extend(safe);
-    for (i, m) in moves.iter().enumerate() {
-        let sideways = (m.to.truncate() - at.truncate()).length() > NEAR;
-        if m.kind == MoveKind::Rapid && sideways && (at.z < safe - NEAR || m.to.z < safe - NEAR) {
+pub fn low_rapid(toolpath: &Toolpath, job: &Job) -> Option<usize> {
+    let safe = safe_z(job);
+    let places = Places::of(toolpath, job);
+    let mut before: Option<(DVec3, f64)> = None;
+    for (i, m) in toolpath.moves.iter().enumerate() {
+        let across = toolpath.across.get(i).copied().unwrap_or(0.0);
+        let to = (places.bit(m.to, across), across);
+        let from = before.unwrap_or((to.0.with_z(safe), across));
+        if m.kind == MoveKind::Rapid && sideways(from, to) && from.0.z.min(to.0.z) < safe - NEAR {
             return Some(i);
         }
-        at = m.to;
+        before = Some(to);
     }
     None
 }
@@ -147,6 +193,14 @@ mod tests {
         }
     }
 
+    /// A flat job whose safe Z is 5 mm.
+    fn flat() -> Job {
+        Job {
+            clearance: 5.0,
+            ..Job::default()
+        }
+    }
+
     use MoveKind::{Cut, Plunge, Rapid};
 
     #[test]
@@ -159,7 +213,7 @@ mod tests {
             mv(Rapid, 20.0, 0.0, 1.0),
             mv(Plunge, 20.0, 0.0, -3.0),
         ]);
-        let r = retracted(p, 5.0);
+        let r = retracted(p, &flat());
         let z: Vec<_> = r.moves.iter().map(|m| (m.to.x, m.to.z)).collect();
         assert_eq!(
             z,
@@ -173,7 +227,7 @@ mod tests {
                 (20.0, -3.0)
             ]
         );
-        assert_eq!(low_rapid(&r.moves, 5.0), None);
+        assert_eq!(low_rapid(&r, &flat()), None);
     }
 
     #[test]
@@ -186,14 +240,14 @@ mod tests {
             mv(Rapid, 20.0, 0.0, 8.0),
             mv(Rapid, 20.0, 0.0, 2.0),
         ]);
-        assert_eq!(retracted(p.clone(), 5.0), p);
+        assert_eq!(retracted(p.clone(), &flat()), p);
     }
 
     #[test]
     fn a_first_rapid_aimed_low_comes_down_from_safe_z() {
         let p = path(vec![mv(Rapid, 4.0, 4.0, 1.0), mv(Cut, 8.0, 4.0, -1.0)]);
         // nothing before it: the bit is at safe Z over its start, so it only comes down
-        assert_eq!(retracted(p.clone(), 5.0), p);
+        assert_eq!(retracted(p.clone(), &flat()), p);
     }
 
     #[test]
@@ -207,7 +261,7 @@ mod tests {
         p.power = vec![0.0, 80.0, 0.0, 60.0];
         p.feeds = vec![0.0, 500.0, 0.0, 700.0];
         p.across = vec![1.0, 2.0, 3.0, 4.0];
-        let r = retracted(p, 5.0);
+        let r = retracted(p, &flat());
         assert_eq!(r.moves.len(), 6);
         assert_eq!(r.power, [0.0, 80.0, 0.0, 0.0, 0.0, 60.0]);
         assert_eq!(r.feeds, [0.0, 500.0, 0.0, 0.0, 0.0, 700.0]);
@@ -216,7 +270,19 @@ mod tests {
     }
 
     #[test]
-    fn a_drill_banks_plunges_keep_their_moves() {
+    fn a_list_that_lost_step_with_its_moves_is_left_for_the_post_to_refuse() {
+        let mut p = path(vec![
+            mv(Rapid, 0.0, 0.0, 5.0),
+            mv(Cut, 0.0, 0.0, -1.0),
+            mv(Rapid, 9.0, 0.0, -1.0),
+        ]);
+        // two more than the moves: the lift and the crossing would have hidden it
+        p.across = vec![0.0; 5];
+        assert_eq!(retracted(p.clone(), &flat()), p);
+    }
+
+    #[test]
+    fn a_drill_bank_lifts_out_of_a_hit_before_the_next_one() {
         let mut p = path(vec![
             mv(Rapid, 0.0, 0.0, 5.0),
             mv(Plunge, 0.0, 0.0, -3.0),
@@ -240,19 +306,99 @@ mod tests {
                 },
             ],
         });
-        let r = retracted(p, 5.0);
+        let r = retracted(p, &flat());
         let hits = &r.drill_bank.as_ref().unwrap().hits;
-        // the second hit now starts with the lift that leads to it
-        assert_eq!((hits[0].start, hits[0].end), (0, 3));
-        assert_eq!((hits[1].start, hits[1].end), (3, 8));
+        // the drills change between hits, so the first one ends clear of the material
+        assert_eq!((hits[0].start, hits[0].end), (0, 4));
+        assert_eq!((hits[1].start, hits[1].end), (4, 8));
         assert_eq!(r.moves[3].to, DVec3::new(0.0, 0.0, 5.0));
+        assert_eq!(r.moves[4].to, DVec3::new(30.0, 0.0, 5.0));
+    }
+
+    /// A bit held 5 mm off the axis of a 40 mm cylinder along X, safe Z 5 mm. Each place is
+    /// how far A is turned (as mm round the material) and how high the bit is, kept as the
+    /// rotary toolpaths keep it.
+    fn held(places: &[(MoveKind, f64, f64)]) -> (Toolpath, Job) {
+        let moves = places
+            .iter()
+            .map(|&(kind, round, z)| {
+                let (w, z) = rotary_axis::tip_of(20.0, round, z, 5.0);
+                mv(kind, 10.0, w, z)
+            })
+            .collect();
+        let mut p = path(moves);
+        p.across = vec![5.0; places.len()];
+        let mut job = Job::rotary(60.0, 40.0, Along::X);
+        job.clearance = 5.0;
+        (p, job)
+    }
+
+    #[test]
+    fn a_bit_held_off_the_axis_that_already_lifts_straight_up_is_left_alone() {
+        let (p, job) = held(&[
+            (Rapid, 0.0, 5.0),
+            (Plunge, 0.0, -6.0),
+            (Cut, 3.0, -6.0),
+            (Rapid, 3.0, 5.0),
+            (Rapid, 9.0, 5.0),
+            (Rapid, 9.0, 0.5),
+            (Plunge, 9.0, -6.0),
+        ]);
+        assert_eq!(low_rapid(&p, &job), None);
+        assert_eq!(retracted(p.clone(), &job), p);
+    }
+
+    #[test]
+    fn a_bit_held_off_the_axis_lifts_without_turning_a() {
+        let (p, job) = held(&[
+            (Rapid, 0.0, 5.0),
+            (Plunge, 0.0, -6.0),
+            (Rapid, 9.0, -2.0),
+            (Plunge, 9.0, -6.0),
+        ]);
+        assert_eq!(low_rapid(&p, &job), Some(2));
+        let r = retracted(p, &job);
+        assert_eq!(low_rapid(&r, &job), None);
+        assert_eq!(r.across, [5.0; 6]);
+        let bit: Vec<(f64, f64)> = r
+            .moves
+            .iter()
+            .map(|m| rotary_axis::held_at(20.0, m.to.y, m.to.z, 5.0))
+            .collect();
+        let wanted = [
+            (0.0, 5.0),
+            (0.0, -6.0),
+            (0.0, 5.0),
+            (9.0, 5.0),
+            (9.0, -2.0),
+            (9.0, -6.0),
+        ];
+        assert_eq!(bit.len(), wanted.len());
+        for (b, w) in bit.iter().zip(wanted) {
+            assert!(
+                (b.0 - w.0).abs() < 1e-9 && (b.1 - w.1).abs() < 1e-9,
+                "{bit:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn moving_only_across_the_axis_is_sideways_too() {
+        let (mut p, job) = held(&[(Rapid, 0.0, 5.0), (Plunge, 0.0, -6.0)]);
+        let (w, z) = rotary_axis::tip_of(20.0, 0.0, -6.0, -5.0);
+        p.moves.push(mv(Rapid, 10.0, w, z));
+        p.across.push(-5.0);
+        assert_eq!(low_rapid(&p, &job), Some(2));
+        let r = retracted(p, &job);
+        assert_eq!(r.across, [5.0, 5.0, 5.0, -5.0, -5.0]);
+        assert_eq!(low_rapid(&r, &job), None);
     }
 
     #[test]
     fn safe_z_is_the_clearance_or_on_a_rotary_job_the_turning_gap() {
         let flat = Job::default();
         assert!((safe_z(&flat) - flat.clearance).abs() < 1e-12);
-        let round = Job::rotary(300.0, 40.0, crate::document::Along::X);
+        let round = Job::rotary(300.0, 40.0, Along::X);
         assert!(safe_z(&round) >= round.clearance);
     }
 }

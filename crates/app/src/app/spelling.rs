@@ -20,6 +20,14 @@ impl Spelling {
         self.words_path = path;
     }
 
+    /// The user's own words restored at `path` (kept there from now on): read again the next
+    /// time spelling is wanted, so the words in memory never write over them.
+    pub(super) fn words_restored(&mut self, path: Option<PathBuf>) {
+        self.words_path = path;
+        self.speller = None;
+        self.looked = false;
+    }
+
     /// Spelling is checked with `speller` (tests: no dictionary is looked for).
     #[cfg(test)]
     pub(super) fn given(&mut self, speller: Speller) {

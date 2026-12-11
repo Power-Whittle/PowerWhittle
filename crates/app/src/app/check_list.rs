@@ -5,6 +5,7 @@
 //! Tick all ⚠; Options ▸ Toolpaths' Save without ticking warnings lets plain warnings
 //! through unticked, still shown. Errors and risks of damage are never let through so.
 
+use super::go_to::{self, Asked};
 use super::{CutCraftApp, Info, egui};
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_core::preflight::{Check, Finding, Phase, Severity};
@@ -100,14 +101,15 @@ impl CutCraftApp {
     /// or once they have, with what each found; the warnings are ticked as read here.
     /// `found` is `None` while they run or once they were cancelled. With `fill` the list
     /// takes all the height left under it (Save Toolpaths, its buttons pinned below), else
-    /// a box of [`ROWS_SHOWN`] lines. Whether Check Again was pressed.
+    /// a box of [`ROWS_SHOWN`] lines. What was pressed that the caller sees to, once it has
+    /// drawn the list: Check Again, or a Go to under what a check found.
     pub(super) fn check_list(
         &mut self,
         ui: &mut egui::Ui,
         found: Option<&[Finding]>,
         skipped: &[(Check, String)],
         fill: bool,
-    ) -> bool {
+    ) -> Option<Asked> {
         let mut help = None;
         ui.horizontal(|ui| {
             ui.strong(tr!("check-list-checks-before-cutting"));
@@ -115,7 +117,7 @@ impl CutCraftApp {
                 help = Some(OVERVIEW);
             }
         });
-        let mut again = false;
+        let mut asked = None;
         match found {
             None if self.checking() => {
                 let phase = self.busy.as_ref().and_then(|b| Phase::of_stage(&b.stage()));
@@ -132,7 +134,7 @@ impl CutCraftApp {
                 });
             }
             None => {
-                again = self.checks_waiting(ui);
+                asked = self.checks_waiting(ui).then_some(Asked::Again);
             }
             Some(found) => {
                 self.summary_lines(ui, found, skipped);
@@ -147,9 +149,9 @@ impl CutCraftApp {
                         Outcome::NotChecked => 3,
                     });
                     for check in order {
-                        if let Some(topic) = self.outcome_row(ui, check, found, skipped) {
-                            help = Some(topic);
-                        }
+                        let (topic, going) = self.outcome_row(ui, check, found, skipped);
+                        help = topic.or(help);
+                        asked = going.or(asked.take());
                     }
                 });
             }
@@ -157,7 +159,7 @@ impl CutCraftApp {
         if let Some(topic) = help {
             self.info = Some(Info::Help(topic));
         }
-        again
+        asked
     }
 
     /// The summary of what the checks found, then what holds up saving: read each ⚠ and
@@ -205,14 +207,15 @@ impl CutCraftApp {
     }
 
     /// One check once the checks have run: how it came out, then each thing it found (a
-    /// warning with its tick box); the help topic when its ? was pressed.
+    /// warning with its tick box) and the buttons that go to where it is put right; the
+    /// help topic when its ? was pressed, and the Go to pressed.
     fn outcome_row(
         &mut self,
         ui: &mut egui::Ui,
         check: Check,
         found: &[Finding],
         skipped: &[(Check, String)],
-    ) -> Option<&'static str> {
+    ) -> (Option<&'static str>, Option<Asked>) {
         let visuals = ui.visuals().clone();
         let result = outcome(check, found, skipped);
         let (mark, colour) = match result {
@@ -234,48 +237,56 @@ impl CutCraftApp {
             },
             why.filter(|_| result == Outcome::NotChecked),
         );
+        let mut going = None;
         for f in found.iter().filter(|f| f.check == check) {
             ui.horizontal(|ui| {
                 ui.add_space(STATUS_WIDTH + ui.spacing().item_spacing.x);
                 ui.vertical(|ui| {
-                    // a risk of damage to the machine has no tick: only its switch lets it past
-                    if f.severity == Severity::Damage {
-                        ui.colored_label(
-                            visuals.error_fg_color,
-                            tr!("check-list-damage-message", message = f.message.clone()),
-                        )
-                        .on_hover_hint(tr!("check-list-switch-off-to-save"));
-                        return;
-                    }
-                    let mut ticked = self.acknowledged.contains(&f.message);
-                    // an error is ticked like a warning, in red: the operator decides
-                    let (text, hint) = if f.severity == Severity::Error {
-                        (
-                            egui::RichText::new(tr!(
-                                "check-list-must-fix-message",
-                                message = f.message.clone()
-                            ))
-                            .color(visuals.error_fg_color),
-                            tr!("check-list-tick-to-save-with-error"),
-                        )
-                    } else {
-                        (
-                            egui::RichText::new(format!("⚠ {}", f.message))
-                                .color(visuals.warn_fg_color),
-                            tr!("check-list-tick-to-say-you-have"),
-                        )
-                    };
-                    if ui.checkbox(&mut ticked, text).on_hover_hint(hint).changed() {
-                        if ticked {
-                            self.acknowledged.insert(f.message.clone());
-                        } else {
-                            self.acknowledged.remove(&f.message);
-                        }
-                    }
+                    self.finding_line(ui, f);
+                    let number = self.fill_for(f).map(|fill| fill.shown);
+                    going = go_to::buttons(ui, f, number.as_deref()).or(going.take());
                 });
             });
         }
-        pressed
+        (pressed, going)
+    }
+
+    /// What a check found, in its colour, with its tick box.
+    fn finding_line(&mut self, ui: &mut egui::Ui, f: &Finding) {
+        let visuals = ui.visuals().clone();
+        // a risk of damage to the machine has no tick: only its switch lets it past
+        if f.severity == Severity::Damage {
+            ui.colored_label(
+                visuals.error_fg_color,
+                tr!("check-list-damage-message", message = f.message.clone()),
+            )
+            .on_hover_hint(tr!("check-list-switch-off-to-save"));
+            return;
+        }
+        let mut ticked = self.acknowledged.contains(&f.message);
+        // an error is ticked like a warning, in red: the operator decides
+        let (text, hint) = if f.severity == Severity::Error {
+            (
+                egui::RichText::new(tr!(
+                    "check-list-must-fix-message",
+                    message = f.message.clone()
+                ))
+                .color(visuals.error_fg_color),
+                tr!("check-list-tick-to-save-with-error"),
+            )
+        } else {
+            (
+                egui::RichText::new(format!("⚠ {}", f.message)).color(visuals.warn_fg_color),
+                tr!("check-list-tick-to-say-you-have"),
+            )
+        };
+        if ui.checkbox(&mut ticked, text).on_hover_hint(hint).changed() {
+            if ticked {
+                self.acknowledged.insert(f.message.clone());
+            } else {
+                self.acknowledged.remove(&f.message);
+            }
+        }
     }
 }
 

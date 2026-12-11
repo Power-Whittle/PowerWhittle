@@ -292,7 +292,7 @@ fn a_post_that_cannot_change_tools_saves_a_file_for_each_tool_named_after_it() {
     two_tools(&mut h);
     let plain = powerwhittle_post::Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-         begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
+         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
          begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
     )
     .unwrap();
@@ -334,7 +334,7 @@ fn short_names_never_send_two_files_under_one_name() {
     // Oak sign front_2_3_mm...: cut to 8 letters both are Oaksignf.nc
     let plain = powerwhittle_post::Post::parse(
         "POST_NAME = \"Plain (*.nc)\"\nFILE_EXTENSION = \"nc\"\nUNITS = \"MM\"\n\
-         begin HEADER\n\"G21\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
+         begin HEADER\n\"G21 G90\"\n\"M3\"\nbegin RAPID_MOVE\n\"G0 [X] [Y] [Z]\"\n\
          begin FEED_MOVE\n\"G1 [X] [Y] [Z]\"\n",
     )
     .unwrap();

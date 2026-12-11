@@ -13,6 +13,8 @@ use powerwhittle_core::toolpath::ToolDatabase;
 use powerwhittle_i18n::tr;
 use powerwhittle_machines::{Controller, Machine, Machines};
 
+mod wizard;
+
 const MM_PER_INCH: f64 = 25.4;
 /// The thickness offered to start with: 18 mm, or 3/4 inch (common plywood and MDF).
 const THICKNESS_MM: f64 = 18.0;
@@ -60,6 +62,8 @@ pub(super) struct Setup {
     pub crash_logs: CrashLogs,
     /// The window layout (Ribbon until another is picked).
     pub layout: WindowLayout,
+    /// The page of the welcome shown ([`wizard`]): the first, each time it opens.
+    pub step: wizard::Step,
     /// The job new files start with now: asked again, only its size, thickness and units
     /// change, so the rest set in Job Setup (Set as Default) is kept.
     pub base: Job,
@@ -77,6 +81,7 @@ impl Setup {
             sheet: [BED_MM[0], BED_MM[1], THICKNESS_MM],
             crash_logs: CrashLogs::Ask,
             layout: WindowLayout::default(),
+            step: wizard::Step::default(),
             base: Job::default(),
         }
     }
@@ -260,12 +265,6 @@ fn length(ui: &mut egui::Ui, name: &str, mm: &mut f64, inches: bool) -> egui::Re
     response
 }
 
-/// What the setup window's buttons asked for.
-enum Finish {
-    Done,
-    Skipped,
-}
-
 impl CutCraftApp {
     /// The options kept between runs, read at start (after the machines, which decide
     /// whether first-time setup is shown).
@@ -292,6 +291,10 @@ impl CutCraftApp {
         } else if super::layout_choice::asks_after_update(&self.options, first_run) {
             self.ask_layout_after_update();
         }
+        // settings added since this computer last had PowerWhittle: offered, one window at a
+        // time (marked New in Options either way)
+        let asking = self.first_run.is_some() || self.layout_question.is_some();
+        self.new_settings_at_startup(asking);
         self.tip_at_startup();
     }
 
@@ -301,113 +304,31 @@ impl CutCraftApp {
         self.first_run = Some(Setup::again(&self.options, &self.machines));
     }
 
-    /// The setup window, while it is open.
+    /// The welcome opened at its page `n` (counted from 0), for the help's pictures.
+    pub(super) fn first_run_at(&mut self, n: usize) {
+        self.open_first_run();
+        if let Some(setup) = &mut self.first_run {
+            setup.step = wizard::Step::ALL[n.min(wizard::Step::ALL.len() - 1)];
+        }
+    }
+
+    /// The setup window, while it is open: the welcome, a page at a time ([`wizard`]).
     pub(super) fn first_run_window(&mut self, ctx: &egui::Context) {
         let Some(mut setup) = self.first_run.take() else {
             return;
         };
-        let mut finish = None;
-        // the layout question's pictures
+        // the pages' pictures and the layout question's
         super::help::load_pictures(ctx);
-        egui::Modal::new(egui::Id::unique("first_run")).show(ctx, |ui| {
-            powerwhittle_bug_report::mark(ui, "First-time setup");
-            ui.set_width(ui.spacing().interact_size.x * 14.0);
-            // five questions and the layouts' pictures: they scroll on a short screen, and
-            // Start and Skip stay in sight under them
-            let tall = 0.75 * ui.ctx().content_rect().height();
-            egui::ScrollArea::vertical()
-                .max_height(tall)
-                .min_scrolled_height(tall)
-                .show(ui, |ui| Self::first_run_questions(ui, &mut setup));
-            ui.separator();
-            finish = Self::first_run_buttons(ui, &setup);
-        });
-        match finish {
-            Some(Finish::Done) => self.finish_first_run(&setup),
-            Some(Finish::Skipped) => self.skip_first_run(),
+        match wizard::show(ctx, &mut setup) {
+            Some(wizard::Press::Done { sample }) => {
+                self.finish_first_run(&setup);
+                if sample {
+                    self.open_sample();
+                }
+            }
+            Some(wizard::Press::Skipped) => self.skip_first_run(),
             None => self.first_run = Some(setup),
         }
-    }
-
-    fn first_run_questions(ui: &mut egui::Ui, setup: &mut Setup) {
-        ui.heading(tr!("first-run-welcome-to-cut-craft"));
-        ui.label(tr!("first-run-a-few-quick-questions-so"));
-        ui.add_space(ui.spacing().item_spacing.y);
-        ui.strong(tr!("first-run-1-which-machine-do-you"));
-        Self::machine_question(ui, setup);
-        ui.add_space(ui.spacing().item_spacing.y);
-        ui.strong(tr!("first-run-2-millimetres-or-inches"));
-        ui.horizontal(|ui| {
-            let mut inches = setup.inches;
-            ui.radio_value(&mut inches, false, tr!("first-run-millimetres"));
-            ui.radio_value(&mut inches, true, tr!("first-run-inches"));
-            if inches != setup.inches {
-                setup.set_inches(inches);
-            }
-        });
-        ui.weak(tr!("first-run-picked-to-match-your-machine"));
-        ui.add_space(ui.spacing().item_spacing.y);
-        ui.strong(tr!("first-run-3-what-size-material-do"));
-        egui::Grid::new("first_run_sheet")
-            .num_columns(2)
-            .show(ui, |ui| {
-                let inches = setup.inches;
-                let [width, length_, thickness] = &mut setup.sheet;
-                ui.label(tr!("first-run-width-x"));
-                length(ui, &tr!("first-run-width-x"), width, inches);
-                ui.end_row();
-                ui.label(tr!("first-run-length-y"));
-                length(ui, &tr!("first-run-length-y"), length_, inches);
-                ui.end_row();
-                ui.label(tr!("first-run-thickness"));
-                length(ui, &tr!("first-run-thickness"), thickness, inches);
-                ui.end_row();
-            });
-        ui.weak(tr!("first-run-new-jobs-start-this-size"));
-        ui.add_space(ui.spacing().item_spacing.y);
-        ui.strong(tr!("first-run-4-if-cut-craft-crashes"));
-        ui.horizontal_wrapped(|ui| {
-            ui.radio_value(&mut setup.crash_logs, CrashLogs::Send, tr!("first-run-yes"));
-            ui.radio_value(
-                &mut setup.crash_logs,
-                CrashLogs::Ask,
-                tr!("first-run-ask-me-each-time"),
-            );
-            ui.radio_value(
-                &mut setup.crash_logs,
-                CrashLogs::DontSend,
-                tr!("first-run-no"),
-            );
-        });
-        ui.weak(tr!("first-run-crash-logs-note"));
-        ui.add_space(ui.spacing().item_spacing.y);
-        ui.strong(tr!("first-run-5-how-should-the-window"));
-        super::layout_choice::layout_choices(ui, &mut setup.layout);
-        ui.weak(tr!("first-run-layout-note"));
-    }
-
-    /// Start using PowerWhittle, or Skip for Now.
-    fn first_run_buttons(ui: &mut egui::Ui, setup: &Setup) -> Option<Finish> {
-        let mut finish = None;
-        ui.horizontal(|ui| {
-            let start = ui
-                .add_enabled(
-                    setup.ready(),
-                    super::chrome::primary(ui, tr!("first-run-start-using-cut-craft")),
-                )
-                .on_disabled_hover_text(tr!("first-run-pick-your-machine-first-or"));
-            if start.clicked() {
-                finish = Some(Finish::Done);
-            }
-            if ui
-                .button(tr!("first-run-skip-for-now"))
-                .on_hover_text(tr!("first-run-start-with-cut-craft-s"))
-                .clicked()
-            {
-                finish = Some(Finish::Skipped);
-            }
-        });
-        finish
     }
 
     fn machine_question(ui: &mut egui::Ui, setup: &mut Setup) {

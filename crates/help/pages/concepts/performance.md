@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-26
+reviewed: 2026-12-07
 see-also: settings, progress, preview_detail, view_3d
 ---
 
@@ -22,6 +22,15 @@ and PowerWhittle's own window stay smooth while it works.
   its work in short pieces and lets it rest after each one, so at 80% the card spends about
   a fifth of the time on everything else. The status bar's word is about the processor
   only.
+- **Background work gives way to what you are waiting on.** While a calculation runs behind
+  a progress bar, the Library draws one picture at a time instead of four and picture
+  tagging pauses, so the cores go to the calculation. Both carry on once it is done.
+- **Add-ons keep to it too.** The add-ons that calculate on their own (picture tagging,
+  depth estimates) run at the same lower priority, and use no more cores than the limit
+  allows: a depth estimate the share set here, tagging half of it. A depth estimate still
+  running after 30 minutes is stopped.
+- **If the graphics card stops answering**, or one piece of work is too big to give it in
+  one go, PowerWhittle works it out on the processor instead: slower, but it finishes.
 
 ## Changing it: Edit ▸ Options ▸ Performance
 

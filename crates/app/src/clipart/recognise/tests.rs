@@ -173,3 +173,57 @@ fn likelihood_follows_scale_and_bias() {
     assert!(ready.likelihood(&[0.0, 1.0], &[1.0, 0.0]) < 0.01);
     assert_eq!(one_line("a\nb   c"), "a b c");
 }
+
+/// A picture the add-on can't look at is asked about once, not again at every scan (the
+/// status bar's count went round and round): the count ends.
+#[cfg(unix)]
+#[test]
+fn a_picture_it_cannot_read_is_asked_about_once() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = folder("recognise-unreadable");
+    let library = dir.join("library");
+    std::fs::create_dir_all(&library).unwrap();
+    let file = library.join("0001.png");
+    image::RgbaImage::from_pixel(8, 8, image::Rgba([200, 10, 10, 255]))
+        .save(&file)
+        .unwrap();
+    let asked = dir.join("asked");
+    let program = dir.join("adv-lib-tag.sh");
+    std::fs::write(
+        &program,
+        format!(
+            r#"#!/bin/sh
+echo '{{"ready":true,"picture_size":32,"vector_length":2,"scale":10,"bias":-5,"threshold":0.5}}'
+while read verb rest; do
+  case "$verb" in
+    picture) echo x >> '{}'; echo '{{"error":"can not read it"}}' ;;
+    quit) exit 0 ;;
+  esac
+done
+"#,
+            asked.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let png = importable(&["png"]);
+    let mut clipart = Clipart {
+        folders: vec![library.clone()],
+        recognition: Recognition::with_program(program, dir.join("previews")),
+        ..Clipart::default()
+    };
+    let ctx = egui::Context::default();
+    // several scans (one a second)
+    let started = Instant::now();
+    while started.elapsed() < SCAN_EVERY * 4 {
+        clipart.follow_tagging(&ctx, &png);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let times = std::fs::read_to_string(&asked)
+        .unwrap_or_default()
+        .lines()
+        .count();
+    assert_eq!(times, 1, "asked about {times} times");
+    assert_eq!(clipart.tagging(), None);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

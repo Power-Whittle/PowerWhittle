@@ -133,6 +133,7 @@ pub fn registry() -> Registry {
     r.add::<cmd_text_on_a_curve::TextOnACurve>();
     r.add::<cmd_move_node::MoveNode>();
     r.add::<cmd_move_node::MoveHandle>();
+    r.add::<cmd_move_node::MoveSpan>();
     r.add::<cmd_insert_point::InsertPoint>();
     r.add::<cmd_delete_point::DeletePoint>();
     r.add::<cmd_cut_vector::CutVector>();
@@ -272,7 +273,7 @@ mod tests {
                 let safe = safe_z(&after.job);
                 for toolpath in after.toolpaths.values() {
                     checked += 1;
-                    if let Some(i) = low_rapid(&toolpath.moves, safe) {
+                    if let Some(i) = low_rapid(toolpath, &after.job) {
                         panic!(
                             "{} made a rapid across below safe Z ({safe} mm) at move {i}: {:?}",
                             command.id(),

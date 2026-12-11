@@ -117,15 +117,13 @@ fn a_recent_file_that_has_gone_is_dropped() {
 }
 
 #[test]
-fn the_clipart_library_button_opens_the_library_tab() {
+fn the_clipart_library_button_opens_the_library_window() {
     let mut h = Harness::new();
     assert!(h.available("clipart_library"));
-    // picked from a flown-out Design page, the page stays out on the Library tab
-    h.unpin(Page::Design);
-    h.open_page(Page::Design);
+    assert!(!h.library_open());
     h.pick_on_page(Page::Design, "clipart_library");
-    assert_eq!(h.design_tab(), "Library");
-    assert_ne!(h.page_shown(Page::Design), Shown::Hidden);
+    assert!(h.library_open(), "a window of its own, not a tab");
+    assert_ne!(h.design_tab(), "Library");
     assert_eq!(h.tool_label("import_cut_list"), "Import Cut List");
 }
 
@@ -757,11 +755,10 @@ fn save_anyway_is_asked_in_the_window_not_by_a_dialog_that_can_hide_behind_it() 
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Warning,
-            message: "Air cutting".to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }],
+        vec![powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            "Air cutting".to_owned(),
+        )],
     );
     // asked over the window rather than by the system (a test opening one panics)
     assert!(
@@ -792,11 +789,11 @@ fn save_anyway_counts_only_for_the_save_it_answered() {
     let form = one_file_form();
     let post = h.form_post(&form).unwrap();
     let found = |severity, message: &str| {
-        vec![powerwhittle_core::preflight::Finding {
+        vec![powerwhittle_core::preflight::Finding::new(
             severity,
-            message: message.to_owned(),
-            check: powerwhittle_core::preflight::Check::AirCutting,
-        }]
+            powerwhittle_core::preflight::Check::AirCutting,
+            message.to_owned(),
+        )]
     };
     h.given_checks_found(
         &form,
@@ -836,11 +833,10 @@ fn saving_past_an_error_ticks_each_one_and_the_files_say_so() {
     h.given_checks_found(
         &form,
         &post,
-        vec![powerwhittle_core::preflight::Finding {
-            severity: powerwhittle_core::preflight::Severity::Error,
-            message: error.to_owned(),
-            check: powerwhittle_core::preflight::Check::CanCut,
-        }],
+        vec![powerwhittle_core::preflight::Finding::error(
+            powerwhittle_core::preflight::Check::CanCut,
+            error.to_owned(),
+        )],
     );
     // asked, not refused: the error to tick on its own, and the job will not run
     assert!(h.ready_to_save(&form, false).is_none());
@@ -904,6 +900,8 @@ fn new_and_close_give_a_blank_job_and_classic_startup_flow_asks_first() {
 #[test]
 fn job_defaults_page_changes_new_jobs_once_applied() {
     let mut h = Harness::new();
+    // the explanations under the settings make the pages taller than the usual window
+    h.window = egui::vec2(1280.0, 1600.0);
     h.open_job_defaults();
     h.frame(vec![]);
     h.frame(vec![]);
@@ -1131,10 +1129,11 @@ fn save_anyway_agrees_only_to_the_problems_it_showed() {
     let mut h = ready_for_output();
     let form = one_file_form();
     let post = h.form_post(&form).unwrap();
-    let finding = |message: &str| powerwhittle_core::preflight::Finding {
-        severity: powerwhittle_core::preflight::Severity::Warning,
-        message: message.to_owned(),
-        check: powerwhittle_core::preflight::Check::AirCutting,
+    let finding = |message: &str| {
+        powerwhittle_core::preflight::Finding::warning(
+            powerwhittle_core::preflight::Check::AirCutting,
+            message.to_owned(),
+        )
     };
     h.given_checks_found(
         &form,

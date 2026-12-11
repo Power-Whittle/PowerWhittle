@@ -82,6 +82,10 @@ pub const HINTS: &[(&str, &str)] = &[
         "Move Handle: drags a curve's round handle in Node Edit to bend that span; its nodes stay put",
     ),
     (
+        "move_span",
+        "Move Span: drags a span in Node Edit to reshape it: a curve or arc bends through the pointer, a straight line moves with both its nodes",
+    ),
+    (
         "ungroup_onto_current_layer",
         "Ungroup onto Current Layer: takes the selected groups apart one level (groups and text in them come out as they were) and moves their vectors onto the layer you are working on",
     ),

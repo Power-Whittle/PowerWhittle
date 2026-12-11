@@ -11,10 +11,12 @@ use powerwhittle_bug_report::number::Number;
 use std::path::PathBuf;
 mod drill_bank;
 mod posts;
+mod setting;
 #[cfg(test)]
 use drill_bank::bank_layout;
 use drill_bank::drill_bank;
 pub use posts::*;
+pub use setting::Setting;
 
 /// The windows' share of the screen when they first open.
 /// The Machine Configuration Management window's own id (its title's hashing is egui's).
@@ -216,11 +218,13 @@ impl MachineManager {
                 return;
             };
             details(ui, machine, library, &mut self.find_firmware);
-            rotary(ui, machine);
+            Setting::Rotary.drawn(ui, |ui| rotary(ui, machine));
             limits(ui, machine);
             holder(ui, machine);
-            tool_changer(ui, machine, None);
-            bit_changes(ui, machine);
+            Setting::ToolChanger.drawn(ui, |ui| {
+                tool_changer(ui, machine, None);
+            });
+            Setting::BitChanges.drawn(ui, |ui| bit_changes(ui, machine));
             keep_out(ui, machine);
             protect(ui, machine);
             drill_bank(ui, machine);
@@ -312,6 +316,9 @@ impl MachineManager {
     }
 }
 
+/// The narrowest the Controller box gets beside the Firmware choice, points.
+const CONTROLLER_MIN: f32 = 120.0;
+
 /// Name, maker, model, controller, firmware, bed size, Z travel and 4th axis, in a framed
 /// block; no 4th axis on standard GRBL, which has none. `find_firmware`: the warning's link
 /// was clicked, so the Firmware choice is scrolled to and focused.
@@ -333,12 +340,17 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                 // the controller (board) and the firmware it runs, side by side
                 ui.label(powerwhittle_i18n::t!("Controller"));
                 ui.horizontal(|ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut machine.controller)
-                            .desired_width((ui.available_width() - 290.0).max(120.0)),
-                    );
-                    ui.label(powerwhittle_i18n::t!("Firmware"));
-                    firmware(ui, machine, find_firmware);
+                    // laid out from the right, the box taking what is left: a width guessed
+                    // for the firmware is too small at a large text size, and the row then
+                    // widens the window a little more every frame
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        firmware(ui, machine, find_firmware);
+                        ui.label(powerwhittle_i18n::t!("Firmware"));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut machine.controller)
+                                .desired_width(ui.available_width().max(CONTROLLER_MIN)),
+                        );
+                    });
                 });
                 ui.end_row();
                 let (per, unit) = if machine.inches {
@@ -346,15 +358,17 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                 } else {
                     (1.0, " mm")
                 };
-                for (label, value) in [
-                    ("Width", &mut machine.width),
-                    ("Height", &mut machine.height),
-                    ("Z travel", &mut machine.depth),
-                ] {
-                    ui.label(label);
-                    measure(ui, label, value, per, unit);
+                let row = |ui: &mut egui::Ui, label: &str, value: &mut f64| {
+                    let named = ui.label(label).rect;
+                    let boxed = ui.scope(|ui| measure(ui, label, value, per, unit));
                     ui.end_row();
-                }
+                    named.union(boxed.response.rect)
+                };
+                let width = row(ui, "Width", &mut machine.width);
+                let height = row(ui, "Height", &mut machine.height);
+                Setting::Bed.note(ui, width.union(height));
+                let travel = row(ui, "Z travel", &mut machine.depth);
+                Setting::ZTravel.note(ui, travel);
                 ui.label(powerwhittle_i18n::t!("Units"));
                 ui.horizontal(|ui| {
                     ui.radio_value(&mut machine.inches, false, powerwhittle_i18n::t!("mm"));
@@ -432,6 +446,7 @@ fn firmware(ui: &mut egui::Ui, machine: &mut Machine, find: &mut bool) {
          standard GRBL has none. Not picked, it is read from Controller, and taken for standard \
          GRBL when Controller does not name one"
     ));
+    Setting::Firmware.note(ui, response.rect);
     if std::mem::take(find) {
         response.scroll_to_me(Some(egui::Align::Center));
         response.request_focus();
@@ -509,19 +524,71 @@ fn limits(ui: &mut egui::Ui, machine: &mut Machine) {
                     machine.junction_deviation = shown * per;
                 }
                 ui.end_row();
-                ui.label(powerwhittle_i18n::t!("Spindle"));
+                let mut place = ui
+                    .label(powerwhittle_i18n::t!("Spindle"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
+                        "The spindle's slowest and fastest speed. Feeds by material keep \
+                         every speed they give between them; 0 is not given (10,000 to \
+                         24,000 rpm is then assumed)"
+                    ))
+                    .rect;
                 for (end, value) in ["slowest", "fastest"].into_iter().zip(&mut machine.spindle) {
-                    ui.add(
+                    let speed = ui.add(
                         Number::new(value)
                             .speed(100.0)
                             .range(0.0..=f64::MAX)
                             .suffix(" rpm")
                             .name(format!("Spindle {end}")),
                     );
+                    place = place.union(speed.rect);
                 }
+                Setting::Spindle.note(ui, place);
                 ui.end_row();
+                spindle_power(ui, machine);
             });
     });
+}
+
+/// The spindle's power and the speed it gives it at, in the Limits grid: feeds by material
+/// lower the depth per pass when a cut needs more. 0 is not given.
+fn spindle_power(ui: &mut egui::Ui, machine: &mut Machine) {
+    ui.label(powerwhittle_i18n::t!("Spindle power"))
+        .on_hover_hint(powerwhittle_i18n::t!(
+            "On the spindle's label or in its manual (a router's input watts are more than \
+             it gives). Feeds by material take less depth per pass when a cut needs more \
+             power than this; 0 is not given (0.5 kW is then assumed). Power seldom limits \
+             cuts in wood"
+        ));
+    ui.add(
+        Number::new(&mut machine.spindle_kw)
+            .speed(0.05)
+            .range(0.0..=f64::MAX)
+            .max_decimals(2)
+            .suffix(" kW")
+            .name("Spindle power"),
+    );
+    ui.weak(powerwhittle_i18n::tr!(
+        "machines-spindle-hp",
+        hp = format!(
+            "{:.2}",
+            machine.spindle_kw * powerwhittle_core::feeds_speeds::HP_PER_KW
+        )
+    ));
+    ui.end_row();
+    ui.label(powerwhittle_i18n::t!("Rated speed"))
+        .on_hover_hint(powerwhittle_i18n::t!(
+            "The speed the spindle gives its full power at (often its fastest, or 24,000 rpm \
+             for a water-cooled spindle). Slower than this it gives less; 0 is not given (its \
+             fastest speed is then used)"
+        ));
+    ui.add(
+        Number::new(&mut machine.rated_rpm)
+            .speed(100.0)
+            .range(0.0..=f64::MAX)
+            .suffix(" rpm")
+            .name("Rated speed"),
+    );
+    ui.end_row();
 }
 
 /// What holds the bits: the collet nut and the spindle above it, which the checks before
@@ -621,6 +688,7 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
     egui::CollapsingHeader::new(summary)
         .id_salt("machine_rotary")
         .default_open(!axis.centre_set)
+        .open(Setting::Rotary.unfolded(ui))
         .show(ui, |ui| {
             ui.weak(powerwhittle_i18n::t!(
                 "Where the rotary sits and which way it turns. Rotary jobs cut round its \
@@ -983,6 +1051,7 @@ fn bit_changes(ui: &mut egui::Ui, machine: &mut Machine) {
         grouped = grouped
     ))
     .id_salt("bit_changes")
+    .open(Setting::BitChanges.unfolded(ui))
     .show(ui, |ui| {
         if machine.slots.is_empty() {
             hand_changes(ui, machine);

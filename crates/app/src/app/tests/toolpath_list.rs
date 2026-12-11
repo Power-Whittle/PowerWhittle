@@ -692,6 +692,13 @@ fn the_advanced_rotary_hint_opens_options_with_the_setting_ringed() {
     h.frame(vec![]);
     assert!(h.options_window_open());
     assert!(crate::marks::spotlit(&h.ctx, "field:advanced_rotary"));
+    // further down the page now: scrolled to, which slides over a few frames
+    for _ in 0..10 {
+        if h.text_at("Advanced rotary mode").is_some() {
+            break;
+        }
+        h.frame(vec![]);
+    }
     assert!(h.text_at("Advanced rotary mode").is_some(), "on its page");
     // Options opened the usual way rings nothing
     h.close_options_window();

@@ -6,13 +6,14 @@
 #   scripts/release-commit untagged [REF]  one "VERSION SHA" line for each version on REF's line
 #                                          newer than its last tagged one, oldest first; nothing
 #                                          when all are tagged
-# .github/workflows/release-tag.yml tags each untagged version vVERSION on its commit.
+# .github/workflows/release-tag.yml tags each untagged version on its commit, as
+# scripts/release-tag names it (Release N: release-N).
 set -euo pipefail
 
 version_at() {
   git show "$1:Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1
 }
-tagged() { git rev-parse -q --verify "refs/tags/v$1" >/dev/null; }
+tagged() { "$(dirname "$0")/release-tag" tagged "$1"; }
 
 # Walks REF's first-parent line back, printing "VERSION SHA" for each version it passes (newest
 # first) and stopping after the first one, or at a tagged one when $1 is "untagged".

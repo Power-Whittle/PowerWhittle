@@ -638,8 +638,11 @@ fn the_starter_tools_have_a_surfacing_bit_that_cuts_flat_and_steps_over_wide() {
     );
 }
 
+/// Feeds and speeds by material: a feed is never taken from another material's, so a bit's
+/// data for one wood no longer cuts another (feeds for it are worked out instead, in
+/// `material_library`); data saved under a material's own name still wins.
 #[test]
-fn a_material_without_data_of_its_own_cuts_with_its_class_s() {
+fn a_material_without_data_of_its_own_never_cuts_with_another_s() {
     use powerwhittle_core::toolpath::{CuttingData, Tool};
     let data = |material: &str, feed_rate| CuttingData {
         material: material.into(),
@@ -660,20 +663,14 @@ fn a_material_without_data_of_its_own_cuts_with_its_class_s() {
         ..Tool::default()
     };
     let feed = |m: &str| tool.for_material(m).feed_rate;
-    assert_eq!(feed("Maple"), 1500.0, "another hardwood's data");
-    assert_eq!(feed("Pine"), 2500.0, "its own first");
-    assert_eq!(
-        feed("Cedar"),
-        2000.0,
-        "the class's own data before another member's"
-    );
-    assert_eq!(
-        feed("Aluminium"),
-        1000.0,
-        "no data for its class: the default"
-    );
+    assert_eq!(feed("Maple"), 1000.0, "not another hardwood's data");
+    assert_eq!(feed("Pine"), 2500.0, "its own");
+    assert_eq!(feed("Cedar"), 1000.0, "not the old class's data");
+    assert_eq!(feed("Softwoods"), 2000.0, "data under that very name");
+    assert_eq!(feed("Aluminium"), 1000.0, "the default");
     assert_eq!(tool.cutting("Maple").material, "Maple");
-    assert!(!tool.has_data_for("Walnut"), "borrowed, not its own");
+    assert_eq!(tool.cutting("Maple").feed_rate, 1000.0);
+    assert!(!tool.has_data_for("Walnut"));
 }
 
 #[test]

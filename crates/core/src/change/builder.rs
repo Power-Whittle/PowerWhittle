@@ -192,8 +192,7 @@ impl ChangeBuilder<'_> {
     /// `toolpath` as it enters the document: routed round the keep-out zones, then every
     /// sideways rapid lifted to safe Z ([`crate::retract`]), whichever tool made it.
     fn made_safe(&self, toolpath: Toolpath) -> Toolpath {
-        let safe = crate::retract::safe_z(&self.doc.job);
-        crate::retract::retracted(self.kept_out(toolpath), safe)
+        crate::retract::retracted(self.kept_out(toolpath), &self.doc.job)
     }
 
     /// `toolpath` with its rapids routed round the keep-out zones (a laser's with the laser
@@ -760,6 +759,13 @@ impl ChangeBuilder<'_> {
         if self.doc.variables != after {
             let before = self.doc.variables.clone();
             self.edits.push(Edit::SetVariables { before, after });
+        }
+    }
+
+    pub fn set_variable_sums(&mut self, after: BTreeMap<String, String>) {
+        if self.doc.variable_sums != after {
+            let before = self.doc.variable_sums.clone();
+            self.edits.push(Edit::SetVariableSums { before, after });
         }
     }
 

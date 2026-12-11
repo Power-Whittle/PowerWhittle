@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-10
 see-also: checks_before_cutting
 ---
 
@@ -20,7 +20,7 @@ or the size it used to be.
 
 ## How to fix it
 
-Press **Toolpaths ▸ Recalculate All Toolpaths**, or open the toolpath and press
-**Calculate**.
+Press **Recalculate** under the warning: that toolpath is made again and the checks run
+again. For every toolpath at once, press **Toolpaths ▸ Recalculate All Toolpaths**.
 
 See also [Checks before cutting](help:checks_before_cutting).

@@ -2,8 +2,8 @@
 //! toolpath keeps its own copy of its bit's shape: this check finds where a name stands for
 //! two shapes, so a toolpath is never cut with a bit it was not made for.
 
-use super::{Check, Finding};
-use crate::document::Units;
+use super::{Check, Finding, Place};
+use crate::document::{EntityId, Units};
 use crate::toolpath::Toolpath;
 
 /// Each toolpath's bit against the Bit Library's of the same name (a tool changer holder
@@ -11,12 +11,13 @@ use crate::toolpath::Toolpath;
 /// not a shape (no bit change is written between them).
 pub(super) fn check(
     toolpaths: &[&Toolpath],
+    ids: &[Option<EntityId>],
     limits: &super::Limits,
     units: Units,
     found: &mut Vec<Finding>,
 ) {
     if let Some(library) = &limits.library {
-        for toolpath in toolpaths {
+        for (toolpath, &id) in toolpaths.iter().zip(ids) {
             let tool = &toolpath.tool;
             let Some(listed) = library.get(&tool.name) else {
                 continue;
@@ -30,7 +31,7 @@ pub(super) fn check(
                 .map(|i| i + 1);
             let (name, bit) = (&toolpath.name, &tool.name);
             let differ = in_each(&differences, "here", "in the library");
-            found.push(match held {
+            let differs = match held {
                 Some(slot) => Finding::error(
                     Check::BitShapes,
                     format!(
@@ -50,12 +51,13 @@ pub(super) fn check(
                          press Calculate"
                     ),
                 ),
-            });
+            };
+            found.push(differs.about(id));
         }
     }
     // the first toolpath with each name's shape, then any other shape of that name
     let mut seen: Vec<&Toolpath> = vec![];
-    for toolpath in toolpaths {
+    for (toolpath, &id) in toolpaths.iter().zip(ids) {
         let tool = &toolpath.tool;
         let Some(first) = seen.iter().find(|t| t.tool.name == tool.name) else {
             seen.push(toolpath);
@@ -65,7 +67,7 @@ pub(super) fn check(
         if differences.is_empty() {
             continue;
         }
-        found.push(Finding::error(
+        let shared = Finding::error(
             Check::BitShapes,
             format!(
                 "{} and {} cut with two different bits both called {} ({}). Bits \
@@ -82,7 +84,9 @@ pub(super) fn check(
                     &format!("in {}", toolpath.name)
                 ),
             ),
-        ));
+        );
+        // given another name in the Bit Library first, then picked again
+        found.push(shared.about(id).at(&[Place::BitLibrary, Place::Bit]));
     }
 }
 

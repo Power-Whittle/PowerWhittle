@@ -30,10 +30,11 @@ env:
 
 jobs:
   build:
-    # a release's Builds (Linux) run is on its v* tag; only a finished one has the files
+    # a release's Builds (Linux) run is on its release tag; only a finished one has the files
     if: >-
       vars.PUBLISH_LINUX_REPOS == 'true' && (github.event_name == 'workflow_dispatch'
-      || (startsWith(github.event.workflow_run.head_branch, 'v')
+      || ((startsWith(github.event.workflow_run.head_branch, 'release-')
+           || startsWith(github.event.workflow_run.head_branch, 'v'))
           && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     steps:

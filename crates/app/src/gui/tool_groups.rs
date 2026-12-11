@@ -21,6 +21,9 @@ pub(super) fn drawing_groups() -> Vec<ToolGroup> {
                 "setup_material",
                 // the job's notes are kept with its files
                 "notes",
+                // the Library, always a click away (Matthew, 2026-12-06); also under Import with
+                // the other ways in
+                "clipart_library",
             ],
         ),
         // every way to bring something into the job, on the Import sub-tab, rather

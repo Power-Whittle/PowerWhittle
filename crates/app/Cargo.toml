@@ -12,6 +12,7 @@ powerwhittle-env.workspace = true
 base64.workspace = true
 chrono.workspace = true
 powerwhittle-core.workspace = true
+powerwhittle-priority.workspace = true
 powerwhittle-border-tile.workspace = true
 keyring = { version = "3.6", features = ["apple-native", "windows-native", "async-secret-service", "async-io", "crypto-rust"] }
 powerwhittle-vtdb = { path = "../vtdb" }

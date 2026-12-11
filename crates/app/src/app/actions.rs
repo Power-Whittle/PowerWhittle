@@ -135,6 +135,7 @@ impl CutCraftApp {
             machine_window: None,
             first_run: None,
             layout_question: None,
+            new_settings: None,
             post_window: None,
             tools: ToolDatabase::starter(),
             tools_file: super::library_file::LibraryFile::default(),
@@ -210,6 +211,8 @@ impl CutCraftApp {
             menu_at: None,
             guide_props: None,
             tool_changer_window: false,
+            went_to: None,
+            variables_window: None,
             fit_import: None,
             measure_rows: Vec::new(),
             display: crate::display::Display::default(),
@@ -393,6 +396,11 @@ impl CutCraftApp {
             } else if let Err(e) = self.apply(command, &params) {
                 self.status.set_message(&e);
             }
+            return;
+        }
+        // its spreadsheet rather than a form down the side
+        if id == "document_variables" {
+            self.open_variables();
             return;
         }
         if let Some(action) = built_ins::get(id) {

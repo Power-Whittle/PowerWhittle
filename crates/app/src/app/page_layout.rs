@@ -280,7 +280,6 @@ impl CutCraftApp {
                         }
                     }
                     "Sheets" => self.sheets_panel(ui),
-                    "Library" => self.clipart_panel(ui),
                     "Layers" => self.layers_panel(ui),
                     "Components" => self.component_list(ui),
                     tab => {

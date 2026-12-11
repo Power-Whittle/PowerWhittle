@@ -147,7 +147,7 @@ to the release: whichever finishes first publishes it, and the others add to it 
 finish, so one that fails or waits for a runner holds back none of the others. A computer
 that finishes after a newer release is already out adds nothing to the older one: that
 version is skipped for it, and it ships with the newer one. So Linux, Windows and macOS can
-each be on a different version for a while. Nobody pushes tags by hand, and a `v*` tag is never moved or deleted (see
+each be on a different version for a while. Nobody pushes tags by hand, and a release tag is never moved or deleted (see
 "Repository protection").
 
 Afterwards, `git pull` and push `main` and the new tag to the Gitea mirror too
@@ -165,11 +165,14 @@ Release → Run workflow). By hand, to cut a release:
 
 2. Move to the next release. Releases are numbered 1, 2, 3 with no dots, and that number is
    all people see ("Release 2"). Cargo needs a semver version inside, so Release N is stored
-   as `N.0.0` and tagged `vN.0.0`; only the first number ever moves. Copies from before
-   release numbers (0.7.10 and older) read that tag to find the new release.
+   as `N.0.0`; only the first number ever moves. The release is tagged `release-N`, and its
+   download files are named the same way (`powerwhittle-release-3-windows-x86_64.zip`), so
+   no dotted number shows on the Releases page (`scripts/release-tag`; Release 1 and 2 were
+   tagged `v1.0.0` and `v2.0.0`). Copies on 0.x, and Release 1 and 2, only look for `v`
+   tags, so they are not offered Release 3 or later: their users download it by hand.
 
    ```bash
-   scripts/release-version          # 1.0.0 -> 2.0.0: Release 1 -> Release 2
+   scripts/release-version          # 2.0.0 -> 3.0.0: Release 2 -> Release 3
    ```
 
    A copy that is not a release names itself after the release it is heading toward, with the
@@ -205,22 +208,23 @@ Release → Run workflow). By hand, to cut a release:
    Commit the files on a branch and open a pull request titled `chore: release 2`:
 
    ```bash
-   git switch -c release-2
+   git switch -c cut-release-2   # not release-2: that is the release's tag
    git add Cargo.toml Cargo.lock crates/app/whats-new.md docs/screenshots  # if retaken
    git commit -m "Release 2"
-   git push -u origin release-2
+   git push -u origin cut-release-2
    gh pr create --title "chore: release 2" --body "Release 2"
    ```
 
-6. When CI is green, merge it. **Release tag** tags v2.0.0 on the merge and starts
+6. When CI is green, merge it. **Release tag** tags release-2 on the merge and starts
    **Builds (Linux)** (`.tar.gz`, AppImage, Flatpak, `.deb`, `.rpm`), **Builds (Windows)**
    (`.zip`) and **Builds (macOS)** (DMG). Each signs its files and adds them to the release on
    GitHub's Releases page, titled "PowerWhittle Release 2", as soon as it is done. Watch with `gh run list --limit 6`.
 
    Installed copies are offered the new version only once their own computer's signed file is
-   on the release (the updater reads the newest few releases and takes the newest that has
-   it), so a release that has Linux's files but not yet Windows's is invisible to Windows
-   copies until Windows's arrive.
+   on the release: the updater asks GitHub for its latest release and compares release
+   numbers (any 0.x version counts as Release -1, older than every release), so a release
+   that has Linux's files but not yet Windows's leaves Windows copies told they are up to date
+   until Windows's arrive.
 
 7. Build the same version locally (see "Build and run locally").
 
@@ -234,7 +238,7 @@ Two rulesets (Settings → Rules → Rulesets) guard the GitHub repository:
   a Mac-only failure doesn't hold back a merge. No review is required. Nobody bypasses it, admins included, except deploy
   keys (none is set up, and nothing needs one). To override in an emergency, set the ruleset
   to Disabled and back to Active afterwards.
-- **Protect release tags**: a `v*` tag can't be deleted or moved once it exists. New tags can
+- **Protect release tags**: a `release-*` or `v*` tag can't be deleted or moved once it exists. New tags can
   still be made, which is how **Release tag** makes them with the workflow's own token. Keep
   "Restrict creations" off in this ruleset, or Release tag can't tag.
 

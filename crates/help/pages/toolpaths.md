@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-01
-see-also: preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
+reviewed: 2026-12-10
+see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
 # Toolpaths
@@ -196,7 +196,7 @@ change in Job Setup to the material's size, thickness or place clears the previe
 3D view shows the new block and the next Preview cuts into that. In the 3D view,
 double-click a piece the preview has cut right free (a part, or the waste round it) to take
 it away and see what is left, solid from every side; Undo Last Preview brings it back. A cut
-right through the material shows as a gap you can see through, not a floor. Where nothing is cut free
+right through the material shows as a gap you can see through, not a floor, whatever the thickness (3/4" or 19 mm). Where nothing is cut free
 (uncut material, a pocket, a part held by tabs), even after another piece was taken, a
 double-click selects a component or fits the view as usual. Going back starts from the nearest point saved
 while it played, so it is quick once played through. A jump is cut across the
@@ -278,13 +278,22 @@ Its Materials Library… button keeps your changes first, as Apply does; when th
 or materials it asks first, as Cancel could not bring those back afterwards (a bit only
 renamed is not counted).
 
-Which material a toolpath's feeds are for: name the material on each layer (Layer Properties
-▸ Material) and in [Job Setup](help:job_setup) ▸ Material. A toolpath cuts with its bit's
-feeds for the hardest material its vectors are on. A vector on a layer that names no material
-counts as the hardest class (Hard Metals), even when Job Setup names one, so a forgotten
-layer cuts slowly rather than too fast. A toolpath over no vectors (over the 3D model) uses
-Job Setup's material, or the hardest class if that is empty. A job where no layer or sheet
-names a material keeps cutting with the Bit Library's active material, as before.
+Which material a toolpath's feeds are for: name the board once in
+[Job Setup](help:job_setup) ▸ Material, and every layer uses it. Only a layer cut from
+something else needs a material of its own ([Layer Properties](help:layer_properties) ▸
+Material). A toolpath's feeds, spindle speed and depth per pass are worked out for the
+materials its vectors are on, the slowest of them taken: see
+[Feeds and speeds by material](help:feeds_and_speeds). A toolpath over no vectors (over the
+3D model) uses Job Setup's material. With Job Setup left empty, a vector on a layer that
+names no material keeps the bit's own feeds. A job where no layer or sheet names a material
+keeps cutting with the Bit Library's active material, as before.
+
+The line under the form's bit says which material its feeds are for. In orange, the material
+isn't known: press **Pick Material…** beside it. While the form is open, the feeds follow the
+vectors you pick, their material and the stepover. A toolpath opened with **Edit Toolpath**
+keeps the feeds it was made with until you press **Use These Feeds**. Once it is calculated and
+cut, the buttons under **How did it cut?** tune the bit for that material:
+see [Tell it how it cut](help:feeds_and_speeds).
 
 Toolpaths ▸ Clearing Settings (or Clearing Settings… in a Pocket or Profile form's Cutting
 window) sets how the light-cut clearing styles cut, for the whole job. It is saved with the

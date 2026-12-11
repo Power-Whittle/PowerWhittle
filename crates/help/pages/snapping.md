@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-09
 see-also: guide_lines, constraints, settings, draw_polyline, keyboard_shortcuts
 icon: snapping/grid_snapping_on.png
 ---
@@ -38,6 +38,10 @@ says what it means, such as "halfway along a line or curve".
 - To place a point **freely**, hold **Ctrl** while you click or drag. Snapping is off
   while Ctrl is held. With every kind of snapping turned off, Ctrl does the opposite: it
   snaps as the starting choices do, while it is held.
+- **Intersection** finds where lines, arcs and curves cross, two shapes or one shape
+  crossing itself. Where one line ends on another, that's its **End**. Two curves lying
+  along each other, such as a curve drawn twice, don't cross anywhere, so they don't
+  snap.
 - **Nearest** starts off because it catches the pointer anywhere along a line, so points
   land a hair from where you meant. Turn it on when you want a point *on* a line but not at
   any particular spot.
@@ -56,7 +60,14 @@ stays joined to that corner. Each tied point shows a small blue mark.
 Every snap on a shape can keep its point: an Intersection follows the crossing, a Nearest
 point stays the same share of the way along its line, and an Extension point stays the same
 distance past the end. A snap that would clash with a point already kept still places the
-point but doesn't keep it; the status bar says why. See
+point but doesn't keep it; the status bar says why.
+
+Stretch a circle into an ellipse (a corner dragged without Shift) and the points tied to
+its centre or its quarter points stay tied, to the ellipse's middle and ends. Points along
+its edge, touching it, or tied to be as big round as it are let go, since an ellipse has no
+one radius. Hold **Shift** while you drag to keep it a circle.
+
+See
 [Constraints](help:constraints) for the rules that keep shapes level, parallel, equal
 and more, and for **first come, first stay**.
 
@@ -90,7 +101,9 @@ At the top right of the 2D view:
   **Tangent**, **Perpendicular** and **Extension** (see the table above). The snap bar has
   the same ticks.
 - **Smart snapping**: lines the pointer up with the snap points, across or up and down,
-  when none is near.
+  when none is near. The point it lines up with lights up as a small green square, with a
+  dashed green line from it to the pointer, so you can see what your point is level with or
+  straight above.
 - **Auto Constrain**: keeps a snapped point tied to what it snapped to (see above).
 - **Snapping radius**: how near, in screen pixels, the pointer must come to a point to snap
   to it. Raise it if snapping is hard to catch, lower it if points jump about.
