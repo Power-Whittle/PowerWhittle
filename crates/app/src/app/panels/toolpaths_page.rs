@@ -863,15 +863,18 @@ impl CutCraftApp {
             |ui| {
                 ui.set_height(row);
                 // the version, at the far right, as Help ▸ About gives it; right-click it to
-                // check for a newer one
-                let version = ui
-                    .weak(powerwhittle_build_name::this_name())
-                    .interact(egui::Sense::click())
-                    .on_hover_hint(tr!("panels-cut-craft-s-version-help"));
-                if let Some(action) = self.popup(&version, gui::version_menu) {
-                    self.invoke(ui.ctx(), &action);
+                // check for a newer one; left out of a tutorial's video, which is watched long
+                // after the build it was made with
+                if self.tutorial.is_none() {
+                    let version = ui
+                        .weak(powerwhittle_build_name::this_name())
+                        .interact(egui::Sense::click())
+                        .on_hover_hint(tr!("panels-cut-craft-s-version-help"));
+                    if let Some(action) = self.popup(&version, gui::version_menu) {
+                        self.invoke(ui.ctx(), &action);
+                    }
+                    ui.separator();
                 }
-                ui.separator();
                 // the Web API's state, once it is switched on, in a slot of its own width
                 if self.web_api_indicator(ui) {
                     ui.separator();

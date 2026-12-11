@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::app::help_pictures::{Mark, where_is};
-use crate::app::tutorials::{Beat, LAYOUT, TUTORIALS, pointer, start, tutorial};
+use crate::app::tutorials::{Beat, Capture, LAYOUT, TUTORIALS, pointer, start, tutorial};
 
 /// The app ready for a tutorial, as `take_pictures` leaves it.
 fn ready() -> Harness {
@@ -96,4 +96,33 @@ fn the_overview_previews_and_saves_the_toolpaths_it_makes() {
     assert_eq!(h.app.doc.toolpaths.len(), 2);
     assert!(h.app.preview.material.is_some(), "cut into the material");
     assert!(h.app.available("save_toolpaths"), "ready to press");
+}
+
+#[test]
+fn no_tutorial_beat_shows_the_coarse_preview_warning() {
+    for tutorial in TUTORIALS {
+        let mut h = ready();
+        for beat in tutorial.beats {
+            play(&mut h, beat);
+            let warned: Vec<_> = (h.texts().into_iter())
+                .filter(|t| t.contains("Coarse preview"))
+                .collect();
+            assert!(warned.is_empty(), "{}: {warned:?}", beat.id);
+        }
+    }
+}
+
+#[test]
+fn a_capture_leaves_the_build_name_out_of_the_status_bar() {
+    let name = powerwhittle_build_name::this_name();
+    let mut h = ready();
+    h.frame(vec![]);
+    assert!(
+        h.texts().contains(&name),
+        "{name} is there for everyone else"
+    );
+    let overview = tutorial("overview").expect("the overview");
+    h.app.tutorial = Some(Capture::new(&h.ctx, overview, std::path::PathBuf::new()));
+    h.frame(vec![]);
+    assert!(!h.texts().contains(&name), "{name}");
 }

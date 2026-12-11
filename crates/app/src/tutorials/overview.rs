@@ -155,6 +155,9 @@ fn drawn(app: &mut CutCraftApp, ctx: &egui::Context) {
 fn toolpaths_page(app: &mut CutCraftApp) {
     on_ribbon_tab(app, "Toolpaths");
     app.show_inspector_tab("Toolpaths");
+    // a setting this board's size can reach, so no red note says the preview is coarser than
+    // asked, which an overview has no room to explain
+    app.display.detail = 0;
 }
 
 /// The circle pocketed and the rectangle cut out, the toolpaths listed.
