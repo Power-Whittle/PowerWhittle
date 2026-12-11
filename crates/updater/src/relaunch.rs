@@ -8,14 +8,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Where the new `AppImage` goes: under the release's own name when the old file's name
-/// carries the running version (`CutCraft-0.6.13-x86_64.AppImage` becomes
-/// `CutCraft-0.6.14-x86_64.AppImage`, so the name never lies), else over the old file, a
-/// name the user chose (`CutCraft.AppImage`).
+/// carries the running release (`PowerWhittle-release-3-x86_64.AppImage` becomes
+/// `PowerWhittle-release-4-x86_64.AppImage`, and the older `CutCraft-0.6.13-x86_64.AppImage`
+/// its release's name, so the name never lies), else over the old file, a name the user
+/// chose (`PowerWhittle.AppImage`).
 pub fn appimage_destination(file: &Path, current: &semver::Version, asset_name: &str) -> PathBuf {
+    let release = format!("-release-{}-", current.major);
     let named_for_version = file
         .file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(|n| n.contains(&current.to_string()));
+        .is_some_and(|n| n.contains(&current.to_string()) || n.contains(&release));
     if named_for_version && file.file_name() != Some(asset_name.as_ref()) {
         file.with_file_name(asset_name)
     } else {
@@ -153,6 +155,36 @@ mod tests {
         assert_eq!(
             appimage_destination(older, &v("0.6.13"), "CutCraft-0.6.14-x86_64.AppImage"),
             older
+        );
+        // a release-named AppImage takes the next release's name
+        let release = Path::new("/a/PowerWhittle-release-3-x86_64.AppImage");
+        assert_eq!(
+            appimage_destination(
+                release,
+                &v("3.0.0"),
+                "PowerWhittle-release-4-x86_64.AppImage"
+            ),
+            Path::new("/a/PowerWhittle-release-4-x86_64.AppImage")
+        );
+        // and so does one named the old way, with the dotted number
+        let dotted = Path::new("/a/PowerWhittle-2.0.0-x86_64.AppImage");
+        assert_eq!(
+            appimage_destination(
+                dotted,
+                &v("2.0.0"),
+                "PowerWhittle-release-3-x86_64.AppImage"
+            ),
+            Path::new("/a/PowerWhittle-release-3-x86_64.AppImage")
+        );
+        // Release 3 is not Release 30
+        let thirty = Path::new("/a/PowerWhittle-release-30-x86_64.AppImage");
+        assert_eq!(
+            appimage_destination(
+                thirty,
+                &v("3.0.0"),
+                "PowerWhittle-release-4-x86_64.AppImage"
+            ),
+            thirty
         );
     }
 

@@ -7,8 +7,8 @@
 #   scripts/publish-release TAG DIR      (GH_TOKEN and GITHUB_REPOSITORY from the workflow)
 #
 # Signatures go up before the files they sign, so a file is never on the release without
-# its .minisig. The updater (crates/updater) offers a computer a release only once that
-# computer's own file and signature are both there; until then it offers the one before.
+# its .minisig. The updater (crates/updater) offers a computer the newest release only once
+# that computer's own file and signature are both there; until then it says it is up to date.
 #
 # A computer whose builds finish after a newer release is already out adds nothing to the
 # older one: that version is skipped for it, and it ships with the newer release when its
@@ -18,14 +18,18 @@ tag=${1:?usage: scripts/publish-release TAG DIR}
 dir=${2:?usage: scripts/publish-release TAG DIR}
 repo=(-R "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}")
 
-# Release N is tagged vN.0.0 (crates/build-name); its title says "Release N". A tag from before
-# release numbers keeps its own name.
+# Release N is tagged release-N (scripts/release-tag; Release 1 and 2 were vN.0.0); its title
+# says "Release N". A tag from before release numbers keeps its own name.
 release_title() {
-  if [[ $1 =~ ^v([1-9][0-9]*)\.0\.0$ ]]; then
+  if [[ $1 =~ ^release-([1-9][0-9]*)$ || $1 =~ ^v([1-9][0-9]*)\.0\.0$ ]]; then
     echo "Release ${BASH_REMATCH[1]}"
   else
     echo "$1"
   fi
+}
+# the version a release tag is for, so release-N and vX.Y.Z tags sort together; empty for others
+version_of() {
+  "$(dirname "$0")/release-tag" version "$1" 2>/dev/null || true
 }
 
 shopt -s nullglob
@@ -44,11 +48,13 @@ for f in "${files[@]}"; do
   fi
 done
 
-# newer: a published (not draft) release whose vX.Y.Z sorts after this one
+# newer: a published (not draft) release whose version sorts after this one
+this=$(version_of "$tag")
 newer=""
 while read -r other; do
-  [[ $other =~ ^v[0-9]+(\.[0-9]+)*$ && $other != "$tag" ]] || continue
-  if [[ $(printf '%s\n%s\n' "$tag" "$other" | sort -V | tail -1) == "$other" ]]; then
+  v=$(version_of "$other")
+  [[ -n $this && -n $v && $other != "$tag" && $v != "$this" ]] || continue
+  if [[ $(printf '%s\n%s\n' "$this" "$v" | sort -V | tail -1) == "$v" ]]; then
     newer=$other
     break
   fi

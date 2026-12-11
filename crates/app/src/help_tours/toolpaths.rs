@@ -217,12 +217,14 @@ pub(super) const TOURS: &[Tour] = &[
                           some panel machines. Draw a circle for each hole and select them.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
+                    fitted(app, Needs::DrillBank);
                     holes(app);
                 },
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Toolpaths page, press **Drill Bank** (under Holes).",
+                caption: "On the Toolpaths page, press **Drill Bank** (under Holes). It shows \
+                          once the machine's **Drill Bank** is set up in Machine Configuration.",
                 setup: |app, _| app.pages.set_pinned(Page::Toolpaths, true),
                 mark: Mark::At("tool:drill_bank_toolpath"),
             },

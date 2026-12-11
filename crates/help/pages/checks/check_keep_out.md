@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-10
 see-also: checks_before_cutting, protect_the_machine
 ---
 
@@ -20,6 +20,11 @@ Keep-out zones mark clamps, screws and anything else the bit must never touch. A
 that hits a clamp breaks, and can throw the clamp or the work.
 
 ## How to fix it
+
+Press **Go to keep-out zone** under the problem: the toolpath is picked and the clamp it cuts
+into is lit up, in the 2D and 3D views.
+
+![The toolpath picked and the clamp it cuts into lit](pictures/checks/go-to-clamp.png)
 
 Move the part or the zone, then recalculate the toolpath. To have toolpaths lift over
 the zones and leave what is under them uncut, tick **Edit ▸ Options ▸ Toolpath Settings ▸

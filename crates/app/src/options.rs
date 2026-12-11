@@ -22,6 +22,8 @@ mod yagni;
 pub use yagni::*;
 mod library;
 pub use library::*;
+mod feeds;
+pub use feeds::*;
 mod modules;
 pub use modules::*;
 
@@ -56,6 +58,12 @@ pub struct Options {
     #[serde(default)]
     #[schemars(title = "Job Defaults", extend("x-section" = true))]
     pub job_defaults: JobDefaults,
+    /// What feeds and speeds by material are worked out from, and what they give for a bit
+    /// and a material: the numbers of the Materials Library, each bit and the machine, in one
+    /// place.
+    #[serde(default)]
+    #[schemars(title = "Feeds and Speeds", extend("x-section" = true))]
+    pub feeds: Feeds,
     #[serde(default)]
     #[schemars(title = "Confirmation Choices", extend("x-section" = true))]
     pub confirmations: Confirmations,
@@ -131,6 +139,12 @@ pub struct Options {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[schemars(skip)]
     pub first_run_done: bool,
+    /// Every setting this computer has had, as `page.setting`: any in the Options window not
+    /// among them is new since, offered at start ([`crate::app`]'s New Settings window).
+    /// Empty until the first start that keeps them, which marks them all.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[schemars(skip)]
+    pub settings_seen: Vec<String>,
     /// Whether the window layout question was answered (or closed), in first-time setup or
     /// once after updating to a version that asks it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -199,6 +213,12 @@ pub struct Options {
     )]
     #[schemars(skip)]
     pub canvas_toolpaths: crate::bars::Place,
+    /// Node Edit's Keep Bezier Tangency (right-click a node): dragging a curve's handle or span
+    /// at a smooth node turns the handle across the node to stay in line. On to start with,
+    /// and for options saved before it was there.
+    #[serde(default = "on")]
+    #[schemars(skip)]
+    pub keep_bezier_tangency: bool,
 }
 
 /// Each tool page's favourite tools (and whole groups, as `group:<name>`), in the order
@@ -324,6 +344,7 @@ impl Default for Options {
                 show_tips_at_startup: true,
             },
             job_defaults: JobDefaults::default(),
+            feeds: Feeds::default(),
             confirmations: Confirmations::default(),
             snapping: powerwhittle_core::snap::SnapOptions::default(),
             job_sheet: fmt_create_job_sheet::Style::default(),
@@ -344,6 +365,7 @@ impl Default for Options {
             web_api: WebApi::default(),
             default_job: None,
             first_run_done: false,
+            settings_seen: vec![],
             layout_asked: false,
             next_tip: 0,
             seen_tips: Vec::new(),
@@ -357,6 +379,7 @@ impl Default for Options {
             toolbars: Vec::new(),
             canvas_palette: crate::bars::Place::column(),
             canvas_toolpaths: crate::bars::Place::column(),
+            keep_bezier_tangency: true,
         }
     }
 }

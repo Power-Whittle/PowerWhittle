@@ -293,6 +293,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.info = Some(Info::About)),
     act("back_up_settings", "Back Up Settings", "Back Up Settings: saves your settings, machines, bits and own files in one backup file, to keep safe or take to another computer").window()
         .run(|a, _| a.open_back_up_window()),
+    act("restore_settings", "Restore Settings", "Restore Settings: opens a backup file and shows what each part holds against what you have now, to skip, merge or replace each one. A backup of how things are is made first").window()
+        .run(|a, _| a.choose_backup_to_restore()),
     act("check_for_updates", "Check for Updates", "Check for Updates: asks straight away whether there is a newer version of PowerWhittle").window()
         .run(CutCraftApp::check_for_updates),
     act("addons", "Add-ons", "Add-ons: installs, turns on and removes add-ons that bring new tools into PowerWhittle. An add-on from GitHub never replaces PowerWhittle's own add-ons or one installed from another repository. Remove asks first; a removed gadget leaves the Gadgets menu when PowerWhittle restarts").window()
@@ -454,6 +456,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_snapping(|s| &mut s.smart_snapping)),
     act("toggle_geometry_snapping", "Geometry Snapping", "Geometry Snapping: turns snapping to the ends, middles and centres of vectors on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.geometry_snapping)),
+    act("keep_bezier_tangency", "Keep Bezier Tangency", "Keep Bezier Tangency: in Node Edit, dragging a curve's handle or span at a smooth node turns the handle across the node to stay in line. Off, that handle stays put and the node becomes a corner")
+        .run(|a, _| a.toggle_keep_tangency()),
     act("object_properties", "Object Properties", "Object Properties: opens the form of the selected shape, to change its size, place or settings").window()
         .when(|a| a.object_properties().is_some(), "actions-why-select-shape")
         .run(CutCraftApp::open_object_properties),

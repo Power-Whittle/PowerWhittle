@@ -1,8 +1,10 @@
 //! The Bit Library manager: a tree of tool groups on the left, the picked
 //! group's or tool's settings on the right, and changes kept only on Apply or OK.
 
+pub mod feeds_page;
 pub mod fusion;
 pub mod manager;
+pub mod material_fields;
 pub mod materials;
 pub mod profile;
 pub mod search;

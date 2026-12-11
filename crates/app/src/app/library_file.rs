@@ -13,9 +13,11 @@ pub(super) struct LibraryFile {
 }
 
 impl LibraryFile {
-    /// Saves to `path` from now on (`None` keeps it in memory).
+    /// Saves to `path` from now on (`None` keeps it in memory), as read from there: a file
+    /// that could not be read before (and is read again, as after a restore) is saved again.
     pub(super) fn at(&mut self, path: Option<PathBuf>) {
         self.path = path;
+        self.unreadable = None;
     }
 
     /// Where it is saved, if anywhere.

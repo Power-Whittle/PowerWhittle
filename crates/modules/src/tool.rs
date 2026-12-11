@@ -23,7 +23,7 @@ pub fn icon_key(module: &str, file: &str) -> String {
     format!("modules/{module}/{file}")
 }
 
-/// A module's own settings (Settings ▸ Modules), shared by its tools so a change is seen by
+/// A module's own settings (Options ▸ Add-ons), shared by its tools so a change is seen by
 /// the next run.
 pub type Settings = Arc<RwLock<Map<String, Value>>>;
 

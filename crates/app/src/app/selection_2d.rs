@@ -397,7 +397,10 @@ impl CutCraftApp {
             "draw_ellipse" => drag(&t!("Draw Ellipse: drag a box for it to fit")),
             "draw_polygon" => drag(&t!("Draw Polygon: drag from the centre out to a corner")),
             "draw_star" => drag(&t!("Draw Star: drag from the centre out to a point")),
-            "dimensions" => drag(&t!("Dimensions: drag from the first point to the second")),
+            "dimensions" => drag(&t!(
+                "Dimensions: drag from the first point to the second, or drag the text of the \
+                 one being edited to move it"
+            )),
             "draw_freehand" => Some(t!("Draw Freehand: drag to draw")),
             "sculpt" => Some(t!(
                 "Sculpting: drag over the model to work it with the brush"

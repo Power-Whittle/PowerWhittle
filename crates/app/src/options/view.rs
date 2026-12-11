@@ -9,88 +9,132 @@ use super::{Deserialize, JsonSchema, Serialize, egui};
     reason = "the dialog's own check boxes"
 )]
 pub struct View3d {
+    /// A small marker where X0 Y0 Z0 is, so you can see where the machine will measure from
+    #[schemars(extend("x-group" = "What the view shows"))]
     pub draw_origin: bool,
+    /// The block of material drawn under and round the model, so you can see how much is
+    /// left uncut
+    #[schemars(extend("x-group" = "What the view shows"))]
     pub draw_material_block: bool,
     /// The vectors drawn over the model (the 3D view's Vectors button)
     #[serde(default = "yes")]
-    #[schemars(title = "Draw vectors in 3D view")]
+    #[schemars(
+        title = "Draw vectors in 3D view",
+        extend("x-group" = "What the view shows")
+    )]
     pub draw_vectors: bool,
-    #[schemars(title = "Use color shaded view")]
+    /// The model drawn in the material's own colour, with a wood's grain; off draws it plain
+    /// grey, which can show small details better
+    #[schemars(
+        title = "Use color shaded view",
+        extend("x-group" = "What the view shows")
+    )]
     pub color_shaded_view: bool,
-    #[schemars(title = "Use shaded background")]
-    pub shaded_background: bool,
+    /// The light shines from where you are looking, so the side facing you is never in the
+    /// dark; off keeps it fixed above the job, like a lamp over the bench
+    #[schemars(extend("x-group" = "What the view shows"))]
     pub light_follows_viewer: bool,
+    /// A soft colour or a picture behind the job instead of a plain one
+    #[schemars(title = "Use shaded background", extend("x-group" = "Background"))]
+    pub shaded_background: bool,
     /// What fills the 3D view behind the material, when the shaded background is on
     #[serde(default)]
-    #[schemars(title = "Shaded background style")]
+    #[schemars(
+        title = "Shaded background style",
+        extend("x-group" = "Background", "x-show-when" = {"shaded_background": true})
+    )]
     pub background_style: BackgroundStyle,
     /// Solid, and the top of a gradient
     #[serde(default = "background_top")]
-    #[schemars(extend("x-kind" = "colour"))]
+    #[schemars(extend("x-kind" = "colour", "x-group" = "Background"))]
     pub background_color: [u8; 3],
     /// The bottom of a gradient
     #[serde(default = "background_bottom")]
-    #[schemars(extend("x-kind" = "colour"))]
+    #[schemars(extend(
+        "x-kind" = "colour",
+        "x-group" = "Background",
+        "x-show-when" = {"background_style": "gradient"}
+    ))]
     pub gradient_background_color: [u8; 3],
     /// The picture behind an Image background
     #[serde(default)]
+    #[schemars(extend(
+        "x-group" = "Background",
+        "x-show-when" = {"background_style": "image"}
+    ))]
     pub image_file_path: String,
-    /// Smooths the edges of everything drawn (from the next start)
-    #[serde(default)]
-    #[schemars(title = "Anti-aliasing mode")]
-    pub anti_aliasing: AntiAliasing,
-    /// Draw the model coarser while the view turns or zooms, and at full detail once it is
-    /// still: smoother on a slow computer, blockier while moving
-    #[serde(default)]
-    #[schemars(title = "Simplify the model while the view moves")]
-    pub simplify_while_moving: bool,
     /// How dragging turns the view: about the job's vertical with its up kept up, or any
     /// way without stops
     #[serde(default)]
+    #[schemars(extend("x-group" = "Turning and zooming"))]
     pub rotation: Rotation,
-    /// How near the pointer must be to the model, in screen pixels, for a click to pick a
-    /// point on it (drawing on the model, placing a fade's anchor). Larger is easier to hit,
-    /// smaller is more exact
-    #[serde(default = "click_reach")]
-    #[schemars(extend("x-unit" = "px"), range(min = 1, max = 20))]
-    pub click_reach: f32,
-    /// How wide the Perspective view sees, as a camera lens does: wider makes near things
-    /// look larger and far ones smaller, narrower looks flatter
-    #[serde(default = "perspective_angle")]
-    #[schemars(extend("x-unit" = "°"), range(min = 20, max = 90))]
-    pub perspective_angle: f64,
-    /// How long the view must be still before it is drawn at the detail when still again
-    #[serde(default = "settle_seconds")]
+    /// The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
+    /// smoothly to the new view, so you see which way the job turned, rather than jumping
+    /// there at once
+    #[serde(default = "yes")]
     #[schemars(
-        title = "Wait before drawing full detail",
-        extend("x-unit" = "s"),
-        range(min = 0.05, max = 2)
+        title = "Turn smoothly to new views",
+        extend("x-group" = "Turning and zooming")
     )]
-    pub settle_seconds: f64,
+    pub smooth_turns: bool,
     /// How quickly the 3D view's Auto-rotate button turns the job round, degrees a second:
     /// slower to look closely, faster for a quick look all round
     #[serde(default = "spin_speed")]
     #[schemars(
         title = "Auto-rotate speed",
-        extend("x-unit" = "°/s"),
+        extend("x-unit" = "°/s", "x-group" = "Turning and zooming"),
         range(min = 2, max = 90)
     )]
     pub spin_speed: f64,
+    /// How wide the Perspective view sees, as a camera lens does: wider makes near things
+    /// look larger and far ones smaller, narrower looks flatter
+    #[serde(default = "perspective_angle")]
+    #[schemars(
+        extend("x-unit" = "°", "x-group" = "Turning and zooming"),
+        range(min = 20, max = 90)
+    )]
+    pub perspective_angle: f64,
+    /// How near the pointer must be to the model, in screen pixels, for a click to pick a
+    /// point on it (drawing on the model, placing a fade's anchor). Larger is easier to hit,
+    /// smaller is more exact
+    #[serde(default = "click_reach")]
+    #[schemars(
+        extend("x-unit" = "px", "x-group" = "Turning and zooming"),
+        range(min = 1, max = 20)
+    )]
+    pub click_reach: f32,
     /// How the view cube in the 3D view's corner is drawn: flat and light reads best small,
     /// shaded looks like a solid block
     #[serde(default)]
-    #[schemars(title = "View cube style")]
+    #[schemars(title = "View cube style", extend("x-group" = "View cube"))]
     pub cube_style: CubeStyle,
     /// How big the view cube and the buttons round it are drawn
     #[serde(default)]
-    #[schemars(title = "View cube size")]
+    #[schemars(title = "View cube size", extend("x-group" = "View cube"))]
     pub cube_size: CubeSize,
-    /// The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
-    /// smoothly to the new view, so you see which way the job turned, rather than jumping
-    /// there at once
-    #[serde(default = "yes")]
-    #[schemars(title = "Turn smoothly to new views")]
-    pub smooth_turns: bool,
+    /// Smooths the edges of everything drawn (from the next start)
+    #[serde(default)]
+    #[schemars(
+        title = "Anti-aliasing mode",
+        extend("x-group" = "Speed and smoothness")
+    )]
+    pub anti_aliasing: AntiAliasing,
+    /// Draw the model coarser while the view turns or zooms, and at full detail once it is
+    /// still: smoother on a slow computer, blockier while moving
+    #[serde(default)]
+    #[schemars(
+        title = "Simplify the model while the view moves",
+        extend("x-group" = "Speed and smoothness")
+    )]
+    pub simplify_while_moving: bool,
+    /// How long the view must be still before it is drawn at full detail again
+    #[serde(default = "settle_seconds")]
+    #[schemars(
+        title = "Wait before drawing full detail",
+        extend("x-unit" = "s", "x-group" = "Speed and smoothness"),
+        range(min = 0.05, max = 2)
+    )]
+    pub settle_seconds: f64,
     /// The view the view cube's Home button goes to (its right-click menu sets it): turn,
     /// tilt and roll, radians; none for the starting view
     #[serde(default, skip_serializing_if = "Option::is_none")]

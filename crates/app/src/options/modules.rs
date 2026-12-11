@@ -1,4 +1,4 @@
-//! Edit ▸ Options ▸ Modules: each installed module's own settings, such as the key a module
+//! Edit ▸ Options ▸ Add-ons: each installed module's own settings, such as the key a module
 //! needs for a web service. The page lists them itself, by module, from what each module's
 //! `module.toml` asks for ([`crate::modules::with_settings`]).
 

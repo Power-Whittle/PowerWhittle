@@ -14,6 +14,7 @@ mod canvas_2d;
 mod canvas_layout;
 mod check_list;
 mod chrome;
+pub(crate) use chrome::RUST;
 mod click_drawing;
 mod command_form;
 mod commit;
@@ -29,21 +30,25 @@ mod drawn_3d;
 mod edit_apply;
 mod entry;
 mod favourites_bar;
+mod feeds_page;
 mod first_run;
 mod fit_import;
 mod follow;
 mod form_apply;
 pub(crate) mod form_defaults_tab;
+mod form_feeds;
 mod form_panel;
 mod form_tab_strip;
 mod gcode_view;
 mod generate_border;
 mod gestures_2d;
+mod go_to;
 mod google_ai_page;
 mod guide;
 mod handle_drag;
 mod held_keys;
 mod run;
+mod use_instead;
 pub use run::*;
 mod tool_sections;
 #[cfg(test)]
@@ -58,6 +63,7 @@ use dialogs::{
     DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, job_dialog,
     on_the_desktop, saving_path, template_dialog, texture_dialog, toolpath_template_dialog,
 };
+pub(crate) use tool_sections::trimmed as trimmed_value;
 mod readouts;
 use readouts::{
     hms, inspected, inspected_rows, length, measured, measured_rows, sheet_length, summary_table,
@@ -94,10 +100,12 @@ mod machine_fit;
 mod machine_setup;
 mod meshes_3d;
 mod motion_3d;
+mod new_settings;
 mod node_editing;
 mod notes_panel;
 mod options_apply;
 mod options_editor;
+mod options_guide;
 mod options_window;
 mod output;
 mod pace;
@@ -146,6 +154,7 @@ mod turn_rings;
 mod turning;
 mod units_ask;
 mod updates;
+mod variables_window;
 mod view_modes;
 mod views;
 mod views_drawn;
@@ -609,6 +618,8 @@ struct OpenForm {
     note: Option<(Value, String)>,
     /// Setup Material: Job Setup showing only the job type and the material's size.
     brief: bool,
+    /// What its bits were last given, so they follow the material ([`form_feeds`]).
+    feeds: form_feeds::Filled,
     /// The tab a tabbed form shows, and the warnings it last turned to ([`form_tab_strip`]).
     tabs: form_tab_strip::Shown,
 }
@@ -757,6 +768,8 @@ pub(crate) struct CutCraftApp {
     first_run: Option<first_run::Setup>,
     /// The window layout question, while it is open.
     layout_question: Option<layout_choice::LayoutQuestion>,
+    /// The New Settings window, while it is open.
+    new_settings: Option<new_settings::Offer>,
     post_window: Option<powerwhittle_machines::PostManager>,
     tools: ToolDatabase,
     /// Where `tools` is saved, and whether its file could not be read at start.
@@ -787,6 +800,8 @@ pub(crate) struct CutCraftApp {
     save_anyway: Option<gcode_view::SaveAnyway>,
     /// Save or Send pressed in Save Toolpaths, waiting for its window to close.
     save_after: Option<gcode_view::SaveAfter>,
+    /// What Go to, in the checks before cutting, rang last.
+    went_to: Option<go_to::WentTo>,
     /// Save Toolpaths' form, opened again once its save has asked all it asks.
     form_back: Option<SaveForm>,
     /// What a save of toolpaths carries from the checks before cutting to its files.
@@ -864,6 +879,8 @@ pub(crate) struct CutCraftApp {
     guide_props: Option<GuideProps>,
     /// Machine ▸ Tool Changer…: the active machine's holders loaded from the tools.
     tool_changer_window: bool,
+    /// Design ▸ Document Variables: the spreadsheet of the job's variables, while open.
+    variables_window: Option<variables_window::Draft>,
     /// Import Into Selected Shape's drawing and its window, while it is open.
     fit_import: Option<fit_import::FitImport>,
     /// Measure / Inspect's last result, shown in its form while the tool is on.
@@ -1130,7 +1147,10 @@ fn ui_fonts(system: Option<(String, Vec<u8>, u32)>) -> egui::FontDefinitions {
 /// (Options ▸ Appearance ▸ Text size), and lines thicker to match; on a Mac, the Mac's own
 /// font and look ([`mac`]).
 fn readable(ctx: &egui::Context, text_scale: f32) {
-    let line_scale = LINE_SCALE * text_scale / 1.15;
+    use egui::emath::GuiRounding as _;
+    // whole steps of the grid egui lays out on: a frame whose border ends between two steps
+    // is rounded up, and a window holding one then widens by a step every frame
+    let scaled = |width: f32| (width * LINE_SCALE * text_scale / 1.15).round_ui();
     let families: &[&str] = if mac::is_mac(ctx) {
         &mac::UI_FONTS
     } else {
@@ -1151,11 +1171,11 @@ fn readable(ctx: &egui::Context, text_scale: f32) {
             &mut v.widgets.active,
             &mut v.widgets.open,
         ] {
-            w.fg_stroke.width *= line_scale;
-            w.bg_stroke.width *= line_scale;
+            w.fg_stroke.width = scaled(w.fg_stroke.width);
+            w.bg_stroke.width = scaled(w.bg_stroke.width);
         }
-        v.window_stroke.width *= line_scale;
-        v.selection.stroke.width *= line_scale;
+        v.window_stroke.width = scaled(v.window_stroke.width);
+        v.selection.stroke.width = scaled(v.selection.stroke.width);
     });
     if mac::is_mac(ctx) {
         mac::style(ctx);

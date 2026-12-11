@@ -9,12 +9,25 @@
 setting-3d-view-settings-f58828 = 3D View Settings
 setting-what-the-3d-view-draws-fca750 = What the 3D view draws when PowerWhittle starts.
 setting-draw-origin-5a6fbb = Draw origin
+setting-a-small-marker-where-x0-fb8c8e = A small marker where X0 Y0 Z0 is, so you can see where the machine will measure from
+setting-what-the-view-shows-009a93 = What the view shows
 setting-draw-material-block-c31ae5 = Draw material block
+setting-the-block-of-material-drawn-7f65bf =
+    The block of material drawn under and round the model, so you can see how much is
+    left uncut
 setting-draw-vectors-in-3d-view-b510fa = Draw vectors in 3D view
 setting-the-vectors-drawn-over-the-5eda5a = The vectors drawn over the model (the 3D view's Vectors button)
 setting-use-color-shaded-view-35f7db = Use color shaded view
-setting-use-shaded-background-c7d401 = Use shaded background
+setting-the-model-drawn-in-the-adddb9 =
+    The model drawn in the material's own colour, with a wood's grain; off draws it plain
+    grey, which can show small details better
 setting-light-follows-viewer-ab17e1 = Light follows viewer
+setting-the-light-shines-from-where-c143cb =
+    The light shines from where you are looking, so the side facing you is never in the
+    dark; off keeps it fixed above the job, like a lamp over the bench
+setting-use-shaded-background-c7d401 = Use shaded background
+setting-a-soft-colour-or-a-8e1f1c = A soft colour or a picture behind the job instead of a plain one
+setting-background-fc0abd = Background
 setting-shaded-background-style-0e89a7 = Shaded background style
 setting-what-fills-the-3d-view-350325 = What fills the 3D view behind the material, when the shaded background is on
 setting-solid-fbec94 = Solid
@@ -26,43 +39,40 @@ setting-gradient-background-color-38dc2c = Gradient background color
 setting-the-bottom-of-a-gradient-9c6781 = The bottom of a gradient
 setting-image-file-path-b64fef = Image file path
 setting-the-picture-behind-an-image-8ff460 = The picture behind an Image background
-setting-anti-aliasing-mode-040747 = Anti-aliasing mode
-setting-smooths-the-edges-of-everything-90b990 = Smooths the edges of everything drawn (from the next start)
-setting-none-4ff7fb = None
-setting-4x-e362e1 = 4X
-setting-simplify-the-model-while-the-861731 = Simplify the model while the view moves
-setting-draw-the-model-coarser-while-cbfd75 =
-    Draw the model coarser while the view turns or zooms, and at full detail once it is
-    still: smoother on a slow computer, blockier while moving
 setting-rotation-32777f = Rotation
 setting-how-dragging-turns-the-view-5de2ce =
     How dragging turns the view: about the job's vertical with its up kept up, or any
     way without stops
+setting-turning-and-zooming-a60492 = Turning and zooming
 setting-turntable-9aaeee = Turntable
 setting-spin-about-the-job-s-1684e1 =
     Spin about the job's vertical, tilt between straight down and straight up: the job's
     up stays up, as on a machine bed
 setting-free-5c36fb = Free
 setting-any-way-without-stops-the-0b28ca = Any way, without stops: the job can roll and turn upside down
+setting-turn-smoothly-to-new-views-219bec = Turn smoothly to new views
+setting-the-view-cube-its-buttons-2c9b26 =
+    The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
+    smoothly to the new view, so you see which way the job turned, rather than jumping
+    there at once
+setting-auto-rotate-speed-1888c5 = Auto-rotate speed
+setting-how-quickly-the-3d-view-c851ce =
+    How quickly the 3D view's Auto-rotate button turns the job round, degrees a second:
+    slower to look closely, faster for a quick look all round
+setting-perspective-angle-c57ce6 = Perspective angle
+setting-how-wide-the-perspective-view-530631 =
+    How wide the Perspective view sees, as a camera lens does: wider makes near things
+    look larger and far ones smaller, narrower looks flatter
 setting-click-reach-e67c10 = Click reach
 setting-how-near-the-pointer-must-119e01 =
     How near the pointer must be to the model, in screen pixels, for a click to pick a
     point on it (drawing on the model, placing a fade's anchor). Larger is easier to hit,
     smaller is more exact
-setting-perspective-angle-c57ce6 = Perspective angle
-setting-how-wide-the-perspective-view-530631 =
-    How wide the Perspective view sees, as a camera lens does: wider makes near things
-    look larger and far ones smaller, narrower looks flatter
-setting-wait-before-drawing-full-detail-f5d493 = Wait before drawing full detail
-setting-how-long-the-view-must-1f861c = How long the view must be still before it is drawn at the detail when still again
-setting-auto-rotate-speed-1888c5 = Auto-rotate speed
-setting-how-quickly-the-3d-view-c851ce =
-    How quickly the 3D view's Auto-rotate button turns the job round, degrees a second:
-    slower to look closely, faster for a quick look all round
 setting-view-cube-style-b670f8 = View cube style
 setting-how-the-view-cube-in-bcfb92 =
     How the view cube in the 3D view's corner is drawn: flat and light reads best small,
     shaded looks like a solid block
+setting-view-cube-509dbd = View cube
 setting-flat-170fba = Flat
 setting-light-grey-with-crisp-bevels-991662 = Light grey with crisp bevels: easiest to read small
 setting-shaded-eb28ca = Shaded
@@ -72,11 +82,17 @@ setting-how-big-the-view-cube-359918 = How big the view cube and the buttons rou
 setting-small-80662c = Small
 setting-medium-be5f96 = Medium
 setting-large-8b9f54 = Large
-setting-turn-smoothly-to-new-views-219bec = Turn smoothly to new views
-setting-the-view-cube-its-buttons-2c9b26 =
-    The view cube, its buttons and the Top, Front, Right and Iso buttons turn the view
-    smoothly to the new view, so you see which way the job turned, rather than jumping
-    there at once
+setting-anti-aliasing-mode-040747 = Anti-aliasing mode
+setting-smooths-the-edges-of-everything-90b990 = Smooths the edges of everything drawn (from the next start)
+setting-speed-and-smoothness-df21de = Speed and smoothness
+setting-none-4ff7fb = None
+setting-4x-e362e1 = 4X
+setting-simplify-the-model-while-the-861731 = Simplify the model while the view moves
+setting-draw-the-model-coarser-while-cbfd75 =
+    Draw the model coarser while the view turns or zooms, and at full detail once it is
+    still: smoother on a slow computer, blockier while moving
+setting-wait-before-drawing-full-detail-f5d493 = Wait before drawing full detail
+setting-how-long-the-view-must-dcdf80 = How long the view must be still before it is drawn at full detail again
 setting-toolpath-settings-6e771d = Toolpath Settings
 setting-toolpath-settings-fa8b29 = Toolpath settings.
 setting-auto-open-3d-view-f6563e = Auto open 3D view
@@ -413,6 +429,11 @@ setting-start-with-the-start-page-e9fed7 =
     Start with the start page (recent files, the sample project) and fill in every job
     setting before a new job opens, as PowerWhittle used to. Off opens a blank job straight
     away, made with the settings below; Set Up Material changes its size any time
+setting-feeds-and-speeds-ae4821 = Feeds and Speeds
+setting-what-feeds-and-speeds-by-c6106e =
+    What feeds and speeds by material are worked out from, and what they give for a bit
+    and a material: the numbers of the Materials Library, each bit and the machine, in one
+    place.
 setting-confirmation-choices-cade2c = Confirmation Choices
 setting-what-happens-when-something-looks-a51fa3 = What happens when something looks wrong.
 setting-toolpath-vector-intersections-check-8545dd = Toolpath vector intersections check
@@ -1008,12 +1029,24 @@ setting-how-many-straight-sides-it-8dc210 = How many straight sides it has: 3 fo
 setting-turns-the-shape-counter-clockwise-5a73c8 = Turns the shape counter-clockwise by this angle; at 0 a corner points straight up
 
 ## Draw Line / Polyline (draw_polyline)
+setting-draw-6d1e33 = Draw
+setting-point-to-point-or-one-523b40 = Point to point, or one line from a start point a length at an angle
+setting-point-to-point-cc493c = Point to point
+setting-through-points-clicked-in-the-e7ee30 = Through points clicked in the 2D view or typed in the list
+setting-length-and-angle-feffeb = Length and angle
+setting-one-line-from-its-start-f8598e = One line from its start point, so long, at an angle
 setting-points-f0a4e6 = Points
 setting-the-corners-the-line-passes-f8a8f8 =
     The corners the line passes through, in order: click them in the 2D view, or type them
     here
 setting-closed-01cae5 = Closed
 setting-join-the-last-point-back-02f8f1 = Join the last point back to the first
+setting-start-point-804b39 = Start Point
+setting-where-the-line-starts-3e4998 = Where the line starts
+setting-length-5e1935 = Length
+setting-how-long-the-line-is-d42808 = How long the line is
+setting-angle-c493b8 = Angle
+setting-which-way-it-points-from-a273f8 = Which way it points from its start, counter-clockwise: 0 to the right, 90 up
 
 ## Draw Star (draw_star)
 setting-outer-radius-274142 = Outer radius
@@ -1076,7 +1109,6 @@ setting-bottom-right-3d4c14 = Bottom right
 setting-the-bottom-right-corner-of-23e5c1 = The bottom right corner of the selection's box
 setting-relative-rotated-251840 = Relative rotated
 setting-relative-moves-the-x-y-8438db = Relative moves: the X/Y offset turned by the angle below, so X runs along it
-setting-angle-c493b8 = Angle
 setting-the-angle-the-offset-is-618e18 =
     The angle the offset is turned by, anticlockwise from the X axis; shown with Relative
     and Relative rotated ticked
@@ -1105,6 +1137,22 @@ setting-type-the-width-or-the-4cb99c =
     stretched. Items one by one each keep their own proportions, sized by the box typed
     last
 setting-point-of-the-selection-that-ecb7bb = Point of the selection that stays put
+setting-z-0c214d = Z
+setting-selected-components-heights-kept-scaled-07e520 =
+    Selected components' heights: kept, scaled with the width and height, or set to a
+    typed Z Height
+setting-keep-heights-a55310 = Keep heights
+setting-their-heights-stay-as-they-bb5c70 = Their heights stay as they are
+setting-auto-scale-z-7079d6 = Auto Scale Z
+setting-their-heights-grow-or-shrink-a72c50 =
+    Their heights grow or shrink with them: by the same share as the width and height
+    with Link XY, else by the smaller of the two
+setting-set-z-height-ba5a14 = Set Z Height
+setting-they-are-made-the-z-b61476 = They are made the Z Height typed
+setting-z-height-777028 = Z Height
+setting-how-high-the-selected-components-1fc7ee =
+    How high the selected components reach above the zero plane: a length even with
+    Percent. Items one by one each take this height
 
 ## Job Setup (job_setup)
 setting-job-type-4dab5c = Job Type
@@ -1477,7 +1525,7 @@ setting-go-round-the-edge-once-d93fb8 =
     otherwise it goes round at each pass
 
 ## Drilling Toolpath (drilling_toolpath)
-setting-peck-drilling-goes-one-pass-086287 = Peck drilling goes one pass depth deeper each peck; pick a bit the size of the holes
+setting-the-bit-drilled-at-each-367652 = The bit drilled at each hole's centre: make sure the right one is in the chuck
 setting-use-peck-drilling-25843c = Use Peck Drilling
 setting-drill-in-pecks-of-the-5c8baa = Drill in pecks of the bit's pass depth, rising between them; off drills straight down
 setting-peck-drilling-3698ab = Peck Drilling
@@ -2516,7 +2564,6 @@ setting-medium-16-9-6a3323 = Medium (16:9)
 setting-16-long-to-9-high-df9e56 = 16 long to 9 high
 setting-wide-4-3-4f5a78 = Wide (4:3)
 setting-4-long-to-3-high-243c58 = 4 long to 3 high: a wide moulding
-setting-length-5e1935 = Length
 setting-one-repeat-end-to-end-234fc6 = One repeat, end to end. The border's height follows from its shape
 setting-depth-70218a = Depth
 setting-how-far-its-highest-point-55dbc4 = How far its highest point stands above its lowest
@@ -2953,6 +3000,14 @@ setting-show-diameter-24e137 = Show diameter
 setting-arc-dimensions-the-diameter-instead-da90aa = Arc dimensions: the diameter instead of the radius
 setting-use-custom-text-467e4e = Use custom text
 setting-shown-instead-of-the-measurement-bdd352 = Shown instead of the measurement when not empty
+setting-text-along-the-line-16cebe = Text along the line
+setting-how-far-the-text-moves-c0e427 =
+    How far the text moves along the dimension line from its middle (round the arc for an
+    angle, along the leader for an arc). Past an extension line, the line runs on to it.
+setting-text-off-the-line-b83176 = Text off the line
+setting-how-far-the-text-moves-67550b =
+    How far the text moves away from the dimension line (outward for an angle). Far off,
+    a leader joins it to the dimension.
 
 ## Turn and Spin (turn_and_spin)
 setting-type-of-shape-91817b = Type of shape
@@ -3127,6 +3182,16 @@ setting-alone-d3c104 = Alone
 setting-move-only-this-side-alt-124ca3 =
     Move only this side (Alt held while dragging): the handle across the node stays put,
     so a smooth point becomes a corner
+
+## Move Span (move_span)
+setting-move-span-s-settings-which-0b75eb = Move Span's settings: which span, where it was grabbed, and where that point goes.
+setting-the-span-to-reshape-the-acd352 =
+    The span to reshape: the one of `vector` nearest `at` (where it was grabbed), within
+    `reach`
+setting-where-the-grabbed-point-goes-47f4d6 = Where the grabbed point goes
+setting-leave-the-handles-across-the-47e0b8 =
+    Leave the handles across the span's nodes where they are (Keep Bezier Tangency off, or
+    Alt held while dragging), so a smooth point at its ends becomes a corner
 
 ## Insert Point (insert_point)
 setting-where-a-node-editing-command-023736 =
@@ -3348,6 +3413,15 @@ setting-the-layers-named-below-shown-ebee1d =
     on hidden or locked layers, so they cannot be deleted by mistake
 setting-layer-names-b7ff4e = Layer names
 setting-selected-layers-their-names-9cb2c8 = Selected layers: their names
+setting-only-vectors-at-a-z-d201dd = Only vectors at a Z
+setting-pick-only-vectors-whose-z-3990b0 =
+    Pick only vectors whose Z (the height a drawing file gave them; none counts as 0) is
+    from one height to the other, both included. Works with the filters above: a vector
+    must pass them all
+setting-z-from-0d450b = Z from
+setting-one-end-of-the-z-4d3b83 = One end of the Z range, in mm (below the surface is negative)
+setting-z-to-972202 = Z to
+setting-the-other-end-of-the-a6935e = The other end of the Z range, in mm; the same as Z from picks one height
 
 ## Orientate 3D Model (orientate_3d_model)
 setting-file-183663 = File
@@ -3376,7 +3450,6 @@ setting-the-model-s-length-once-65c596 =
 setting-the-model-s-width-once-b8958c =
     The model's width once placed. Typing one scales the model once; turning it after
     keeps that scale
-setting-z-0c214d = Z
 setting-the-model-s-height-once-bb0157 =
     The model's height once placed. Typing one scales the model once; turning it after
     keeps that scale
@@ -3679,17 +3752,26 @@ setting-fades-in-round-an-oval-e96ff4 = Fades in round an oval, like an old port
 setting-how-far-in-the-fade-b63d4c = How far in the fade reaches, as a percentage of the picture's shorter side
 
 ## Document Variables (document_variables)
-setting-named-values-kept-with-the-e58da6 =
+setting-named-values-kept-with-the-80fb5e =
     Named values kept with the job. Make them here: add a row, give it a name and a value,
-    then Apply. Use one in any number field by typing its name in braces, alone or in a
-    sum: {"{"}depth{"}"}, {"{"}depth{"}"}/2 or {"{"}width{"}"} + 10. The sum is worked out when it is entered, so
-    changing a variable here changes the fields filled in after, not those already done.
-    A name starts with a letter, then letters, digits or _.
+    then Apply. A value can be a number or a sum using the material and other variables:
+    thickness - 2, depth / 2 or width - 2 * margin, with + - * / and brackets. Use one in any
+    number field by typing its name, alone or in a sum: depth, depth/2 or depth + 1.5. A sum
+    in a toolpath's field is remembered, so changing a variable here gives that toolpath the
+    new numbers and marks it to recalculate. A name starts with a letter, then
+    letters, digits or _. width, height, thickness and pi are the material's; a single letter is
+    free, and a variable named x or t is used in place of the material's letter.
 setting-variables-96f062 = Variables
 setting-every-variable-one-taken-off-f98cc9 = Every variable; one taken off the list is deleted
-setting-what-you-type-in-braces-c8fa6c = What you type in braces to use it, such as depth for {"{"}depth{"}"}
+setting-what-you-type-to-use-d14c81 = What you type to use it, such as depth
 setting-value-47f96a = Value
-setting-the-number-it-stands-for-e752e4 = The number it stands for wherever it is used
+setting-a-number-or-a-sum-1518bd =
+    A number, or a sum of numbers, other variables and thickness, width or height: 6,
+    thickness - 2 or depth / 2
+setting-renames-bfec80 = Renames
+setting-variables-renamed-was-now-the-4f810d =
+    Variables renamed (was, now): the sums in toolpath boxes that use one are given the new
+    name
 
 ## Preview Colors (materials)
 setting-what-the-3d-view-shows-dce2dc =

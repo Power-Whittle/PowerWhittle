@@ -1,4 +1,5 @@
-//! Node editing in the 2D view: the nodes' overlay, picking, dragging and dropping nodes.
+//! Node editing in the 2D view: the nodes' overlay, picking, dragging and dropping nodes,
+//! handles and spans, and Keep Bezier Tangency.
 
 use super::{CutCraftApp, Drag, Gesture, Overlay, Path, Point, Rect, Value};
 
@@ -61,7 +62,8 @@ impl CutCraftApp {
     }
 
     /// The vectors a node-edit drag reshapes, as they would be: a handle first, then
-    /// several picked nodes, then the one node under the drag's start.
+    /// several picked nodes, then the one node under the drag's start, then the span under
+    /// it (the same order as [`Self::node_drop`]).
     fn node_drag_preview(
         &self,
         drag: Drag,
@@ -78,17 +80,88 @@ impl CutCraftApp {
         if let Some(params) = self.picked_drag(drag, reach) {
             return run("move_nodes", params).unwrap_or_default();
         }
-        self.node_target(drag.start, reach)
-            .and_then(|t| {
-                let path = &self.doc.vectors[&t.vector];
-                let k = powerwhittle_core::nodes::node_near(path, drag.start, reach)?;
-                Some((
-                    t.vector,
-                    powerwhittle_core::nodes::move_node(path, k, drag.end),
-                ))
+        if let Some(params) = self.node_move(drag, reach) {
+            return run("move_node", params).unwrap_or_default();
+        }
+        self.span_move(drag, reach)
+            .and_then(|params| run("move_span", params))
+            .unwrap_or_default()
+    }
+
+    /// The node-editing popup for the node or span at `at`, as the app shows it.
+    pub(super) fn node_menu(
+        &self,
+        at: &powerwhittle_core::nodes::NodeAt,
+    ) -> Vec<crate::gui::MenuItem> {
+        crate::gui::node_menu(&self.doc, at, self.options.keep_bezier_tangency)
+    }
+
+    /// Keep Bezier Tangency the other way, kept with the options.
+    pub(super) fn toggle_keep_tangency(&mut self) {
+        self.options.keep_bezier_tangency ^= true;
+        self.save_options();
+    }
+
+    /// Whether a drag of a handle or span moves it alone, leaving the handle across a smooth
+    /// node where it is: Alt held, or Keep Bezier Tangency off.
+    fn moved_alone(&self, drag: Drag) -> bool {
+        drag.from_center || !self.options.keep_bezier_tangency
+    }
+
+    /// Move Span's params when `drag` starts on a span of a selected, editable vector (and
+    /// not on one of its nodes) and the pointer has moved far enough to be a drag (a third
+    /// of the reach): a press held still changes nothing.
+    pub(super) fn span_move(&self, drag: Drag, reach: f64) -> Option<Value> {
+        let from = self.span_grab(drag.start, reach)?;
+        if drag.start.distance(drag.end) < reach / 3.0 {
+            return None;
+        }
+        let to = powerwhittle_core::params::Xy::new(drag.end.x, drag.end.y);
+        Some(serde_json::json!({
+            "from": from,
+            "to": to,
+            "alone": self.moved_alone(drag),
+        }))
+    }
+
+    /// Whether a press at `at` grabs a Bézier span (as [`Self::span_grab`] finds it).
+    pub(super) fn curve_grab(&self, at: Point, reach: f64) -> bool {
+        self.span_grab(at, reach).is_some_and(|g| {
+            let path = &self.doc.vectors[&g.vector];
+            powerwhittle_core::nodes::span_near(path, at, reach).is_some_and(|k| {
+                matches!(
+                    path.segments[k],
+                    powerwhittle_core::geometry::Segment::Cubic { .. }
+                )
             })
-            .into_iter()
-            .collect()
+        })
+    }
+
+    /// The selected, editable vector whose span is within `reach` of `at`, when none of the
+    /// selection's nodes is: where a press grabs a span to drag it.
+    pub(super) fn span_grab(
+        &self,
+        at: Point,
+        reach: f64,
+    ) -> Option<powerwhittle_core::nodes::NodeAt> {
+        use powerwhittle_core::nodes::{node_near, span_near};
+        let on_node = self.doc.selection.iter().any(|id| {
+            self.doc.editable(*id) && node_near(&self.doc.vectors[id], at, reach).is_some()
+        });
+        if on_node {
+            return None;
+        }
+        self.doc
+            .selection
+            .iter()
+            .find(|id| {
+                self.doc.editable(**id) && span_near(&self.doc.vectors[id], at, reach).is_some()
+            })
+            .map(|&vector| powerwhittle_core::nodes::NodeAt {
+                vector,
+                at: powerwhittle_core::params::Xy::new(at.x, at.y),
+                reach,
+            })
     }
 
     /// How far `at` is from the nearest Bézier handle of the selected, editable vectors,
@@ -146,8 +219,8 @@ impl CutCraftApp {
             drag.end
         };
         let to = powerwhittle_core::params::Xy::new(end.x, end.y);
-        // Alt: this side alone, a smooth point becoming a corner
-        Some(serde_json::json!({ "from": from, "to": to, "alone": drag.from_center }))
+        // Alt, or Keep Bezier Tangency off: this side alone, a smooth point becoming a corner
+        Some(serde_json::json!({ "from": from, "to": to, "alone": self.moved_alone(drag) }))
     }
 
     /// Move Nodes' params when `drag` starts on one of two or more picked nodes.
@@ -184,9 +257,10 @@ impl CutCraftApp {
             .collect()
     }
 
-    /// A drag from one of several picked nodes moves them all; from a node moves it; a box
-    /// round nodes of the selected vectors picks them (Shift adds); any other drag selects,
-    /// as with the Select tool.
+    /// A drag from a Bézier handle bends its span; from one of several picked nodes moves
+    /// them all; from a node moves it; from a span reshapes it (Move Span); a box round nodes
+    /// of the selected vectors picks them (Shift adds); any other drag selects, as with the
+    /// Select tool. Each is one step to undo.
     pub(super) fn node_drop(&mut self, drag: Drag, shift: bool, reach: f64) {
         // the same order as the preview in `node_overlay`: a handle first
         if let Some(params) = self.handle_move(drag, reach) {
@@ -207,6 +281,14 @@ impl CutCraftApp {
             self.picked_nodes.clear();
             if let Err(e) = self.apply("move_node", &params) {
                 self.status.set_message(&e);
+            }
+        } else if self.span_grab(drag.start, reach).is_some() {
+            // a press on a span held still leaves everything as it was
+            if let Some(params) = self.span_move(drag, reach) {
+                self.picked_nodes.clear();
+                if let Err(e) = self.apply("move_span", &params) {
+                    self.status.set_message(&e);
+                }
             }
         } else if let picked @ [_, ..] = &self.nodes_in(Rect::new(drag.start, drag.end))[..] {
             if !shift {

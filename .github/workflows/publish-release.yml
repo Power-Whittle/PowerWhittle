@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       tag:
-        description: The v* tag being released
+        description: The tag being released (release-N, scripts/release-tag)
         required: true
         type: string
       artifacts:
@@ -41,7 +41,7 @@ jobs:
       - name: The tag matches the version it was built from
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' tagged/Cargo.toml | head -1)
-          if [[ $TAG != "v$version" ]]; then
+          if [[ $TAG != "$(scripts/release-tag "$version")" && $TAG != "v$version" ]]; then
             echo "::error::Tag $TAG is on a commit whose Cargo.toml says $version; not publishing."
             exit 1
           fi

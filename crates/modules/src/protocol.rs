@@ -30,7 +30,7 @@ pub struct Request {
     pub tool: String,
     /// The tool's form settings.
     pub params: Value,
-    /// The module's own settings (Settings ▸ Modules), keys included.
+    /// The module's own settings (Options ▸ Add-ons), keys included.
     pub settings: Map<String, Value>,
     /// The job's material: width, height and thickness, in millimetres.
     pub material: Material,

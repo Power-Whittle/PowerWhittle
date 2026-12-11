@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-10
 see-also: checks_before_cutting, check_machine_speeds
 ---
 
@@ -20,8 +20,10 @@ the wood.
 
 ## How to fix it
 
-Change the spindle speed in the toolpath's bit settings, and the feed rate with it so
-each tooth still takes the same bite (the chip load). If it says *not checked*, give the
+Press **Use** under the warning (such as **Use 24000 rpm**): the toolpath's settings open with
+the nearest speed the spindle can turn filled in, and the feed rate changed with it so
+each tooth still takes the same bite (the chip load). Then press **Calculate**. There is no Use
+button when the machine could not feed that fast: pick another bit. If it says *not checked*, give the
 machine its spindle range in Machine Configuration.
 
 See also [Checks before cutting](help:checks_before_cutting).

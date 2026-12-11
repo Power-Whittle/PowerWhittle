@@ -70,7 +70,7 @@ fn node_editing_drags_a_corner_and_offers_its_menu() {
     let target = h
         .node_target(Point::new(10.0, 10.0), 1.0)
         .expect("a node there");
-    let menu = gui::node_menu(h.doc(), &target);
+    let menu = gui::node_menu(h.doc(), &target, true);
     // Smooth Point turns the corner's spans into Béziers; Node Position opens Move Node there
     let smooth = leaf(&menu, &["Smooth Point"]);
     assert!(smooth.action.contains("smooth_point"), "{}", smooth.action);
@@ -99,7 +99,7 @@ fn a_span_made_a_bezier_shows_handles_that_drag_to_bend_it() {
     let target = h
         .node_target(Point::new(20.0, 10.0), 1.0)
         .expect("the bottom side");
-    let menu = gui::node_menu(h.doc(), &target);
+    let menu = gui::node_menu(h.doc(), &target, true);
     let convert = leaf(&menu, &["Convert Span to Bezier"]);
     h.invoke(&convert.action);
     assert!(
@@ -419,8 +419,9 @@ fn node_editing_picks_nodes_with_a_box_and_a_drag_moves_them_together() {
     h.invoke("node_edit");
     h.given_options(|o| o.snapping.smart_snapping = false);
     h.given_options(|o| o.snapping.geometry_snapping = false);
-    // a box round the two right-hand corners picks them
-    h.drag(h.at(25.0, 5.0), h.at(35.0, 25.0));
+    // a box round the two right-hand corners picks them, started clear of the sides (a
+    // press within reach of a side drags the side: Move Span)
+    h.drag(h.at(25.0, 0.0), h.at(35.0, 25.0));
     assert_eq!(h.picked_nodes().len(), 2);
     assert_eq!(h.doc().selection.len(), 1, "the vector stays selected");
     // dragging one of them moves both 5 mm right
@@ -536,7 +537,7 @@ fn edit_polyline_from_an_end_node_draws_on_and_extends_the_same_vector() {
         reach: 1.0,
     };
     let offered = |h: &Harness, x, y| {
-        gui::node_menu(h.doc(), &at(x, y))
+        gui::node_menu(h.doc(), &at(x, y), true)
             .iter()
             .find(|i| i.name == "Edit Polyline")
             .map(|i| i.action.clone())

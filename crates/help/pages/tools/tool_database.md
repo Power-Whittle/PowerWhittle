@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-11-28
-see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
+reviewed: 2026-12-10
+see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 
 ## Steps
@@ -16,6 +16,24 @@ see-also: first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisi
 ## Good to know
 
 Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover). They are the most the bit can take: a toolpath's form can step over less and cut shallower passes in **Edit Passes…**, never more.
+
+## Chip Load
+
+Under **Feeds and Speeds**, the **Chip Load** section holds how thick a chip each flute takes:
+
+- **Target**: the bit maker's chip load for wood, from their chart (0.05 mm is common for a
+  1/8" two-flute bit, 0.1 mm for a 1/4"). Left empty, the bit's own feed and spindle speed
+  decide it, and the box says what it is taken as.
+- **Thinnest** and **Thickest**: the chips it may cut. Thinner rubs and burns; thicker strains
+  or breaks the bit. Left empty, half and one and a half times the target. Like the target
+  they are for wood: each material's chip factor scales all three.
+
+From these, PowerWhittle works out the bit's feed and speed for every material in the
+Materials Library: see [Feeds and speeds by material](help:feeds_and_speeds). With a
+material picked at the top, the feeds shown are those worked out for it; change one and it
+becomes the bit's own for that material, which then wins. Below, **Adjusted from cut
+results** lists the bit's nudge for each material, with **Undo**. The nudges come from the
+**How did it cut?** buttons on a toolpath's form.
 
 ## Bit numbers
 

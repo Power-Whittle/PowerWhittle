@@ -59,6 +59,23 @@ impl Units {
             Self::Inch => format!("{:.*} in/min", decimals + 1, mm_per_min / 25.4),
         }
     }
+
+    /// Feet per minute in one of these units' surface speeds (m/min, or ft/min itself): how
+    /// fast a bit's edge goes through the material, which is kept in ft/min.
+    pub fn surface_speed_per(self) -> f64 {
+        match self {
+            Self::Mm => 1.0 / 0.3048,
+            Self::Inch => 1.0,
+        }
+    }
+
+    /// The short name surface speeds are shown with: `m/min` or `ft/min`.
+    pub fn surface_speed_suffix(self) -> &'static str {
+        match self {
+            Self::Mm => "m/min",
+            Self::Inch => "ft/min",
+        }
+    }
 }
 
 /// Where Z = 0 is.
@@ -577,5 +594,21 @@ impl Default for Job {
             home: None,
             clearing: crate::entry::ClearingSettings::default(),
         }
+    }
+}
+
+#[cfg(test)]
+mod unit_tests {
+    use super::Units;
+
+    #[test]
+    fn a_surface_speed_shows_in_the_units_chosen_and_goes_back_as_it_was() {
+        for (units, shown) in [(Units::Mm, 274.32), (Units::Inch, 900.0)] {
+            let per = units.surface_speed_per();
+            assert!((900.0 / per - shown).abs() < 1e-9, "{units:?}");
+            assert!((900.0 / per * per - 900.0).abs() < 1e-9, "{units:?}");
+        }
+        assert_eq!(Units::Mm.surface_speed_suffix(), "m/min");
+        assert_eq!(Units::Inch.surface_speed_suffix(), "ft/min");
     }
 }

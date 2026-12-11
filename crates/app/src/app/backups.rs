@@ -1,5 +1,8 @@
 //! Backing up the settings ([`powerwhittle_backup`]): Help ▸ Back Up Settings, the backups made
 //! by themselves before big changes and every week, and their list on Options ▸ Backups.
+//! Restoring one is in [`restoring`].
+
+mod restoring;
 
 use super::{CutCraftApp, egui, files};
 use powerwhittle_backup::{Automatic, Choice, Kept, Part, Reason, now};
@@ -17,13 +20,17 @@ pub(super) struct Backups {
     window: Option<Choice>,
     /// The backups Options ▸ Backups lists, read when the page is opened.
     listed: Option<Vec<Kept>>,
+    /// Restore Settings' preview while it is open.
+    restoring: Option<restoring::Restoring>,
 }
 
 /// What was pressed on Options ▸ Backups.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Pressed {
     BackUpNow,
     OpenFolder,
+    /// A kept backup's Restore….
+    Restore(PathBuf),
 }
 
 /// A backup's date and time, in this computer's time zone.
@@ -51,19 +58,23 @@ impl CutCraftApp {
     /// A backup made before a big change. One that fails says why in the status bar and the
     /// change goes ahead, as it would have before there were backups.
     pub(super) fn back_up_before(&mut self, reason: Reason) {
-        let Some(auto) = self.automatic_backups() else {
-            return;
-        };
-        match auto.make(reason, now()) {
-            Ok(made) => {
-                if made.is_some() {
-                    self.backups.listed = None;
-                }
-            }
-            Err(e) => self
-                .status
-                .set_message(&tr!("backup-automatic-failed", why = e.to_string())),
+        if let Err(e) = self.try_back_up_before(reason) {
+            self.status
+                .set_message(&tr!("backup-automatic-failed", why = e.to_string()));
         }
+    }
+
+    /// [`Self::back_up_before`], with why it failed for the caller to say: a restore does not
+    /// go ahead without one. Nothing to do with no settings folder, nothing in it yet, or
+    /// a kept backup that already holds it just as it is.
+    fn try_back_up_before(&mut self, reason: Reason) -> Result<(), powerwhittle_backup::Error> {
+        let Some(auto) = self.automatic_backups() else {
+            return Ok(());
+        };
+        if auto.make(reason, now())?.is_some() {
+            self.backups.listed = None;
+        }
+        Ok(())
     }
 
     /// At startup: the weekly backup, when Options ▸ Backups wants it and a week has gone by
@@ -87,9 +98,15 @@ impl CutCraftApp {
         self.backups.window = Some(Choice::default());
     }
 
+    /// The backup windows that are open: Back Up Settings, and Restore Settings' preview.
+    pub(super) fn backup_windows(&mut self, ctx: &egui::Context) {
+        self.back_up_window(ctx);
+        self.restore_window(ctx);
+    }
+
     /// Help ▸ Back Up Settings' window, while it is open: a tick box for each part, then Save
     /// Backup… asks where.
-    pub(super) fn back_up_window(&mut self, ctx: &egui::Context) {
+    fn back_up_window(&mut self, ctx: &egui::Context) {
         let Some(choice) = self.backups.window.as_mut() else {
             return;
         };
@@ -163,6 +180,7 @@ impl CutCraftApp {
     pub(super) fn backups_pressed(&mut self, pressed: Pressed) {
         match pressed {
             Pressed::BackUpNow => self.open_back_up_window(),
+            Pressed::Restore(file) => self.open_restore(&file),
             Pressed::OpenFolder => {
                 let opened = self
                     .automatic_backups()
@@ -227,7 +245,7 @@ fn choice_ui(ui: &mut egui::Ui, choice: &mut Choice) -> Option<bool> {
 }
 
 /// Under Options ▸ Backups' settings: Back Up Now…, Open Backups Folder, and the backups
-/// kept.
+/// kept, each with Restore….
 pub(super) fn list_ui(ui: &mut egui::Ui, listed: &[Kept]) -> Option<Pressed> {
     let mut pressed = None;
     ui.add_space(8.0);
@@ -264,6 +282,13 @@ pub(super) fn list_ui(ui: &mut egui::Ui, listed: &[Kept]) -> Option<Pressed> {
                 )]
                 let megabytes = kept.size as f64 / 1_000_000.0;
                 ui.label(tr!("backup-size", megabytes = format!("{megabytes:.1}")));
+                if ui
+                    .button(tr!("backup-restore-button"))
+                    .on_hover_hint(tr!("backup-restore-button.tooltip"))
+                    .clicked()
+                {
+                    pressed = Some(Pressed::Restore(kept.path.clone()));
+                }
                 ui.end_row();
             }
         });
@@ -272,7 +297,7 @@ pub(super) fn list_ui(ui: &mut egui::Ui, listed: &[Kept]) -> Option<Pressed> {
 
 #[cfg(test)]
 mod tests {
-    use powerwhittle_backup::{Part, Reason};
+    use powerwhittle_backup::{Part, Reason, Way};
 
     #[test]
     fn every_part_and_reason_has_words() {
@@ -283,11 +308,17 @@ mod tests {
             Reason::BeforeSetup,
             Reason::BeforeLibraryChange,
             Reason::Weekly,
+            Reason::BeforeRestore,
         ];
         let keys = Part::ALL
             .iter()
             .flat_map(|p| [p.key().to_owned(), format!("{}.tooltip", p.key())])
-            .chain(reasons.iter().map(|r| r.key().to_owned()));
+            .chain(reasons.iter().map(|r| r.key().to_owned()))
+            .chain(
+                [Way::Skip, Way::Merge, Way::Replace]
+                    .iter()
+                    .flat_map(|w| [w.key().to_owned(), format!("{}.tooltip", w.key())]),
+            );
         for key in keys {
             assert!(
                 powerwhittle_i18n::english().has(&key),

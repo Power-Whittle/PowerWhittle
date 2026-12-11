@@ -5,7 +5,7 @@
 
 use super::{EntityId, files};
 use powerwhittle_core::document::{Document, ZZero};
-use powerwhittle_core::preflight::{Check, Finding};
+use powerwhittle_core::preflight::{Check, Finding, Place};
 use powerwhittle_machines::Machine;
 
 /// What the bit changes of `plan` (file by file, in cutting order) need looking at, saved
@@ -24,14 +24,15 @@ pub(super) fn findings(
         .collect();
     let mut found = vec![];
     if let Some(order) = reordered(doc, &cut) {
-        found.push(Finding::warning(
+        let grouped = Finding::warning(
             Check::BitChanges,
             format!(
                 "Group by bit is on (Machine Configuration), so the toolpaths are cut bit by \
                  bit, not in the order they are listed: {order}. Check nothing is cut free \
                  before the work inside it is done; turn Group by bit off to cut in list order"
             ),
-        ));
+        );
+        found.push(grouped.at(&[Place::MachineBitChanges]));
     }
     let bits = runs(doc, &cut);
     if bits.len() < 2 || changes == files::ToolChanges::ToolChanger {
@@ -59,14 +60,15 @@ pub(super) fn findings(
     ));
     if changes == files::ToolChanges::Pause && machine.is_some_and(Machine::cannot_jog_when_paused)
     {
-        found.push(Finding::warning(
+        let cannot_jog = Finding::warning(
             Check::BitChanges,
             "One file that pauses is chosen, but standard GRBL cannot jog while paused at \
              M0, so you cannot move the new bit down to set Z zero. Choose Separate file \
              for each tool, or pick the controller's firmware in Machine Configuration if \
              it is not standard GRBL"
                 .to_owned(),
-        ));
+        );
+        found.push(cannot_jog.at(&[Place::MachineFirmware]));
     }
     found
 }

@@ -26,7 +26,7 @@ fn main() {
     let request: Request = serde_json::from_str(&input).expect("a request PowerWhittle sent");
     let reply = match request.tool.as_str() {
         "no_key" if request.settings.get("api_key").is_none() => Reply {
-            error: Some("Set your API key in Settings ▸ Modules first.".into()),
+            error: Some("Set your API key in Options ▸ Add-ons first.".into()),
             ..Reply::default()
         },
         "frame" | "no_key" => frame(&request),

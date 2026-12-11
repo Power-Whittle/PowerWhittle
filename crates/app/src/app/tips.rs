@@ -290,6 +290,7 @@ impl CutCraftApp {
         if self.announcements_at_startup()
             || !self.options.general.show_tips_at_startup
             || self.first_run.is_some()
+            || self.new_settings.is_some()
         {
             return;
         }
@@ -328,6 +329,7 @@ impl CutCraftApp {
     pub(super) fn welcome_windows(&mut self, ctx: &egui::Context) {
         self.first_run_window(ctx);
         self.layout_window(ctx);
+        self.new_settings_window(ctx);
         self.announcements_window(ctx);
         self.tips_window(ctx);
     }

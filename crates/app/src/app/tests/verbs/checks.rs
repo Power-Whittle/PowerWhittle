@@ -152,6 +152,57 @@ impl Harness {
         }
     }
 
+    // ---- Go to, under what a check found ----
+
+    /// Presses `finding`'s Go to `place`.
+    pub(in super::super) fn go_to(
+        &mut self,
+        finding: &powerwhittle_core::preflight::Finding,
+        place: powerwhittle_core::preflight::Place,
+    ) {
+        self.app.go_to(&self.ctx, finding, place);
+    }
+
+    /// Whether `finding` has a Use button.
+    pub(in super::super) fn use_offered(
+        &self,
+        finding: &powerwhittle_core::preflight::Finding,
+    ) -> bool {
+        self.app.fill_for(finding).is_some()
+    }
+
+    /// Presses `finding`'s Use.
+    pub(in super::super) fn use_instead(
+        &mut self,
+        finding: &powerwhittle_core::preflight::Finding,
+    ) {
+        self.app.use_instead(&self.ctx, finding);
+    }
+
+    /// Rings the first of `keys` the open form has, as Go to does.
+    pub(in super::super) fn ring_setting(&mut self, keys: &[&'static str]) {
+        self.app.ring_setting(&self.ctx, keys);
+    }
+
+    /// The tab the open form is turned to.
+    pub(in super::super) fn form_tab_shown(&self) -> crate::form::form_tabs::FormTab {
+        self.app.form.as_ref().expect("a form is open").tabs.tab
+    }
+
+    /// Whether Machine Configuration is open.
+    pub(in super::super) fn machine_window_open(&self) -> bool {
+        self.app.machine_window.is_some()
+    }
+
+    /// Edits the machine shown in Machine Configuration, not applied.
+    pub(in super::super) fn edit_machine_window(
+        &mut self,
+        edit: impl FnOnce(&mut powerwhittle_machines::Machine),
+    ) {
+        let window = self.app.machine_window.as_mut().expect("it is open");
+        edit(window.draft.active_mut().expect("a machine"));
+    }
+
     // ---- the preview's collisions and colours ----
 
     /// What the preview found toolpath `id`'s holder or collet hitting, as its sentence.

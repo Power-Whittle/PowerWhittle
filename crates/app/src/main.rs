@@ -49,7 +49,6 @@ mod icon_themes;
 mod icons;
 mod languages;
 mod lettered;
-mod marks;
 mod messages;
 mod modules;
 mod options;
@@ -67,6 +66,9 @@ mod update;
 mod view2d;
 mod view3d;
 mod words;
+
+// shared with the windows drawn by other crates (Machine Configuration)
+use powerwhittle_bug_report::marks;
 
 fn main() {
     // the command line first: --version and --help print and stop, touching nothing (a closed

@@ -71,11 +71,11 @@ single item's visibility, name or mode. ✅ built · ⬜ to build.
 | Delete | This, Visible, Invisible, Empty, All | layers (967), toolpaths (968) | Delete Layer ✅ · Delete Toolpath ✅ · Delete Component ✅ |
 | Combine Mode | Add, Subtract, Merge, Low, Multiply | component, several components, active component, 3D view, levels (613, 615, 616, 619, 1046) | Component Properties ✅ · Level Properties ✅ |
 | Recalculate | This, Visible, All | toolpaths (968) | Recalculate ✅ (Visible: Recalculate over each shown toolpath) |
-| Rename, Properties | - | every kind | each kind's properties form |
+| Rename, Properties | - | every kind | Toolpath, Layer, Sheet, Component, Level and Group Properties ✅ |
 | Activate | - | layers (967), sheets (5030) | Set Current Layer ✅ |
 | Insert New | - | layers (967, 982), levels (1046, 1048), sheets (5030) | Add Layer ✅ |
-| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Delete ✅; the rest ⬜ after 1.0 |
-| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | ⬜ after 1.0 (no node editing yet) |
+| Selection (2D) | Undo, Redo, Cut, Copy, Paste, Delete, Move to Front / Back, Ungroup, Properties | 2D view (318) | Undo, Redo, Cut, Copy, Paste, Delete, Ungroup, Properties ✅; Move to Front / Back ⬜ |
+| Node editing | span to line / arc / curve, insert / delete point, cut, close, join | node edit (142, 317, 635, 636) | Node Edit's right-click ✅ (Insert / Delete Point, Smooth Point, Node Position, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction, Close with a Line, Edit Polyline, Keep Bezier Tangency); join is Join Vectors on the 2D selection's right-click menu |
 
 Built, in `crates/app/src/gui.rs`, as menu data rendered by the main menu's own code. An
 item either runs a tool by id or is `run:<command>:<json>` (apply it with those params) or
@@ -95,7 +95,8 @@ item either runs a tool by id or is `run:<command>:<json>` (apply it with those 
   Clipping ▸ Apply / Update / Remove, Mirror Mode ▸ (the eight modes and Off), Wrapping
   (rotary jobs), Insert New Level, Delete Level (with its components; the last level
   stays), Rename Level, Properties (Level Properties: name, combine mode, visible, base
-  height, mirror mode, wrapping). Select Components and Export as 3D Clipart are not done.
+  height, mirror mode, wrapping). Export as 3D Clipart is on the Model menu. Select
+  Components for a level is not built, because a click and Shift-click in the tree pick the same.
 - **2D view (318, plus ours):** Undo, Redo, Cut / Copy / Paste (greyed), Delete, Move to
   Layer ▸ each layer, Weld, Subtract, Overlap, Join, Align ▸. Object Properties opens the selection's own form (its drawing tool, Bitmap or Component
   Properties, else Set Size).
@@ -105,8 +106,8 @@ order, Re-Import, Copy, Move to Front / Back; the no-item menus (layers 982, com
 
 ## Status, top down
 
-What works and what does not, by menu and tab; items not built yet are greyed and
-say "not implemented yet".
+What works and what does not, by menu and tab; menu items with no tool behind them
+are greyed and say so.
 
 **Working.**
 - File: New, Open, Close, Save, Save As, Increment and Save, Recent Files, Import Vectors /
@@ -244,8 +245,13 @@ say "not implemented yet".
 - Help ▸ Back Up Settings (crate `crates/backup`, app side `crates/app/src/app/backups.rs`):
   one `.ccbackup` zip of the parts ticked, Web API token left out unless asked; automatic
   backups into `<settings folder>/backups` before updates, layout changes, first-time setup
-  again and library rewrites, plus weekly (Options ▸ Backups). Restore with preview: stage 2,
-  designed, not built.
+  again, library rewrites and restores, plus weekly (Options ▸ Backups). Restore with preview
+  (stage 2, built): Help ▸ Restore Settings… or Restore… per kept backup reads the backup whole,
+  refuses a damaged or foreign one, previews each part (in the backup against here now) with
+  Skip / Merge / Replace (Settings Replace only; Add-ons list and unsigned code allowed shown,
+  never restored), backs up first, writes each file atomically and reads the parts again
+  (Library folders and My Gadgets at the next start). Web API token only when in the backup and
+  ticked. Not built: Library folders missing on this computer listed with Choose folder.
 - Help: About, Keyboard Shortcuts, Credits (searchable, from the committed `credits` folder:
   `scripts/credits` remakes it from Cargo.lock with cargo-about, CI checks it), Check for Updates (crate
   `crates/updater`). Asks GitHub's releases (never a mirror) for a newer stable version,
@@ -292,11 +298,13 @@ say "not implemented yet".
   (from above, or face on for one saved standing up), once, on background threads for the
   tiles on screen, and kept in the cache folder until the file changes; previews unused for
   60 days are cleared. Vectric's locked `.3dclip` / `.v3m` files are counted and explained.
-  Not done: subfolders, thumbnail sizes.
+  Folders are read however deep (My Folders holds folders too), and Ctrl+wheel or a pinch
+  sizes the thumbnails.
 - Top bar over the views: 2D over 3D or beside it; sheet, layer and level drop-downs;
   geometry, smart and grid snapping toggles. Smart snapping lines the pointer up with any
   snap point across or up and down, and puts it on a span's tangent at the span's ends or
-  square to it (Aspire's woken nodes and connecting lines are not done).
+  square to it; the point it lines up with is lit, with a dashed line to the pointer
+  (Aspire's woken nodes are not done).
 - Menus and drop-downs draw each category in a border.
 - Number fields take sums (Calculation Edit Boxes): + - * / ^, brackets, W H T, P, I, M, '.
 - Sheets keep their own vectors, components, pictures and toolpaths; activating one swaps them.
@@ -646,10 +654,16 @@ say "not implemented yet".
     keep their bulge, Bézier handles follow); right-click a node or span for Insert Point,
     Delete Point, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction,
     Close With a Line, Smooth Point (the spans either side become Béziers with handles in
-    line through the node), Node Position... (Move Node's form, typed X / Y), Exit Node
-    Editing. A box round nodes of the selected vectors picks them (drawn filled; Shift adds)
-    and a drag of one moves them all (Move Nodes). Dragging control points or spans and
-    Keep Bezier Tangency are not done.
+    line through the node), Node Position... (Move Node's form, typed X / Y), Keep Bezier
+    Tangency (ticked, kept with the options), Exit Node Editing. A box round nodes of the
+    selected vectors picks them (drawn filled; Shift adds) and a drag of one moves them all
+    (Move Nodes). A Bézier span's control points (round handles) drag to bend it (Move
+    Handle; Shift turns in 15° steps). A span drags too (Move Span): a Bézier bends so the
+    grabbed point follows the pointer (both handles move, the nearer one most), an arc bends
+    through the pointer, a straight line moves whole with both its nodes. Keep Bezier
+    Tangency on: a handle or span dragged at a smooth node turns the handle across it to stay
+    in line, keeping its length; off (or Alt held) that handle stays put and the node becomes
+    a corner. Each drag is one undo step.
   - Text in a Box (Draw Text's other mode): the text scaled to fit a box at the anchor,
     inside a None / Normal / Wide margin, centred (dialog 279). Vertical Stretch (line space
     or characters to the box height) when the text fits the width, Horizontal Stretch (word
@@ -683,13 +697,16 @@ say "not implemented yet".
     View ▸ Show Open Vector Ends puts the circles on at any time.
   - Vector Validator (overlaps, intersections within and between vectors, zero-length spans,
     and optionally open vectors; selects them or fixes the spans).
-  - Dimensions: length, vertical and horizontal, dragged between two points, with offset,
-    text height, font, decimal places and custom text, as one group (dialog 963). Angle and
-    arc dimensions, separate text placement and editing are not done.
+  - Dimensions: length, vertical and horizontal, dragged between two points; the angle at a
+    corner; an arc's or circle's radius or diameter. Offset, text height, font, decimal places
+    and custom text, as one group (dialog 963). Shift-click a dimension with the form open to
+    edit it. Its text moves apart from the dimension line (Text along the line, Text off the
+    line, or drag the text of the dimension being edited): past an extension line the line
+    runs on under it, round past an angle's arm the arc runs on, and text far off gets a
+    leader.
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
-  - Not built from these tools' Aspire forms: see each one's section in `re/SPEC.md`.
   - Trace Bitmap: black / white tracing of the chosen bitmap with threshold, trace colour,
     corner fit, noise filter and grouping (dialog 347); or in Colors mode, a colour picture
     (imported pictures keep their colours) shown as up to 48 swatches, grouped by colour
@@ -711,8 +728,9 @@ say "not implemented yet".
     (an anchor of the selection's box there) or by an offset, which Relative Rotated turns
     by an angle. Set Size scales the
     selection as one, or each item on its own (Scale Items Individually), to a width and
-    height in millimetres or as percentages, Link XY keeping proportions (Auto Scale Z for
-    components and rotated bounds are not done).
+    height in millimetres or as percentages, Link XY keeping proportions. Selected
+    components' heights are kept, scaled with them (Auto Scale Z: the XY share with Link XY,
+    else the smaller one) or set to a typed Z Height (rotated bounds are not done).
 - Toolpaths ▸ Toolpath Summary: each toolpath's estimated time and the visible ones' total
   (moves at their feed, plunge or rapid rate, times a scale factor; dialog 231). The rapid
   rate is shown in the units picked (mm/sec to feet/min); rate, units and scale last for
@@ -725,10 +743,11 @@ say "not implemented yet".
   Layers dialog is not done.
 - File ▸ Print (opens a PDF): the drawing as a PDF opened in the system viewer, which
   previews and prints it. One item in place of Aspire's Print and Print Preview, which did
-  the same thing here (#511); Aspire's own print window with scale and tiling is not done.
+  the same thing here (#511). A print window with scale and tiling is not built (future goal:
+  the system PDF viewer scales and tiles now).
 - Edit ▸ Select ▸ Vector Selector: selects vectors by open / closed, circles, circles of a
   diameter within a tolerance, on all visible layers, the current one or the layers named
-  (dialog 949; Z values are not done). Every toolpath form has Associate a Vector Selector
+  (dialog 949), and by Z between two heights. Every toolpath form has Associate a Vector Selector
   with this toolpath: it is then made from the vectors that pass, and takes them again each
   time it is recalculated, so a template's toolpaths find new vectors on their layers.
 - Edit ▸ Snap Options (F4): drawing and node drags snap to span ends and middles, arc and
@@ -750,14 +769,15 @@ say "not implemented yet".
   with Shift, or with Ctrl and Shift move by the grid, half or a tenth). Cursor text is not
   done; the options last for the session.
 - Snaps that stay (PowerWhittle's own, not in Aspire): a point placed on an End, Middle,
-  Center, Shape center, material corner, Tangent or Perpendicular snap is kept there, saved
-  with the job. When what it snapped to moves or changes, it follows; a Draw Line/Polyline
+  Center, Shape center, material corner, Tangent, Perpendicular or Intersection snap is
+  kept there, saved with the job (an Intersection follows the crossing of its two lines,
+  arcs or curves; curves lying along each other are no crossing). When what it snapped to
+  moves or changes, it follows; a Draw Line/Polyline
   point (or a node dragged onto a snap) stretches its line, any other drawn shape moves
   whole. Moving the snapped shape on its own puts the point back, with a status-bar note.
   Kept points show a small blue snap mark; click one and press Delete to let it go.
   Deleting either shape, or adding or deleting its nodes, lets go of its snaps. Not done:
-  snaps of Edit Polyline's extensions, an "on the line anywhere" (Nearest) snap,
-  Intersection snaps, and a menu to show or hide the marks.
+  snaps of Edit Polyline's extensions, and a menu to show or hide the marks.
 - Constraints (PowerWhittle's own): Horizontal, Vertical, Parallel, Equal (line lengths or
   arc sizes), Concentric and Fixed (a point or a whole shape), kept in the job with the
   kept snaps and put right after every change until freed (pick the mark, Delete). A new
@@ -806,8 +826,8 @@ say "not implemented yet".
   - Toolpaths ▸ Print Part Labels: a label for each part (name, "3 of 12", size, sheet, job
     name, and a QR code of the same words) opened in the web browser to print; plain paper
     with cut lines, or one label a page in seven label-printer sizes. The style is kept with
-    the options. Barcodes and Data Matrix codes, the cabinet programs' own export formats and
-    grain direction are not done.
+    the options. Barcodes, Data Matrix codes and grain direction are not done. The cabinet
+    programs' own export formats are not built (future goal: their formats are closed).
 - Edit ▸ Notes: rich text kept with the job (Markdown-like headings, lists, check boxes,
   bold, italic, web links; never HTML) with live `{{variables}}` picked from a searchable
   Variable Explorer (job, material, model, machine, tools, toolpaths, document variables,
@@ -873,8 +893,9 @@ say "not implemented yet".
   - Move, Rotate, Mirror, Set Size and the Align / Center tools also act on the selected
     components (picked in the 2D view or the Components tab): each is resampled onto cells
     of its own size where it lands (bilinear inside the shape), heights unchanged, fade
-    and tilt anchors carried along; the 3D view's Transform handles too. Set Size's Z
-    scaling is not done.
+    and tilt anchors carried along; the 3D view's Transform handles too. Set Size can also
+    scale their heights (Auto Scale Z, or a typed Z Height), through each one's shape
+    height, base height and tilt, so shapes and texture areas made again keep it.
   - Replace Below (transparent or plane, optional lowering; several selected are baked
     first), Offset Model (a ball offset of the visible model into a new component, the
     originals hidden, optional clip to the zero plane), Slice Model (by thickness, from the
@@ -988,13 +1009,18 @@ say "not implemented yet".
 **Not built yet.** (Probe 2026-11-01: every menu item run, those that say "not
 implemented yet" listed.)
 - File ▸ Import ▸ Import Toolpaths of Vectric's PhotoVCarve / Machinist / Cut3D files (it
-  reads G-code now). After 1.0.
+  reads G-code now). A future goal: the formats are closed; G-code import covers it.
 - Gadgets beyond the rotary layouts and Celtic Weave. After 1.0.
 - Feeds and speeds: cutting data per machine (it is per material now), Lua-scripted posts;
   toolpath forms still show feeds in mm/min or in/min, not the tool's own units. After 1.0.
 - Double-sided jobs: Zero off same side is kept but not yet used by the posts; an animated
   preview plays this side only (the other side is cut at once). After 1.0.
 - Sketch Carving's Selected Level boundary. After 1.0.
+
+**Future goals** (held, 2026-12-09):
+- Importing toolpaths from other programs' closed file formats.
+- The cabinet programs' own label export formats.
+- A print window with scale and tiling.
 
 **Known problems and stand-ins.**
 - Split Component takes closed vectors only (Aspire also extends open ones to the edges).
