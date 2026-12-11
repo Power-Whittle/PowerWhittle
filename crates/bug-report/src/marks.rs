@@ -130,7 +130,7 @@ pub fn note(ui: &egui::Ui, name: &str, rect: egui::Rect) {
     }
     let stroke = egui::Stroke::new(2.0, ui.visuals().selection.stroke.color);
     ui.painter()
-        .rect_stroke(rect.expand(3.0), 4.0, stroke, egui::StrokeKind::Outside);
+        .rect_stroke(ring(view, rect), 4.0, stroke, egui::StrokeKind::Inside);
     if !seeking(ctx) || ui.is_sizing_pass() {
         return;
     }
@@ -146,6 +146,22 @@ pub fn note(ui: &egui::Ui, name: &str, rect: egui::Rect) {
         };
         ui.scroll_to_rect(rect, Some(align));
     }
+}
+
+/// The outside of the ring round `rect`: a little clear of it, but pulled in where `view` ends
+/// beside it, as round something as wide as its panel, where its sides would not be drawn. A
+/// side scrolled out of `view` stays out of it.
+fn ring(view: egui::Rect, rect: egui::Rect) -> egui::Rect {
+    let mut ring = rect.expand(5.0);
+    ring.min.x = ring.min.x.max(view.min.x);
+    ring.max.x = ring.max.x.min(view.max.x);
+    if rect.min.y >= view.min.y - 1.0 {
+        ring.min.y = ring.min.y.max(view.min.y);
+    }
+    if rect.max.y <= view.max.y + 1.0 {
+        ring.max.y = ring.max.y.min(view.max.y);
+    }
+    ring
 }
 
 /// Whether `rect` is as far into `view` as scrolling can bring it: all its height, or its top
@@ -210,6 +226,22 @@ mod tests {
         clear_spotlight(&ctx);
         assert!(!spotlit(&ctx, "field:depth"));
         assert_eq!(wanted_name(&ctx), None);
+    }
+
+    #[test]
+    fn a_ring_shows_all_its_sides_round_something_as_wide_as_its_panel() {
+        let at = |x0, y0, x1, y1| egui::Rect::from_min_max(egui::pos2(x0, y0), egui::pos2(x1, y1));
+        let panel = at(0.0, 0.0, 200.0, 400.0);
+        let small = at(50.0, 50.0, 100.0, 70.0);
+        assert_eq!(ring(panel, small), small.expand(5.0), "clear of it");
+        let wide = at(0.0, 0.0, 200.0, 150.0);
+        assert_eq!(ring(panel, wide), at(0.0, 0.0, 200.0, 155.0), "pulled in");
+        let scrolled = at(0.0, -80.0, 200.0, 150.0);
+        assert_eq!(
+            ring(panel, scrolled),
+            at(0.0, -85.0, 200.0, 155.0),
+            "its top is still up there"
+        );
     }
 
     #[test]

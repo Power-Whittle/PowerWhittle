@@ -55,18 +55,21 @@ right:
   when it is wrong for your machine, never just to get past a check.
 - **Go to keep-out zone** picks the toolpath and lights up the clamp it cuts into, in the 2D
   and 3D views.
+- **Go to Tool Changer** and **Go to Bit Library** open those windows.
 - **Recalculate** makes an out-of-date toolpath again, there and then, and the checks run
   again.
 
 ![Go to toolpath: the cut depth to look at has a ring round it](pictures/checks/go-to-setting.png)
 
 The setting to look at is scrolled into view with a **ring round it**, and the status bar
-at the bottom says what was found. The ring goes when you change the setting or close the
+at the bottom says what was found (point at it to read all of a long one). For a feed or
+speed, the ring is round the **Bit**: press **Edit…** there to change them. The ring goes when you change the setting or close the
 form. Nothing in your job changes until you change it and press **Calculate** (or **Apply**).
 Then open Save Toolpaths again and the checks run on the new toolpath.
 
 A toolpath with no single setting to blame, such as a 3D finishing cut that goes as deep as
-the model does, opens without a ring. A reminder with nothing to change has no button.
+the model does, opens without a ring: the toolpath itself is picked in the list and lit in
+the view. A reminder with nothing to change has no button.
 
 ## Ticking each warning and error
 

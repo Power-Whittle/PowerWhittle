@@ -130,6 +130,38 @@ fn recalculate_makes_the_toolpath_again_and_stays_in_save_toolpaths() {
 }
 
 #[test]
+fn go_to_then_calculate_then_save_again_checks_the_new_toolpath() {
+    let mut h = save_toolpaths_finding(Finding::warning(Check::Spoilboard, "Too deep".into()));
+    let id = profile(&h);
+    let before = h.doc().toolpaths.len();
+    press(&mut h, "Go to toolpath");
+    until_seen(&mut h, "the depth");
+    assert!(marks::spotlit(&h.ctx, "field:depth"));
+
+    h.set_form_value("/depth", serde_json::json!(1.25));
+    h.calculate_form();
+    h.finish_slow_job();
+    h.frame(vec![]);
+    assert!(!marks::spotlit(&h.ctx, "field:depth"), "the ring is off");
+    assert_eq!(
+        h.doc().toolpaths.len(),
+        before,
+        "changed, not made beside it"
+    );
+    assert_eq!(h.doc().toolpaths[&id].params["depth"], 1.25);
+
+    h.invoke("save_toolpaths");
+    h.frame(vec![]);
+    h.finish_slow_job();
+    h.frame(vec![]);
+    assert!(h.first_checks_done(), "checked as it is now");
+    assert!(
+        h.text_at("Too deep").is_none(),
+        "what was found before is gone"
+    );
+}
+
+#[test]
 fn the_ring_comes_off_once_the_setting_is_changed_or_the_form_closes() {
     let mut h = analysing();
     let id = Some(profile(&h));
