@@ -163,6 +163,22 @@ impl Harness {
         self.app.go_to(&self.ctx, finding, place);
     }
 
+    /// Whether `finding` has a Use button.
+    pub(in super::super) fn use_offered(
+        &self,
+        finding: &powerwhittle_core::preflight::Finding,
+    ) -> bool {
+        self.app.fill_for(finding).is_some()
+    }
+
+    /// Presses `finding`'s Use.
+    pub(in super::super) fn use_instead(
+        &mut self,
+        finding: &powerwhittle_core::preflight::Finding,
+    ) {
+        self.app.use_instead(&self.ctx, finding);
+    }
+
     /// Rings the first of `keys` the open form has, as Go to does.
     pub(in super::super) fn ring_setting(&mut self, keys: &[&'static str]) {
         self.app.ring_setting(&self.ctx, keys);

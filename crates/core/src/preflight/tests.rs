@@ -67,7 +67,7 @@ fn mv(kind: MoveKind, x: f64, y: f64, z: f64) -> Move {
 }
 
 /// Down at (x0, y), along to x1 at `depth`, and back up.
-fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath {
+pub(super) fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath {
     Toolpath {
         name: name.into(),
         strategy: "profile_toolpath".into(),

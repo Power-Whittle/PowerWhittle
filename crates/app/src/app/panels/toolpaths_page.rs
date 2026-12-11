@@ -98,6 +98,7 @@ impl CutCraftApp {
         match self.check_list(ui, found.as_deref(), &skipped, false) {
             Some(Asked::Again) => self.check_again(),
             Some(Asked::GoTo(finding, place)) => self.go_to(ui.ctx(), &finding, place),
+            Some(Asked::Use(finding)) => self.use_instead(ui.ctx(), &finding),
             None => {}
         }
         let stale = self.doc.toolpaths.values().filter(|t| t.stale).count();

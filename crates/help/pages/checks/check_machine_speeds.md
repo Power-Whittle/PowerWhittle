@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-28
+reviewed: 2026-12-10
 see-also: checks_before_cutting, check_spindle_range, check_makers_figures
 ---
 
@@ -20,7 +20,9 @@ and heats it.
 
 ## How to fix it
 
-Lower the feed or plunge rate in the toolpath's bit settings to what the machine can do.
+Press **Use** under the warning (such as **Use 5000 mm/min**): the toolpath's settings open with
+the fastest the machine moves filled in. Then press **Calculate**. Only that toolpath changes,
+not the bit in your Bit Library.
 If it says *not checked*, give the machine its top speeds in Machine Configuration.
 
 See also [Checks before cutting](help:checks_before_cutting).

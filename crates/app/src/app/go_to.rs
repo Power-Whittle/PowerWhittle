@@ -119,20 +119,30 @@ pub(super) enum Asked {
     Again,
     /// Go to this place, where this finding is put right.
     GoTo(Finding, Place),
+    /// Go there and fill in the number that puts this finding right.
+    Use(Finding),
 }
 
-/// A button for each place `finding` is put right, side by side; the one pressed.
-pub(super) fn buttons(ui: &mut egui::Ui, finding: &Finding) -> Option<Place> {
+/// Use and the number that puts `finding` right (`number`, where one is known), then a
+/// button for each place it is put right, side by side; the one pressed.
+pub(super) fn buttons(ui: &mut egui::Ui, finding: &Finding, number: Option<&str>) -> Option<Asked> {
     // nothing to change (a reminder): no empty line under it
     finding.reachable().next()?;
     let mut pressed = None;
     ui.horizontal_wrapped(|ui| {
+        if let Some(number) = number
+            && (ui.small_button(tr!("check-list-use", value = number)))
+                .on_hover_hint(tr!("check-list-use-hint"))
+                .clicked()
+        {
+            pressed = Some(Asked::Use(finding.clone()));
+        }
         for place in finding.reachable() {
             if (ui.small_button(button(place)))
                 .on_hover_hint(hint(place))
                 .clicked()
             {
-                pressed = Some(place);
+                pressed = Some(Asked::GoTo(finding.clone(), place));
             }
         }
     });

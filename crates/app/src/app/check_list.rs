@@ -243,9 +243,8 @@ impl CutCraftApp {
                 ui.add_space(STATUS_WIDTH + ui.spacing().item_spacing.x);
                 ui.vertical(|ui| {
                     self.finding_line(ui, f);
-                    if let Some(place) = go_to::buttons(ui, f) {
-                        going = Some(Asked::GoTo(f.clone(), place));
-                    }
+                    let number = self.fill_for(f).map(|fill| fill.shown);
+                    going = go_to::buttons(ui, f, number.as_deref()).or(going.take());
                 });
             });
         }

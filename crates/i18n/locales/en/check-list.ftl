@@ -41,3 +41,12 @@ check-list-go-to-setting-hint = Open the setting to look at, with a ring round i
 check-list-go-to-form-hint = Open this toolpath's settings. Nothing is changed until you change it
 check-list-go-to-zone-hint = Show the toolpath and light up the keep-out zone it cuts into. Then move the part or the zone, and recalculate
 check-list-go-to-window-hint = Open the window where this is set. Nothing is changed until you change it
+# The button that fills in the number known to put a problem right: "Use 4000 mm/min".
+check-list-use = Use { $value }
+check-list-use-hint = Open this toolpath's settings with this number filled in. Only this toolpath changes, not the bit in your Bit Library, and nothing is cut differently until you press Calculate
+
+# src/app/use_instead.rs: the status bar once Use has filled a number in.
+check-list-used-feed = Feed rate set to { $value }, for this toolpath only. Press Calculate to make it
+check-list-used-plunge = Plunge rate set to { $value }, for this toolpath only. Press Calculate to make it
+check-list-used-spindle = Spindle speed set to { $value } and feed rate to { $feed }, for this toolpath only. Press Calculate to make it
+check-list-used-depth = Cut depth set to { $value }, the bottom of the material. Press Calculate to make it

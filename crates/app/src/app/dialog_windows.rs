@@ -177,6 +177,10 @@ impl CutCraftApp {
                 }
                 self.go_to(ctx, &finding, place);
             }
+            Some(Asked::Use(finding)) => {
+                self.save_form = None;
+                self.use_instead(ctx, &finding);
+            }
             None => {}
         }
     }

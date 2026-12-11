@@ -173,6 +173,8 @@ const SCENES: &[Scene] = &[
     }),
     ("save-anyway-errors", save_anyway_errors),
     ("machine-damage", machine_damage),
+    // Help: Checks before cutting ▸ Filling in a safe number
+    ("checks-use", checks_use),
     // Help: Checks before cutting ▸ Going to what needs fixing
     ("checks-go-to", |app, ctx| {
         use powerwhittle_core::preflight::{Check, Place};
@@ -732,6 +734,23 @@ fn machine_damage(app: &mut CutCraftApp, _: &egui::Context) {
             found.retain(|f| f.check != powerwhittle_core::preflight::Check::Bed);
             found.insert(0, bed.clone());
         }
+    }
+}
+
+/// A feed faster than the machine moves, with Use and the machine's own beside Go to.
+fn checks_use(app: &mut CutCraftApp, _: &egui::Context) {
+    use powerwhittle_core::preflight::{Check, Finding, Instead};
+    let fast = Finding::warning(
+        Check::MachineSpeeds,
+        "Profile: the feed rate of 6 mm End Mill is 6000 mm/min, faster than Shop Router moves \
+         (5000 mm/min). It will cut slower than planned; lower the feed rate to match"
+            .to_owned(),
+    )
+    .about(app.doc.toolpaths.keys().next().copied())
+    .instead(Instead::Feed(5000.0));
+    for found in app.save_checks.iter_mut().filter_map(|c| c.found.as_mut()) {
+        found.retain(|f| f.check != Check::Bed);
+        found.insert(0, fast.clone());
     }
 }
 
