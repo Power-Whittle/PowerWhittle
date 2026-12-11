@@ -189,6 +189,12 @@ impl ChangeBuilder<'_> {
         }
     }
 
+    /// `toolpath` as it enters the document: routed round the keep-out zones, then every
+    /// sideways rapid lifted to safe Z ([`crate::retract`]), whichever tool made it.
+    fn made_safe(&self, toolpath: Toolpath) -> Toolpath {
+        crate::retract::retracted(self.kept_out(toolpath), &self.doc.job)
+    }
+
     /// `toolpath` with its rapids routed round the keep-out zones (a laser's with the laser
     /// off), and when clipping is on, what would cut into one left out (laser toolpaths,
     /// whose power runs move for move, and drill banks, whose hits are their moves, not
@@ -232,7 +238,7 @@ impl ChangeBuilder<'_> {
     }
 
     pub fn add_toolpath(&mut self, toolpath: Toolpath) -> EntityId {
-        let toolpath = self.kept_out(toolpath);
+        let toolpath = self.made_safe(toolpath);
         let id = EntityId(self.next_id);
         self.next_id += 1;
         self.pending_toolpaths.insert(id, Some(toolpath.clone()));
@@ -261,7 +267,7 @@ impl ChangeBuilder<'_> {
     }
 
     pub fn replace_toolpath(&mut self, id: EntityId, after: Toolpath) {
-        let after = self.kept_out(after);
+        let after = self.made_safe(after);
         let before = self
             .toolpath(id)
             .unwrap_or_else(|| panic!("replace_toolpath: {} does not exist", id.0))
