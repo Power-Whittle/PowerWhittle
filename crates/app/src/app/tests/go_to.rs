@@ -162,6 +162,52 @@ fn go_to_then_calculate_then_save_again_checks_the_new_toolpath() {
 }
 
 #[test]
+fn use_fills_in_the_machines_own_feed_for_that_toolpath_only() {
+    use powerwhittle_core::preflight::Instead;
+    let fast = Finding::warning(Check::MachineSpeeds, "Too fast".into());
+    let mut h = save_toolpaths_finding(fast.instead(Instead::Feed(321.0)));
+    let id = profile(&h);
+    let made = h.doc().toolpaths[&id].clone();
+    press(&mut h, "Use 321 mm/min");
+    until_seen(&mut h, "the bit");
+    for _ in 0..5 {
+        h.frame(vec![]);
+    }
+    assert!(!h.save_form_open(), "out of the way");
+    assert!(marks::spotlit(&h.ctx, "field:tool"), "still ringed");
+    assert!(
+        h.status_message().contains("Press Calculate"),
+        "{}",
+        h.status_message()
+    );
+    assert_eq!(h.doc().toolpaths[&id], made, "nothing until Calculate");
+
+    h.calculate_form();
+    h.finish_slow_job();
+    assert_eq!(h.doc().toolpaths[&id].tool.feed_rate, 321.0);
+    let listed = h.library_bit(&made.tool.name).expect("in the Bit Library");
+    assert_ne!(listed.feed_rate, 321.0, "the bit itself is as it was");
+}
+
+#[test]
+fn use_ends_the_cut_at_the_bottom_of_the_material() {
+    use powerwhittle_core::preflight::Instead;
+    let mut h = analysing();
+    let id = profile(&h);
+    let deep = found(Check::Spoilboard, Some(id)).instead(Instead::MaterialDepth);
+    assert!(!h.use_offered(&deep), "it does not go past the bottom");
+    let thickness = h.doc().job.thickness;
+    h.given_document(|d| {
+        d.toolpaths.get_mut(&id).unwrap().params["depth"] = (thickness + 3.0).into();
+    });
+    assert!(h.use_offered(&deep));
+    h.use_instead(&deep);
+    until_seen(&mut h, "the depth");
+    assert_eq!(h.form_value("depth").as_f64(), Some(thickness));
+    assert!(marks::spotlit(&h.ctx, "field:depth"));
+}
+
+#[test]
 fn the_ring_comes_off_once_the_setting_is_changed_or_the_form_closes() {
     let mut h = analysing();
     let id = Some(profile(&h));

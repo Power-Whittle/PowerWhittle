@@ -5,7 +5,7 @@
 //! are PowerWhittle's own. Every message says how to put the problem right.
 
 pub use crate::check_list::{Check, Phase};
-pub use crate::check_place::Place;
+pub use crate::check_place::{Instead, Place};
 use crate::checks::{LEFT, problems_by_check};
 use crate::document::{Along, Document, EntityId};
 use crate::progress;
@@ -75,7 +75,7 @@ pub enum Severity {
 
 /// One thing found, as a sentence saying what is wrong and how to fix it, and the check
 /// that found it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Finding {
     pub severity: Severity,
     pub message: String,
@@ -85,6 +85,8 @@ pub struct Finding {
     pub toolpath: Option<EntityId>,
     /// Where it is put right, the likeliest first; empty when there is nothing to change.
     pub places: &'static [Place],
+    /// The number that puts it right, when one is known to.
+    pub instead: Option<Instead>,
 }
 
 impl Finding {
@@ -96,6 +98,16 @@ impl Finding {
             check,
             toolpath: None,
             places: check.places(),
+            instead: None,
+        }
+    }
+
+    /// The same finding, put right by `instead`.
+    #[must_use]
+    pub fn instead(self, instead: Instead) -> Self {
+        Self {
+            instead: Some(instead),
+            ..self
         }
     }
 
@@ -407,7 +419,7 @@ fn settings(
             ),
         ));
     }
-    on_machine(toolpath, laser, limits, doc.job.units, found);
+    on_machine::check(toolpath, laser, limits, doc.job.units, found);
     spoilboard(doc, toolpath, limits, found);
     found.extend(
         problems_by_check(doc, toolpath, limits.left.unwrap_or(LEFT))
@@ -460,7 +472,7 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
         let protect = limits.protect;
         let units = doc.job.units;
         if protect.spoilboard && below > protect.spoilboard_depth + DEPTH_SLACK {
-            found.push(Finding::damage(
+            let deep = Finding::damage(
                 Check::Spoilboard,
                 format!(
                     "{name} cuts {} below the material, deeper into the spoilboard than the {} \
@@ -470,16 +482,18 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
                     units.length(protect.spoilboard_depth, 1),
                     machine_name(limits),
                 ),
-            ));
+            );
+            found.push(deep.instead(Instead::MaterialDepth));
         } else if protect.warn_spoilboard && below > SPOILBOARD {
-            found.push(Finding::warning(
+            let deep = Finding::warning(
                 Check::Spoilboard,
                 format!(
                     "{name} cuts {} below the material, into the spoilboard. Check the material \
                  thickness in Job Setup and the toolpath's cut depth",
                     units.length(below, 1)
                 ),
-            ));
+            );
+            found.push(deep.instead(Instead::MaterialDepth));
         }
     }
 }
@@ -488,92 +502,6 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
 /// material on purpose, with the material off the bed.
 pub(crate) fn flattens_spoilboard(toolpath: &Toolpath) -> bool {
     toolpath.strategy == "surfacing_toolpath" && toolpath.params["area"] == "spoilboard"
-}
-
-/// Whether one toolpath's speeds suit the machine and its tool is in the tool changer.
-fn on_machine(
-    toolpath: &Toolpath,
-    laser: bool,
-    limits: &Limits,
-    units: crate::document::Units,
-    found: &mut Vec<Finding>,
-) {
-    let (name, tool) = (&toolpath.name, &toolpath.tool);
-    let [slowest, fastest] = limits.spindle;
-    if !laser && tool.spindle_speed > 0.0 {
-        if slowest > 0.0 && tool.spindle_speed < slowest {
-            found.push(Finding::warning(
-                Check::SpindleRange,
-                format!(
-                    "{name}: {} turns at {:.0} rpm, but the spindle of {} turns no slower than \
-                 {slowest:.0} rpm. Raise the spindle speed (and the feed rate with it, to \
-                 keep the chip load)",
-                    tool.name, tool.spindle_speed, limits.name
-                ),
-            ));
-        }
-        if fastest > 0.0 && tool.spindle_speed > fastest {
-            found.push(Finding::warning(
-                Check::SpindleRange,
-                format!(
-                    "{name}: {} turns at {:.0} rpm, but the spindle of {} turns no faster than \
-                 {fastest:.0} rpm. Lower the spindle speed (and the feed rate with it, to \
-                 keep the chip load)",
-                    tool.name, tool.spindle_speed, limits.name
-                ),
-            ));
-        }
-    }
-    let [x, y, z] = limits.max_rate;
-    let sideways = match (x > 0.0, y > 0.0) {
-        (true, true) => x.min(y),
-        (true, false) => x,
-        (false, true) => y,
-        (false, false) => 0.0,
-    };
-    if sideways > 0.0 && tool.feed_rate > sideways {
-        found.push(Finding::warning(
-            Check::MachineSpeeds,
-            format!(
-                "{name}: the feed rate of {} is {}, faster than {} moves ({}). It will cut slower \
-             than planned; lower the feed rate to match",
-                tool.name,
-                units.feed(tool.feed_rate, 0),
-                limits.name,
-                units.feed(sideways, 0)
-            ),
-        ));
-    }
-    let plunges = toolpath.moves.iter().any(|m| m.kind == MoveKind::Plunge);
-    if z > 0.0 && plunges && tool.plunge_rate > z {
-        found.push(Finding::warning(
-            Check::MachineSpeeds,
-            format!(
-                "{name}: the plunge rate of {} is {}, faster than {} moves in Z ({}). Lower the \
-             plunge rate to match",
-                tool.name,
-                units.feed(tool.plunge_rate, 0),
-                limits.name,
-                units.feed(z, 0)
-            ),
-        ));
-    }
-    if !limits.slots.is_empty()
-        && !limits
-            .slots
-            .iter()
-            .any(|s| s.as_deref() == Some(tool.name.as_str()))
-    {
-        found.push(Finding::warning(
-            Check::ToolChanger,
-            format!(
-                "{name}: {} is not loaded in the tool changer of {}, so the machine will stop \
-             and ask for it. Load it in a slot in Machine Configuration; if it is no longer \
-             in the Bit Library, pick a tool again with the toolpath's Select…",
-                tool.name, limits.name
-            ),
-        ));
-    }
 }
 
 /// Whether the toolpaths keep out of the keep-out zones, the job's and the machine's: a
@@ -1492,5 +1420,6 @@ fn cut_before(material: &Material, at: DVec3, n: u32) -> bool {
 
 mod bit_shapes;
 mod feeds;
+mod on_machine;
 #[cfg(test)]
 mod tests;

@@ -48,6 +48,7 @@ mod guide;
 mod handle_drag;
 mod held_keys;
 mod run;
+mod use_instead;
 pub use run::*;
 mod tool_sections;
 #[cfg(test)]

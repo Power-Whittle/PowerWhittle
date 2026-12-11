@@ -52,6 +52,20 @@ pub enum Place {
     BitLibrary,
 }
 
+/// The one number known to put a finding right, to fill in on the toolpath's form. Only for
+/// a limit that is known: where several answers could be right, the sentence lists them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Instead {
+    /// The bit's feed rate, mm a minute.
+    Feed(f64),
+    /// The bit's plunge rate, mm a minute.
+    Plunge(f64),
+    /// The spindle speed, rpm; the feed rate goes with it, so each tooth takes the same bite.
+    Spindle(f64),
+    /// As deep as the material is thick.
+    MaterialDepth,
+}
+
 impl Place {
     /// Whether it is a place of one toolpath: no use without knowing which.
     #[must_use]
