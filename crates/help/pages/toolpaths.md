@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-11
+reviewed: 2026-12-12
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
