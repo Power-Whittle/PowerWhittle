@@ -807,10 +807,59 @@ impl CallbackTrait for Paint {
     }
 }
 
+/// Whether a GPU error is one the window gets over by itself, so must not close the app:
+/// the window's surface that could not be set up again this frame (the card busy with
+/// another program, #1043). The next frame finds it not set up and sets it up again.
+pub fn survivable(error: &wgpu::Error) -> bool {
+    match error {
+        wgpu::Error::Validation { description, .. } | wgpu::Error::Internal { description, .. } => {
+            description.contains("Surface::configure")
+        }
+        wgpu::Error::OutOfMemory { .. } => false,
+    }
+}
+
+/// What the window's device does with a GPU error nothing else caught: a [`survivable`]
+/// one is logged and the app goes on; any other stops it, as wgpu does by default, since
+/// drawing on after it could show something wrong.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "wgpu hands its error handler the error by value"
+)]
+pub fn on_error(error: wgpu::Error) {
+    if survivable(&error) {
+        log::warn!("GPU hiccup, carrying on: {error}");
+    } else {
+        log::error!("GPU error: {error}");
+        panic!("wgpu error: {error}\n");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{Framing, LIGHT, Orbit, Wrap};
     use super::*;
+
+    #[test]
+    fn a_surface_that_cannot_be_set_up_this_frame_does_not_close_the_app() {
+        let error = |description: &str| wgpu::Error::Validation {
+            source: Box::new(std::io::Error::other("busy")),
+            description: description.to_owned(),
+        };
+        let busy = error(
+            "Validation Error\n\nCaused by:\n  In Surface::configure\n    Failed to wait for GPU \
+             to come idle before reconfiguring the Surface\n",
+        );
+        assert!(survivable(&busy));
+        // no panic: logged and carried on
+        on_error(busy);
+        // anything else still stops the app
+        assert!(!survivable(&error(
+            "In Queue::submit\n  Buffer is destroyed"
+        )));
+        let caught = std::panic::catch_unwind(|| on_error(error("In Queue::submit")));
+        assert!(caught.is_err());
+    }
 
     impl Draws for Arc<Geometry> {
         fn geometry(&self) -> &Arc<Geometry> {
