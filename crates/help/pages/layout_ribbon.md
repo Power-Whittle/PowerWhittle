@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-11
 see-also: interface_layout, layout_rail, layout_canvas, layout_classic, favourites, find_tool
 ---
 
@@ -17,7 +17,7 @@ the tabs take their own row until it is wide enough again.
 ## Finding a tool
 
 1. Click the tab for the step you are on: **Design**, **Model** or **Toolpaths**.
-2. Each group of tools has its name under its icons. Point at an icon to see what it does
+2. Each group of tools has its name under its icons, in a button. Point at an icon to see what it does
    at the foot of the left-hand panel.
 3. Click the icon. Its settings open on the right.
 
@@ -37,7 +37,8 @@ way its own button.
 
 In a group's list, each tool has a pin. A pinned tool shows as an icon on the Ribbon; an
 unpinned one stays in the list only, with either Ribbon icons choice. Click the pin to
-change it. Your choice is kept between runs.
+change it. Your choice is kept between runs. While a group's list is open, the status bar
+at the foot of the window says what the pins do.
 
 If the window is too narrow for every group on a tab, the groups carry on along a second
 row, in the same order. Nothing is hidden: unpin tools you rarely use to keep the Ribbon

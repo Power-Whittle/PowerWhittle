@@ -743,12 +743,24 @@ impl CutCraftApp {
                         ui.end_row();
                     }
                 });
-            ui.separator();
-            ui.weak(tr!("layouts-ribbon-pins-note"));
+            // what the pins do goes in the status bar while the list is open (below): here
+            // its one long line would stretch the list
             if let Some(pin) = pin {
                 self.invoke(ui.ctx(), &[gui::RIBBON_PIN, &pin].concat());
             }
         });
+        let open = response.inner.is_some();
+        // a light frame at rest, so the name reads as a button that opens something (hovered
+        // or open, egui draws its own)
+        if !open && !response.response.hovered() {
+            let visuals = ui.visuals();
+            ui.painter().rect_stroke(
+                response.response.rect,
+                visuals.widgets.inactive.corner_radius,
+                visuals.widgets.noninteractive.bg_stroke,
+                egui::StrokeKind::Inside,
+            );
+        }
         // a tool to be shown that is not among the icons: its group's list opens
         if self
             .ribbon_unfold
@@ -763,6 +775,10 @@ impl CutCraftApp {
             "layouts-ribbon-group-list",
             group = group_name(group.name)
         ));
+        // while the list is open the status bar says what its pins do, over any other hint
+        if open {
+            powerwhittle_bug_report::hint::hint(ui.ctx(), &tr!("layouts-ribbon-pins-note"));
+        }
         // its right-click menu under an id of its own, so it and the list it opens on a
         // click stay apart
         let mut label = label;

@@ -247,3 +247,121 @@ fn a_row_is_shown_with_the_browser_open_on_its_list() {
     assert!(revealed(&mut h, "button:toolpaths_new_group"));
     assert_eq!(h.inspector_tab(), "Toolpaths");
 }
+
+/// A harness in the Ribbon layout on the Design tab, its Create Vectors list open: the list
+/// and the middle of that group's name.
+fn create_vectors_open() -> (Harness, Pos2) {
+    let mut h = Harness::new();
+    h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
+    h.show_ribbon_tab(RIBBON_TABS[0]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let name = h
+        .text_at(&super::layouts::group_label("Create Vectors"))
+        .expect("Create Vectors is on the Design tab");
+    h.click(name, Modifiers::NONE);
+    // a popup takes a pass or two to size itself
+    h.frame(vec![]);
+    h.frame(vec![]);
+    (h, name)
+}
+
+/// The pinned-tools note, as the status bar and the list's own words would show it.
+fn pins_note() -> String {
+    powerwhittle_i18n::tr!("layouts-ribbon-pins-note")
+}
+
+#[test]
+fn a_ribbon_group_list_is_as_wide_as_its_tools_and_pins_not_the_pin_note() {
+    let (h, _) = create_vectors_open();
+    let tools = h.group_tools("Create Vectors");
+    let labels: Vec<String> = tools
+        .iter()
+        .filter(|id| h.offered(id))
+        .map(|id| h.tool_label(id))
+        .collect();
+    let first = h.text_at(&labels[0]).expect("the list shows its tools");
+    let layer = h.ctx.layer_id_at(first).expect("the list's layer");
+    let list = h
+        .ctx
+        .memory(|m| m.area_rect(layer.id))
+        .expect("the list's area");
+    // the widest tool name, and room beside it for its icon, its pin and the margins
+    let widest = h
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(t) if labels.contains(&t.galley.text().to_owned()) => {
+                Some(t.galley.size().x)
+            }
+            _ => None,
+        })
+        .fold(0.0, f32::max);
+    let row = h.ctx.global_style().spacing.interact_size.y;
+    assert!(
+        list.width() <= widest + 4.0 * row + 48.0,
+        "the list is {} wide for names {widest} wide",
+        list.width()
+    );
+    // and nowhere near the note's one long line
+    let font = egui::TextStyle::Body.resolve(&h.ctx.global_style());
+    let note = h
+        .ctx
+        .fonts_mut(|f| f.layout_no_wrap(pins_note(), font, egui::Color32::PLACEHOLDER))
+        .size()
+        .x;
+    assert!(
+        list.width() < 0.6 * note,
+        "the list is {} wide, the note {note}",
+        list.width()
+    );
+    assert!(
+        h.text_at(&pins_note()).is_none() || status_text(&h, &pins_note()).is_some(),
+        "the note is not in the list"
+    );
+}
+
+#[test]
+fn the_pin_note_is_in_the_status_bar_while_a_ribbon_group_list_is_open() {
+    let (mut h, name) = create_vectors_open();
+    // the status bar may cut a long line short: its first sentence is enough
+    let note = pins_note();
+    let start = note.split('.').next().unwrap().to_owned();
+    assert!(egui::Popup::is_any_open(&h.ctx), "the list is open");
+    assert!(
+        status_text(&h, &start).is_some(),
+        "the note is in the status bar while the list is open"
+    );
+    // closed again: the note goes
+    h.click(name, Modifiers::NONE);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(!egui::Popup::is_any_open(&h.ctx), "the list is closed");
+    assert!(
+        status_text(&h, &start).is_none(),
+        "the note is gone once the list closes"
+    );
+}
+
+#[test]
+fn a_ribbon_group_name_has_a_frame_at_rest_so_it_reads_as_a_button() {
+    let mut h = Harness::new();
+    h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
+    h.show_ribbon_tab(RIBBON_TABS[0]);
+    h.frame(vec![Event::PointerMoved(Pos2::new(1.0, 990.0))]);
+    h.frame(vec![]);
+    let name = h
+        .text_at(&super::layouts::group_label("Create Vectors"))
+        .expect("Create Vectors is on the Design tab");
+    let framed = h.shapes.iter().any(|clipped| match &clipped.shape {
+        egui::Shape::Rect(r) => {
+            r.rect.contains(name)
+                && r.rect.width() < 400.0
+                && r.stroke.width > 0.0
+                && r.stroke.color.a() > 0
+        }
+        _ => false,
+    });
+    assert!(framed, "Create Vectors ▾ has a visible frame at rest");
+    assert!(!egui::Popup::is_any_open(&h.ctx));
+}
