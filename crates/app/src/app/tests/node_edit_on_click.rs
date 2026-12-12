@@ -137,3 +137,15 @@ fn dragging_out_the_first_point_shows_its_handle() {
         "something shows from the very first drag"
     );
 }
+
+#[test]
+fn a_closed_tools_panel_leaves_the_status_bar_saying_select() {
+    let mut h = Harness::new();
+    h.invoke("setup_material");
+    assert_eq!(h.shown_tool(), "Set Up Material");
+    h.close_form();
+    assert_eq!(h.shown_tool(), "Select", "no panel is open (#1042)");
+    h.invoke("draw_circle");
+    h.close_form();
+    assert_eq!(h.shown_tool(), "Select", "not left naming the drawing tool");
+}
