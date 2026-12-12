@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-07
+reviewed: 2026-12-12
 see-also: settings, progress, preview_detail, view_3d
 ---
 
@@ -31,6 +31,9 @@ and PowerWhittle's own window stay smooth while it works.
   running after 30 minutes is stopped.
 - **If the graphics card stops answering**, or one piece of work is too big to give it in
   one go, PowerWhittle works it out on the processor instead: slower, but it finishes.
+- **If another program keeps the graphics card busy** (rendering a video, say) just as a
+  window opens or resizes, PowerWhittle skips drawing for a moment and tries again on the
+  next frame. Your job stays open; the log notes it as a GPU hiccup.
 
 ## Changing it: Edit ▸ Options ▸ Performance
 
