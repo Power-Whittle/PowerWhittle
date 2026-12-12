@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 see-also: settings, addons, bug_reports
 ---
 
@@ -69,7 +69,7 @@ names too: the tool buttons, their groups, the sub-tabs and page tabs, the menus
 Tool** (**Ctrl+K**) and the help pages' titles all use the same words, so a tool is named the
 same way wherever you see it. It translates what each tool does in its tooltip, every
 tool's form and settings, the right-click menus of your layers, sheets, levels and
-toolpaths, what the status bar says, and the hints and buttons around the 2D view and the
+toolpaths, what the status bar says (a preview's "Previewed …" too), and the hints and buttons around the 2D view and the
 layers list, Machine Configuration, the Bit Library and the Report a Bug form, and what a
 tool says when it cannot run, too. The **Gadgets** menu is translated as well: **My
 Gadgets**, its items, and the gadgets that come with PowerWhittle (**Drill Grid**, **Hole
