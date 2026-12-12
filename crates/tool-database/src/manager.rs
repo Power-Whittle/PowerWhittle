@@ -265,7 +265,9 @@ fn tool_type(ui: &mut egui::Ui, tool: &mut Tool) {
                     make_tapered_ball(tool);
                 }
             }
-        });
+        })
+        .response
+        .accessible_name(powerwhittle_i18n::t!("Bit Type"));
 }
 
 /// Makes the tool a tapered ball nose, keeping its taper and shank when it has them, else a
@@ -692,7 +694,8 @@ impl Manager {
             egui::TextEdit::singleline(&mut self.search)
                 .hint_text(powerwhittle_i18n::t!("Search bit names"))
                 .desired_width(f32::INFINITY),
-        );
+        )
+        .accessible_name(powerwhittle_i18n::t!("Search bit names"));
         if self.search.trim().is_empty() {
             let all = tree::groups(&self.draft);
             ui.strong(powerwhittle_i18n::t!("My Bits"))
@@ -1214,7 +1217,9 @@ impl Manager {
                             ui.selectable_value(active, m.name.clone(), &m.name);
                         }
                     }
-                });
+                })
+                .response
+                .accessible_name(powerwhittle_i18n::t!("Material"));
             if ui
                 .button(powerwhittle_i18n::t!("Materials Library…"))
                 .on_hover_hint(powerwhittle_i18n::t!(
@@ -1229,7 +1234,8 @@ impl Manager {
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_material)
                     .hint_text(powerwhittle_i18n::t!("New material")),
-            );
+            )
+            .accessible_name(powerwhittle_i18n::t!("New material"));
             let typed = !self.new_material.trim().is_empty();
             if ui
                 .add_enabled(

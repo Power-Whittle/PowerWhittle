@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-12
 see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 

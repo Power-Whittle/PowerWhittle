@@ -675,3 +675,48 @@ fn a_toolpath_forms_select_offers_only_the_kind_of_tool_it_cuts_with() {
     m.lasers = Some(false);
     assert!(!m.may_pick(&laser) && m.may_pick(&bit));
 }
+
+/// The boxes and lists a screen reader would read with no name: their roles and values.
+fn unnamed_boxes(manager: &mut Manager, ctx: &egui::Context) -> Vec<String> {
+    use egui::accesskit::Role;
+    ctx.enable_accesskit();
+    frame(manager, ctx);
+    frame(manager, ctx);
+    let look = Look {
+        picture: &|_| None,
+        profile: None,
+    };
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1200.0, 800.0),
+        )),
+        ..Default::default()
+    };
+    let mut out = ctx.run_pass(input, |ctx| {
+        manager.show(ctx, &look);
+    });
+    out.textures_delta.clear();
+    let tree = out.platform_output.accesskit_update.expect("a tree");
+    tree.nodes
+        .iter()
+        .filter(|(_, n)| {
+            matches!(
+                n.role(),
+                Role::TextInput | Role::MultilineTextInput | Role::ComboBox
+            ) && n.label().is_none_or(str::is_empty)
+                && n.labelled_by().is_empty()
+        })
+        .map(|(_, n)| format!("{:?} {:?}", n.role(), n.value()))
+        .collect()
+}
+
+#[test]
+fn a_picked_bit_s_boxes_and_lists_have_names() {
+    // #1008: Name, Bit Type, Group and Notes were read as unnamed
+    let ctx = egui::Context::default();
+    let mut m = Manager::new(&ToolDatabase::starter());
+    m.pick = Some(Pick::Tool(0));
+    let unnamed = unnamed_boxes(&mut m, &ctx);
+    assert!(unnamed.is_empty(), "read with no name: {unnamed:?}");
+}

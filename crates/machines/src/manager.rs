@@ -283,7 +283,9 @@ impl MachineManager {
                     for (i, m) in self.draft.machines.iter().enumerate() {
                         ui.selectable_value(&mut self.draft.active, i, &m.name);
                     }
-                });
+                })
+                .response
+                .accessible_name(powerwhittle_i18n::t!("Machine"));
             let some = self.draft.active().is_some();
             if icon_button(ui, look, "common/add.png", "Add Machine", true) {
                 self.draft.add();
@@ -334,7 +336,8 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     ("Model", &mut machine.model),
                 ] {
                     ui.label(label);
-                    ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY));
+                    ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY))
+                        .accessible_name(label);
                     ui.end_row();
                 }
                 // the controller (board) and the firmware it runs, side by side
@@ -349,7 +352,8 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                         ui.add(
                             egui::TextEdit::singleline(&mut machine.controller)
                                 .desired_width(ui.available_width().max(CONTROLLER_MIN)),
-                        );
+                        )
+                        .accessible_name(powerwhittle_i18n::t!("Controller"));
                     });
                 });
                 ui.end_row();

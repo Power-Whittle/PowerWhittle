@@ -71,6 +71,9 @@ text-not-made-to-keep-out-6de469 = Not made, to keep out of a keep-out zone
 ## src/app/gestures_2d.rs
 text-inside-a-group-click-an-37b17e = Inside a group: click an item to move, size or change it on its own, double-click a group in it to go further in or text to edit it; Esc or a double-click on empty space steps out
 
+## src/app/go_to.rs
+text-toolpath-recalculated-1a3805 = Toolpath recalculated
+
 ## src/app/help.rs
 text-powerwhittle-help-ddff2e = PowerWhittle Help
 text-other-tools-like-this-9f76eb = Other tools like this
@@ -224,7 +227,6 @@ text-selected-layers-d4275e = Selected layers
 ## src/app/toolpath_output.rs
 text-all-toolpaths-recalculated-589b77 = All toolpaths recalculated
 text-move-the-part-or-the-04fee0 = Move the part or the zone (laser and drill bank toolpaths are not clipped)
-text-toolpath-recalculated-1a3805 = Toolpath recalculated
 text-visible-toolpaths-recalculated-63dba0 = Visible toolpaths recalculated
 
 ## src/app/tools_materials.rs
@@ -432,8 +434,6 @@ text-automatic-tool-changer-3eed4c = Automatic Tool Changer
 text-this-machine-has-a-tool-4a00f1 = This machine has a tool changer
 text-bit-changes-are-by-hand-db184b = Bit changes are by hand; each bit is its own Bit Number, else the lowest number no other bit has
 text-slots-bbccc6 = Slots
-text-allow-auto-tool-numbering-for-0ee410 = Allow auto tool numbering for bits not in the magazine
-text-ticked-a-bit-not-in-40cada = Ticked: a bit not in a slot gets its own number after the last slot, the same in every file, and you change it by hand. Unticked: a toolpath using such a bit is refused when it is made and when it is saved
 text-empty-b0def7 = (empty)
 text-load-the-holders-in-machine-091925 = Load the holders in Machine ▸ Tool Changer…
 text-load-by-bit-number-8a96f6 = Load by Bit Number
@@ -441,6 +441,8 @@ text-each-bit-with-a-bit-e245ba = Each bit with a bit number goes in that holder
 text-select-335033 = Select…
 text-pick-the-bit-for-this-441b47 = Pick the bit for this holder in the Bit Library
 text-empty-this-holder-2403e4 = Empty this holder
+text-allow-auto-tool-numbering-for-0ee410 = Allow auto tool numbering for bits not in the magazine
+text-ticked-a-bit-not-in-40cada = Ticked: a bit not in a slot gets its own number after the last slot, the same in every file, and you change it by hand. Unticked: a toolpath using such a bit is refused when it is made and when it is saved
 text-the-tool-changer-changes-the-962b51 = The tool changer changes the bits: each change is the post's M6
 text-group-by-bit-61c88e = Group by bit
 text-off-safest-toolpaths-are-cut-a2f665 = Off (safest): toolpaths are cut in the order they are listed. On: each bit's toolpaths are cut together, for fewer bit changes, which changes the order. The checks before cutting show the new order to look over
@@ -484,7 +486,9 @@ text-take-back-the-last-cut-ec315f = Take back the last cut result
 text-not-loaded-947374 = (not loaded)
 text-the-slot-it-is-loaded-f3491d = The slot it is loaded in becomes its bit number
 text-copy-settings-from-b0009f = Copy settings from
+text-name-format-837551 = Name Format
 text-the-name-made-from-the-d60735 = The name made from the tool's own sizes: leave empty to type the name. Modifiers: |U upper case, |L lower case, |0.00 decimals, |F inches as a fraction
+text-add-variable-a9dfb4 = Add variable
 text-set-as-default-846d44 = Set as Default
 text-new-bits-of-this-type-36f97b = New bits of this type are named by this format
 text-form-851367 = Form
@@ -493,7 +497,6 @@ text-half-the-tool-s-section-a881f8 = Half the tool's section, drawn upright: th
 text-select-one-open-vector-in-b84f0f = Select one open vector in the job first
 text-no-profile-yet-c725c1 = no profile yet
 text-name-e07306 = Name
-text-name-format-837551 = Name Format
 text-manufacturer-97bed0 = Manufacturer
 text-who-makes-the-bit-for-6da7c0 = Who makes the bit, for the name format's {"{"}Manufacturer{"}"}; leave it empty if you don't know
 text-e-g-amana-whiteside-d7150f = e.g. Amana, Whiteside
