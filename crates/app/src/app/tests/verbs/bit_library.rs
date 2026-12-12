@@ -98,6 +98,22 @@ impl Harness {
         self.app.picking = Some(super::super::PickFor::Material);
     }
 
+    /// The Bit Library opened as `manager`, from the menu (not to pick a bit).
+    pub(in super::super) fn given_bit_library(&mut self, manager: Manager) {
+        self.app.tool_manager = Some(manager);
+        self.app.picking = None;
+    }
+
+    /// Whether the Materials Library window is open.
+    pub(in super::super) fn materials_library_open(&self) -> bool {
+        self.app.materials_window.is_some()
+    }
+
+    /// The Materials Library window's close box, its feeds dropped.
+    pub(in super::super) fn close_materials_library(&mut self) {
+        self.app.materials_window = None;
+    }
+
     /// The Bit Library window's `outcome` (Select, OK, ...); whether it closed.
     pub(in super::super) fn bit_library_outcome(
         &mut self,
