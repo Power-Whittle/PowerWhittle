@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-12
 see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 
@@ -9,7 +9,7 @@ see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath,
 
    ![Step 1](pictures/tool_database/step-1.png)
 
-2. **My Bits** are the bits you own; the makers' catalogues below are for copying from. Click a bit to see its drawing and settings, or add your own. Every toolpath's **Select…** picks from My Bits, and brings that bit's feeds, speeds and depth per pass with it. A laser toolpath's **Select…** lists only lasers, and every other toolpath's lists only bits.
+2. **My Bits** are the bits you own; a maker's catalogue you bring in from their bit library file with **Import Bits** shows below them under **Catalogues**, for copying from. A new Bit Library has none yet. Click a bit to see its drawing and settings, or add your own. Every toolpath's **Select…** picks from My Bits, and brings that bit's feeds, speeds and depth per pass with it. A laser toolpath's **Select…** lists only lasers, and every other toolpath's lists only bits.
 
    ![Step 2](pictures/tool_database/step-2.png)
 
