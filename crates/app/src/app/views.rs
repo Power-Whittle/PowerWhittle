@@ -17,6 +17,21 @@ use powerwhittle_i18n::tr;
 /// Where a crash log is kept when the person chose not to send crash logs.
 const LAST_CRASH: &str = "last-crash.log";
 
+/// Where a crash log is kept: beside the settings.
+#[cfg(not(test))]
+fn crash_log_dir() -> Option<std::path::PathBuf> {
+    files::config_dir()
+}
+
+/// In tests, a scratch folder of this run's own, so a made-up crash never overwrites the
+/// person's real `last-crash.log` (#1009).
+#[cfg(test)]
+fn crash_log_dir() -> Option<std::path::PathBuf> {
+    let dir = std::env::temp_dir().join(format!("powerwhittle-tests-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
 /// The extensions of the files that, dropped or opened with PowerWhittle, open as a job.
 const DROPPED_JOBS: [&str; 5] = [
     JOB_EXTENSIONS[0],
@@ -261,7 +276,7 @@ impl CutCraftApp {
         use crate::options::CrashLogs;
         match self.options.bug_reports.crash_logs {
             CrashLogs::DontSend => {
-                let kept = files::config_dir()
+                let kept = crash_log_dir()
                     .map(|d| d.join(LAST_CRASH))
                     .filter(|path| std::fs::write(path, &crash).is_ok());
                 self.status.set_message(&kept.map_or_else(
