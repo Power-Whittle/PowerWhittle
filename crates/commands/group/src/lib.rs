@@ -36,6 +36,17 @@ impl Command for Group {
                 None => lone.push(id),
             }
         }
+        // everything picked is one group already: say so, not "select two" (#1021)
+        if lone.is_empty()
+            && let [group] = groups.iter().collect::<Vec<_>>()[..]
+            && !doc.texts.contains_key(group)
+        {
+            return Err(CommandError::Failed(format!(
+                "these {} shapes are already one group. To add more, hold Shift and click them \
+                 too, then Group again",
+                doc.selection.len()
+            )));
+        }
         if groups.len() + lone.len() < 2 {
             return Err(CommandError::Failed(
                 "select at least two objects to group".into(),
@@ -166,5 +177,23 @@ mod tests {
         c.select([EntityId(1)]);
         doc.apply(&c.finish()).unwrap();
         assert!(Group::run(&doc, &NoParams {}).is_err());
+    }
+
+    #[test]
+    fn shapes_already_one_group_say_so() {
+        // 88 leaves made as one group, all of them picked (#1021)
+        let mut doc = document_with(
+            (0..88)
+                .map(|i| square(f64::from(i) * 6.0, 0.0, 5.0))
+                .collect(),
+        );
+        for id in 1..=88 {
+            doc.vector_groups.insert(EntityId(id), 3);
+        }
+        let Err(CommandError::Failed(message)) = Group::run(&doc, &NoParams {}) else {
+            panic!("one group is not grouped again");
+        };
+        assert!(message.contains("already one group"), "{message}");
+        assert!(message.contains("88"), "says how many: {message}");
     }
 }
