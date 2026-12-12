@@ -57,6 +57,34 @@ pub fn nudged(value: f64, step: f64, up: bool, range: &RangeInclusive<f64>) -> f
 /// Reads typed text as a number.
 type Parser<'a> = Box<dyn 'a + Fn(&str) -> Option<f64>>;
 
+/// What a box with no reader of its own takes as typed: a plain number (spaces ignored, `−`
+/// read as a minus), a fraction (`1/4`) or a whole number and a fraction (`1 1/4`), as rulers
+/// and bit sizes are written. `None` for anything else.
+pub fn read_number(text: &str) -> Option<f64> {
+    let text = text.trim().replace('\u{2212}', "-");
+    let plain = |t: &str| -> Option<f64> {
+        let t: String = t.chars().filter(|c| !c.is_whitespace()).collect();
+        t.parse::<f64>().ok().filter(|n| n.is_finite())
+    };
+    let Some((top, bottom)) = text.split_once('/') else {
+        return plain(&text);
+    };
+    // the whole number, if any, is the word before the fraction's top
+    let (whole, top) = match top.trim().rsplit_once(char::is_whitespace) {
+        Some((whole, top)) => (Some(plain(whole)?), top),
+        None => (None, top),
+    };
+    let fraction = plain(top)? / plain(bottom)?;
+    if !fraction.is_finite() {
+        return None;
+    }
+    Some(match whole {
+        Some(w) if w.is_sign_negative() => w - fraction,
+        Some(w) => w + fraction,
+        None => fraction,
+    })
+}
+
 /// A number box with up and down buttons; use it as [`egui::DragValue`] is used.
 #[must_use = "add it to a ui with `ui.add(...)`"]
 pub struct Number<'a, N: Numeric> {
@@ -216,7 +244,12 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
                 return typed_box(ui, key, state, help, parse, (value, &range, integer));
             }
             // no speed said: egui's own (1), and an empty prefix or suffix shows nothing
+            // typed text is taken on Enter or on leaving the box, not key by key: a value
+            // stored in other units comes back a hair off each frame, and egui would then
+            // write it over the text half typed (`31.5` became `31.5.00`, #987); and `1/`,
+            // on the way to `1/4`, would leave the value at 1 (#988)
             let mut drag = egui::DragValue::new(&mut *value)
+                .update_while_editing(false)
                 .range(range.clone())
                 .speed(speed.unwrap_or(1.0))
                 .prefix(prefix)
@@ -227,9 +260,9 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             if let Some(d) = fixed_decimals {
                 drag = drag.fixed_decimals(d);
             }
-            if let Some(parser) = parser {
-                drag = drag.custom_parser(parser);
-            }
+            // text that is no number leaves the value as it was, and says so under the box
+            let (read, refused) = reader(parser);
+            drag = drag.custom_parser(read);
             if trim_zeros && fixed_decimals.is_none() {
                 drag = drag.custom_formatter(|n, places| {
                     egui::emath::format_with_decimals_in_range(n, 0..=*places.end())
@@ -237,6 +270,7 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             }
             let unit = suffix.trim();
             let field = ui.add(drag);
+            refusal(ui, &field, refused.take());
             if let Some(help) = &assist
                 && field.has_focus()
             {
@@ -289,6 +323,58 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
         })
         .inner
     }
+}
+
+/// What reads typed text in a box: `parser`, else [`read_number`]; and where the text it
+/// could not read is put, for [`refusal`].
+type Refused = std::rc::Rc<std::cell::RefCell<Option<String>>>;
+fn reader(parser: Option<Parser<'_>>) -> (impl Fn(&str) -> Option<f64> + '_, Refused) {
+    let refused = Refused::default();
+    let told = std::rc::Rc::clone(&refused);
+    let read = move |text: &str| {
+        let n = match &parser {
+            Some(parser) => parser(text),
+            None => read_number(text),
+        };
+        if n.is_none() && !text.trim().is_empty() {
+            *told.borrow_mut() = Some(text.trim().to_owned());
+        }
+        n
+    };
+    (read, refused)
+}
+
+/// How long the note under a box that refused what was typed stays up (s).
+const REFUSED_FOR: f64 = 6.0;
+
+/// Under `field`, for a few seconds, the note that `refused` (just typed in it, if anything
+/// was) is no number and the value was kept.
+fn refusal(ui: &egui::Ui, field: &egui::Response, refused: Option<String>) {
+    let key = field.id.with("refused");
+    let now = ui.input(|i| i.time);
+    if let Some(text) = refused {
+        ui.data_mut(|d| d.insert_temp(key, (now, text)));
+    }
+    let Some((at, text)) = ui.data(|d| d.get_temp::<(f64, String)>(key)) else {
+        return;
+    };
+    // typed in again, or long enough: gone
+    if now - at > REFUSED_FOR || field.has_focus() && now > at {
+        ui.data_mut(|d| d.remove::<(f64, String)>(key));
+        return;
+    }
+    let words = powerwhittle_i18n::tr!("number-box-refused", text = text);
+    egui::Area::new(key)
+        .order(egui::Order::Tooltip)
+        .fixed_pos(field.rect.left_bottom() + egui::vec2(0.0, 2.0))
+        .show(ui.ctx(), |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.set_max_width(260.0);
+                ui.colored_label(ui.visuals().warn_fg_color, words);
+            });
+        });
+    ui.ctx()
+        .request_repaint_after(std::time::Duration::from_secs_f64(REFUSED_FOR));
 }
 
 /// A box being typed in, with help ([`Assist`]): its text, whether it takes the keys next
@@ -1086,3 +1172,6 @@ mod tests {
 
 #[cfg(test)]
 mod assist_tests;
+
+#[cfg(test)]
+mod typing_tests;
