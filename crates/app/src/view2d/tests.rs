@@ -379,10 +379,7 @@ fn cuts_of_two_widths_draw_as_two_lines_each_its_own_width() {
         .finish(egui::Color32::RED)
         .iter()
         .filter_map(|s| match s {
-            Shape::Path(p) => match p.stroke.color {
-                egui::epaint::ColorMode::Solid(_) => Some(p.stroke.width),
-                _ => None,
-            },
+            Shape::Path(p) => Some(p.stroke.width),
             Shape::LineSegment { stroke, .. } => Some(stroke.width),
             _ => None,
         })
