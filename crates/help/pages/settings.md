@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-11
 see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -85,6 +85,14 @@ until you tick each ⚠ warning from the [checks before cutting](help:checks_bef
 as read. Switch it on and the warnings still show, but saving no longer waits for them.
 Errors, the collet or spindle touching the material, and anything that could damage the
 machine still hold the save as before.
+
+## Toolpaths: tab stubs in the preview
+
+**Toolpaths ▸ Show tab stubs** is on at first. When you double-click the waste round a part
+held by [tabs](help:tabs) in the 3D view, the preview snaps the tabs and leaves them
+standing on the part as stubs, as they are after the real cut. Switch it off to see the part
+as if already sanded flush: the tabs go with the waste instead. Only the preview changes,
+never the toolpaths or the G-code. See [Toolpaths](help:toolpaths), Taking away the waste.
 
 ## Job Defaults: what every new job starts with
 

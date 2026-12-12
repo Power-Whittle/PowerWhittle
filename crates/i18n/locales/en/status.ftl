@@ -144,7 +144,8 @@ status-title-bar-next-start = The title bar changes next time PowerWhittle start
 status-let-go-off-material = Let go off the material: nothing was changed
 status-pointer-off-material = The pointer is off the material: bring it back, or let go to cancel
 status-cancelled-nothing-done = Cancelled: nothing was changed
-status-removed-piece-cut-free = Removed the piece cut free: Undo Last Preview on the Toolpaths page brings it back
+status-removed-piece-cut-free = Removed the piece cut free, in the preview only: Preview All again brings it back
+status-tip-remove-cut-free = Tip: double-click a piece that is cut free (a part, or the waste round it) in the 3D view to take it away; tabs snap
 
 ## The Library
 status-could-not-show = Couldn't show { $path }: { $error }

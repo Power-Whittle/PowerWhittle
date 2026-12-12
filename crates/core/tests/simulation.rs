@@ -507,7 +507,7 @@ fn a_piece_cut_free_is_removed_whole_and_what_it_was_cut_from_stays() {
     ];
     m.cut(&toolpath(&square));
     // a double-click on the waste outside takes the waste, not the part
-    let removed = m.remove_piece(Point::new(5.0, 5.0));
+    let removed = m.remove_piece(Point::new(5.0, 5.0), true);
     assert!(removed > 0);
     assert!(
         m.at(Point::new(5.0, 95.0)).unwrap().is_nan(),
@@ -515,13 +515,13 @@ fn a_piece_cut_free_is_removed_whole_and_what_it_was_cut_from_stays() {
     );
     assert_eq!(depth_at(&m, 50.0, 50.0), 0.0, "the part stays");
     // clicking a cut-through cell, or one already gone, removes nothing
-    assert_eq!(m.remove_piece(Point::new(30.0, 50.0)), 0);
-    assert_eq!(m.remove_piece(Point::new(5.0, 5.0)), 0);
+    assert_eq!(m.remove_piece(Point::new(30.0, 50.0), true), 0);
+    assert_eq!(m.remove_piece(Point::new(5.0, 5.0), true), 0);
     // a later cut does not bring removed material back
     m.cut(&toolpath(&[(5.0, 5.0, -2.0), (15.0, 5.0, -2.0)]));
     assert!(m.at(Point::new(10.0, 5.0)).unwrap().is_nan());
     // the part is a piece of its own too
-    assert!(m.remove_piece(Point::new(50.0, 50.0)) > 0);
+    assert!(m.remove_piece(Point::new(50.0, 50.0), true) > 0);
     assert!(m.heights.iter().all(|h| h.is_nan() || *h <= m.bottom));
 }
 
@@ -571,7 +571,7 @@ fn a_cut_right_through_leaves_a_gap_the_views_show_nothing_in() {
         .expect("a wall");
     assert!(m.quad_shown(quad(wall)));
     // the waste taken away: nothing of it is drawn
-    m.remove_piece(Point::new(5.0, 5.0));
+    m.remove_piece(Point::new(5.0, 5.0), true);
     assert!(!m.quad_shown(quad(index(5.0, 5.0))));
 }
 
@@ -758,19 +758,19 @@ fn material_covers_only_the_job_it_was_made_for() {
 fn material_not_cut_free_is_not_removed() {
     // uncut: no piece cut free anywhere
     let mut m = material();
-    assert_eq!(m.remove_piece(Point::new(50.0, 50.0)), 0);
+    assert_eq!(m.remove_piece(Point::new(50.0, 50.0), true), 0);
     assert!(m.heights.iter().all(|h| !h.is_nan()), "the block stays");
     // a pocket, not through
     m.cut(&toolpath(&[(30.0, 50.0, -5.0), (70.0, 50.0, -5.0)]));
-    assert_eq!(m.remove_piece(Point::new(50.0, 50.0)), 0);
+    assert_eq!(m.remove_piece(Point::new(50.0, 50.0), true), 0);
     // a slot right through that cuts nothing free (its ends stay joined)
     m.cut(&toolpath(&[(30.0, 50.0, -25.0), (70.0, 50.0, -25.0)]));
-    assert_eq!(m.remove_piece(Point::new(10.0, 10.0)), 0);
+    assert_eq!(m.remove_piece(Point::new(10.0, 10.0), true), 0);
     assert!(m.heights.iter().all(|h| !h.is_nan()));
 }
 
 #[test]
-fn after_one_piece_is_removed_a_part_held_by_tabs_still_is_not() {
+fn after_one_piece_is_removed_a_part_left_joined_by_uncut_material_still_is_not() {
     let mut m = material();
     // part A cut right free round (15, 15)..(40, 40)
     m.cut(&toolpath(&[
@@ -780,7 +780,8 @@ fn after_one_piece_is_removed_a_part_held_by_tabs_still_is_not() {
         (15.0, 40.0, -25.0),
         (15.0, 15.0, -25.0),
     ]));
-    // part B round (60, 60)..(90, 90), its last side left short: held to the waste by a tab
+    // part B round (60, 60)..(90, 90), its last side left short: still joined to the waste
+    // by uncut material, the full thickness (not a tab, which the cut runs over)
     m.cut(&toolpath(&[
         (60.0, 60.0, -25.0),
         (90.0, 60.0, -25.0),
@@ -788,10 +789,13 @@ fn after_one_piece_is_removed_a_part_held_by_tabs_still_is_not() {
         (60.0, 90.0, -25.0),
         (60.0, 72.0, -25.0),
     ]));
-    assert!(m.remove_piece(Point::new(27.0, 27.0)) > 0, "A is cut free");
+    assert!(
+        m.remove_piece(Point::new(27.0, 27.0), true) > 0,
+        "A is cut free"
+    );
     // B and the waste are all that is left: neither B nor the waste is taken
-    assert_eq!(m.remove_piece(Point::new(75.0, 75.0)), 0);
-    assert_eq!(m.remove_piece(Point::new(5.0, 95.0)), 0);
+    assert_eq!(m.remove_piece(Point::new(75.0, 75.0), true), 0);
+    assert_eq!(m.remove_piece(Point::new(5.0, 95.0), true), 0);
     assert!(!m.at(Point::new(75.0, 75.0)).unwrap().is_nan(), "B stays");
     assert!(
         !m.at(Point::new(5.0, 95.0)).unwrap().is_nan(),
@@ -948,7 +952,7 @@ fn a_cut_through_a_board_the_card_rounds_is_still_through() {
         "the kerf is cut through"
     );
     assert!(
-        m.remove_piece(Point::new(5.0, 5.0)) > 0,
+        m.remove_piece(Point::new(5.0, 5.0), true) > 0,
         "the waste comes away"
     );
     assert!(
@@ -976,4 +980,143 @@ fn the_nearest_cell_answers_for_points_on_or_past_the_far_edges() {
         m.nearest(Point::new(99.9, 99.9)),
         m.at(Point::new(99.9, 99.9)).unwrap()
     );
+}
+
+/// A 40 mm square part round (30, 30)..(70, 70) cut right through by toolpath `mark`, held by
+/// one 2D tab on its bottom side: 3 mm thick and about 4 mm long, between x 48 and 52.
+fn tabbed(m: &mut Material, mark: u32) {
+    m.cutting = mark;
+    m.cut(&toolpath(&[
+        (30.0, 30.0, -25.0),
+        (45.0, 30.0, -25.0),
+        (45.0, 30.0, -17.0),
+        (55.0, 30.0, -17.0),
+        (55.0, 30.0, -25.0),
+        (70.0, 30.0, -25.0),
+        (70.0, 70.0, -25.0),
+        (30.0, 70.0, -25.0),
+        (30.0, 30.0, -25.0),
+    ]));
+}
+
+#[test]
+fn a_double_click_on_the_waste_round_a_tabbed_part_snaps_the_tabs_and_leaves_the_stubs() {
+    let mut m = material();
+    tabbed(&mut m, 7);
+    assert_eq!(
+        depth_at(&m, 50.0, 30.0),
+        -17.0,
+        "the tab stands in the kerf"
+    );
+    assert!(m.cut_free(), "the tab is snapped to free the part");
+    assert!(
+        m.remove_piece(Point::new(5.0, 5.0), true) > 0,
+        "the waste goes"
+    );
+    assert!(m.at(Point::new(5.0, 95.0)).unwrap().is_nan());
+    assert!(m.at(Point::new(90.0, 30.0)).unwrap().is_nan());
+    assert_eq!(depth_at(&m, 50.0, 50.0), 0.0, "the part stays");
+    assert_eq!(
+        depth_at(&m, 50.0, 30.0),
+        -17.0,
+        "the tab's stub stays on the part"
+    );
+    // the part, its stub with it, is a piece of its own now
+    assert!(m.remove_piece(Point::new(50.0, 50.0), true) > 0);
+    assert!(m.at(Point::new(50.0, 30.0)).unwrap().is_nan());
+    assert!(m.heights.iter().all(|h| h.is_nan() || *h <= m.bottom));
+}
+
+#[test]
+fn a_double_click_on_a_tabbed_part_takes_it_and_its_stubs() {
+    let mut m = material();
+    tabbed(&mut m, 7);
+    assert!(m.remove_piece(Point::new(50.0, 50.0), true) > 0);
+    assert!(m.at(Point::new(50.0, 50.0)).unwrap().is_nan());
+    assert!(
+        m.at(Point::new(50.0, 30.0)).unwrap().is_nan(),
+        "the stub goes"
+    );
+    assert_eq!(depth_at(&m, 5.0, 5.0), 0.0, "the waste stays");
+    assert_eq!(
+        depth_at(&m, 50.0, 25.0),
+        0.0,
+        "the waste beside the tab too"
+    );
+}
+
+#[test]
+fn with_stubs_hidden_the_tabs_go_with_the_waste_and_the_part_looks_sanded() {
+    let mut m = material();
+    tabbed(&mut m, 7);
+    assert!(m.remove_piece(Point::new(5.0, 5.0), false) > 0);
+    assert!(m.at(Point::new(50.0, 30.0)).unwrap().is_nan(), "no stub");
+    assert_eq!(depth_at(&m, 50.0, 50.0), 0.0, "the part stays");
+    assert_eq!(depth_at(&m, 50.0, 34.0), 0.0, "its edge by the tab too");
+}
+
+#[test]
+fn a_double_click_on_the_tab_itself_takes_the_part_it_is_on() {
+    let mut m = material();
+    tabbed(&mut m, 7);
+    assert!(m.remove_piece(Point::new(50.0, 30.0), true) > 0);
+    assert!(
+        m.at(Point::new(50.0, 50.0)).unwrap().is_nan(),
+        "the part goes"
+    );
+    assert_eq!(depth_at(&m, 5.0, 5.0), 0.0, "the waste stays");
+}
+
+#[test]
+fn a_rebate_cut_by_another_toolpath_is_part_of_the_part_not_a_tab() {
+    let mut m = material();
+    // a 5 mm deep rebate round the part's edge, its own toolpath
+    m.cutting = 3;
+    m.cut(&toolpath(&[
+        (34.0, 34.0, -5.0),
+        (66.0, 34.0, -5.0),
+        (66.0, 66.0, -5.0),
+        (34.0, 66.0, -5.0),
+        (34.0, 34.0, -5.0),
+    ]));
+    tabbed(&mut m, 7);
+    assert_eq!(depth_at(&m, 35.0, 50.0), -5.0, "the rebate");
+    // the tabs go with the waste; the rebate stays on the part
+    assert!(m.remove_piece(Point::new(5.0, 5.0), false) > 0);
+    assert!(m.at(Point::new(50.0, 30.0)).unwrap().is_nan());
+    assert_eq!(depth_at(&m, 35.0, 50.0), -5.0, "the rebate stays");
+    assert_eq!(depth_at(&m, 50.0, 50.0), 0.0);
+}
+
+#[test]
+fn a_pocket_beside_a_through_hole_cuts_nothing_free() {
+    let mut m = material();
+    // a hole drilled right through by one toolpath
+    m.cutting = 4;
+    m.cut(&toolpath(&[(80.0, 80.0, -25.0)]));
+    // a pocket beside it, not through, by another, running into the hole
+    m.cutting = 5;
+    m.cut(&toolpath(&[(20.0, 80.0, -5.0), (80.0, 80.0, -5.0)]));
+    assert!(!m.cut_free(), "the hole frees nothing");
+    assert_eq!(m.remove_piece(Point::new(50.0, 80.0), true), 0);
+    assert_eq!(m.remove_piece(Point::new(5.0, 5.0), true), 0);
+    assert!(m.heights.iter().all(|h| !h.is_nan()));
+}
+
+#[test]
+fn whether_any_piece_is_cut_free() {
+    let mut m = material();
+    assert!(!m.cut_free(), "uncut");
+    m.cutting = 2;
+    m.cut(&toolpath(&[(30.0, 50.0, -5.0), (70.0, 50.0, -5.0)]));
+    assert!(!m.cut_free(), "a pocket");
+    m.cutting = 3;
+    m.cut(&toolpath(&[
+        (10.0, 10.0, -25.0),
+        (25.0, 10.0, -25.0),
+        (25.0, 25.0, -25.0),
+        (10.0, 25.0, -25.0),
+        (10.0, 10.0, -25.0),
+    ]));
+    assert!(m.cut_free(), "a part cut right free");
 }

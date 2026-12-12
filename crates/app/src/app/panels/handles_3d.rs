@@ -575,7 +575,7 @@ impl CutCraftApp {
     }
 
     /// The job point of the 3D view's surface under `at` on the picture `fit`, if any.
-    pub(super) fn point_on_surface(
+    pub(in super::super) fn point_on_surface(
         &mut self,
         fit: egui::Rect,
         at: egui::Pos2,
@@ -619,18 +619,17 @@ impl CutCraftApp {
             return false;
         };
         let p = surface.centre(column, row);
-        let before = self.preview.material.clone();
+        let stubs = self.options.toolpaths.show_tab_stubs;
         let removed = self
             .preview
             .material
             .as_mut()
-            .map_or(0, |m| m.remove_piece(p));
+            .map_or(0, |m| m.remove_piece(p, stubs));
         if removed > 0 {
-            // scrubbing would put the piece back
+            // display only, so nothing to undo: Undo Last Preview keeps the preview before,
+            // and Preview All, which starts from uncut material, brings the piece back. Scrubbing would
+            // put it back too, so the playback's controls close
             self.player.kept = None;
-        }
-        if removed > 0 {
-            self.preview.before = Some(super::super::BeforePreview(before, self.preview.side));
             self.preview_changed();
             self.status
                 .set_message(&powerwhittle_i18n::tr!("status-removed-piece-cut-free"));

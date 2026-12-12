@@ -193,6 +193,15 @@ impl Harness {
         self.app.remove_preview_piece(fit, at)
     }
 
+    /// The job point of the 3D view drawn in `fit` under `at`, if the model is there.
+    pub(in super::super) fn point_on_3d_view(
+        &mut self,
+        fit: Rect,
+        at: Pos2,
+    ) -> Option<powerwhittle_core::geometry::Point> {
+        self.app.point_on_surface(fit, at)
+    }
+
     /// Create Component from Toolpath Preview.
     pub(in super::super) fn component_from_preview(&mut self) {
         self.app.component_from_preview();

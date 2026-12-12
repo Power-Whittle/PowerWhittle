@@ -8,6 +8,8 @@ use std::ops::Range;
 
 use crate::work::{by_rows, cores};
 
+mod pieces;
+
 /// How far clear of the material [`Material::overcut`] measures exactly, mm: a fine V-bit
 /// cut on a big job has thousands of cells inside the bit's width that its tip is far above.
 pub const LOOKED: f64 = 5.0;
@@ -392,67 +394,6 @@ impl Material {
     pub fn quad_shown(&self, corners: [usize; 4]) -> bool {
         let heights = corners.map(|i| self.heights[i]);
         !heights.iter().any(|h| h.is_nan()) && !heights.iter().all(|&h| self.through(h))
-    }
-
-    /// Takes away the piece of material at `p`: every cell joined to it, side to side,
-    /// without a cut right through between (the preview's double-click on a part or the
-    /// waste cut free of it). Taken cells hold NaN, which the views leave out. Returns how
-    /// many cells went; none when `p` is off the material, cut through or already gone, or
-    /// when nothing is cut free there: the piece would be all the material left and runs to
-    /// the material's edge (an uncut block, a pocket, a part held by tabs to the waste), even
-    /// after other pieces were taken. A part cut free of the waste can still be taken once
-    /// the waste is gone.
-    pub fn remove_piece(&mut self, p: Point) -> usize {
-        let (column, row) = (
-            ((p.x - self.origin.x) / self.cell).floor(),
-            ((p.y - self.origin.y) / self.cell).floor(),
-        );
-        if column < 0.0 || row < 0.0 {
-            return 0;
-        }
-        let (column, row) = (column as usize, row as usize);
-        if column >= self.columns || row >= self.rows {
-            return 0;
-        }
-        let solid = |h: f64| !h.is_nan() && !self.through(h);
-        let mut stack = vec![(column, row)];
-        let mut piece = vec![];
-        let mut seen = vec![false; self.heights.len()];
-        while let Some((c, r)) = stack.pop() {
-            let i = r * self.columns + c;
-            if seen[i] || !solid(self.heights[i]) {
-                continue;
-            }
-            seen[i] = true;
-            piece.push(i);
-            if c > 0 {
-                stack.push((c - 1, r));
-            }
-            if r > 0 {
-                stack.push((c, r - 1));
-            }
-            if c + 1 < self.columns {
-                stack.push((c + 1, r));
-            }
-            if r + 1 < self.rows {
-                stack.push((c, r + 1));
-            }
-        }
-        // all that is left and running to the material's edge: the block or the waste with
-        // whatever is still held to it (by tabs, or not cut through), never cut free of it,
-        // whatever was taken before
-        let left = self.heights.iter().filter(|&&h| solid(h)).count();
-        let at_edge = piece.iter().any(|&i| {
-            let (c, r) = (i % self.columns, i / self.columns);
-            c == 0 || r == 0 || c + 1 == self.columns || r + 1 == self.rows
-        });
-        if piece.len() == left && at_edge {
-            return 0;
-        }
-        for &i in &piece {
-            self.heights[i] = f64::NAN;
-        }
-        piece.len()
     }
 
     /// Removes what the tool following `toolpath` cuts away.

@@ -461,11 +461,16 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
     assert!(at(50.0, 50.0).is_nan());
     assert_eq!(at(5.0, 5.0), 0.0);
     assert!(
-        h.status_message().contains("Undo Last Preview"),
+        h.status_message().contains("Preview All again"),
         "says how to bring it back: {}",
         h.status_message()
     );
     assert!(!h.remove_preview_piece(fit, fit.center()), "already gone");
+    // display only: nothing to undo, so Undo Last Preview is left as it was
+    assert!(
+        !h.preview_before_kept(),
+        "nothing kept for Undo Last Preview"
+    );
 }
 
 #[test]
@@ -964,4 +969,153 @@ fn a_preview_says_where_the_bit_is_in_the_whole_job() {
     h.frame(vec![]);
     let text = in_job(&h).expect("where it is in the job");
     assert!(text.starts_with("Toolpath 2 of 2 in the job"), "{text}");
+}
+
+/// A 100 mm square job with a 40 mm square part round (30, 30)..(70, 70) cut out right
+/// through by a real Profile toolpath, held by two 2D tabs.
+fn tabbed_part(animated: bool) -> Harness {
+    with_tabs(animated, "flat")
+}
+
+/// The same, its tabs `tabs` ("flat" or "ramped").
+fn with_tabs(animated: bool, tabs: &str) -> Harness {
+    let mut h = Harness::new();
+    h.given_animated_preview(animated);
+    h.given_document(|d| {
+        d.job.width = 100.0;
+        d.job.height = 100.0;
+    });
+    h.rectangle(30.0, 30.0, 40.0, 40.0);
+    h.invoke("profile_toolpath");
+    let mut params = h.form_settings().clone();
+    params["depth"] = serde_json::json!(h.doc().job.thickness);
+    params["side"] = serde_json::json!("outside");
+    params["tabs"] = serde_json::json!(tabs);
+    params["tab"]["spacing"] = serde_json::json!("constant_number");
+    params["tab"]["number"] = serde_json::json!(2);
+    h.run("profile_toolpath", &params).unwrap();
+    h
+}
+
+/// How many cells of `m` are left standing outside the part round (30, 30)..(70, 70): in
+/// the kerf, the tab stubs.
+fn standing_outside_the_part(m: &powerwhittle_core::simulation::Material) -> usize {
+    (0..m.heights.len())
+        .filter(|&i| {
+            let p = m.centre(i % m.columns, i / m.columns);
+            let outside = p.x < 29.5 || p.x > 70.5 || p.y < 29.5 || p.y > 70.5;
+            outside && !m.heights[i].is_nan() && !m.through(m.heights[i])
+        })
+        .count()
+}
+
+#[test]
+fn a_preview_with_a_part_held_by_tabs_says_it_can_be_taken_away_and_the_waste_goes_leaving_the_stubs()
+ {
+    let mut h = tabbed_part(false);
+    h.invoke("preview_all_toolpaths");
+    assert!(
+        h.status_message().contains("double-click"),
+        "the hint: {}",
+        h.status_message()
+    );
+    h.given_orbit(view3d::Orbit::TOP);
+    let fit = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(400.0, 400.0));
+    let waste = on_the_waste(&mut h, fit);
+    assert!(h.remove_preview_piece(fit, waste));
+    let sim = h.previewed().unwrap();
+    let at = |x, y| {
+        sim.at(powerwhittle_core::geometry::Point::new(x, y))
+            .unwrap()
+    };
+    assert!(at(20.0, 20.0).is_nan(), "the waste went");
+    assert_eq!(at(50.0, 50.0), 0.0, "the part stayed");
+    assert!(
+        standing_outside_the_part(sim) > 0,
+        "the tabs' stubs stay on the part"
+    );
+    // the part, its stubs with it
+    assert!(h.remove_preview_piece(fit, fit.center()));
+    assert_eq!(standing_outside_the_part(h.previewed().unwrap()), 0);
+}
+
+#[test]
+fn with_show_tab_stubs_off_the_tabs_go_with_the_waste() {
+    let mut h = tabbed_part(false);
+    h.given_options(|o| o.toolpaths.show_tab_stubs = false);
+    h.invoke("preview_all_toolpaths");
+    h.given_orbit(view3d::Orbit::TOP);
+    let fit = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(400.0, 400.0));
+    let waste = on_the_waste(&mut h, fit);
+    assert!(h.remove_preview_piece(fit, waste));
+    let sim = h.previewed().unwrap();
+    assert_eq!(standing_outside_the_part(sim), 0, "sanded flush");
+    assert_eq!(
+        sim.at(powerwhittle_core::geometry::Point::new(50.0, 50.0)),
+        Some(0.0)
+    );
+}
+
+#[test]
+fn a_preview_played_to_its_end_says_a_piece_cut_free_can_be_taken_away() {
+    let mut h = tabbed_part(true);
+    h.invoke("preview_all_toolpaths");
+    h.set_playback_speed(1000.0);
+    for _ in 0..600 {
+        if h.playback().is_none() {
+            break;
+        }
+        h.frame(vec![]);
+    }
+    assert!(h.playback().is_none(), "played through");
+    assert!(
+        h.status_message().contains("double-click"),
+        "the hint: {}",
+        h.status_message()
+    );
+}
+
+#[test]
+fn a_preview_with_nothing_cut_free_gives_no_hint() {
+    let mut h = Harness::new();
+    h.given_animated_preview(false);
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("pocket_toolpath");
+    let params = h.form_settings().clone();
+    h.run("pocket_toolpath", &params).unwrap();
+    h.invoke("preview_all_toolpaths");
+    assert!(
+        !h.status_message().contains("double-click"),
+        "{}",
+        h.status_message()
+    );
+}
+
+/// A point of the 3D view drawn in `fit` on the waste left of the part: uncut, along the
+/// middle of the view.
+fn on_the_waste(h: &mut Harness, fit: egui::Rect) -> egui::Pos2 {
+    (0..200_u16)
+        .map(|x| egui::pos2(fit.min.x + f32::from(x), fit.center().y))
+        .find(|&at| {
+            h.point_on_3d_view(fit, at)
+                .is_some_and(|p| p.x < 30.0 && h.previewed().and_then(|m| m.at(p)) == Some(0.0))
+        })
+        .expect("the waste is in view")
+}
+
+#[test]
+fn ramped_tabs_snap_too() {
+    let mut h = with_tabs(false, "ramped");
+    h.invoke("preview_all_toolpaths");
+    assert!(h.previewed().unwrap().cut_free());
+    h.given_orbit(view3d::Orbit::TOP);
+    let fit = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(400.0, 400.0));
+    let waste = on_the_waste(&mut h, fit);
+    assert!(h.remove_preview_piece(fit, waste));
+    let sim = h.previewed().unwrap();
+    assert!(standing_outside_the_part(sim) > 0, "the stubs stay");
+    assert_eq!(
+        sim.at(powerwhittle_core::geometry::Point::new(50.0, 50.0)),
+        Some(0.0)
+    );
 }

@@ -323,9 +323,11 @@ impl CutCraftApp {
                 let toolpaths: Vec<&powerwhittle_core::toolpath::Toolpath> =
                     cuts.iter().map(|(_, t)| t).collect();
                 let collided = collided(&job, &checked, &toolpaths, (&holding, &clamps));
-                (material, collided)
+                // worked out here, off the window's thread: a big preview has millions of cells
+                let free = material.cut_free();
+                (material, collided, free)
             },
-            move |app, (material, collided)| {
+            move |app, (material, collided, free)| {
                 let hit = collision_note(&collided);
                 app.preview.collisions = collided;
                 let fine_bit =
@@ -344,6 +346,12 @@ impl CutCraftApp {
                 let message = match (message, hit) {
                     (Some(message), Some(hit)) => Some(format!("{message}. {hit}")),
                     (message, hit) => message.or(hit),
+                };
+                // last, so nothing above it is pushed off the line
+                let tip = free.then(|| powerwhittle_i18n::tr!("status-tip-remove-cut-free"));
+                let message = match (message, tip) {
+                    (Some(message), Some(tip)) => Some(format!("{message}. {tip}")),
+                    (message, tip) => message.or(tip),
                 };
                 if let Some(message) = message {
                     app.status.set_message(&message);
