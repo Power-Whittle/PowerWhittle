@@ -133,6 +133,8 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
                     ..eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle()
                 },
             ),
+            // a surface that could not be set up (the card busy) is set up again (#1043)
+            on_surface_status: std::sync::Arc::new(view3d::gpu::surface_status),
             ..Default::default()
         },
         ..Default::default()

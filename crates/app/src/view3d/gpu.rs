@@ -809,13 +809,31 @@ impl CallbackTrait for Paint {
 
 /// Whether a GPU error is one the window gets over by itself, so must not close the app:
 /// the window's surface that could not be set up again this frame (the card busy with
-/// another program, #1043). The next frame finds it not set up and sets it up again.
+/// another program, #1043), or whose next picture could not be had because of it. The next
+/// frame sets the surface up again ([`surface_status`]).
 pub fn survivable(error: &wgpu::Error) -> bool {
     match error {
         wgpu::Error::Validation { description, .. } | wgpu::Error::Internal { description, .. } => {
             description.contains("Surface::configure")
+                || description.contains("Surface::get_current_texture")
         }
         wgpu::Error::OutOfMemory { .. } => false,
+    }
+}
+
+/// What the window does when it can't have the next picture to draw in: eframe's own
+/// answers, but a surface error caught by [`on_error`] sets the surface up again, rather
+/// than skipping frames for ever with a blank window.
+pub fn surface_status(status: &wgpu::CurrentSurfaceTexture) -> egui_wgpu::SurfaceErrorAction {
+    use egui_wgpu::SurfaceErrorAction as Do;
+    use wgpu::CurrentSurfaceTexture as Got;
+    match status {
+        Got::Outdated | Got::Validation => {
+            log::debug!("Setting the window's surface up again after: {status:?}");
+            Do::Reconfigure
+        }
+        Got::Lost => Do::RecreateSurface,
+        _ => Do::SkipFrame,
     }
 }
 
@@ -859,6 +877,22 @@ mod tests {
         )));
         let caught = std::panic::catch_unwind(|| on_error(error("In Queue::submit")));
         assert!(caught.is_err());
+        // the picture that then can't be had is survived too, and the surface set up again
+        assert!(survivable(&error(
+            "In Surface::get_current_texture_view\n  Surface is not configured for presentation"
+        )));
+        assert!(matches!(
+            surface_status(&wgpu::CurrentSurfaceTexture::Validation),
+            egui_wgpu::SurfaceErrorAction::Reconfigure
+        ));
+        assert!(matches!(
+            surface_status(&wgpu::CurrentSurfaceTexture::Lost),
+            egui_wgpu::SurfaceErrorAction::RecreateSurface
+        ));
+        assert!(matches!(
+            surface_status(&wgpu::CurrentSurfaceTexture::Occluded),
+            egui_wgpu::SurfaceErrorAction::SkipFrame
+        ));
     }
 
     impl Draws for Arc<Geometry> {
