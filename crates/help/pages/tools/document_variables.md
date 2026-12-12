@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-08
-see-also: draw_text, notes, dimensions, number_fields
+reviewed: 2026-12-12
+see-also: draw_text, notes, dimensions, number_fields, job_setup
 ---
 
 ## Steps
@@ -42,6 +42,19 @@ and `A` as `Z + y`. A variable named like one of the material's letters (**W**, 
 used in its place. Two variables that use each other (`a` is `b + 1`
 and `b` is `a * 2`) can't be worked out, and **Apply** says so, as it does for a name that
 isn't a variable.
+
+## The Material rows
+
+The top of the list, in grey, shows the names every formula already has: the material's
+**thickness**, **width** and **height**, and **pi** (π). Each shows what it comes to now, in
+the job's units, and its short letters: `T` or `Z` for thickness, `W` or `X` for width, `H` or
+`Y` for height, and `P` for pi. So `Z - 2` is the same as `thickness - 2`.
+
+These rows can't be changed, renamed or deleted here. Change the material in
+[Job Setup](help:job_setup), and the rows, and every variable that uses them, follow at once.
+
+Make a variable with one of those letters as its name (`z`, say) and the letter means your
+variable from then on. The Material row says so: **also T; Z is your variable**.
 
 ## When a variable changes
 

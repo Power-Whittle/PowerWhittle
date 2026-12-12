@@ -286,6 +286,8 @@ impl CutCraftApp {
     pub(super) fn shown_tool(&self) -> String {
         match self.view_tool {
             Some(tool) => self.tool_label(tool.id()),
+            // no tool's panel open: nothing is in hand but Select (#1042)
+            None if self.form.is_none() => self.tool_label("select"),
             None => self.status.current_tool.clone(),
         }
     }

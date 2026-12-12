@@ -469,3 +469,93 @@ fn a_line_drawn_by_clicks_takes_a_length_and_angle_and_a_variable() {
     let length = line.start.distance(line.segments[0].end());
     assert!((length - 45.0).abs() < 1e-9, "{length}");
 }
+
+/// How many times the last frame drew `text`.
+fn drawn(h: &Harness, text: &str) -> usize {
+    h.texts_at(text).len()
+}
+
+#[test]
+fn the_material_and_pi_head_the_list_greyed_with_their_letters() {
+    let mut h = Harness::new();
+    h.frame(vec![]);
+    let job = h.doc().job;
+    let rows = [
+        ("thickness", "also T or Z", job.thickness),
+        ("width", "also W or X", job.width),
+        ("height", "also H or Y", job.height),
+        ("pi", "also P", std::f64::consts::PI),
+    ];
+    let texts = |h: &Harness| -> Vec<usize> {
+        let mut seen = vec![drawn(h, "Material")];
+        for (name, letters, value) in rows {
+            seen.extend([
+                drawn(h, name),
+                drawn(h, letters),
+                drawn(h, &super::super::trimmed(value)),
+            ]);
+        }
+        seen
+    };
+    let before = texts(&h);
+    h.invoke("document_variables");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let after = texts(&h);
+    for (i, (b, a)) in before.iter().zip(&after).enumerate() {
+        assert!(
+            a > b,
+            "text {i} of the Material rows is shown: {before:?} {after:?}"
+        );
+    }
+    // read only: they are not the job's variables, and have no delete button
+    assert!(h.doc().variables.is_empty());
+    assert_eq!(drawn(&h, "×"), 0, "nothing to delete");
+    let take = super::super::variables_window::Draft::of(h.doc());
+    assert!(
+        take.rows.is_empty(),
+        "the Material rows are not rows to edit"
+    );
+}
+
+#[test]
+fn the_material_rows_follow_job_setup_in_the_jobs_units() {
+    let mut h = Harness::new();
+    h.invoke("document_variables");
+    h.frame(vec![]);
+    h.given_document(|doc| doc.job.thickness = 23.5);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(h.text_at("23.5").is_some(), "the new thickness, at once");
+    h.given_document(|doc| {
+        doc.job.units = powerwhittle_core::document::Units::Inch;
+        doc.job.thickness = 25.4 * 0.75;
+    });
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(h.text_at("Value (in)").is_some());
+    assert!(h.text_at("0.75").is_some(), "in inches");
+}
+
+#[test]
+fn a_variable_named_like_a_materials_letter_takes_that_letter() {
+    let mut h = Harness::new();
+    let variables = serde_json::json!({ "variables": [
+        { "name": "z", "value": "3" },
+        { "name": "P", "value": "2" },
+    ]});
+    h.run("document_variables", &variables).unwrap();
+    h.invoke("document_variables");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(
+        h.text_at("also T; Z is your variable").is_some(),
+        "{:?}",
+        h.texts()
+    );
+    assert!(h.text_at("P is your variable").is_some());
+    assert!(
+        h.text_at("also W or X").is_some(),
+        "the others are as they were"
+    );
+}

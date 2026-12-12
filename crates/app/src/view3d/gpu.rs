@@ -18,6 +18,9 @@ use powerwhittle_core::glam::{DMat4, DVec3};
 use powerwhittle_core::simulation::Material;
 use std::sync::Arc;
 
+mod errors;
+pub use errors::{on_error, surface_status};
+
 /// The window's depth buffer: the view's faces are sorted by it.
 pub const DEPTH_BITS: u8 = 32;
 /// The camera uniform's size: as `Camera` in `surface.wgsl` lays it out.
