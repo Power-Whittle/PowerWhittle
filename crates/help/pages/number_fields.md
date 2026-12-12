@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-08
+reviewed: 2026-12-12
 see-also: document_variables, setup_material, getting_started, keyboard_shortcuts
 icon: diagrams/size_wh.svg
 ---
@@ -60,7 +60,19 @@ and follows when its variables change (see
 [Document Variables](help:document_variables)).
 
 If a sum can't be worked out, the field keeps what it had, so a slip never sets a
-setting to nonsense.
+setting to nonsense, and a note under it says what it couldn't read.
+
+## Typing a number or a fraction
+
+What you type counts once you press **Enter**, press **Tab** or click elsewhere, never half
+way through: `31.5` stays 31.5 while you type it. Press **Esc** to leave the field as it was.
+
+Every field also takes a fraction, as bit sizes and rulers are written: `1/4` is 0.25, and
+`1 1/2` (a space between the whole number and the fraction) is 1.5. In an inch job, type a
+1/4 in bit's diameter just as it is printed on the box.
+
+Some settings boxes, such as the Bit Library's and Machine Configuration's, take numbers
+and fractions only, not sums.
 
 ## Millimetres or inches
 
