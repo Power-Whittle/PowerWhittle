@@ -18,6 +18,7 @@ commit-none-drawing = Changes show on the selected shape as you make them
 commit-none = Changes show as you make them
 
 form-close = Close
+form-job-material = Job's material ({ $material })
     .tooltip = Close, keeping what is there
 # Close and keep these settings: a click on Close (Wheel Click unless set otherwise in
 # Options ▸ Mouse and Shortcuts) keeps the form's settings for next time, then closes it.

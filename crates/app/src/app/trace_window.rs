@@ -631,6 +631,7 @@ impl CutCraftApp {
             tool: None,
             group_end: None,
             materials: None,
+            job_material: "",
             pattern: None,
             cuts: false,
         };

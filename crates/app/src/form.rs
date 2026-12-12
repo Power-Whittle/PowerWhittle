@@ -283,6 +283,8 @@ pub struct Look<'a> {
     pub group_end: Option<&'a GroupEnd<'a>>,
     /// The Materials Library, for `x-kind: material` fields; `None` shows them as text.
     pub materials: Option<&'a powerwhittle_core::material_library::MaterialLibrary>,
+    /// The job's material (empty for none), named by a layer's material left on it.
+    pub job_material: &'a str,
     /// Draws a Sequence's samples and makes up a random one; `None` shows the box alone.
     pub pattern: Option<PatternMaker<'a>>,
     /// A toolpath's form: its cut depths turn red past the material's bottom
@@ -312,6 +314,7 @@ impl Look<'_> {
             tool: None,
             group_end: None,
             materials: None,
+            job_material: "",
             pattern: None,
             cuts: false,
         }
@@ -380,8 +383,11 @@ pub enum Kind {
     /// An `[r, g, b]` array marked `x-kind: colour`.
     Colour,
     /// A material's name marked `x-kind: material`: a drop-down of the Materials Library
-    /// ([`Look::materials`]) by class, or none.
-    Material,
+    /// ([`Look::materials`]) by class, or none; `job_default` (marked `x-empty: job`) when
+    /// left empty means the job's material, which it then names.
+    Material {
+        job_default: bool,
+    },
     /// A design's file marked `x-kind: generated`: a drop-down of the Generated library
     /// ([`crate::generated`]).
     Generated,
@@ -701,20 +707,16 @@ pub fn next_seed(seed: u32) -> u32 {
 
 /// The Materials Library's materials in a drop-down, class by class and softest first,
 /// with (none) for leaving it unnamed; without the library, the name as text.
-fn pick_material(
-    ui: &mut egui::Ui,
-    value: &mut Value,
-    library: Option<&powerwhittle_core::material_library::MaterialLibrary>,
-) -> bool {
+fn pick_material(ui: &mut egui::Ui, value: &mut Value, look: &Look, job_default: bool) -> bool {
     let mut name = value.as_str().unwrap_or_default().to_owned();
-    let Some(library) = library else {
+    let Some(library) = look.materials else {
         let changed = ui.text_edit_singleline(&mut name).changed();
         if changed {
             *value = Value::String(name);
         }
         return changed;
     };
-    let none = powerwhittle_i18n::t!(NO_MATERIAL);
+    let none = empty_material(job_default, look.job_material);
     let shown = if name.is_empty() {
         none.as_str()
     } else {
@@ -756,6 +758,16 @@ pub fn material_choices(
 /// How an unnamed material shows in its drop-down.
 pub const NO_MATERIAL: &str = "(none)";
 
+/// What an empty material drop-down says: the job's material by name where an empty one
+/// means the job's (`job_default`, a layer's) and the job has one (#1006), else (none).
+pub fn empty_material(job_default: bool, job: &str) -> String {
+    if job_default && !job.is_empty() {
+        powerwhittle_i18n::tr!("form-job-material", material = job.to_owned())
+    } else {
+        powerwhittle_i18n::t!(NO_MATERIAL)
+    }
+}
+
 /// A new item of `kind` with nothing set: numbers at their least, the first choice, every
 /// field of an object so.
 fn blank(kind: &Kind) -> Value {
@@ -763,7 +775,9 @@ fn blank(kind: &Kind) -> Value {
         Kind::Number { min, .. } => Value::from(min.unwrap_or(0.0).max(0.0)),
         Kind::Seed => Value::from(1),
         Kind::Bool | Kind::Padlock => Value::Bool(false),
-        Kind::Text { .. } | Kind::Material | Kind::Generated | Kind::Sequence => Value::from(""),
+        Kind::Text { .. } | Kind::Material { .. } | Kind::Generated | Kind::Sequence => {
+            Value::from("")
+        }
         Kind::Choice(options, _) => options
             .first()
             .map_or(Value::Null, |c| Value::from(c.value.as_str())),
@@ -993,7 +1007,10 @@ fn kind(root: &Value, property: &Value) -> Kind {
     let marked = |key: &str| property.get(key).or_else(|| s.get(key));
     match marked("x-kind").and_then(Value::as_str) {
         Some("colour") => return Kind::Colour,
-        Some("material") => return Kind::Material,
+        Some("material") => {
+            let job_default = marked("x-empty").and_then(Value::as_str) == Some("job");
+            return Kind::Material { job_default };
+        }
         Some("generated") => return Kind::Generated,
         _ => {}
     }

@@ -24,7 +24,7 @@ pub struct Params {
     /// What this layer's vectors are cut from, from the Materials Library; a toolpath
     /// over several layers cuts with the hardest. Left empty, the job's material
     #[serde(default)]
-    #[schemars(extend("x-kind" = "material"))]
+    #[schemars(extend("x-kind" = "material", "x-empty" = "job"))]
     pub material: String,
     /// Draw this layer's vectors in a colour of its own, to tell them apart; unticked they
     /// are drawn in the usual vector colour. A drawing brought in from a DXF keeps the
