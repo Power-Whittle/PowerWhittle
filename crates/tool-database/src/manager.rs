@@ -137,6 +137,17 @@ fn apply_row(ui: &mut egui::Ui, dirty: bool) -> bool {
     .inner
 }
 
+/// The answers to Materials Library…'s question, asked while changes wait.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibraryAnswer {
+    /// Keep the changes, as Apply does, and open it.
+    KeepAndOpen,
+    /// Drop the changes, as Cancel does, and open it.
+    DiscardAndOpen,
+    /// Stay in the Bit Library, the changes still waiting.
+    NotNow,
+}
+
 /// A question the window asks before it goes on.
 #[derive(Clone, Debug, PartialEq)]
 enum Question {
@@ -602,24 +613,31 @@ impl Manager {
         self.closing = false;
     }
 
-    /// Materials Library…: opens it, keeping the edits so far as Apply does; when they
-    /// delete tools or materials, it asks first, as Cancel could not bring those back.
+    /// Materials Library…: opens it; while changes wait that Apply hasn't kept, it asks
+    /// first whether to keep them or drop them, as the window closes to open it (#990).
     pub fn open_materials_library(&mut self) {
-        if self.deletions().is_empty() {
-            self.pending = Some(Outcome::MaterialsLibrary);
-        } else {
+        if self.dirty() {
             self.asking = Some(Question::Library);
+        } else {
+            self.pending = Some(Outcome::MaterialsLibrary);
         }
     }
 
-    /// Keep and Open (`yes`) or Not Now, for Materials Library….
-    pub fn answer_library(&mut self, yes: bool) {
+    /// The answer to Materials Library…'s question.
+    pub fn answer_library(&mut self, answer: LibraryAnswer) {
         if self.asking == Some(Question::Library) {
             self.asking = None;
         }
-        if yes {
-            self.pending = Some(Outcome::MaterialsLibrary);
+        match answer {
+            LibraryAnswer::KeepAndOpen => {}
+            LibraryAnswer::DiscardAndOpen => {
+                self.draft = self.saved.clone();
+                self.changer.clone_from(&self.saved_changer);
+                self.renames.clear();
+            }
+            LibraryAnswer::NotNow => return,
         }
+        self.pending = Some(Outcome::MaterialsLibrary);
     }
 
     /// What deleting since the last Apply took: "2 deleted tools (A, B)", and so on. A tool
@@ -673,14 +691,16 @@ impl Manager {
 
     /// What Materials Library… asks while it waits for an answer.
     pub fn library_question(&self) -> Option<String> {
-        let deletions = self.deletions();
-        if self.asking != Some(Question::Library) || deletions.is_empty() {
+        if self.asking != Some(Question::Library) {
             return None;
         }
-        Some(format!(
-            "Opening the Materials Library keeps your changes here first, as Apply does, so \
-             Cancel can no longer bring back {}. Open it now?",
-            deletions.join(" and ")
+        let deletions = self.deletions();
+        if deletions.is_empty() {
+            return Some(powerwhittle_i18n::tr!("tool-database-library-unapplied"));
+        }
+        Some(powerwhittle_i18n::tr!(
+            "tool-database-library-unapplied-deleting",
+            deletions = deletions.join(" and ")
         ))
     }
 
@@ -1047,10 +1067,12 @@ impl Manager {
         let (question, yes, no) = if let Some(q) = self.delete_question() {
             (q, "Delete", "Keep")
         } else if let Some(q) = self.library_question() {
-            (q, "Keep and Open", "Not Now")
+            // its own three buttons, below
+            (q, "", "")
         } else {
             return;
         };
+        let library = matches!(self.asking, Some(Question::Library));
         let room =
             ui.available_height() - ui.spacing().interact_size.y - ui.spacing().item_spacing.y;
         egui::ScrollArea::vertical()
@@ -1061,6 +1083,26 @@ impl Manager {
             });
         let delete = matches!(self.asking, Some(Question::Delete(_)));
         ui.horizontal(|ui| {
+            if library {
+                use powerwhittle_i18n::tr;
+                let keep = ui
+                    .button(tr!("tool-database-library-keep"))
+                    .on_hover_text(tr!("tool-database-library-keep.tooltip"))
+                    .clicked();
+                let drop = ui
+                    .button(tr!("tool-database-library-discard"))
+                    .on_hover_text(tr!("tool-database-library-discard.tooltip"))
+                    .clicked();
+                let wait = ui.button(tr!("tool-database-library-not-now")).clicked();
+                if keep {
+                    self.answer_library(LibraryAnswer::KeepAndOpen);
+                } else if drop {
+                    self.answer_library(LibraryAnswer::DiscardAndOpen);
+                } else if wait {
+                    self.answer_library(LibraryAnswer::NotNow);
+                }
+                return;
+            }
             let answer = if ui.button(yes).clicked() {
                 Some(true)
             } else if ui.button(no).clicked() {
@@ -1068,10 +1110,8 @@ impl Manager {
             } else {
                 None
             };
-            match answer {
-                Some(a) if delete => self.answer_delete(a),
-                Some(a) => self.answer_library(a),
-                None => {}
+            if delete && let Some(a) = answer {
+                self.answer_delete(a);
             }
         });
     }

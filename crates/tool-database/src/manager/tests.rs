@@ -463,16 +463,44 @@ fn the_materials_library_button_asks_first_when_it_would_keep_deletions() {
     let question = m.library_question().expect("a question");
     assert!(question.contains("1 deleted bit"), "{question}");
     assert!(question.contains(&gone), "{question}");
-    m.answer_library(false);
+    m.answer_library(LibraryAnswer::NotNow);
     assert!(m.pending.is_none() && m.library_question().is_none());
     assert_eq!(m.draft.tools.len(), db.tools.len() - 1, "the edits stay");
     m.open_materials_library();
-    m.answer_library(true);
+    m.answer_library(LibraryAnswer::KeepAndOpen);
     assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
     // once applied, the deletion is kept already: no question
     m.applied();
     m.open_materials_library();
     assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+}
+
+#[test]
+fn the_materials_library_button_asks_first_when_any_change_waits() {
+    // a pass depth changed and not applied: asked, not kept behind the user's back (#990)
+    let db = ToolDatabase::starter();
+    let mut m = Manager::new(&db);
+    let before = m.draft.tools[0].pass_depth;
+    m.draft.tools[0].pass_depth = before + 0.2;
+    m.open_materials_library();
+    assert!(m.pending.is_none(), "it asks first");
+    let question = m.library_question().expect("a question");
+    assert!(question.contains("not applied"), "{question}");
+    // Not Now: back to the window, the change still waiting
+    m.answer_library(LibraryAnswer::NotNow);
+    assert!(m.pending.is_none() && m.dirty());
+    // Discard and Open: the change dropped, then the library
+    m.open_materials_library();
+    m.answer_library(LibraryAnswer::DiscardAndOpen);
+    assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+    assert!(!m.dirty());
+    assert_eq!(m.draft.tools[0].pass_depth, before);
+    // Keep and Open: the change kept
+    m.draft.tools[0].pass_depth = before + 0.2;
+    m.open_materials_library();
+    m.answer_library(LibraryAnswer::KeepAndOpen);
+    assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+    assert_eq!(m.draft.tools[0].pass_depth, before + 0.2);
 }
 
 #[test]
@@ -482,11 +510,10 @@ fn a_renamed_tool_is_not_asked_about_as_deleted() {
     m.draft.tools[0].name = "Renamed".into();
     m.note_rename(&before, "Renamed");
     m.open_materials_library();
-    assert!(
-        matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)),
-        "{:?}",
-        m.library_question()
-    );
+    // a change waits, so it asks, but names nothing deleted
+    let question = m.library_question().expect("a question");
+    assert!(!question.contains("deleted"), "{question}");
+    m.answer_library(LibraryAnswer::NotNow);
     // renamed and then deleted: deleted
     m.draft.tools.remove(0);
     m.open_materials_library();
