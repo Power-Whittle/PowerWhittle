@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-11
 see-also: 3d_finishing_toolpath, 3d_roughing_toolpath
 ---
 
@@ -47,6 +47,11 @@ takes minutes, not the hours a second full finish with a small bit would.
   Simulation Quality to pick to see them; preview again after.
 - Walls that stand straight up keep a little fillet the size of the pencil bit's own
   radius. Pick a smaller pencil bit for a sharper corner.
+- With **Machining Limit Boundary** set to **Material Boundary** (the one it starts with),
+  the bare board round the model counts as cleared down to the model's edge, as
+  [3D Roughing](help:3d_roughing_toolpath) and 3D Finishing leave it with the same
+  boundary, so the pencil bit finds no false valley where the board meets a sunken
+  picture's background.
 - Programs can make it through the [Web API](help:web_api), as `3d_pencil_toolpath`.
 
 Pencil passes are a feature of high-end CAM programs; PowerWhittle finds the valleys with

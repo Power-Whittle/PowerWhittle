@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-11
 see-also: 3d_finishing_toolpath, create_shape
 ---
 
@@ -38,3 +38,5 @@ see-also: 3d_finishing_toolpath, create_shape
 Then make a [3D Finishing](help:3d_finishing_toolpath) toolpath to take off the allowance. When it looks right in the preview, [save it for your machine](help:save_toolpaths).
 
 The **Bit** box on the form says which bit cuts it: **Select…** picks another from the [Bit Library](help:tool_database), and **Edit…** changes its sizes, feeds and speeds there.
+
+**Machining Limit Boundary** says where the bit may go. **Material Boundary**, the one it starts with, machines the whole block: as well as the model, it clears the bare board round it down to the height of the model's edge, such as a depth picture's background, so no step of uncut board is left round the carving. (Where the model stands up out of the board, the board round it goes down to the model's base.) The 3D view shows the model this way before you preview. **Model Boundary** works only round the model and leaves the board outside it as it was; **Selected Vector(s)** and **Selected Level** work inside what you pick.

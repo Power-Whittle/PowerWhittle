@@ -1048,6 +1048,46 @@ pub fn visible_runs(points: &[DVec3], step: f64, seen: impl Fn(DVec3) -> bool) -
     runs
 }
 
+/// A picked component's outline `ring` (job coordinates) lying on `surface`, in the view's
+/// local coordinates: cut into steps no longer than a cell, each `lift` over the model's foot
+/// there, the lowest surface within a cell of it (what is just outside the outline). Points
+/// on or past the grid's edges take the nearest cell, so the outline stays level round a
+/// model that covers the whole job (#1026).
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "a piece count"
+)]
+pub fn outline_on_surface(surface: &Material, ring: &[DVec2], lift: f64) -> Vec<DVec3> {
+    let cell = surface.cell;
+    let foot = |p: DVec2| {
+        [
+            (0.0, 0.0),
+            (cell, 0.0),
+            (-cell, 0.0),
+            (0.0, cell),
+            (0.0, -cell),
+        ]
+        .into_iter()
+        .map(|(x, y)| surface.nearest(p + DVec2::new(x, y)))
+        .filter(|z| z.is_finite())
+        .reduce(f64::min)
+        .unwrap_or(0.0)
+    };
+    let mut points: Vec<DVec2> = ring.first().copied().into_iter().collect();
+    for pair in ring.windows(2) {
+        let pieces = ((pair[1] - pair[0]).length() / cell.max(f64::EPSILON))
+            .ceil()
+            .max(1.0) as usize;
+        points.extend((1..=pieces).map(|i| pair[0].lerp(pair[1], i as f64 / pieces as f64)));
+    }
+    points
+        .into_iter()
+        .map(|p| (p - surface.origin).extend(foot(p) + lift))
+        .collect()
+}
+
 /// The height a vector is drawn at: flat, in one plane, at the highest the surface reaches
 /// under it (within half a cell, so an outline on a shape's edge counts the wall's top); 0 off
 /// the material.

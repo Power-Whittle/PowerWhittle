@@ -276,15 +276,17 @@ impl CutCraftApp {
             }
         }
         // the model in the material where Material Setup's Model Position puts it, as the
-        // 3D toolpaths will cut it: where no component is, the model's zero plane
+        // 3D toolpaths will cut it with their Material Boundary, the one they start with:
+        // where no component is, the bare board cleared to the model's edge (#1027)
         if self.model_on_material() {
-            powerwhittle_core::component::seat_in_material(&self.doc.job, &mut shape);
+            use powerwhittle_core::component::{MachiningBoundary, seat_in_material};
+            seat_in_material(&self.doc.job, &mut shape, MachiningBoundary::Material);
         }
         shape
     }
 
-    /// Whether the 3D view shows the model on the job's whole block of material, its uncut
-    /// top round the model and its sides: on a flat job, not while a 3D model is imported
+    /// Whether the 3D view shows the model on the job's whole block of material, the bare
+    /// board round the model as Material Boundary clears it, and its sides: on a flat job, not while a 3D model is imported
     /// (it is placed in the material, which would hide it) or a preview shows.
     pub(in super::super) fn model_on_material(&self) -> bool {
         self.preview.material.is_none()

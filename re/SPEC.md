@@ -1021,6 +1021,21 @@ instead of half-cell steps.
   past the material's bottom is drawn cut through. Apply in Material Setup visibly moves it.
   [inf] Earlier the model sat on top of the block whatever the gap, so the setting looked
   dead (Matthew, 2026-11-16).
+- The bare board (cells no component covers) is what the 3D toolpaths' **Material
+  Boundary**, the default, leaves: the whole block is machined, so it is cleared down to the
+  model's edge height, not left at the zero plane (#1027, Matthew's decision 2026-12-11).
+  Edge height is each bare cell's nearest covered cell (a two-pass chamfer sweep), or the
+  zero plane where that is lower, so a raised shape still stands out of the board and only
+  a sunken edge, such as a depth picture's background below 0, takes the board down with
+  it. Model Position in Material is worked out with the bare board at the zero plane, as
+  before, so the model sits at the same depth whatever the boundary. One core function,
+  `component::fill_bare_board`, serves the toolpaths (`placed_model_within`) and the view
+  (`seat_in_material`). Model Boundary, Selected Vector(s) and Selected Level keep the zero
+  plane. The view has no boundary of its own, so it always shows the Material Boundary
+  result.
+- The picked component's blue outline lies on the material at the model's foot, a step per
+  cell, and a model covering the whole job is outlined level round its far corner too
+  (#1026).
 
 ## Model Position in Material (deliberate difference)
 

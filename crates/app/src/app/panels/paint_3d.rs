@@ -642,35 +642,9 @@ impl CutCraftApp {
         let stroke = egui::Stroke::new(stroke.width.max(1.0) * 3.0, stroke.color);
         let screen = view3d::screen_of(surface, orbit, framing, fit, None);
         let seen = view3d::seen_of(surface, orbit, framing);
-        // round the model's foot: the lowest surface within a cell of the outline (what is
-        // just outside it), a cell above that so the surface does not hide it
-        let (cell, lift) = (surface.cell, surface.cell);
-        let foot = |p: powerwhittle_core::geometry::Point| {
-            [
-                (0.0, 0.0),
-                (cell, 0.0),
-                (-cell, 0.0),
-                (0.0, cell),
-                (0.0, -cell),
-            ]
-            .into_iter()
-            .filter_map(|(x, y)| surface.at(p + powerwhittle_core::geometry::Point::new(x, y)))
-            .filter(|z| z.is_finite())
-            .reduce(f64::min)
-            .unwrap_or(0.0)
-        };
+        // round the model's foot, a cell above it so the surface does not hide it
         for ring in rings {
-            let line: Vec<_> = ring
-                .iter()
-                .map(|&p| {
-                    let z = foot(p);
-                    powerwhittle_core::glam::DVec3::new(
-                        p.x - surface.origin.x,
-                        p.y - surface.origin.y,
-                        z + lift,
-                    )
-                })
-                .collect();
+            let line = view3d::outline_on_surface(surface, ring, surface.cell);
             // all the way round, thin where the model hides it, so the whole outline shows
             let behind = egui::Stroke::new(stroke.width / 2.0, stroke.color.gamma_multiply(0.6));
             painter.add(egui::Shape::line(

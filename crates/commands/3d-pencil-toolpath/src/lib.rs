@@ -4,7 +4,7 @@
 
 mod valleys;
 
-use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model_within};
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::geometry::{Point, inside};
 use powerwhittle_core::glam::DVec3;
@@ -171,7 +171,7 @@ fn pencil(doc: &Document, p: &Params, gouge: f64) -> Result<(Toolpath, Vec<Strin
     ensure_positive("bit diameter", tool.diameter)?;
     let (step, mut notes) = bit_notes(doc, p);
     progress::stage("Placing the model");
-    let surface = placed_model(doc, tool)?;
+    let surface = placed_model_within(doc, tool, p.machining_boundary)?;
     // where every bit before left material, each worked out on the pencil bit's grid
     let mut left = vec![];
     if !p.bits_before.is_empty() {

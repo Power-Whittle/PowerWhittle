@@ -262,3 +262,58 @@ fn a_model_s_file_is_found_where_it_was_or_where_its_job_moved_with_it() {
     assert!(source.verified(Some(&new)).unwrap_err().contains("changed"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// A 9 x 12 in job with a picture an inch in from every side: a 5 mm bump in the middle on a
+/// background 3 mm below the zero plane, as a depth picture leaves it.
+fn sunken_picture() -> Document {
+    let mut doc = small_job();
+    (doc.job.width, doc.job.height) = (228.6, 304.8);
+    let centre = Point::new(114.3, 152.4);
+    let picture = Component::from_fn(
+        "picture",
+        Combine::Add,
+        rect(25.4, 25.4, 203.2, 279.4),
+        1.0,
+        |p| {
+            Some(if (p - centre).length() < 50.0 {
+                5.0
+            } else {
+                -3.0
+            })
+        },
+    );
+    let mut c = Change::builder(&doc);
+    c.add_component(picture);
+    doc.apply(&c.finish()).unwrap();
+    doc
+}
+
+#[test]
+fn material_boundary_clears_the_bare_board_down_to_the_pictures_background() {
+    use powerwhittle_core::component::{MachiningBoundary, placed_model, placed_model_within};
+    use powerwhittle_core::toolpath::Tool;
+    let doc = sunken_picture();
+    let tool = Tool::default();
+    // the bump's top is the material's top: everything 5 mm down
+    let whole = placed_model_within(&doc, &tool, MachiningBoundary::Material).unwrap();
+    let strip = Point::new(10.0, 150.0);
+    let on_background = Point::new(40.0, 40.0);
+    assert!(
+        (whole.at(strip).unwrap() + 8.0).abs() < 1e-9,
+        "{:?}",
+        whole.at(strip)
+    );
+    assert!((whole.at(on_background).unwrap() + 8.0).abs() < 1e-9);
+    assert!(whole.at(Point::new(114.3, 152.4)).unwrap().abs() < 1e-9);
+    // round the model only: the bare board stays at the zero plane, as before
+    let round = placed_model_within(&doc, &tool, MachiningBoundary::Model).unwrap();
+    assert!(
+        (round.at(strip).unwrap() + 5.0).abs() < 1e-9,
+        "{:?}",
+        round.at(strip)
+    );
+    assert!((round.at(on_background).unwrap() + 8.0).abs() < 1e-9);
+    assert_eq!(round, placed_model(&doc, &tool).unwrap(), "unchanged");
+    // the model sits at the same depth whichever the boundary
+    assert_eq!(whole.at(on_background), round.at(on_background));
+}

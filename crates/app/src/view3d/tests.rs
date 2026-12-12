@@ -1310,3 +1310,32 @@ fn a_smooth_turn_eases_from_one_view_to_the_next() {
     assert_eq!(side.upright(Rotation::Turntable).roll, 0.0);
     assert_eq!(side.upright(Rotation::Free), side);
 }
+
+#[test]
+fn a_picked_outline_round_the_whole_job_lies_level_on_a_flat_floor() {
+    // a component covering the whole job, its floor flat 5 mm under the zero plane: the
+    // outline round it sits a cell over the floor all the way round, the far corner too
+    // (#1026: it used to climb to the material's top there)
+    let job = Job {
+        width: 90.0,
+        height: 120.0,
+        ..Job::default()
+    };
+    let mut m = Material::new(&job, 40);
+    m.heights.fill(-5.0);
+    let (lo, hi) = (job.area().min, job.area().max);
+    let ring = [lo, Point::new(hi.x, lo.y), hi, Point::new(lo.x, hi.y), lo];
+    let line = outline_on_surface(&m, &ring, m.cell);
+    for p in &line {
+        assert!((p.z - (-5.0 + m.cell)).abs() < 1e-9, "{p}");
+    }
+    let far = hi - m.origin;
+    assert!(
+        line.iter().any(|p| (p.truncate() - far).length() < 1e-9),
+        "the far corner is on it"
+    );
+    // each side in steps no longer than a cell, so it follows the surface between corners
+    for pair in line.windows(2) {
+        assert!((pair[1] - pair[0]).truncate().length() <= m.cell + 1e-9);
+    }
+}
