@@ -7,7 +7,7 @@ mod areas;
 use areas::{Cutting, LevelRuns};
 use glam::DVec3;
 use powerwhittle_core::accuracy;
-use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model_within};
 use powerwhittle_core::compute::compute;
 use powerwhittle_core::document::Document;
 use powerwhittle_core::entry::{Entry, Ramp, Ramping};
@@ -194,7 +194,7 @@ impl Command for RoughingToolpath3d {
         check(p)?;
         // what must be left: the model and the allowance on top of it
         progress::stage("Placing the model");
-        let mut leave = placed_model(doc, tool)?;
+        let mut leave = placed_model_within(doc, tool, p.machining_boundary)?;
         let lowest = leave.heights.iter().copied().fold(0.0, f64::min);
         for height in &mut leave.heights {
             *height += p.allowance;
@@ -603,10 +603,51 @@ mod tests {
     }
 
     #[test]
+    fn material_boundary_clears_the_bare_board_to_a_sunken_pictures_background() {
+        use powerwhittle_core::component::{Combine, Component};
+        use powerwhittle_core::geometry::Rect;
+        // a 60 x 80 mm job, a picture 10 mm in: a 5 mm bump on a background 3 mm under
+        // the zero plane
+        let mut doc = Document::default();
+        (doc.job.width, doc.job.height) = (60.0, 80.0);
+        let centre = Point::new(30.0, 40.0);
+        let area = Rect::new(Point::new(10.0, 10.0), Point::new(50.0, 70.0));
+        let picture = Component::from_fn("picture", Combine::Add, area, 0.5, |p| {
+            Some(if (p - centre).length() < 8.0 {
+                5.0
+            } else {
+                -3.0
+            })
+        });
+        let mut c = powerwhittle_core::Change::builder(&doc);
+        c.add_component(picture);
+        doc.apply(&c.finish()).unwrap();
+        let cut_with = |limit| {
+            let p = Params {
+                machining_boundary: limit,
+                ..Params::default()
+            };
+            let mut d = doc.clone();
+            d.apply(&RoughingToolpath3d::run(&d, &p).unwrap()).unwrap();
+            let mut cut = Material::new(&d.job, 160);
+            cut.cut(d.toolpaths.values().next().unwrap());
+            cut
+        };
+        let allowance = Params::default().allowance;
+        // the bump's top is the material's top, so the background is 8 mm down
+        let strip = Point::new(4.0, 40.0);
+        let whole = cut_with(MachiningBoundary::Material).at(strip).unwrap();
+        assert!((whole - (-8.0 + allowance)).abs() < 0.05, "{whole}");
+        // round the model only, the board outside it is left as it was
+        let round = cut_with(MachiningBoundary::Model).at(strip).unwrap();
+        assert!(round > whole + 2.0, "{round}");
+    }
+
+    #[test]
     fn tips_inside_the_material_boundary_rest_the_tool_at_every_cell() {
         let doc = domed();
         let tool = Tool::default();
-        let grid = placed_model(&doc, &tool).unwrap();
+        let grid = powerwhittle_core::component::placed_model(&doc, &tool).unwrap();
         let regions = machining_boundary(&doc, MachiningBoundary::Material, 0.0, "").unwrap();
         let banded = tips(&grid, &tool, &regions);
         let peaks = grid.peaks();

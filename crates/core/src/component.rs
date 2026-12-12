@@ -10,6 +10,9 @@ use glam::DAffine2;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+mod bare;
+pub use bare::fill_bare_board;
+
 /// How a component's heights combine with the model under it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -932,15 +935,18 @@ pub fn model_shape(doc: &Document, cells_across: usize) -> Material {
 }
 
 /// The model's `shape` set in the material where Material Setup's Model Position in
-/// Material puts it, as the 3D toolpaths cut it: where no component is becomes the model's
-/// zero plane, then the whole surface moves down so its top (Gap Above Model) or its
-/// bottom (Gap Below Model) is the gap from that face. With nothing modelled the material's
-/// uncut top stays at 0.
-pub fn seat_in_material(job: &crate::document::Job, shape: &mut Material) {
+/// Material puts it, as the 3D toolpaths working within `limit` cut it: where no component
+/// is becomes the bare board ([`fill_bare_board`]), then the whole surface moves down so its
+/// top (Gap Above Model) or its bottom (Gap Below Model) is the gap from that face, worked
+/// out with the bare board at the zero plane whatever the boundary. With nothing modelled
+/// the material's uncut top stays at 0.
+pub fn seat_in_material(
+    job: &crate::document::Job,
+    shape: &mut Material,
+    limit: MachiningBoundary,
+) {
     let shift = seat_shift(job, shape);
-    for h in shape.heights.iter_mut().filter(|h| h.is_nan()) {
-        *h = 0.0;
-    }
+    fill_bare_board(shape, limit);
     // a model that goes past the material's bottom is cut right through there, not drawn
     // under the block where its underside would hide it
     for h in &mut shape.heights {
@@ -1117,12 +1123,24 @@ fn model_over(doc: &Document, cells_across: usize, empty: f64) -> Material {
 /// The model as a 3D toolpath machines it: cells a twentieth of `tool` across, but no finer
 /// than the job's modeling resolution, placed in the material as Material Setup says (z = 0
 /// is the material surface; by default the model's top is there). It must exist and fit.
+/// Where no component is, the bare board is the zero plane: see [`placed_model_within`].
+pub fn placed_model(doc: &Document, tool: &Tool) -> Result<Material, CommandError> {
+    placed_model_within(doc, tool, MachiningBoundary::Model)
+}
+
+/// [`placed_model`] for a 3D toolpath working within `limit`: the bare board where no
+/// component is filled as [`fill_bare_board`] says. The model sits at the same depth
+/// whatever the boundary (placed with the bare board at the zero plane).
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
     reason = "a small positive cell count"
 )]
-pub fn placed_model(doc: &Document, tool: &Tool) -> Result<Material, CommandError> {
+pub fn placed_model_within(
+    doc: &Document,
+    tool: &Tool,
+    limit: MachiningBoundary,
+) -> Result<Material, CommandError> {
     if doc.components.is_empty() {
         return Err(CommandError::Failed(
             "there is no 3D model to machine: create a shape first".into(),
@@ -1131,17 +1149,10 @@ pub fn placed_model(doc: &Document, tool: &Tool) -> Result<Material, CommandErro
     let longest = doc.job.width.max(doc.job.height);
     let cell = (tool.diameter / 20.0).max(doc.job.model_cell());
     let cells = ((longest / cell).ceil() as usize).max(1);
-    let mut surface = model(doc, cells);
-    let top = surface
-        .heights
-        .iter()
-        .copied()
-        .fold(f64::NEG_INFINITY, f64::max);
-    let lowest = surface
-        .heights
-        .iter()
-        .copied()
-        .fold(f64::INFINITY, f64::min);
+    let mut surface = model_shape(doc, cells);
+    let zero_plane = || (surface.heights.iter()).map(|&h| if h.is_nan() { 0.0 } else { h });
+    let top = zero_plane().fold(f64::NEG_INFINITY, f64::max);
+    let lowest = zero_plane().fold(f64::INFINITY, f64::min);
     if top - lowest > doc.job.thickness {
         return Err(CommandError::Failed(format!(
             "the model is {} tall but the material is only {} thick. Set a thicker material in \
@@ -1157,6 +1168,7 @@ pub fn placed_model(doc: &Document, tool: &Tool) -> Result<Material, CommandErro
             "the model does not fit in the material where Material Setup puts it. Change the position in Material Setup, or make the model lower".into(),
         ));
     }
+    fill_bare_board(&mut surface, limit);
     for height in &mut surface.heights {
         *height += shift;
     }
@@ -1285,23 +1297,23 @@ mod seated_tests {
         // top flush with the material's top: the background 10 mm down
         let d = doc(GapFrom::Above, 0.0);
         let mut m = shape(&d);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         assert_eq!(range(&m), (-10.0, 0.0));
         // 3 mm under the top
         let d = doc(GapFrom::Above, 3.0);
         let mut m = shape(&d);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         assert_eq!(range(&m), (-13.0, -3.0));
         // its bottom on the material's bottom
         let d = doc(GapFrom::Below, 0.0);
         let mut m = shape(&d);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         assert_eq!(range(&m), (-20.0, -10.0));
         assert_eq!(m.bottom, -20.0);
         // 4 mm over the bottom
         let d = doc(GapFrom::Below, 4.0);
         let mut m = shape(&d);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         assert_eq!(range(&m), (-16.0, -6.0));
         assert!(m.heights.iter().all(|h| h.is_finite()), "no holes left");
     }
@@ -1312,7 +1324,7 @@ mod seated_tests {
         let mut d = doc(GapFrom::Above, 0.0);
         d.job.thickness = 6.0;
         let mut m = shape(&d);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         let lo = m.heights.iter().copied().fold(f64::INFINITY, f64::min);
         assert_eq!(lo, -6.0, "no lower than the material's bottom");
         assert_eq!(m.bottom, -6.0);
@@ -1340,7 +1352,24 @@ mod seated_tests {
         let d = doc(GapFrom::Below, 4.0);
         let mut m = Material::new(&d.job, 4);
         m.heights.fill(f64::NAN);
-        seat_in_material(&d.job, &mut m);
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Model);
         assert!(m.heights.iter().all(|&h| h == 0.0));
+    }
+
+    #[test]
+    fn with_material_boundary_a_sunken_edge_sinks_the_bare_board_but_not_the_model() {
+        // the half with shape is 3 mm under the zero plane, which (seated top flush) is the
+        // material's top: the bare half goes down to the model's edge with it
+        let d = doc(GapFrom::Above, 0.0);
+        let mut m = shape(&d);
+        for h in m.heights.iter_mut().filter(|h| !h.is_nan()) {
+            *h = -3.0;
+        }
+        let mut round = m.clone();
+        seat_in_material(&d.job, &mut m, MachiningBoundary::Material);
+        seat_in_material(&d.job, &mut round, MachiningBoundary::Model);
+        assert!(m.heights.iter().all(|&h| h == -3.0), "{:?}", m.heights);
+        assert_eq!(round.heights[0], -3.0, "the model where it was");
+        assert_eq!(round.heights[3], 0.0, "the bare board at the zero plane");
     }
 }

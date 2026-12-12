@@ -203,6 +203,18 @@ impl Material {
         self.index_at(p).map(|i| self.heights[i])
     }
 
+    /// Height of the surface over the cell nearest `p`: the cell under it, or past an edge
+    /// (the far edges, where `at` finds none, included) the edge cell nearest it.
+    pub fn nearest(&self, p: Point) -> f64 {
+        let column = ((p.x - self.origin.x) / self.cell).max(0.0) as usize;
+        let row = ((p.y - self.origin.y) / self.cell).max(0.0) as usize;
+        let (column, row) = (
+            column.min(self.columns.saturating_sub(1)),
+            row.min(self.rows.saturating_sub(1)),
+        );
+        self.heights[row * self.columns + column]
+    }
+
     /// The index of the cell under `p`, if it is over the material.
     pub fn index_at(&self, p: Point) -> Option<usize> {
         let (column, row) = (

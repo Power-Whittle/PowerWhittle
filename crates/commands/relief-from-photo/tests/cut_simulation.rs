@@ -6,7 +6,7 @@ use std::f64::consts::{PI, SQRT_2};
 use cmd_3d_finishing_toolpath::{FinishingToolpath3d, Params as Finishing};
 use cmd_relief_from_photo::{DepthFrom, Params, ReliefFromPhoto};
 use powerwhittle_core::bitmap::Bitmap;
-use powerwhittle_core::component::{model, seat_in_material};
+use powerwhittle_core::component::{MachiningBoundary, model, seat_in_material};
 use powerwhittle_core::document::{Document, Job};
 use powerwhittle_core::geometry::{Point, Rect};
 use powerwhittle_core::simulation::Material;
@@ -103,7 +103,7 @@ fn samples() -> Vec<Point> {
 /// The relief's height at each sample, set in the material as the 3D toolpaths cut it.
 fn heights(doc: &Document) -> Vec<f64> {
     let mut shape = model(doc, CELLS);
-    seat_in_material(&doc.job, &mut shape);
+    seat_in_material(&doc.job, &mut shape, MachiningBoundary::Material);
     samples().iter().map(|&p| shape.at(p).unwrap()).collect()
 }
 

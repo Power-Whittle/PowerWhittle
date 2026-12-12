@@ -3,7 +3,7 @@
 //! bits it makes a toolpath for each (rest machining): each later one cuts only what the
 //! bits before it left.
 
-use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model};
+use powerwhittle_core::component::{MachiningBoundary, machining_boundary, placed_model_within};
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::Point;
 use powerwhittle_core::polygon;
@@ -205,7 +205,7 @@ fn finish_within(
         ));
     }
     progress::stage("Placing the model");
-    let surface = placed_model(doc, tool)?;
+    let surface = placed_model_within(doc, tool, p.machining_boundary)?;
     // where every earlier tool left material, each worked out on its own grid
     let mut rest = vec![];
     if !p.after.is_empty() {
@@ -214,7 +214,7 @@ fn finish_within(
     for earlier in &p.after {
         progress::stop_if_cancelled()?;
         ensure_positive("earlier bit diameter", earlier.diameter)?;
-        let model = placed_model(doc, earlier)?;
+        let model = placed_model_within(doc, earlier, p.machining_boundary)?;
         let left = model.left_by(earlier);
         rest.push(rest_areas(
             &model,

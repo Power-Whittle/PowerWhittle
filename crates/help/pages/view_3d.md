@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-11
 see-also: job_setup, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail
 ---
 
@@ -124,7 +124,7 @@ Every model (component) has round buttons for changing its height right in the 3
 ![Click the model: it is outlined in blue and its height buttons appear; drag one up or down](pictures/model-height-buttons.gif)
 
 1. In the 3D view, **click** the model. A thick blue line goes round it to show it is
-   picked, and a row of round buttons appears along the front edge of its box, with the
+   picked, lying on the material at the model's foot all the way round, and a row of round buttons appears along the front edge of its box, with the
    move, scale and rotate handles over it (this is **Transform** mode).
 2. Drag a button **up** to make the model taller, **down** to make it lower. The model
    follows as you drag, and its size shows in the status bar along the bottom. Let go when

@@ -2,7 +2,7 @@
 //! checks are PowerWhittle's own.
 
 use crate::check_list::Check;
-use crate::component::placed_model;
+use crate::component::placed_model_within;
 use crate::document::{Document, EntityId};
 use crate::drag_knife;
 use crate::geometry::{Path, Point, inside, polyline_distance};
@@ -251,7 +251,10 @@ fn missed_spots(doc: &Document, toolpath: &Toolpath, left: f64) -> Option<String
             (reach::flat(&shapes(), tool, side), Fix::Profile)
         }
         FINISHING => {
-            let model = placed_model(doc, tool).ok()?;
+            // the model as the toolpath cut it, its bare board as its boundary clears it
+            let limit =
+                serde_json::from_value(params["machining_boundary"].clone()).unwrap_or_default();
+            let model = placed_model_within(doc, tool, limit).ok()?;
             (reach::surface(&model, tool, left), Fix::Finish)
         }
         _ => return None,

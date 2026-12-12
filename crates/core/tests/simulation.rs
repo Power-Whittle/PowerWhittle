@@ -956,3 +956,24 @@ fn a_cut_through_a_board_the_card_rounds_is_still_through() {
         "the part stays"
     );
 }
+
+#[test]
+fn the_nearest_cell_answers_for_points_on_or_past_the_far_edges() {
+    // 100 mm in half-millimetre cells: the far edges (x or y = 100) are off the grid for
+    // `at`, which counts a cell from its lower edge; `nearest` takes the last cell's height
+    let mut m = material();
+    let last = m.heights.len() - 1;
+    m.heights[last] = -4.0;
+    assert_eq!(m.at(Point::new(100.0, 100.0)), None);
+    assert_eq!(m.nearest(Point::new(100.0, 100.0)), -4.0);
+    assert_eq!(
+        m.nearest(Point::new(250.0, 130.0)),
+        -4.0,
+        "far past the corner"
+    );
+    assert_eq!(m.nearest(Point::new(-5.0, -5.0)), 0.0, "the first cell");
+    assert_eq!(
+        m.nearest(Point::new(99.9, 99.9)),
+        m.at(Point::new(99.9, 99.9)).unwrap()
+    );
+}
