@@ -340,3 +340,53 @@ fn a_view_too_small_for_its_margin_still_fits_the_job_the_right_way_round() {
         assert!(t.scale > 0.0, "{size:?}: {}", t.scale);
     }
 }
+
+#[test]
+fn a_solid_preview_is_as_wide_as_the_bit_cuts_at_its_depth() {
+    // #1040: a 90° 12.7 mm V-bit 0.5 mm deep cuts 1 mm wide, not 12.7 mm
+    let v = powerwhittle_core::toolpath::Tool {
+        shape: powerwhittle_core::toolpath::ToolShape::VBit,
+        diameter: 12.7,
+        angle: 90.0,
+        ..Default::default()
+    };
+    assert!((cut_width(&v, -0.5, -0.5) - 1.0).abs() < 1e-9);
+    assert!(
+        (cut_width(&v, -0.2, -0.8) - 1.0).abs() < 1e-9,
+        "the middle of a sloped cut"
+    );
+    assert!(
+        (cut_width(&v, -20.0, -20.0) - 12.7).abs() < 1e-9,
+        "no wider than the bit"
+    );
+    assert_eq!(
+        cut_width(&v, 1.0, 1.0),
+        0.0,
+        "above the surface it cuts nothing"
+    );
+    let end_mill = powerwhittle_core::toolpath::Tool::default();
+    assert!((cut_width(&end_mill, -0.5, -0.5) - end_mill.diameter).abs() < 1e-9);
+}
+
+#[test]
+fn cuts_of_two_widths_draw_as_two_lines_each_its_own_width() {
+    let view = Rect::from_min_size(pos2(0.0, 0.0), vec2(100.0, 100.0));
+    let mut cuts = WidthRuns::new(view, usize::MAX);
+    cuts.line(1.0, pos2(10.0, 10.0), pos2(20.0, 10.0));
+    cuts.line(1.0, pos2(20.0, 10.0), pos2(30.0, 20.0));
+    cuts.line(12.7, pos2(30.0, 20.0), pos2(40.0, 20.0));
+    let mut widths: Vec<f32> = cuts
+        .finish(egui::Color32::RED)
+        .iter()
+        .filter_map(|s| match s {
+            Shape::Path(p) => match p.stroke.color {
+                egui::epaint::ColorMode::Solid(_) => Some(p.stroke.width),
+                _ => None,
+            },
+            Shape::LineSegment { stroke, .. } => Some(stroke.width),
+            _ => None,
+        })
+        .collect();
+    widths.sort_by(f32::total_cmp);
+    assert_eq!(widths, [1.0, 12.75], "to the quarter point: {widths:?}");
+}

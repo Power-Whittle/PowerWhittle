@@ -10,7 +10,9 @@ use powerwhittle_core::glam::DAffine2;
 use powerwhittle_core::toolpath::MoveKind;
 use std::f32::consts::FRAC_PI_2;
 
+mod width_runs;
 mod wrap;
+use width_runs::{WidthRuns, cut_width};
 pub use wrap::Wrap;
 
 /// How strongly vectors outside the group stepped into are drawn (a share of the usual).
@@ -573,16 +575,21 @@ impl Canvas {
             } else {
                 colour32(lines.toolpath)
             };
-            let cut_width = if display.solid_previews {
-                to_f32(toolpath.tool.diameter) * t.scale
-            } else {
-                datum.width
+            // solid: as wide as the bit cuts at each move's depth, a V-bit's narrow near the
+            // surface (#1040); the cuts drawn in runs of one width, to the quarter point
+            let width_of = |was: f64, to: f64| {
+                let w = if display.solid_previews {
+                    to_f32(cut_width(&toolpath.tool, was, to)) * t.scale
+                } else {
+                    datum.width
+                };
+                w.max(datum.width)
             };
-            let cut = Stroke::new(cut_width.max(datum.width), colour);
+            let most = to_f32(toolpath.tool.diameter) * t.scale;
             let travel = Stroke::new(datum.width, colour32(lines.rapid));
             // the cuts as lines thinned to what the screen shows: one for each cut was
             // millions on a fine 3D finish, more than the graphics card takes
-            let mut cuts = Runs::new(view.expand(cut.width), room);
+            let mut cuts = WidthRuns::new(view.expand(most.max(datum.width)), room);
             let mut marks = vec![];
             let mut from: Option<powerwhittle_core::glam::DVec3> = None;
             for m in &toolpath.moves {
@@ -599,7 +606,7 @@ impl Canvas {
                 );
                 match m.kind {
                     MoveKind::Cut | MoveKind::Plunge if !join && !vertical => {
-                        cuts.line(start, to);
+                        cuts.line(width_of(was.z, m.to.z), start, to);
                     }
                     // straight down: the line goes on from where it is
                     MoveKind::Plunge if vertical => {
@@ -634,7 +641,7 @@ impl Canvas {
                 }
             }
             room = room.saturating_sub(cuts.used() + marks.len());
-            painter.extend(cuts.finish().into_iter().map(|run| Shape::line(run, cut)));
+            painter.extend(cuts.finish(colour));
             painter.extend(marks);
             painter.extend(fallback_marks(
                 toolpath,
