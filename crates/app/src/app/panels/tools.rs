@@ -121,6 +121,7 @@ impl CutCraftApp {
             manager.job_tools.clear();
             let names = self.doc.toolpaths.values().map(|t| t.tool.name.clone());
             manager.job_tools.extend(names);
+            manager.job_units = self.doc.job.units;
         }
     }
 

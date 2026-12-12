@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-12
 see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath, stepover, collisions, check_tool_numbers, check_makers_figures
 ---
 
@@ -16,6 +16,11 @@ see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath,
 ## Good to know
 
 Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover). They are the most the bit can take: a toolpath's form can step over less and cut shallower passes in **Edit Passes…**, never more.
+
+Each bit reads in its own **Units**, whatever the job's: inch bits such as the **1/4 in End
+Mill** in inches, metric bits in millimetres. A bit you add in an inch job starts as a 1/4 in
+bit in inches; in a millimetre job, a 6 mm bit. Change **Units** to read a bit the other way:
+the bit stays the same size.
 
 ## Chip Load
 
