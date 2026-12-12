@@ -1,12 +1,13 @@
 ---
-reviewed: 2026-12-07
+reviewed: 2026-12-12
 see-also: web_api, contents, settings, backups
 ---
 
 # Updates
 
 PowerWhittle keeps itself up to date in one click. Every time it starts, it asks
-GitHub whether there is a new release. If there is, it asks you:
+GitHub whether there is a new release. If there is, it asks you (on the very first start, once
+[First-Time Setup](first_time_setup.md) is done):
 
 **Release 2 is available. Download, install and relaunch?**
 
