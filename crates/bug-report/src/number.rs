@@ -261,18 +261,8 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
                 drag = drag.fixed_decimals(d);
             }
             // text that is no number leaves the value as it was, and says so under the box
-            let refused = std::rc::Rc::new(std::cell::RefCell::new(None::<String>));
-            let told = std::rc::Rc::clone(&refused);
-            drag = drag.custom_parser(move |text| {
-                let n = match &parser {
-                    Some(parser) => parser(text),
-                    None => read_number(text),
-                };
-                if n.is_none() && !text.trim().is_empty() {
-                    *told.borrow_mut() = Some(text.trim().to_owned());
-                }
-                n
-            });
+            let (read, refused) = reader(parser);
+            drag = drag.custom_parser(read);
             if trim_zeros && fixed_decimals.is_none() {
                 drag = drag.custom_formatter(|n, places| {
                     egui::emath::format_with_decimals_in_range(n, 0..=*places.end())
@@ -333,6 +323,25 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
         })
         .inner
     }
+}
+
+/// What reads typed text in a box: `parser`, else [`read_number`]; and where the text it
+/// could not read is put, for [`refusal`].
+type Refused = std::rc::Rc<std::cell::RefCell<Option<String>>>;
+fn reader(parser: Option<Parser<'_>>) -> (impl Fn(&str) -> Option<f64> + '_, Refused) {
+    let refused = Refused::default();
+    let told = std::rc::Rc::clone(&refused);
+    let read = move |text: &str| {
+        let n = match &parser {
+            Some(parser) => parser(text),
+            None => read_number(text),
+        };
+        if n.is_none() && !text.trim().is_empty() {
+            *told.borrow_mut() = Some(text.trim().to_owned());
+        }
+        n
+    };
+    (read, refused)
 }
 
 /// How long the note under a box that refused what was typed stays up (s).
