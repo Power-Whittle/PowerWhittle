@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-30
+reviewed: 2026-12-12
 see-also: transform, node_edit, bitmap_properties
 ---
 
@@ -18,6 +18,9 @@ see-also: transform, node_edit, bitmap_properties
    ![Step 3](pictures/select/step-3.png)
 
 ## Good to know
+
+The status bar names the tool in hand, at the bottom of the window. Close a tool's panel
+(or press Esc) and it says **Tool: Select** again.
 
 A picture you brought in (a photo or scan) is picked and moved the same way: click it to
 select it, or drag it to move it. Press **Undo** to put it back. To place a picture exactly,

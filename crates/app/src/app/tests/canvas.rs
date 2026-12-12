@@ -630,3 +630,49 @@ fn a_group_list_grows_to_its_longest_name_after_a_narrower_one() {
     }
     assert!(wide.width() > narrow.width(), "{narrow:?} then {wide:?}");
 }
+
+/// Where the Canvas tool list was last drawn.
+fn flyout(h: &Harness) -> egui::Rect {
+    h.ctx
+        .memory(|m| m.area_rect(egui::Id::unique("canvas_flyout")))
+        .expect("the tool list is drawn")
+}
+
+#[test]
+fn a_low_palette_groups_list_opens_beside_it_and_stays_while_the_pointer_goes_over() {
+    // #1035: a group low in the column listed its tools at the column's top, and the list
+    // closed before the pointer could get there
+    let mut h = canvas();
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let bar = palette(&h);
+    let x = first_group(&h).x;
+    // the lowest group in the column, found by pointing down it
+    let mut low = None;
+    let mut y = first_group(&h).y;
+    while y < bar.bottom() - 4.0 {
+        h.frame(vec![Event::PointerMoved(egui::pos2(x, y))]);
+        h.frame(vec![]);
+        if let Some(group) = h.open_canvas_group() {
+            low = Some((y, group));
+        }
+        y += 6.0;
+    }
+    let (y, group) = low.expect("some group opens");
+    assert_ne!(group, h.canvas_groups()[0].name, "a group below the first");
+    h.frame(vec![Event::PointerMoved(egui::pos2(x, y))]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let list = flyout(&h);
+    assert!(
+        list.top() <= y && list.bottom() >= y,
+        "the list sits beside its icon at {y}: {list:?}"
+    );
+    // straight across to the list, a step a frame: it stays open
+    let mut at = egui::pos2(x, y);
+    while at.x < list.left() + 10.0 {
+        at.x += 5.0;
+        h.frame(vec![Event::PointerMoved(at)]);
+        assert_eq!(h.open_canvas_group(), Some(group), "still open at {at:?}");
+    }
+}

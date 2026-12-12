@@ -153,6 +153,7 @@ fn dialog_in<R>(
                     })
                 })
                 .inner;
+            dialog_keys::after_content(ui.ctx());
             if ui.ctx().input(|i| i.viewport().close_requested()) {
                 *open = false;
             }
