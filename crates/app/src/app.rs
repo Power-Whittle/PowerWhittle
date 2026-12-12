@@ -713,6 +713,9 @@ pub(crate) struct CutCraftApp {
     ribbon_unfold: Option<&'static str>,
     /// What the Canvas layout has open.
     canvas: canvas_layout::CanvasState,
+    /// Where the Canvas layout's modeling and toolpaths bars were drawn this frame (none in
+    /// other layouts): the view's own buttons keep clear of them.
+    canvas_bar_rects: [Option<egui::Rect>; 2],
     /// What the toolbars of your own have open.
     toolbars: custom_toolbars::ToolbarState,
     /// View ▸ Customize Toolbars…, while it is open.

@@ -160,6 +160,7 @@ impl CutCraftApp {
                 self.form_picked(before, bar.id());
             }
         }
+        self.canvas_bar_rects = rects;
         let [modeling, _] = rects;
         // a header list (Favourites, Gadgets, a toolbar of your own) floats beside the
         // modeling bar on the left, never over it
