@@ -118,6 +118,12 @@ setting-how-many-times-faster-than-d513e1 =
     How many times faster than the machine a toolpath preview plays when it starts: 1
     plays each move at its bit's feed or plunge rate, rapids at the rapid rate; the
     slider over the preview changes it while it plays
+setting-show-tab-stubs-8c392e = Show tab stubs
+setting-when-a-double-click-in-b26590 =
+    When a double-click in the 3D view takes away the waste round a part held by tabs,
+    the tabs stay standing on the part, as they do after the real cut, so you can see
+    what to sand off. Off: they go with the waste, as if sanded flush. Only the preview
+    changes, never the toolpaths or the file saved
 setting-show-keep-out-zone-labels-3b40ed = Show keep-out zone labels
 setting-write-each-keep-out-zone-3f1a9b =
     Write each keep-out zone's name on it in the 2D and 3D views ("Keep-out: Clamp 1").

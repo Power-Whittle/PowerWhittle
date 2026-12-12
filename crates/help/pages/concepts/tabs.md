@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-11-30
-see-also: profile_toolpath, nest_parts, tool_database
+reviewed: 2026-12-11
+see-also: profile_toolpath, nest_parts, tool_database, toolpaths
 ---
 
 # Tabs
@@ -38,6 +38,9 @@ another way (screws, tape or a vacuum table).
    they are easier to clean up.
 6. Press **Calculate** in the Profile form. The preview shows each tab as a bump left
    standing in the cut.
+7. Preview the toolpath, then double-click the waste round the part in the 3D view. The
+   preview snaps the tabs and takes the waste away, leaving the part with its tab stubs on,
+   as it comes off the machine (see [Toolpaths](help:toolpaths), Taking away the waste).
 
 ## Size
 

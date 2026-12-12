@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-11
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -193,12 +193,9 @@ preview, its controls and Undo Last Preview, so nothing of the old job shows in 
 change to the job (an edit, a recalculation, Undo) stops a playing preview where it is and
 closes the controls, as its moves are out of date: preview again to play the new ones. A
 change in Job Setup to the material's size, thickness or place clears the preview, so the
-3D view shows the new block and the next Preview cuts into that. In the 3D view,
-double-click a piece the preview has cut right free (a part, or the waste round it) to take
-it away and see what is left, solid from every side; Undo Last Preview brings it back. A cut
-right through the material shows as a gap you can see through, not a floor, whatever the thickness (3/4" or 19 mm). Where nothing is cut free
-(uncut material, a pocket, a part held by tabs), even after another piece was taken, a
-double-click selects a component or fits the view as usual. Going back starts from the nearest point saved
+3D view shows the new block and the next Preview cuts into that. To take away the waste
+and look at the part on its own, see **Taking away the waste** below. A cut
+right through the material shows as a gap you can see through, not a floor, whatever the thickness (3/4" or 19 mm). Going back starts from the nearest point saved
 while it played, so it is quick once played through. A jump is cut across the
 cores [Options ▸ Performance](help:performance) allows, and the 3D view keeps its full detail while the preview plays (it is
 redrawn a few times a second; the bit moves smoothly in between). If a bit has no shank
@@ -219,6 +216,33 @@ from uncut material, so old cuts never stay in the result; previewing one toolpa
 into what is already previewed. In a double-sided job the preview turns over with Swap
 Sides, and back again with its Undo (and over with Redo); a side not previewed yet comes
 up uncut, with the side that was up kept underneath.
+
+### Taking away the waste
+
+Once a preview has cut a piece right free, take the waste away to see the part on its own,
+solid from every side. When a preview finishes with a piece cut free, the status bar says so.
+This only changes what the preview shows: the design, the toolpaths and the G-code stay as
+they are.
+
+1. Preview the toolpaths (Preview All, say) and wait for it to finish.
+2. In the 3D view, double-click the waste round a part. It goes, and the part is left.
+3. Double-click a part to take the part away instead, to see what is left of the sheet.
+4. Changed your mind? Press **Preview All** again: it starts from uncut material, so every
+   piece is back. (Previewing one toolpath cuts into what is shown, so it does not.)
+   Taking a piece leaves **Undo Last Preview** alone: it still goes back to the preview before.
+
+A part held by [tabs](help:tabs) counts as cut free: the double-click snaps its tabs, as you
+would once the job is done. The tabs stay standing on the part as stubs, the way they look
+after the real cut, so you can see what needs sanding. Take the part away and its stubs go
+with it. To see the part as if already sanded flush, turn off **Edit ▸ Options ▸ Toolpaths
+▸ Show tab stubs**: the tabs then go with the waste. A double-click on a tab itself takes
+the part it holds.
+
+Where nothing is cut free (uncut material, a pocket, or a part still joined to the sheet by
+material its cut never ran over), even after another piece was taken, a double-click selects
+a component or fits the view as usual. Only a cut that goes right through somewhere can
+leave tabs: material another toolpath left, such as a rebate round the part or a carving,
+stays with the piece it is on.
 
 When you save toolpaths, the post processor writes them as G-code for your machine. A post
 with arcs (the PowerWhittle GRBL Arcs, Mach3 Arcs and FluidNC ATC Arcs posts) turns runs of

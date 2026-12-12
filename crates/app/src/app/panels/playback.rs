@@ -357,6 +357,15 @@ impl CutCraftApp {
         }
         if frame.finished {
             self.finish_playback();
+            // played to the end: say a piece cut free can be taken away, if one is
+            if self
+                .preview
+                .material
+                .as_ref()
+                .is_some_and(Material::cut_free)
+            {
+                self.status.set_message(&tr!("status-tip-remove-cut-free"));
+            }
         }
         self.follow_turning(ctx);
     }

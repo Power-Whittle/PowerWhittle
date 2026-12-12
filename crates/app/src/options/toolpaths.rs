@@ -50,6 +50,13 @@ pub struct ToolpathSettings {
     #[serde(default = "preview_speed")]
     #[schemars(extend("x-unit" = "×"), range(min = 0.25, max = 1000))]
     pub preview_multiplier: f64,
+    /// When a double-click in the 3D view takes away the waste round a part held by tabs,
+    /// the tabs stay standing on the part, as they do after the real cut, so you can see
+    /// what to sand off. Off: they go with the waste, as if sanded flush. Only the preview
+    /// changes, never the toolpaths or the file saved
+    #[serde(default = "on")]
+    #[schemars(title = "Show tab stubs")]
+    pub show_tab_stubs: bool,
     /// Write each keep-out zone's name on it in the 2D and 3D views ("Keep-out: Clamp 1").
     /// The View menu turns them on and off too
     #[serde(default = "on")]

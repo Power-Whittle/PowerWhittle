@@ -270,6 +270,7 @@ fn toolpath_defaults(d: &Display) -> ToolpathSettings {
         tolerance_3d: tolerance(),
         tolerance_vcarve: tolerance(),
         preview_multiplier: preview_speed(),
+        show_tab_stubs: true,
         keep_out_labels: d.keep_out_labels,
         clip_at_keep_out_zones: false,
         change_by_hand: change_by_hand(),
