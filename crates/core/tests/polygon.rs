@@ -274,3 +274,39 @@ fn pieces_keep_each_outline_with_its_holes() {
         .collect();
     assert_eq!(shapes, vec![(1, 100.0), (1, 100.0), (2, 900.0)]);
 }
+
+/// The nearest any point of `out` comes to the closed outline through `ring`.
+fn nearest_to(ring: &[Point], out: &[Path]) -> f64 {
+    let mut edge = ring.to_vec();
+    edge.extend(ring.first());
+    out.iter()
+        .flat_map(|p| p.flatten(polygon::TOLERANCE))
+        .map(|p| powerwhittle_core::geometry::polyline_distance(&edge, p))
+        .fold(f64::INFINITY, f64::min)
+}
+
+#[test]
+fn a_sharp_offset_keeps_its_distance_where_two_points_sit_a_hair_apart() {
+    // issue #1069: a doubled node 6 microns apart (as imported drawings often have) made the
+    // corner turn almost all the way back, and the sharp offset came 2.7 mm from the edge
+    let p = Point::new;
+    let ring = [
+        p(0.5, 0.0),
+        p(-13.311_672, 19.400_582),
+        p(-22.325_758, -1.374_138),
+        p(-9.177_022_671, -4.488_056_295),
+        p(-9.177_028_359, -4.488_055_055),
+        p(-20.744_926, -13.589_762),
+        p(-0.566_565, -2.664_453),
+        p(0.488_584, -0.106_236),
+    ];
+    for corners in [Corners::Sharp, Corners::Round] {
+        let out = polygon::offset(&[Path::polyline(&ring, true)], -4.5, corners);
+        assert!(!out.is_empty(), "{corners:?}");
+        let nearest = nearest_to(&ring, &out);
+        assert!(
+            nearest > 4.5 - 0.01,
+            "{corners:?}: {nearest} mm from the edge"
+        );
+    }
+}
