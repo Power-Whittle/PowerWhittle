@@ -36,6 +36,7 @@ fn placed(width: f32) -> [egui::Rect; 3] {
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };
@@ -107,6 +108,7 @@ fn a_size_has_x_and_y_in_a_row_under_its_picture_z_beside_it_and_a_padlock_in_it
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };

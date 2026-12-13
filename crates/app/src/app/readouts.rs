@@ -273,6 +273,7 @@ pub(super) fn summary_table(
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };

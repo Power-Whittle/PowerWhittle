@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-12
 see-also: job_setup, feeds_and_speeds, add_layer, set_current_layer, show_hide, import_vectors
 ---
 
@@ -7,7 +7,8 @@ Change a layer's **Name**, whether it is **Visible**, and whether it is **Locked
 its vectors can't be picked or changed).
 
 **Material** names what this layer's vectors are cut from, from the Materials Library. Leave
-it empty and the layer uses [Job Setup](help:job_setup)'s material: name the board there once,
+it empty and the layer uses [Job Setup](help:job_setup)'s material, and the box says so, for
+example **Job's material (Red Oak)**. Name the board there once,
 and only layers cut from something else need their own. If Job Setup names none but another
 layer does, a toolpath on this layer keeps its bit's own feeds, which may be too fast for a
 hard material. If nothing in the job names one, the material picked in the Bit Library is used.
