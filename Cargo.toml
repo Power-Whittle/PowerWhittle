@@ -13,6 +13,8 @@ publish = false
 powerwhittle-core = { path = "crates/core" }
 powerwhittle-env = { path = "crates/env" }
 powerwhittle-build-name = { path = "crates/build-name" }
+# property tests: random shapes aimed at the cases hand-picked ones miss
+proptest = { version = "1.12", default-features = false, features = ["std"] }
 powerwhittle-border-tile = { path = "crates/border-tile" }
 powerwhittle-rotary = { path = "crates/rotary" }
 powerwhittle-rotary-carving = { path = "crates/rotary-carving" }
