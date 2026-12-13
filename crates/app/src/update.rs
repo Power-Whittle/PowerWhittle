@@ -92,8 +92,25 @@ impl Updates {
         (self.phase, self.open) = (phase, true);
     }
 
-    /// Whether the Updates window is showing.
+    /// The startup check's answer waiting to be read, as if GitHub had named `version`.
     #[cfg(test)]
+    pub fn startup_check_found(&mut self, version: Version) {
+        let (tx, rx) = channel();
+        let release = powerwhittle_updater::Release {
+            tag: format!("v{version}"),
+            version,
+            notes: String::new(),
+            page: String::new(),
+            assets: Vec::new(),
+        };
+        let _ = tx.send(Msg::Checked(Ok(Found::Release {
+            release,
+            ready: Ok(()),
+        })));
+        (self.manual, self.phase, self.rx) = (false, Phase::Checking, Some(rx));
+    }
+
+    /// Whether the Updates window is showing.
     pub fn is_open(&self) -> bool {
         self.open
     }

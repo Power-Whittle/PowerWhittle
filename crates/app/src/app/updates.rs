@@ -25,6 +25,11 @@ impl CutCraftApp {
     }
 
     pub(super) fn updates_window(&mut self, ctx: &egui::Context) {
+        // first-time setup asks first: the startup check's answer waits until it is done
+        // (#994), unless the window was already showing
+        if self.first_run.is_some() && !self.updates.is_open() {
+            return;
+        }
         match self.updates.window(ctx) {
             Asked::Nothing => {}
             Asked::Checked => {
