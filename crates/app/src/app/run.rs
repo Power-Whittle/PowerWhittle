@@ -133,6 +133,8 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
                     ..eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle()
                 },
             ),
+            // a surface that could not be set up (the card busy) is set up again (#1043)
+            on_surface_status: std::sync::Arc::new(view3d::gpu::surface_status),
             ..Default::default()
         },
         ..Default::default()
@@ -150,6 +152,10 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
             let mut app = CutCraftApp::new();
             app.title_bar_at_start = frame;
             if let Some(rs) = &cc.wgpu_render_state {
+                // a GPU hiccup (the card busy with another program) must not close the app
+                // and lose the job (#1043)
+                rs.device
+                    .on_uncaptured_error(std::sync::Arc::new(view3d::gpu::on_error));
                 let info = graphics_for_bug_reports(rs.adapter.get_info());
                 log::info!(
                     "GPU: {} ({:?}, driver: {}), buffers up to {} MB",

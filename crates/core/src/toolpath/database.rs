@@ -117,6 +117,8 @@ impl ToolDatabase {
         ];
         for tool in &mut tools {
             let set = if tool.name.contains(" in ") {
+                // an inch bit reads in inches (#998)
+                tool.units = crate::document::Units::Inch;
                 STARTER_IMPERIAL
             } else {
                 STARTER_METRIC

@@ -98,9 +98,16 @@ impl CutCraftApp {
             }
             (Outcome::Cancel, Some(super::super::PickFor::Material)) => self.picking = None,
             (Outcome::MaterialsLibrary, _) => {
-                // the edits so far kept, as Apply, then the library on them
-                self.tools = manager.draft.clone();
-                self.tools_changed(&t!("Bit library saved"));
+                // the edits the user chose to keep, as Apply keeps them, then the library on
+                // them; nothing said saved when nothing changed (#990)
+                if manager.draft != self.tools {
+                    self.tools = manager.draft.clone();
+                    let renamed = manager.take_renamed();
+                    for (from, to) in &renamed {
+                        self.tools.note_renamed(from, to);
+                    }
+                    self.tools_kept(&t!("Bit library saved"), &renamed);
+                }
                 let mut window = powerwhittle_tool_database::materials::MaterialsWindow::new(
                     &self.materials,
                     &self.tools,
@@ -121,6 +128,7 @@ impl CutCraftApp {
             manager.job_tools.clear();
             let names = self.doc.toolpaths.values().map(|t| t.tool.name.clone());
             manager.job_tools.extend(names);
+            manager.job_units = self.doc.job.units;
         }
     }
 

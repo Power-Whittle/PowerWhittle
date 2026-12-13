@@ -852,3 +852,28 @@ fn a_toolpaths_bit_unlike_the_bit_library_one_is_said_and_can_be_swapped() {
     assert_eq!(h.form_value("tool")["diameter"], 3.0);
     assert!(h.text_at("Use the Bit Library's").is_none());
 }
+
+#[test]
+fn the_materials_library_button_saves_only_what_the_user_kept() {
+    // #990: no change, nothing saved or said saved; a change dropped stays dropped
+    let mut h = Harness::new();
+    let before = h.tool_database().tools[0].clone();
+    h.given_bit_library(powerwhittle_tool_database::Manager::new(h.tool_database()));
+    assert!(h.bit_library_outcome(&powerwhittle_tool_database::Outcome::MaterialsLibrary));
+    assert!(h.materials_library_open(), "the library opens");
+    assert!(
+        !h.status_message().contains("Bit library saved"),
+        "{}",
+        h.status_message()
+    );
+    // a change, discarded at the question: the library opens on the bits as they were
+    h.close_materials_library();
+    h.given_bit_library(powerwhittle_tool_database::Manager::new(h.tool_database()));
+    h.in_bit_library(|m| {
+        m.draft.tools[0].pass_depth += 0.2;
+        m.open_materials_library();
+        m.answer_library(powerwhittle_tool_database::manager::LibraryAnswer::DiscardAndOpen);
+    });
+    assert!(h.bit_library_outcome(&powerwhittle_tool_database::Outcome::MaterialsLibrary));
+    assert_eq!(h.tool_database().tools[0].pass_depth, before.pass_depth);
+}

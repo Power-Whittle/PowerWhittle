@@ -75,11 +75,35 @@ pub(crate) fn before_content(ctx: &egui::Context, id: egui::Id) -> bool {
     escape_closes(ctx) && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
 }
 
+/// Where the pass a dialog's window last ended with a text or number being typed in is kept.
+fn typing_id(viewport: egui::ViewportId) -> egui::Id {
+    egui::Id::unique(("dialog_typing", viewport))
+}
+
+/// In a dialog window, after its content has run: notes whether a text or number box is
+/// being typed in. egui lets go of a box as soon as Esc comes in, before the window's
+/// content runs, so the next pass's Esc looks here to see it left a box (#992).
+pub(crate) fn after_content(ctx: &egui::Context) {
+    if ctx.text_edit_focused() {
+        let pass = ctx.cumulative_pass_nr();
+        let id = typing_id(ctx.viewport_id());
+        ctx.data_mut(|d| d.insert_temp(id, pass));
+    }
+}
+
+/// Whether the window ended its last pass with a box being typed in.
+fn typed_in_last_pass(ctx: &egui::Context) -> bool {
+    let id = typing_id(ctx.viewport_id());
+    let typed = ctx.data(|d| d.get_temp::<u64>(id));
+    typed.is_some_and(|pass| pass + 1 >= ctx.cumulative_pass_nr())
+}
+
 /// Whether Esc would close the window now: not while a text is typed in (Esc leaves the
 /// field), a list or menu is open (Esc closes it) or a question is asked over the window
 /// (Esc answers it).
 fn escape_closes(ctx: &egui::Context) -> bool {
     !ctx.text_edit_focused()
+        && !typed_in_last_pass(ctx)
         && !egui::Popup::is_any_open(ctx)
         && ctx.memory(|m| m.is_above_modal_layer(egui::LayerId::background()))
 }
@@ -159,5 +183,45 @@ mod tests {
             before_content(ui.ctx(), id);
         });
         assert_eq!(take_help_asked(&ctx), Some(id));
+    }
+
+    #[test]
+    fn esc_in_a_number_box_leaves_the_box_not_the_window() {
+        // #992: Width in Machine Configuration, a number typed, then Esc
+        let ctx = egui::Context::default();
+        let id = egui::Id::unique("a_dialog");
+        let mut value = 3.0;
+        let mut step = |events: Vec<egui::Event>| {
+            let (mut closes, mut field) = (false, egui::Rect::NOTHING);
+            pass(&ctx, events, |ui| {
+                closes = before_content(ui.ctx(), id);
+                field = ui
+                    .add(crate::number::Number::new(&mut value).name("Width"))
+                    .rect;
+                after_content(ui.ctx());
+            });
+            (closes, field)
+        };
+        let at = step(vec![]).1.center();
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        step(vec![
+            egui::Event::PointerMoved(at),
+            button(true),
+            button(false),
+        ]);
+        step(vec![egui::Event::Text("5".into())]);
+        assert!(
+            !step(vec![key(egui::Key::Escape)]).0,
+            "Esc leaves the box, not the window"
+        );
+        assert!(
+            step(vec![key(egui::Key::Escape)]).0,
+            "a second Esc closes the window"
+        );
     }
 }

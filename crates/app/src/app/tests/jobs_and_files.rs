@@ -1185,3 +1185,21 @@ fn jobs_saved_by_powerwhittle_open_by_drop_like_any_other_job() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_crash_kept_in_tests_goes_to_a_scratch_folder_not_the_real_settings() {
+    // #1009: the made-up crash must never overwrite the user's own last-crash.log
+    let mut h = Harness::new();
+    h.given_options(|o| o.bug_reports.crash_logs = crate::options::CrashLogs::DontSend);
+    h.crashed_last_time(CRASH.into());
+    let said = h.status_message().to_owned();
+    let scratch = std::env::temp_dir();
+    assert!(
+        said.contains(&scratch.display().to_string()),
+        "kept under {}: {said}",
+        scratch.display()
+    );
+    if let Some(real) = crate::files::config_dir() {
+        assert!(!said.contains(&real.display().to_string()), "{said}");
+    }
+}
