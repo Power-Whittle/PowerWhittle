@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-12
 see-also: updates, smooth_selected_components, component_properties, addons, protect_the_machine
 ---
 
@@ -140,7 +140,8 @@ Toolpaths page's buttons, each with its progress window as usual.
 
 - **GET view.png**: a picture of the job, as a PNG. Open
   `http://localhost:7340/api/v1/view.png?view=iso` in your web browser to see it.
-  - `view` is `2d` (the 2D view), or the 3D view from the `top`, `front`, `right` or at an
+  - `view` is `2d` (the 2D view, zoomed to hold the sheet and every vector and toolpath, with a
+    little room round them), or the 3D view from the `top`, `front`, `right` or at an
     angle, `iso` (the default).
   - `preview=after` (the default) shows the toolpath preview, if there is one;
     `preview=before` shows the model as it is before cutting.
