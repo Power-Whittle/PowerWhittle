@@ -293,15 +293,22 @@ impl CutCraftApp {
         let (job, holding) = (source.job, self.holding());
         let clamps: Vec<_> = source.named_keep_out().cloned().collect();
         drop(source);
-        let what = match &cuts[..] {
-            [(_, one)] => format!("Previewing {}", one.name),
-            _ => format!("Previewing {} toolpaths", cuts.len()),
+        let what = if let [(_, one)] = &cuts[..] {
+            powerwhittle_i18n::tr!("status-previewing-one", name = one.name.clone())
+        } else {
+            powerwhittle_i18n::tr!("status-previewing-many", count = cuts.len())
         };
         // the same split as the progress title: the one toolpath's name, else how many
         let done = match &cuts[..] {
             [] => None,
-            [(_, one)] => Some(format!("Previewed {}", one.name)),
-            _ => Some(format!("Previewed {} toolpaths", cuts.len())),
+            [(_, one)] => Some(powerwhittle_i18n::tr!(
+                "status-previewed-one",
+                name = one.name.clone()
+            )),
+            _ => Some(powerwhittle_i18n::tr!(
+                "status-previewed-many",
+                count = cuts.len()
+            )),
         };
         let tools: Vec<powerwhittle_core::toolpath::Tool> =
             cuts.iter().map(|(_, t)| t.tool.clone()).collect();
