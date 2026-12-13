@@ -164,6 +164,16 @@ The **How-to tours** suite plays every tool's tour (`crates/app/src/help_tours.r
 headless, step by step, and fails when a step can no longer find the button, field or tab it
 rings, so the help pictures never point at something that moved.
 
+## Test coverage
+
+The **Coverage** workflow (`.github/workflows/coverage.yml`) runs every test on Linux under
+cargo-llvm-cov each night and by hand (Actions > Coverage > Run workflow). It writes the share
+of lines, functions and regions the tests run to the run's summary, keeps the per-file report
+as the **coverage** artifact, and publishes the line figure to the `badges` branch for the
+README's badge. Test code is left out of the count. It never blocks a merge; a pull request
+that changes the workflow runs it once, without publishing. To measure on your own machine:
+`cargo install cargo-llvm-cov`, then `cargo llvm-cov nextest --workspace --open`.
+
 ## Keep Power-Whittle up to date
 
 PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its
