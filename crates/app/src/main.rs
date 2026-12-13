@@ -42,6 +42,8 @@ mod form_sets;
 mod frame_rate;
 mod gadgets;
 mod generated;
+#[cfg(test)]
+mod golden_gcode;
 mod google_ai;
 mod gui;
 mod hints;

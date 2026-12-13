@@ -164,6 +164,12 @@ The **How-to tours** suite plays every tool's tour (`crates/app/src/help_tours.r
 headless, step by step, and fails when a step can no longer find the button, field or tab it
 rings, so the help pictures never point at something that moved.
 
+The **Toolpath generation** suite also checks the known-good parts in `tests/golden/`: jobs cut
+on a real machine that came out right. Their toolpaths are recalculated and the G-code compared
+with what was cut, so a change that moves the bit on a part that was right fails until the new
+G-code has been cut and checked. `tests/golden/README.md` says how to add a part and how to
+accept a change that is meant.
+
 ## Keep Power-Whittle up to date
 
 PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its
