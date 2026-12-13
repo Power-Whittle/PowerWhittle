@@ -43,9 +43,10 @@ pub fn intersection(subject: &[Path], clip: &[Path]) -> Vec<Path> {
     overlay(subject, clip, OverlayRule::Intersect, FillRule::NonZero)
 }
 
-/// Grows (positive `distance`) or shrinks (negative) the closed paths.
+/// Grows (positive `distance`) or shrinks (negative) the closed paths: the area they fill
+/// together ([`union`]), so each loop of an outline that crosses itself grows or shrinks.
 pub fn offset(paths: &[Path], distance: f64, corners: Corners) -> Vec<Path> {
-    outline(&contours(paths), distance, corners)
+    offset_regions(&union(paths), distance, corners)
 }
 
 /// The closed paths as regions where a path inside another is a hole (even-odd), as outlines
@@ -183,7 +184,31 @@ pub fn area(path: &Path) -> f64 {
 }
 
 fn overlay(subject: &[Path], clip: &[Path], rule: OverlayRule, fill: FillRule) -> Vec<Path> {
-    to_paths(contours(subject).overlay(&contours(clip), rule, fill))
+    let side = |paths: &[Path]| match fill {
+        FillRule::NonZero => filled(paths),
+        _ => contours(paths),
+    };
+    to_paths(side(subject).overlay(&side(clip), rule, fill))
+}
+
+/// Closed paths as the regions they fill, each by itself: an outline that crosses itself
+/// (a figure eight) fills both its loops, whichever way each runs. Turning the whole path
+/// one way is not enough: one of a figure eight's loops always runs the other way, and
+/// counted together with other shapes it took away where they overlapped instead of adding.
+fn filled(paths: &[Path]) -> Vec<Contour> {
+    contours(paths)
+        .into_iter()
+        .flat_map(|c| {
+            vec![c]
+                .overlay(
+                    &Vec::<Contour>::new(),
+                    OverlayRule::Union,
+                    FillRule::NonZero,
+                )
+                .into_iter()
+                .flatten()
+        })
+        .collect()
 }
 
 /// Closed paths as counter-clockwise contours, so each is a filled region whatever its direction.
