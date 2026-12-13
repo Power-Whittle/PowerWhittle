@@ -219,3 +219,44 @@ fn a_post_is_deleted_only_when_asked_twice() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn machine_configuration_boxes_and_lists_have_names() {
+    // #1008: Name, Manufacturer, Model and the machines list were read as unnamed
+    use egui::accesskit::Role;
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let library = Library::new(None);
+    let look = Look { picture: &|_| None };
+    let mut one = MachineManager::adding(&Machines::default());
+    for _ in 0..3 {
+        frame(&ctx, |ctx| {
+            one.show(ctx, &library, &look);
+        });
+    }
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1200.0, 1400.0),
+        )),
+        ..Default::default()
+    };
+    let mut out = ctx.run_pass(input, |ctx| {
+        one.show(ctx, &library, &look);
+    });
+    out.textures_delta.clear();
+    let tree = out.platform_output.accesskit_update.expect("a tree");
+    let unnamed: Vec<String> = tree
+        .nodes
+        .iter()
+        .filter(|(_, n)| {
+            matches!(
+                n.role(),
+                Role::TextInput | Role::MultilineTextInput | Role::ComboBox
+            ) && n.label().is_none_or(str::is_empty)
+                && n.labelled_by().is_empty()
+        })
+        .map(|(_, n)| format!("{:?} {:?}", n.role(), n.value()))
+        .collect();
+    assert!(unnamed.is_empty(), "read with no name: {unnamed:?}");
+}

@@ -97,6 +97,8 @@ pub(super) fn posts_section(
                     }
                 });
             *was_open = list.inner.is_some();
+            // named for a screen reader as it reads on screen (#1008)
+            list.response.accessible_name("Add a post-processor");
             if icon_button(ui, look, "common/delete.png", "Remove", picked.is_some())
                 && let Some(i) = picked.take().filter(|&i| i < machine.posts.len())
             {
