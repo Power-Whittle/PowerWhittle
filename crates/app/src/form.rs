@@ -938,6 +938,8 @@ fn object_fields(root: &Value, schema: &Value) -> Vec<Field> {
     };
     props
         .iter()
+        // described for the Web API but set in a window of its own (Edit Tabs)
+        .filter(|(_, s)| s.get("x-form") != Some(&Value::Bool(false)))
         .map(|(key, s)| Field {
             key: key.clone(),
             label: s["title"]
