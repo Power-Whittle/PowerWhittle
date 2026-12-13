@@ -57,6 +57,8 @@ struct Was {
     split: Option<Split>,
     orbit: view3d::Orbit,
     framing: view3d::Framing,
+    /// The 2D view's zoom and pan.
+    camera: Option<crate::view2d::ViewTransform>,
     spinning: Option<f64>,
     /// The preview, set aside to show the model before it.
     set_aside: Option<(
@@ -155,6 +157,7 @@ impl CutCraftApp {
             split: self.split,
             orbit: self.orbit,
             framing: self.framing,
+            camera: self.camera,
             spinning: self.motion_3d.spin(),
             set_aside: None,
         };
@@ -200,6 +203,7 @@ impl CutCraftApp {
         self.split = was.split;
         self.orbit = was.orbit;
         self.framing = was.framing;
+        self.camera = was.camera;
         self.motion_3d.set_spin(was.spinning);
         if let Some((simulation, playback)) = was.set_aside {
             self.preview.material = simulation;
@@ -222,6 +226,16 @@ impl CutCraftApp {
         capture.frames += 1;
         let two_d = capture.picture.view == Look::TwoD;
         let Some((asked_at, shot)) = &capture.asked else {
+            // the 2D view zoomed to hold the sheet and every vector and cut (#1014), but a
+            // rotary job's bands as it fits them already
+            if let (true, None, Some(area)) = (two_d, self.wrap(), self.views_drawn.area_2d()) {
+                let margin = ctx.global_style().spacing.interact_size.y;
+                self.camera = Some(crate::view2d::ViewTransform::fit(
+                    area,
+                    margin,
+                    everything_2d(&self.doc),
+                ));
+            }
             let settle = if two_d { SETTLE_2D } else { SETTLE_3D };
             if capture.frames >= SETTLE_FRAMES && now - since >= settle {
                 let shot = powerwhittle_bug_report::Shot::default();
@@ -761,6 +775,24 @@ impl CutCraftApp {
 }
 
 /// The view's `area` (pixels) of the `window`'s picture as a PNG, made `width` wide if asked.
+/// What a 2D picture holds: the sheet, every vector, and every cut as wide as its bit.
+pub(super) fn everything_2d(
+    doc: &powerwhittle_core::document::Document,
+) -> powerwhittle_core::geometry::Rect {
+    use powerwhittle_core::geometry::{Point, Rect};
+    let cuts = doc.toolpaths.values().flat_map(|t| {
+        let r = Point::splat(t.tool.diameter / 2.0);
+        t.moves
+            .iter()
+            .map(move |m| Rect::new(m.to.truncate() - r, m.to.truncate() + r))
+    });
+    doc.vectors
+        .values()
+        .map(powerwhittle_core::geometry::Path::bounds)
+        .chain(cuts)
+        .fold(doc.job.area(), Rect::union)
+}
+
 fn picture_png(
     window: &egui::ColorImage,
     area: egui::Rect,
