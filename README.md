@@ -1,5 +1,7 @@
 # PowerWhittle
 
+[![Test coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FPower-Whittle%2FPowerWhittle%2Fbadges%2Fcoverage.json)](https://github.com/Power-Whittle/PowerWhittle/actions/workflows/coverage.yml)
+
 A desktop app for designing 2D and 3D work and turning it into CNC toolpaths and G-code.
 Draw vectors, build relief models, pick bits from a bit library, preview the cut in 3D and
 save G-code for your machine, all in one window. Written in Rust; runs on Linux, macOS and Windows.
