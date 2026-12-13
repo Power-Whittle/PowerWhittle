@@ -97,7 +97,11 @@ without it, but every call tried from it needs it. The page works without the in
 Every call starts `http://localhost:7340/api/v1/` (from another computer, this computer's
 address in place of `localhost`). While other computers are allowed, every call also sends
 the header `Authorization: Bearer <token>`. Calls that send settings use POST with
-`Content-Type: application/json`. Lengths are in the job's units unless a call says
+`Content-Type: application/json`. Answers give lengths in the job's units and name them
+(`units`). Settings you send to **POST run** and **POST job/new** are always in mm, as each
+tool's settings say, whatever the job's units: the answer says so with `"settings_units":
+"mm"`. A 1/2 in depth is sent as 12.7. **POST select** `inside` reads its box in the job's units
+unless it says
 `"units": "mm"` or `"in"`.
 
 - **GET status**: the version, whether a job is open, whether it is busy, the job's units,

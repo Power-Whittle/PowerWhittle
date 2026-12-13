@@ -109,8 +109,10 @@ pub fn document(tools: &[Tool<'_>], actions: &[(String, String)], token: bool) -
             "title": "PowerWhittle Web API",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "Drive PowerWhittle the way you do with the mouse. Every call runs in \
-                the open window, as a click would, and is one Undo step. Lengths are in the \
-                job's units. Help ▸ Contents ▸ Web API explains more.",
+                the open window, as a click would, and is one Undo step. Answers give lengths in \
+                the job's units (named by units); settings sent to run and job/new are in mm, \
+                as each tool's settings say, whatever the job's units. \
+                Help ▸ Contents ▸ Web API explains more.",
         },
         "servers": [{ "url": "/api/v1" }],
         "paths": {

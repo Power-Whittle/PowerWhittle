@@ -377,6 +377,8 @@ impl CutCraftApp {
             "message": self.status.message,
             "added_vectors": added(&mut self.doc.vectors.keys(), &vectors),
             "added_toolpaths": added(&mut self.doc.toolpaths.keys(), &toolpaths),
+            // the lengths sent were read in mm, whatever the job's units (#1011)
+            "settings_units": "mm",
             "selection": self.doc.selection.iter().map(|v| v.0).collect::<Vec<_>>(),
         }))
     }
