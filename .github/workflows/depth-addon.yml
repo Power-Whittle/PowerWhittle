@@ -22,7 +22,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  DEPTH_REPO: NoobyNull/CutCraft-Depth
+  DEPTH_REPO: Power-Whittle/PowerWhittle-Depth
   # Depth Anything V2 Small (Apache 2.0); Base and Large are non-commercial, never these
   WEIGHTS_URL: https://huggingface.co/depth-anything/Depth-Anything-V2-Small/resolve/main/depth_anything_v2_vits.pth
   # Large (CC-BY-NC 4.0, non-commercial): only an optional download, with that said in the app

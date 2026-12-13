@@ -414,7 +414,7 @@ fn another_repository_s_add_on_never_takes_an_installed_or_official_add_on_s_pla
     let e = depth_release(false)
         .install_from(fork.clone(), &addons, &platform())
         .unwrap_err();
-    assert!(e.contains("Power-Whittle/CutCraft-Depth"), "{e}");
+    assert!(e.contains("Power-Whittle/PowerWhittle-Depth"), "{e}");
     assert!(installed(&addons, "depth").is_none());
     // installed from its repository, it is kept: the fork does not replace it
     depth_release(true).install(&addons, &platform()).unwrap();
@@ -447,7 +447,7 @@ fn an_official_add_on_answers_to_its_old_and_new_address() {
     }
     assert_eq!(
         current_address(&repo()).to_string(),
-        "Power-Whittle/CutCraft-Depth"
+        "Power-Whittle/PowerWhittle-Depth"
     );
     assert_eq!(
         current_address(&r("Power-Whittle/CutCraft-Translations")).to_string(),
@@ -461,10 +461,61 @@ fn an_official_add_on_answers_to_its_old_and_new_address() {
 }
 
 #[test]
+fn a_renamed_add_on_answers_to_its_cutcraft_and_powerwhittle_names() {
+    // the CutCraft-* repositories are renamed PowerWhittle-*: the new name is downloaded
+    // from, and an add-on installed from any old address is the same add-on
+    let r = |s: &str| Repo::parse(s).unwrap();
+    for (old_names, now) in [
+        (
+            &["NoobyNull/CutCraft-Depth", "Power-Whittle/CutCraft-Depth"][..],
+            "Power-Whittle/PowerWhittle-Depth",
+        ),
+        (
+            &["Power-Whittle/CutCraft-Borders"][..],
+            "Power-Whittle/PowerWhittle-Borders",
+        ),
+        (
+            &["Power-Whittle/CutCraft-Icons-3D"][..],
+            "Power-Whittle/PowerWhittle-Icons-3D",
+        ),
+        (
+            &[
+                "NoobyNull/CutCraft-Translations",
+                "Power-Whittle/CutCraft-Translations",
+            ][..],
+            "Power-Whittle/PowerWhittle-Translations",
+        ),
+    ] {
+        assert!(
+            OFFICIAL.iter().any(|a| a.repo == now) || TRANSLATIONS == now,
+            "{now} is where it is downloaded from"
+        );
+        for old in old_names {
+            assert!(same_home(&r(old), &r(now)), "{old}");
+            assert_eq!(current_address(&r(old)).to_string(), now, "{old}");
+        }
+        // until the rename, the new name has nothing and the old name in Power-Whittle answers
+        let before = |url: &str| {
+            if url.contains("/Power-Whittle/CutCraft-") {
+                Ok("old name".to_owned())
+            } else {
+                Err("GitHub has no releases of PowerWhittle yet".to_owned())
+            }
+        };
+        let (answered, said) = first_answer(&r(now), &Repo::latest_url, &before).unwrap();
+        assert_eq!(said, "old name", "{now}");
+        assert!(
+            answered.name.starts_with("CutCraft-"),
+            "{now}: {answered:?}"
+        );
+    }
+}
+
+#[test]
 fn a_moved_add_on_is_fetched_from_power_whittle_first_and_noobynull_until_it_moves() {
     let asked = std::cell::RefCell::new(Vec::new());
     let old = Repo::parse("NoobyNull/CutCraft-Depth").unwrap();
-    let new = Repo::parse("Power-Whittle/CutCraft-Depth").unwrap();
+    let new = Repo::parse("Power-Whittle/PowerWhittle-Depth").unwrap();
     // before the move: Power-Whittle has nothing yet, so NoobyNull answers
     let before = |url: &str| {
         asked.borrow_mut().push(url.to_owned());

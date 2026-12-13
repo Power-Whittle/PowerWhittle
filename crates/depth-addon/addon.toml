@@ -1,4 +1,4 @@
-# The Depth add-on's manifest. Its releases (on NoobyNull/CutCraft-Depth, made by
+# The Depth add-on's manifest. Its releases (on Power-Whittle/PowerWhittle-Depth, made by
 # .github/workflows/depth-addon.yml) carry depth-<os>-<arch>.zip holding this file and the
 # program, and the weights once beside them; Gadgets > Add-ons installs them per user
 # into <add-ons folder>/depth/ (crates/updater/src/addon.rs).
