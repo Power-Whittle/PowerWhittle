@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-12
 see-also: updates, smooth_selected_components, component_properties, addons, protect_the_machine
 ---
 
@@ -104,7 +104,9 @@ the header `Authorization: Bearer <token>`. Calls that send settings use POST wi
   the open form and the status bar's message, and **progress** as GET progress gives it.
 - **GET commands**: every tool, by id, with its name and group.
 - **GET commands/draw_circle**: one tool's settings: what each one is and what its form
-  starts with.
+  starts with. Settings set in a window of their own rather than on the form (a profile's
+  `tab` sizes and spacing and its placed `tab_points`, from **Edit Tabs**) are listed too,
+  marked `"x-form": false`.
 - **GET actions**: every menu item and tool button, by id, with whether it can be used now.
 - **GET job**: the layers, every vector (its id, layer, part name, size, open or closed,
   selected), the toolpaths and the selection.
