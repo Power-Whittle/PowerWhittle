@@ -274,3 +274,54 @@ fn pieces_keep_each_outline_with_its_holes() {
         .collect();
     assert_eq!(shapes, vec![(1, 100.0), (1, 100.0), (2, 900.0)]);
 }
+
+/// A figure eight: two 10 mm triangles meeting at (5, 5), the left loop running one way
+/// round and the right loop the other.
+fn figure_eight() -> Path {
+    let p = Point::new;
+    Path::polyline(
+        &[p(0.0, 0.0), p(10.0, 10.0), p(10.0, 0.0), p(0.0, 10.0)],
+        true,
+    )
+}
+
+fn inside_of(paths: &[Path], at: Point) -> bool {
+    let rings: Vec<Vec<Point>> = paths
+        .iter()
+        .map(|p| p.flatten(polygon::TOLERANCE))
+        .collect();
+    powerwhittle_core::geometry::inside(&rings, at)
+}
+
+#[test]
+fn an_outline_that_crosses_itself_offsets_both_its_loops() {
+    // issue #1070: the loop running backwards was offset as a hole
+    let (left, right) = (Point::new(2.0, 5.0), Point::new(8.0, 5.0));
+    let shrunk = polygon::offset(&[figure_eight()], -0.5, Corners::Round);
+    assert!(
+        inside_of(&shrunk, left) && inside_of(&shrunk, right),
+        "shrunk"
+    );
+    let grown = polygon::offset(&[figure_eight()], 0.5, Corners::Sharp);
+    let beside = [Point::new(-0.3, 5.0), Point::new(10.3, 5.0)];
+    assert!(beside.iter().all(|&at| inside_of(&grown, at)), "grown");
+}
+
+#[test]
+fn a_shape_over_the_backwards_loop_of_a_figure_eight_adds_to_it() {
+    // issue #1070: the backwards loop counted as minus one and cancelled the overlap
+    let over_right = square(6.0, 3.0, 8.0);
+    let joined = polygon::union(&[figure_eight(), over_right]);
+    for at in [
+        Point::new(2.0, 5.0),
+        Point::new(8.0, 5.0),
+        Point::new(13.0, 5.0),
+    ] {
+        assert!(inside_of(&joined, at), "{at:?} left out");
+    }
+    assert!(
+        close(total_area(&joined), 25.0 + 25.0 + 64.0 - 19.5, 1e-6),
+        "{}",
+        total_area(&joined)
+    );
+}
