@@ -535,6 +535,7 @@ impl CutCraftApp {
 
     /// A job's panels around the views, as its window layout arranges them.
     fn job_layout(&mut self, ui: &mut egui::Ui) {
+        self.canvas_bar_rects = [None, None];
         match self.options.general.layout {
             WindowLayout::Classic => self.job_pages(ui),
             WindowLayout::Rail => self.rail_layout(ui),

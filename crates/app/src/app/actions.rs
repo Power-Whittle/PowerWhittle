@@ -103,6 +103,7 @@ impl CutCraftApp {
             ribbon_tab: 0,
             ribbon_unfold: None,
             canvas: super::canvas_layout::CanvasState::default(),
+            canvas_bar_rects: [None, None],
             toolbars: super::custom_toolbars::ToolbarState::default(),
             customize: super::customize_toolbars::Customize::default(),
             options_path: None,
