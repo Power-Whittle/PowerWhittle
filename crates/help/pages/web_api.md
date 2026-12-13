@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-12
 see-also: updates, smooth_selected_components, component_properties, addons, protect_the_machine
 ---
 
@@ -121,7 +121,10 @@ the header `Authorization: Bearer <token>`. Calls that send settings use POST wi
   the picked vectors as they are.
 - **POST run** `{"command": "draw_circle", "params": {"radius": 10}}`: runs a tool with
   these settings straight away, with no form. Settings left out are what its form starts
-  with; a misspelt setting is refused with the names there are.
+  with; a misspelt setting is refused with the names there are. The answer lists the
+  vectors and toolpaths it added and the vectors it removed (`removed_vectors`). As in the
+  window, **draw_text** with text selected edits that text, and the answer says so: send
+  **POST select** `{"by": "none"}` first to add new text instead.
   A tool that works on one component, such as Component Properties with
   `"params": {"component": 4, "visible": false}`, picks that component first, as
   right-clicking it in the window does: settings left out stay as they are on that
