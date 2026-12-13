@@ -118,6 +118,8 @@ pub struct Manager {
     /// The tool each of the open job's toolpaths cuts with, one name per toolpath: Delete
     /// says how many of them cut with the tools it would take.
     pub job_tools: Vec<String>,
+    /// The open job's units: a bit added reads in them, a 1/4 in bit in an inch job.
+    pub job_units: Units,
     /// Where the tree was last drawn: a question showing never moves it.
     #[cfg(test)]
     tree_rect: egui::Rect,
@@ -337,6 +339,7 @@ impl Manager {
             saved_changer: None,
             closing: false,
             job_tools: vec![],
+            job_units: Units::Mm,
             #[cfg(test)]
             tree_rect: egui::Rect::NOTHING,
         }
@@ -1120,7 +1123,13 @@ impl Manager {
         let group = group.to_owned();
         match action {
             TreeAction::NewTool => {
-                self.pick = Some(Pick::Tool(tree::add_tool(&mut self.draft, &group)));
+                let i = tree::add_tool(&mut self.draft, &group);
+                // in an inch job, a 1/4 in bit read in inches (#998)
+                if self.job_units == Units::Inch {
+                    let tool = &mut self.draft.tools[i];
+                    (tool.units, tool.diameter, tool.pass_depth) = (Units::Inch, 6.35, 3.175);
+                }
+                self.pick = Some(Pick::Tool(i));
             }
             TreeAction::NewGroup => {
                 self.pick = Some(Pick::Group(tree::add_group(&mut self.draft, &group)));

@@ -702,3 +702,31 @@ fn a_toolpath_forms_select_offers_only_the_kind_of_tool_it_cuts_with() {
     m.lasers = Some(false);
     assert!(!m.may_pick(&laser) && m.may_pick(&bit));
 }
+
+#[test]
+fn inch_bits_and_new_bits_in_an_inch_job_read_in_inches() {
+    // #998: the starter's 1/4 in End Mill, and a bit added in an inch job, showed mm
+    let db = ToolDatabase::starter();
+    let quarter = db.get("1/4 in End Mill").unwrap();
+    assert_eq!(quarter.units, Units::Inch);
+    assert_eq!(db.get("6 mm Ball Nose").unwrap().units, Units::Mm);
+    let mut m = Manager::new(&db);
+    m.job_units = Units::Inch;
+    m.act(TreeAction::NewTool);
+    let Some(Pick::Tool(new)) = m.pick else {
+        panic!("the new tool is picked")
+    };
+    let bit = &m.draft.tools[new];
+    assert_eq!(bit.units, Units::Inch);
+    assert!(
+        (bit.diameter - 6.35).abs() < 1e-9,
+        "a 1/4 in bit, not 0.2362 in"
+    );
+    m.job_units = Units::Mm;
+    m.act(TreeAction::NewTool);
+    let Some(Pick::Tool(metric)) = m.pick else {
+        panic!("picked")
+    };
+    assert_eq!(m.draft.tools[metric].units, Units::Mm);
+    assert!((m.draft.tools[metric].diameter - 6.0).abs() < 1e-9);
+}
