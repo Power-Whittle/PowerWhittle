@@ -1,13 +1,13 @@
 # What each tool does: its tooltip, and the status line while it is pointed at. A tooltip's
 # key is `tooltip-` and the tool's id, as its name's is `tools-` and its id.
 
-tooltip-align-left = Align Left: moves the selected objects sideways so their left edges line up with the selection's left edge
-tooltip-align-right = Align Right: moves the selected objects sideways so their right edges line up with the selection's right edge
-tooltip-align-top = Align Top: moves the selected objects up or down so their top edges line up with the selection's top
-tooltip-align-bottom = Align Bottom: moves the selected objects up or down so their bottom edges line up with the selection's bottom
-tooltip-center-horizontally = Center Horizontally: moves the selected objects sideways so their centres line up on one vertical line. A group, like a word of text, moves as one piece
-tooltip-center-vertically = Center Vertically: moves the selected objects up or down so their centres line up on one horizontal line. A group, like a word of text, moves as one piece
-tooltip-center = Center: moves the selected objects so their centres all sit on one point, the middle of the selection. A group, like a word of text, moves as one piece
+tooltip-align-left = Align Left: moves the selected objects sideways so their left edges line up with the one picked last, which stays put
+tooltip-align-right = Align Right: moves the selected objects sideways so their right edges line up with the one picked last, which stays put
+tooltip-align-top = Align Top: moves the selected objects up or down so their tops line up with the one picked last, which stays put
+tooltip-align-bottom = Align Bottom: moves the selected objects up or down so their bottoms line up with the one picked last, which stays put
+tooltip-center-horizontally = Center Horizontally: moves the selected objects sideways so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece
+tooltip-center-vertically = Center Vertically: moves the selected objects up or down so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece
+tooltip-center = Center: moves the selected objects onto the centre of the one picked last, which stays put. A group, like a word of text, moves as one piece
 tooltip-center-horizontally-in-material = Center Horizontally in Material: moves the selection sideways to the middle of the material's width
 tooltip-center-vertically-in-material = Center Vertically in Material: moves the selection up or down to the middle of the material's height
 tooltip-center-in-material = Center in Material: moves the selection to the very middle of the material

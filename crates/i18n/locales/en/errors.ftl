@@ -539,6 +539,7 @@ error-set-flutes-to-1-or-f57712 = set flutes to 1 or more
 error-set-strands-to-1-or-712767 = set strands to 1 or more, and the pitch or spacing above 0
 
 ## core/src/change.rs
+error-pick-the-shapes-to-move-a68417 = pick the shapes to move, then last the shape to line them up on. To centre one shape on the sheet, use Center in Material
 error-select-the-objects-to-space-5fd609 = select the objects to space, then the vector to space them inside
 error-select-at-least-three-objects-9a936a = select at least three objects to space
 
