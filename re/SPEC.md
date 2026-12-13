@@ -101,6 +101,7 @@ Our equivalents so far: wgpu for the 3D view, winit for windows.
 - **Edit:** Undo (Ctrl+Z) / Redo (Ctrl+Y), Cut/Copy/Paste, Delete.
   - Selection ▸ All, All Open, All Duplicates, All on Current Layer, Unselect, Vector Selector.
   - Align ▸ centre in material (F9), centre H/V in material, centre, left/right/top/bottom, centre H/V, distribute L→R, R→L, T→B, B→T.
+    - **Align and Center line up on one shape** (Matthew, 2026-12-13, #1018): Align Left/Right/Top/Bottom, Center and Center Horizontally/Vertically move the selected shapes onto the shape marked 1, else the one picked last, which stays put; a group moves as one piece. One shape alone is refused with a pointer to Center in Material, which still moves the whole selection to the sheet's middle with its layout kept. Before, they lined up on the box round the whole selection, so every shape moved.
   - Also: Join, Curve Fit, Nest, Job Size and Position, Swap Sides, Notes, Document Variables, Snap Options (F4), Options.
 - **Model:**
   - Create Component ▸ Two Rail Sweep, Extrude and Weave, Turn and Spin, Textured Area, Zero Plane.
