@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-13
 see-also: google_ai, ornament, clipart_library, orientate_3d_model, decorative_relief, relief_from_photo, addons
 ---
 
