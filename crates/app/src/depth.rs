@@ -28,6 +28,11 @@ pub const DETAILED_NOTE: &str = "Sees finer detail, but takes several times long
 
 /// The add-on's program file name on this system.
 pub fn program_name() -> String {
+    format!("powerwhittle-depth{}", std::env::consts::EXE_SUFFIX)
+}
+
+/// The program's name in releases from before the rename, still found where it is installed.
+fn old_program_name() -> String {
     format!("cutcraft-depth{}", std::env::consts::EXE_SUFFIX)
 }
 
@@ -64,8 +69,14 @@ impl Installed {
 pub fn find(addons: &Path) -> Option<Installed> {
     let dir = addons.join(ADDON_ID);
     let detailed = dir.join(WEIGHTS_DETAILED);
+    // under its PowerWhittle name, or its old one
+    let program = [program_name(), old_program_name()]
+        .into_iter()
+        .map(|name| dir.join(name))
+        .find(|program| program.is_file())
+        .unwrap_or_else(|| dir.join(program_name()));
     let installed = Installed {
-        program: dir.join(program_name()),
+        program,
         weights: dir.join(WEIGHTS),
         detailed: detailed.is_file().then_some(detailed),
     };
@@ -331,6 +342,27 @@ mod tests {
         assert_eq!(find(&addons), None, "no weights yet");
         std::fs::write(dir.join(WEIGHTS), b"").unwrap();
         assert_eq!(find(&addons).unwrap().weights, dir.join(WEIGHTS));
+        std::fs::remove_dir_all(addons).unwrap();
+    }
+
+    #[test]
+    fn the_program_is_found_under_its_powerwhittle_name_or_its_cutcraft_one() {
+        assert_eq!(
+            program_name(),
+            format!("powerwhittle-depth{}", std::env::consts::EXE_SUFFIX)
+        );
+        let addons =
+            std::env::temp_dir().join(format!("powerwhittle-addons-old-{}", std::process::id()));
+        let dir = addons.join(ADDON_ID);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(WEIGHTS), b"").unwrap();
+        // installed before the rename
+        let old = dir.join(format!("cutcraft-depth{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(&old, b"").unwrap();
+        assert_eq!(find(&addons).unwrap().program, old);
+        // a release since: the new name comes first
+        std::fs::write(dir.join(program_name()), b"").unwrap();
+        assert_eq!(find(&addons).unwrap().program, dir.join(program_name()));
         std::fs::remove_dir_all(addons).unwrap();
     }
 

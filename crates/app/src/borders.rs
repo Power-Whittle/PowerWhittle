@@ -21,13 +21,22 @@ pub const KEY_VARIABLE: &str = "POWERWHITTLE_GOOGLE_API_KEY";
 
 /// The add-on's program file name on this system.
 pub fn program_name() -> String {
+    format!("powerwhittle-borders{}", std::env::consts::EXE_SUFFIX)
+}
+
+/// The program's name in releases from before the rename, still found where it is installed.
+fn old_program_name() -> String {
     format!("cutcraft-borders{}", std::env::consts::EXE_SUFFIX)
 }
 
-/// The installed add-on's program in `addons` (the add-ons folder), if it is there.
+/// The installed add-on's program in `addons` (the add-ons folder), if it is there: under its
+/// PowerWhittle name, or its old one.
 pub fn find(addons: &Path) -> Option<PathBuf> {
-    let program = addons.join(ADDON_ID).join(program_name());
-    program.is_file().then_some(program)
+    let dir = addons.join(ADDON_ID);
+    [program_name(), old_program_name()]
+        .into_iter()
+        .map(|name| dir.join(name))
+        .find(|program| program.is_file())
 }
 
 /// The folder added to the Library for what PowerWhittle makes: Documents/PowerWhittle,
@@ -293,6 +302,25 @@ mod tests {
                 )
             })
             .collect()
+    }
+
+    #[test]
+    fn the_program_is_found_under_its_powerwhittle_name_or_its_cutcraft_one() {
+        assert_eq!(
+            program_name(),
+            format!("powerwhittle-borders{}", std::env::consts::EXE_SUFFIX)
+        );
+        let addons =
+            std::env::temp_dir().join(format!("powerwhittle-borders-old-{}", std::process::id()));
+        let dir = addons.join(ADDON_ID);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(find(&addons), None);
+        let old = dir.join(format!("cutcraft-borders{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(&old, b"").unwrap();
+        assert_eq!(find(&addons), Some(old));
+        std::fs::write(dir.join(program_name()), b"").unwrap();
+        assert_eq!(find(&addons), Some(dir.join(program_name())));
+        std::fs::remove_dir_all(addons).unwrap();
     }
 
     #[test]
