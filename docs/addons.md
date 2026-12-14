@@ -74,17 +74,17 @@ GitHub's SHA-256 checksum of every file must match, or the install is refused.
 
 `.github/workflows/depth-addon.yml` is a worked example. It builds `cutcraft-depth` for
 Linux, Windows and Macs (Apple Silicon and Intel), zips each with `addon.toml`, converts the Small
-model's weights and publishes the release on `NoobyNull/CutCraft-Depth`. It does not sign
+model's weights and publishes the release on `Power-Whittle/PowerWhittle-Depth`. It does not sign
 (see Signing), so it needs only the `ADDON_RELEASE_TOKEN` secret.
 
 Publishing Depth the first time (until this is done, Install Depth Add-on says the add-on
 "is not available to download yet"; issue #567):
 
-1. Create the public repository `NoobyNull/CutCraft-Depth` (it may stay empty: releases
+1. Create the public repository `Power-Whittle/PowerWhittle-Depth` (it may stay empty: releases
    need no code in it).
 2. Make a fine-grained token with **Contents: Read and write** on that repository only,
    and add it to this repository as the Actions secret `ADDON_RELEASE_TOKEN`.
-3. Actions ▸ Depth add-on ▸ Run workflow. Its release appears on `CutCraft-Depth`, and
+3. Actions ▸ Depth add-on ▸ Run workflow. Its release appears on `PowerWhittle-Depth`, and
    every PowerWhittle already installed finds it: no PowerWhittle release is needed.
 
 When GitHub has no release of an add-on, `addon::no_release` words the error: an
