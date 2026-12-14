@@ -903,9 +903,18 @@ fn only_a_newer_release_is_an_update() {
 fn the_depth_add_on_s_manifest_reads() {
     let m = Manifest::parse(include_str!("../../../depth-addon/addon.toml")).unwrap();
     assert_eq!((m.id.as_str(), m.kind.as_str()), ("depth", "tool"));
-    assert_eq!(m.program.as_deref(), Some("cutcraft-depth"));
+    assert_eq!(m.program.as_deref(), Some("powerwhittle-depth"));
     assert_eq!(m.downloads, ["depth_anything_v2_vits.safetensors"]);
     assert_eq!(m.suits(&crate::current_version()), Ok(()));
+}
+
+#[test]
+fn installs_older_than_release_4_are_told_to_update_before_the_renamed_depth_program() {
+    // Release 4 is the first that finds the program as powerwhittle-depth
+    let m = Manifest::parse(include_str!("../../../depth-addon/addon.toml")).unwrap();
+    let refused = m.suits(&Version::new(3, 0, 0)).unwrap_err();
+    assert!(refused.contains("Release 4 or newer"), "{refused}");
+    assert_eq!(m.suits(&Version::new(4, 0, 0)), Ok(()));
 }
 
 #[test]

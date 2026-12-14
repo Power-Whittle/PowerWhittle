@@ -1,10 +1,10 @@
 # The Depth add-on's release, published on its own repository (DEPTH_REPO) so Gadgets >
 # Add-ons finds it as that repository's newest release (crates/updater/src/addon.rs):
-#   depth-linux-x86_64.zip, depth-windows-x86_64.zip,  addon.toml and cutcraft-depth
+#   depth-linux-x86_64.zip, depth-windows-x86_64.zip,  addon.toml and powerwhittle-depth
 #   depth-macos-aarch64.zip, depth-macos-x86_64.zip     Apple Silicon and Intel Macs
 #   depth_anything_v2_vits.safetensors                 the weights, once for all
 #   depth_anything_v2_vitl.safetensors                 High detail (optional, non-commercial)
-# Each file signed with Cut Craft's release key (FILE.minisig beside it), so Add-ons
+# Each file signed with PowerWhittle's release key (FILE.minisig beside it), so Add-ons
 # installs it as official, with no "not official" warning (Matthew, 2026-11-18).
 # Started by "Run workflow" or a depth-v* tag; the version is addon.toml's. Needs
 # ADDON_RELEASE_TOKEN, a token that may write releases on DEPTH_REPO (the workflow's own
@@ -37,10 +37,10 @@ jobs:
           # 22.04 keeps the program runnable on older glibc distributions
           - os: ubuntu-22.04
             name: linux-x86_64
-            exe: cutcraft-depth
+            exe: powerwhittle-depth
           - os: windows-latest
             name: windows-x86_64
-            exe: cutcraft-depth.exe
+            exe: powerwhittle-depth.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,9 +61,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           curl -fsSL --retry 3 -o vits.pth "$WEIGHTS_URL"
-          target/release/cutcraft-depth convert vits.pth out/depth_anything_v2_vits.safetensors
+          target/release/powerwhittle-depth convert vits.pth out/depth_anything_v2_vits.safetensors
           curl -fsSL --retry 3 -o vitl.pth "$LARGE_WEIGHTS_URL"
-          target/release/cutcraft-depth convert vitl.pth out/depth_anything_v2_vitl.safetensors
+          target/release/powerwhittle-depth convert vitl.pth out/depth_anything_v2_vitl.safetensors
           rm vits.pth vitl.pth
       - uses: actions/upload-artifact@v4
         with:
@@ -89,7 +89,7 @@ jobs:
             cargo build --release -p powerwhittle-depth --target "$arch-apple-darwin"
             rm -rf pack && mkdir pack
             cp crates/depth-addon/addon.toml crates/depth-addon/README.md LICENSE \
-              "target/$arch-apple-darwin/release/cutcraft-depth" pack/
+              "target/$arch-apple-darwin/release/powerwhittle-depth" pack/
             (cd pack && zip -r "../out/depth-macos-$arch.zip" .)
           done
       - uses: actions/upload-artifact@v4
@@ -128,7 +128,7 @@ jobs:
             done < names
             rm names
           fi
-      # every file, the weights too: Cut Craft counts an add-on official only when all are
+      # every file, the weights too: PowerWhittle counts an add-on official only when all are
       - name: Sign
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
@@ -150,7 +150,7 @@ jobs:
           else
             gh release create "v$version" out/* --repo "$DEPTH_REPO" \
               --title "Depth add-on $version" \
-              --notes "Estimates a photo's depth for Relief from Photo. Install it from Cut Craft: Gadgets > Add-ons."
+              --notes "Estimates a photo's depth for Relief from Photo. Install it from PowerWhittle: Gadgets > Add-ons."
           fi
       - name: Say when the Mac zip is missing
         if: needs.build-macos.result != 'success'

@@ -350,8 +350,10 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("cutcraft-borders-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "powerwhittle-borders-{name}-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -390,10 +392,10 @@ mod tests {
 
     fn job(folder: &Path, depth_from: DepthFrom) -> Job {
         Job {
-            program: PathBuf::from("cutcraft-borders"),
+            program: PathBuf::from("powerwhittle-borders"),
             key: "secret".into(),
             depth: Some(crate::depth::Installed {
-                program: PathBuf::from("cutcraft-depth"),
+                program: PathBuf::from("powerwhittle-depth"),
                 weights: PathBuf::from("weights.safetensors"),
                 detailed: None,
             }),
@@ -481,7 +483,7 @@ mod tests {
         let asked = RefCell::new(Vec::new());
         let files = make(&job(&dir, DepthFrom::DepthAddOn), &fake(&asked), &|_| {}).unwrap();
         let asked = asked.into_inner();
-        assert_eq!(asked[1].0, "cutcraft-depth");
+        assert_eq!(asked[1].0, "powerwhittle-depth");
         assert_eq!(asked[1].1[0], "weights.safetensors");
         assert!(!asked[1].2, "the key never goes to the Depth add-on");
         assert_eq!(
