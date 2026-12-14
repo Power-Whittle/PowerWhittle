@@ -1,4 +1,4 @@
-- Modules in plain Lua, a Rust helper, and a guide to adopting one as built-in
-- Import WebP pictures
-- Library tags from pictures and search by meaning (ADV-Lib and Tag)
-- One Google AI key for every tool that draws with Google
+- Formulas in number boxes take units (3-1/2", 2', 12mm) and a variable list
+- Align and Center line up on the shape picked last
+- Number boxes keep typed decimals and read fractions
+- Inch bits and inch jobs read in inches
