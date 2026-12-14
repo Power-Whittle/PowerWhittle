@@ -228,15 +228,30 @@ end
   so it shows only for a machine with a laser fitted or a 4th axis, as PowerWhittle's own laser
   and rotary toolpaths do. Anything else is a mistake, reported when the gadget loads.
 - **Setting types:** `integer`, `number`, `length` (in mm, shown in the job's units),
-  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`). PowerWhittle draws the
+  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`; a choice may say what it
+  does as `{ value = "a", help = "Shown when the pointer rests on it" }`). PowerWhittle draws the
   form, so a gadget never draws UI.
 - **The `cutcraft` table:**
   - `cutcraft.run(id, params)` runs any PowerWhittle command by its id with the same
-    parameters its form takes. The ids are the ones in `crates/app/src/commands.rs`.
+    parameters its form takes. The ids are the ones in `crates/app/src/commands.rs`. It
+    gives back a list of the ids of the vectors and components the command made (empty if
+    it made none). Commands work on what is selected, and most select what they made.
+  - `cutcraft.select(ids)` picks exactly these ids, vectors and components alike, for the
+    next command to work on; `{}` picks nothing. An id that is not in the job stops the
+    gadget, naming it.
+  - `cutcraft.item(id)` tells what an id is: `kind` (`"text"`, `"vector"` or
+    `"component"`), `bounds` (`min` and `max` corners, each with `x` and `y`), and for a
+    vector whether it is `closed`; a component also gives its `name`. `nil` when nothing
+    has that id.
   - `cutcraft.job()` gives the job's size, units, `area` and `centre`.
-  - `cutcraft.selection()` gives the selected objects' ids.
+  - `cutcraft.selection()` gives the selected vectors' ids, in the order they were picked.
   - `cutcraft.vector_count()` counts the vectors.
   - `cutcraft.message(text)`, or `print`, adds a note to the status bar.
+- **Settings only gadgets use.** A few commands take a setting their form does not show:
+  `subtract_vectors` takes `cut_from = "first_picked"` to cut the others out of the first
+  shape picked (marked shapes first) instead of the largest, and `bake_components` takes
+  `only_selected = true` to bake only the picked components. The built-in **Monogram**
+  gadget (`crates/app/gadgets/monogram.lua`) uses both.
 - **One Undo step.** Everything a run does is one change. A gadget that fails part way
   changes nothing.
 - **The sandbox:** only Lua's `string`, `table`, `math` and `utf8` libraries. There are

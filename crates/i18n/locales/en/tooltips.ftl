@@ -90,6 +90,7 @@ tooltip-community-5 = Pinterest: opens Pinterest's home page in your browser, fo
 tooltip-community-6 = Thingiverse: opens Thingiverse's home page in your browser, for designs to download
 tooltip-gadget-drill-grid = Drill Grid: draws rows and columns of circles in the middle of the job, for pegboards, shelf-pin holes and speaker grilles
 tooltip-gadget-hole-pattern = Hole Pattern: draws circles spaced evenly round a circle in the middle of the job, for bolt circles and clock faces
+tooltip-gadget-monogram = Monogram: raises the selected text and the ornaments round it as one 3D piece, with a gap cleared round each letter
 tooltip-3d-finishing-toolpath = 3D Finishing Toolpath: a ball nose rasters over the model, as low as it can go at each point without cutting into it
 tooltip-3d-pencil-toolpath = 3D Pencil Toolpath: a small ball nose runs along the valleys and inside corners of the model, where the bigger bit that finished it was too round to reach, and cleans out what it left there
 tooltip-3d-roughing-toolpath = 3D Roughing Toolpath: an end mill clears the material above the model level by level, leaving an allowance for the finishing toolpath: flat at each level (Z level), or riding over the model a pass depth at a time (3D raster)

@@ -349,6 +349,9 @@ are greyed and say so.
   signed ones straight away and unsigned ones after a warning.
 - Gadgets ▸ Wrapped Fluting Layout and Wrapped Spiral Layout (rotary jobs): flutes or
   rope-twist strands, with coves, laid out as vectors for Profile / Fluting toolpaths.
+- Gadgets ▸ Monogram (PowerWhittle only, built-in Lua gadget): selected text and the closed
+  ornaments round it raised as one baked component, a flat gap cleared round each letter,
+  letters and ornaments each Angled, Round or Flat at their own heights. Done.
 - Gadgets ▸ Celtic Weave Creator: a knot grid's loops as smooth closed vectors (crossings
   cut vertically or horizontally from a list; Aspire picks them on a preview image) and a
   half-round cross-section, for Extrude and Weave.

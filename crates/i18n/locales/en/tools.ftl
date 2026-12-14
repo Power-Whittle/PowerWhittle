@@ -256,6 +256,7 @@ tools-copy-toolpath-to-sheet = Copy Toolpath to Sheet
 tools-import-toolpaths = Import Toolpaths
 tools-gadget-drill-grid = Drill Grid
 tools-gadget-hole-pattern = Hole Pattern
+tools-gadget-monogram = Monogram
 tools-try-sample-project = Try Sample Project
 tools-first-run-setup = Run First-Time Setup Again
 tools-tool-changer = Tool Changer (ATC)
