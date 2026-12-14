@@ -3,7 +3,9 @@
 //! A gadget defines `function run(settings)` and calls `cutcraft.run(id, params)` for each
 //! command it wants, exactly as the UI would run it. Everything it does comes back as one
 //! [`Change`], so a whole gadget run is one Undo step, and a gadget that fails part way
-//! changes nothing.
+//! changes nothing. `cutcraft.run` gives back the ids the command made, `cutcraft.select`
+//! picks what the next command works on, and `cutcraft.item` says what an id is (text, a
+//! vector or a component) and where.
 //!
 //! The sandbox: only Lua's `string`, `table`, `math` and `utf8` libraries and the `cutcraft`
 //! table are there. No files, programs, network, other Lua code or compiled Lua. A gadget that
@@ -15,10 +17,12 @@
 
 use mlua::chunk::ChunkMode;
 use mlua::{HookTriggers, Lua, LuaOptions, LuaSerdeExt, StdLib, VmState};
-use powerwhittle_core::document::Document;
+use powerwhittle_core::document::{Document, EntityId};
+use powerwhittle_core::selection::Selection;
 use powerwhittle_core::{Change, Registry};
 use serde_json::Value;
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 use std::fmt;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -134,9 +138,15 @@ impl std::error::Error for ScriptError {}
 
 /// Lua wrapper so a failed command is reported at the gadget's own line (`error(.., 2)`).
 const PRELUDE: &str = r##"
-local run_command = ...
+local run_command, select_ids = ...
 cutcraft.run = function(id, params)
-  local ok, why = run_command(id, params or {})
+  local ok, why, made = run_command(id, params or {})
+  if not ok then error(why, 2) end
+  return made
+end
+cutcraft.select = function(ids)
+  if type(ids) ~= "table" then ids = { ids } end
+  local ok, why = select_ids(ids)
   if not ok then error(why, 2) end
 end
 print = function(...)
@@ -183,6 +193,13 @@ pub fn run_gadget(
             })?,
         )?;
         cutcraft.set(
+            "item",
+            scope.create_function(|lua, id: u64| {
+                item_info(&scratch.borrow(), EntityId(id))
+                    .map_or(Ok(mlua::Nil), |info| lua.to_value(&info))
+            })?,
+        )?;
+        cutcraft.set(
             "vector_count",
             scope.create_function(|_, ()| Ok(scratch.borrow().vectors.len()))?,
         )?;
@@ -202,7 +219,22 @@ pub fn run_gadget(
             }
             ran.set(ran.get() + 1);
             let params = json_params(lua.from_value(params)?);
+            let before = ids_in(&scratch.borrow());
             Ok(match run_one(registry, &scratch, &id, &params) {
+                Ok(change) => {
+                    let mut t = total.borrow_mut();
+                    *t = std::mem::take(&mut *t).then(change);
+                    let made: Vec<u64> = ids_in(&scratch.borrow())
+                        .difference(&before)
+                        .map(|id| id.0)
+                        .collect();
+                    (true, None, Some(made))
+                }
+                Err(why) => (false, Some(why), None),
+            })
+        })?;
+        let select_ids = scope.create_function(|_, ids: Vec<u64>| {
+            Ok(match select(&scratch, ids) {
                 Ok(change) => {
                     let mut t = total.borrow_mut();
                     *t = std::mem::take(&mut *t).then(change);
@@ -213,7 +245,7 @@ pub fn run_gadget(
         })?;
         lua.load(PRELUDE)
             .set_name("=cutcraft")
-            .call::<()>(run_command)?;
+            .call::<()>((run_command, select_ids))?;
 
         lua.load(source)
             .set_name(format!("={name}"))
@@ -365,6 +397,71 @@ fn run_one(
         .map_err(|e| format!("{id}: {e}"))?;
     doc.apply(&change).map_err(|e| format!("{id}: {e:?}"))?;
     Ok(change)
+}
+
+/// Every vector and component in `doc`, by id: what a command made is what is new here.
+fn ids_in(doc: &Document) -> BTreeSet<EntityId> {
+    doc.vectors
+        .keys()
+        .chain(doc.components.keys())
+        .copied()
+        .collect()
+}
+
+/// Picks exactly `ids` on the gadget's working copy: the vectors among them as the
+/// selection (undone with the run) and the components as the picked components. An id that
+/// is neither is refused, by its number.
+fn select(scratch: &RefCell<Document>, ids: Vec<u64>) -> Result<Change, String> {
+    let mut doc = scratch.borrow_mut();
+    let (mut vectors, mut components) = (Vec::new(), Selection::new());
+    for id in ids.into_iter().map(EntityId) {
+        if doc.vectors.contains_key(&id) {
+            vectors.push(id);
+        } else if doc.components.contains_key(&id) {
+            components.insert(id);
+        } else {
+            return Err(format!(
+                "cutcraft.select: there is nothing with the id {} in the job",
+                id.0
+            ));
+        }
+    }
+    let mut c = Change::builder(&doc);
+    c.select(vectors);
+    let change = c.finish();
+    doc.apply(&change)
+        .map_err(|e| format!("cutcraft.select: {e:?}"))?;
+    doc.selected_components = components;
+    Ok(change)
+}
+
+/// What `cutcraft.item(id)` tells a gadget: `kind` (`"text"`, `"vector"` or
+/// `"component"`), its `bounds` (`min` and `max` corners), and for a vector whether it is
+/// `closed`; `None` when nothing has that id.
+fn item_info(doc: &Document, id: EntityId) -> Option<Value> {
+    let corners = |r: powerwhittle_core::geometry::Rect| {
+        serde_json::json!({
+            "min": { "x": r.min.x, "y": r.min.y },
+            "max": { "x": r.max.x, "y": r.max.y },
+        })
+    };
+    if let Some(path) = doc.vectors.get(&id) {
+        let text = doc
+            .vector_groups
+            .get(&id)
+            .is_some_and(|g| doc.texts.contains_key(g));
+        return Some(serde_json::json!({
+            "kind": if text { "text" } else { "vector" },
+            "closed": path.closed,
+            "bounds": corners(path.bounds()),
+        }));
+    }
+    let component = doc.components.get(&id)?;
+    Some(serde_json::json!({
+        "kind": "component",
+        "name": component.name,
+        "bounds": corners(component.extent()),
+    }))
 }
 
 /// Lua has one kind of table, so `{}` arrives as an empty list; commands want an object.

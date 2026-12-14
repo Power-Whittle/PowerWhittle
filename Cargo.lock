@@ -949,6 +949,9 @@ name = "cmd-bake-components"
 version = "4.0.0"
 dependencies = [
  "powerwhittle-core",
+ "schemars",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2222,6 +2225,9 @@ name = "cmd-subtract-vectors"
 version = "4.0.0"
 dependencies = [
  "powerwhittle-core",
+ "schemars",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -1318,6 +1318,9 @@ setting-how-high-above-the-material-c9cf30 =
     How high above the material it waits. Left at the clearance, it follows Clearance
     (Z1) when that is changed, so the start and end moves never travel lower
 
+## Subtract Vectors (subtract_vectors)
+setting-cuts-the-other-selected-closed-192d53 = Cuts the other selected closed shapes out of the largest one, like a cookie cutter.
+
 ## Offset Vectors (offset_vectors)
 setting-distance-d96082 = Distance
 setting-outwards-when-positive-inwards-when-8cb72a = Outwards when positive, inwards when negative
@@ -2589,6 +2592,9 @@ setting-seam-blend-0743b4 = Seam blend
 setting-how-far-in-from-each-a401d1 =
     How far in from each end the two ends are blended so repeats meet without a step, as
     a share of the length. 0 for none
+
+## Bake Components (bake_components)
+setting-joins-the-visible-3d-parts-7a00ac = Joins the visible 3D parts into one part holding the same model.
 
 ## Smooth Selected Components (smooth_selected_components)
 setting-passes-of-smoothing-more-is-35235d = Passes of smoothing: more is smoother
@@ -4324,3 +4330,19 @@ setting-pattern-diameter-f64ce4 = Pattern diameter
 setting-the-size-of-the-circle-bc8911 = The size of the circle the holes' centres sit on.
 setting-first-hole-at-degrees-62a986 = First hole at (degrees)
 setting-0-is-to-the-right-be5ad6 = 0 is to the right of the middle, 90 is straight up.
+
+## Monogram (gadget_monogram)
+setting-raises-the-selected-text-and-a81ef1 = Raises the selected text and the ornaments round it as one 3D monogram, with a gap cleared between each letter and the ornaments.
+setting-gap-round-the-letters-2894f1 = Gap round the letters
+setting-how-much-ornament-is-cleared-ceed8d = How much ornament is cleared away round each letter, so the letters stand apart.
+setting-letter-shape-a67730 = Letter shape
+setting-angled-rises-to-a-sharp-39ab9a = Angled rises to a sharp ridge down the middle of each stroke, like a chisel cut. Round domes over. Flat is one height all over.
+setting-angled-74c354 = Angled
+setting-letter-height-66a238 = Letter height
+setting-how-high-the-letters-stand-d4a5a6 = How high the letters stand at their highest point.
+setting-ornament-shape-92c7b8 = Ornament shape
+setting-the-ornaments-shape-angled-a-4592b9 = The ornaments' shape: Angled (a sharp ridge), Round (domed) or Flat.
+setting-ornament-height-97f210 = Ornament height
+setting-how-high-the-ornaments-stand-4f48e4 = How high the ornaments stand. Keep it below the letter height so the letters stand out.
+setting-bake-into-one-component-a15731 = Bake into one component
+setting-join-the-letters-and-ornaments-5650fe = Join the letters and ornaments into one component. Your other components are left as they are.

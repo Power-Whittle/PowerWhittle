@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-14
 see-also: weld_vectors, overlap_intersect, trim_objects
 ---
 

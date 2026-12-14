@@ -346,6 +346,10 @@ pub const HINTS: &[(&str, &str)] = &[
         "gadget_hole_pattern",
         "Hole Pattern: draws circles spaced evenly round a circle in the middle of the job, for bolt circles and clock faces",
     ),
+    (
+        "gadget_monogram",
+        "Monogram: raises the selected text and the ornaments round it as one 3D piece, with a gap cleared round each letter",
+    ),
 ];
 
 /// What `id` does, if it is listed.

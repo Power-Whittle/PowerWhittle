@@ -11,12 +11,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// The gadgets that come with PowerWhittle: file name and Lua source.
-const BUILT_IN: [(&str, &str); 2] = [
+const BUILT_IN: [(&str, &str); 3] = [
     ("drill-grid.lua", include_str!("../gadgets/drill-grid.lua")),
     (
         "hole-pattern.lua",
         include_str!("../gadgets/hole-pattern.lua"),
     ),
+    ("monogram.lua", include_str!("../gadgets/monogram.lua")),
 ];
 
 /// Where the user's own gadgets go: a `gadgets` folder beside PowerWhittle's settings.
@@ -215,6 +216,9 @@ fn lua_files(dir: &Path) -> Vec<PathBuf> {
 }
 
 #[cfg(test)]
+mod monogram_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -235,7 +239,7 @@ mod tests {
         let loaded = load(&mut registry, None, &[], &Trust::new(None));
         assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
         let labels: Vec<&str> = loaded.built_in.iter().map(|g| g.label.as_str()).collect();
-        assert_eq!(labels, ["Drill Grid", "Hole Pattern"]);
+        assert_eq!(labels, ["Drill Grid", "Hole Pattern", "Monogram"]);
         assert!(registry.get("gadget_hole_pattern").is_some());
     }
 
@@ -346,7 +350,7 @@ mod tests {
         let built_in: Vec<&str> = loaded.built_in.iter().map(|g| g.label.as_str()).collect();
         assert_eq!(
             built_in,
-            ["Drill Grid", "Hole Pattern"],
+            ["Drill Grid", "Hole Pattern", "Monogram"],
             "only PowerWhittle's own"
         );
         let mine: Vec<&str> = loaded.mine.iter().map(|g| g.label.as_str()).collect();
