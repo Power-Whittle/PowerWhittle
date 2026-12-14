@@ -12,18 +12,24 @@ gadget = {
     .. "with a gap cleared between each letter and the ornaments.",
 }
 
+local SHAPES = {
+  { value = "Angled",
+    help = "Rises to a sharp ridge down the middle of each stroke, like a chisel cut" },
+  { value = "Round", help = "Rises from the edges and domes over the top" },
+  { value = "Flat", help = "One height all over, with straight sides" },
+}
+
 settings = {
   { key = "gap", label = "Gap round the letters", type = "length", default = 1.5, min = 0.1,
     help = "How much ornament is cleared away round each letter, so the letters stand apart." },
   { key = "letter_shape", label = "Letter shape", type = "choice",
-    choices = { "Angled", "Round", "Flat" }, default = "Angled",
-    help = "Angled rises to a sharp ridge down the middle of each stroke, like a chisel cut. "
-      .. "Round domes over. Flat is one height all over." },
+    choices = SHAPES, default = "Angled",
+    help = "How the letters rise from their edges." },
   { key = "letter_height", label = "Letter height", type = "length", default = 4.5, min = 0.1,
     help = "How high the letters stand at their highest point." },
   { key = "ornament_shape", label = "Ornament shape", type = "choice",
-    choices = { "Angled", "Round", "Flat" }, default = "Angled",
-    help = "The ornaments' shape: Angled (a sharp ridge), Round (domed) or Flat." },
+    choices = SHAPES, default = "Angled",
+    help = "How the ornaments rise from their edges." },
   { key = "ornament_height", label = "Ornament height", type = "length", default = 3, min = 0.1,
     help = "How high the ornaments stand. Keep it below the letter height so the letters "
       .. "stand out." },

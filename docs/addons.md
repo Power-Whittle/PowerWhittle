@@ -228,7 +228,8 @@ end
   so it shows only for a machine with a laser fitted or a 4th axis, as PowerWhittle's own laser
   and rotary toolpaths do. Anything else is a mistake, reported when the gadget loads.
 - **Setting types:** `integer`, `number`, `length` (in mm, shown in the job's units),
-  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`). PowerWhittle draws the
+  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`; a choice may say what it
+  does as `{ value = "a", help = "Shown when the pointer rests on it" }`). PowerWhittle draws the
   form, so a gadget never draws UI.
 - **The `cutcraft` table:**
   - `cutcraft.run(id, params)` runs any PowerWhittle command by its id with the same
