@@ -164,6 +164,12 @@ The **How-to tours** suite plays every tool's tour (`crates/app/src/help_tours.r
 headless, step by step, and fails when a step can no longer find the button, field or tab it
 rings, so the help pictures never point at something that moved.
 
+The **Toolpath generation** suite also checks the golden parts in `tests/golden/`: each job's
+toolpaths are recalculated and the G-code compared with the file kept beside it. Cut parts came
+off a real machine right; the standard parts use each kind of toolpath once and were never cut.
+A change that moves the bit fails until the new G-code is checked and written again;
+`tests/golden/README.md` says how to add a part and how to accept a change that is meant.
+
 ## Test coverage
 
 The **Coverage** workflow (`.github/workflows/coverage.yml`) runs every test on Linux under
