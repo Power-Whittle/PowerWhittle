@@ -1,8 +1,9 @@
-//! Known-good G-code: jobs whose parts came off a real machine right, kept in `tests/golden/`
-//! with the G-code that was cut. Each build recalculates every toolpath of each job, writes it
+//! Golden G-code: jobs kept in `tests/golden/` with the G-code they make. Some are parts that
+//! came off a real machine right; the standard parts ([`standard`]) use each kind of toolpath
+//! once and were never cut. Each build recalculates every toolpath of each job, writes it
 //! through the same post, and compares the result with the G-code on file, move by move. A
-//! change that moves the bit anywhere fails here until someone has cut the new output and
-//! found it right (see `tests/golden/README.md` for adding a part and updating one).
+//! change that moves the bit anywhere fails here until someone has checked the new output (see
+//! `tests/golden/README.md` for adding a part and updating one).
 //!
 //! Numbers are compared to within [`TOLERANCE`], so a last-digit difference between Linux,
 //! Windows and macOS arithmetic is not a failure; comments are compared as words.
@@ -12,6 +13,8 @@ use powerwhittle_core::document::Document;
 use powerwhittle_post::Post;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+mod standard;
 
 /// How far apart two numbers in the G-code may be and still be the same (mm or inch, feed or
 /// speed): well under anything a hobby machine can cut.
@@ -67,8 +70,8 @@ fn parts() -> Vec<Part> {
     parts
 }
 
-/// The part's job with every toolpath recalculated by today's code, written through its post.
-fn gcode_today(part: &Part) -> Result<String, String> {
+/// The part's job with every toolpath recalculated by today's code.
+fn job_today(part: &Part) -> Result<Document, String> {
     let bytes = fs::read(&part.job).map_err(|e| format!("could not read the job: {e}"))?;
     let mut doc: Document =
         powerwhittle_core::file::load_job(&bytes).map_err(|e| format!("could not load: {e:?}"))?;
@@ -77,6 +80,12 @@ fn gcode_today(part: &Part) -> Result<String, String> {
         .map_err(|e| format!("could not recalculate: {e}"))?;
     doc.apply(&change)
         .map_err(|e| format!("could not apply the new toolpaths: {e:?}"))?;
+    Ok(doc)
+}
+
+/// The part's job with every toolpath recalculated by today's code, written through its post.
+fn gcode_today(part: &Part) -> Result<String, String> {
+    let doc = job_today(part)?;
     let (_, text) = powerwhittle_post::BUILT_IN
         .iter()
         .find(|(file, _)| *file == part.post)
@@ -171,8 +180,8 @@ fn first_difference(expected: &str, today: &str) -> Option<String> {
 }
 
 #[test]
-fn every_part_that_was_cut_right_still_makes_the_same_gcode() {
-    // writing the files again on purpose, after cutting today's output and finding it right
+fn every_golden_part_still_makes_the_same_gcode() {
+    // writing the files again on purpose, after checking today's output
     let update = std::env::var_os("GOLDEN_GCODE_UPDATE").is_some();
     let mut failed = vec![];
     for part in parts() {
@@ -195,12 +204,45 @@ fn every_part_that_was_cut_right_still_makes_the_same_gcode() {
     }
     assert!(
         failed.is_empty(),
-        "The G-code for a part that was cut and found right has changed.\n\n{}\n\n\
-         If the change is meant, cut the new G-code, check the part, then write the files \
+        "The G-code for a golden part has changed.\n\n{}\n\n\
+         If the change is meant, check the new G-code (cut a cut part again), then write the files \
          again: GOLDEN_GCODE_UPDATE=1 cargo nextest run -p powerwhittle golden_gcode \
          (tests/golden/README.md).",
         failed.join("\n\n")
     );
+}
+
+/// What `t` gets wrong as a cut in `doc`'s stock: no moves at all, or a move below the stock's
+/// underside or further outside its sides than a bit's width.
+fn out_of_place(doc: &Document, t: &powerwhittle_core::toolpath::Toolpath) -> Option<String> {
+    if t.moves.is_empty() {
+        return Some("makes no moves".into());
+    }
+    let job = &doc.job;
+    let reach = t.tool.diameter.max(1.0);
+    t.moves.iter().find_map(|m| {
+        let p = m.to;
+        let outside = p.x < -reach
+            || p.y < -reach
+            || p.x > job.width + reach
+            || p.y > job.height + reach
+            || p.z < -job.thickness - 0.01;
+        outside.then(|| format!("goes to {p:?}, outside the stock"))
+    })
+}
+
+#[test]
+fn every_toolpath_of_every_part_cuts_and_stays_in_its_stock() {
+    let mut wrong = vec![];
+    for part in parts() {
+        let doc = job_today(&part).unwrap_or_else(|e| panic!("{}: {e}", part.name));
+        for t in doc.toolpaths.values() {
+            if let Some(why) = out_of_place(&doc, t) {
+                wrong.push(format!("{}, {}: {why}", part.name, t.name));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 #[test]
