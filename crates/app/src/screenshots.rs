@@ -996,8 +996,8 @@ fn document_variables(app: &mut CutCraftApp, _: &egui::Context) {
         { "name": "inside", "value": "width - 2 * margin" },
         { "name": "X", "value": "3" },
         { "name": "y", "value": "2" },
-        { "name": "Z", "value": "X + y" },
-        { "name": "A", "value": "Z + y" },
+        { "name": "Q", "value": "X + y" },
+        { "name": "A", "value": "Q + y" },
     ]});
     app.apply("document_variables", &variables)
         .expect("the variables work out");
