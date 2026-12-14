@@ -170,6 +170,16 @@ with what was cut, so a change that moves the bit on a part that was right fails
 G-code has been cut and checked. `tests/golden/README.md` says how to add a part and how to
 accept a change that is meant.
 
+## Test coverage
+
+The **Coverage** workflow (`.github/workflows/coverage.yml`) runs every test on Linux under
+cargo-llvm-cov each night and by hand (Actions > Coverage > Run workflow). It writes the share
+of lines, functions and regions the tests run to the run's summary, keeps the per-file report
+as the **coverage** artifact, and publishes the line figure to the `badges` branch for the
+README's badge. Test code is left out of the count. It never blocks a merge; a pull request
+that changes the workflow runs it once, without publishing. To measure on your own machine:
+`cargo install cargo-llvm-cov`, then `cargo llvm-cov nextest --workspace --open`.
+
 ## Keep Power-Whittle up to date
 
 PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its

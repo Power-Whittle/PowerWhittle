@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-12
+reviewed: 2026-12-13
 see-also: settings, progress, preview_detail, view_3d
 ---
 
@@ -34,6 +34,10 @@ and PowerWhittle's own window stay smooth while it works.
 - **If another program keeps the graphics card busy** (rendering a video, say) just as a
   window opens or resizes, PowerWhittle skips drawing for a moment and tries again on the
   next frame. Your job stays open; the log notes it as a GPU hiccup.
+- **If the graphics card says, as PowerWhittle starts, that it can't draw the window**, PowerWhittle
+  tries it anyway rather than stopping. That answer is sometimes a passing no from a card that
+  works. Only if drawing with it really fails does PowerWhittle ask you to update the graphics
+  driver.
 
 ## Changing it: Edit ▸ Options ▸ Performance
 
