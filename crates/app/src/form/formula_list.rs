@@ -134,7 +134,7 @@ mod tests {
     }
 
     #[test]
-    fn the_material_is_shown_in_the_boxs_units() {
+    fn the_material_is_shown_in_the_box_units() {
         let job = Values {
             width: 600.0,
             units: Some(1.0),

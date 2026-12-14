@@ -81,7 +81,7 @@ fn the_material_has_words_as_well_as_letters() {
 }
 
 #[test]
-fn a_unit_after_a_number_converts_it_to_the_boxs_units() {
+fn a_unit_after_a_number_converts_it_to_the_box_units() {
     near("1.25\"", &INCH, 1.25);
     near("1.25in", &INCH, 1.25);
     near("1.25 in", &INCH, 1.25);
