@@ -287,7 +287,7 @@ fn finish(
 /// Runs the add-on on the picture `png`, through two files in the temporary folder.
 fn run(installed: &Installed, png: &[u8], bitmap: &Bitmap) -> Result<Vec<f32>, String> {
     let stem = format!(
-        "cutcraft-depth-{}-{:?}",
+        "powerwhittle-depth-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     )

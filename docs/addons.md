@@ -35,12 +35,12 @@ Every add-on's zip has `addon.toml` at its top.
 id = "depth"                         # its folder name: a-z, 0-9, - and _ only
 name = "Depth (Relief from Photo)"   # shown to users
 kind = "tool"                        # tool, gadget or content
-version = "0.2.0"                    # the add-on's own version
-needs_cutcraft = ">=0.5.0"           # optional: semver range of PowerWhittle versions it works with
-program = "cutcraft-depth"           # tool only: its program; .exe is added on Windows
+version = "0.3.0"                    # the add-on's own version
+needs_cutcraft = ">=4.0.0"           # optional: semver range of PowerWhittle versions it works with
+program = "powerwhittle-depth"       # tool only: its program; .exe is added on Windows
 downloads = ["depth_anything_v2_vits.safetensors"]  # optional: large files beside the zip
 optional = ["depth_anything_v2_vitl.safetensors"]   # optional: fetched only when asked for
-license = "LicenseRef-CutCraft AND Apache-2.0"      # informational
+license = "LicenseRef-PowerWhittle AND Apache-2.0"      # informational
 ```
 
 - `optional` files are in the same release but are not part of the install. A tool fetches
@@ -72,7 +72,7 @@ such as `v0.2.0`). A release carries:
 
 GitHub's SHA-256 checksum of every file must match, or the install is refused.
 
-`.github/workflows/depth-addon.yml` is a worked example. It builds `cutcraft-depth` for
+`.github/workflows/depth-addon.yml` is a worked example. It builds `powerwhittle-depth` for
 Linux, Windows and Macs (Apple Silicon and Intel), zips each with `addon.toml`, converts the Small
 model's weights and publishes the release on `Power-Whittle/PowerWhittle-Depth`. It does not sign
 (see Signing), so it needs only the `ADDON_RELEASE_TOKEN` secret.
@@ -171,7 +171,7 @@ add-on there is a PowerWhittle tool that:
   the meantime.
 
 The program's interface is therefore private to the pair. For Depth it is
-`cutcraft-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
+`powerwhittle-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
 `crates/app/src/depth.rs` and `crates/depth-addon`). Errors go to standard error in plain
 words, and PowerWhittle passes them on.
 

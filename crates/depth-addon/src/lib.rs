@@ -290,7 +290,7 @@ mod tests {
 
     #[test]
     fn large_weights_are_stored_at_half_size_and_read_back_whole() {
-        let dir = std::env::temp_dir().join(format!("cutcraft-depth-l-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("powerwhittle-depth-l-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (pth, out) = (dir.join("large.safetensors"), dir.join("out.safetensors"));
         candle_core::safetensors::save(&token(1024), &pth).unwrap();
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn converted_weights_read_back_the_same() {
-        let dir = std::env::temp_dir().join(format!("cutcraft-depth-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("powerwhittle-depth-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("w.safetensors");
         let t = Tensor::new(&[1.0_f32, 2.0, 3.0], &Device::Cpu).unwrap();
