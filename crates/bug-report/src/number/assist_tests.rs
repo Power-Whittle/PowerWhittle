@@ -44,7 +44,16 @@ fn frame(
                 .custom_parser(parse)
                 .assist(Assist {
                     remembered: remembered.map(str::to_owned),
-                    names: vec![("depth".into(), "16".into()), ("dowel".into(), "6".into())],
+                    entries: ["depth", "dowel"]
+                        .iter()
+                        .zip(["16", "6"])
+                        .map(|(name, value)| Entry {
+                            name: (*name).into(),
+                            what: "Document variable".into(),
+                            value: value.into(),
+                            ..Default::default()
+                        })
+                        .collect(),
                     typed: &mut *typed,
                 }),
         );

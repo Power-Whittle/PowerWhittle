@@ -170,8 +170,7 @@ pub(super) fn remembering(
     let mut value = params[key].take();
     let (changed, per) = ui
         .horizontal(|ui| {
-            let held = remembered.clone();
-            let done = number_box(
+            number_box(
                 ui,
                 name,
                 kind,
@@ -179,19 +178,14 @@ pub(super) fn remembering(
                 around,
                 look,
                 Some((remembered, &mut typed)),
-            );
-            // a box holding a sum says so, and which on hover
-            if let Some(sum) = held {
-                ui.label(egui::RichText::new("ƒ").italics().weak())
-                    .on_hover_text(tr!("number-box-sum", sum = sum));
-            }
-            done
+            )
         })
         .inner;
     params[key] = value;
     if changed {
         let sum = typed.filter(|t| t.parse::<f64>().is_err());
-        powerwhittle_core::formulas::set(params, key, sum.as_deref(), per, look.units);
+        let mm = super::formula_list::box_mm(kind_unit(kind), look.units);
+        powerwhittle_core::formulas::set_in(params, key, sum.as_deref(), per, look.units, mm);
     }
     changed
 }
@@ -247,10 +241,23 @@ pub(super) fn number_box(
         min.map_or(f64::NEG_INFINITY, |m| m / factor)..=max.map_or(f64::INFINITY, |m| m / factor);
     // steps and drags that fit the unit shown (an inch job drags in thousandths)
     let (step, speed) = feel(unit.as_deref(), *integer && factor == 1.0, range.clone());
-    // a sum typed in (calculation edit boxes) is worked out
-    let material = look.material.clone();
+    // a formula typed in (calculation edit boxes) is worked out in the box's own units
+    let stored = match percent_when {
+        Some(when) if when.shown(around) => None,
+        _ => kind_unit(kind),
+    };
+    let mm = super::formula_list::box_mm(stored, look.units);
+    let values = super::formula_list::boxed(&look.material, look.units, mm);
+    let suffix = unit
+        .as_deref()
+        .map_or_else(String::new, |u| format!(" {u}"));
+    let entries = super::formula_list::entries(&values, &suffix);
+    // a box whose formula is not kept still offers the list; what is typed goes nowhere
+    let mut unkept = None;
     let mut drag = Number::new(&mut n)
-        .custom_parser(move |text| powerwhittle_core::calc::evaluate(text, &material))
+        .formula(move |text| {
+            powerwhittle_core::calc::work_out(text, &values).map_err(|why| why.words())
+        })
         .range(range)
         .step(step)
         .speed(speed)
@@ -267,19 +274,15 @@ pub(super) fn number_box(
     if *integer && factor == 1.0 {
         drag = drag.fixed_decimals(0);
     }
-    if let Some((remembered, typed)) = remember {
-        let names = look
-            .material
-            .variables
-            .iter()
-            .map(|(name, v)| (name.clone(), crate::app::trimmed_value(*v)))
-            .collect();
-        drag = drag.assist(powerwhittle_bug_report::number::Assist {
-            remembered,
-            names,
-            typed,
-        });
-    }
+    let (remembered, typed) = match remember {
+        Some((remembered, typed)) => (remembered, &mut *typed),
+        None => (None, &mut unkept),
+    };
+    drag = drag.assist(powerwhittle_bug_report::number::Assist {
+        remembered,
+        entries,
+        typed,
+    });
     (
         store(ui.add(drag).changed(), value, n * factor, *integer),
         factor,
@@ -870,4 +873,12 @@ pub fn entries(text: &str) -> Vec<String> {
 pub fn join_entries(list: &[String]) -> String {
     let plain = list.iter().all(|e| e.len() == 1);
     list.join(if plain { "" } else { "," })
+}
+
+/// The unit a number setting is stored in, as its schema says (`mm`, `µm`, `%`).
+fn kind_unit(kind: &Kind) -> Option<&str> {
+    match kind {
+        Kind::Number { unit, .. } => unit.as_deref(),
+        _ => None,
+    }
 }
