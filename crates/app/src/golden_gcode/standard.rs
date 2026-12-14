@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 /// The stock: 300 × 200 mm, 20 mm thick.
 const STOCK: (f64, f64, f64) = (300.0, 200.0, 20.0);
 
-fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Path {
+pub(super) fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Path {
     Path::polyline(
         &[
             Point::new(x0, y0),
@@ -25,7 +25,7 @@ fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Path {
     )
 }
 
-fn star(cx: f64, cy: f64, outer: f64, inner: f64, points: u32) -> Path {
+pub(super) fn star(cx: f64, cy: f64, outer: f64, inner: f64, points: u32) -> Path {
     let corners: Vec<Point> = (0..points * 2)
         .map(|i| {
             let r = if i % 2 == 0 { outer } else { inner };
@@ -38,13 +38,13 @@ fn star(cx: f64, cy: f64, outer: f64, inner: f64, points: u32) -> Path {
 }
 
 /// A job being built: shapes added, then toolpaths made from them.
-struct Builder {
-    doc: Document,
-    problems: Vec<String>,
+pub(super) struct Builder {
+    pub(super) doc: Document,
+    pub(super) problems: Vec<String>,
 }
 
 impl Builder {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let mut doc = Document::default();
         doc.job.width = STOCK.0;
         doc.job.height = STOCK.1;
@@ -55,7 +55,7 @@ impl Builder {
         }
     }
 
-    fn shape(&mut self, path: Path) -> EntityId {
+    pub(super) fn shape(&mut self, path: Path) -> EntityId {
         let id = self.doc.next_id();
         self.doc.vectors.insert(id, path);
         id
@@ -63,7 +63,7 @@ impl Builder {
 
     /// Runs toolpath command `id` on `shapes` with its default settings and `changes` over
     /// them; notes a refusal or a toolpath with no moves.
-    fn toolpath(&mut self, id: &str, shapes: &[EntityId], changes: Value) {
+    pub(super) fn toolpath(&mut self, id: &str, shapes: &[EntityId], changes: Value) {
         let registry = crate::commands::registry();
         let Some(command) = registry.get(id) else {
             self.problems.push(format!("{id}: no such command"));
@@ -239,8 +239,171 @@ fn flat_part() -> Builder {
     b
 }
 
+/// The features part: what the flat part leaves at its defaults. Tabs every way they are
+/// placed and spaced, ramps, entries, leads, trochoidal moves, passes and a keep-out zone the
+/// cuts are clipped around.
+fn features_part() -> Builder {
+    let mut b = Builder::new();
+    let tabs = |kind: &str, spacing: &str, placement: &str| {
+        json!({"depth": 20.0, "through": true, "tabs": kind,
+               "tab": {"spacing": spacing, "placement": placement, "number": 3, "distance": 60.0}})
+    };
+    let row = [
+        (
+            "Tabs, flat, by number",
+            tabs("flat", "constant_number", "evenly"),
+        ),
+        (
+            "Tabs, ramped, automatic",
+            tabs("ramped", "automatic", "evenly"),
+        ),
+        (
+            "Tabs, by distance",
+            tabs("flat", "constant_distance", "evenly"),
+        ),
+        (
+            "Tabs, at the start point",
+            tabs("flat", "constant_number", "at_start"),
+        ),
+    ];
+    for (i, (name, mut changes)) in row.into_iter().enumerate() {
+        let x = 10.0 + 70.0 * f64::from(u32::try_from(i).unwrap());
+        let shape = b.shape(rect(x, 10.0, x + 50.0, 50.0));
+        merge(&mut changes, json!({"name": name}));
+        b.toolpath("profile_toolpath", &[shape], changes);
+    }
+    let corners = b.shape(star(40.0, 95.0, 30.0, 14.0, 5));
+    let mut changes = tabs("flat", "constant_number", "avoid_corners");
+    merge(
+        &mut changes,
+        json!({"name": "Tabs, kept off corners", "tab": {"number": 5}}),
+    );
+    b.toolpath("profile_toolpath", &[corners], changes);
+
+    let zigzag = b.shape(rect(90.0, 70.0, 140.0, 115.0));
+    b.toolpath(
+        "profile_toolpath",
+        &[zigzag],
+        json!({"name": "Ramp, zigzag; lead, straight", "depth": 9.0, "ramp": "zig_zag",
+               "lead": "straight", "leads": {"lead_out": true, "overcut": 2.0}}),
+    );
+    let spiral = b.shape(Path::circle(Point::new(180.0, 92.0), 22.0));
+    b.toolpath(
+        "profile_toolpath",
+        &[spiral],
+        json!({"name": "Ramp, spiral; inside", "depth": 9.0, "side": "inside", "ramp": "spiral"}),
+    );
+    let loops = b.shape(rect(225.0, 70.0, 285.0, 115.0));
+    b.toolpath(
+        "profile_toolpath",
+        &[loops],
+        json!({"name": "Profile, trochoidal", "depth": 6.0, "motion": "trochoidal",
+               "loops": {"width": 30.0, "step": 10.0}}),
+    );
+
+    let helix = b.shape(rect(10.0, 135.0, 70.0, 190.0));
+    b.toolpath(
+        "pocket_toolpath",
+        &[helix],
+        json!({"name": "Pocket, helix entry", "depth": 9.0,
+               "entry": {"mode": "helix", "helix_diameter": 50.0}}),
+    );
+    let zig = b.shape(Path::circle(Point::new(110.0, 162.0), 27.0));
+    b.toolpath(
+        "pocket_toolpath",
+        &[zig],
+        json!({"name": "Pocket, zigzag entry, raster", "depth": 9.0, "strategy": "raster",
+               "entry": {"mode": "zig_zag"}}),
+    );
+    let troch = b.shape(rect(150.0, 135.0, 210.0, 190.0));
+    b.toolpath(
+        "pocket_toolpath",
+        &[troch],
+        json!({"name": "Pocket, trochoidal, ramped plunges", "depth": 6.0,
+               "motion": "trochoidal", "ramp_plunge_moves": true}),
+    );
+
+    // a clamp over a pocket's corner: the pocket is cut round it
+    let clamped = b.shape(rect(225.0, 135.0, 290.0, 190.0));
+    b.doc
+        .keep_out
+        .push(powerwhittle_core::keep_out::KeepOutZone {
+            name: "Clamp".into(),
+            path: rect(265.0, 170.0, 300.0, 200.0),
+            stands: 20.0,
+        });
+    b.doc.clip_keep_out = true;
+    b.toolpath(
+        "pocket_toolpath",
+        &[clamped],
+        json!({"name": "Pocket, round a clamp", "depth": 5.0}),
+    );
+    b
+}
+
 #[test]
 #[ignore = "builds the standard parts' jobs; run by hand when they change"]
 fn make_the_standard_parts() {
     flat_part().save("standard-flat", "mach3_arcs_mm.pp");
+    features_part().save("standard-features", "grbl_arcs_mm.pp");
+}
+
+/// A picture of each standard part's stock once every toolpath has cut it, lit from the top
+/// left, saved as its `preview.png`: what the G-code on file cuts, for a person to look over.
+#[test]
+#[ignore = "draws each standard part's preview.png; run by hand after a change"]
+fn draw_the_standard_parts() {
+    for part in super::parts() {
+        if part.name.starts_with("standard-") {
+            let doc = super::job_today(&part).unwrap();
+            let folder = part.expected.parent().expect("a part's folder");
+            draw(&doc).save(folder.join("preview.png")).unwrap();
+        }
+    }
+}
+
+#[expect(
+    clippy::many_single_char_names,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a picture's pixels: x, y, z and r, g, b read best short, and each colour is clamped to 0–255 first"
+)]
+fn draw(doc: &Document) -> image::RgbImage {
+    use powerwhittle_core::simulation::Material;
+    let mut stock = Material::new(&doc.job, 1500);
+    for t in doc.toolpaths.values() {
+        for pair in t.moves.windows(2) {
+            stock.sweep(pair[0].to, pair[1].to, &t.tool);
+        }
+    }
+    let (w, h) = (stock.columns, stock.rows);
+    let thickness = doc.job.thickness;
+    let at = |x: usize, y: usize| stock.heights[y.min(h - 1) * w + x.min(w - 1)];
+    let mut picture = image::RgbImage::new(u32::try_from(w).unwrap(), u32::try_from(h).unwrap());
+    for y in 0..h {
+        for x in 0..w {
+            let z = at(x, y);
+            // light from the top left, by the slope across two cells
+            let dx = at(x + 1, y) - at(x.saturating_sub(1), y);
+            let dy = at(x, y + 1) - at(x, y.saturating_sub(1));
+            let light = (1.0 + (dy - dx) / (2.0 * stock.cell)).clamp(0.35, 1.6);
+            let deep = (-z / thickness).clamp(0.0, 1.0);
+            let (r, g, b) = if z.is_nan() || z <= -thickness + 0.01 {
+                (40.0, 40.0, 46.0)
+            } else {
+                (
+                    (222.0 - 110.0 * deep) * light,
+                    (178.0 - 100.0 * deep) * light,
+                    (122.0 - 75.0 * deep) * light,
+                )
+            };
+            let c = |v: f64| v.clamp(0.0, 255.0) as u8;
+            picture.put_pixel(
+                u32::try_from(x).unwrap(),
+                u32::try_from(h - 1 - y).unwrap(),
+                image::Rgb([c(r), c(g), c(b)]),
+            );
+        }
+    }
+    picture
 }

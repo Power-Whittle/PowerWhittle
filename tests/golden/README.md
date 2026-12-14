@@ -48,3 +48,15 @@ write `expected.nc` as in step 2 and read the difference through before committi
 
 For each part that failed, check the new G-code (cut a cut part again and check it), then run
 step 2 and commit the new `expected.nc` files, with a photo of the new cut for a cut part.
+
+## The checks before cutting
+
+`standard-warnings.txt` is what the checks before cutting find on a job that is wrong on
+purpose (`crates/app/src/golden_gcode/warnings.rs`), on a small test machine: one mistake each,
+such as a part cut free with no tabs, a cut past the end of the flutes, a toolpath under a
+clamp, feeds faster than the machine and a cut into the spoilboard. Each line names the check,
+how serious it is and the toolpath. A change that stops a check firing, or makes one fire that
+should not, fails until the file is written again with `GOLDEN_GCODE_UPDATE=1`.
+
+Each standard part's `preview.png` is its stock once every toolpath has cut it, drawn with
+`cargo nextest run -p powerwhittle --run-ignored only -E 'test(draw_the_standard_parts)'`.
