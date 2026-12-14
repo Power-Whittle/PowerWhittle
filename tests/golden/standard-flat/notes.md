@@ -21,3 +21,5 @@ Not in this part yet, each needing a part of its own:
 - Drill Bank: needs a drill bank set up
 - Merged and Array Copy: copies of other toolpaths
 - Import Toolpaths: needs a G-code file
+
+`preview.png` is the stock once every toolpath has cut it.

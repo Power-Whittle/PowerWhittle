@@ -15,6 +15,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 mod standard;
+mod warnings;
 
 /// How far apart two numbers in the G-code may be and still be the same (mm or inch, feed or
 /// speed): well under anything a hobby machine can cut.
@@ -75,6 +76,9 @@ fn job_today(part: &Part) -> Result<Document, String> {
     let bytes = fs::read(&part.job).map_err(|e| format!("could not read the job: {e}"))?;
     let mut doc: Document =
         powerwhittle_core::file::load_job(&bytes).map_err(|e| format!("could not load: {e:?}"))?;
+    // the Options setting that cuts toolpaths round keep-out zones rather than refusing
+    // them (not saved with a job): a part with a zone is checked cutting round it
+    doc.clip_keep_out = true;
     let change = crate::commands::registry()
         .recalculate_all(&doc)
         .map_err(|e| format!("could not recalculate: {e}"))?;
