@@ -409,6 +409,15 @@ impl CutCraftApp {
                         self.session.newer_settings.join(", ")
                     );
                 }
+                // a variable named as the material, a constant or a unit is now was renamed
+                if !self.session.renamed_variables.is_empty() {
+                    let names = (self.session.renamed_variables.iter())
+                        .map(|(was, now)| format!("{was} → {now}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let note = powerwhittle_i18n::tr!("variables-renamed-on-open", names = names);
+                    opened = format!("{opened}. {note}");
+                }
                 self.status.set_message(&opened);
                 self.rename_toolpath_tools(&renamed, &opened);
                 true

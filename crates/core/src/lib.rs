@@ -31,6 +31,7 @@ pub mod file;
 pub mod fit;
 pub mod font;
 mod formats;
+pub mod formula_upgrade;
 pub mod formulas;
 pub mod geometry;
 pub mod handles;

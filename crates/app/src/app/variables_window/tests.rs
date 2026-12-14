@@ -37,8 +37,8 @@ fn each_row_says_its_own_value_or_its_own_trouble() {
     let d = draft(vec![
         row("X", "3", None),
         row("y", "2", None),
-        row("Z", "X + y", None),
-        row("A", "Z + y", None),
+        row("Q", "X + y", None),
+        row("A", "Q + y", None),
         row("depth", "thickness - 2", None),
         row("2nd", "1", None),
         row("bad", "nope * 2", None),
