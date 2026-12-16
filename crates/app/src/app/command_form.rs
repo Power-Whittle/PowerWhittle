@@ -515,7 +515,7 @@ impl CutCraftApp {
                 }
             }
             "quick_engrave_toolpath" => {
-                let choices = self.post_choices();
+                let choices = self.fitting_post_choices(self.immediate_output.post.as_deref());
                 let default = self.output_post().map(|p| p.name);
                 let two_sided = self.doc.job.double_sided.is_some();
                 let ready = self.immediate_output_toolpath().is_some();

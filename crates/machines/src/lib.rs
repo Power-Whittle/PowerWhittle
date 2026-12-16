@@ -4,6 +4,7 @@
 
 pub mod capabilities;
 pub mod catalogue;
+pub mod fit;
 pub mod library;
 pub mod machine;
 pub mod manager;
@@ -13,6 +14,7 @@ pub mod webdav;
 
 pub use capabilities::{Capabilities, CapabilityDb, Family, Filter, Moves};
 pub use catalogue::{Controller, catalogue, makers};
+pub use fit::{Fit, fitting};
 pub use library::{Entry, Library};
 pub use machine::{Firmware, FourthAxis, HandChanges, Machine, Machines, NO_A_AXIS, NO_KNIFE_AXIS};
 pub use manager::{

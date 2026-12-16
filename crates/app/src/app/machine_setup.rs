@@ -316,7 +316,10 @@ impl CutCraftApp {
                 }
             }
             PostOutcome::Message(m) => self.status.set_message(&m),
-            PostOutcome::Close => self.post_window = None,
+            PostOutcome::Close => {
+                self.post_window = None;
+                self.post_caps = std::cell::OnceCell::new();
+            }
         }
     }
 }

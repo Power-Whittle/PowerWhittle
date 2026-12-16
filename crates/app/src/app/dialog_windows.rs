@@ -195,7 +195,14 @@ impl CutCraftApp {
         plan: &Result<Vec<Vec<EntityId>>, String>,
     ) -> Option<usize> {
         use crate::files::SaveMode;
-        let choices = self.post_choices();
+        // Show all posts, kept while PowerWhittle runs
+        let all_id = ui.scope_id().with("save_toolpaths_all_posts");
+        let mut all_posts = ui.data(|d| d.get_temp::<bool>(all_id)).unwrap_or(false);
+        let choices = if all_posts {
+            self.post_choices()
+        } else {
+            self.fitting_post_choices(form.post.as_deref())
+        };
         let default = self.output_post().map(|p| p.name);
         let changer = self.has_tool_changer();
         let post = self.form_post(form);
@@ -229,6 +236,17 @@ impl CutCraftApp {
                 });
         }
         post_combo(ui, "save_post", &mut form.post, &default, &choices);
+        if self.machines.active().is_some()
+            && ui
+                .checkbox(&mut all_posts, t!("Show all posts"))
+                .on_hover_hint(t!(
+                    "Also the machine's posts for other controllers and other 4th axes, for an \
+                     unusual setup"
+                ))
+                .changed()
+        {
+            ui.data_mut(|d| d.insert_temp(all_id, all_posts));
+        }
         ui.separator();
         ui.strong(tr!("views-toolpaths-to-save"));
         for (mode, label) in [

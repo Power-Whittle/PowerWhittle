@@ -765,6 +765,10 @@ pub(crate) struct CutCraftApp {
     machines_unsaved: bool,
     /// PowerWhittle's posts and the user's custom ones.
     posts: powerwhittle_machines::Library,
+    /// What each post can do (capabilities.json over its lines), read once for the post
+    /// lists that show only what fits the machine; read again once Post-Processor
+    /// Management closes, where it is corrected.
+    post_caps: std::cell::OnceCell<powerwhittle_machines::CapabilityDb>,
     /// The open Machine Configuration Management and Post-Processor Management windows.
     machine_window: Option<powerwhittle_machines::MachineManager>,
     /// First-time setup's questions, while they are shown.

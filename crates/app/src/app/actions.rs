@@ -133,6 +133,7 @@ impl CutCraftApp {
             machines_path: None,
             machines_unsaved: false,
             posts: powerwhittle_machines::Library::new(None),
+            post_caps: std::cell::OnceCell::new(),
             machine_window: None,
             first_run: None,
             layout_question: None,
