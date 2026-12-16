@@ -115,12 +115,13 @@ pub struct Params {
     pub overshoot: f64,
     /// What the knife axis does at a sharp corner
     #[serde(default)]
+    #[schemars(extend("x-diagram" = "diagrams/knife_axis_corners.svg"))]
     #[schemars(extend("x-group" = "Knife", "x-show-when" = {"blade_turned_by": "knife_axis"}))]
     pub sharp_corners: SharpCorners,
     /// The radius of a loop through the waste, or of a rounded corner: small, so a rounded
     /// corner stays close to sharp
     #[serde(default = "corner_radius")]
-    #[schemars(extend("x-unit" = "mm", "x-dim" = "R"), range(min = 0))]
+    #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-group" = "Knife", "x-show-when" = {"blade_turned_by": "knife_axis", "sharp_corners": ["loop", "round"]}))]
     pub corner_radius: f64,
     /// Equal passes down to the cut depth; each pass swivels at its own share of the swivel

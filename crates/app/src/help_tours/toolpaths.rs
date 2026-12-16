@@ -977,8 +977,8 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "On the Toolpaths page, press **4-Axis Rotary Machining** (under 3D \
-                          Toolpaths). It shows once **4th axis** is ticked in Machine \
-                          Configuration.",
+                          Toolpaths). It shows once the machine's **Fourth axis** is \
+                          **Rotary (A)** in Machine Configuration.",
                 setup: |app, _| {
                     fitted(app, Needs::Rotary);
                     app.view = View::TwoD;
@@ -1024,7 +1024,8 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "On the Toolpaths page, press **Rotary Lathe** (under 3D Toolpaths). \
-                          It shows once **4th axis** is ticked in Machine Configuration.",
+                          It shows once the machine's **Fourth axis** is \
+                          **Rotary (A)** in Machine Configuration.",
                 setup: |app, _| {
                     fitted(app, Needs::Rotary);
                     app.view = View::TwoD;

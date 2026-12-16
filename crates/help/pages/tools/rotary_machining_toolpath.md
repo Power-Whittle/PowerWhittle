@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-16
 see-also: rotary_roughing_toolpath, rotary_finishing_toolpath, rotary_locked_angles_toolpath, rotary_lathe_toolpath, rounding_toolpath, 3d_finishing_toolpath, rotary_firmware, check_rotary_setup, collisions, job_setup, save_toolpaths, tool_database, web_api, performance
 ---
 
@@ -25,7 +25,7 @@ nick the side of a narrow ridge. This one keeps the bit clear of all of it.
 
    ![Step 1](pictures/rotary_machining_toolpath/step-1.png)
 
-2. On the Toolpaths page, press **4-Axis Rotary Machining** (under 3D Toolpaths). It shows once **4th axis** is ticked in Machine Configuration (see [The 4th axis and your firmware](help:rotary_firmware)).
+2. On the Toolpaths page, press **4-Axis Rotary Machining** (under 3D Toolpaths). It shows once the machine's **Fourth axis** is **Rotary (A)** in Machine Configuration (see [The 4th axis and your firmware](help:rotary_firmware)).
 
    ![Step 2](pictures/rotary_machining_toolpath/step-2.png)
 

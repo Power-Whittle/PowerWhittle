@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-16
 see-also: rotary_roughing_toolpath, rotary_finishing_toolpath, rotary_machining_toolpath, orientate_3d_model, rounding_toolpath, rotary_firmware, job_setup, collisions, save_toolpaths
 ---
 
@@ -14,7 +14,7 @@ finished piece off.
 
    ![Step 1](pictures/rotary_lathe_toolpath/step-1.png)
 
-2. On the Toolpaths page, press **Rotary Lathe** (under 3D Toolpaths). It shows once **4th axis** is ticked in Machine Configuration (see [The 4th axis and your firmware](help:rotary_firmware)).
+2. On the Toolpaths page, press **Rotary Lathe** (under 3D Toolpaths). It shows once the machine's **Fourth axis** is **Rotary (A)** in Machine Configuration (see [The 4th axis and your firmware](help:rotary_firmware)).
 
    ![Step 2](pictures/rotary_lathe_toolpath/step-2.png)
 

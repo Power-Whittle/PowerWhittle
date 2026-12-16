@@ -66,8 +66,8 @@ fn no_4th_axis(machine: Option<&Machine>, job: &Job) -> Option<String> {
     let machine = machine?;
     (job.rotary.is_some() && !machine.has_rotary()).then(|| {
         format!(
-            "{} has no 4th axis for this rotary job: tick its 4th axis (A) in Machine \
-             Configuration",
+            "{} has no 4th axis for this rotary job: pick Rotary (A) as its Fourth axis in \
+             Machine Configuration",
             machine.name
         )
     })

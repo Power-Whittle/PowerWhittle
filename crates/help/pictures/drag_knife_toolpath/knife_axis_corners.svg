@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 224" width="448" height="224">
+  <defs><marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 Z" fill="#2E9E5B"/></marker></defs>
+  <rect x="0.5" y="0.5" width="447" height="223" rx="10" fill="#FBFAF7" stroke="#D9D4CC"/>
+  <path d="M14,150 L70,150 L70,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+  <path d="M20,150 L54,150" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
+  <path d="M70,134 L70,60" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
+  <path d="M54,150 Q86,172 70,134" fill="none" stroke="#2E9E5B" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <path d="M112,24 L112,200" stroke="#D9D4CC" stroke-width="1" fill="none"/>
+  <path d="M126,150 L182,150 L182,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+  <path d="M132,150 L200,150" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
+  <path d="M182,166 L182,60" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
+  <path d="M200,150 Q206,170 182,166" fill="none" stroke="#2E9E5B" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <path d="M224,24 L224,200" stroke="#D9D4CC" stroke-width="1" fill="none"/>
+  <path d="M238,150 L294,150 L294,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+  <path d="M244,150 L306,150 A 12 12 0 1 1 294,162 L294,60" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#g)"/>
+  <path d="M336,24 L336,200" stroke="#D9D4CC" stroke-width="1" fill="none"/>
+  <path d="M350,150 L406,150 L406,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+  <path d="M356,150 L394,150 A 12 12 0 0 0 406,138 L406,60" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#g)"/>
+</svg>
