@@ -348,10 +348,12 @@ impl Post {
                 t.name
             ));
         }
-        let Some(t) = toolpaths.iter().find(|t| !t.knife.is_empty()) else {
-            return Ok(());
-        };
-        if t.knife.len() != t.moves.len() {
+        // every one of them: a move added or dropped without its angle would cut with the
+        // blade facing the wrong way from there on
+        if let Some(t) = toolpaths
+            .iter()
+            .find(|t| !t.knife.is_empty() && t.knife.len() != t.moves.len())
+        {
             return Err(format!(
                 "\"{}\" turns its knife with the knife axis, but its moves and its knife angles no \
                  longer match ({} moves, {} angles): calculate it again before saving",
@@ -360,6 +362,9 @@ impl Post {
                 t.knife.len()
             ));
         }
+        let Some(t) = toolpaths.iter().find(|t| !t.knife.is_empty()) else {
+            return Ok(());
+        };
         let writes =
             (self.blocks.values().flatten()).any(|l| super::labels(l).any(|l| l == "KNIFE"));
         if self.knife_letter.is_none() || !writes {

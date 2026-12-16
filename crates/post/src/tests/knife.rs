@@ -240,3 +240,26 @@ fn a_knife_axis_toolpath_that_lost_its_angles_is_refused() {
         .unwrap_err();
     assert!(why.contains("calculate it again"), "{why}");
 }
+
+#[test]
+fn every_knife_axis_toolpath_whose_angles_no_longer_fit_its_moves_is_refused() {
+    // the first is sound; the second gained a move its angles don't know of
+    let mut broken = knife_toolpath();
+    broken.name = "Broken".into();
+    broken.moves.push(mv(MoveKind::Rapid, 0.0, 10.0, 6.0));
+    let post = Post::parse(&knife_post())
+        .unwrap()
+        .with_knife(KnifeAxis::default());
+    let mut doc = Document::default();
+    let mut c = Change::builder(&doc);
+    c.add_toolpath(knife_toolpath());
+    c.add_toolpath(broken);
+    doc.apply(&c.finish()).unwrap();
+    let why = post
+        .can_write(&doc, &doc.toolpaths.values().collect::<Vec<_>>())
+        .unwrap_err();
+    assert!(
+        why.contains("\"Broken\"") && why.contains("no longer match"),
+        "{why}"
+    );
+}
