@@ -306,6 +306,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         }
     }
 

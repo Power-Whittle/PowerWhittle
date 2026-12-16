@@ -52,6 +52,7 @@ fn groove(job: &Job, from: f64, to: f64, depth: f64) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

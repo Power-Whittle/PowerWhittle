@@ -370,6 +370,7 @@ mod tests {
                 at(25.0, round, -5.0, MoveKind::Cut),
                 at(25.0, round, 5.0, MoveKind::Rapid),
             ],
+            knife: vec![],
         };
         (job, toolpath)
     }

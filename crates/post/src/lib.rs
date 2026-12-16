@@ -747,6 +747,7 @@ fn parts(toolpath: &Toolpath) -> Vec<(Option<&BankHit>, std::borrow::Cow<'_, Too
                 visible: true,
                 stale: false,
                 group: None,
+                knife: vec![],
             };
             (Some(hit), std::borrow::Cow::Owned(part))
         })

@@ -80,6 +80,13 @@ pub struct Toolpath {
     /// move is at the tool's rates (added with air removal).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub feeds: Vec<f64>,
+    /// A knife turned by the machine's knife axis (C) instead of swivelling by itself: which
+    /// way the blade faces at the end of each move, in degrees anticlockwise from +X, counted
+    /// on past a whole turn so it never snaps back. The controller turns the blade evenly
+    /// along each move from where the last one left it; the post adds the machine's blade
+    /// zero and direction. Empty for any other toolpath (added with the knife axis).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub knife: Vec<f64>,
 }
 
 /// The strategies that always cut the 3D model; others do when projected onto it.
@@ -318,6 +325,7 @@ fn machining_time_is_each_move_at_its_rate() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     // 10 mm plunge at 100, 500 mm cut at 1000, 10 mm rapid at 5000
     assert!((tp.machining_minutes(5000.0) - (0.1 + 0.5 + 0.002)).abs() < 1e-12);
@@ -476,6 +484,7 @@ pub fn made_by<C: Command>(
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 
@@ -859,6 +868,19 @@ pub fn project_onto_model(
     tool: &Tool,
     moves: &[Move],
 ) -> Result<Vec<Move>, CommandError> {
+    project_carrying(doc, tool, moves, &[]).map(|(moves, _)| moves)
+}
+
+/// [`project_onto_model`] for moves that each carry a value turning evenly along them (a
+/// knife's heading, [`Toolpath::knife`]): each step a cut is split into gets its share of
+/// the way from the value the move starts at to the one it ends at. `values` empty: none,
+/// and none back.
+pub fn project_carrying(
+    doc: &Document,
+    tool: &Tool,
+    moves: &[Move],
+    values: &[f64],
+) -> Result<(Vec<Move>, Vec<f64>), CommandError> {
     let surface = placed_model(doc, tool)?;
     // the grid's far edges belong to its last cells, as does anything past them
     #[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
@@ -874,10 +896,15 @@ pub fn project_onto_model(
         p.truncate().extend((model + p.z).max(surface.bottom))
     };
     let mut projected = Vec::with_capacity(moves.len());
+    let mut carried = Vec::with_capacity(values.len());
+    let value = |i: usize| values.get(i).copied().unwrap_or_default();
     let mut from: Option<DVec3> = None;
-    for m in moves {
+    for (n, m) in moves.iter().enumerate() {
         match (m.kind, from) {
-            (MoveKind::Rapid, _) => projected.push(*m),
+            (MoveKind::Rapid, _) => {
+                projected.push(*m);
+                carried.push(value(n));
+            }
             (kind, Some(a)) => {
                 #[expect(
                     clippy::cast_possible_truncation,
@@ -887,19 +914,30 @@ pub fn project_onto_model(
                 let steps = (a.truncate().distance(m.to.truncate()) / surface.cell)
                     .ceil()
                     .max(1.0) as u32;
-                projected.extend((1..=steps).map(|i| Move {
-                    kind,
-                    to: drop(a.lerp(m.to, f64::from(i) / f64::from(steps))),
-                }));
+                let was = value(n.saturating_sub(1));
+                for i in 1..=steps {
+                    let share = f64::from(i) / f64::from(steps);
+                    projected.push(Move {
+                        kind,
+                        to: drop(a.lerp(m.to, share)),
+                    });
+                    carried.push(was + (value(n) - was) * share);
+                }
             }
-            (kind, None) => projected.push(Move {
-                kind,
-                to: drop(m.to),
-            }),
+            (kind, None) => {
+                projected.push(Move {
+                    kind,
+                    to: drop(m.to),
+                });
+                carried.push(value(n));
+            }
         }
         from = Some(m.to);
     }
-    Ok(projected)
+    if values.is_empty() {
+        carried.clear();
+    }
+    Ok((projected, carried))
 }
 
 /// Parallel lines `step` apart at `angle` degrees from the x axis, clipped to `regions`

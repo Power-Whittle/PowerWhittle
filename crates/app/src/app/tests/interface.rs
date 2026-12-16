@@ -645,6 +645,7 @@ fn the_log_says_what_a_command_made() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     assert_eq!(
         super::background::summary(&c.finish()),

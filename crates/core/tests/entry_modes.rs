@@ -355,6 +355,7 @@ fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
         fallbacks,
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     let toolpath = |fallbacks| Toolpath {
         name: "Pocket 1".into(),
@@ -380,6 +381,7 @@ fn checks_before_cutting_say_where_an_entry_went_down_another_way() {
         fallbacks,
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     let none = problems(&doc, &toolpath(vec![]));
     assert!(

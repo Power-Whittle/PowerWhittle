@@ -116,6 +116,7 @@ fn toolpath(name: &str, tool: &str) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

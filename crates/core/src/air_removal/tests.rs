@@ -47,6 +47,7 @@ fn toolpath(name: &str, moves: Vec<Move>) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

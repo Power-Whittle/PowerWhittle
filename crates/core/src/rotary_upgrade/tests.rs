@@ -20,6 +20,7 @@ fn doc_with(strategy: &str, params: Value) -> Document {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     doc.apply(&c.finish()).unwrap();
     doc

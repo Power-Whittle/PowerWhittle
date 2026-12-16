@@ -105,6 +105,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         });
         c.add(powerwhittle_core::geometry::Path::polyline(
             &[Point::new(0.0, 0.0), Point::new(10.0, 0.0)],
