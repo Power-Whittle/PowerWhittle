@@ -869,6 +869,12 @@ pub fn library_vectors_path() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("library-vectors.bin"))
 }
 
+/// Where the Library takes models out of set archives (`.zip`) to open them: files it can
+/// take out again, so in the cache folder.
+pub fn library_archives_path() -> Option<PathBuf> {
+    cache_dir().map(|dir| dir.join("library-archives"))
+}
+
 /// Where the Library tab keeps the previews it has made of models.
 pub fn clipart_previews_path() -> Option<PathBuf> {
     cache_dir().map(|dir| dir.join("clipart-previews"))

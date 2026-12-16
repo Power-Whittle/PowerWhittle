@@ -50,7 +50,8 @@ pub fn group<'a>(
         return (shown, HashMap::new());
     }
     let mut designs: HashMap<_, Vec<&Entry>> = HashMap::new();
-    for entry in shown.iter().filter(|e| !e.missing) {
+    // a set archive's models are each a tile of their own, as the set says
+    for entry in shown.iter().filter(|e| !e.missing && e.set.is_none()) {
         designs.entry(key(&entry.file)).or_default().push(entry);
     }
     let mut lead: HashMap<&Path, &Path> = HashMap::new();

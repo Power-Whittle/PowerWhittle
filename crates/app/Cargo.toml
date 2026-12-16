@@ -56,6 +56,7 @@ schemars.workspace = true
 # Options ▸ Advanced: the check that shows they were edited outside PowerWhittle
 hmac = "0.12"
 sha2 = "0.10"
+zip = { version = "9", default-features = false, features = ["deflate"] }
 # the Library's shared index: each computer writes its own file, named after it
 gethostname = "1.1"
 serde.workspace = true

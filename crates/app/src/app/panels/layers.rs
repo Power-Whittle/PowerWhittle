@@ -229,18 +229,34 @@ impl CutCraftApp {
         while self.form.is_none()
             && let Some((path, level)) = self.import_queue.pop_front()
         {
-            if path.is_file() {
+            // a model in a set archive is taken out of it to be opened
+            if crate::clipart::archive::is_member(&path) || path.is_file() {
                 if level.is_some() {
                     self.import_clipart(&path, None, level);
                 } else {
                     self.clipart.note_used(&path);
-                    self.import_file(&path);
+                    if let Some(path) = self.taken_out(&path) {
+                        self.import_file(&path);
+                    }
                 }
             } else {
                 self.status.set_message(&powerwhittle_i18n::tr!(
                     "status-file-gone",
                     path = path.display().to_string()
                 ));
+            }
+        }
+    }
+
+    /// `path` as a file on disk to open: a model in a set archive taken out of it (`None`,
+    /// said on the status line, when it can't be).
+    fn taken_out(&mut self, path: &std::path::Path) -> Option<std::path::PathBuf> {
+        match crate::clipart::archive::on_disk(path) {
+            Ok(on_disk) => Some(on_disk),
+            Err(e) => {
+                log::error!("{e}");
+                self.status.set_message(&e);
+                None
             }
         }
     }
@@ -259,6 +275,11 @@ impl CutCraftApp {
         let name = path
             .file_stem()
             .map_or_else(|| "Clipart".into(), |s| s.to_string_lossy().into_owned());
+        // a model in a set archive is opened from the copy taken out of it
+        let Some(path) = self.taken_out(path) else {
+            return;
+        };
+        let path = path.as_path();
         // a new level first, as its own step: the import goes onto it
         let level = level.map(|level| match level {
             crate::clipart::ToLevel::Existing(id) => id,

@@ -118,7 +118,9 @@ fn drawn(
         clipart.listing = taken;
     }
     match super::properties::window(ctx, &mut clipart.properties) {
-        Some(super::properties::Asked::Locate(file)) => Some(Picked::Locate(file)),
+        Some(super::properties::Asked::Locate(file)) => {
+            Some(Picked::Locate(super::set_tiles::on_shelf(&file)))
+        }
         None => picked,
     }
 }

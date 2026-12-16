@@ -204,3 +204,11 @@ clipart-measuring = { $count ->
    *[other] measuring { $count } files…
 }
 clipart-measuring-hint = Each file is measured once, the first time a shape tick needs it, and the size is kept. Until a file is measured it is shown whatever the ticks say.
+clipart-archive-could-not-open = Couldn't take { $name } out of { $archive }: { $error }. Check the archive opens on your computer, or copy it to a local folder and try again.
+clipart-archive-no-cache = Couldn't open { $name }: there is no cache folder to take it out of its set archive into. Unzip the archive into a library folder instead.
+clipart-archive-in-set = In the set archive { $archive }. Files in a set can't be deleted, renamed or moved one by one: change the archive itself (outside PowerWhittle) to do that.
+clipart-archive-set-hint = A set archive ({ $file }): { $count ->
+    [one] 1 model
+   *[other] { $count } models
+} in it, opened straight from the archive. Nothing in the archive is ever changed.
+clipart-archive-unreadable = { $name } (can't be read)

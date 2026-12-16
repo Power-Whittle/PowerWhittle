@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-07
+reviewed: 2026-12-15
 see-also: import_component_3d_model, export_as_3d_clipart, component_properties, settings, addons
 ---
 
@@ -79,6 +79,66 @@ Computers that share a network folder share its sidecar. Each writes its own fil
 reads the others'. When two computers change the same file's tags, the later change wins. A
 folder PowerWhittle can't write to keeps its part in the settings folder instead.
 
+
+## Set archives (zip files)
+
+A set of models that belong together, such as a whole alphabet, can stay in one `.zip` file.
+Put the zip in any library folder and the Library shows it as a folder of its own in the
+folder tree, with one tile for each model in it. Nothing is unzipped into your folders, and
+the zip itself is never changed.
+
+1. Copy the zip into one of your library folders (or add the folder it is in with **Add
+   Folder**).
+2. Find it in the folder tree, under the folder it is in, and click it. Its tiles show in the
+   set's order. Rest the pointer on its name to see the file and how many models it holds.
+3. Drag a tile onto the job, or double-click it, as with any other file. PowerWhittle takes
+   just that one model out into its cache folder and opens it from there. The first time can
+   take a moment on a network share; the next time it opens straight away.
+
+Tags, favourites, **My Folders**, search, **Properties**, **Turn Preview** and **Check This
+File** work on a set's tiles as on any other. They are kept by what is in the zip and where
+each model sits in it, so they stay when you rename or move the zip.
+
+Because the zip is never written to, **Delete from Disk** is greyed out for its tiles: rest
+the pointer on it to see why. To change what is in a set, change the zip itself outside
+PowerWhittle. **Locate** shows the zip in its folder.
+
+The Library treats a zip as one file. If it goes missing, it shows as one **Missing** tile,
+not one for every model in it, and **Forget** lets them all go. **Check This File** on any of
+its models reads the whole zip through and checks every file in it. A zip that can't be read
+still shows in the tree, marked **(can't be read)**.
+
+### What a set's zip can hold
+
+Any zip of models works. Without anything else in it, each STL, OBJ or 3MF model is a tile,
+in name order, labelled by its file name. The same model saved as both STL and 3MF is one
+tile, opened as the 3MF when PowerWhittle can import it, otherwise as the STL. Pictures and
+other files in the zip are left out.
+
+A zip made for PowerWhittle can also carry a `manifest.json` at its top level that names the
+set, tags every model in it, and puts the tiles in order with their own labels:
+
+```json
+{
+  "format": "powerwhittle-set",
+  "version": 1,
+  "name": "Biblica Letters",
+  "kind": "Alphabet",
+  "tags": ["letters", "biblica"],
+  "units": "mm",
+  "items": [
+    { "label": "A", "files": ["A.stl", "A.3mf"], "heightmap": "A-heightmap.png" },
+    { "label": "B", "files": ["B.stl", "B.3mf"], "heightmap": "B-heightmap.png" }
+  ]
+}
+```
+
+The set's tags are searched and shown like your own, but they belong to the zip, so they
+can't be taken off. A manifest of another format or a newer version is passed over, and the
+zip shows its models by name instead.
+
+For safety, a file in a zip whose path leads outside it (with `..` or a drive in it), or
+that is bigger than 1 GB, is left out.
 
 ## Missing and damaged files
 
