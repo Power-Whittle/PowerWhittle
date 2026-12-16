@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 224" width="448" height="224">
-  <defs><marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 Z" fill="#2E9E5B"/></marker></defs>
+  <defs><marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 Z" fill="#2E9E5B"/></marker><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.8 L10,5 L0,8.2 Z" fill="#B0187E"/></marker></defs>
   <rect x="0.5" y="0.5" width="447" height="223" rx="10" fill="#FBFAF7" stroke="#D9D4CC"/>
   <path d="M14,150 L70,150 L70,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
   <path d="M20,150 L54,150" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
@@ -16,4 +16,8 @@
   <path d="M336,24 L336,200" stroke="#D9D4CC" stroke-width="1" fill="none"/>
   <path d="M350,150 L406,150 L406,52" fill="none" stroke="#B9CBE6" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
   <path d="M356,150 L394,150 A 12 12 0 0 0 406,138 L406,60" fill="none" stroke="#2E9E5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#g)"/>
+
+  <path d="M394,138 L402.5,146.5" stroke="#B0187E" stroke-width="1.2" fill="none" stroke-linecap="round" marker-end="url(#a)"/>
+  <circle cx="394" cy="138" r="1.5" fill="#B0187E"/>
+  <path class="label" data-text="R" data-align="right center" fill-rule="evenodd" d="M374,131H380Q385,131 385,135Q385,138.5 381.5,139.2L386,145H382.6L378.6,139.5H377V145H374ZM377,133.5V137.2H379.8Q382,137.2 382,135.35Q382,133.5 379.8,133.5Z" fill="#B0187E"/>
 </svg>

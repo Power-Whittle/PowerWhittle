@@ -1,4 +1,4 @@
-| Firmware | A or C axis? |---
+---
 reviewed: 2026-12-16
 see-also: post_processor_management, job_setup, save_toolpaths, check_rotary_setup, rotary_machining_toolpath, drag_knife_toolpath
 ---
@@ -11,7 +11,7 @@ a machine is X, Y and Z, plus A or C, never both. Your machine can only use one 
 PowerWhittle asks which firmware you have, so it never writes a file your machine will refuse
 part-way through a job.
 
-| Firmware | A axis? |
+| Firmware | A or C axis? |
 |---|---|
 | **GRBL 1.1 (standard)**, the usual one on an Arduino board | No: X, Y and Z only. A line with an A in it stops the job with `error:20`. |
 | **grblHAL** | Yes, if its firmware was built with 4 or more axes. Set `$376` to make A rotary. |

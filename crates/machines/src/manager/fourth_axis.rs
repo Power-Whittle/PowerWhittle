@@ -3,7 +3,7 @@
 //! which way the blade faces at C=0 (picked on a picture), which way C turns, and when it
 //! unwinds.
 
-use super::{Library, Machine, egui};
+use super::{Library, Machine, Number, egui};
 use crate::machine::{FourthAxis, NO_A_AXIS, NO_KNIFE_AXIS};
 use powerwhittle_bug_report::hint::HoverHint;
 
@@ -139,10 +139,11 @@ pub(super) fn knife(ui: &mut egui::Ui, machine: &mut Machine) {
                     ui.label(powerwhittle_i18n::t!("Blade at C0 faces"));
                     ui.horizontal(|ui| {
                         ui.add(
-                            egui::DragValue::new(&mut axis.blade_zero)
+                            Number::new(&mut axis.blade_zero)
                                 .range(-360.0..=360.0)
                                 .speed(1.0)
-                                .suffix("°"),
+                                .suffix("°")
+                                .name("Blade at C0 faces"),
                         )
                         .on_hover_hint(powerwhittle_i18n::t!(
                             "Degrees anticlockwise from +X (right): 0 right, 90 back (+Y), \
@@ -189,7 +190,7 @@ fn unwind(ui: &mut egui::Ui, turns: &mut u32) {
             *turns = u32::from(on);
         }
         if on {
-            ui.add(egui::DragValue::new(turns).range(1..=100).speed(0.1));
+            ui.add(Number::new(turns).range(1..=100).name("Unwind after"));
             ui.label(powerwhittle_i18n::t!("turns"));
         }
     });
