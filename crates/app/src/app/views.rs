@@ -244,6 +244,7 @@ impl CutCraftApp {
             .map_or_default(|e| e.to_string_lossy().to_lowercase());
         !(DROPPED_JOBS.contains(&ext.as_str())
             || ext == "pp"
+            || ext == "zip"
             || (files::TOOL_FILE_EXTENSIONS.contains(&ext.as_str()) && ext != "json"))
     }
 
@@ -260,6 +261,8 @@ impl CutCraftApp {
                 }
             }
             "pp" => self.install_post(path),
+            // a zip of models is a model pack, for the Library
+            "zip" => self.clipart.import_pack(path.to_path_buf(), None, None),
             e if files::TOOL_FILE_EXTENSIONS.contains(&e) && e != "json" => self.import_tools(path),
             _ if self.screen != Screen::Job => self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-open-a-job-to-import",

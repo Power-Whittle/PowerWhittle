@@ -268,6 +268,14 @@ const WINDOWS: &[Window] = &[
         h.invoke("clipart_library");
         h.open_clipart_properties(std::path::Path::new("Leaves/oak.svg"));
     }),
+    window!(
+        "app/src/clipart/import_pack.rs",
+        "library_import_pack",
+        |h| {
+            h.invoke("clipart_library");
+            h.import_model_pack(std::path::Path::new("Downloads/pack.zip"));
+        }
+    ),
     window!("app/src/update.rs", "updates_window", Harness::open_updates),
     window!(
         "bug-report/src/unapplied.rs",

@@ -82,16 +82,29 @@ folder PowerWhittle can't write to keeps its part in the settings folder instead
 
 ## Set archives (zip files)
 
-A set of models that belong together, such as a whole alphabet, can stay in one `.zip` file.
-Put the zip in any library folder and the Library shows it as a folder of its own in the
+A set of models that belong together, such as a whole alphabet, can stay in one `.zip` file
+(a model pack). Import it, or put it in any library folder, and the Library shows it as a folder of its own in the
 folder tree, with one tile for each model in it. Nothing is unzipped into your folders, and
 the zip itself is never changed.
 
-1. Copy the zip into one of your library folders (or add the folder it is in with **Add
-   Folder**).
-2. Find it in the folder tree, under the folder it is in, and click it. Its tiles show in the
+1. Press **Import Model Pack…** under the folders (or **File ▸ Import ▸ Import Model Pack**,
+   or right-click a folder in the tree and choose **Import Model Pack Here…**), and pick the
+   zip. Dropping a zip anywhere on PowerWhittle does the same.
+2. PowerWhittle checks the zip first and shows the pack's name and how many models it holds.
+   Under **Copy to**, pick the library folder it goes in (the one you used last is offered),
+   or press **Another Folder…** to pick any folder (it is added to your library). Press
+   **Import**. The zip is copied in the background with a progress bar, so a big pack on a
+   network share doesn't hold you up; **Cancel** stops it and leaves nothing behind. The
+   zip you picked stays where it was. If the folder already has a file of that name, the
+   copy is named `Name (2).zip`. When it is done, the Library opens the pack's folder.
+
+   If the same pack (the same contents, whatever its name) is already in your library, the
+   window says where and offers **Show It** instead of a second copy.
+
+   You can also copy the zip into a library folder yourself: it shows the same way.
+3. Find it in the folder tree, under the folder it is in, and click it. Its tiles show in the
    set's order. Rest the pointer on its name to see the file and how many models it holds.
-3. Drag a tile onto the job, or double-click it, as with any other file. PowerWhittle takes
+4. Drag a tile onto the job, or double-click it, as with any other file. PowerWhittle takes
    just that one model out into its cache folder and opens it from there. The first time can
    take a moment on a network share; the next time it opens straight away.
 

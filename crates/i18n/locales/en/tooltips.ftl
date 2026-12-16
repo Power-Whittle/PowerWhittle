@@ -384,6 +384,7 @@ tooltip-tile-windows-horizontal = Show 2D over 3D: shows the 2D and 3D views tog
 tooltip-tile-windows-vertical = Show 2D beside 3D: shows the 2D and 3D views together, side by side
 tooltip-cascade-windows = Show One View at a Time: back to one view at a time, the 2D and 3D views on tabs
 tooltip-add-clipart-folder = Add Clipart Folder: picks a folder of drawings, pictures or 3D clipart to show in the Library tab
+tooltip-import-model-pack = Import Model Pack: copies a zip of models into one of your library folders, where the Library shows it as a folder of its own
 tooltip-split-stacked = 2D over 3D: shows the 2D view above the 3D view; press again for one view at a time
 tooltip-split-side-by-side = 2D beside 3D: shows the 2D and 3D views side by side; press again for one view at a time
 tooltip-split-picture = Picture in Picture: shows one view small in a corner of the other; press again for one view at a time

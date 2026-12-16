@@ -202,6 +202,12 @@ impl CutCraftApp {
                     self.status.set_message(&e);
                 }
             }
+            Some(Picked::ImportPack(to)) => self.import_model_pack(ctx, to),
+            Some(Picked::PackFolder) => {
+                if let Some(folder) = super::super::dialogs::file_dialog().pick_folder() {
+                    self.clipart.import_pack_into(folder);
+                }
+            }
             Some(Picked::FindAgain(last)) => {
                 if let Some(folder) = super::super::dialogs::file_dialog().pick_folder() {
                     let said = self.clipart.find_again(&last, &folder);
