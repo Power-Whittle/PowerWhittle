@@ -44,9 +44,21 @@ pub(super) fn read_most(
             read.entries
                 .extend(sets(&folder, importable, &mut all.sets));
             for entry in &read.entries {
-                let up = entry.file.ancestors().skip(1);
-                for folder in up.take_while(|a| a.starts_with(root)) {
+                // a set archive's models count in the archive, however deep they are in it
+                let at = match super::archive::split(&entry.file) {
+                    Some((zip, _)) if entry.set.is_some() => zip,
+                    _ => entry.file.parent().map_or_default(Path::to_path_buf),
+                };
+                for folder in at.ancestors().take_while(|a| a.starts_with(root)) {
                     *all.counts.entry(folder.to_path_buf()).or_default() += 1;
+                }
+            }
+            // a set archive that can't be read is in the tree too, saying so
+            let broken = (all.sets.iter())
+                .filter(|(zip, set)| set.trouble.is_some() && zip.parent() == Some(&folder));
+            for (zip, _) in broken {
+                for folder in zip.ancestors().take_while(|a| a.starts_with(root)) {
+                    all.counts.entry(folder.to_path_buf()).or_default();
                 }
             }
             all.entries.append(&mut read.entries);

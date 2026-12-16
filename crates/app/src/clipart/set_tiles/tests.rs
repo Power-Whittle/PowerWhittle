@@ -147,7 +147,7 @@ fn a_missing_or_broken_archive_is_one_file() {
     let listing = listing_of(&clipart);
     assert!(listing.sets[&zip].trouble.is_some());
     assert!(folder_name(listing, &zip).0.contains("biblica"));
-    assert_eq!(listing.counts.get(&zip).copied().unwrap_or(0), 0);
+    assert_eq!(listing.counts.get(&zip), Some(&0), "in the tree");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -203,5 +203,30 @@ fn previews_come_from_the_archive() {
         Ok(properties::Measured::Model { .. })
     ));
     assert_eq!(std::fs::read(&zip).unwrap(), before);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// A zip with no manifest is named after itself, its models by their names in name order;
+/// models in folders inside it count in it, with no folders of their own in the tree.
+#[test]
+fn a_zip_without_a_manifest_is_its_models_by_name() {
+    let dir = folder("set-plain");
+    let zip = dir.join("Western Motif.zip");
+    zip_of(
+        &zip,
+        &[
+            ("corner.stl", &stl(10.0)),
+            ("animals/horse.stl", &stl(10.0)),
+            ("notes.txt", b"hello"),
+        ],
+    );
+    let mut clipart = read(&dir);
+    let listing = listing_of(&clipart);
+    assert_eq!(folder_name(listing, &zip).0, "Western Motif");
+    assert_eq!(listing.counts[&zip], 2);
+    assert!(!listing.counts.contains_key(&zip.join("animals")));
+    assert_eq!(clipart.index.tags_of(&zip.join("corner.stl")).count(), 0);
+    clipart.choose(Some(zip.clone()));
+    assert_eq!(shown(&mut clipart, ""), ["horse", "corner"]);
     std::fs::remove_dir_all(dir).unwrap();
 }

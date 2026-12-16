@@ -493,18 +493,16 @@ pub fn prepare(path: &Path) {
         return;
     }
     let path = path.to_path_buf();
-    let _ = std::thread::Builder::new()
-        .name("library archive".into())
-        .spawn(move || {
-            powerwhittle_priority::lower_this_thread();
-            // taken out once a run: tried again only if it couldn't be
-            if let Err(e) = on_disk(&path) {
-                log::warn!("{e}");
-                if let Ok(mut t) = taking.lock() {
-                    t.remove(&path);
-                }
+    let _ = powerwhittle_core::work::background("library archive", move || {
+        powerwhittle_priority::lower_this_thread();
+        // taken out once a run: tried again only if it couldn't be
+        if let Err(e) = on_disk(&path) {
+            log::warn!("{e}");
+            if let Ok(mut t) = taking.lock() {
+                t.remove(&path);
             }
-        });
+        }
+    });
 }
 
 /// Deletes from `cache` the models taken out of archives not opened for `unused`, and the

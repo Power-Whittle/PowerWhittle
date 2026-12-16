@@ -891,6 +891,7 @@ fn files(
     if let Some(open) = &clipart.open
         && !there(open)
         && !listing.sets.contains_key(open)
+        && !archive::is_member(open)
     {
         let root = (clipart.folders.iter()).find(|f| open.starts_with(f));
         let warn = ui.visuals().warn_fg_color;
