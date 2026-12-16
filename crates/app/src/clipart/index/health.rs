@@ -47,6 +47,16 @@ const PICTURES: [&str; 8] = ["png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", 
 /// What is wrong with `path`, from its size and the start and end of it; `None` if
 /// nothing shows.
 pub fn quick(path: &Path) -> Option<Damage> {
+    // a model in a set archive is the archive's: whether it can be found in it
+    if crate::clipart::archive::is_member(path) {
+        let read = crate::clipart::archive::split(path)
+            .and_then(|(zip, member)| crate::clipart::archive::member_size(&zip, &member).ok());
+        return match read {
+            None => Some(Damage::Unreadable),
+            Some(0) => Some(Damage::Empty),
+            Some(_) => None,
+        };
+    }
     let Ok(mut file) = std::fs::File::open(path) else {
         return Some(Damage::Unreadable);
     };
@@ -134,6 +144,16 @@ pub struct Checked {
 /// number, not endlessly far) and every edge (counted when only one triangle has it).
 pub fn thorough(path: &Path) -> Checked {
     let quick = quick(path);
+    // a set archive is checked as one file: all of it read, each file in it against its
+    // checksum
+    if let Some((zip, _)) = crate::clipart::archive::split(path) {
+        let whole = quick.is_none() && crate::clipart::archive::whole(&zip);
+        return Checked {
+            damage: quick.or((!whole).then_some(Damage::Unreadable)),
+            triangles: 0,
+            open_edges: 0,
+        };
+    }
     let mut checked = Checked {
         damage: quick,
         triangles: 0,

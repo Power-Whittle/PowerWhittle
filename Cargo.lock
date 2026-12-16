@@ -6178,6 +6178,7 @@ dependencies = [
  "ureq",
  "winit",
  "winresource",
+ "zip",
 ]
 
 [[package]]

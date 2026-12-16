@@ -96,3 +96,4 @@ tangency, keep tangency, keep bezier tangency, smooth node, tangent handles
 chip load, chipload, feed per tooth, fpt, chip thickness, chip thinning
 surface speed, sfm, cutting speed, surface feet per minute
 material class, materials library, janka, hardness, shore d, brinell
+set archive, zip, zip file, archive, alphabet set, letter set, clipart pack, model pack
