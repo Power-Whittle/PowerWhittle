@@ -212,3 +212,32 @@ clipart-archive-set-hint = A set archive ({ $file }): { $count ->
    *[other] { $count } models
 } in it, opened straight from the archive. Nothing in the archive is ever changed.
 clipart-archive-unreadable = { $name } (can't be read)
+clipart-pack-import-button = Import Model Pack…
+    .tooltip = Copies a zip of models (a model pack) into one of your library folders, where it shows as a folder of its own. The zip is copied, never moved or unzipped.
+clipart-pack-import-here = Import Model Pack Here…
+    .tooltip = Copies a zip of models into this folder, where it shows as a folder of its own.
+clipart-pack-title = Import Model Pack: { $file }
+clipart-pack-checking = Checking the pack…
+clipart-pack-holds = { $count ->
+    [one] 1 model
+   *[other] { $count } models
+}, { $size }
+clipart-pack-with-manifest = Named, ordered and tagged by the pack's own list of models.
+clipart-pack-without-manifest = No list of models in it: they are shown by their file names.
+clipart-pack-already = This pack is already in your library, at { $place }.
+clipart-pack-show-it = Show It
+clipart-pack-copy-to = Copy to:
+clipart-pack-no-folder = (no folder yet)
+clipart-pack-another-folder = Another Folder…
+    .tooltip = Pick any folder. If it isn't in your library yet, it is added.
+clipart-pack-import = Import
+    .tooltip = Copies the zip into the folder. The original stays where it is.
+clipart-pack-copy-anyway = Copy Anyway
+clipart-pack-pick-a-folder = Pick a folder to copy the pack into first: press Another Folder….
+clipart-pack-copying = Copying the pack into your library…
+clipart-pack-close = Close
+clipart-pack-cancelled = The copy was stopped
+clipart-pack-stopped = The import stopped unexpectedly. Try again; if it keeps happening, send a bug report from Help.
+clipart-pack-could-not-read = { $name } can't be read as a model pack: { $error }. Check it is a .zip file and that it opens on your computer.
+clipart-pack-no-models = { $name } has no models in it that PowerWhittle can open (STL, OBJ or 3MF). A model pack is a zip of 3D models.
+clipart-pack-could-not-copy = Couldn't copy { $name }: { $error }. Check there is room in the folder and that you can write to it.

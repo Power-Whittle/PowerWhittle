@@ -58,6 +58,7 @@ impl MenuSystem {
                             vec![
                                 b("import_vectors_bitmap"),
                                 b("import_component_3d_model"),
+                                b("import_model_pack"),
                                 b("segment_3d_model_file"),
                                 b("import_toolpaths_file"),
                                 b("import_cut_list"),

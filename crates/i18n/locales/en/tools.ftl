@@ -332,6 +332,7 @@ tools-tile-windows-horizontal = Show 2D over 3D
 tools-tile-windows-vertical = Show 2D beside 3D
 tools-cascade-windows = Show One View at a Time
 tools-add-clipart-folder = Add Clipart Folder
+tools-import-model-pack = Import Model Pack
 tools-split-stacked = 2D over 3D
 tools-split-side-by-side = 2D beside 3D
 tools-split-picture = Picture in Picture
