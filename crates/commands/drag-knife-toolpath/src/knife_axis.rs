@@ -136,8 +136,8 @@ impl Params {
         let mut run = vec![ring[0]];
         for i in 1..ring.len() - 1 {
             let (back, v, ahead) = (ring[i - 1], ring[i], ring[i + 1]);
-            let (din, dout) = (dir(back, v), dir(v, ahead));
-            let turn = din.angle_to(dout);
+            let (dir_in, dir_out) = (dir(back, v), dir(v, ahead));
+            let turn = dir_in.angle_to(dir_out);
             if turn.abs() <= sharp && turns_moving(back, v, ahead, turn) {
                 run.push(v);
                 continue;
@@ -145,18 +145,18 @@ impl Params {
             let undercut = |run: &mut Vec<Point>, runs: &mut Vec<Vec<Point>>| {
                 let short_in = over.min(0.45 * back.distance(v));
                 let short_out = over.min(0.45 * v.distance(ahead));
-                run.push(v - short_in * din);
+                run.push(v - short_in * dir_in);
                 runs.push(std::mem::take(run));
-                run.push(v + short_out * dout);
+                run.push(v + short_out * dir_out);
             };
             let lifted_over = |run: &mut Vec<Point>, runs: &mut Vec<Vec<Point>>| {
-                run.push(v + room(k.spans, v, din, over) * din);
+                run.push(v + room(k.spans, v, dir_in, over) * dir_in);
                 runs.push(std::mem::take(run));
-                run.extend([v - room(k.spans, v, -dout, over) * dout, v]);
+                run.extend([v - room(k.spans, v, -dir_out, over) * dir_out, v]);
             };
             match self.sharp_corners {
                 SharpCorners::Overcut => lifted_over(&mut run, &mut runs),
-                SharpCorners::Loop => match self.loop_at(v, din, dout, turn, k) {
+                SharpCorners::Loop => match self.loop_at(v, dir_in, dir_out, turn, k) {
                     Looped::Round(path) => {
                         run.push(v);
                         run.extend(path);
@@ -186,10 +186,10 @@ impl Params {
         }
     }
 
-    /// A loop through the waste at the sharp corner `v` (turning `turn` radians from `din` to
-    /// `dout`): on past the corner, round a circle of the corner radius turning the other way,
+    /// A loop through the waste at the sharp corner `v` (turning `turn` radians from `dir_in` to
+    /// `dir_out`): on past the corner, round a circle of the corner radius turning the other way,
     /// and back onto the next edge behind the corner; or why not ([`Looped`]).
-    fn loop_at(&self, v: Point, din: Point, dout: Point, turn: f64, k: &Knife) -> Looped {
+    fn loop_at(&self, v: Point, dir_in: Point, dir_out: Point, turn: f64, k: &Knife) -> Looped {
         let r = self.corner_radius;
         let opening = std::f64::consts::PI - turn.abs();
         // round a loop of steps this small the blade would turn too fast to count as moving
@@ -202,9 +202,9 @@ impl Params {
         if along > 10.0 * r {
             return Looped::NoRoom;
         }
-        let (p1, p2) = (v + along * din, v - along * dout);
+        let (p1, p2) = (v + along * dir_in, v - along * dir_out);
         let side = -turn.signum();
-        let centre = p1 + side * r * left(din);
+        let centre = p1 + side * r * left(dir_in);
         if inside(k.rings, centre) {
             return Looped::IntoPiece;
         }
@@ -235,8 +235,8 @@ impl Params {
         for i in 1..ring.len() - 1 {
             let (v, ahead) = (ring[i], ring[i + 1]);
             let back = *out.last().expect("started");
-            let (din, dout) = (dir(back, v), dir(v, ahead));
-            let turn = din.angle_to(dout);
+            let (dir_in, dir_out) = (dir(back, v), dir(v, ahead));
+            let turn = dir_in.angle_to(dir_out);
             let half = (turn.abs() / 2.0).tan();
             if turn.abs() <= sharp || self.corner_radius <= 0.0 || !half.is_finite() {
                 out.push(v);
@@ -246,12 +246,12 @@ impl Params {
                 .min(back.distance(v))
                 .min(0.5 * v.distance(ahead));
             let radius = set_back / half;
-            let start = v - set_back * din;
-            let centre = start + turn.signum() * radius * left(din);
+            let start = v - set_back * dir_in;
+            let centre = start + turn.signum() * radius * left(dir_in);
             out.push(start);
             out.extend(arc(centre, start, turn, self.arc_step()));
             if let Some(last) = out.last_mut() {
-                *last = v + set_back * dout;
+                *last = v + set_back * dir_out;
             }
         }
         out.push(ring[ring.len() - 1]);
