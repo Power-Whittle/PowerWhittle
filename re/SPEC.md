@@ -684,6 +684,7 @@ A plain-text, line-based format. Supporting it lets users reuse the `.pp` file f
   - `SUBSTITUTE="O1 S1 O2 S2"` (character substitution), `SPINDLE_SPEED_RANGE=min max rpm_min rpm_max`
   - `RAPID_PLUNGE_TO_STARTZ`, `DIRECT_OUTPUT`, `PRINT_DIRECT`, `ROTARY_WRAP_X/Y=A|B`
   - `INVERSE_TIME_MODE`, `LASER_SUPPORT`, `MIN_ARC_RADIUS` / `MAX_ARC_RADIUS`
+  - **PowerWhittle's own [dec]:** `KNIFE_AXIS = "C"` makes a knife post: `[KNIFE]` prints the knife axis's angle (degrees, never inches) with that letter, from each move's blade heading and the machine's Blade zero, direction and Unwind after; on an arc it changes evenly round it. A post may not set both `KNIFE_AXIS` and `ROTARY_WRAP_X/Y` (4 axes at most).
   - `TAPE_SPLITTING=max_lines tol "fmt" start "YES"`
 - **Variables:** `VAR NAME = [LABEL|WHEN|PREFIX|FORMAT|MULT]`.
   - `WHEN` is `A` (always) or `C` (only when changed).
