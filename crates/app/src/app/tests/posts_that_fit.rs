@@ -27,7 +27,10 @@ fn save_toolpaths_offers_only_the_machines_posts_that_fit_it() {
         m.default_post = Some(knife.clone());
     });
     assert_eq!(h.app.post_choices(), [knife.clone(), fluid.clone()]);
-    assert_eq!(h.app.fitting_post_choices(None), [knife.clone()]);
+    assert_eq!(
+        h.app.fitting_post_choices(None),
+        std::slice::from_ref(&knife)
+    );
     assert_eq!(
         h.app.fitting_post_choices(Some(&fluid)),
         [knife, fluid],

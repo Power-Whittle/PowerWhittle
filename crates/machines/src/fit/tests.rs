@@ -171,7 +171,7 @@ fn save_toolpaths_offers_the_machines_posts_that_fit_but_never_drops_the_default
     let all = m.posts.clone();
     assert_eq!(
         fitting(Some(&m), all.clone(), None, &library, &db),
-        [knife.clone()]
+        std::slice::from_ref(&knife)
     );
     assert_eq!(
         fitting(Some(&m), all.clone(), Some(&fluid), &library, &db),
