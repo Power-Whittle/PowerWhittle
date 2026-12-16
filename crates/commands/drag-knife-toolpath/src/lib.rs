@@ -1,6 +1,8 @@
 //! Drag Knife Toolpath: a trailing blade cuts along the selected vectors. At sharp corners
 //! the knife runs past the corner by its blade offset, lifts to the swivel depth and swings
-//! round the corner so the blade faces the new direction before cutting on.
+//! round the corner so the blade faces the new direction before cutting on. On a machine with a
+//! knife axis (C), the axis can turn the blade instead ([`BladeTurnedBy::KnifeAxis`], see
+//! [`knife_axis`]).
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::drag_knife::{Overrides, surface_top};
@@ -8,23 +10,71 @@ use powerwhittle_core::geometry::Point;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, cut_points, made_by, project_onto_model};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_positive};
+
+mod knife_axis;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub struct DragKnifeToolpath;
 
+/// What turns the blade.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum BladeTurnedBy {
+    /// The blade trails behind its pivot and swings round by itself, as a drag knife does
+    #[default]
+    Swivel,
+    /// The machine's knife axis (C) turns the blade to face along the cut: for a tangential
+    /// knife
+    #[schemars(title = "Knife axis (C)")]
+    KnifeAxis,
+}
+
+/// What the knife axis does at a sharp corner (one turning more than the Sharp Corner
+/// Angle). Whichever is picked, the blade never turns while standing still in the material.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SharpCorners {
+    /// Lift out, turn the blade in the air and come down on the next edge, each cut stopping
+    /// the overshoot short of the corner, so the pieces stay held at their corners. Finish
+    /// the corners with a craft knife after
+    #[default]
+    #[schemars(title = "Lift and turn, undercut")]
+    Undercut,
+    /// Lift out and turn in the air, each cut running the overshoot past the corner so it
+    /// comes out clean. Pieces cut free can move: hold the sheet with a vacuum table or
+    /// clamps
+    #[schemars(title = "Lift and turn, overcut")]
+    Overcut,
+    /// Carry on past the corner and loop round through the waste, turning the blade as it
+    /// goes, without lifting. Where there is no room for the loop, or it would cut into the
+    /// piece, it lifts and overcuts instead
+    #[schemars(title = "Loop outside")]
+    Loop,
+    /// Round the corner off with the corner radius, turning the blade as it goes: the
+    /// piece's corner comes out slightly rounded
+    #[schemars(title = "Round the corner")]
+    Round,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     /// What the toolpath is called in the toolpath list
     pub name: String,
+    /// What turns the blade: it swivels by itself behind its pivot, or the machine's knife
+    /// axis (C) turns it to face along the cut. Knife axis is offered on a machine with
+    /// Knife (C) picked as its Fourth axis in Machine Configuration
+    #[serde(default)]
+    #[schemars(title = "Blade turned by", extend("x-group" = "Knife"))]
+    pub blade_turned_by: BladeTurnedBy,
     /// From the knife's pivot to its tip (from the maker)
     #[schemars(extend("x-unit" = "mm", "x-dim" = "O"), range(min = 0))]
-    #[schemars(extend("x-group" = "Knife"))]
+    #[schemars(extend("x-group" = "Knife", "x-hide-when" = {"blade_turned_by": "knife_axis"}))]
     #[schemars(extend("x-diagram" = "diagrams/drag_knife_corners.svg"))]
     pub blade_offset: f64,
     /// Corners turning less than this are cut straight through, without a swivel
     #[schemars(extend("x-unit" = "°", "x-dim" = "A"), range(min = 0, max = 180))]
-    #[schemars(extend("x-group" = "Knife"))]
+    #[schemars(extend("x-group" = "Knife", "x-hide-when" = {"blade_turned_by": "knife_axis"}))]
     pub tolerance_angle: f64,
     /// How far the knife holder's spring lets the blade push back into it (from the
     /// holder's maker). Zero Z with the blade tip just touching the material: the knife then
@@ -45,22 +95,33 @@ pub struct Params {
     /// than the cutting pressure, so the blade can swivel
     #[serde(default = "swivel_pressure")]
     #[schemars(extend("x-unit" = "%", "x-dim" = "P2"), range(min = 0, max = 100))]
-    #[schemars(extend("x-group" = "Cutting Depths"))]
+    #[schemars(extend("x-group" = "Cutting Depths", "x-hide-when" = {"blade_turned_by": "knife_axis"}))]
     pub swivel_pressure: f64,
     /// Corners turning more than this are sharp: the knife cuts on through the corner by
-    /// the overshoot, lifts out and starts again along the next edge. Gentler corners turn
-    /// the blade without lifting it out
+    /// the overshoot, lifts out and starts again along the next edge (with the knife axis,
+    /// as Sharp Corners says). Gentler corners turn the blade without lifting it out
     #[serde(default = "sharp_angle")]
     #[schemars(title = "Sharp Corner Angle")]
     #[schemars(extend("x-unit" = "°", "x-dim" = "A2"), range(min = 0, max = 180))]
     #[schemars(extend("x-group" = "Knife"))]
     pub sharp_angle: f64,
     /// How far the cut runs on past a sharp corner (and past the start of a closed shape),
-    /// so the cuts meet cleanly; never into another vector
+    /// so the cuts meet cleanly; never into another vector. With the knife axis's undercut,
+    /// how far short of the corner each cut stops instead
     #[serde(default = "overshoot")]
     #[schemars(extend("x-unit" = "mm", "x-dim" = "L"), range(min = 0))]
     #[schemars(extend("x-group" = "Knife"))]
     pub overshoot: f64,
+    /// What the knife axis does at a sharp corner
+    #[serde(default)]
+    #[schemars(extend("x-group" = "Knife", "x-show-when" = {"blade_turned_by": "knife_axis"}))]
+    pub sharp_corners: SharpCorners,
+    /// The radius of a loop through the waste, or of a rounded corner: small, so a rounded
+    /// corner stays close to sharp
+    #[serde(default = "corner_radius")]
+    #[schemars(extend("x-unit" = "mm", "x-dim" = "R"), range(min = 0))]
+    #[schemars(extend("x-group" = "Knife", "x-show-when" = {"blade_turned_by": "knife_axis", "sharp_corners": ["loop", "round"]}))]
+    pub corner_radius: f64,
     /// Equal passes down to the cut depth; each pass swivels at its own share of the swivel
     /// depth, so it never presses deeper turning a corner than it cuts
     #[schemars(range(min = 1))]
@@ -89,6 +150,9 @@ impl Default for Params {
             tolerance_angle: 10.0,
             sharp_angle: sharp_angle(),
             overshoot: overshoot(),
+            blade_turned_by: BladeTurnedBy::Swivel,
+            sharp_corners: SharpCorners::Undercut,
+            corner_radius: corner_radius(),
             spring_travel: spring_travel(),
             pressure: pressure(),
             swivel_pressure: swivel_pressure(),
@@ -111,6 +175,10 @@ fn sharp_angle() -> f64 {
 
 fn overshoot() -> f64 {
     0.5
+}
+
+fn corner_radius() -> f64 {
+    1.0
 }
 
 fn spring_travel() -> f64 {
@@ -363,14 +431,18 @@ impl Command for DragKnifeToolpath {
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
-        ensure_positive("blade offset", p.blade_offset)?;
+        let knife_axis = p.blade_turned_by == BladeTurnedBy::KnifeAxis;
+        if !knife_axis {
+            ensure_positive("blade offset", p.blade_offset)?;
+        }
         ensure_positive("spring travel", p.spring_travel)?;
         if !(p.pressure > 0.0 && p.pressure <= 100.0) {
             return Err(CommandError::InvalidParams(
                 "set the pressure between 1 and 100% of the spring travel".into(),
             ));
         }
-        if !(p.swivel_pressure >= 0.0 && p.swivel_pressure < p.pressure) {
+        let swivels_lighter = p.swivel_pressure >= 0.0 && p.swivel_pressure < p.pressure;
+        if !(knife_axis || swivels_lighter) {
             return Err(CommandError::InvalidParams(
                 "set the swivel pressure less than the cutting pressure".into(),
             ));
@@ -393,6 +465,9 @@ impl Command for DragKnifeToolpath {
         let safe = doc.job.clearance;
         let all: Vec<&powerwhittle_core::geometry::Path> = doc.vectors.values().collect();
         let all = spans(&all);
+        if knife_axis {
+            return knife_axis::run(doc, p, ids, &paths, (top, safe), &all);
+        }
         let room = |from: Point, dir: Point| room(&all, from, dir, p.overshoot.max(0.0));
         // the blade starts out facing along +X
         let mut facing = Point::X;

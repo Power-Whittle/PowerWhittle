@@ -1252,7 +1252,9 @@ dependencies = [
 name = "cmd-drag-knife-toolpath"
 version = "4.0.0"
 dependencies = [
+ "chrono",
  "powerwhittle-core",
+ "powerwhittle-post",
  "schemars",
  "serde",
  "serde_json",
