@@ -32,6 +32,7 @@ impl CutCraftApp {
         let feeds_ask = std::cell::RefCell::new(None);
         let reach = self.form_reach();
         let room = self.placement_room();
+        let knife_offered = self.knife_axis_offered();
         let Some(open) = &mut self.form else { return };
         // a form that sets the units (Job Setup) shows its lengths in them as they change
         let edge = SECTION_PICTURE_ROWS * ui.spacing().interact_size.y;
@@ -164,6 +165,7 @@ impl CutCraftApp {
         };
         let icon = |path: &str| self.icons.find(path, "").map(|p| self.icons.image(p));
         // Trace Bitmap's settings are in its trace window, beside the preview
+        open.dirty |= super::knife_form::offer_knife_axis(open, knife_offered);
         if open.id != "trace_bitmap" {
             open.dirty |= show_form(ui, open, tab, &look, &self.doc.job, &icon);
             if fit_asked.get() {
