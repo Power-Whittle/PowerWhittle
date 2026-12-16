@@ -82,9 +82,11 @@ pub fn post_choices(machine: Option<&Machine>, job: &Job, library: &Library) -> 
             .posts
             .iter()
             .filter(|name| {
-                library
-                    .load(name)
-                    .is_ok_and(|p| p.wraps() == wraps && (wraps.is_none() || machine.has_rotary()))
+                library.load(name).is_ok_and(|p| {
+                    p.wraps() == wraps
+                        && (wraps.is_none() || machine.has_rotary())
+                        && (p.knife_axis().is_none() || machine.has_knife_axis())
+                })
             })
             .cloned()
             .collect()
@@ -110,6 +112,10 @@ fn no_a_axis(machine: Option<&Machine>, job: &Job) -> Option<String> {
 fn on_machine(machine: Option<&Machine>, post: Post) -> Post {
     match machine {
         Some(m) if m.has_rotary() && post.wraps().is_some() => post.with_rotary(m.rotary_axis),
+        Some(m) if post.knife_axis().is_some() => match m.knife_axis() {
+            Some(axis) => post.with_knife(axis),
+            None => post,
+        },
         _ => post,
     }
 }
@@ -320,5 +326,52 @@ mod tests {
             Vec::<String>::new()
         );
         assert_eq!(post_choices(None, &flat(), &lib), Vec::<String>::new());
+    }
+}
+
+#[cfg(test)]
+mod knife_tests {
+    use super::*;
+    use crate::{Firmware, FourthAxis};
+    use powerwhittle_core::document::Job;
+
+    const FLAT: &str = "PowerWhittle grblHAL Knife C Arcs (mm) (*.nc)";
+    const PLAIN: &str = "PowerWhittle GRBL Arcs (mm) (*.nc)";
+
+    fn knife_machine(firmware: Firmware) -> Machine {
+        let mut m = Machine {
+            name: "Cutter".into(),
+            posts: vec![PLAIN.into(), FLAT.into()],
+            firmware: Some(firmware),
+            ..Machine::default()
+        };
+        m.set_fourth_axis(FourthAxis::Knife);
+        m.knife_axis.blade_zero = 90.0;
+        m
+    }
+
+    #[test]
+    fn a_knife_post_is_told_the_machines_blade_zero_and_direction() {
+        let m = knife_machine(Firmware::GrblHal);
+        let post = post_for(Some(&m), &Job::default(), &Library::new(None), Some(FLAT)).unwrap();
+        assert!(format!("{post:?}").contains("blade_zero: 90.0"), "{post:?}");
+        // on standard GRBL there is no knife axis to tell
+        let m = knife_machine(Firmware::Grbl);
+        let post = post_for(Some(&m), &Job::default(), &Library::new(None), Some(FLAT)).unwrap();
+        assert!(
+            !format!("{post:?}").contains("blade_zero: 90.0"),
+            "{post:?}"
+        );
+    }
+
+    #[test]
+    fn knife_posts_are_offered_only_on_a_machine_with_a_knife_axis() {
+        let lib = Library::new(None);
+        let job = Job::default();
+        let m = knife_machine(Firmware::FluidNc);
+        assert_eq!(post_choices(Some(&m), &job, &lib), [PLAIN, FLAT]);
+        let mut none = m.clone();
+        none.set_fourth_axis(FourthAxis::None);
+        assert_eq!(post_choices(Some(&none), &job, &lib), [PLAIN]);
     }
 }
