@@ -769,6 +769,9 @@ pub(crate) struct CutCraftApp {
     /// lists that show only what fits the machine; read again once Post-Processor
     /// Management closes, where it is corrected.
     post_caps: std::cell::OnceCell<powerwhittle_machines::CapabilityDb>,
+    /// Save Toolpaths' Show all posts: the machine's posts that don't fit it offered too, there
+    /// and in Immediate Output; off again each time Save Toolpaths closes.
+    all_posts: std::cell::Cell<bool>,
     /// The open Machine Configuration Management and Post-Processor Management windows.
     machine_window: Option<powerwhittle_machines::MachineManager>,
     /// First-time setup's questions, while they are shown.

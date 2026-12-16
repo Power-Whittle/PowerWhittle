@@ -322,6 +322,17 @@ impl Filter {
         self.fit.as_ref().filter(|_| !self.show_all)
     }
 
+    /// Ticks or unticks **Show all posts**. Ticked, every controller's posts and both 4th
+    /// axes' show, as the units and moves tick boxes allow, to narrow down by hand.
+    pub fn set_show_all(&mut self, all: bool) {
+        self.show_all = all;
+        if all {
+            self.family = None;
+            self.rotary = true;
+            self.knife = true;
+        }
+    }
+
     /// Whether only the posts that fit the machine are shown.
     pub fn fits_machine(&self) -> bool {
         self.fitting().is_some()
@@ -404,12 +415,18 @@ impl Filter {
                 total = total
             ));
             if self.fit.is_some() {
-                ui.checkbox(&mut self.show_all, powerwhittle_i18n::t!("Show all posts"))
+                let mut all = self.show_all;
+                if ui
+                    .checkbox(&mut all, powerwhittle_i18n::t!("Show all posts"))
                     .on_hover_hint(powerwhittle_i18n::t!(
                         "Also posts for other controllers and other 4th axes, for an unusual \
                          setup. A post for another controller can stop your machine part-way \
                          through a job"
-                    ));
+                    ))
+                    .changed()
+                {
+                    self.set_show_all(all);
+                }
             } else if shown < total
                 && ui
                     .small_button(powerwhittle_i18n::t!("Show All"))

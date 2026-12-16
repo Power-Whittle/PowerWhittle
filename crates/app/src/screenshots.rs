@@ -196,7 +196,9 @@ const SCENES: &[Scene] = &[
         post_window(app, ctx, true);
         if let Some(w) = &mut app.post_window {
             let f = w.filter_mut();
-            (f.arcs, f.straight) = (false, false);
+            // the controller choice and 4th axis ticks show with Show all posts
+            f.set_show_all(true);
+            (f.arcs, f.straight, f.knife) = (false, false, false);
             f.family = Some(powerwhittle_machines::Family::Grbl);
         }
     }),

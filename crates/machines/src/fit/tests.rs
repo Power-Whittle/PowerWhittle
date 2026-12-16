@@ -186,3 +186,28 @@ fn save_toolpaths_offers_the_machines_posts_that_fit_but_never_drops_the_default
     );
     assert_eq!(fitting(None, all.clone(), None, &library, &db), all);
 }
+
+#[test]
+fn show_all_posts_shows_every_controllers_rotary_and_knife_posts_too() {
+    let mut f = Filter::for_machine(Some(&machine(false, FourthAxis::None)));
+    for file in [
+        "grbl_wrap_y_a_mm.pp",
+        "grblhal_knife_c_arcs_mm.pp",
+        "fluidnc_atc_mm.pp",
+    ] {
+        assert!(!f.shows("", &caps(file)), "{file}: doesn't fit");
+    }
+    f.set_show_all(true);
+    for file in [
+        "grbl_wrap_y_a_mm.pp",
+        "grblhal_knife_c_arcs_mm.pp",
+        "fluidnc_atc_mm.pp",
+    ] {
+        assert!(f.shows("", &caps(file)), "{file}: Show all posts");
+    }
+    f.set_show_all(false);
+    assert!(
+        !f.shows("", &caps("grbl_wrap_y_a_mm.pp")),
+        "off again: what fits"
+    );
+}

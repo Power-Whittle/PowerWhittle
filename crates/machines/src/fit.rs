@@ -53,18 +53,19 @@ impl Fit {
 
     /// What the list holds, for the line above it: "GRBL / grblHAL posts, Knife (C)".
     pub fn describe(&self) -> String {
-        let family = self.family.map_or("Every controller's", Family::label);
-        match self.fourth {
-            FourthAxis::None => format!("{family} posts"),
-            FourthAxis::Rotary | FourthAxis::Knife => {
-                format!("{family} posts, {}", self.fourth.label())
-            }
+        use powerwhittle_i18n::tr;
+        let axis = self.fourth.label();
+        match (self.family, self.fourth) {
+            (Some(f), FourthAxis::None) => tr!("machines-fit", controller = f.label()),
+            (Some(f), _) => tr!("machines-fit-axis", controller = f.label(), axis = axis),
+            (None, FourthAxis::None) => tr!("machines-fit-any"),
+            (None, _) => tr!("machines-fit-any-axis", axis = axis),
         }
     }
 }
 
 /// Of `names` (the machine's posts, as [`crate::post_choices`] gives them), those that fit
-/// `machine`, for Save Toolpaths and Immediate Output to offer; the machine's default and
+/// `machine`, for Save Toolpaths to offer; the machine's default and
 /// `keep` (the post already picked) are never taken away, nor a post no longer in the
 /// library (its own message says so when it is used). Every name with no machine.
 pub fn fitting(

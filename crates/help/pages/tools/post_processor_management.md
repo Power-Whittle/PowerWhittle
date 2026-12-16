@@ -51,7 +51,7 @@ If nothing is left, the list says so and how to see more: tick more filters or *
 posts** (with no machine, press **Show All**). The filters
 start afresh each time the window opens.
 
-![The same window with only Rotary (A) ticked and GRBL / grblHAL picked](pictures/post_processor_management/rotary.png)
+![The same window with Show all posts ticked, then only Rotary (A) ticked and GRBL / grblHAL picked](pictures/post_processor_management/rotary.png)
 
 The same filters sit at the top of **Add a post-processor** in **Machine ▸ Machine
 Configuration**, so you can find a post to add to a machine the same way: only the posts that

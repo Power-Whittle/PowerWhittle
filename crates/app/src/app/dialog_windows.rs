@@ -167,6 +167,9 @@ impl CutCraftApp {
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);
+        if self.save_form.is_none() {
+            self.all_posts.set(false);
+        }
         match asked {
             Some(Asked::Again) => self.check_again(),
             Some(Asked::GoTo(finding, place)) => {
@@ -195,9 +198,8 @@ impl CutCraftApp {
         plan: &Result<Vec<Vec<EntityId>>, String>,
     ) -> Option<usize> {
         use crate::files::SaveMode;
-        // Show all posts, kept while PowerWhittle runs
-        let all_id = ui.scope_id().with("save_toolpaths_all_posts");
-        let mut all_posts = ui.data(|d| d.get_temp::<bool>(all_id)).unwrap_or(false);
+        // Show all posts, off each time Save Toolpaths opens
+        let mut all_posts = self.all_posts.get();
         let choices = if all_posts {
             self.post_choices()
         } else {
@@ -245,7 +247,7 @@ impl CutCraftApp {
                 ))
                 .changed()
         {
-            ui.data_mut(|d| d.insert_temp(all_id, all_posts));
+            self.all_posts.set(all_posts);
         }
         ui.separator();
         ui.strong(tr!("views-toolpaths-to-save"));

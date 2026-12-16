@@ -134,6 +134,7 @@ impl CutCraftApp {
             machines_unsaved: false,
             posts: powerwhittle_machines::Library::new(None),
             post_caps: std::cell::OnceCell::new(),
+            all_posts: std::cell::Cell::new(false),
             machine_window: None,
             first_run: None,
             layout_question: None,
