@@ -2,6 +2,7 @@
 //! standing still in the material.
 
 use super::super::*;
+use super::MOST_TURN_PER_MM;
 use powerwhittle_core::geometry::Path;
 use powerwhittle_core::testing::{document_with, made_toolpath, square};
 use powerwhittle_core::toolpath::Toolpath;
@@ -50,6 +51,20 @@ fn circle() -> Path {
     Path::polyline(&points, true)
 }
 
+/// Two 45° bends a few ten-thousandths of a millimetre apart, as traced and imported vectors
+/// often have: together a sharp corner, though neither bend is sharp alone.
+fn tiny_kink() -> Path {
+    Path::polyline(
+        &[
+            Point::new(0.0, 20.0),
+            Point::new(10.0, 20.0),
+            Point::new(10.0003, 20.0003),
+            Point::new(10.0003, 30.0),
+        ],
+        false,
+    )
+}
+
 fn open_zigzag() -> Path {
     Path::polyline(
         &[
@@ -73,7 +88,7 @@ fn never_turns_standing_still(t: &Toolpath) {
         let lifted = w[0].to.z >= safe - 1e-9 && w[1].to.z >= safe - 1e-9;
         let across = w[0].to.truncate().distance(w[1].to.truncate());
         assert!(
-            lifted || turned < 1e-9 || across > 1e-6,
+            lifted || turned <= MOST_TURN_PER_MM * across + 1e-9,
             "move {} turns the blade {turned}° standing still at {}",
             i + 1,
             w[1].to
@@ -84,7 +99,15 @@ fn never_turns_standing_still(t: &Toolpath) {
 
 #[test]
 fn the_blade_never_turns_standing_still_in_the_material() {
-    let shapes = || vec![square(0.0, 0.0, 10.0), star(), circle(), open_zigzag()];
+    let shapes = || {
+        vec![
+            square(0.0, 0.0, 10.0),
+            star(),
+            circle(),
+            open_zigzag(),
+            tiny_kink(),
+        ]
+    };
     for corners in [
         SharpCorners::Undercut,
         SharpCorners::Overcut,
@@ -222,16 +245,19 @@ fn a_loop_turns_through_the_waste_without_lifting() {
 }
 
 #[test]
-fn a_loop_with_no_room_or_into_the_piece_lifts_and_overcuts_instead() {
-    // a hole: its waste is inside it, so a loop outside its corners would cut the piece
+fn a_loop_into_the_piece_undercuts_and_one_with_no_room_overcuts() {
+    // a hole: its waste is inside it, so a loop outside its corners would cut the piece, and
+    // so would an overcut: it stops short instead
     let p = knife(SharpCorners::Loop);
     let t = cut_in(vec![square(0.0, 0.0, 40.0), square(10.0, 10.0, 10.0)], &p);
-    let points = cutting(&t);
+    let hole_corner = Point::new(20.0, 10.0);
+    let nearest = cutting(&t)
+        .iter()
+        .map(|q| q.distance(hole_corner))
+        .fold(f64::INFINITY, f64::min);
     assert!(
-        points
-            .iter()
-            .any(|q| q.distance(Point::new(20.5, 10.0)) < 1e-9),
-        "the hole's corner overcut"
+        (nearest - 0.5).abs() < 1e-9,
+        "the hole's corner undercut: {nearest}"
     );
     // a line close by the corner leaves no room for the loop
     let wall = Path::polyline(&[Point::new(10.6, -5.0), Point::new(10.6, 15.0)], false);
@@ -293,7 +319,9 @@ fn g_code(t: Toolpath) -> Vec<String> {
         .find(|(file, _)| *file == "grblhal_knife_c_straight_mm.pp")
         .unwrap()
         .1;
-    let post = Post::parse(text).unwrap();
+    let post = Post::parse(text)
+        .unwrap()
+        .with_knife(powerwhittle_core::knife_axis::KnifeAxis::default());
     let mut doc = Document::default();
     let mut c = Change::builder(&doc);
     c.add_toolpath(t);
@@ -330,7 +358,8 @@ fn the_g_code_never_turns_c_standing_still_below_the_safe_height() {
         SharpCorners::Loop,
         SharpCorners::Round,
     ] {
-        let lines = g_code(cut(vec![star(), square(30.0, 0.0, 10.0)], &knife(corners)));
+        let shapes = vec![star(), square(30.0, 0.0, 10.0), tiny_kink()];
+        let lines = g_code(cut(shapes, &knife(corners)));
         let (mut at_x, mut at_y, mut at_z, mut at_c) = (None, None, None, None);
         let mut seen_c = false;
         for line in lines

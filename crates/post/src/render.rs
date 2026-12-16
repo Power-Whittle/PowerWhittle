@@ -336,6 +336,18 @@ impl Post {
                  set the job up as flat in Job Setup, or pick one of PowerWhittle's Rotary A posts"
             ));
         }
+        // made to turn its knife with the knife axis, but its angles were lost on the way:
+        // written as it is, it would cut with the blade facing wherever C was left
+        if let Some(t) = toolpaths.iter().find(|t| {
+            t.knife.is_empty()
+                && t.params.get("blade_turned_by").and_then(|v| v.as_str()) == Some("knife_axis")
+        }) {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, but it has no knife angles: \
+                 calculate it again before saving",
+                t.name
+            ));
+        }
         let Some(t) = toolpaths.iter().find(|t| !t.knife.is_empty()) else {
             return Ok(());
         };
@@ -354,6 +366,16 @@ impl Post {
             return Err(format!(
                 "\"{}\" turns its knife with the knife axis, and this post can't write it: pick \
                  one of PowerWhittle's Knife C posts, or set Blade turned by to Swivel",
+                t.name
+            ));
+        }
+        // which way the blade faces at C0 is the machine's to say: never guessed
+        if self.knife.is_none() {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, but the machine's knife axis isn't \
+                 set up: in Machine Configuration pick Knife (C) as its Fourth axis (firmware \
+                 grblHAL, FluidNC or Mach3/Mach4) and say which way the blade faces, or set \
+                 Blade turned by to Swivel",
                 t.name
             ));
         }

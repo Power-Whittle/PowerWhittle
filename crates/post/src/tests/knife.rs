@@ -153,7 +153,7 @@ fn arcs_carry_c_evenly_round_them() {
     knife.push(180.0);
     t.moves = moves;
     t.knife = knife;
-    let post = Post::parse(&post).unwrap();
+    let post = Post::parse(&post).unwrap().with_knife(KnifeAxis::default());
     let lines = render_with(
         &post,
         powerwhittle_core::document::Job::default(),
@@ -196,4 +196,47 @@ fn every_knife_c_post_writes_c_on_every_move_and_no_a() {
         count, 12,
         "grblHAL, FluidNC and Mach3 × arcs/straight × mm/inch"
     );
+}
+
+#[test]
+fn a_knife_post_never_told_the_machines_blade_refuses_to_guess() {
+    // no machine with a knife axis told it where the blade faces at C0
+    let post = Post::parse(&knife_post()).unwrap();
+    let mut doc = Document::default();
+    let mut c = Change::builder(&doc);
+    c.add_toolpath(knife_toolpath());
+    doc.apply(&c.finish()).unwrap();
+    let why = post
+        .can_write(&doc, &doc.toolpaths.values().collect::<Vec<_>>())
+        .unwrap_err();
+    assert!(why.contains("Fourth axis"), "{why}");
+    // toolpaths that don't turn the knife are written as they are
+    let plain = Post::parse(&knife_post()).unwrap();
+    assert!(
+        render_with(
+            &plain,
+            powerwhittle_core::document::Job::default(),
+            vec![toolpath("P", "T")]
+        )
+        .len()
+            > 3
+    );
+}
+
+#[test]
+fn a_knife_axis_toolpath_that_lost_its_angles_is_refused() {
+    let mut t = knife_toolpath();
+    t.params = serde_json::json!({ "blade_turned_by": "knife_axis" });
+    t.knife.clear();
+    let post = Post::parse(&knife_post())
+        .unwrap()
+        .with_knife(KnifeAxis::default());
+    let mut doc = Document::default();
+    let mut c = Change::builder(&doc);
+    c.add_toolpath(t);
+    doc.apply(&c.finish()).unwrap();
+    let why = post
+        .can_write(&doc, &doc.toolpaths.values().collect::<Vec<_>>())
+        .unwrap_err();
+    assert!(why.contains("calculate it again"), "{why}");
 }

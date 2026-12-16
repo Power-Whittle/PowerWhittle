@@ -487,6 +487,11 @@ impl CutCraftApp {
                 self.deep_cut_warning(ui.ctx());
             }
             "trace_bitmap" => self.trace_form(ui),
+            "drag_knife_toolpath" => {
+                if let Some(form) = &self.form {
+                    super::knife_form::corner_note(ui, &form.params);
+                }
+            }
             "sculpt" => {
                 let (load, round) = ui
                     .horizontal(|ui| {

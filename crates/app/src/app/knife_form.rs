@@ -3,6 +3,7 @@
 //! axis never show together), and a new Drag Knife on such a machine turns its blade with it.
 
 use super::{CutCraftApp, OpenForm};
+use eframe::egui;
 use serde_json::Value;
 
 /// The Drag Knife toolpath's command id.
@@ -27,6 +28,32 @@ impl CutCraftApp {
         if command == DRAG_KNIFE && self.knife_axis_offered() {
             params[TURNED_BY] = Value::from("knife_axis");
         }
+    }
+}
+
+/// Under Drag Knife's settings, with the knife axis: what the sharp corner choice leaves to
+/// do, said where it is picked (an overcut needs the sheet held down).
+pub(super) fn corner_note(ui: &mut egui::Ui, params: &Value) {
+    if params.get(TURNED_BY).and_then(Value::as_str) != Some("knife_axis") {
+        return;
+    }
+    match params.get("sharp_corners").and_then(Value::as_str) {
+        Some("overcut") => {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                powerwhittle_i18n::t!(
+                    "Overcut cuts pieces free at their corners, so they can move under the knife: \
+                     hold the sheet down with a vacuum table or clamps"
+                ),
+            );
+        }
+        Some("undercut") | None => {
+            ui.weak(powerwhittle_i18n::t!(
+                "Sharp corners are left joined by the overshoot, so pieces stay put: cut \
+                 them free with a craft knife once the job is done"
+            ));
+        }
+        _ => {}
     }
 }
 

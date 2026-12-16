@@ -47,8 +47,9 @@ pub enum SharpCorners {
     #[schemars(title = "Lift and turn, overcut")]
     Overcut,
     /// Carry on past the corner and loop round through the waste, turning the blade as it
-    /// goes, without lifting. Where there is no room for the loop, or it would cut into the
-    /// piece, it lifts and overcuts instead
+    /// goes, without lifting. Where there is no room for the loop, it lifts and overcuts
+    /// instead; where the loop would cut into the piece (a hole's corners, an inside corner),
+    /// it lifts and undercuts
     #[schemars(title = "Loop outside")]
     Loop,
     /// Round the corner off with the corner radius, turning the blade as it goes: the

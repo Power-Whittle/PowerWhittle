@@ -19,8 +19,29 @@ use powerwhittle_core::{Change, CommandError};
 /// so curves made of short spans turn smoothly all along).
 const BLEND: f64 = 1.0;
 
+/// The fastest the blade turns in the material, degrees per millimetre it moves: a bend that
+/// would turn it faster is a sharp corner, however gentle its angle (90° over less than 0.9 mm
+/// is as good as turning standing still).
+pub(crate) const MOST_TURN_PER_MM: f64 = 100.0;
+
+/// Spans shorter than this, mm, are merged into their neighbours before the bends are judged:
+/// traced and imported vectors are full of them, and a sharp corner split over several tiny
+/// spans must still count as one.
+const SHORTEST_SPAN: f64 = 0.05;
+
 /// Degrees per straight move round a loop or a rounded corner, at most.
 const ARC_STEP: f64 = 5.0;
+
+/// What became of a loop at a sharp corner.
+enum Looped {
+    /// Its path, from on past the corner round to behind it on the next edge.
+    Round(Vec<Point>),
+    /// No room: it would come within the overshoot gap of a vector, or the corner is too
+    /// tight. Lifted and overcut instead.
+    NoRoom,
+    /// It would cut into the piece (inside a closed vector). Stopped short instead.
+    IntoPiece,
+}
 
 /// What a pass needs besides the settings.
 pub(crate) struct Knife<'a> {
@@ -105,7 +126,7 @@ impl Params {
         if self.sharp_corners == SharpCorners::Round {
             ring = self.rounded(&ring);
         }
-        ring.dedup_by(|a, b| a.distance(*b) < 1e-9);
+        let ring = merged(&ring);
         if ring.len() < 2 {
             return;
         }
@@ -117,10 +138,17 @@ impl Params {
             let (back, v, ahead) = (ring[i - 1], ring[i], ring[i + 1]);
             let (din, dout) = (dir(back, v), dir(v, ahead));
             let turn = din.angle_to(dout);
-            if turn.abs() <= sharp {
+            if turn.abs() <= sharp && turns_moving(back, v, ahead, turn) {
                 run.push(v);
                 continue;
             }
+            let undercut = |run: &mut Vec<Point>, runs: &mut Vec<Vec<Point>>| {
+                let short_in = over.min(0.45 * back.distance(v));
+                let short_out = over.min(0.45 * v.distance(ahead));
+                run.push(v - short_in * din);
+                runs.push(std::mem::take(run));
+                run.push(v + short_out * dout);
+            };
             let lifted_over = |run: &mut Vec<Point>, runs: &mut Vec<Vec<Point>>| {
                 run.push(v + room(k.spans, v, din, over) * din);
                 runs.push(std::mem::take(run));
@@ -129,21 +157,17 @@ impl Params {
             match self.sharp_corners {
                 SharpCorners::Overcut => lifted_over(&mut run, &mut runs),
                 SharpCorners::Loop => match self.loop_at(v, din, dout, turn, k) {
-                    Some(path) => {
+                    Looped::Round(path) => {
                         run.push(v);
                         run.extend(path);
                         run.push(v);
                     }
-                    None => lifted_over(&mut run, &mut runs),
+                    Looped::NoRoom => lifted_over(&mut run, &mut runs),
+                    // an overcut there would slit the piece too: stop short instead
+                    Looped::IntoPiece => undercut(&mut run, &mut runs),
                 },
                 // Undercut, and a corner rounding could not take
-                SharpCorners::Undercut | SharpCorners::Round => {
-                    let short_in = over.min(0.45 * back.distance(v));
-                    let short_out = over.min(0.45 * v.distance(ahead));
-                    run.push(v - short_in * din);
-                    runs.push(std::mem::take(&mut run));
-                    run.push(v + short_out * dout);
-                }
+                SharpCorners::Undercut | SharpCorners::Round => undercut(&mut run, &mut runs),
             }
         }
         let end = ring[ring.len() - 1];
@@ -164,30 +188,25 @@ impl Params {
 
     /// A loop through the waste at the sharp corner `v` (turning `turn` radians from `din` to
     /// `dout`): on past the corner, round a circle of the corner radius turning the other way,
-    /// and back onto the next edge behind the corner. `None` where it would cut into the piece
-    /// or come within the overshoot gap of another vector, or the corner is too tight to loop.
-    fn loop_at(
-        &self,
-        v: Point,
-        din: Point,
-        dout: Point,
-        turn: f64,
-        k: &Knife,
-    ) -> Option<Vec<Point>> {
+    /// and back onto the next edge behind the corner; or why not ([`Looped`]).
+    fn loop_at(&self, v: Point, din: Point, dout: Point, turn: f64, k: &Knife) -> Looped {
         let r = self.corner_radius;
         let opening = std::f64::consts::PI - turn.abs();
-        if r <= 0.0 || opening < 1e-3 {
-            return None;
+        // round a loop of steps this small the blade would turn too fast to count as moving
+        // (its steps turn one radian per radius of travel: 57.3° per mm on a 1 mm loop)
+        let step_turn = 1f64.to_degrees();
+        if r <= 0.0 || opening < 1e-3 || step_turn / r > MOST_TURN_PER_MM {
+            return Looped::NoRoom;
         }
         let along = r / (opening / 2.0).tan();
         if along > 10.0 * r {
-            return None;
+            return Looped::NoRoom;
         }
         let (p1, p2) = (v + along * din, v - along * dout);
         let side = -turn.signum();
         let centre = p1 + side * r * left(din);
         if inside(k.rings, centre) {
-            return None;
+            return Looped::IntoPiece;
         }
         let sweep = side * (std::f64::consts::TAU - turn.abs());
         let mut path = vec![p1];
@@ -201,7 +220,11 @@ impl Params {
             length < 1e-9 || room(k.spans, a, dir(a, b), length) >= length - 1e-9
         };
         let round_clear = path.windows(2).all(|w| clear(w[0], w[1]));
-        (clear(v, p1) && round_clear && clear(v, p2)).then_some(path)
+        if clear(v, p1) && round_clear && clear(v, p2) {
+            Looped::Round(path)
+        } else {
+            Looped::NoRoom
+        }
     }
 
     /// `ring` with each sharp corner rounded off with the corner radius (smaller where its
@@ -307,6 +330,32 @@ fn cut_run(run: &[Point], knife: &Knife, out: &mut Cut) {
     out.push(MoveKind::Rapid, end, knife.safe, last);
 }
 
+/// `ring` with spans shorter than [`SHORTEST_SPAN`] merged away, its first and last points
+/// kept.
+fn merged(ring: &[Point]) -> Vec<Point> {
+    let mut out: Vec<Point> = vec![ring[0]];
+    for &p in &ring[1..] {
+        if out[out.len() - 1].distance(p) >= SHORTEST_SPAN {
+            out.push(p);
+        }
+    }
+    let last = ring[ring.len() - 1];
+    if out[out.len() - 1] != last {
+        if out.len() > 1 {
+            out.pop();
+        }
+        out.push(last);
+    }
+    out
+}
+
+/// Whether the bend at `v` (from `back`, on to `ahead`, turning `turn` radians) turns the
+/// blade slowly enough while it moves: over the stretch either side that
+/// [`cut_run`] turns it on, no faster than [`MOST_TURN_PER_MM`].
+fn turns_moving(back: Point, v: Point, ahead: Point, turn: f64) -> bool {
+    let travel = BLEND.min(back.distance(v) / 2.0) + BLEND.min(v.distance(ahead) / 2.0);
+    turn.abs().to_degrees() <= MOST_TURN_PER_MM * travel
+}
 /// The whole toolpath with the knife axis: each selected vector in its passes, each pass
 /// from above (`top`, `safe`: the heights), every heading kept with its move.
 pub(crate) fn run(
