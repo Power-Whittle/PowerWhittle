@@ -71,7 +71,7 @@ pub(super) fn posts_section(
                 .show_ui(ui, |ui| {
                     // each opening starts afresh from the machine
                     if !*was_open {
-                        *filter = Filter::starting(Some(machine));
+                        *filter = Filter::for_machine(Some(machine));
                     }
                     let shown: Vec<(Entry, Capabilities)> = unused
                         .iter()
@@ -81,7 +81,7 @@ pub(super) fn posts_section(
                     filter.ui(ui, shown.len(), unused.len());
                     ui.separator();
                     if shown.is_empty() {
-                        ui.weak(powerwhittle_i18n::t!(NONE_SHOWN));
+                        ui.weak(none_shown(filter));
                     }
                     for (title, group) in groups(&shown) {
                         ui.strong(title);
@@ -313,6 +313,20 @@ pub(super) fn corrector(
 pub(super) const NONE_SHOWN: &str =
     "No post-processor matches these filters: tick more of them, or press Show All";
 
+/// What they say when none fits the machine: how to see more.
+pub(super) const NONE_FIT: &str = "No post-processor for this machine matches these filters: tick \
+     more of them, tick Show all posts, or check its Firmware and Fourth axis in Machine \
+     Configuration";
+
+/// What a list showing nothing says, as `filter` leaves it.
+fn none_shown(filter: &Filter) -> String {
+    if filter.fits_machine() {
+        powerwhittle_i18n::t!(NONE_FIT)
+    } else {
+        powerwhittle_i18n::t!(NONE_SHOWN)
+    }
+}
+
 /// A custom post being edited: its file, the text as last saved, and as it is now.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Editing {
@@ -420,7 +434,7 @@ impl PostManager {
     /// rotary posts only when it has a 4th axis).
     pub fn for_machine(machine: Option<&Machine>) -> Self {
         Self {
-            filter: Filter::starting(machine),
+            filter: Filter::for_machine(machine),
             ..Self::default()
         }
     }
@@ -537,7 +551,7 @@ impl PostManager {
             .auto_shrink(false)
             .show(ui, |ui| {
                 if shown.is_empty() {
-                    ui.weak(powerwhittle_i18n::t!(NONE_SHOWN));
+                    ui.weak(none_shown(&self.filter));
                 }
                 // one grid for every group, so the columns line up down the whole list
                 egui::Grid::new("post_rows")

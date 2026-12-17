@@ -40,6 +40,7 @@ mod moving;
 mod node_drags;
 mod node_edit_on_click;
 mod nodes_and_text;
+mod posts_that_fit;
 mod previews;
 mod reference_choice;
 mod ribbon;
