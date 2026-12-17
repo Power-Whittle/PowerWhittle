@@ -110,8 +110,8 @@ impl Frame {
         slope
     }
 
-    /// One pass of the filter, its taps `spread` pixels apart, rows shared out between the
-    /// processor's threads.
+    /// One pass of the filter, its taps `spread` pixels apart, bands of rows shared out between
+    /// the calculation threads.
     fn pass(
         &self,
         light: &[[f32; 3]],
@@ -119,21 +119,12 @@ impl Frame {
         deviation: &[f32],
         spread: usize,
     ) -> Vec<[f32; 3]> {
-        let (w, h) = (self.width, self.height);
-        let mut out = vec![[0.0; 3]; w * h];
-        let threads = std::thread::available_parallelism()
-            .map_or(1, std::num::NonZero::get)
-            .div_ceil(2)
-            .clamp(1, h.max(1));
-        let rows = h.div_ceil(threads).max(1);
-        std::thread::scope(|scope| {
-            for (band, chunk) in out.chunks_mut(rows * w).enumerate() {
-                scope.spawn(move || {
-                    for (k, px) in chunk.iter_mut().enumerate() {
-                        let i = band * rows * w + k;
-                        *px = self.tap(light, slope, deviation, spread, i);
-                    }
-                });
+        let w = self.width;
+        let mut out = vec![[0.0; 3]; w * self.height];
+        // on the calculation threads, so it keeps to Options' processor limit
+        powerwhittle_core::work::by_rows(&mut out, w, |first, band| {
+            for (k, px) in band.iter_mut().enumerate() {
+                *px = self.tap(light, slope, deviation, spread, first * w + k);
             }
         });
         out

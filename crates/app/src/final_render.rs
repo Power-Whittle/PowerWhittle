@@ -100,7 +100,7 @@ impl Render {
         );
         let (told, stopping, cancelling) =
             (Arc::clone(&state), Arc::clone(&stop), Arc::clone(&cancel));
-        std::thread::spawn(move || {
+        let thread = powerwhittle_core::work::background("final rendering", move || {
             let what = format!(
                 "Final Rendering {} x {}, {:?}, {:?}",
                 job.width, job.height, job.quality, job.scene.stock
@@ -146,6 +146,13 @@ impl Render {
             }
             s.over = true;
         });
+        if let Err(e) = thread {
+            log::error!("Final Rendering could not start: {e}");
+            let mut s = state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            (s.failed, s.over) = (Some(Failure::Lost(e.to_string())), true);
+        }
         Self {
             state,
             stop,

@@ -428,12 +428,14 @@ fn size(ui: &mut egui::Ui, size: &mut Size) {
         }
         if let Size::Custom(w, h) = size {
             for (side, key) in [(w, "final-rendering-width"), (h, "final-rendering-height")] {
-                ui.label(tr!(key));
+                let name = tr!(key);
+                ui.label(&name);
                 ui.add(
-                    egui::DragValue::new(side)
+                    powerwhittle_bug_report::number::Number::new(side)
                         .range(SIDES)
                         .speed(4.0)
-                        .suffix(" px"),
+                        .suffix(" px")
+                        .name(name),
                 );
             }
         }

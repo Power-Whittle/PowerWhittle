@@ -6281,6 +6281,7 @@ dependencies = [
  "glam",
  "naga",
  "png 0.18.1",
+ "powerwhittle-core",
 ]
 
 [[package]]

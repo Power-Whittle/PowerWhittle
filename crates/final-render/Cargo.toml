@@ -8,6 +8,8 @@ license-file.workspace = true
 
 [dependencies]
 glam.workspace = true
+# the calculation threads, kept to Options' processor limit
+powerwhittle-core.workspace = true
 # the saved picture: RGBA, straight alpha
 png = "0.18"
 
