@@ -36,6 +36,7 @@ mod display;
 mod error_messages;
 mod file_filters;
 mod files;
+mod final_render;
 mod flyout;
 mod form;
 mod form_sets;

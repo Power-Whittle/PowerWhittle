@@ -385,6 +385,13 @@ impl CutCraftApp {
         {
             self.show_vectors_3d(!vectors);
         }
+        if ui
+            .small_button(tr!("final-rendering-button"))
+            .on_hover_text(tr!("final-rendering-button.tooltip"))
+            .clicked()
+        {
+            self.invoke(ui.ctx(), "final_rendering");
+        }
         self.auto_rotate_buttons(ui);
     }
 
@@ -793,6 +800,28 @@ impl CutCraftApp {
         if let Some(material) = &self.preview.material {
             return self.painted(view3d::on_sheet(material, self.doc.job.area(), most));
         }
+        self.fine_model()
+    }
+
+    /// `surface` (the model alone) painted in the components' own colours (Solid Color),
+    /// where the model is theirs: as a preview paints the toolpaths' colours.
+    pub(in super::super) fn components_painted(&self, surface: &mut Material) {
+        let doc = &self.doc;
+        let paint: Vec<u32> = (0..surface.rows)
+            .flat_map(|r| (0..surface.columns).map(move |c| (c, r)))
+            .map(|(c, r)| {
+                powerwhittle_core::component::colour_at(doc, surface.centre(c, r))
+                    .map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b]))
+            })
+            .collect();
+        if paint.iter().any(|&p| p != 0) {
+            surface.paint = paint;
+        }
+    }
+
+    /// The model's shape (no preview), at its own detail up to Options' detail when still.
+    pub(in super::super) fn fine_model(&mut self) -> Material {
+        let most = self.options.performance.still_cells();
         let job = &self.doc.job;
         #[expect(
             clippy::cast_possible_truncation,
@@ -878,17 +907,7 @@ impl CutCraftApp {
         // the components' own colours (Solid Color), where the model is theirs: painted as a
         // preview paints the toolpaths' colours
         if solid {
-            let doc = &self.doc;
-            let paint: Vec<u32> = (0..surface.rows)
-                .flat_map(|r| (0..surface.columns).map(move |c| (c, r)))
-                .map(|(c, r)| {
-                    powerwhittle_core::component::colour_at(doc, surface.centre(c, r))
-                        .map_or(0, |[r, g, b]| u32::from_be_bytes([1, r, g, b]))
-                })
-                .collect();
-            if paint.iter().any(|&p| p != 0) {
-                surface.paint = paint;
-            }
+            self.components_painted(&mut surface);
         }
         // the fine surface alone stands for every detail coarser than it; a quick one made
         // while dragging is kept as the detail it was asked for

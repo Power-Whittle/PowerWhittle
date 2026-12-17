@@ -450,6 +450,7 @@ impl CutCraftApp {
         self.snap_options_window(ctx);
         self.job_sheet_window(ctx);
         self.cut_list_window(ctx);
+        self.final_rendering_window(ctx);
         self.part_labels_window(ctx);
         self.clearing_window(ctx);
         self.stl_window(ctx);

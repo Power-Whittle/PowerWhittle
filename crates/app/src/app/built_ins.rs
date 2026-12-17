@@ -391,6 +391,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("save_shaded_image", "Save Shaded Image", "Save Shaded Image: saves a picture of the 3D view, to show what the finished piece will look like")
         .when(|a| a.preview.material.is_some() || a.player.playback.is_some() || !a.doc.components.is_empty(), "actions-why-preview-or-model")
         .run(CutCraftApp::save_shaded_image_picked),
+    act("final_rendering", "Final Rendering", "Final Rendering: makes a lifelike picture of the finished piece, with soft shadows and real wood, to save and share").icon("view/final_rendering.png").window()
+        .run(|a, _| a.open_final_rendering()),
     act("edit_object", "Edit Object", "Edit Object: opens the selected object in the tool that made it, with its settings, to change them").keys("E")
         .when(|a| a.object_to_edit().is_some() || a.shape_to_edit(), "actions-why-select-shape")
         .run(CutCraftApp::edit_object),

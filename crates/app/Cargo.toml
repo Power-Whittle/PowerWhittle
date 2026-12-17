@@ -18,6 +18,7 @@ keyring = { version = "3.6", features = ["apple-native", "windows-native", "asyn
 powerwhittle-vtdb = { path = "../vtdb" }
 powerwhittle-tool-database = { path = "../tool-database" }
 powerwhittle-bug-report = { path = "../bug-report" }
+powerwhittle-final-render = { path = "../final-render" }
 # Help ▸ Check for Updates
 powerwhittle-help.workspace = true
 powerwhittle-modules.workspace = true

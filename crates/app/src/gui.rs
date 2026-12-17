@@ -690,6 +690,9 @@ impl MenuSystem {
             MenuItem::with_action("Copy to Other Side", "copy_to_other_side")
                 .enabled(doc.job.double_sided.is_some()),
             move_to,
+            MenuItem::separator(),
+            // a lifelike picture of the piece as the view shows it
+            MenuItem::with_action("Final Rendering…", "final_rendering"),
         ]);
         menu
     }

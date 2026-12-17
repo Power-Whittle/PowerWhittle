@@ -280,6 +280,9 @@ impl CutCraftApp {
         start: Material,
         then: impl FnOnce(&mut Self) + 'static,
     ) {
+        // what the preview is cut from, taken now: a toolpath changed while it cuts leaves
+        // it out of date
+        let stamp = self.preview_stamp(ids);
         let source = self.preview_source();
         let cuts: Vec<(u32, powerwhittle_core::toolpath::Toolpath)> = ids
             .iter()
@@ -340,6 +343,7 @@ impl CutCraftApp {
                 let fine_bit =
                     crate::display::fine_bit_note(&tools, material.cell, app.display.detail);
                 app.preview.material = Some(material);
+                app.preview.stamp = Some(stamp);
                 app.player.kept = None;
                 app.preview_changed();
                 if app.display.auto_open_3d {

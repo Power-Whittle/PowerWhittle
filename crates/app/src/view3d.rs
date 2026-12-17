@@ -9,6 +9,7 @@ pub mod gpu;
 pub mod tiles;
 pub use cube::*;
 mod mesh;
+pub mod render_view;
 mod turns;
 mod wrap;
 pub use mesh::*;

@@ -363,6 +363,7 @@ tooltip-preview-all-toolpaths = Preview All Toolpaths: shows every toolpath cutt
 tooltip-preview-visible-toolpaths = Preview Visible Toolpaths: shows the toolpaths ticked in the Toolpath List cutting the material in the 3D view
 tooltip-undo-last-preview = Undo Last Preview: goes back to the preview as it was before the last Preview or Reset Preview, once, turned over to the side the job is on now
 tooltip-save-shaded-image = Save Shaded Image: saves a picture of the 3D view, to show what the finished piece will look like
+tooltip-final-rendering = Final Rendering: makes a lifelike picture of the finished piece, with soft shadows and real wood, to save and share
 tooltip-edit-object = Edit Object: opens the selected object in the tool that made it, with its settings, to change them
 tooltip-cut-list-optimizer = Cut List Optimizer: plans how your pieces come out of sheets and boards, on the table saw and on the CNC
 tooltip-job-sheet-editor = Job Sheet Editor: chooses what the printed job sheet shows: the job, its bits and its toolpaths

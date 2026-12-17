@@ -39,7 +39,7 @@ impl CutCraftApp {
     }
 
     /// Cuts `ids` in order into fresh material, as one preview to undo, then `then`.
-    pub(super) fn preview_fresh(
+    pub(in super::super) fn preview_fresh(
         &mut self,
         ids: &[EntityId],
         then: impl FnOnce(&mut Self) + 'static,
@@ -183,7 +183,7 @@ impl CutCraftApp {
 
     /// A double-sided job's other side previewed too (its shown toolpaths, or all), cut
     /// into the material's other side, which the 3D view shows as its underside.
-    pub(super) fn preview_other_side(&mut self, visible_only: bool) {
+    pub(in super::super) fn preview_other_side(&mut self, visible_only: bool) {
         if self.doc.job.double_sided.is_none() || self.doc.other_side.toolpaths.is_empty() {
             return;
         }

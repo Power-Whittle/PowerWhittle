@@ -1,0 +1,19 @@
+[package]
+publish.workspace = true
+name = "powerwhittle-final-render"
+description = "Final Rendering's own maths: the carved height grid as a max-height pyramid and the ray-march through it, the path tracer's shader and its settings, the warm-up's noise measure, the edge-keeping clean-up and the PNG"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+
+[dependencies]
+glam.workspace = true
+# the saved picture: RGBA, straight alpha
+png = "0.18"
+
+[dev-dependencies]
+# checks the path tracer's shader as the card would (the version wgpu uses)
+naga = { version = "30", features = ["wgsl-in"] }
+
+[lints]
+workspace = true

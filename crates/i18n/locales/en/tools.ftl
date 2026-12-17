@@ -317,6 +317,7 @@ tools-preview-all-toolpaths = Preview All Toolpaths
 tools-preview-visible-toolpaths = Preview Visible Toolpaths
 tools-undo-last-preview = Undo Last Preview
 tools-save-shaded-image = Save Shaded Image
+tools-final-rendering = Final Rendering
 tools-edit-object = Edit Object
 tools-cut-list-optimizer = Cut List Optimizer
 tools-job-sheet-editor = Job Sheet Editor

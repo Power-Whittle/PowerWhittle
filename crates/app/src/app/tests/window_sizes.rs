@@ -166,6 +166,9 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/entry.rs", "entry_window", |h| {
         form_window(h, "profile_toolpath", FormTab::Movement, "edit_entry");
     }),
+    window!("app/src/app/final_rendering.rs", "final_rendering", |h| {
+        h.invoke("final_rendering");
+    }),
     window!("app/src/app/first_run/wizard.rs", "first_run", |h| {
         h.invoke("first_run_setup");
     }),
