@@ -39,6 +39,7 @@ fn preview() -> Playback {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     Playback::new(Material::new(&job, 100), &[&toolpath], 60.0)
 }

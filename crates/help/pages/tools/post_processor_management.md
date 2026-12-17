@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-16
 see-also: save_toolpaths, check_tool_changer, job_setup, rotary_firmware
 ---
 
@@ -26,6 +26,10 @@ the top of **Machine ▸ Post-Processor Management** narrow the list to the ones
      that matches which way the rotary lies on your bed. **G93** at a name's end means its
      feeds are in inverse time. Standard GRBL has no A axis, so GRBL's rotary posts are named
      **grblHAL** (see [The 4th axis and your firmware](help:rotary_firmware)).
+   - **Knife (C)**: for a tangential knife turned by a knife axis. C is written in degrees.
+     These posts are named **Knife C Arcs** or **Knife C Straight**; they show already ticked
+     on a machine whose Fourth axis is Knife (C). Standard GRBL has no C axis, so there are
+     none for it (see [Drag Knife](help:drag_knife_toolpath)).
 3. Pick your controller in **Any controller** to see only its posts, or type part of a name
    in **Search posts…**.
 4. The posts are grouped: **Installed by you** first, then PowerWhittle's own under their

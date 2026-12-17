@@ -22,6 +22,7 @@ fn pocket(params: Value) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

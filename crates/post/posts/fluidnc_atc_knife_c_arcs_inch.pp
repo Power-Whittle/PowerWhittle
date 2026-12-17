@@ -1,0 +1,110 @@
++ PowerWhittle's post for FluidNC with an automatic tool changer (M6), inches.
++ Arcs: G2 / G3 with I J from the arc's start.
++ Knife C: a tangential knife, its blade turned by a C axis to face the way it cuts.
++ C is written in degrees and turns evenly along each move and arc.
++ Needs a C axis, added in FluidNC's config file.
++ Made from this controller's Arcs post: change the two together.
+
++ History
++ Who        When       What
++ ========== ========== ==========================================
++ PowerWhittle  2026-10-24 First version: automatic tool changer
++ PowerWhittle  2026-10-27 Arcs; inch and straight-line variants
++ PowerWhittle  2026-10-31 Dwell written as G4
++ PowerWhittle  2026-12-05 No spin-up wait: the controller's own (FluidNC spinup_ms)
++ PowerWhittle  2026-12-16 Knife C: the blade turned by a C axis
+
+POST_NAME = "PowerWhittle FluidNC ATC Knife C Arcs (inch) (*.nc)"
+FILE_EXTENSION = "nc"
+UNITS = "INCHES"
+LINE_ENDING = "[10]"
++ round brackets start G-code comments, so names use curly ones
+SUBSTITUTE = "({)}"
+KNIFE_AXIS = "C"
+
+VAR SPINDLE_SPEED = [S|A|S|1.0]
+VAR FEED_RATE = [F|C|F|1.2]
+VAR X_POSITION = [X|C|X|1.4]
+VAR Y_POSITION = [Y|C|Y|1.4]
+VAR Z_POSITION = [Z|C|Z|1.4]
+VAR KNIFE_ANGLE = [KNIFE|C|C|1.3]
+VAR ARC_CENTRE_I_INC_POSITION = [I|A|I|1.4]
+VAR ARC_CENTRE_J_INC_POSITION = [J|A|J|1.4]
+VAR X_HOME_POSITION = [XH|A|X|1.4]
+VAR Y_HOME_POSITION = [YH|A|Y|1.4]
+VAR Z_HOME_POSITION = [ZH|A|Z|1.4]
+VAR SAFE_Z_HEIGHT = [SAFEZ|A|Z|1.4]
+VAR TOOL_NUMBER = [T|A|T|1.0]
+VAR DWELL_TIME = [DWELL|A|P|1.2]
+
+begin HEADER
+"([TP_FILENAME])"
+"(Made by [PRODUCT] on [DATE] at [TIME])"
+"(Material: X [XLENGTH] Y [YLENGTH] Z [ZLENGTH], Z zero on the [Z_ORIGIN], XY zero at the [XY_ORIGIN])"
+"(Toolpaths:)"
+"( [TOOLPATHS_OUTPUT])"
+"(Tools:)"
+"( [TOOLS_USED])"
+"G94 G20 G17 G90"
+"G0 [ZH]"
+"G0 [XH] [YH]"
+"M6 [T]"
+"(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
+"[S] M3"
+
+begin INITIAL_RAPID_MOVE
+"G0 [X] [Y] [KNIFE]"
+"G0 [Z]"
+
+begin RAPID_MOVE
+"G0 [X] [Y] [KNIFE] [Z]"
+
+begin FIRST_FEED_MOVE
+"G1 [X] [Y] [KNIFE] [Z] [F]"
+
+begin FEED_MOVE
+"G1 [X] [Y] [KNIFE] [Z]"
+
++ arcs: centres relative to their start (I, J)
+begin FIRST_CW_ARC_MOVE
+"G2 [X] [Y] [KNIFE] [Z] [I] [J] [F]"
+
+begin CW_ARC_MOVE
+"G2 [X] [Y] [KNIFE] [Z] [I] [J]"
+
+begin FIRST_CCW_ARC_MOVE
+"G3 [X] [Y] [KNIFE] [Z] [I] [J] [F]"
+
+begin CCW_ARC_MOVE
+"G3 [X] [Y] [KNIFE] [Z] [I] [J]"
+
+begin FIRST_CW_HELICAL_ARC_MOVE
+"G2 [X] [Y] [KNIFE] [Z] [I] [J] [F]"
+
+begin CW_HELICAL_ARC_MOVE
+"G2 [X] [Y] [KNIFE] [Z] [I] [J]"
+
+begin FIRST_CCW_HELICAL_ARC_MOVE
+"G3 [X] [Y] [KNIFE] [Z] [I] [J] [F]"
+
+begin CCW_HELICAL_ARC_MOVE
+"G3 [X] [Y] [KNIFE] [Z] [I] [J]"
+
+begin DWELL_MOVE
+"G4 [DWELL]"
+
+begin TOOLCHANGE
+"G0 [SAFEZ]"
+"M5"
+"M6 [T]"
+"(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
+"[S] M3"
+
+begin NEW_SEGMENT
+"(Toolpath: [TOOLPATH_NAME], tool: [TOOLNAME])"
+
+begin FOOTER
+"G0 [ZH]"
+"M5"
+"G0 [XH] [YH]"
+"M30"

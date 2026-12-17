@@ -97,7 +97,14 @@ fn refuse_held_off(sources: &[&Toolpath]) -> Result<(), CommandError> {
             "{} holds the bit off the turning axis, so it can't be merged: leave it as it is, or hide it before merging",
             held.name
         ))),
-        None => Ok(()),
+        None => match sources.iter().find(|t| !t.knife.is_empty()) {
+            // the knife axis's headings go with its own moves, as places across do
+            Some(knife) => Err(CommandError::Failed(format!(
+                "{} turns its knife with the knife axis, so it can't be merged: leave it as it is, or hide it before merging",
+                knife.name
+            ))),
+            None => Ok(()),
+        },
     }
 }
 

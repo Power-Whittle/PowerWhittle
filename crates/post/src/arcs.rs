@@ -40,19 +40,32 @@ pub enum Piece {
     Arc(Arc),
 }
 
-/// The cuts from `from` through `points`, as lines and the arcs that replace runs of them.
-pub fn fit(from: DVec3, points: &[DVec3], limits: &Limits) -> Vec<Piece> {
+/// How far a value carried along an arc (a knife's heading, degrees) may stray from changing
+/// evenly round it.
+const CARRIED_TOLERANCE: f64 = 0.5;
+
+/// The cuts from `from` through `points`, as lines and the arcs that replace runs of them,
+/// each with the index in `points` it ends at. Points may carry a value each (`carried`: a
+/// knife's heading at `from`, then at each of `points`): an arc then replaces only lines
+/// along which the value changes evenly round it, as the controller turns it.
+pub fn fit_carrying(
+    from: DVec3,
+    points: &[DVec3],
+    carried: Option<&[f64]>,
+    limits: &Limits,
+) -> Vec<(Piece, usize)> {
     let mut all = Vec::with_capacity(points.len() + 1);
     all.push(from);
     all.extend_from_slice(points);
     let mut pieces = vec![];
     let mut i = 0;
     while i + 1 < all.len() {
-        if let Some((lines, arc)) = longest(&all[i..], limits) {
-            pieces.push(Piece::Arc(arc));
+        let values = carried.map(|c| &c[i..]);
+        if let Some((lines, arc)) = longest(&all[i..], values, limits) {
+            pieces.push((Piece::Arc(arc), i + lines - 1));
             i += lines;
         } else {
-            pieces.push(Piece::Line(all[i + 1]));
+            pieces.push((Piece::Line(all[i + 1]), i));
             i += 1;
         }
     }
@@ -60,11 +73,17 @@ pub fn fit(from: DVec3, points: &[DVec3], limits: &Limits) -> Vec<Piece> {
 }
 
 /// The most lines from the start of `points` that one arc replaces, and that arc.
-fn longest(points: &[DVec3], limits: &Limits) -> Option<(usize, Arc)> {
+fn longest(points: &[DVec3], carried: Option<&[f64]>, limits: &Limits) -> Option<(usize, Arc)> {
     let fits = |lines: usize| {
-        points
+        let arc = points
             .get(..=lines)
-            .and_then(|run| arc_through(run, limits))
+            .and_then(|run| arc_through(run, limits))?;
+        match carried {
+            Some(values) => {
+                evenly(&points[..=lines], values.get(..=lines)?, arc.centre).then_some(arc)
+            }
+            None => Some(arc),
+        }
     };
     // double until it misses, then halve the gap between the last fit and the miss
     let mut best = (FEWEST, fits(FEWEST)?);
@@ -129,6 +148,22 @@ fn arc_through(points: &[DVec3], limits: &Limits) -> Option<Arc> {
         to: last,
         centre,
         sweep,
+    })
+}
+
+/// Whether `values` (one at each of `points`) change evenly with the angle turned round
+/// `centre`, as a controller turns an axis along an arc.
+fn evenly(points: &[DVec3], values: &[f64], centre: DVec2) -> bool {
+    let turn = |w: &[DVec3]| (w[0].truncate() - centre).angle_to(w[1].truncate() - centre);
+    let sweep: f64 = points.windows(2).map(turn).sum();
+    let (first, last) = (values[0], values[values.len() - 1]);
+    if sweep.abs() < 1e-12 {
+        return false;
+    }
+    let mut turned = 0.0;
+    points.windows(2).zip(&values[1..]).all(|(w, &v)| {
+        turned += turn(w);
+        (v - (first + (last - first) * turned / sweep)).abs() <= CARRIED_TOLERANCE
     })
 }
 

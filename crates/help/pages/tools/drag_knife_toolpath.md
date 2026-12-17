@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-01
-see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
+reviewed: 2026-12-16
+see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath, rotary_firmware, save_toolpaths
 ---
 
 ## Steps
@@ -32,6 +32,26 @@ see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath
 7. The path follows each line, with small loops at the sharp points where the blade swivels round.
 
    ![Step 7](pictures/drag_knife_toolpath/step-7.png)
+
+## With a knife axis (C)
+
+A **tangential knife** is turned by a motor of its own, the machine's **knife axis (C)**, so the blade always faces along the cut instead of trailing behind. It cuts thicker card, leather, foam board and gasket sheet cleanly. To use one:
+
+1. In **Machine ▸ Machine Configuration**, pick **Knife (C)** as the machine's **Fourth axis** and say which way the blade faces at C0 (see [The 4th Axis and Your Firmware](help:rotary_firmware)). That also adds PowerWhittle's **Knife C** posts for the machine.
+2. Open **Drag Knife**. On that machine **Blade turned by** is already set to **Knife axis (C)**. Blade Offset, Swivel Pressure and the tolerance angle are hidden: a knife turned by C needs none of them, and the tip follows your lines exactly.
+3. Gentle bends and curves are cut in one go, C turning the blade as it moves. The blade never turns while it stands still in the material: that would tear it.
+4. Corners sharper than the **Sharp Corner Angle** are cut as **Sharp Corners** says:
+
+   ![Sharp Corners, left to right: lift and turn with an undercut, lift and turn with an overcut, a loop outside, and a rounded corner](pictures/drag_knife_toolpath/knife_axis_corners.svg)
+
+   - **Lift and turn, undercut** (the safe choice, picked for you): each cut stops the **Overshoot** short of the corner and the knife lifts out to turn. The pieces stay joined at their corners, so nothing moves while it cuts. Cut the corners free with a craft knife once the job is done.
+   - **Lift and turn, overcut**: each cut runs the Overshoot past the corner, so it comes out clean, but pieces cut free can move under the knife. Hold the sheet down with a vacuum table or clamps.
+   - **Loop outside**: the knife carries on past the corner and loops round through the waste without lifting, turning as it goes. Where there is no room for the loop it lifts and overcuts; where the loop would cut into the piece (the corners of a hole, an inside corner) it lifts and undercuts.
+   - **Round the corner**: the cut rounds the corner off with the **Corner Radius**, so the corner of the piece comes out slightly rounded.
+5. Press **Calculate**. Small arrow heads along the path in the 2D view show which way the blade faces.
+6. [Save the toolpath](help:save_toolpaths) through a **Knife C** post: other posts can't write C, and PowerWhittle says so rather than save a file that cuts with the blade facing the wrong way.
+
+The Sharp Corner Angle (60°) and the Overshoot (0.5 mm) are starting values. Try a test cut on a scrap of your material and change them to suit your knife and sheet.
 
 ## Good to know
 

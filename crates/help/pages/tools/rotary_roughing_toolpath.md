@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-16
 see-also: rotary_finishing_toolpath, rotary_locked_angles_toolpath, rotary_machining_toolpath, rotary_lathe_toolpath, rotary_firmware, job_setup, collisions, save_toolpaths, tool_database
 ---
 
@@ -11,7 +11,7 @@ The finish after it then has only a thin, even layer left to take off.
 
 1. Start a **rotary** job (see [Job Setup](help:job_setup)) and put the model in it.
 2. On the Toolpaths page, press **Rotary Roughing** (under 3D Toolpaths). It shows once
-   **4th axis** is ticked in Machine Configuration (see
+   the machine's **Fourth axis** is **Rotary (A)** in Machine Configuration (see
    [The 4th axis and your firmware](help:rotary_firmware)).
 3. Pick a square end mill: it clears the bulk quickest. Its **pass depth** (in the
    [Bit Library](help:tool_database)) is how deep each level goes, and its **stepover** how

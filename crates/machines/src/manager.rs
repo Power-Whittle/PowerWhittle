@@ -4,12 +4,13 @@
 
 use crate::capabilities::{Capabilities, CapabilityDb, Family, Filter, Moves};
 use crate::library::{Entry, Library, Source};
-use crate::machine::{Firmware, HandChanges, Machine, Machines, NO_A_AXIS};
+use crate::machine::{Firmware, HandChanges, Machine, Machines};
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_bug_report::number::Number;
 use std::path::PathBuf;
 mod drill_bank;
+mod fourth_axis;
 mod posts;
 mod setting;
 #[cfg(test)]
@@ -219,6 +220,7 @@ impl MachineManager {
             };
             details(ui, machine, library, &mut self.find_firmware);
             Setting::Rotary.drawn(ui, |ui| rotary(ui, machine));
+            fourth_axis::knife(ui, machine);
             limits(ui, machine);
             holder(ui, machine);
             Setting::ToolChanger.drawn(ui, |ui| {
@@ -379,30 +381,7 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     ui.radio_value(&mut machine.inches, true, powerwhittle_i18n::t!("inches"));
                 });
                 ui.end_row();
-                // standard GRBL has no A axis: no 4th axis to offer at all
-                if machine.firmware().has_a_axis() {
-                    ui.label(powerwhittle_i18n::t!("4th axis"));
-                    let mut ticked = machine.rotary;
-                    if ui
-                        .checkbox(
-                            &mut ticked,
-                            powerwhittle_i18n::t!("A, turning the material (rotary jobs)"),
-                        )
-                        .on_hover_hint(powerwhittle_i18n::t!(
-                            "Rotary jobs are saved through the machine's post that turns their \
-                             side into A; ticking this adds PowerWhittle's for its posts"
-                        ))
-                        .changed()
-                    {
-                        machine.rotary = ticked;
-                        if ticked {
-                            let names: Vec<String> =
-                                library.entries().into_iter().map(|e| e.name).collect();
-                            machine.add_rotary_posts(&names);
-                        }
-                    }
-                    ui.end_row();
-                }
+                fourth_axis::choice(ui, machine, library);
                 ui.label(powerwhittle_i18n::t!("Laser"));
                 ui.checkbox(&mut machine.laser, powerwhittle_i18n::t!("Laser fitted"))
                     .on_hover_hint(powerwhittle_i18n::t!(
@@ -411,19 +390,7 @@ fn details(ui: &mut egui::Ui, machine: &mut Machine, library: &Library, find_fir
                     ));
                 ui.end_row();
             });
-        // a 4th axis ticked before, that its firmware cannot drive (below the grid, so it
-        // wraps to the window)
-        if machine.rotary && !machine.firmware().has_a_axis() {
-            ui.horizontal_wrapped(|ui| {
-                ui.colored_label(
-                    ui.visuals().error_fg_color,
-                    format!("⚠ {}", powerwhittle_i18n::t!(NO_A_AXIS)),
-                );
-                if ui.link("Pick the firmware").clicked() {
-                    *find_firmware = true;
-                }
-            });
-        }
+        fourth_axis::notes(ui, machine, find_firmware);
     });
 }
 

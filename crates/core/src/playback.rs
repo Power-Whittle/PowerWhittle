@@ -421,6 +421,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         };
         (Material::new(&job, 100), toolpath)
     }

@@ -1,16 +1,17 @@
 ---
-reviewed: 2026-12-09
-see-also: post_processor_management, job_setup, save_toolpaths, check_rotary_setup, rotary_machining_toolpath
+reviewed: 2026-12-16
+see-also: post_processor_management, job_setup, save_toolpaths, check_rotary_setup, rotary_machining_toolpath, drag_knife_toolpath
 ---
 
 # The 4th Axis and Your Firmware
 
-A **4th axis** (A) is a rotary that turns the material while the bit cuts. Your machine can only
-use one if the **firmware** on its controller can drive a 4th motor together with X, Y and Z.
+A **4th axis** is a motor besides X, Y and Z: a rotary (A) that turns the material while the
+bit cuts, or a knife axis (C) that turns a tangential knife. PowerWhittle drives one at most, so
+a machine is X, Y and Z, plus A or C, never both. Your machine can only use one if the **firmware** on its controller can drive a 4th motor together with X, Y and Z.
 PowerWhittle asks which firmware you have, so it never writes a file your machine will refuse
 part-way through a job.
 
-| Firmware | A axis? |
+| Firmware | A or C axis? |
 |---|---|
 | **GRBL 1.1 (standard)**, the usual one on an Arduino board | No: X, Y and Z only. A line with an A in it stops the job with `error:20`. |
 | **grblHAL** | Yes, if its firmware was built with 4 or more axes. Set `$376` to make A rotary. |
@@ -20,18 +21,17 @@ part-way through a job.
 
 ## Setting it
 
-![Machine Configuration on standard GRBL: no 4th axis to tick](pictures/concepts/rotary_firmware.png)
-
 1. Open **Machine ▸ Machine Configuration** and pick your machine.
 2. Choose its **Firmware**. Until you choose, PowerWhittle reads it from the **Controller** box
    (for example "grblHAL" or "FluidNC"). If that names none, it takes **standard GRBL**,
    which has no A axis.
-3. Tick **4th axis**. On standard GRBL there is no **4th axis** to tick at all: standard GRBL
-   supports only 3 axes (X, Y and Z). For an A axis, use custom firmware or your controller's
-   own firmware, and choose it under **Firmware**.
+3. Set **Fourth axis** to **Rotary (A)** (or **Knife (C)**, below). On standard GRBL both are
+   greyed out: standard GRBL supports only 3 axes (X, Y and Z). Press **Why greyed out?** beside
+   the choice to see why, with a link to the Firmware choice. For a 4th axis, use custom
+   firmware or your controller's own firmware, and choose it under **Firmware**.
 4. Press **Apply**.
 
-Ticking **4th axis** adds PowerWhittle's rotary posts for your machine, named **Rotary A, cylinder
+Picking **Rotary (A)** adds PowerWhittle's rotary posts for your machine, named **Rotary A, cylinder
 along X** and **along Y**. GRBL's are named **grblHAL**, since standard GRBL can't run them.
 It also brings the rotary toolpaths (4-Axis Rotary Machining and Rotary Lathe) onto the
 Toolpaths page: they show only for a machine with a 4th axis its firmware can drive.
@@ -41,7 +41,7 @@ rotary job in [Job Setup](help:job_setup), then finish a model all the way round
 
 ## Finding the centre line
 
-Once the 4th axis is ticked, Machine Configuration shows **Rotary (4th axis)**. Set it once:
+Once **Rotary (A)** is picked, Machine Configuration shows **Rotary (4th axis)**. Set it once:
 
 ![Rotary (4th axis) in Machine Configuration, before the centre line is found](pictures/concepts/rotary_axis_settings.png)
 
@@ -120,6 +120,32 @@ Set the material's shape in [Job Setup](help:job_setup).
 The [Rotary set up](help:check_rotary_setup) check before cutting asks until **Centre line
 found** is ticked.
 
-If you change the firmware back to standard GRBL, the 4th axis disappears and a red warning
+If you change the firmware back to standard GRBL, the 4th axis is greyed out and a red warning
 says why, with a link to the Firmware choice. [Save Toolpaths](help:save_toolpaths) won't save
 a rotary job for that machine.
+
+## A knife axis (C)
+
+A **tangential knife** has a motor of its own, the **knife axis (C)**, that turns the blade to face
+along the cut. Set it up once:
+
+![The knife seen from above at C0, its blade facing +X, and the way it turns as C goes up](pictures/concepts/knife_axis_blade_zero.svg)
+
+1. In **Machine ▸ Machine Configuration**, choose the **Firmware** (grblHAL, FluidNC or
+   Mach3/Mach4; standard GRBL has no C), then set **Fourth axis** to **Knife (C)**. PowerWhittle
+   adds its **Knife C** posts for the machine and makes the one matching your default post the
+   default.
+2. **Knife axis (C)** opens below. Send the machine to C0 (`G0 C0`), look down on the knife from
+   above and click the arrow the blade's cutting edge points along. For a blade set at an angle,
+   type the degrees instead: 0 is +X (right), 90 is +Y (back).
+3. Lift the knife clear, send `G0 C90` and watch which way it turns. Choose **Anticlockwise** or
+   **Clockwise** to match.
+4. **Unwind after**: leave it off if the knife turns freely for ever (on a slip ring). If a
+   cable to the knife would wind up, tick it and give the whole turns it may make one way: once C
+   has gone that far, it is turned back while the knife is lifted, never in the material.
+5. Press **Apply**. [Drag Knife](help:drag_knife_toolpath) now offers **Blade turned by: Knife
+   axis (C)**.
+
+C is written in degrees, in inch posts too, and counts on past a whole turn rather than snapping
+back to 0. The rotary toolpaths don't show for a knife machine, and a knife post won't save a
+rotary job.

@@ -447,6 +447,7 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     h.given_previewed(Some(m));
     h.given_orbit(view3d::Orbit::TOP);

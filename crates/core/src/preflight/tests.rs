@@ -90,6 +90,7 @@ pub(super) fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

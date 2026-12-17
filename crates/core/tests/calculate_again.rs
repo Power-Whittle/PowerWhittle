@@ -21,6 +21,7 @@ fn toolpath(name: &str, group: Option<&str>) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 

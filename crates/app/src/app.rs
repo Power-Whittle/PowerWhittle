@@ -90,6 +90,7 @@ mod icons_page;
 mod installed;
 mod job_files;
 mod keyboard;
+mod knife_form;
 mod language_page;
 mod layout_choice;
 mod layouts;

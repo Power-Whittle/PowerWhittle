@@ -718,6 +718,7 @@ mod tests {
                 at(100.0, 150.0, -depth, MoveKind::Cut),
                 at(100.0, 150.0, 5.0, MoveKind::Rapid),
             ],
+            knife: vec![],
         }
     }
 

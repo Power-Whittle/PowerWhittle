@@ -97,6 +97,8 @@ pub struct Capabilities {
     pub moves: Moves,
     /// Its rotary feeds are in inverse time (G93).
     pub inverse_time: bool,
+    /// It turns a tangential knife with a knife axis (C), its `KNIFE_AXIS` line.
+    pub knife: bool,
     /// What it is for, in a line or two (its opening notes), shown on hover.
     pub about: String,
 }
@@ -140,6 +142,8 @@ impl Capabilities {
                 caps.inches = value().is_some_and(|v| v.to_uppercase().starts_with("IN"));
             } else if upper.starts_with("ROTARY_WRAP_X") || upper.starts_with("ROTARY_WRAP_Y") {
                 caps.moves = Moves::Rotary;
+            } else if upper.starts_with("KNIFE_AXIS") {
+                caps.knife = value().is_some_and(|v| !v.is_empty());
             } else if upper.starts_with("INVERSE_TIME_MODE") {
                 caps.inverse_time = value().is_some_and(|v| v.eq_ignore_ascii_case("YES"));
             } else if upper.starts_with("BEGIN CW_ARC_MOVE")
@@ -167,6 +171,9 @@ impl Capabilities {
         );
         if self.inverse_time {
             tags.push_str(" · G93");
+        }
+        if self.knife {
+            tags.push_str(" · Knife (C)");
         }
         tags
     }
@@ -248,6 +255,8 @@ pub struct Filter {
     pub arcs: bool,
     pub straight: bool,
     pub rotary: bool,
+    /// Knife C posts, which turn a tangential knife with a C axis.
+    pub knife: bool,
 }
 
 impl Default for Filter {
@@ -270,6 +279,7 @@ impl Filter {
             arcs: true,
             straight: true,
             rotary: machine.is_some_and(Machine::has_rotary),
+            knife: machine.is_some_and(Machine::has_knife_axis),
         }
     }
 
@@ -283,6 +293,7 @@ impl Filter {
             arcs: true,
             straight: true,
             rotary: true,
+            knife: true,
         }
     }
 
@@ -298,7 +309,8 @@ impl Filter {
         let words = self.search.to_lowercase();
         let haystack = format!("{name} {}", caps.about).to_lowercase();
         let found = words.split_whitespace().all(|w| haystack.contains(w));
-        units && moves && family && found
+        let knife = !caps.knife || self.knife;
+        units && moves && knife && family && found
     }
 
     /// The search box, the controller choice, the units and moves tick boxes, and how many of
@@ -340,6 +352,11 @@ impl Filter {
                 .on_hover_hint(Moves::Straight.hint());
             ui.checkbox(&mut self.rotary, Moves::Rotary.label())
                 .on_hover_hint(Moves::Rotary.hint());
+            ui.checkbox(&mut self.knife, powerwhittle_i18n::t!("Knife (C)"))
+                .on_hover_hint(powerwhittle_i18n::t!(
+                    "For a knife axis: the blade turned to face along the cut, written as C, in \
+                     degrees"
+                ));
         });
         ui.horizontal(|ui| {
             ui.weak(powerwhittle_i18n::tr!(
@@ -387,6 +404,7 @@ mod tests {
             assert_eq!(caps.moves, moves, "{file}");
             let g93 = file.contains("_g93_") || file == "fluidnc_atc_wrap_a_mm.pp";
             assert_eq!(caps.inverse_time, g93, "{file}");
+            assert_eq!(caps.knife, file.contains("_knife_c_"), "{file}");
             assert!(!caps.about.is_empty(), "{file}: notes to show on hover");
         }
     }
@@ -447,6 +465,24 @@ mod tests {
         assert!(f.shows("", &caps("grbl_arcs_mm.pp")));
         assert!(!f.shows("", &caps("grbl_wrap_y_a_mm.pp")), "no 4th axis");
         assert!(!f.shows("", &caps("grbl_arcs_inch.pp")), "machine in mm");
+        assert!(
+            !f.shows("", &caps("grblhal_knife_c_arcs_mm.pp")),
+            "no knife axis"
+        );
+        let knife = Machine {
+            knife: true,
+            ..machine(false, false)
+        };
+        let k = Filter::starting(Some(&knife));
+        assert!(
+            k.knife && !k.rotary,
+            "a knife machine starts with its posts"
+        );
+        assert!(k.shows("", &caps("grblhal_knife_c_arcs_mm.pp")));
+        assert!(
+            k.shows("", &caps("grbl_arcs_mm.pp")),
+            "flat posts still shown"
+        );
         assert_eq!(
             shown(&f),
             6,

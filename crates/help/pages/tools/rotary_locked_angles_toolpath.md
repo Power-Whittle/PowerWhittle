@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-16
 see-also: rotary_roughing_toolpath, rotary_finishing_toolpath, rotary_details_toolpath, rotary_machining_toolpath, rotary_firmware, job_setup, collisions, save_toolpaths, tool_database
 ---
 
@@ -21,7 +21,7 @@ and is usually smoother.
 1. Start a **rotary** job (see [Job Setup](help:job_setup)) and put the model in it.
 2. Rough it first with [Rotary Roughing](help:rotary_roughing_toolpath).
 3. On the Toolpaths page, press **Rotary Locked Angles** (under 3D Toolpaths). It shows once
-   **4th axis** is ticked in Machine Configuration (see
+   the machine's **Fourth axis** is **Rotary (A)** in Machine Configuration (see
    [The 4th axis and your firmware](help:rotary_firmware)).
 4. Pick a ball nose. Its **finishing stepover** (in the [Bit Library](help:tool_database))
    is how far apart the passes are.
