@@ -1,4 +1,4 @@
-- Formulas in number boxes take units (3-1/2", 2', 12mm) and a variable list
-- Align and Center line up on the shape picked last
-- Number boxes keep typed decimals and read fractions
-- Inch bits and inch jobs read in inches
+- Call the Depth add-on's program powerwhittle-depth
+- Monogram gadget
+- Library opens set archives (.zip) as categories
+- Import Model Pack for the Library
