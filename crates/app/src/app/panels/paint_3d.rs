@@ -7,6 +7,17 @@ use super::{
     wrap_for,
 };
 
+/// How far ahead of a playing preview's knife its arrow reaches, mm: the way it cuts.
+const BLADE_ARROW: f64 = 12.0;
+
+/// A playing preview's tool: where its tip is, the parts it is drawn in
+/// ([`view3d::tool_parts`]), and a knife axis's knife's blade, which way it faces.
+type PlayingTool = (
+    powerwhittle_core::glam::DVec3,
+    Vec<Vec<[f64; 2]>>,
+    Option<f64>,
+);
+
 impl CutCraftApp {
     /// The rotation handles while Orientate 3D Model shows the model in a flat job: red,
     /// green and blue rings round it turn it about X, Y and Z (the axis colours used
@@ -400,13 +411,15 @@ impl CutCraftApp {
         let previewing = self.preview.material.is_some()
             || self.player.playback.is_some()
             || self.showing_uncut_material();
-        // a playing preview's tool: where its tip is, and the parts it is drawn in
-        let tool_at = self
-            .player
-            .playback
-            .as_ref()
+        // a playing preview's tool: where its tip is, the parts it is drawn in, and a
+        // knife axis's knife's blade, which way it faces
+        let playback = self.player.playback.as_ref();
+        let tool_at = playback
             .and_then(powerwhittle_core::playback::Playback::tool)
-            .map(|(tip, tool)| (tip, view3d::tool_parts(tool)));
+            .map(|(tip, tool)| {
+                let blade = playback.and_then(powerwhittle_core::playback::Playback::blade);
+                (tip, view3d::tool_parts(tool), blade)
+            });
         let Some(surface) = self.surface_3d().map(Cow::into_owned) else {
             return;
         };
@@ -541,7 +554,7 @@ impl CutCraftApp {
         surface: &Material,
         camera: &view3d::Camera,
         look: view3d::Look,
-        tool_at: Option<(powerwhittle_core::glam::DVec3, Vec<Vec<[f64; 2]>>)>,
+        tool_at: Option<PlayingTool>,
         gpu: Option<&mut Option<view3d::gpu::Draw>>,
     ) {
         let (job, painter) = (self.shown_job(), ui.painter_at(area));
@@ -581,9 +594,32 @@ impl CutCraftApp {
         // cutting end highlighted, the shank above it steel; over the vectors, which would
         // otherwise print onto it
         // ponytail: drawn whole, over the surface it is cutting into
-        if let Some((tip, parts)) = tool_at {
+        if let Some((tip, parts, blade)) = tool_at {
             let at = local(tip.truncate(), tip.z);
             let selection = ui.visuals().selection;
+            // a knife turned by the knife axis: its flat blade turned the way C turns it,
+            // standing in its holder, an arrow ahead of its point the way it cuts
+            if let Some(heading) = blade {
+                let [_, edge_top] = view3d::blade_edge(heading);
+                let ahead = edge_top.truncate().extend(0.0).normalize_or_zero() * BLADE_ARROW;
+                let from = screen(at);
+                let stroke = egui::Stroke::new(2.0, selection.stroke.color);
+                painter.arrow(from, screen(at + ahead) - from, stroke);
+                let holder = view3d::turned_outline(screen, at, &view3d::BLADE_HOLDER);
+                painter.add(egui::Shape::convex_polygon(
+                    holder,
+                    TOOL_SHANK,
+                    selection.stroke,
+                ));
+                painter.add(egui::Shape::convex_polygon(
+                    view3d::blade_outline(screen, at, heading),
+                    selection.bg_fill,
+                    selection.stroke,
+                ));
+                let [point, top] = view3d::blade_edge(heading).map(|p| screen(at + p));
+                painter.line_segment([point, top], stroke);
+                return;
+            }
             for (i, rings) in parts.iter().enumerate() {
                 let fill = if i == 0 {
                     selection.bg_fill

@@ -1123,7 +1123,59 @@ pub fn turned_outline(screen: impl Fn(DVec3) -> Pos2, tip: DVec3, rings: &[[f64;
         })
         .map(|p| screen(tip + p))
         .collect();
-    // convex hull (monotone chain) of the projected rims
+    hull(&mut points)
+}
+
+/// A knife blade's side, as a hobby knife's angled point: (ahead, up) from its point, mm.
+/// Its back runs straight up from the point, its edge up and ahead of it, so it cuts with
+/// the point leading. The point is on the holder's axis, as a knife turned by a knife axis is.
+pub const BLADE: [[f64; 2]; 4] = [[0.0, 0.0], [5.0, 12.0], [5.0, 16.0], [0.0, 16.0]];
+/// How thick a knife's blade is drawn, mm.
+pub const BLADE_THICKNESS: f64 = 0.5;
+/// The side of the round holder a knife's blade stands in (out from the axis, up from the
+/// blade's point), mm, for [`turned_outline`].
+pub const BLADE_HOLDER: [[f64; 2]; 2] = [[4.0, 16.0], [4.0, 40.0]];
+
+/// The way a blade facing `heading` (degrees anticlockwise from +X) goes ahead, and across it.
+fn blade_axes(heading: f64) -> (DVec3, DVec3) {
+    let (sin, cos) = heading.to_radians().sin_cos();
+    (DVec3::new(cos, sin, 0.0), DVec3::new(-sin, cos, 0.0))
+}
+
+/// The corners of a knife's blade standing on its point at the origin, facing `heading`
+/// (degrees anticlockwise from +X): [`BLADE`] on both of its faces.
+pub fn blade_corners(heading: f64) -> Vec<DVec3> {
+    let (ahead, across) = blade_axes(heading);
+    [-0.5, 0.5]
+        .iter()
+        .flat_map(|side| {
+            BLADE
+                .iter()
+                .map(move |&[a, up]| ahead * a + across * (side * BLADE_THICKNESS) + DVec3::Z * up)
+        })
+        .collect()
+}
+
+/// A knife blade's cutting edge facing `heading`: from its point (the origin) up to the
+/// edge's top.
+pub fn blade_edge(heading: f64) -> [DVec3; 2] {
+    let (ahead, _) = blade_axes(heading);
+    let [a, up] = BLADE[1];
+    [DVec3::ZERO, ahead * a + DVec3::Z * up]
+}
+
+/// The outline on screen of a knife's blade standing on its point at `tip`, facing
+/// `heading` (degrees anticlockwise from +X), `screen` placing points: the hull of its
+/// corners. A playing preview's knife, in place of a bit.
+pub fn blade_outline(screen: impl Fn(DVec3) -> Pos2, tip: DVec3, heading: f64) -> Vec<Pos2> {
+    let mut points: Vec<Pos2> = (blade_corners(heading).into_iter())
+        .map(|p| screen(tip + p))
+        .collect();
+    hull(&mut points)
+}
+
+/// The convex hull (monotone chain) of `points`, round in order.
+fn hull(points: &mut Vec<Pos2>) -> Vec<Pos2> {
     points.sort_by(|p, q| p.x.total_cmp(&q.x).then(p.y.total_cmp(&q.y)));
     points.dedup();
     let turn = |o: Pos2, a: Pos2, b: Pos2| (a - o).x * (b - o).y - (a - o).y * (b - o).x;

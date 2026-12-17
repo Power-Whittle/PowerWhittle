@@ -386,3 +386,44 @@ fn the_g_code_never_turns_c_standing_still_below_the_safe_height() {
         assert!(seen_c, "{corners:?}: C written");
     }
 }
+
+#[test]
+fn the_preview_never_turns_the_blade_standing_still_in_the_material() {
+    use powerwhittle_core::playback::Playback;
+    use powerwhittle_core::simulation::Material;
+    let job = powerwhittle_core::document::Job::default();
+    let safe = safe();
+    for corners in [
+        SharpCorners::Undercut,
+        SharpCorners::Overcut,
+        SharpCorners::Loop,
+        SharpCorners::Round,
+    ] {
+        let t = cut(vec![star(), square(0.0, 0.0, 10.0)], &knife(corners));
+        let mut p = Playback::new(Material::new(&job, 50), &[&t], 1000.0);
+        let (mut was, mut facing) = (None::<DVec3>, None::<f64>);
+        // a sample every hundredth of a second: a lift out takes many
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a test's count"
+        )]
+        let steps = (p.length() / 0.01) as u32;
+        for i in 0..=steps {
+            p.seek(p.length() * f64::from(i) / f64::from(steps));
+            let (tip, _) = p.tool().unwrap();
+            let blade = p.blade().expect("a knife axis toolpath has a blade");
+            if let (Some(w), Some(f)) = (was, facing) {
+                let across = w.truncate().distance(tip.truncate());
+                // a sample either side of a lift out may see a turn made at the top
+                let up = w.z >= safe - 1e-9 || tip.z >= safe - 1e-9;
+                assert!(
+                    up || (blade - f).abs() <= MOST_TURN_PER_MM * across + 1e-6,
+                    "{corners:?}: the drawn blade turns {}° standing still at {tip}",
+                    blade - f
+                );
+            }
+            (was, facing) = (Some(tip), Some(blade));
+        }
+    }
+}

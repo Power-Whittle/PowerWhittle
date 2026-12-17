@@ -14,6 +14,10 @@ use powerwhittle_core::document::{Datum, GapFrom, ModelPosition, ZZero};
 use powerwhittle_core::geometry::Point;
 use std::path::PathBuf;
 
+#[path = "screenshots_knife.rs"]
+mod knife;
+use knife::{knife_blade_marks, knife_blade_preview};
+
 /// How far the 3D scenes are zoomed in from fitting the whole job.
 const ZOOM_3D: f32 = 1.4;
 /// How long a scene is left before it is captured, seconds: past the 3D view's settling.
@@ -56,6 +60,9 @@ const SCENES: &[Scene] = &[
     ("rotary-imported-as-it-is", |app, _| app.form = None),
     // Help: Toolpaths ▸ Previewing a rotary job
     ("rotary-turning-preview", rotary_turning),
+    // Help: Drag Knife ▸ With a knife axis (C): the blade turning in the preview
+    ("knife-blade-preview", knife_blade_preview),
+    ("knife-blade-marks", knife_blade_marks),
     // Help: Moving around the 2D view ▸ Rotary jobs (the seams and the wrap bands)
     ("rotary-wrap-bands", rotary_wrap_bands),
     ("rotary-wrap-bands-dark", |_, _| {}),

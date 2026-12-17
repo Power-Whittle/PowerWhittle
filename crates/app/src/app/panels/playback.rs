@@ -442,8 +442,10 @@ impl CutCraftApp {
             playback.material().cell,
             self.display.detail,
         );
+        // a knife turned by the knife axis is drawn as its blade, with no shank to guess
         let guessed_shank = playback
             .tool()
+            .filter(|_| playback.blade().is_none())
             .filter(|(_, tool)| tool.shank_diameter.is_nan() || tool.shank_diameter <= 0.0)
             .map(|(_, tool)| tool.name.clone());
         let (mut stop, mut run, mut goal) = (false, false, None);
