@@ -41,6 +41,16 @@ pub(in crate::app) struct Spinning {
 }
 
 impl Spinning {
+    /// A turntable of `count` frames that never starts: for tests of the window, with no card.
+    #[cfg(test)]
+    pub(in crate::app) fn waiting(count: usize) -> Self {
+        Self {
+            turntable: Turntable::waiting(count),
+            started: Instant::now(),
+            estimator: Estimator::new(None),
+        }
+    }
+
     /// Where it is, and the time so far and left.
     fn now(&mut self) -> (Progress, String) {
         let progress = self.turntable.progress();

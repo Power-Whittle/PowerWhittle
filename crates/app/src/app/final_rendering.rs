@@ -23,6 +23,8 @@ use std::sync::Arc;
 
 mod panel;
 mod turntable;
+#[cfg(test)]
+pub(super) use turntable::Spinning;
 
 /// The window's own picture is no bigger than this, pixels, so it warms up in a moment.
 const LIVE_MOST: (u32, u32) = (1280, 960);

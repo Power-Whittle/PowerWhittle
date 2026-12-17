@@ -119,6 +119,18 @@ impl Turntable {
         Self { state, cancel }
     }
 
+    /// One of `count` frames that never starts: for tests of the window round it, with no card.
+    #[cfg(test)]
+    pub fn waiting(count: usize) -> Self {
+        Self {
+            state: Arc::new(Mutex::new(Progress {
+                count,
+                ..Progress::default()
+            })),
+            cancel: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
     /// Where it is now.
     pub fn progress(&self) -> Progress {
         self.state

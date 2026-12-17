@@ -169,6 +169,16 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/final_rendering.rs", "final_rendering", |h| {
         h.invoke("final_rendering");
     }),
+    window!(
+        "app/src/app/final_rendering.rs",
+        "final_rendering_closing",
+        |h| {
+            h.invoke("final_rendering");
+            let fr = &mut h.app.final_rendering;
+            fr.turning.spinning = Some(super::super::final_rendering::Spinning::waiting(90));
+            fr.closing = true;
+        }
+    ),
     window!("app/src/app/first_run/wizard.rs", "first_run", |h| {
         h.invoke("first_run_setup");
     }),
