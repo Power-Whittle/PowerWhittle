@@ -25,6 +25,21 @@ const BATCH: usize = 512;
 /// The memory the saves may take in all, bytes.
 const SAVES_MEMORY: usize = 400 << 20;
 
+/// How fast a preview turns a knife's blade where it stands (lifted out at a corner),
+/// degrees a second: a guess at a knife axis's speed, as no machine gives one, so the turn
+/// is seen and not a jump.
+pub const BLADE_TURN_RATE: f64 = 360.0;
+
+/// `times` (seconds, one for each of `t`'s moves after the first) with each move that only
+/// turns the knife's blade taking at least the time [`BLADE_TURN_RATE`] gives it.
+fn turning_takes_time(t: &Toolpath, times: &mut [f64]) {
+    for ((pair, turn), time) in t.moves.windows(2).zip(t.knife.windows(2)).zip(times) {
+        if pair[0].to.distance(pair[1].to) < 1e-9 {
+            *time = time.max((turn[1] - turn[0]).abs() / BLADE_TURN_RATE);
+        }
+    }
+}
+
 /// How many saves a material of `cells` cells gets: [`MOST_SAVES`], fewer for a large one,
 /// so they keep to [`SAVES_MEMORY`]; at least one.
 fn saves_for(cells: usize) -> usize {
@@ -50,6 +65,9 @@ struct Save {
 
 pub struct Playback {
     tools: Vec<Tool>,
+    /// By tool: the step its toolpath starts at, and the toolpath's knife angles (empty but
+    /// for a knife turned by the knife axis whose angles fit its moves).
+    blades: Vec<(usize, Vec<f64>)>,
     /// The id each tool's cells are marked with (`Material::cut_by`), by tool.
     marks: Vec<u32>,
     steps: Vec<Step>,
@@ -92,12 +110,19 @@ impl Playback {
         let total: usize = toolpaths.iter().map(|t| t.moves.len()).sum();
         let (mut tools, mut steps) = (vec![], Vec::with_capacity(total));
         let mut times = Vec::with_capacity(total);
+        let mut blades = vec![];
         'toolpaths: for t in toolpaths {
             tools.push(t.tool.clone());
+            let fits = t.knife.len() == t.moves.len();
+            blades.push((steps.len(), if fits { t.knife.clone() } else { vec![] }));
             if crate::progress::cancelled() {
                 break 'toolpaths;
             }
+            let first = times.len();
             times.extend(crate::cut_time::each_move(t, motion));
+            if fits {
+                turning_takes_time(t, &mut times[first..]);
+            }
             for pair in t.moves.windows(2) {
                 if steps.len() % EVERY == 0 {
                     if crate::progress::cancelled() {
@@ -127,6 +152,7 @@ impl Playback {
         Self {
             marks: vec![0; tools.len()],
             tools,
+            blades,
             steps,
             ends,
             material: start.clone(),
@@ -208,6 +234,17 @@ impl Playback {
         let (i, t) = self.locate(self.at)?;
         let s = &self.steps[i];
         Some((s.from.lerp(s.to, t), &self.tools[s.tool]))
+    }
+
+    /// Which way the blade faces where the tool is, in degrees anticlockwise from +X, when it
+    /// is a knife turned by the knife axis: turned evenly along each move from where the last
+    /// one left it, as the controller turns it ([`Toolpath::knife`]). `None` for a bit.
+    pub fn blade(&self) -> Option<f64> {
+        let (i, t) = self.locate(self.at)?;
+        let (first, angles) = &self.blades[self.steps[i].tool];
+        let k = i - first;
+        let (from, to) = (angles.get(k)?, angles.get(k + 1)?);
+        Some(from + (to - from) * t)
     }
 
     /// Moves the tool to time `d` (seconds) (kept within the path), cutting on the way; going back
@@ -424,6 +461,82 @@ mod tests {
             knife: vec![],
         };
         (Material::new(&job, 100), toolpath)
+    }
+
+    fn blade_at(p: &mut Playback, d: f64) -> Option<f64> {
+        p.seek(d);
+        p.blade()
+    }
+
+    #[test]
+    fn the_blade_faces_where_the_knife_axis_turns_it_evenly_along_each_move() {
+        let (start, mut toolpath) = line();
+        // facing +X down the cut, then turned to +Y on the way up
+        toolpath.knife = vec![0.0, 0.0, 0.0, 90.0];
+        let mut p = Playback::new(start, &[&toolpath], 60.0);
+        // 7 s down, 80 s along, 7 s up
+        assert_eq!(blade_at(&mut p, 3.0), Some(0.0), "plunging");
+        assert_eq!(blade_at(&mut p, 50.0), Some(0.0), "cutting");
+        assert_eq!(blade_at(&mut p, 87.0), Some(0.0), "at the end of the cut");
+        let half = blade_at(&mut p, 90.5).unwrap();
+        assert!(
+            (half - 45.0).abs() < 1e-9,
+            "half way up, half turned: {half}"
+        );
+        assert_eq!(blade_at(&mut p, 94.0), Some(90.0), "at the top");
+    }
+
+    #[test]
+    fn the_blade_angle_at_the_end_of_every_move_is_that_moves_knife_angle() {
+        let (start, mut toolpath) = line();
+        toolpath.knife = vec![10.0, 20.0, 380.0, -45.0];
+        let mut p = Playback::new(start, &[&toolpath], 60.0);
+        for (end, want) in [(7.0, 20.0), (87.0, 380.0), (94.0, -45.0)] {
+            let got = blade_at(&mut p, end).unwrap();
+            assert!((got - want).abs() < 1e-9, "at {end} s: {got}, not {want}");
+        }
+    }
+
+    #[test]
+    fn a_blade_turned_standing_still_at_the_top_takes_long_enough_to_be_seen_turning() {
+        let (start, mut toolpath) = line();
+        let top = toolpath.moves[3];
+        toolpath.moves.push(top);
+        // lifted at the end, then turned a quarter turn where it stands
+        toolpath.knife = vec![0.0, 0.0, 0.0, 0.0, 90.0];
+        let mut p = Playback::new(start, &[&toolpath], 60.0);
+        let turning = 90.0 / BLADE_TURN_RATE;
+        assert!(
+            (p.length() - (94.0 + turning)).abs() < 1e-9,
+            "{}",
+            p.length()
+        );
+        let half = blade_at(&mut p, 94.0 + turning / 2.0).unwrap();
+        assert!(
+            (half - 45.0).abs() < 1e-9,
+            "half way through the turn: {half}"
+        );
+    }
+
+    #[test]
+    fn only_a_knife_axis_toolpath_has_a_blade() {
+        let (start, mut toolpath) = line();
+        let mut p = Playback::new(start.clone(), &[&toolpath], 60.0);
+        assert_eq!(blade_at(&mut p, 50.0), None, "a bit");
+        // angles that no longer fit its moves are not drawn
+        toolpath.knife = vec![0.0, 90.0];
+        let mut p = Playback::new(start.clone(), &[&toolpath], 60.0);
+        assert_eq!(blade_at(&mut p, 50.0), None, "angles that do not fit");
+        // the second of two toolpaths is the knife
+        let bit = toolpath.clone();
+        toolpath.knife = vec![0.0, 0.0, 0.0, 90.0];
+        let mut p = Playback::new(start, &[&bit, &toolpath], 60.0);
+        assert_eq!(blade_at(&mut p, 50.0), None, "the first, a bit");
+        assert_eq!(
+            blade_at(&mut p, 94.0 + 50.0),
+            Some(0.0),
+            "the second, a knife"
+        );
     }
 
     #[test]

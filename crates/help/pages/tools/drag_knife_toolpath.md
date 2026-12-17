@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-16
+reviewed: 2026-12-17
 see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath, rotary_firmware, save_toolpaths
 ---
 
@@ -48,7 +48,13 @@ A **tangential knife** is turned by a motor of its own, the machine's **knife ax
    - **Lift and turn, overcut**: each cut runs the Overshoot past the corner, so it comes out clean, but pieces cut free can move under the knife. Hold the sheet down with a vacuum table or clamps.
    - **Loop outside**: the knife carries on past the corner and loops round through the waste without lifting, turning as it goes. Where there is no room for the loop it lifts and overcuts; where the loop would cut into the piece (the corners of a hole, an inside corner) it lifts and undercuts.
    - **Round the corner**: the cut rounds the corner off with the **Corner Radius**, so the corner of the piece comes out slightly rounded.
-5. Press **Calculate**. Small arrow heads along the path in the 2D view show which way the blade faces.
+5. Press **Calculate**. Along the path in the 2D view, small blades show which way the blade faces, each with an arrow ahead of it showing which way the knife travels.
+
+   ![The star's toolpath in the 2D view, small blades and arrows along it](pictures/drag_knife_toolpath/knife_blade_marks.png)
+
+   Press **Preview All Toolpaths** to watch it cut in 3D. A knife turned by C is drawn as its flat blade in a round holder, point down, turned to face the way C turns it, with an arrow on the material ahead of its point. At a lifted corner you see it rise, turn and drop again.
+
+   ![The preview part way round the star: the blade in its holder, turned along the cut, its arrow ahead](pictures/drag_knife_toolpath/knife_blade_preview.png)
 6. [Save the toolpath](help:save_toolpaths) through a **Knife C** post: other posts can't write C, and PowerWhittle says so rather than save a file that cuts with the blade facing the wrong way.
 
 The Sharp Corner Angle (60°) and the Overshoot (0.5 mm) are starting values. Try a test cut on a scrap of your material and change them to suit your knife and sheet.

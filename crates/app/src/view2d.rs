@@ -650,7 +650,7 @@ impl Canvas {
                 marker * 2.5,
                 visuals,
             ));
-            painter.extend(knife::blade_arrows(toolpath, t, marker * 3.0, colour, view));
+            painter.extend(knife::blade_marks(toolpath, t, marker * 5.0, colour, view));
         }
     }
 
