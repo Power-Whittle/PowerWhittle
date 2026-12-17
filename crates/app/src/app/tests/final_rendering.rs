@@ -342,7 +342,7 @@ fn closing_while_a_turntable_is_made_asks_first_and_keeps_finished_frames() {
     assert!(!h.app.final_rendering.open, "closed");
     assert!(
         frames_until(&mut h, |h| h.app.final_rendering.turning.spinning.is_none()),
-        "the turntable stops after its frame"
+        "the turntable stops"
     );
     let (words, red) = h.app.final_rendering.said.clone().unwrap();
     assert!(!red && words.contains("3600"), "{words}");

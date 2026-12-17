@@ -49,7 +49,7 @@ put in a video editor.
 6. Wait while each frame is made. The bar says **Frame 12 of 90** and about how long is
    left. You can keep using the window; its own picture waits until the turntable is done.
 
-**Cancel** stops after the frame being made. The frames finished so far are kept, and the
+**Cancel** stops at once. The frames already finished are kept, and the
 GIF is made from them. Closing the window while a turntable or a picture is being made asks
 first: **Keep making it** carries on, **Stop and close** stops it.
 

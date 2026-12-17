@@ -2,10 +2,10 @@
 //! own seed), each warmed up to the same target and cleaned up the same way, so the grain
 //! doesn't flicker. Each frame is written as a PNG as soon as it is done (to the folder asked
 //! for, or a scratch folder when only a GIF is wanted); the GIF is made from them at the end,
-//! in colours picked from frames spread through the turn. Cancel stops after the frame being
-//! made and keeps the finished ones: their PNGs stay, and the GIF is made of them.
+//! in colours picked from frames spread through the turn. Cancel stops at once, dropping the
+//! frame being made and keeping the finished ones: their PNGs stay, and the GIF is made of them.
 
-use super::{Card, Job, run};
+use super::{Card, Failure, Job, run};
 use powerwhittle_final_render::gif::{Palette, write};
 use powerwhittle_final_render::picture::Picture;
 use powerwhittle_final_render::turntable::{frame_name, gif_delay, sampled};
@@ -44,6 +44,21 @@ pub struct Saved {
     pub frames: Option<PathBuf>,
 }
 
+/// Why a turntable could not be saved.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Problem {
+    /// A frame could not be made on the card.
+    Card(Failure),
+    /// A file or folder could not be written or read back: what, and why.
+    File(String),
+}
+
+impl From<String> for Problem {
+    fn from(error: String) -> Self {
+        Self::File(error)
+    }
+}
+
 /// Where a turntable is.
 #[derive(Clone, Debug, Default)]
 pub struct Progress {
@@ -55,7 +70,7 @@ pub struct Progress {
     /// Making the GIF from the frames.
     pub gif: bool,
     /// Done: what it left, or why it failed.
-    pub over: Option<Result<Saved, String>>,
+    pub over: Option<Result<Saved, Problem>>,
 }
 
 impl Progress {
@@ -97,23 +112,22 @@ impl Turntable {
                 }
             };
             let never = AtomicBool::new(false);
-            let make = |i: usize, report: &dyn Fn(f32)| {
-                run(&card, &jobs[i], &never, &cancelling, report).map_err(|f| format!("{f:?}"))
-            };
+            let make =
+                |i: usize, report: &dyn Fn(f32)| run(&card, &jobs[i], &never, &cancelling, report);
             let out = spin(count, make, &cancelling, &output, &tell);
             match &out {
                 Ok(saved) if saved.cancelled => {
                     doing.finished(&format!("cancelled, {} frames kept", saved.kept));
                 }
                 Ok(_) => doing.finished("done"),
-                Err(e) => doing.failed(e),
+                Err(e) => doing.failed(&format!("{e:?}")),
             }
             tell(&|s| s.over = Some(out.clone()));
         });
         if let Err(e) = thread {
             log::error!("Final Rendering's turntable could not start: {e}");
             if let Ok(mut s) = state.lock() {
-                s.over = Some(Err(e.to_string()));
+                s.over = Some(Err(Problem::Card(Failure::Lost(e.to_string()))));
             }
         }
         Self { state, cancel }
@@ -138,7 +152,7 @@ impl Turntable {
             .map_or_else(|e| e.into_inner().clone(), |s| s.clone())
     }
 
-    /// Stops after the frame being made, keeping the finished ones.
+    /// Stops now: the frame being made is dropped, the finished ones kept.
     pub fn cancel(&self) {
         self.cancel.store(true, Ordering::Relaxed);
     }
@@ -158,17 +172,17 @@ impl Drop for Turntable {
 /// A frame could not be made, or a file could not be written.
 pub fn spin(
     count: usize,
-    mut make: impl FnMut(usize, &dyn Fn(f32)) -> Result<Option<Picture>, String>,
+    mut make: impl FnMut(usize, &dyn Fn(f32)) -> Result<Option<Picture>, Failure>,
     cancel: &AtomicBool,
     output: &Output,
     tell: Tell<'_>,
-) -> Result<Saved, String> {
+) -> Result<Saved, Problem> {
     let scratch = output.frames.is_none().then(scratch_folder);
     let folder = output
         .frames
         .clone()
         .or_else(|| scratch.clone())
-        .ok_or("no folder for the frames")?;
+        .ok_or_else(|| Problem::File("no folder for the frames".into()))?;
     std::fs::create_dir_all(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let result = frames_then_gif(count, &mut make, cancel, output, &folder, tell);
     if let Some(scratch) = scratch
@@ -184,12 +198,12 @@ pub fn spin(
 
 fn frames_then_gif(
     count: usize,
-    make: &mut impl FnMut(usize, &dyn Fn(f32)) -> Result<Option<Picture>, String>,
+    make: &mut impl FnMut(usize, &dyn Fn(f32)) -> Result<Option<Picture>, Failure>,
     cancel: &AtomicBool,
     output: &Output,
     folder: &Path,
     tell: Tell<'_>,
-) -> Result<Saved, String> {
+) -> Result<Saved, Problem> {
     let mut saved = Saved {
         kept: 0,
         count,
@@ -205,7 +219,7 @@ fn frames_then_gif(
             break;
         }
         let report = |part: f32| tell(&|s| s.part = part);
-        let Some(picture) = make(i, &report)? else {
+        let Some(picture) = make(i, &report).map_err(Problem::Card)? else {
             saved.cancelled = true;
             break;
         };
@@ -411,12 +425,15 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let got = spin(
             3,
-            |_, _| Err("the card stopped".into()),
+            |_, _| Err(Failure::Lost("the card stopped".into())),
             &cancel,
             &output,
             &|_| {},
         );
-        assert_eq!(got.unwrap_err(), "the card stopped");
+        assert_eq!(
+            got.unwrap_err(),
+            Problem::Card(Failure::Lost("the card stopped".into()))
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

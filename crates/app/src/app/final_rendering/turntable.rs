@@ -8,7 +8,7 @@
 use super::super::{CutCraftApp, Dialog, filtered_dialog, view3d};
 use super::Plan;
 use crate::final_render::Job;
-use crate::final_render::turntable::{Output, Progress, Saved, Turntable};
+use crate::final_render::turntable::{Output, Problem, Progress, Saved, Turntable};
 use eframe::egui;
 use powerwhittle_bug_report::hint::HoverHint;
 use powerwhittle_bug_report::logs;
@@ -61,7 +61,7 @@ impl Spinning {
         (progress, crate::busy::time_line(elapsed, estimate))
     }
 
-    /// Stops after the frame being made, keeping the finished ones.
+    /// Stops now: the frame being made is dropped, the finished ones kept.
     pub(in crate::app) fn cancel(&self) {
         self.turntable.cancel();
     }
@@ -137,10 +137,11 @@ pub(super) fn output(gif: Option<PathBuf>, folder: Option<PathBuf>, fps: u32) ->
 }
 
 /// What the user is told when a turntable is over.
-pub(super) fn said(over: &Result<Saved, String>) -> (String, bool) {
+pub(super) fn said(over: &Result<Saved, Problem>) -> (String, bool) {
     let saved = match over {
         Ok(saved) => saved,
-        Err(error) => {
+        Err(Problem::Card(failure)) => return (super::failure_words(failure), true),
+        Err(Problem::File(error)) => {
             return (
                 tr!("final-rendering-turn-failed", error = error.clone()),
                 true,
@@ -541,7 +542,9 @@ mod tests {
         assert!(!red);
         let (words, _) = said(&Ok(Saved { kept: 0, ..saved }));
         assert!(words.contains("nothing"));
-        let (_, red) = said(&Err("disk full".into()));
-        assert!(red);
+        let (words, red) = said(&Err(Problem::File("disk full".into())));
+        assert!(red && words.contains("disk full"));
+        let (words, red) = said(&Err(Problem::Card(crate::final_render::Failure::TooBig)));
+        assert!(red && words.contains("Preview tab"), "{words}");
     }
 }
