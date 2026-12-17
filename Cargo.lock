@@ -847,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-3d-finishing-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -857,7 +857,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-3d-pencil-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-3d-roughing-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-activate-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -885,7 +885,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-add-draft"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -894,7 +894,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-add-layer"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -903,7 +903,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-add-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -912,21 +912,21 @@ dependencies = [
 
 [[package]]
 name = "cmd-add-zero-plane"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-align"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-array-copy"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-array-copy-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -946,7 +946,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-bake-components"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -956,7 +956,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-bitmap-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-celtic-weave"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -974,7 +974,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-chamfer-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -983,7 +983,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-circular-copy"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
@@ -993,7 +993,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-close-extend-vector"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1002,21 +1002,21 @@ dependencies = [
 
 [[package]]
 name = "cmd-close-with-line"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-component-boundary"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-component-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1025,7 +1025,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-construction-lines"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
@@ -1036,14 +1036,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-convert-span"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-convert-text-to-curves"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "serde_json",
@@ -1051,7 +1051,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-copy-along-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",
@@ -1061,14 +1061,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-copy-to-other-side"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-copy-toolpath-to-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1078,7 +1078,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-create-component-from-bitmap"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1087,14 +1087,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-create-component-from-visible-model"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-create-fillets"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1103,7 +1103,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-create-shape"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-two-rail-sweep",
  "powerwhittle-core",
@@ -1114,14 +1114,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-crop-bitmap"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-cross-section"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1130,14 +1130,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-cut-vector"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-decorative-relief"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-vector-texture",
  "image",
@@ -1149,14 +1149,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-delete-component"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1165,7 +1165,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete-items"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-delete-component",
  "cmd-delete-layer",
@@ -1178,7 +1178,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete-layer"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1187,7 +1187,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete-level"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1196,14 +1196,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete-point"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-delete-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1212,7 +1212,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-delete-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1221,7 +1221,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-dimensions"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1231,7 +1231,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-distort-object"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1240,7 +1240,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-document-variables"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1250,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-drag-knife-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "chrono",
  "powerwhittle-core",
@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-arc"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1271,7 +1271,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-circle"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1280,7 +1280,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-curve"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1290,7 +1290,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-ellipse"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1299,7 +1299,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-freehand"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-polygon"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1317,7 +1317,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-polyline"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-rectangle"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1335,7 +1335,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-star"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1344,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-draw-text"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1354,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-drill-bank-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-drilling-toolpath",
  "powerwhittle-core",
@@ -1364,7 +1364,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-drilling-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1373,7 +1373,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-duplicate-component"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1382,7 +1382,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-duplicate-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1391,7 +1391,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-edit-picture"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1400,7 +1400,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-embellish"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "image",
  "powerwhittle-core",
@@ -1411,7 +1411,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-emboss"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1420,7 +1420,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-engrave-part-names"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-cut-list",
  "powerwhittle-core",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-extrude-and-weave"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-two-rail-sweep",
  "powerwhittle-core",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-fit-curves-to-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1450,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-fluting-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1459,7 +1459,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-generate-border"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1469,7 +1469,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-group"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "serde_json",
@@ -1477,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-group-components"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1486,7 +1486,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-group-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1495,7 +1495,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-import-toolpaths"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1505,7 +1505,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-inlay-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1514,7 +1514,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-insert-level"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1523,14 +1523,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-insert-point"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-interactive-vector-trim"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-join-vectors",
  "powerwhittle-core",
@@ -1540,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-job-setup"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-materials",
  "powerwhittle-core",
@@ -1551,7 +1551,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-join-close-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-close-extend-vector",
  "powerwhittle-core",
@@ -1561,7 +1561,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-join-open-ends"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-join-close-vectors",
  "powerwhittle-core",
@@ -1572,7 +1572,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-join-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1581,7 +1581,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-keep-out-zones"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1590,7 +1590,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-keyhole-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1600,7 +1600,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-laser-cut-fill-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1609,7 +1609,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-laser-picture-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-laser-cut-fill-toolpath",
  "powerwhittle-core",
@@ -1619,7 +1619,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-layer-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-level-clipping"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-level-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1646,14 +1646,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-make-start-point"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-material-setup"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-job-setup",
  "cmd-scale-model-z-height",
@@ -1665,7 +1665,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-materials"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1674,7 +1674,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-merge-visible-layers"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1683,7 +1683,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-merged-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-mirror"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1702,7 +1702,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-moulding-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1712,7 +1712,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-move"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1721,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-move-node"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1730,7 +1730,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-move-nodes"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1739,7 +1739,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-move-to-layer"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1748,7 +1748,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-move-to-level"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1757,7 +1757,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-name-part"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-cut-list",
  "powerwhittle-core",
@@ -1767,7 +1767,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-nest-parts"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1776,7 +1776,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-notes"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1786,7 +1786,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-offset-model"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1795,7 +1795,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-offset-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1804,7 +1804,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-orientate-3d-model"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-import-stl",
  "log",
@@ -1818,7 +1818,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-ornament"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "image",
  "powerwhittle-border-tile",
@@ -1830,14 +1830,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-overlap-intersect"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-photo-vcarve-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1846,7 +1846,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-plate-production"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-draw-text",
  "powerwhittle-core",
@@ -1857,7 +1857,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-pocket-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1867,7 +1867,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-prism-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1876,7 +1876,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-profile-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1885,7 +1885,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-quick-engrave-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1894,7 +1894,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-quick-trace"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-trace-bitmap",
  "powerwhittle-core",
@@ -1904,7 +1904,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-relief-from-photo"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-3d-finishing-toolpath",
  "powerwhittle-core",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-reorder-component"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1923,7 +1923,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-reorder-layer"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1932,7 +1932,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-reorder-level"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1941,7 +1941,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-reorder-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1951,7 +1951,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-replace-below"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -1960,28 +1960,28 @@ dependencies = [
 
 [[package]]
 name = "cmd-reset-inside-selected-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-reset-outside-selected-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-reverse-direction"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-rotary-details-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-rotary-finishing-toolpath",
  "powerwhittle-core",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotary-finishing-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-rotary-roughing-toolpath",
  "powerwhittle-core",
@@ -2005,7 +2005,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotary-lathe-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-rotary",
@@ -2016,7 +2016,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotary-locked-angles-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-rotary-roughing-toolpath",
  "powerwhittle-core",
@@ -2028,7 +2028,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotary-machining-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-rotary",
@@ -2039,7 +2039,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotary-roughing-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-rotary",
@@ -2050,7 +2050,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rotate"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2059,7 +2059,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-rounding-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2068,7 +2068,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-scale-model-z-height"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2077,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-sculpt"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-export-as-3d-clipart",
  "powerwhittle-core",
@@ -2088,7 +2088,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-segment-3d-model"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-import-stl",
  "powerwhittle-core",
@@ -2098,14 +2098,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-select"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-select-layer-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2114,7 +2114,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-send-to-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2123,7 +2123,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-set-current-layer"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2132,7 +2132,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-set-size"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-sheet-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2152,7 +2152,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-show-hide"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-component-properties",
  "cmd-layer-properties",
@@ -2165,7 +2165,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-sketch-carving-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2174,7 +2174,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-slice"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2183,14 +2183,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-smooth-point"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-smooth-selected-components"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2199,7 +2199,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-space-horizontally"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2208,7 +2208,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-space-vertically"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2217,14 +2217,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-split"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-subtract-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2234,7 +2234,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-surfacing-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2244,14 +2244,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-swap-sides"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-text-on-a-curve"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2261,7 +2261,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-texture-area"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2270,7 +2270,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-texture-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2279,7 +2279,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-thread-milling-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2288,7 +2288,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-toolpath-group"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2297,7 +2297,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-toolpath-properties"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2307,7 +2307,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-toolpath-tiling"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2316,7 +2316,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-trace-bitmap"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2325,7 +2325,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-trim-objects"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2334,7 +2334,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-turn-and-spin"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2343,7 +2343,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-two-rail-sweep"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2352,7 +2352,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-ungroup"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "serde_json",
@@ -2360,7 +2360,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-ungroup-components"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2369,7 +2369,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-vcarve-engrave-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2379,7 +2379,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-vcarve-inlay-toolpath"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-vcarve-engrave-toolpath",
  "powerwhittle-core",
@@ -2389,7 +2389,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-vector-boundary"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2399,14 +2399,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-vector-selector"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-vector-texture"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2416,7 +2416,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-vector-unwrapper"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-two-rail-sweep",
  "powerwhittle-core",
@@ -2426,7 +2426,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-vector-validator"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2436,14 +2436,14 @@ dependencies = [
 
 [[package]]
 name = "cmd-weld-vectors"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "cmd-wrapped-fluting-layout"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -2452,7 +2452,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-wrapped-spiral-layout"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-wrapped-fluting-layout",
  "powerwhittle-core",
@@ -3481,7 +3481,7 @@ dependencies = [
 
 [[package]]
 name = "fmt-create-job-sheet"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "base64 0.21.7",
  "cmd-scale-model-z-height",
@@ -3495,14 +3495,14 @@ dependencies = [
 
 [[package]]
 name = "fmt-cut-list"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-as-3d-clipart"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "serde",
@@ -3511,7 +3511,7 @@ dependencies = [
 
 [[package]]
 name = "fmt-export-as-grayscale-bitmap"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "image",
  "powerwhittle-core",
@@ -3519,7 +3519,7 @@ dependencies = [
 
 [[package]]
 name = "fmt-export-as-stl"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "schemars",
@@ -3528,7 +3528,7 @@ dependencies = [
 
 [[package]]
 name = "fmt-export-dxf"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "dxf",
  "fmt-import-dxf",
@@ -3537,21 +3537,21 @@ dependencies = [
 
 [[package]]
 name = "fmt-export-pdf"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-export-svg"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-bitmap"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "image",
  "powerwhittle-core",
@@ -3561,14 +3561,14 @@ dependencies = [
 
 [[package]]
 name = "fmt-import-crv3d"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-dxf"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "dxf",
  "powerwhittle-core",
@@ -3577,14 +3577,14 @@ dependencies = [
 
 [[package]]
 name = "fmt-import-stl"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
 ]
 
 [[package]]
 name = "fmt-import-svg"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-export-svg",
  "powerwhittle-core",
@@ -3594,7 +3594,7 @@ dependencies = [
 
 [[package]]
 name = "fmt-part-labels"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fmt-cut-list",
  "powerwhittle-core",
@@ -5619,7 +5619,7 @@ dependencies = [
 
 [[package]]
 name = "pack-staunton-chess"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-3d-finishing-toolpath",
  "cmd-3d-roughing-toolpath",
@@ -5946,7 +5946,7 @@ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 
 [[package]]
 name = "powerwhittle"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "base64 0.21.7",
  "chrono",
@@ -6187,7 +6187,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-backup"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "chrono",
  "serde",
@@ -6198,7 +6198,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-border-tile"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "image",
  "powerwhittle-core",
@@ -6208,7 +6208,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-bug-report"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "base64 0.21.7",
  "chrono",
@@ -6224,14 +6224,14 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-build-name"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-i18n",
 ]
 
 [[package]]
 name = "powerwhittle-content-pack"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -6240,7 +6240,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-core"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "base64 0.21.7",
  "fontdb",
@@ -6263,7 +6263,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-depth"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -6273,11 +6273,11 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-env"
-version = "4.0.0"
+version = "5.0.0"
 
 [[package]]
 name = "powerwhittle-final-render"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "color_quant",
  "gif",
@@ -6289,14 +6289,14 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-help"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "tantivy",
 ]
 
 [[package]]
 name = "powerwhittle-i18n"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "fluent-bundle",
  "fluent-syntax",
@@ -6305,7 +6305,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-machines"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "chrono",
  "eframe",
@@ -6321,7 +6321,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-modules"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-scripting",
@@ -6332,7 +6332,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-post"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "chrono",
  "powerwhittle-build-name",
@@ -6342,7 +6342,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-priority"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
@@ -6350,7 +6350,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-rotary"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "chrono",
  "cmd-rotary-machining-toolpath",
@@ -6360,7 +6360,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-rotary-carving"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-rotary",
@@ -6370,7 +6370,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-scripting"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "cmd-draw-circle",
  "mlua",
@@ -6382,7 +6382,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-tool-database"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "eframe",
  "flate2",
@@ -6395,7 +6395,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-updater"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "flate2",
  "log",
@@ -6415,7 +6415,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-vtdb"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "powerwhittle-core",
  "powerwhittle-env",
@@ -6424,7 +6424,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-web-api"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "getrandom 0.3.4",
  "log",
@@ -6438,7 +6438,7 @@ dependencies = [
 
 [[package]]
 name = "powerwhittle-window-owner"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "log",
  "raw-window-handle",
