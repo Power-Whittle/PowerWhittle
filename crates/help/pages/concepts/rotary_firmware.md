@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-16
+reviewed: 2026-12-17
 see-also: post_processor_management, job_setup, save_toolpaths, check_rotary_setup, rotary_machining_toolpath, drag_knife_toolpath
 ---
 
@@ -20,6 +20,8 @@ part-way through a job.
 | **Other** | Taken to have the axes you use. |
 
 ## Setting it
+
+![Machine Configuration on standard GRBL: the Fourth axis choice is greyed out, with Why greyed out? beside it](pictures/concepts/rotary_firmware.png)
 
 1. Open **Machine ▸ Machine Configuration** and pick your machine.
 2. Choose its **Firmware**. Until you choose, PowerWhittle reads it from the **Controller** box
