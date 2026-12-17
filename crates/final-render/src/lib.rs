@@ -13,6 +13,7 @@
 #![allow(clippy::many_single_char_names)]
 
 pub mod clean_up;
+pub mod gif;
 pub mod grid;
 pub mod look;
 pub mod march;
@@ -20,6 +21,7 @@ pub mod picture;
 pub mod scene;
 pub mod source;
 pub mod tiles;
+pub mod turntable;
 pub mod warm_up;
 
 /// The path tracer, WGSL: `trace` adds samples to a tile, `measure` sums its grain.

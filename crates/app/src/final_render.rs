@@ -55,6 +55,8 @@ pub struct Job {
     pub quality: Quality,
     pub background: Background,
     pub exposure: f32,
+    /// The picture's seed (see [`Batch::seed`]): 0 for a still, each turntable frame its own.
+    pub seed: u32,
 }
 
 /// Why a picture could not be made.
@@ -504,10 +506,12 @@ pub fn run(
                 unfinished = true;
                 break;
             }
+            // batches end on the warm-up's check points, so the picture stops after the same
+            // samples whatever the card's pace: the same job comes out the same
             let samples = if stopping {
                 LEAST_SAMPLES - warm.samples
             } else {
-                size
+                size.min(warm.next_check() - warm.samples).max(1)
             };
             let batch = Batch {
                 width: job.width,
@@ -518,10 +522,15 @@ pub fn run(
                 tile_height: tile.height,
                 first: warm.samples,
                 samples,
+                seed: job.seed,
             };
             let started = Instant::now();
             let grain = bench.batch(card, &job.scene.uniform(pyramid, batch), tile)?;
             size = WarmUp::next_batch(samples, started.elapsed().as_secs_f64());
+            if !stopping && warm.samples + samples < warm.next_check() {
+                warm.taken(samples);
+                continue;
+            }
             match warm.add(samples, grain) {
                 Warm::Ready => break,
                 Warm::Capped => {
@@ -567,3 +576,4 @@ pub(crate) fn test_card() -> Option<Card> {
 
 #[cfg(test)]
 mod tests;
+pub mod turntable;

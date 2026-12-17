@@ -118,6 +118,17 @@ impl Orbit {
         }
     }
 
+    /// The axis a job spins on (Auto-rotate and Final Rendering's turntable): a rotary job
+    /// drawn wrapped, `along` its cylinder, round that; any other on the spot, about its
+    /// vertical.
+    pub fn spin_axis(wrapped_along: Option<powerwhittle_core::document::Along>) -> DVec3 {
+        match wrapped_along {
+            Some(powerwhittle_core::document::Along::X) => DVec3::X,
+            Some(_) => DVec3::Y,
+            None => DVec3::Z,
+        }
+    }
+
     /// Spun about the job's own `axis` (x, y or its vertical z) as [`Orbit::spun`] spins
     /// it about the vertical: a rotary job turns round its cylinder's axis, so all of its
     /// round side comes past the viewer, the axis staying where it is on the screen.

@@ -98,3 +98,4 @@ surface speed, sfm, cutting speed, surface feet per minute
 material class, materials library, janka, hardness, shore d, brinell
 set archive, zip, zip file, archive, alphabet set, letter set, clipart pack, model pack, import model pack, import pack
 rendering, render, final render, photo, photorealistic, realistic picture, lifelike picture, beauty shot, mockup
+turntable, turn table, spin, spinning, rotating, animation, animated, gif, image sequence

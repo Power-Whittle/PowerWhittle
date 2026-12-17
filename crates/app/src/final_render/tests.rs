@@ -70,6 +70,7 @@ fn job(view: View, width: u32, height: u32, quality: Quality, background: Backgr
         quality,
         background,
         exposure: 1.0,
+        seed: 0,
     }
 }
 
@@ -101,6 +102,7 @@ fn the_card_s_march_lands_where_the_processor_s_does() {
             tile_height: h,
             first: 0,
             samples: 1,
+            seed: 0,
         };
         bench
             .batch(&card, &job.scene.uniform(&pyramid, batch), tile)
@@ -164,6 +166,34 @@ fn a_picture_warms_up_and_is_see_through_off_the_material() {
     let seen = seen.into_inner().unwrap();
     assert!(seen.windows(2).all(|w| w[1] >= w[0]), "{seen:?}");
     assert_eq!(seen.last(), Some(&1.0));
+}
+
+/// A turntable frame made twice with its seed comes out the same, whatever the card's pace;
+/// another seed gives other grain, so frames are not all speckled alike.
+#[test]
+fn the_same_seed_makes_the_same_picture() {
+    let Some(card) = card() else {
+        return;
+    };
+    let make = |seed: u32| {
+        let job = Job {
+            seed,
+            ..job(
+                view(30.0, false),
+                24,
+                16,
+                Quality::Draft,
+                Background::default(),
+            )
+        };
+        let (stop, cancel) = (AtomicBool::new(false), AtomicBool::new(false));
+        run(&card, &job, &stop, &cancel, |_| {})
+            .expect("made")
+            .expect("not cancelled")
+    };
+    let first = make(powerwhittle_final_render::turntable::seed(3));
+    assert_eq!(first, make(powerwhittle_final_render::turntable::seed(3)));
+    assert_ne!(first, make(powerwhittle_final_render::turntable::seed(4)));
 }
 
 /// Stop keeps the picture so far, marked not finished; cancel keeps nothing.

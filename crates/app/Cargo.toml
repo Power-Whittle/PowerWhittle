@@ -257,6 +257,8 @@ cmd-set-size = { path = "../commands/set-size" }
 powerwhittle-core = { workspace = true, features = ["testing"] }
 # checks the 3D view's shader as the card would (the version wgpu uses)
 naga = { version = "30", features = ["wgsl-in"] }
+# reads back the turntable's GIF in its tests
+gif = "0.14"
 
 [lints]
 workspace = true
