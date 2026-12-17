@@ -127,6 +127,29 @@ impl WarmUp {
         }
     }
 
+    /// `samples` more samples taken a pixel, between checks: the grain is not looked at.
+    pub fn taken(&mut self, samples: u32) {
+        self.samples += samples;
+    }
+
+    /// The sample count the grain is next looked at: [`LEAST_SAMPLES`], then each about an
+    /// eighth more than the last (in whole eights), up to the quality's most. The same
+    /// counts however the batches fall, so the same picture always stops at the same place.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "sample counts"
+    )]
+    pub fn next_check(&self) -> u32 {
+        let most = self.quality.most_samples();
+        let mut at = LEAST_SAMPLES;
+        while at <= self.samples && at < most {
+            let more = (f64::from(at) * 1.125 / 8.0).ceil() as u32 * 8;
+            at = more.max(at + 8).min(most);
+        }
+        at.max(self.samples)
+    }
+
     /// Where it is now.
     #[expect(clippy::cast_possible_truncation, reason = "a share in 0..=1")]
     pub fn state(&self) -> Warm {
@@ -272,6 +295,44 @@ mod tests {
         assert_eq!(WarmUp::next_batch(4, 0.0001), MOST_A_BATCH);
         // slow card: one at a time
         assert_eq!(WarmUp::next_batch(1, 0.5), 1);
+    }
+
+    #[test]
+    fn grain_is_looked_at_on_the_same_sample_counts_however_the_batches_fall() {
+        // however the card's pace splits the work, the checks land on the same counts: so a
+        // picture stops after the same samples, and a turntable frame comes out the same
+        let checks = |sizes: &[u32]| {
+            let mut warm = WarmUp::new(Quality::Best);
+            let mut looked = vec![];
+            for &size in sizes.iter().cycle().take(10_000) {
+                if warm.samples >= Quality::Best.most_samples() {
+                    break;
+                }
+                let samples = size.min(warm.next_check() - warm.samples);
+                if warm.samples + samples == warm.next_check() {
+                    warm.add(samples, 1.0);
+                    looked.push(warm.samples);
+                } else {
+                    warm.taken(samples);
+                }
+            }
+            looked
+        };
+        let a = checks(&[1, 16, 3]);
+        let b = checks(&[16]);
+        let n = a.len().min(b.len());
+        assert!(n > 10);
+        assert_eq!(a[..n], b[..n]);
+        assert_eq!(a[0], LEAST_SAMPLES);
+        // close enough together that it never runs far past the target
+        for pair in a.windows(2) {
+            assert!(pair[1] > pair[0] && f64::from(pair[1]) <= f64::from(pair[0]) * 1.2 + 8.0);
+        }
+        assert!(a.iter().all(|&s| s <= Quality::Best.most_samples()));
+        assert!(
+            a.contains(&Quality::Best.most_samples()),
+            "the cap is looked at too"
+        );
     }
 
     #[test]

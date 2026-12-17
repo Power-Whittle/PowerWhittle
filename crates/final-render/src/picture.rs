@@ -104,6 +104,34 @@ impl Picture {
         }
         Ok(bytes)
     }
+
+    /// A picture read back from a PNG this made (a turntable frame, for its GIF).
+    ///
+    /// # Errors
+    /// The bytes are not an 8-bit RGBA PNG.
+    pub fn from_png(bytes: &[u8]) -> Result<Self, String> {
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
+            .read_info()
+            .map_err(|e| e.to_string())?;
+        let size = reader
+            .output_buffer_size()
+            .ok_or_else(|| "too big a PNG".to_owned())?;
+        let mut rgba = vec![0; size];
+        let info = reader.next_frame(&mut rgba).map_err(|e| e.to_string())?;
+        if (info.color_type, info.bit_depth) != (png::ColorType::Rgba, png::BitDepth::Eight) {
+            return Err(format!(
+                "a {:?} {:?}-bit PNG, not 8-bit RGBA",
+                info.color_type, info.bit_depth
+            ));
+        }
+        rgba.truncate(info.buffer_size());
+        Ok(Self {
+            width: info.width,
+            height: info.height,
+            rgba,
+            unfinished: false,
+        })
+    }
 }
 
 #[cfg(test)]
@@ -132,6 +160,15 @@ mod tests {
         assert_eq!(alpha, vec![255, 128, 0]);
         // straight alpha: the half-covered pixel is as bright as the covered one
         assert_eq!(rgba[0..3], rgba[4..7]);
+    }
+
+    #[test]
+    fn a_saved_picture_reads_back_as_it_was() {
+        let light = [[0.5; 3], [0.2; 3], [0.0; 3]];
+        let p = compose(3, 1, &light, &[1.0, 0.5, 0.0], Background::Transparent, 1.0);
+        let back = Picture::from_png(&p.png().unwrap()).unwrap();
+        assert_eq!(back, p);
+        assert!(Picture::from_png(b"not a png").is_err());
     }
 
     #[test]

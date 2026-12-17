@@ -6144,6 +6144,7 @@ dependencies = [
  "fmt-import-svg",
  "fmt-part-labels",
  "gethostname",
+ "gif",
  "hmac",
  "image",
  "keyring",
@@ -6278,6 +6279,8 @@ version = "4.0.0"
 name = "powerwhittle-final-render"
 version = "4.0.0"
 dependencies = [
+ "color_quant",
+ "gif",
  "glam",
  "naga",
  "png 0.18.1",
