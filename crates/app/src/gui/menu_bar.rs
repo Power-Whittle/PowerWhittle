@@ -324,6 +324,7 @@ impl MenuSystem {
                         i("Use Shadow Shading"),
                         sep(),
                         b("save_shaded_image"),
+                        b("final_rendering"),
                         sep(),
                         b("tile_windows_horizontal"),
                         b("tile_windows_vertical"),

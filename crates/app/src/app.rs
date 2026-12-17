@@ -31,6 +31,7 @@ mod edit_apply;
 mod entry;
 mod favourites_bar;
 mod feeds_page;
+mod final_rendering;
 mod first_run;
 mod fit_import;
 mod follow;
@@ -908,6 +909,8 @@ pub(crate) struct CutCraftApp {
     job_sheet_window: bool,
     /// Gadgets ▸ Cut List Optimizer: its window and settings window.
     clo: cut_list_window::CutListWindow,
+    /// 3D view ▸ Final Rendering: its window, settings and the pictures being made.
+    final_rendering: final_rendering::FinalRendering,
     /// Toolpaths ▸ Print Part Labels is open.
     part_labels_window: bool,
     /// Toolpaths ▸ Clearing Settings is open (or Clearing Settings… in a form's Cutting

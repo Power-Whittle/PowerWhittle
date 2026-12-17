@@ -6156,6 +6156,7 @@ dependencies = [
  "powerwhittle-build-name",
  "powerwhittle-core",
  "powerwhittle-env",
+ "powerwhittle-final-render",
  "powerwhittle-help",
  "powerwhittle-i18n",
  "powerwhittle-machines",
@@ -6272,6 +6273,16 @@ dependencies = [
 [[package]]
 name = "powerwhittle-env"
 version = "4.0.0"
+
+[[package]]
+name = "powerwhittle-final-render"
+version = "4.0.0"
+dependencies = [
+ "glam",
+ "naga",
+ "png 0.18.1",
+ "powerwhittle-core",
+]
 
 [[package]]
 name = "powerwhittle-help"

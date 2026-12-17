@@ -321,6 +321,10 @@ are greyed and say so.
 - Keep-Out Zones (Toolpaths menu; named, with labels in both views; a toolpath that would cut
   into one is not made unless Options allow clipping it there), Transform mode
   (handles to move, scale, rotate), guide lines from the rulers (View ▸ Guide Lines).
+- 3D view ▸ Final Rendering (button bar and right-click menu): a path-traced picture of the
+  job as carved (the preview, run first when out of date) or as designed, warmed up until
+  clean, with wood grain, finishes, lighting presets and a light-direction dial, saved as a
+  PNG (transparent background allowed). Stage 1 of #1033: still pictures only.
 - View ▸ Save Shaded Image: the 3D view (the model, or the preview) saved as a PNG, cut
   from the window's picture once the 3D view is shown.
 - Double-sided jobs (Job Setup's Double Sided, Flip Direction Between Sides): each side keeps
