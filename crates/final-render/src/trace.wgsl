@@ -9,8 +9,7 @@
 struct Scene {
     // the grid: cells across and up, the pyramid's levels, whether cells are painted
     grid: vec4<u32>,
-    // the lowest underside and highest top (cells), a cell's edge (mm), the picture's seed
-    // (a whole number: each turntable frame its own)
+    // the lowest underside and highest top (cells), a cell's edge (mm)
     heights: vec4<f32>,
     // the camera, mm: the middle it is fitted round (w: the eye's distance from it, 0 for no
     // perspective), the picture's right (w: half the shorter side, on the middle's plane),
@@ -525,8 +524,7 @@ fn trace(@builtin(global_invocation_id) id: vec3<u32>) {
         if s >= scene.batch.w {
             break;
         }
-        let seed = u32(scene.heights.w);
-        var state = pcg(pixel.x + pcg(pixel.y * 65537u + pcg(scene.batch.z + s + seed * 7919u)));
+        var state = pcg(pixel.x + pcg(pixel.y * 65537u + pcg(scene.batch.z + s)));
         let jitter = vec2<f32>(random(&state), random(&state));
         let ray = camera_ray(vec2<f32>(pixel) + jitter);
         let one = sample(ray[0], ray[1], &state);

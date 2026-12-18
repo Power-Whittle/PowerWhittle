@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-16
+reviewed: 2026-12-17
 see-also: view_3d, preview_detail, toolpaths
 ---
 
@@ -26,36 +26,10 @@ what they will get, or to post a project before it is cut. It draws what the
 5. Open **More settings** to change the material, its finish, the light, the background or
    the picture's size. The picture is made again as you change them.
 6. Press **Save PNG…** and pick where to save it. The picture is made again at the size you
-   picked under **Picture size**, then saved.
+   picked under **Picture size**, then saved. Closing the window before it is done asks
+   first: **Keep making it** carries on, **Stop and close** throws the picture away.
 
 To turn the job in the window, **drag** the picture; **roll the wheel** over it to zoom.
-
-## Turntable: the piece turning
-
-A turntable is a short animation of the piece turning, made from the same pictures. Save it
-as a looping **GIF** to share in a message or on a forum, or as numbered **PNG frames** to
-put in a video editor.
-
-![The "Whittle" sign turning slowly once round, lit from one side so the shadows move across the carved letters](pictures/final-rendering-turntable.gif)
-
-1. Turn the picture in the window to the view you want the turntable to start from.
-2. Open **Turntable**, just below More settings.
-3. Pick **Full turn** (once all the way round) or **Swing** (back and forth either side of
-   the view, good for a sign whose back is plain), and how many seconds it lasts.
-4. Tick **GIF**, **PNG frames**, or both. The line under them says how many frames that
-   makes and their size (the **Picture size** above).
-5. Press **Save GIF…** (or **Save PNG frames…**, or **Save GIF and frames…**) and pick where
-   to save. With both ticked, the frames go in a folder named after the GIF, beside it.
-6. Wait while each frame is made. The bar says **Frame 12 of 90** and about how long is
-   left. You can keep using the window; its own picture waits until the turntable is done.
-
-**Cancel** stops at once. The frames already finished are kept, and the
-GIF is made from them. Closing the window while a turntable or a picture is being made asks
-first: **Keep making it** carries on, **Stop and close** stops it.
-
-Every frame is made to the same **Quality**, so the grain doesn't flicker from frame to
-frame. The light stays where it is beside the camera while the piece turns, as a lamp in a
-room does, so the shadows move over the carving.
 
 ## Settings
 
@@ -83,25 +57,6 @@ room does, so the shadows move over the carving.
   a grey chequer where it is see-through.
 - **Picture size**: 1920 × 1080 (a screen or a video), 3840 × 2160 (a big screen or
   print), 1080 × 1080 (listings and posts), or **Custom**, from 16 to 8192 pixels each way.
-  The turntable's frames are this size too: pick a smaller **Custom** size for a GIF, as a
-  big one makes a big file.
-
-### Turntable settings
-
-- **Turn**: **Full turn** goes once round and loops with no jump. **Swing** rocks either
-  side of the view, slowing at each end.
-- **Length**: how long one turn takes to play, from 1 to 60 seconds (6 to start). Longer is
-  slower and smoother, and takes longer to make.
-- **GIF**: a looping animation that plays almost anywhere. A GIF has at most 256 colours:
-  they are picked once from frames across the whole turn, so the colours don't jump between
-  frames. A **Transparent** background stays see-through.
-- **PNG frames**: each frame as `name_0001.png`, `name_0002.png` and on, full colour, in the
-  folder you pick. Video editors can load them as an image sequence.
-- **Frames per second** (under **Turntable settings**): 15 for a GIF and 24 when PNG frames
-  are ticked, the rate video editors expect. More is smoother; fewer is quicker to make and a
-  smaller file. **Usual** puts it back.
-- **Swing width** (under **Turntable settings**): how far a swing goes from one end to the
-  other, 60° to start: half of it each side of the view.
 
 ## When it can't draw
 

@@ -55,8 +55,6 @@ pub struct Job {
     pub quality: Quality,
     pub background: Background,
     pub exposure: f32,
-    /// The picture's seed (see [`Batch::seed`]): 0 for a still, each turntable frame its own.
-    pub seed: u32,
 }
 
 /// Why a picture could not be made.
@@ -92,6 +90,16 @@ pub struct Render {
 }
 
 impl Render {
+    /// A picture that never starts: for tests of the window round it, with no card.
+    #[cfg(test)]
+    pub fn waiting() -> Self {
+        Self {
+            state: Arc::new(Mutex::new(State::default())),
+            stop: Arc::new(AtomicBool::new(false)),
+            cancel: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
     /// Starts making `job` on `card`. A picture to save is logged as a job (`logged`); the
     /// window's own, made again at every change of a setting, only at Debug.
     pub fn start(card: Card, job: Job, logged: bool) -> Self {
@@ -522,7 +530,6 @@ pub fn run(
                 tile_height: tile.height,
                 first: warm.samples,
                 samples,
-                seed: job.seed,
             };
             let started = Instant::now();
             let grain = bench.batch(card, &job.scene.uniform(pyramid, batch), tile)?;
@@ -576,4 +583,3 @@ pub(crate) fn test_card() -> Option<Card> {
 
 #[cfg(test)]
 mod tests;
-pub mod turntable;

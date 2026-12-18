@@ -324,10 +324,8 @@ are greyed and say so.
 - 3D view ▸ Final Rendering (button bar and right-click menu): a path-traced picture of the
   job as carved (the preview, run first when out of date) or as designed, warmed up until
   clean, with wood grain, finishes, lighting presets and a light-direction dial, saved as a
-  PNG (transparent background allowed). Turntable (stage 2 of #1033): a full turn or a swing
-  from the window's view, each frame warmed up to the same quality with its own seed, the
-  light kept beside the camera, saved as a looping GIF (one palette for all frames) and/or
-  numbered PNG frames; Cancel keeps the finished frames; closing while busy asks first.
+  PNG (transparent background allowed); closing while it saves asks first. Still pictures
+  only: the turntable (GIF, PNG frames) and MP4 were dropped (#1033).
 - View ▸ Save Shaded Image: the 3D view (the model, or the preview) saved as a PNG, cut
   from the window's picture once the 3D view is shown.
 - Double-sided jobs (Job Setup's Double Sided, Flip Direction Between Sides): each side keeps

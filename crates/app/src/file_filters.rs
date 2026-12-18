@@ -79,8 +79,6 @@ pub enum Dialog<'a> {
     OpenToolDatabase,
     SaveToolDatabase,
     SaveShadedImage,
-    /// Final Rendering's turntable, as a looping GIF.
-    SaveTurntableGif,
     SculptingBrush,
     Texture,
     ToolpathTemplate,
@@ -110,7 +108,7 @@ pub enum Dialog<'a> {
 #[cfg(test)]
 impl Dialog<'static> {
     /// Every dialog, for the tests; exporters are covered by [`Dialog::Export`] on each one.
-    pub const ALL: [Dialog<'static>; 30] = [
+    pub const ALL: [Dialog<'static>; 29] = [
         Dialog::OpenJob,
         Dialog::SaveJob,
         Dialog::JobTemplate,
@@ -126,7 +124,6 @@ impl Dialog<'static> {
         Dialog::OpenToolDatabase,
         Dialog::SaveToolDatabase,
         Dialog::SaveShadedImage,
-        Dialog::SaveTurntableGif,
         Dialog::SculptingBrush,
         Dialog::Texture,
         Dialog::ToolpathTemplate,
@@ -197,7 +194,6 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
         )],
         Dialog::SaveToolDatabase => vec![Filter::new("PowerWhittle bit library", &["json"])],
         Dialog::SaveShadedImage => vec![Filter::new("PNG image", &["png"])],
-        Dialog::SaveTurntableGif => vec![Filter::new("GIF animation", &["gif"])],
         Dialog::SculptingBrush => vec![Filter::new("Sculpting brush", &["ccclip"])],
         Dialog::Texture => vec![Filter::new(
             "Texture settings",
@@ -353,7 +349,6 @@ mod tests {
             (Dialog::OpenToolDatabase, &["vtdb", "tools", "json"]),
             (Dialog::SaveToolDatabase, &["json"]),
             (Dialog::SaveShadedImage, &["png"]),
-            (Dialog::SaveTurntableGif, &["gif"]),
             (Dialog::SculptingBrush, &["ccclip"]),
             (Dialog::Texture, &["vtexture"]),
             (Dialog::ToolpathTemplate, &["cctpt"]),

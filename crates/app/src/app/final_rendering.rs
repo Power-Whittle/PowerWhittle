@@ -22,9 +22,6 @@ use powerwhittle_i18n::tr;
 use std::sync::Arc;
 
 mod panel;
-mod turntable;
-#[cfg(test)]
-pub(super) use turntable::Spinning;
 
 /// The window's own picture is no bigger than this, pixels, so it warms up in a moment.
 const LIVE_MOST: (u32, u32) = (1280, 960);
@@ -114,10 +111,8 @@ pub(super) struct FinalRendering {
     /// The picture or the light dial is held: pictures are drafts till it is let go.
     held: bool,
     /// What the last save said: the words, and whether it failed.
-    pub(super) said: Option<(String, bool)>,
-    /// The turntable: its settings, and the one being made.
-    pub(super) turning: turntable::Turning,
-    /// The window was closed while a picture was being made: asking whether to stop it.
+    said: Option<(String, bool)>,
+    /// The window was closed while a picture was being saved: asking whether to stop it.
     pub(super) closing: bool,
 }
 
@@ -134,30 +129,7 @@ impl FinalRendering {
         self.live.is_some()
     }
 
-    /// The foot line, red when something is in the way: what is in the way first, then what
-    /// the last save said, then what the picture is waiting for.
-    fn foot(
-        &self,
-        refusal: Option<String>,
-        failed: Option<&Failure>,
-        waiting: bool,
-        plan: Plan,
-    ) -> Option<(String, bool)> {
-        let unfinished = self.shown.as_ref().is_some_and(|(p, _)| p.unfinished);
-        refusal
-            .map(|r| (r, true))
-            .or_else(|| failed.map(|f| (failure_words(f), true)))
-            .or_else(|| self.said.clone())
-            .or_else(|| waiting.then(|| (tr!("final-rendering-preview-first"), false)))
-            .or_else(|| {
-                (plan.note == Some(Note::NoToolpaths))
-                    .then(|| (tr!("final-rendering-no-toolpaths"), false))
-            })
-            .or_else(|| unfinished.then(|| (tr!("final-rendering-not-finished"), false)))
-    }
-
-    /// Everything being made stops, and the material drawn goes (the window closed). A
-    /// turntable carries on to save the frames it finished: it was cancelled when asked.
+    /// Everything being made stops, and the material drawn goes (the window closed).
     fn put_away(&mut self) {
         (self.live, self.saving, self.drawn, self.camera) = (None, None, None, None);
         (self.previewing, self.held, self.area, self.closing) = (false, false, None, false);
@@ -311,7 +283,6 @@ impl CutCraftApp {
             quality,
             background: fr.settings.background,
             exposure: 1.0,
-            seed: 0,
         };
         Some((asked, job))
     }
@@ -452,11 +423,6 @@ impl CutCraftApp {
 
     /// The Final Rendering window, while it is open.
     pub(super) fn final_rendering_window(&mut self, ctx: &egui::Context) {
-        // a turntable saves its finished frames even after the window closed
-        self.finish_turntable();
-        if self.final_rendering.turning.spinning.is_some() {
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64(LOOK_AGAIN));
-        }
         if !self.final_rendering.open {
             if self.final_rendering.camera.is_some() {
                 self.final_rendering.put_away();
@@ -476,17 +442,10 @@ impl CutCraftApp {
             self.preview_fresh(&shown, |app| app.preview_other_side(true));
         }
         let waiting = plan.preview_first || self.busy.is_some();
-        let making = self.final_rendering.saving.is_some()
-            || self.final_rendering.turning.spinning.is_some();
-        if refusal.is_none() && !waiting && !making {
+        if refusal.is_none() && !waiting && self.final_rendering.saving.is_none() {
             self.keep_live_picture(plan, ctx.pixels_per_point());
         }
         self.finish_saving(ctx);
-        let can_save = refusal.is_none()
-            && !waiting
-            && self.final_rendering.saving.is_none()
-            && self.final_rendering.turning.spinning.is_none();
-        let turn_shown = self.turntable_shown(can_save);
         let live = self.final_rendering.live.as_ref().map(|(_, r)| r.state());
         if let Some(state) = &live
             && let Some(picture) = &state.picture
@@ -508,45 +467,55 @@ impl CutCraftApp {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64(LOOK_AGAIN));
         }
         let failed = live.as_ref().and_then(|s| s.failed.clone());
-        let foot = fr.foot(refusal, failed.as_ref(), waiting, plan);
+        let unfinished = fr.shown.as_ref().is_some_and(|(p, _)| p.unfinished);
+        let foot = refusal
+            .map(|r| (r, true))
+            .or_else(|| failed.as_ref().map(|f| (failure_words(f), true)))
+            .or_else(|| fr.said.clone())
+            .or_else(|| waiting.then(|| (tr!("final-rendering-preview-first"), false)))
+            .or_else(|| {
+                (plan.note == Some(Note::NoToolpaths))
+                    .then(|| (tr!("final-rendering-no-toolpaths"), false))
+            })
+            .or_else(|| unfinished.then(|| (tr!("final-rendering-not-finished"), false)));
+        let job_material = match stock_of(self.doc.job.colour) {
+            Stock::Custom(_) => tr!("final-rendering-job-colour"),
+            own => tr!(
+                "final-rendering-job-material",
+                name = panel::stock_name(own)
+            ),
+        };
+        let can_save = self.final_rendering_refusal().is_none()
+            && !waiting
+            && self.final_rendering.saving.is_none();
         let shown = panel::Shown {
             picture: self.final_rendering.shown.as_ref(),
             warming,
             saving,
             foot,
-            job_material: job_material_name(self.doc.job.colour),
+            job_material,
             can_save,
         };
         let (mut open, mut settings, mut more) = (true, fr.settings, fr.more);
-        let mut turning = std::mem::take(&mut self.final_rendering.turning);
         let size = super::settings::compact_dialog_size(ctx, egui::vec2(40.0, 30.0));
-        let (mut asked, mut turn_asked) = (None, None);
+        let mut asked = None;
         powerwhittle_bug_report::dialog_with_panels(
             ctx,
             egui::Id::unique("final_rendering"),
             &tr!("final-rendering-title"),
             size,
             &mut open,
-            |ui| {
-                let turntable = |ui: &mut egui::Ui| {
-                    turn_asked = turntable::section(ui, &mut turning, &turn_shown);
-                };
-                asked = Some(panel::show(ui, &mut settings, &mut more, &shown, turntable));
-            },
+            |ui| asked = Some(panel::show(ui, &mut settings, &mut more, &shown)),
         );
         let fr = &mut self.final_rendering;
-        (fr.settings, fr.more, fr.turning) = (settings, more, turning);
-        // closed while a picture is being made: asked first
-        let making = fr.saving.is_some() || fr.turning.spinning.is_some();
-        if !open && making {
+        (fr.settings, fr.more) = (settings, more);
+        // closed while a picture is being saved: asked first
+        if !open && fr.saving.is_some() {
             fr.closing = true;
         } else {
             fr.open = open;
         }
         self.final_rendering_closing(ctx);
-        if let Some(ask) = turn_asked {
-            self.turntable_asked(ask, plan);
-        }
         let Some(answer) = asked else {
             return;
         };
@@ -557,32 +526,19 @@ impl CutCraftApp {
         }
     }
 
-    /// Asks, when the window was closed while a picture or turntable was being made, whether
-    /// to stop it: Stop and close throws away the picture, or cancels the turntable (its
-    /// finished frames are still saved).
+    /// Asks, when the window was closed while a picture was being saved, whether to stop it:
+    /// Stop and close throws the picture away.
     fn final_rendering_closing(&mut self, ctx: &egui::Context) {
         let fr = &mut self.final_rendering;
-        let making = fr.saving.is_some() || fr.turning.spinning.is_some();
-        if !fr.closing || !making {
+        if !fr.closing || fr.saving.is_none() {
             fr.closing = false;
             return;
         }
-        let detail = match &fr.turning.spinning {
-            Some(spinning) => {
-                let (done, count) = spinning.frames();
-                tr!(
-                    "final-rendering-close-busy-turntable",
-                    done = done,
-                    count = count
-                )
-            }
-            None => tr!("final-rendering-close-busy-picture"),
-        };
         let mut answer = None;
         let modal = egui::Modal::new(egui::Id::unique("final_rendering_closing")).show(ctx, |ui| {
             ui.set_width(ui.spacing().interact_size.x * 9.0);
             ui.heading(tr!("final-rendering-close-busy"));
-            ui.label(detail);
+            ui.label(tr!("final-rendering-close-busy-picture"));
             ui.separator();
             ui.horizontal(|ui| {
                 if ui
@@ -613,9 +569,6 @@ impl CutCraftApp {
         fr.closing = false;
         if close {
             logs::step("Final Rendering: Stop and close");
-            if let Some(spinning) = &fr.turning.spinning {
-                spinning.cancel();
-            }
             fr.saving = None;
             fr.open = false;
         } else {
@@ -655,17 +608,6 @@ impl CutCraftApp {
                 }
             }
         }
-    }
-}
-
-/// The job's own material as More settings names it: Job Setup's, or the job's colour.
-fn job_material_name(colour: [u8; 3]) -> String {
-    match stock_of(colour) {
-        Stock::Custom(_) => tr!("final-rendering-job-colour"),
-        own => tr!(
-            "final-rendering-job-material",
-            name = panel::stock_name(own)
-        ),
     }
 }
 
