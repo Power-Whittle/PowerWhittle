@@ -175,7 +175,11 @@ const WINDOWS: &[Window] = &[
         |h| {
             h.invoke("final_rendering");
             let fr = &mut h.app.final_rendering;
-            fr.turning.spinning = Some(super::super::final_rendering::Spinning::waiting(90));
+            fr.saving = Some((
+                crate::final_render::Render::waiting(),
+                scratch("picture.png"),
+                (96, 64),
+            ));
             fr.closing = true;
         }
     ),

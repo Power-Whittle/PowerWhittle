@@ -50,13 +50,12 @@ pub(super) struct Shows {
     pub held: bool,
 }
 
-/// Draws the window into `ui`, the turntable's section (`turntable`) under More settings.
+/// Draws the window into `ui`.
 pub(super) fn show(
     ui: &mut egui::Ui,
     settings: &mut Settings,
     more: &mut bool,
     shown: &Shown<'_>,
-    turntable: impl FnOnce(&mut egui::Ui),
 ) -> Shows {
     let mut asks = vec![];
     let mut held = false;
@@ -75,7 +74,6 @@ pub(super) fn show(
                 *more = !*more;
             }
             header.on_hover_hint(tr!("final-rendering-more.tooltip"));
-            turntable(ui);
         });
     egui::Panel::bottom("final_rendering_foot")
         .frame(crate::app::chrome::nested())

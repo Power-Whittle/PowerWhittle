@@ -215,110 +215,18 @@ fn click_text(h: &mut Harness, text: &str) {
     h.press(at, false, Modifiers::NONE);
     h.frame(vec![]);
 }
-/// The frames a GIF holds.
-fn gif_frames(path: &std::path::Path) -> usize {
-    let mut decoder = gif::DecodeOptions::new()
-        .read_info(std::fs::File::open(path).unwrap())
-        .unwrap();
-    let mut n = 0;
-    while decoder.read_next_frame().unwrap().is_some() {
-        n += 1;
-    }
-    n
-}
 
-/// On a card: the turntable makes every frame from the window's view and saves the GIF and
-/// the numbered PNG frames beside it; the window's own picture waits till it is done.
+/// Closing the window while a picture is being saved asks first: Keep making it leaves it
+/// open and saving; Stop and close throws the picture away and closes.
 #[test]
-fn the_turntable_saves_a_looping_gif_and_numbered_frames() {
-    let Some(card) = test_card() else {
-        return;
-    };
+fn closing_while_a_picture_is_saved_asks_first() {
     let mut h = pocketed();
-    h.app.final_rendering.set_card(card);
-    h.app.final_rendering.settings.size = powerwhittle_final_render::look::Size::Custom(48, 32);
-    h.app.final_rendering.settings.quality = powerwhittle_final_render::warm_up::Quality::Draft;
-    h.app.display.detail = 0;
-    h.window = vec2(640.0, 400.0);
     h.invoke("final_rendering");
-    assert!(frames_until(&mut h, |h| h
-        .app
-        .final_rendering
-        .shown
-        .is_some()));
-    let turn = &mut h.app.final_rendering.turning.settings;
-    (turn.seconds, turn.fps, turn.frames) = (1.0, Some(5), true);
-    let dir = std::env::temp_dir().join(format!("pw-turntable-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    let output = crate::final_render::turntable::Output {
-        gif: Some(dir.join("turn.gif")),
-        frames: Some(dir.join("turn_frames")),
-        stem: "turn".into(),
-        fps: 5,
-    };
-    let plan = h.app.final_rendering_plan();
-    h.app.save_turntable_as(plan, output);
-    assert!(h.app.final_rendering.turning.spinning.is_some());
-    h.frame(vec![]);
-    assert!(
-        !h.app.final_rendering.making(),
-        "the window's picture waits"
-    );
-    assert!(
-        frames_until(&mut h, |h| h.app.final_rendering.turning.spinning.is_none()),
-        "saved"
-    );
-    let said = h.app.final_rendering.said.clone().unwrap();
-    assert!(!said.1, "{said:?}");
-    assert_eq!(gif_frames(&dir.join("turn.gif")), 5);
-    for i in 1..=5 {
-        assert!(dir.join(format!("turn_frames/turn_{i:04}.png")).exists());
-    }
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-/// Closing the window while a turntable is being made asks first: Keep making it leaves it
-/// open and making; Stop and close cancels it, and the frames finished are still saved.
-#[test]
-fn closing_while_a_turntable_is_made_asks_first_and_keeps_finished_frames() {
-    let Some(card) = test_card() else {
-        return;
-    };
-    let mut h = pocketed();
-    h.app.final_rendering.set_card(card);
-    h.app.final_rendering.settings.size = powerwhittle_final_render::look::Size::Custom(48, 32);
-    h.app.final_rendering.settings.quality = powerwhittle_final_render::warm_up::Quality::Draft;
-    h.app.display.detail = 0;
-    h.window = vec2(640.0, 400.0);
-    h.invoke("final_rendering");
-    assert!(frames_until(&mut h, |h| h
-        .app
-        .final_rendering
-        .shown
-        .is_some()));
-    // far more frames than are made before it is closed
-    let turn = &mut h.app.final_rendering.turning.settings;
-    (turn.seconds, turn.fps) = (60.0, Some(60));
-    let dir = std::env::temp_dir().join(format!("pw-closing-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    let output = crate::final_render::turntable::Output {
-        gif: Some(dir.join("turn.gif")),
-        frames: None,
-        stem: "turn".into(),
-        fps: 60,
-    };
-    let plan = h.app.final_rendering_plan();
-    h.app.save_turntable_as(plan, output);
-    // a frame or two finished first
-    assert!(frames_until(&mut h, |h| h
-        .app
-        .final_rendering
-        .turning
-        .spinning
-        .as_ref()
-        .is_some_and(|s| s.frames().0 >= 2)));
+    h.app.final_rendering.saving = Some((
+        crate::final_render::Render::waiting(),
+        std::env::temp_dir().join("never-saved.png"),
+        (96, 64),
+    ));
     // the window's own close, as its cross does
     h.app.final_rendering.closing = true;
     // a modal's first frame only sizes it
@@ -330,83 +238,14 @@ fn closing_while_a_turntable_is_made_asks_first_and_keeps_finished_frames() {
         &powerwhittle_i18n::tr!("final-rendering-keep-making"),
     );
     let fr = &h.app.final_rendering;
-    assert!(fr.open && !fr.closing && fr.turning.spinning.is_some());
+    assert!(fr.open && !fr.closing && fr.saving.is_some());
     h.app.final_rendering.closing = true;
-    // a modal's first frame only sizes it
     h.frame(vec![]);
     h.frame(vec![]);
     click_text(
         &mut h,
         &powerwhittle_i18n::tr!("final-rendering-close-anyway"),
     );
-    assert!(!h.app.final_rendering.open, "closed");
-    assert!(
-        frames_until(&mut h, |h| h.app.final_rendering.turning.spinning.is_none()),
-        "the turntable stops"
-    );
-    let (words, red) = h.app.final_rendering.said.clone().unwrap();
-    assert!(!red && words.contains("3600"), "{words}");
-    let frames = gif_frames(&dir.join("turn.gif"));
-    assert!((2..3600).contains(&frames), "{frames}");
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-/// Makes the help page's turntable (`crates/help/pictures/final-rendering-turntable.gif`) on
-/// this computer's graphics card, offscreen: `cargo test -p powerwhittle --bin powerwhittle
-/// write_final_rendering_turntable -- --ignored`. Kept small, under a megabyte.
-#[test]
-#[ignore = "writes the help GIF; run by hand on a computer with a graphics card"]
-fn write_final_rendering_turntable() {
-    let card = test_card().expect("a graphics card");
-    let mut h = Harness::new();
-    h.app.doc.job.width = 260.0;
-    h.app.doc.job.height = 110.0;
-    h.app.doc.job.colour = cmd_materials::Material::Cherry.colour().unwrap();
-    let mut text = h.default_settings("draw_text");
-    text["text"] = "Whittle".into();
-    text["height"] = 42.0.into();
-    text["font"] = "DejaVu Serif".into();
-    text["bold"] = true.into();
-    text["anchor"] = serde_json::json!({ "x": 18.0, "y": 32.0 });
-    h.run("draw_text", &text).unwrap();
-    h.close_form();
-    h.invoke("vcarve_engrave_toolpath");
-    let carve = h.form_settings().clone();
-    h.run("vcarve_engrave_toolpath", &carve).unwrap();
-    h.close_form();
-    h.app.final_rendering.set_card(card);
-    h.app.final_rendering.settings.size = powerwhittle_final_render::look::Size::Custom(320, 200);
-    h.app.final_rendering.settings.quality = powerwhittle_final_render::warm_up::Quality::Clean;
-    h.app.orbit = view3d::Orbit::default();
-    h.app.framing.zoom = 1.0;
-    h.app.final_rendering.settings.lighting =
-        powerwhittle_final_render::look::Lighting::RakingLight;
-    h.app.final_rendering.settings.sun = Some((215.0, 28.0));
-    h.invoke("final_rendering");
-    assert!(frames_until(&mut h, |h| h
-        .app
-        .final_rendering
-        .shown
-        .is_some()));
-    let turn = &mut h.app.final_rendering.turning.settings;
-    (turn.seconds, turn.fps) = (3.0, Some(10));
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../help/pictures/final-rendering-turntable.gif");
-    let output = crate::final_render::turntable::Output {
-        gif: Some(path),
-        frames: None,
-        stem: "final-rendering-turntable".into(),
-        fps: 10,
-    };
-    let plan = h.app.final_rendering_plan();
-    h.app.save_turntable_as(plan, output);
-    for _ in 0..60_000 {
-        if h.app.final_rendering.turning.spinning.is_none() {
-            break;
-        }
-        h.frame(vec![]);
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
-    assert!(h.app.final_rendering.turning.spinning.is_none());
-    assert!(!h.app.final_rendering.said.clone().unwrap().1);
+    let fr = &h.app.final_rendering;
+    assert!(!fr.open && fr.saving.is_none(), "stopped and closed");
 }

@@ -12,9 +12,6 @@ glam.workspace = true
 powerwhittle-core.workspace = true
 # the saved picture: RGBA, straight alpha
 png = "0.18"
-# the turntable as a looping GIF, and its 256 colours picked
-gif = "0.14"
-color_quant = "1.1"
 
 [dev-dependencies]
 # checks the path tracer's shader as the card would (the version wgpu uses)

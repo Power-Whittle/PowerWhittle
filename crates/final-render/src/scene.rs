@@ -14,8 +14,6 @@ pub const GRAIN_SHARPNESS: i32 = 6;
 pub const GRAIN_DEPTH_SHIFT: f64 = 3.0;
 
 /// The bytes of `Scene` in `trace.wgsl`.
-/// The bits of a seed the card gets: a float holds whole numbers this big exactly.
-pub const SEED_BITS: u32 = 0x00FF_FFFF;
 pub const SCENE_BYTES: usize = (17 + MOST_LEVELS) * 16;
 /// Threads in a `trace` workgroup each way, and in a `measure` workgroup.
 pub const TRACE_GROUP: u32 = 8;
@@ -103,9 +101,6 @@ pub struct Batch {
     /// The samples each pixel has taken before this batch (0: the tile starts afresh).
     pub first: u32,
     pub samples: u32,
-    /// The picture's seed: each turntable frame its own, so the same frame always comes out
-    /// the same (0 for a still). Only its low 24 bits count.
-    pub seed: u32,
 }
 
 /// An sRGB byte, linear.
@@ -140,8 +135,7 @@ impl Scene {
                 f64::from(pyramid.lowest),
                 f64::from(pyramid.highest),
                 self.cell,
-                // the seed as a float: exact under 2^24
-                f64::from(batch.seed & SEED_BITS),
+                0.0,
             ],
         );
         let v = &self.view;
@@ -285,7 +279,6 @@ mod tests {
             tile_height: 8,
             first: 4,
             samples: 2,
-            seed: 0x0123_4567,
         };
         let bytes = scene.uniform(&p, batch);
         assert_eq!(bytes.len(), SCENE_BYTES);
@@ -294,8 +287,6 @@ mod tests {
         assert_eq!([word(0), word(1), word(2)], [5, 3, 4]);
         // heights in cells: the bottom 12 cells down
         assert_eq!([float(4), float(5), float(6)], [-12.0, 0.0, 0.5]);
-        // the seed's low 24 bits, as a whole number
-        assert_eq!(float(7), 2_311_527.0);
         // the batch, and the light's cone
         assert_eq!([word(24), word(25), word(26), word(27)], [64, 32, 16, 8]);
         assert_eq!([word(28), word(29), word(30), word(31)], [16, 8, 4, 2]);

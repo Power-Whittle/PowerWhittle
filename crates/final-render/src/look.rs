@@ -249,20 +249,6 @@ impl Light {
             ..self
         }
     }
-
-    /// Pointed along `towards` (towards the sun; any length), the rest of the light kept. The
-    /// turntable points each frame's light where it was beside the camera, as a lamp in a room
-    /// stays put while the job turns under it.
-    #[must_use]
-    pub fn pointing(self, towards: [f64; 3]) -> Self {
-        let [x, y, z] = towards;
-        let level = x.hypot(y);
-        Self {
-            azimuth: y.atan2(x).to_degrees().rem_euclid(360.0),
-            elevation: z.atan2(level).to_degrees(),
-            ..self
-        }
-    }
 }
 
 /// What is behind the job.
@@ -397,19 +383,6 @@ mod tests {
         assert!(t[0] > 0.99 && t[2] > 0.0, "{t:?}");
         // raking light comes in low
         assert!(Lighting::RakingLight.light().elevation < 20.0);
-    }
-
-    #[test]
-    fn a_light_pointed_along_a_direction_comes_from_there() {
-        let light = Lighting::Workshop.light().aimed(135.0, 50.0);
-        let again = light.pointing(light.towards().map(|c| c * 3.0));
-        assert!((again.azimuth - 135.0).abs() < 1e-9);
-        assert!((again.elevation - 50.0).abs() < 1e-9);
-        assert_eq!(again.size, light.size, "the rest of the light is its own");
-        let up = light.pointing([0.0, 0.0, 2.0]);
-        assert!((up.elevation - 90.0).abs() < 1e-9);
-        let west = light.pointing([-1.0, 0.0, 0.0]);
-        assert!((west.azimuth - 180.0).abs() < 1e-9 && west.elevation.abs() < 1e-9);
     }
 
     #[test]

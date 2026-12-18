@@ -299,8 +299,8 @@ mod tests {
 
     #[test]
     fn grain_is_looked_at_on_the_same_sample_counts_however_the_batches_fall() {
-        // however the card's pace splits the work, the checks land on the same counts: so a
-        // picture stops after the same samples, and a turntable frame comes out the same
+        // however the card's pace splits the work, the checks land on the same counts: so the
+        // same picture stops after the same samples, and comes out the same every time
         let checks = |sizes: &[u32]| {
             let mut warm = WarmUp::new(Quality::Best);
             let mut looked = vec![];

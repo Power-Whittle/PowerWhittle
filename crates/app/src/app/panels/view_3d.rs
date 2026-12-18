@@ -434,11 +434,13 @@ impl CutCraftApp {
             return;
         };
         // a rotary job drawn wrapped turns round its cylinder's axis, a flat one on the spot
-        let axis = crate::view3d::Orbit::spin_axis(
-            (self.doc.job.rotary)
-                .filter(|_| self.display.auto_wrapping)
-                .map(|r| r.along),
-        );
+        let axis = match self.doc.job.rotary.filter(|_| self.display.auto_wrapping) {
+            Some(r) if r.along == powerwhittle_core::document::Along::X => {
+                powerwhittle_core::glam::DVec3::X
+            }
+            Some(_) => powerwhittle_core::glam::DVec3::Y,
+            None => powerwhittle_core::glam::DVec3::Z,
+        };
         let speed = self.options.view_3d.spin_speed();
         self.orbit = self.orbit.spun_about(axis, turned, speed);
         ctx.request_repaint();
