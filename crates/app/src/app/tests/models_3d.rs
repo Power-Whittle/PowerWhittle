@@ -811,6 +811,25 @@ fn e_on_a_shape_component_opens_create_shape_on_it() {
 }
 
 #[test]
+fn e_on_a_shape_builder_component_opens_shape_builder_on_it() {
+    let mut h = Harness::new();
+    let params = h.opening_settings("shape_builder");
+    h.run("shape_builder", &params).unwrap();
+    let id = *h.doc().components.keys().next().unwrap();
+    let wide = h.doc().components[&id].extent().size().x;
+    h.select([]);
+    h.select_components([id]);
+    assert!(h.available("edit_object"));
+    h.frame(vec![key(Key::E)]);
+    assert_eq!(h.form_id(), Some("shape_builder"), "not Create Shape");
+    let mut edited = h.form_settings().clone();
+    edited["shapes"][1]["radius"] = 25.0.into();
+    h.apply_form("shape_builder", &edited).unwrap();
+    assert_eq!(h.doc().components.len(), 1, "remade, not added");
+    assert!(h.doc().components[&id].extent().size().x > wide + 5.0);
+}
+
+#[test]
 fn export_as_stl_opens_its_form_and_keeps_its_settings() {
     let mut h = Harness::new();
     h.invoke("export_as_stl");
