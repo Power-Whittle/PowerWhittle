@@ -18,10 +18,6 @@ const MODES: [Combine; 5] = [
 ];
 
 #[test]
-#[expect(
-    clippy::float_cmp,
-    reason = "no blend must give exactly today's heights"
-)]
 fn no_blend_is_exactly_the_hard_join() {
     for mode in MODES {
         for (under, height) in [(0.0, 3.0), (5.0, 5.0), (7.25, 2.5), (-1.0, 4.0)] {
@@ -35,10 +31,6 @@ fn no_blend_is_exactly_the_hard_join() {
 }
 
 #[test]
-#[expect(
-    clippy::float_cmp,
-    reason = "modes without a blend are unchanged exactly"
-)]
 fn only_merge_and_low_blend() {
     for mode in [Combine::Add, Combine::Subtract, Combine::Multiply] {
         assert_eq!(
