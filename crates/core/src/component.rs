@@ -11,7 +11,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 mod bare;
+mod blend;
 pub use bare::fill_bare_board;
+pub use blend::{smooth_max, smooth_min};
 
 /// How a component's heights combine with the model under it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -64,6 +66,10 @@ pub fn height_or(h: f64, fallback: f64) -> f64 {
 pub struct Component {
     pub name: String,
     pub combine: Combine,
+    /// Merge and Low: the join with the model under it rounded over this many mm (0: a
+    /// sharp join; added with blends).
+    #[serde(default)]
+    pub blend: f64,
     /// Lower-left corner of the grid, job mm.
     pub origin: Point,
     pub cell: f64,
@@ -247,6 +253,7 @@ impl PartialEq for Component {
     fn eq(&self, other: &Self) -> bool {
         self.name == other.name
             && self.combine == other.combine
+            && self.blend.to_bits() == other.blend.to_bits()
             && self.origin == other.origin
             && self.cell == other.cell
             && self.columns == other.columns
@@ -509,6 +516,7 @@ impl Component {
         Self {
             name: name.into(),
             combine,
+            blend: 0.0,
             origin: area.min,
             cell,
             columns,
@@ -585,6 +593,7 @@ impl Component {
         Self {
             name: name.into(),
             combine,
+            blend: 0.0,
             origin: material.origin,
             cell: material.cell,
             columns: material.columns,
@@ -904,9 +913,8 @@ fn entries<'a>(on: &[&'a Component]) -> Vec<Entry<'a>> {
 /// Components combined in turn at `p`, the first onto 0; `None` where none has shape.
 fn combined(on: &[&Component], p: Point) -> Option<f64> {
     on.iter().fold(None, |under: Option<f64>, c| {
-        c.height_at(p).map_or(under, |height| {
-            Some(c.combine.apply(under.unwrap_or(0.0), height))
-        })
+        c.height_at(p)
+            .map_or(under, |height| Some(c.onto(under, height)))
     })
 }
 
@@ -1084,9 +1092,9 @@ fn model_over(doc: &Document, cells_across: usize, empty: f64) -> Material {
     let level_at = |on: &[Entry], p: Point| {
         on.iter()
             .fold(None, |under: Option<f64>, entry| match entry {
-                Entry::One(c) => c.height_at(p).map_or(under, |height| {
-                    Some(c.combine.apply(under.unwrap_or(0.0), height))
-                }),
+                Entry::One(c) => c
+                    .height_at(p)
+                    .map_or(under, |height| Some(c.onto(under, height))),
                 Entry::Group(combine, members) => combined(members, p).map_or(under, |height| {
                     Some(combine.apply(under.unwrap_or(0.0), height))
                 }),
