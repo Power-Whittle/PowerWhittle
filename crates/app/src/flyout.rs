@@ -120,6 +120,8 @@ pub const FLYOUTS: &[Flyout] = &[
             "create_shape_angled",
             "create_shape_smooth",
             "create_shape_flat",
+            // shapes that melt together share the button: the Model sub-tab stays at its 42
+            "shape_builder",
         ],
     ),
     // what is made from the Generated library: a border to place, or a design carved round
@@ -603,10 +605,10 @@ mod tests {
         // Clipart Library in File Operations (Matthew, 2026-12-06)
         assert!(count(&rest) <= 47, "{}", count(&rest));
         assert_eq!(count(&import), import[0].tools.len());
-        // the four Create Shape buttons become one, the two Reset buttons one, and Generate
-        // Border and Ornament one
+        // the four Create Shape buttons and Shape Builder become one, the two Reset buttons
+        // one, and Generate Border and Ornament one
         let modeling: usize = toolbar.modeling_groups.iter().map(|g| g.tools.len()).sum();
-        assert_eq!(count(&toolbar.modeling_groups), modeling - 5);
+        assert_eq!(count(&toolbar.modeling_groups), modeling - 6);
     }
 
     #[test]

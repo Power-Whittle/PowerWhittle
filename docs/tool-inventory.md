@@ -932,6 +932,12 @@ are grayed and say so.
     Swap Rail Order hangs them the other way; either rail reversible; scaled with the
     width and to an exact height. Not done: attaching and dragging sections on the rails
     with the mouse, the per-section Smooth switch.
+  - Shape Builder (demo, branch only): one component from a list of distance-field shapes
+    (sphere, box, cylinder, capsule, ring, cone, raised vector), each added, subtracted or
+    intersected onto those above with a Blend radius, mirrored across the job's middle if
+    asked; heights from a ray marched down each cell. Kept on the component, so E or the
+    right-click Edit in Shape Builder remakes it. Not done: dragging shapes in the view, a
+    live preview while editing, moving the component carrying its shapes, step pictures.
   - Turn and Spin: an open profile turned round the line between its ends, or spun round
     its left end, optionally scaled to an exact height, with name and combine mode.
   - Create Decorative Relief (PowerWhittle only): the Baroque or Western leaf scrolls of

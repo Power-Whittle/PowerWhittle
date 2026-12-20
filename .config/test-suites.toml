@@ -131,6 +131,7 @@ packages = [
   "cmd-scale-model-z-height",
   "cmd-sculpt",
   "cmd-segment-3d-model",
+  "cmd-shape-builder",
   "cmd-slice",
   "cmd-smooth-selected-components",
   "cmd-texture-area",

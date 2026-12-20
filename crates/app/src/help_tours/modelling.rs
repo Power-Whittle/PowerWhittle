@@ -180,6 +180,29 @@ pub(super) const TOURS: &[Tour] = &[
         ],
     },
     Tour {
+        tool: "shape_builder",
+        steps: &[
+            Step {
+                caption: "Shape Builder makes a 3D part from simple shapes that melt into each other where they meet. Open **Model** and press **Shape Builder** (under Shape Creation).",
+                setup: |app, ctx| {
+                    fresh_job(app, ctx);
+                    on_design_tab(app, 3);
+                },
+                mark: Mark::At("tool:shape_builder"),
+            },
+            Step {
+                caption: "Each entry under **Shapes** is one shape: pick its kind, where it is and how big. **Blend** rounds the seam where it meets the shapes above it; **+** adds another shape.",
+                setup: |app, ctx| app.invoke(ctx, "shape_builder"),
+                mark: Mark::None,
+            },
+            Step {
+                caption: "Press **Create**. The shapes become one component; press **E** on it to change them.",
+                setup: |app, _| model_result(app, &[]),
+                mark: Mark::None,
+            },
+        ],
+    },
+    Tour {
         tool: "vector_unwrapper",
         steps: &[
             Step {

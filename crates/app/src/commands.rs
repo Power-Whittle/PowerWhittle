@@ -129,6 +129,7 @@ pub fn registry() -> Registry {
     r.add::<cmd_turn_and_spin::TurnAndSpin>();
     r.add::<cmd_extrude_and_weave::ExtrudeAndWeave>();
     r.add::<cmd_two_rail_sweep::TwoRailSweep>();
+    r.add::<cmd_shape_builder::ShapeBuilder>();
     r.add::<cmd_nest_parts::NestParts>();
     r.add::<cmd_text_on_a_curve::TextOnACurve>();
     r.add::<cmd_move_node::MoveNode>();

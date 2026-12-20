@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-20
 see-also: component_levels, scale_model_z_height, delete_component
 ---
 
@@ -27,6 +27,10 @@ component in **Components** ▸ **Properties**, or **Model ▸ Component Propert
 - **Combine Mode**: **Add** raises it on top of what is under it, **Subtract** sinks it in,
   **Merge** keeps the higher of the two, **Low** the lower, and **Multiply** scales what is
   under it.
+- **Blend** (Merge and Low): rounds the crease where the component meets the model under it,
+  like a fillet this many mm across, so a handle flows into a lid instead of meeting it at a
+  sharp line. 0 is a sharp join. The rounding stays inside the component's own outline. To
+  build a part from shapes that melt together, see [Shape Builder](help:shape_builder).
 - **Visible**: hidden components are left out of the model.
 - **Shape Height**: its height as a percentage of its own (50 % is half as tall).
 - **Base Height**: raises it on a flat base this thick.

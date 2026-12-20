@@ -169,6 +169,7 @@ pub(super) fn modeling_groups() -> Vec<ToolGroup> {
                 "create_shape_angled",
                 "create_shape_smooth",
                 "create_shape_flat",
+                "shape_builder",
                 "extrude_and_weave",
                 "two_rail_sweep",
                 "vector_unwrapper",

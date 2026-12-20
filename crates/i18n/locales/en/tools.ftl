@@ -98,6 +98,7 @@ tools-create-shape-smooth = Create Shape Smooth
 tools-create-shape-flat = Create Shape Flat
 tools-extrude-and-weave = Extrude and Weave
 tools-two-rail-sweep = Two Rail Sweep
+tools-shape-builder = Shape Builder
 tools-vector-unwrapper = Vector Unwrapper
 tools-turn-and-spin = Turn and Spin
 tools-texture-area = Create Texture Area

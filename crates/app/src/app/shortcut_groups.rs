@@ -91,6 +91,7 @@ const BY_NAME: &[(&str, ShortcutGroup)] = &[
     ("level", ShortcutGroup::Modeling),
     ("3d_model", ShortcutGroup::Modeling),
     ("create_shape", ShortcutGroup::Modeling),
+    ("shape_builder", ShortcutGroup::Modeling),
     ("clipart", ShortcutGroup::File),
     ("job_setup", ShortcutGroup::File),
     ("gadget", ShortcutGroup::Windows),
