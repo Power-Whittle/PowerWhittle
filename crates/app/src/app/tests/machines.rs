@@ -232,7 +232,7 @@ fn rotary_jobs_need_a_4th_axis_and_save_through_the_post_wrapping_their_side() {
     assert!(why.contains("Standard GRBL supports only 3 axes"), "{why}");
     h.edit_machine(|m| m.firmware = Some(powerwhittle_machines::Firmware::GrblHal));
     let why = wraps(&h).unwrap_err();
-    assert!(why.contains("tick its 4th axis"), "{why}");
+    assert!(why.contains("pick Rotary (A) as its Fourth axis"), "{why}");
     let names: Vec<String> = h.posts().entries().into_iter().map(|e| e.name).collect();
     let mut firmware = None;
     h.edit_machine(|machine| {

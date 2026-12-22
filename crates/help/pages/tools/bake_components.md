@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-14
 see-also: component_properties, group_components, export_as_stl
 ---
 

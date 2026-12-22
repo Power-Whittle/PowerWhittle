@@ -2,6 +2,7 @@
 //! be filtered and grouped: read from the post's own lines, and kept in a small file
 //! (`capabilities.json` beside the custom posts) when someone corrects what was read.
 
+use crate::fit::Fit;
 use crate::library::{Entry, Library};
 use crate::machine::Machine;
 use eframe::egui;
@@ -97,6 +98,8 @@ pub struct Capabilities {
     pub moves: Moves,
     /// Its rotary feeds are in inverse time (G93).
     pub inverse_time: bool,
+    /// It turns a tangential knife with a knife axis (C), its `KNIFE_AXIS` line.
+    pub knife: bool,
     /// What it is for, in a line or two (its opening notes), shown on hover.
     pub about: String,
 }
@@ -140,6 +143,8 @@ impl Capabilities {
                 caps.inches = value().is_some_and(|v| v.to_uppercase().starts_with("IN"));
             } else if upper.starts_with("ROTARY_WRAP_X") || upper.starts_with("ROTARY_WRAP_Y") {
                 caps.moves = Moves::Rotary;
+            } else if upper.starts_with("KNIFE_AXIS") {
+                caps.knife = value().is_some_and(|v| !v.is_empty());
             } else if upper.starts_with("INVERSE_TIME_MODE") {
                 caps.inverse_time = value().is_some_and(|v| v.eq_ignore_ascii_case("YES"));
             } else if upper.starts_with("BEGIN CW_ARC_MOVE")
@@ -167,6 +172,9 @@ impl Capabilities {
         );
         if self.inverse_time {
             tags.push_str(" · G93");
+        }
+        if self.knife {
+            tags.push_str(" · Knife (C)");
         }
         tags
     }
@@ -248,6 +256,14 @@ pub struct Filter {
     pub arcs: bool,
     pub straight: bool,
     pub rotary: bool,
+    /// Knife C posts, which turn a tangential knife with a C axis.
+    pub knife: bool,
+    /// The machine the list is for: only the posts that fit it are shown, unless
+    /// [`Self::show_all`]. `None` for no machine.
+    pub fit: Option<Fit>,
+    /// **Show all posts**: the machine's fit set aside, the controller and 4th axis filters
+    /// ticked by hand instead, for an unusual setup.
+    pub show_all: bool,
 }
 
 impl Default for Filter {
@@ -270,6 +286,18 @@ impl Filter {
             arcs: true,
             straight: true,
             rotary: machine.is_some_and(Machine::has_rotary),
+            knife: machine.is_some_and(Machine::has_knife_axis),
+            fit: None,
+            show_all: false,
+        }
+    }
+
+    /// Where a post list on `machine` starts: [`Self::starting`], showing only the posts
+    /// that fit it ([`Fit`]), with Show all posts off.
+    pub fn for_machine(machine: Option<&Machine>) -> Self {
+        Self {
+            fit: machine.map(Fit::of),
+            ..Self::starting(machine)
         }
     }
 
@@ -283,27 +311,63 @@ impl Filter {
             arcs: true,
             straight: true,
             rotary: true,
+            knife: true,
+            fit: None,
+            show_all: true,
         }
+    }
+
+    /// The machine's fit, while it applies: not with Show all posts.
+    fn fitting(&self) -> Option<&Fit> {
+        self.fit.as_ref().filter(|_| !self.show_all)
+    }
+
+    /// Ticks or unticks **Show all posts**. Ticked, every controller's posts and both 4th
+    /// axes' show, as the units and moves tick boxes allow, to narrow down by hand.
+    pub fn set_show_all(&mut self, all: bool) {
+        self.show_all = all;
+        if all {
+            self.family = None;
+            self.rotary = true;
+            self.knife = true;
+        }
+    }
+
+    /// Whether only the posts that fit the machine are shown.
+    pub fn fits_machine(&self) -> bool {
+        self.fitting().is_some()
     }
 
     /// Whether the post named `name`, which can do `caps`, is shown.
     pub fn shows(&self, name: &str, caps: &Capabilities) -> bool {
         let units = if caps.inches { self.inch } else { self.mm };
+        let words = self.search.to_lowercase();
+        let haystack = format!("{name} {}", caps.about).to_lowercase();
+        let found = words.split_whitespace().all(|w| haystack.contains(w));
+        if let Some(fit) = self.fitting() {
+            // the machine says which controller and 4th axis; arcs or straight stay a choice
+            let moves = match caps.moves {
+                Moves::Arcs => self.arcs,
+                Moves::Straight => self.straight,
+                Moves::Rotary => true,
+            };
+            return units && moves && fit.fits(caps) && found;
+        }
         let moves = match caps.moves {
             Moves::Arcs => self.arcs,
             Moves::Straight => self.straight,
             Moves::Rotary => self.rotary,
         };
         let family = self.family.is_none_or(|f| f == caps.family);
-        let words = self.search.to_lowercase();
-        let haystack = format!("{name} {}", caps.about).to_lowercase();
-        let found = words.split_whitespace().all(|w| haystack.contains(w));
-        units && moves && family && found
+        let knife = !caps.knife || self.knife;
+        units && moves && knife && family && found
     }
 
-    /// The search box, the controller choice, the units and moves tick boxes, and how many of
-    /// `total` posts are `shown` (with Show All).
+    /// The search box, the controller choice (or, on a machine, what fits it), the units and
+    /// moves tick boxes, and how many of `total` posts are `shown`, with Show all posts (or,
+    /// with no machine, Show All).
     pub fn ui(&mut self, ui: &mut egui::Ui, shown: usize, total: usize) {
+        let fitting = self.fitting().copied();
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.search)
@@ -311,20 +375,15 @@ impl Filter {
                     .desired_width(200.0),
             )
             .on_hover_hint(powerwhittle_i18n::t!("Words in the post's name or notes"));
-            egui::ComboBox::from_id_salt(ui.scope_id().with("post_family"))
-                .selected_text(self.family.map_or("Any controller", Family::label))
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(
-                        &mut self.family,
-                        None,
-                        powerwhittle_i18n::t!("Any controller"),
-                    );
-                    for f in Family::ALL {
-                        ui.selectable_value(&mut self.family, Some(f), f.label());
-                    }
-                })
-                .response
-                .on_hover_hint(powerwhittle_i18n::t!("The controller your machine runs"));
+            if let Some(fit) = fitting {
+                ui.label(fit.describe())
+                    .on_hover_hint(powerwhittle_i18n::t!(
+                        "The posts for this machine's Firmware and Fourth axis (Machine \
+                     Configuration). Tick Show all posts for the rest"
+                    ));
+            } else {
+                self.family_choice(ui);
+            }
         });
         ui.horizontal_wrapped(|ui| {
             ui.label(powerwhittle_i18n::t!("Units"));
@@ -338,8 +397,16 @@ impl Filter {
                 .on_hover_hint(Moves::Arcs.hint());
             ui.checkbox(&mut self.straight, Moves::Straight.label())
                 .on_hover_hint(Moves::Straight.hint());
-            ui.checkbox(&mut self.rotary, Moves::Rotary.label())
-                .on_hover_hint(Moves::Rotary.hint());
+            // on a machine, which 4th axis posts show is the machine's to say
+            if fitting.is_none() {
+                ui.checkbox(&mut self.rotary, Moves::Rotary.label())
+                    .on_hover_hint(Moves::Rotary.hint());
+                ui.checkbox(&mut self.knife, powerwhittle_i18n::t!("Knife (C)"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
+                        "For a knife axis: the blade turned to face along the cut, written as C, \
+                         in degrees"
+                    ));
+            }
         });
         ui.horizontal(|ui| {
             ui.weak(powerwhittle_i18n::tr!(
@@ -347,7 +414,20 @@ impl Filter {
                 shown = shown,
                 total = total
             ));
-            if shown < total
+            if self.fit.is_some() {
+                let mut all = self.show_all;
+                if ui
+                    .checkbox(&mut all, powerwhittle_i18n::t!("Show all posts"))
+                    .on_hover_hint(powerwhittle_i18n::t!(
+                        "Also posts for other controllers and other 4th axes, for an unusual \
+                         setup. A post for another controller can stop your machine part-way \
+                         through a job"
+                    ))
+                    .changed()
+                {
+                    self.set_show_all(all);
+                }
+            } else if shown < total
                 && ui
                     .small_button(powerwhittle_i18n::t!("Show All"))
                     .on_hover_hint(powerwhittle_i18n::t!("Clear the filters"))
@@ -356,6 +436,24 @@ impl Filter {
                 *self = Self::all();
             }
         });
+    }
+
+    /// The controller choice, for a list on no machine or with Show all posts.
+    fn family_choice(&mut self, ui: &mut egui::Ui) {
+        egui::ComboBox::from_id_salt(ui.scope_id().with("post_family"))
+            .selected_text(self.family.map_or("Any controller", Family::label))
+            .show_ui(ui, |ui| {
+                ui.selectable_value(
+                    &mut self.family,
+                    None,
+                    powerwhittle_i18n::t!("Any controller"),
+                );
+                for f in Family::ALL {
+                    ui.selectable_value(&mut self.family, Some(f), f.label());
+                }
+            })
+            .response
+            .on_hover_hint(powerwhittle_i18n::t!("The controller your machine runs"));
     }
 }
 
@@ -387,6 +485,7 @@ mod tests {
             assert_eq!(caps.moves, moves, "{file}");
             let g93 = file.contains("_g93_") || file == "fluidnc_atc_wrap_a_mm.pp";
             assert_eq!(caps.inverse_time, g93, "{file}");
+            assert_eq!(caps.knife, file.contains("_knife_c_"), "{file}");
             assert!(!caps.about.is_empty(), "{file}: notes to show on hover");
         }
     }
@@ -447,6 +546,24 @@ mod tests {
         assert!(f.shows("", &caps("grbl_arcs_mm.pp")));
         assert!(!f.shows("", &caps("grbl_wrap_y_a_mm.pp")), "no 4th axis");
         assert!(!f.shows("", &caps("grbl_arcs_inch.pp")), "machine in mm");
+        assert!(
+            !f.shows("", &caps("grblhal_knife_c_arcs_mm.pp")),
+            "no knife axis"
+        );
+        let knife = Machine {
+            knife: true,
+            ..machine(false, false)
+        };
+        let k = Filter::starting(Some(&knife));
+        assert!(
+            k.knife && !k.rotary,
+            "a knife machine starts with its posts"
+        );
+        assert!(k.shows("", &caps("grblhal_knife_c_arcs_mm.pp")));
+        assert!(
+            k.shows("", &caps("grbl_arcs_mm.pp")),
+            "flat posts still shown"
+        );
         assert_eq!(
             shown(&f),
             6,

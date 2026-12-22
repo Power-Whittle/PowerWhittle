@@ -166,6 +166,23 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/entry.rs", "entry_window", |h| {
         form_window(h, "profile_toolpath", FormTab::Movement, "edit_entry");
     }),
+    window!("app/src/app/final_rendering.rs", "final_rendering", |h| {
+        h.invoke("final_rendering");
+    }),
+    window!(
+        "app/src/app/final_rendering.rs",
+        "final_rendering_closing",
+        |h| {
+            h.invoke("final_rendering");
+            let fr = &mut h.app.final_rendering;
+            fr.saving = Some((
+                crate::final_render::Render::waiting(),
+                scratch("picture.png"),
+                (96, 64),
+            ));
+            fr.closing = true;
+        }
+    ),
     window!("app/src/app/first_run/wizard.rs", "first_run", |h| {
         h.invoke("first_run_setup");
     }),
@@ -268,6 +285,14 @@ const WINDOWS: &[Window] = &[
         h.invoke("clipart_library");
         h.open_clipart_properties(std::path::Path::new("Leaves/oak.svg"));
     }),
+    window!(
+        "app/src/clipart/import_pack.rs",
+        "library_import_pack",
+        |h| {
+            h.invoke("clipart_library");
+            h.import_model_pack(std::path::Path::new("Downloads/pack.zip"));
+        }
+    ),
     window!("app/src/update.rs", "updates_window", Harness::open_updates),
     window!(
         "bug-report/src/unapplied.rs",

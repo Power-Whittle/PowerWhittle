@@ -321,6 +321,11 @@ are greyed and say so.
 - Keep-Out Zones (Toolpaths menu; named, with labels in both views; a toolpath that would cut
   into one is not made unless Options allow clipping it there), Transform mode
   (handles to move, scale, rotate), guide lines from the rulers (View ▸ Guide Lines).
+- 3D view ▸ Final Rendering (button bar and right-click menu): a path-traced picture of the
+  job as carved (the preview, run first when out of date) or as designed, warmed up until
+  clean, with wood grain, finishes, lighting presets and a light-direction dial, saved as a
+  PNG (transparent background allowed); closing while it saves asks first. Still pictures
+  only: the turntable (GIF, PNG frames) and MP4 were dropped (#1033).
 - View ▸ Save Shaded Image: the 3D view (the model, or the preview) saved as a PNG, cut
   from the window's picture once the 3D view is shown.
 - Double-sided jobs (Job Setup's Double Sided, Flip Direction Between Sides): each side keeps
@@ -349,6 +354,9 @@ are greyed and say so.
   signed ones straight away and unsigned ones after a warning.
 - Gadgets ▸ Wrapped Fluting Layout and Wrapped Spiral Layout (rotary jobs): flutes or
   rope-twist strands, with coves, laid out as vectors for Profile / Fluting toolpaths.
+- Gadgets ▸ Monogram (PowerWhittle only, built-in Lua gadget): selected text and the closed
+  ornaments round it raised as one baked component, a flat gap cleared round each letter,
+  letters and ornaments each Angled, Round or Flat at their own heights. Done.
 - Gadgets ▸ Celtic Weave Creator: a knot grid's loops as smooth closed vectors (crossings
   cut vertically or horizontally from a list; Aspire picks them on a preview image) and a
   half-round cross-section, for Extrude and Weave.

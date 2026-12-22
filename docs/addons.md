@@ -35,12 +35,12 @@ Every add-on's zip has `addon.toml` at its top.
 id = "depth"                         # its folder name: a-z, 0-9, - and _ only
 name = "Depth (Relief from Photo)"   # shown to users
 kind = "tool"                        # tool, gadget or content
-version = "0.2.0"                    # the add-on's own version
-needs_cutcraft = ">=0.5.0"           # optional: semver range of PowerWhittle versions it works with
-program = "cutcraft-depth"           # tool only: its program; .exe is added on Windows
+version = "0.3.0"                    # the add-on's own version
+needs_cutcraft = ">=4.0.0"           # optional: semver range of PowerWhittle versions it works with
+program = "powerwhittle-depth"       # tool only: its program; .exe is added on Windows
 downloads = ["depth_anything_v2_vits.safetensors"]  # optional: large files beside the zip
 optional = ["depth_anything_v2_vitl.safetensors"]   # optional: fetched only when asked for
-license = "LicenseRef-CutCraft AND Apache-2.0"      # informational
+license = "LicenseRef-PowerWhittle AND Apache-2.0"      # informational
 ```
 
 - `optional` files are in the same release but are not part of the install. A tool fetches
@@ -72,7 +72,7 @@ such as `v0.2.0`). A release carries:
 
 GitHub's SHA-256 checksum of every file must match, or the install is refused.
 
-`.github/workflows/depth-addon.yml` is a worked example. It builds `cutcraft-depth` for
+`.github/workflows/depth-addon.yml` is a worked example. It builds `powerwhittle-depth` for
 Linux, Windows and Macs (Apple Silicon and Intel), zips each with `addon.toml`, converts the Small
 model's weights and publishes the release on `Power-Whittle/PowerWhittle-Depth`. It does not sign
 (see Signing), so it needs only the `ADDON_RELEASE_TOKEN` secret.
@@ -171,7 +171,7 @@ add-on there is a PowerWhittle tool that:
   the meantime.
 
 The program's interface is therefore private to the pair. For Depth it is
-`cutcraft-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
+`powerwhittle-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
 `crates/app/src/depth.rs` and `crates/depth-addon`). Errors go to standard error in plain
 words, and PowerWhittle passes them on.
 
@@ -228,15 +228,30 @@ end
   so it shows only for a machine with a laser fitted or a 4th axis, as PowerWhittle's own laser
   and rotary toolpaths do. Anything else is a mistake, reported when the gadget loads.
 - **Setting types:** `integer`, `number`, `length` (in mm, shown in the job's units),
-  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`). PowerWhittle draws the
+  `boolean`, `text`, and `choice` (with `choices = { "a", "b" }`; a choice may say what it
+  does as `{ value = "a", help = "Shown when the pointer rests on it" }`). PowerWhittle draws the
   form, so a gadget never draws UI.
 - **The `cutcraft` table:**
   - `cutcraft.run(id, params)` runs any PowerWhittle command by its id with the same
-    parameters its form takes. The ids are the ones in `crates/app/src/commands.rs`.
+    parameters its form takes. The ids are the ones in `crates/app/src/commands.rs`. It
+    gives back a list of the ids of the vectors and components the command made (empty if
+    it made none). Commands work on what is selected, and most select what they made.
+  - `cutcraft.select(ids)` picks exactly these ids, vectors and components alike, for the
+    next command to work on; `{}` picks nothing. An id that is not in the job stops the
+    gadget, naming it.
+  - `cutcraft.item(id)` tells what an id is: `kind` (`"text"`, `"vector"` or
+    `"component"`), `bounds` (`min` and `max` corners, each with `x` and `y`), and for a
+    vector whether it is `closed`; a component also gives its `name`. `nil` when nothing
+    has that id.
   - `cutcraft.job()` gives the job's size, units, `area` and `centre`.
-  - `cutcraft.selection()` gives the selected objects' ids.
+  - `cutcraft.selection()` gives the selected vectors' ids, in the order they were picked.
   - `cutcraft.vector_count()` counts the vectors.
   - `cutcraft.message(text)`, or `print`, adds a note to the status bar.
+- **Settings only gadgets use.** A few commands take a setting their form does not show:
+  `subtract_vectors` takes `cut_from = "first_picked"` to cut the others out of the first
+  shape picked (marked shapes first) instead of the largest, and `bake_components` takes
+  `only_selected = true` to bake only the picked components. The built-in **Monogram**
+  gadget (`crates/app/gadgets/monogram.lua`) uses both.
 - **One Undo step.** Everything a run does is one change. A gadget that fails part way
   changes nothing.
 - **The sandbox:** only Lua's `string`, `table`, `math` and `utf8` libraries. There are

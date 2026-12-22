@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-13
+reviewed: 2026-12-16
 see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, rotary_machining_toolpath
 ---
 
@@ -9,7 +9,7 @@ see-also: checks_before_cutting, profile_toolpath, pocket_toolpath, collisions, 
 
    ![Step 1](pictures/save_toolpaths/step-1.png)
 
-2. Pick your machine's **post processor** (the kind of file it reads), then press **Save** and choose where the file goes, such as the card or stick you take to the machine.
+2. Pick your machine's **post processor** (the kind of file it reads), then press **Save** and choose where the file goes, such as the card or stick you take to the machine. The list holds the machine's posts that fit its controller and Fourth axis (see [Post-Processor Management](help:post_processor_management)); tick **Show all posts** for the rest of its posts.
 
    ![Step 2](pictures/save_toolpaths/step-2.png)
 

@@ -10,6 +10,7 @@ use powerwhittle_core::glam::DAffine2;
 use powerwhittle_core::toolpath::MoveKind;
 use std::f32::consts::FRAC_PI_2;
 
+mod knife;
 mod width_runs;
 mod wrap;
 use width_runs::{WidthRuns, cut_width};
@@ -649,6 +650,7 @@ impl Canvas {
                 marker * 2.5,
                 visuals,
             ));
+            painter.extend(knife::blade_marks(toolpath, t, marker * 5.0, colour, view));
         }
     }
 

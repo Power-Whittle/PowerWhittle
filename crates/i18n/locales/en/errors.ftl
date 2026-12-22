@@ -27,6 +27,7 @@ error-set-rows-and-columns-to-cd6d0a = set rows and columns to 1 or more
 error-one-row-of-one-column-2d41dd = one row of one column makes no copies. Set rows or columns to 2 or more
 
 ## commands/bake-components/src/lib.rs
+error-select-at-least-two-shown-9a8cc4 = select at least two shown components to bake together
 error-show-at-least-two-components-0bdcf2 = show at least two components to bake together
 
 ## commands/bitmap-properties/src/lib.rs

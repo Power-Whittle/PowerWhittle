@@ -31,6 +31,7 @@ mod edit_apply;
 mod entry;
 mod favourites_bar;
 mod feeds_page;
+mod final_rendering;
 mod first_run;
 mod fit_import;
 mod follow;
@@ -90,6 +91,7 @@ mod icons_page;
 mod installed;
 mod job_files;
 mod keyboard;
+mod knife_form;
 mod language_page;
 mod layout_choice;
 mod layouts;
@@ -764,6 +766,13 @@ pub(crate) struct CutCraftApp {
     machines_unsaved: bool,
     /// PowerWhittle's posts and the user's custom ones.
     posts: powerwhittle_machines::Library,
+    /// What each post can do (capabilities.json over its lines), read once for the post
+    /// lists that show only what fits the machine; read again once Post-Processor
+    /// Management closes, where it is corrected.
+    post_caps: std::cell::OnceCell<powerwhittle_machines::CapabilityDb>,
+    /// Save Toolpaths' Show all posts: the machine's posts that don't fit it offered too, there
+    /// and in Immediate Output; off again each time Save Toolpaths closes.
+    all_posts: std::cell::Cell<bool>,
     /// The open Machine Configuration Management and Post-Processor Management windows.
     machine_window: Option<powerwhittle_machines::MachineManager>,
     /// First-time setup's questions, while they are shown.
@@ -900,6 +909,8 @@ pub(crate) struct CutCraftApp {
     job_sheet_window: bool,
     /// Gadgets ▸ Cut List Optimizer: its window and settings window.
     clo: cut_list_window::CutListWindow,
+    /// 3D view ▸ Final Rendering: its window, settings and the pictures being made.
+    final_rendering: final_rendering::FinalRendering,
     /// Toolpaths ▸ Print Part Labels is open.
     part_labels_window: bool,
     /// Toolpaths ▸ Clearing Settings is open (or Clearing Settings… in a form's Cutting

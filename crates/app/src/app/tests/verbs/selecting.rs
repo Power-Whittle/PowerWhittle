@@ -97,6 +97,11 @@ impl Harness {
         self.app.clipart.open_properties(file);
     }
 
+    /// Import Model Pack on `zip`, as picked in its file window.
+    pub(in super::super) fn import_model_pack(&mut self, zip: &std::path::Path) {
+        self.app.clipart.import_pack(zip.to_path_buf(), None, None);
+    }
+
     /// Closes the library's Properties window: whether it was open.
     pub(in super::super) fn close_clipart_properties(&mut self) -> bool {
         self.app.clipart.close_properties()

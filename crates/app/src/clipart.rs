@@ -4,9 +4,11 @@
 //! Shift for more), added to the project with a double-click or by dragging, and a
 //! right-click menu adds, locates, tags or deletes the ones picked, or shows one's Properties.
 
+pub(crate) mod archive;
 mod copies;
 mod favourites;
 mod genus;
+mod import_pack;
 pub(crate) mod index;
 mod large;
 mod listing;
@@ -14,10 +16,12 @@ mod measuring;
 mod missing;
 mod my_folders;
 pub(crate) mod network;
+mod popup;
 pub(crate) mod preview;
 mod properties;
 mod recognise;
 mod search;
+mod set_tiles;
 mod shape;
 mod shown;
 mod sizing;
@@ -164,6 +168,10 @@ pub struct Clipart {
     trouble: Option<String>,
     /// Properties: the file shown in the window, while it is open.
     properties: Option<properties::Properties>,
+    /// Import Model Pack, while one is under way.
+    importing: Option<import_pack::Importing>,
+    /// The file kinds something imports, as last read with.
+    kinds: Importable,
     /// How many tiles were drawn last.
     #[cfg(test)]
     drawn: usize,
@@ -232,7 +240,10 @@ struct Listing {
     /// Vectric clipart files, which can't be opened.
     locked: Vec<PathBuf>,
     /// Each folder with something in it, and how many files are in it and the folders in it.
+    /// A set archive is one of these folders.
     counts: BTreeMap<PathBuf, usize>,
+    /// The set archives, by where they are: what they are called and tagged.
+    sets: BTreeMap<PathBuf, archive::About>,
     /// There were more than [`MOST`] files: the rest aren't listed.
     full: bool,
 }
@@ -254,6 +265,8 @@ struct Entry {
     seen: Option<index::Seen>,
     /// Gone: where the Library last saw a file it knew.
     missing: bool,
+    /// A model in a set archive: its label and place in the set.
+    set: Option<archive::InSet>,
 }
 
 /// What the tab asks the app to do.
@@ -273,6 +286,11 @@ pub enum Picked {
     Delete(Vec<PathBuf>),
     /// Find It Again: look for this missing file in a folder to be picked.
     FindAgain(PathBuf),
+    /// Import Model Pack: a zip to be picked, copied into this folder (`None`: the one used
+    /// last).
+    ImportPack(Option<PathBuf>),
+    /// Import Model Pack's Another Folder…: a folder to be picked to copy the pack into.
+    PackFolder,
 }
 
 /// Which level Add to Level puts clipart on.
@@ -335,6 +353,11 @@ impl Clipart {
             let _ = std::thread::Builder::new()
                 .name("clipart preview pruning".into())
                 .spawn(move || preview::prune(&cache, limits::unused()));
+        }
+        if let Some(taken) = crate::files::library_archives_path() {
+            let _ = std::thread::Builder::new()
+                .name("library archive pruning".into())
+                .spawn(move || archive::prune(&taken, limits::unused()));
         }
         Self {
             previews: preview::Previews::new(cache.clone()),
@@ -435,6 +458,7 @@ impl Clipart {
     /// they've changed, a file was deleted, or it's been [`RELIST`] since.
     fn refresh(&mut self, ctx: &egui::Context, importable: &Importable) {
         self.checked();
+        self.kinds.clone_from(importable);
         if let Err(e) = self.learn() {
             self.trouble = Some(e);
         }
@@ -495,12 +519,16 @@ impl Clipart {
         let read = if listing.full { &[][..] } else { &reached[..] };
         let new = self.index.listed(&listed, read, &roots);
         let mut listing = listing;
+        self.index
+            .set_fixed(archive::tags_of(&listing.entries, &listing.sets));
         // only once every file found is fingerprinted: one moved isn't missing meanwhile
         if new.is_empty() && !self.fingerprints.busy() {
             let gone = self.index.missing();
             let gone = gone.iter().map(|p| missing::here(p, &reached));
-            listing.entries.extend(gone.map(missing::entry));
-            listing.entries.sort_by(|a, b| a.file.cmp(&b.file));
+            // a set archive gone is one missing file, not one for each model in it
+            let gone = archive::as_archives(gone);
+            listing.entries.extend(gone.into_iter().map(missing::entry));
+            listing.entries.sort_by(listing::order);
         }
         // files gone since (deleted or moved elsewhere) are no longer picked
         let there: HashSet<&Path> = (listing.entries.iter()).map(|e| e.file.as_path()).collect();
@@ -706,6 +734,8 @@ struct Tree {
     remove: Option<PathBuf>,
     /// Show this folder in the file manager.
     show: Option<PathBuf>,
+    /// Import Model Pack Here: a pack into this folder.
+    pack: Option<PathBuf>,
 }
 
 /// The library's folders as a tree, to look in one (and the folders in it) or in all of
@@ -753,9 +783,16 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
     }
     let root = (clipart.open.as_ref()).filter(|o| clipart.folders.contains(o));
     let mut remove = None;
-    ui.horizontal(|ui| {
+    // wraps onto two lines in a narrow pane
+    ui.horizontal_wrapped(|ui| {
         if ui.button(tr!("clipart-add-folder")).clicked() {
             picked = Some(Picked::AddFolder);
+        }
+        if (ui.button(tr!("clipart-pack-import-button")))
+            .on_hover_hint(tr!("clipart-pack-import-button.tooltip"))
+            .clicked()
+        {
+            picked = Some(Picked::ImportPack(None));
         }
         if ui
             .add_enabled(
@@ -778,7 +815,7 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
             .clicked()
             && let Some(open) = &clipart.open
         {
-            picked = Some(Picked::ShowFolder(open.clone()));
+            picked = Some(set_tiles::show(listing, open.clone()));
         }
     });
     if !clipart.folders.is_empty() {
@@ -796,7 +833,9 @@ fn folders(ui: &mut egui::Ui, clipart: &mut Clipart, listing: &Listing) -> Optio
     {
         clipart.trouble = Some(e);
     }
-    tree.show.map(Picked::ShowFolder).or(picked)
+    (tree.show.map(|f| set_tiles::show(listing, f)))
+        .or(tree.pack.map(|f| Picked::ImportPack(Some(f))))
+        .or(picked)
 }
 
 /// A folder in the tree, named with how many files are in it (and the folders in it), and
@@ -812,9 +851,10 @@ fn node(
     tree: &mut Tree,
 ) {
     let count = listing.counts.get(folder).copied().unwrap_or(0);
+    let (named, hint) = set_tiles::folder_name(listing, folder);
     let text = match missing {
-        Some(why) => egui::RichText::new(format!("{} ({why})", name(folder))).weak(),
-        None => egui::RichText::new(format!("{} ({count})", name(folder))),
+        Some(why) => egui::RichText::new(format!("{named} ({why})")).weak(),
+        None => egui::RichText::new(format!("{named} ({count})")),
     };
     // the folders in it come straight after it, in order
     let inside: Vec<&PathBuf> = (listing.counts.range(folder.to_path_buf()..))
@@ -825,13 +865,21 @@ fn node(
     let label = |ui: &mut egui::Ui, tree: &mut Tree| {
         let row = ui
             .selectable_label(open == Some(folder), text)
-            .on_hover_hint(folder.display().to_string());
+            .on_hover_hint(hint.clone());
         if row.clicked() {
             tree.choose = Some(folder.to_path_buf());
         }
         powerwhittle_bug_report::context_menu(&row, |ui| {
             if ui.button(tr!("clipart-open-folder")).clicked() {
                 tree.show = Some(folder.to_path_buf());
+            }
+            // a set archive is a pack itself: none go in it
+            if !listing.sets.contains_key(folder)
+                && (ui.button(tr!("clipart-pack-import-here")))
+                    .on_hover_hint(tr!("clipart-pack-import-here.tooltip"))
+                    .clicked()
+            {
+                tree.pack = Some(folder.to_path_buf());
             }
             if root
                 && ui
@@ -873,6 +921,8 @@ fn files(
 ) -> Option<Picked> {
     if let Some(open) = &clipart.open
         && !there(open)
+        && !listing.sets.contains_key(open)
+        && !archive::is_member(open)
     {
         let root = (clipart.folders.iter()).find(|f| open.starts_with(f));
         let warn = ui.visuals().warn_fg_color;
@@ -923,7 +973,10 @@ fn files(
     }
     let place = match (&clipart.my_folder, clipart.open.as_deref()) {
         (Some(mine), _) => tr!("clipart-place-folder", folder = mine.as_str()),
-        (None, Some(open)) => tr!("clipart-place-folder", folder = name(open)),
+        (None, Some(open)) => tr!(
+            "clipart-place-folder",
+            folder = set_tiles::folder_name(listing, open).0
+        ),
         (None, None) => tr!("clipart-place-everywhere"),
     };
     if shown.is_empty() {
@@ -1129,7 +1182,7 @@ struct Tile<'a> {
 fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked> {
     let mut picked = None;
     let file = &tile.entry.file;
-    let label = name(file);
+    let label = set_tiles::label(tile.entry);
     ui.set_width(tile.edge);
     if tile.entry.missing {
         return missing::tile(ui, clipart, tile);
@@ -1150,6 +1203,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     }
     let thumbnail = thumbnail.interact(egui::Sense::click_and_drag());
     thumbnail.dnd_set_drag_payload(file.clone());
+    set_tiles::ready(&thumbnail, file);
     let pointed = ui.rect_contains_pointer(thumbnail.rect);
     favourites::star(ui, clipart, file, thumbnail.rect, pointed);
     used::clock(ui, clipart, file, thumbnail.rect);
@@ -1163,6 +1217,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
             .sense(egui::Sense::click_and_drag()),
     );
     caption.dnd_set_drag_payload(file.clone());
+    set_tiles::ready(&caption, file);
     for response in [&thumbnail, &caption] {
         if response.clicked() {
             let (toggle, range) = ui.input(|i| (i.modifiers.command, i.modifiers.shift));
@@ -1193,7 +1248,7 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
     // the pop-up hangs off the tile, not the pointer, so it holds still while looked at
     for response in [thumbnail, caption] {
         response.on_hover_ui(|ui| {
-            enlarged(ui, clipart, tile.entry, &tags, trouble.as_deref());
+            popup::enlarged(ui, clipart, tile.entry, &tags, trouble.as_deref());
             if let Some(damage) = damage {
                 ui.colored_label(ui.visuals().error_fg_color, missing::says(damage));
             }
@@ -1203,75 +1258,6 @@ fn clip(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         clipart.trouble = None;
     }
     picked
-}
-
-/// The pop-up over a tile the pointer rests on: the file larger, its whole name, its tags,
-/// and why it has no preview if it hasn't. Always the same size whether its picture is in
-/// yet or not, so it doesn't jump about.
-fn enlarged(
-    ui: &mut egui::Ui,
-    clipart: &mut Clipart,
-    entry: &Entry,
-    tags: &[String],
-    trouble: Option<&str>,
-) {
-    let edge = ui.spacing().interact_size.y * LARGE_ROWS;
-    let square = egui::vec2(edge, edge);
-    let extension = preview::extension(&entry.file);
-    // a generated border's depth map is a model shown by its own picture
-    let picture = BITMAPS.contains(&extension.as_str()) && entry.picture.is_none();
-    let model = preview::MODELS.contains(&extension.as_str())
-        || preview::DRAWINGS.contains(&extension.as_str())
-        || entry.picture.is_some();
-    if DRAWN.contains(&extension.as_str()) {
-        let uri = format!("file://{}", entry.file.display());
-        let (rect, _) = ui.allocate_exact_size(square, egui::Sense::hover());
-        ui.put(rect, egui::Image::new(uri).fit_to_exact_size(square));
-    } else if (picture || model) && trouble.is_none() {
-        let source = if picture {
-            Some(entry.file.as_path())
-        } else {
-            entry.picture.as_deref()
-        };
-        let (rect, _) = ui.allocate_exact_size(square, egui::Sense::hover());
-        let (stamp, how) = clipart.preview_of(entry);
-        let large = if clipart.rested(&entry.file, ui.ctx()) {
-            match clipart.large.get_as(&entry.file, source, stamp, &how) {
-                preview::Preview::Ready(texture) => Some(texture.clone()),
-                _ => None,
-            }
-        } else {
-            None
-        };
-        // the tile's own preview, stretched, until the larger one is in
-        let shown =
-            large.or_else(
-                || match clipart.previews.get_as(&entry.file, source, stamp, &how) {
-                    preview::Preview::Ready(texture) => Some(texture.clone()),
-                    _ => None,
-                },
-            );
-        match shown {
-            Some(texture) => {
-                ui.put(rect, egui::Image::new(&texture).fit_to_exact_size(square));
-            }
-            None => {
-                egui::Spinner::new().paint_at(ui, rect.shrink(edge / 3.0));
-            }
-        }
-    }
-    ui.set_max_width(edge.max(ui.spacing().tooltip_width));
-    ui.strong(name(&entry.file));
-    if !tags.is_empty() {
-        ui.label(tr!("clipart-tags", tags = tags.join(", ")));
-    }
-    let suggested = clipart.suggested(&entry.file);
-    if !suggested.is_empty() {
-        ui.weak(tr!("clipart-suggested-tags", tags = suggested.join(", ")));
-    }
-    if let Some(trouble) = trouble {
-        ui.weak(tr!("clipart-no-preview", trouble = trouble.to_string()));
-    }
 }
 
 /// The right-click menu, for the files picked (the one right-clicked among them).
@@ -1312,7 +1298,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         .on_hover_hint(tr!("clipart-shows-the-file-in-its"))
         .clicked()
     {
-        picked = Some(Picked::Locate(tile.entry.file.clone()));
+        picked = Some(Picked::Locate(set_tiles::on_shelf(&tile.entry.file)));
     }
     favourites::menu(ui, clipart, &files, count);
     my_folders::menu(ui, clipart, &files);
@@ -1337,13 +1323,7 @@ fn menu(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &Tile) -> Option<Picked>
         });
     }
     ui.separator();
-    let delete = egui::RichText::new(count("clipart-menu-delete-from-disk"))
-        .color(ui.visuals().error_fg_color);
-    if ui
-        .button(delete)
-        .on_hover_hint(tr!("clipart-deletes-the-file-for-good"))
-        .clicked()
-    {
+    if set_tiles::delete_button(ui, &files, count("clipart-menu-delete-from-disk")) {
         let mut doomed = files.clone();
         for f in &files {
             if let Some(picture) = tile.pictures.get(f.as_path()) {

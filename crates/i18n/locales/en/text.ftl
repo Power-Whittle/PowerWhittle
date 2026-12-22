@@ -40,6 +40,8 @@ text-machine-changed-b69a2e = Machine changed
 text-each-tool-gets-a-file-f92a98 = Each tool gets a file of its own. Run them in order, changing the tool between files.
 text-this-post-processor-cannot-change-302f7f = This post-processor cannot change tools, so each tool gets a file of its own. Run them in order, changing the tool between files.
 text-machine-a5be0e = Machine
+text-show-all-posts-69fc54 = Show all posts
+text-also-the-machine-s-posts-6000b7 = Also the machine's posts for other controllers and other 4th axes, for an unusual setup
 text-selected-toolpath-4c3dcd = Selected toolpath
 text-visible-toolpaths-to-one-file-93d376 = Visible toolpaths to one file
 text-visible-toolpaths-to-multiple-files-fe596f = Visible toolpaths to multiple files
@@ -86,6 +88,10 @@ text-design-8d02ef = Design
 text-toolpaths-524ed9 = Toolpaths
 text-no-help-written-for-this-1cee75 = No help written for this tool yet.
 text-settings-058728 = Settings
+
+## src/app/knife_form.rs
+text-overcut-cuts-pieces-free-at-c4a0a9 = Overcut cuts pieces free at their corners, so they can move under the knife: hold the sheet down with a vacuum table or clamps
+text-sharp-corners-are-left-joined-8caeee = Sharp corners are left joined by the overshoot, so pieces stay put: cut them free with a craft knife once the job is done
 
 ## src/app/machine_setup.rs
 text-tool-changer-changed-41b905 = Tool changer changed
@@ -308,16 +314,20 @@ text-go-back-to-the-settings-cd5116 = Go back to the settings without closing
 ## machines/src/capabilities.rs
 text-search-posts-a215ea = Search posts…
 text-words-in-the-post-s-1b32d3 = Words in the post's name or notes
-text-any-controller-5246cb = Any controller
-text-the-controller-your-machine-runs-0c1e98 = The controller your machine runs
+text-the-posts-for-this-machine-d6e094 = The posts for this machine's Firmware and Fourth axis (Machine Configuration). Tick Show all posts for the rest
 text-units-d4163c = Units
 text-mm-2e1e0f = mm
 text-posts-that-write-millimetres-10c00b = Posts that write millimetres
 text-inch-c0ddfd = inch
 text-posts-that-write-inches-84ae8a = Posts that write inches
 text-moves-868dc5 = Moves
+text-knife-c-0df53e = Knife (C)
+text-for-a-knife-axis-the-46c20a = For a knife axis: the blade turned to face along the cut, written as C, in degrees
+text-also-posts-for-other-controllers-c6fb5c = Also posts for other controllers and other 4th axes, for an unusual setup. A post for another controller can stop your machine part-way through a job
 text-show-all-3c130f = Show All
 text-clear-the-filters-7e5ea6 = Clear the filters
+text-any-controller-5246cb = Any controller
+text-the-controller-your-machine-runs-0c1e98 = The controller your machine runs
 
 ## machines/src/manager/drill_bank.rs
 text-this-machine-has-a-drill-eaba68 = This machine has a drill bank
@@ -334,13 +344,33 @@ text-the-number-the-controller-picks-cde4b0 = The number the controller picks th
 text-its-number-on-the-y-cdaf51 = Its number on the Y arm, for controllers that number the arms apart
 text-the-drill-the-machine-positions-b7eef8 = The drill the machine positions by: the G-code's X and Y are where this drill is
 
+## machines/src/manager/fourth_axis.rs
+text-fourth-axis-c2332e = Fourth axis
+text-a-4th-axis-besides-x-85b0c4 = A 4th axis besides X, Y and Z, if the machine has one: a rotary turning the material, or a knife axis turning a tangential knife. One at most
+text-standard-grbl-supports-only-3-1fd68c = Standard GRBL supports only 3 axes (X, Y and Z), so it can't turn a knife. A knife axis (C) needs grblHAL, FluidNC or Mach3/Mach4: pick that firmware above if your controller runs it.
+text-rotary-jobs-are-saved-through-da763c = Rotary jobs are saved through a post that turns their side into A; Drag Knife toolpaths can turn the knife with C. Picking one adds PowerWhittle's posts for it
+text-why-greyed-out-a8c67a = Why greyed out?
+text-pick-the-firmware-22e9f0 = Pick the firmware
+text-knife-axis-c-8fb2eb = Knife axis (C)
+text-blade-faces-a6f86b = blade faces
+text-send-the-machine-to-c0-6b7c81 = Send the machine to C0, then look down on the knife from above: click the arrow the blade's cutting edge points along. Then say which way the knife turns when C goes up
+text-blade-at-c0-faces-a0e193 = Blade at C0 faces
+text-degrees-anticlockwise-from-x-right-e873e4 = Degrees anticlockwise from +X (right): 0 right, 90 back (+Y), 180 left, 270 front. Use the arrows, or type it for a blade set at an angle
+text-when-c-goes-up-the-5fa237 = When C goes up, the knife turns
+text-anticlockwise-seen-from-above-2709ca = Anticlockwise (seen from above)
+text-clockwise-seen-from-above-2be0f2 = Clockwise (seen from above)
+text-reverse-direction-try-a-small-ec9b63 = Reverse direction: try a small move such as G0 C90 with the knife lifted, and watch which way it turns
+text-unwind-after-dcdcc2 = Unwind after
+text-off-c-counts-on-past-535f30 = Off: C counts on past a whole turn as the cut goes round, which suits a knife that turns freely. On: once C has gone this many whole turns one way, it is turned back while the knife is lifted, so a cable to the knife can't wind up
+text-turns-5ba42b = turns
+text-the-blade-faces-this-way-47294f = The blade faces this way at C0
+
 ## machines/src/manager/posts.rs
 text-associated-post-processors-ab768f = Associated Post-Processors
 text-none-toolpaths-are-saved-through-cfb30e = None: toolpaths are saved through PowerWhittle's own FluidNC post
 text-not-in-the-post-library-7aef97 = Not in the post library
 text-view-4baa18 = View
 text-make-default-c21016 = Make Default
-text-no-post-processor-matches-these-6784df = No post-processor matches these filters: tick more of them, or press Show All
 text-post-processor-management-41d2b3 = Post-Processor Management…
 text-the-default-bold-saves-toolpaths-a2f5c4 = The default (bold) saves toolpaths; right-click a post for more
 text-ok-e4b82f = OK
@@ -353,6 +383,8 @@ text-save-2d5d68 = Save
 text-read-from-the-post-b3c9f2 = Read From the Post
 text-forget-the-correction-and-go-fc3984 = Forget the correction and go by what the post's lines say
 text-nothing-corrected-yet-this-is-45cc11 = Nothing corrected yet: this is what its lines say
+text-no-post-processor-for-this-d0116f = No post-processor for this machine matches these filters: tick more of them, tick Show all posts, or check its Firmware and Fourth axis in Machine Configuration
+text-no-post-processor-matches-these-6784df = No post-processor matches these filters: tick more of them, or press Show All
 text-reads-as-a-post-processor-19bf80 = Reads as a post-processor
 text-revert-822da3 = Revert
 text-unsaved-changes-are-lost-when-e47609 = Unsaved changes are lost when this closes
@@ -379,13 +411,9 @@ text-two-machines-cannot-have-the-f755dc = Two machines cannot have the same nam
 text-machine-configuration-3f30b8 = Machine Configuration
 text-firmware-e4b18c = Firmware
 text-inches-e53ee1 = inches
-text-4th-axis-61aff4 = 4th axis
-text-a-turning-the-material-rotary-a1501d = A, turning the material (rotary jobs)
-text-rotary-jobs-are-saved-through-2cdf3b = Rotary jobs are saved through the machine's post that turns their side into A; ticking this adds PowerWhittle's for its posts
 text-laser-67e32c = Laser
 text-laser-fitted-e43e34 = Laser fitted
 text-tick-if-a-laser-is-522a96 = Tick if a laser is fitted to the head: only then are the laser toolpaths offered on the Toolpaths page
-text-standard-grbl-supports-only-3-f5a672 = Standard GRBL supports only 3 axes (X, Y and Z). For an A axis, use custom firmware or your controller's own firmware.
 text-which-firmware-the-controller-runs-688ea3 = Which firmware the controller runs. It decides whether the machine can have a 4th axis: standard GRBL has none. Not picked, it is read from Controller, and taken for standard GRBL when Controller does not name one
 text-limits-9784e5 = Limits
 text-from-the-controller-s-settings-586243 = From the controller's settings (GRBL $110-$112 and $120-$122); 0 is not given

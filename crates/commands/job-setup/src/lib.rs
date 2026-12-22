@@ -747,6 +747,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         });
         let change = c.finish();
         doc.apply(&change).unwrap();

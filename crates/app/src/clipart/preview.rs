@@ -108,7 +108,8 @@ fn seen_turned(model: &Path, size: u32, over: bool) -> Result<(Heights, [f64; 3]
 
 /// `file`'s bytes, or why they can't be read.
 fn read(file: &Path) -> Result<Vec<u8>, String> {
-    std::fs::read(file).map_err(|e| {
+    // a model in a set archive is read from the archive
+    super::archive::bytes(file).map_err(|e| {
         tr!(
             "clipart-could-not-read",
             name = name(file),
@@ -416,7 +417,9 @@ fn fnv<const N: usize>(parts: [&[u8]; N]) -> u64 {
 /// What a preview of `source` is made from: its path, size and time changed, so a changed
 /// file gets a new one. `None` when the file can't be looked at.
 pub fn stamp(source: &Path) -> Option<u64> {
-    let meta = std::fs::metadata(source).ok()?;
+    // a model in a set archive changes when its archive does
+    let archive = super::archive::member_of(source).map(|(zip, _)| zip);
+    let meta = std::fs::metadata(archive.as_deref().unwrap_or(source)).ok()?;
     let changed = meta
         .modified()
         .ok()

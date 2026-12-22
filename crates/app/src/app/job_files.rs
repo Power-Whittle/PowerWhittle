@@ -83,6 +83,19 @@ impl CutCraftApp {
         }
     }
 
+    /// Import Model Pack: a zip of models picked, checked and (once confirmed) copied into
+    /// `to` (`None`: the library folder used last), in the Library's window.
+    pub(super) fn import_model_pack(
+        &mut self,
+        ctx: &egui::Context,
+        to: Option<std::path::PathBuf>,
+    ) {
+        let picked = filtered_dialog(Dialog::ModelPack, &self.registry).pick_file();
+        if let Some(zip) = picked {
+            self.clipart.import_pack(zip, to, Some(ctx));
+        }
+    }
+
     /// Segment 3D Model: the segmenting form, on an STL picked first.
     pub(super) fn segment_model_file(&mut self) {
         if let Some(path) = filtered_dialog(Dialog::SegmentModel, &self.registry).pick_file() {
@@ -213,6 +226,7 @@ impl CutCraftApp {
         }
         self.fill_drill_bank(cmd.id(), &mut params);
         self.fill_carving_style(cmd.id(), &mut params);
+        self.fill_knife_axis(cmd.id(), &mut params);
         // the untouched default bit given the sizes a real one has, so a new form warns of
         // nothing the beginner did not set
         starter_tool(&mut params);

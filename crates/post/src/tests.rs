@@ -40,6 +40,7 @@ use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 
 mod arcs;
+mod knife;
 mod rotary;
 
 /// A small post written for these tests, in the documented format.
@@ -116,6 +117,7 @@ fn toolpath(name: &str, tool: &str) -> Toolpath {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 
@@ -818,7 +820,11 @@ fn every_made_variant_writes_its_units_tool_changes_arcs_and_wrapping() {
         } else {
             assert!(has("M6 T2") && !has("M0"), "{file}: {lines:?}");
         }
-        assert_eq!(has("G91.1"), file.starts_with("mach3_arcs"), "{file}");
+        assert_eq!(
+            has("G91.1"),
+            file.starts_with("mach3") && file.contains("arcs"),
+            "{file}"
+        );
         if along.is_some() {
             assert!(any(" A"), "{file} turns A: {lines:?}");
         }

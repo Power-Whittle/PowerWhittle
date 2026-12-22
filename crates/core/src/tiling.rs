@@ -231,6 +231,20 @@ impl Tiling {
                     })
                     .collect();
             }
+            // so does a knife's heading; a move added (a lift at the tile's edge) keeps the
+            // heading the blade had, so it never turns down in the material
+            if !toolpath.knife.is_empty() {
+                let mut heading = toolpath.knife[0];
+                toolpath.knife = clipped
+                    .iter()
+                    .map(|&(_, from)| {
+                        if let Some(&h) = from.and_then(|i| toolpath.knife.get(i)) {
+                            heading = h;
+                        }
+                        heading
+                    })
+                    .collect();
+            }
             toolpath.moves = clipped
                 .into_iter()
                 .map(|(m, _)| Move { to: m.to - by, ..m })

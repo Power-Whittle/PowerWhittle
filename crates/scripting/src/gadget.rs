@@ -182,15 +182,7 @@ fn settings_schema(settings: &Value) -> Result<(Value, Value), String> {
             "length" => json!({ "type": "number", "x-unit": "mm" }),
             "boolean" => json!({ "type": "boolean" }),
             "text" => json!({ "type": "string" }),
-            "choice" => {
-                let choices = s["choices"]
-                    .as_array()
-                    .filter(|c| !c.is_empty() && c.iter().all(Value::is_string))
-                    .ok_or_else(|| {
-                        format!("setting \"{key}\" is a choice but has no `choices` list")
-                    })?;
-                json!({ "type": "string", "enum": choices })
-            }
+            "choice" => choice_schema(key, &s["choices"])?,
             other => {
                 return Err(format!(
                     "setting \"{key}\" has type \"{other}\"; use integer, number, length, \
@@ -217,7 +209,11 @@ fn settings_schema(settings: &Value) -> Result<(Value, Value), String> {
                 "integer" => json!(whole(in_range(s).ceil())),
                 "number" | "length" => json!(in_range(s)),
                 "boolean" => json!(false),
-                "choice" => property["enum"][0].clone(),
+                "choice" => property["enum"]
+                    .get(0)
+                    .or_else(|| property["oneOf"].get(0).map(|o| &o["const"]))
+                    .cloned()
+                    .unwrap_or_default(),
                 _ => json!(""),
             },
             given => given.clone(),
@@ -230,6 +226,36 @@ fn settings_schema(settings: &Value) -> Result<(Value, Value), String> {
         json!({ "type": "object", "properties": properties }),
         Value::Object(defaults),
     ))
+}
+
+/// A `choice` setting's schema from its `choices`: each a name (`"Round"`), or a name with
+/// the hover help that says what it does (`{ value = "Round", help = "Domes over" }`).
+fn choice_schema(key: &str, choices: &Value) -> Result<Value, String> {
+    let missing = || format!("setting \"{key}\" is a choice but has no `choices` list");
+    let list = choices
+        .as_array()
+        .filter(|c| !c.is_empty())
+        .ok_or_else(missing)?;
+    if list.iter().all(Value::is_string) {
+        return Ok(json!({ "type": "string", "enum": list }));
+    }
+    let options = list
+        .iter()
+        .map(|c| {
+            let value = c.as_str().or_else(|| c["value"].as_str()).ok_or_else(|| {
+                format!(
+                    "setting \"{key}\": each choice is a name, or {{ value = \"name\", \
+                     help = \"...\" }}"
+                )
+            })?;
+            let mut option = json!({ "const": value, "title": value });
+            if let Some(help) = c["help"].as_str() {
+                option["description"] = help.into();
+            }
+            Ok(option)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(json!({ "type": "string", "oneOf": options }))
 }
 
 /// Zero, or the end of the setting's `min`..`max` range nearest it.

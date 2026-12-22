@@ -306,6 +306,7 @@ pub fn with_toolpath() -> Document {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     let change = c.finish();
     doc.apply(&change).expect("a toolpath applies");

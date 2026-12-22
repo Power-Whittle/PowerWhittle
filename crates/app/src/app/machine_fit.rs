@@ -28,8 +28,8 @@ pub(super) fn lacks(machine: Option<&Machine>, needs: Needs) -> Option<&'static 
              toolpath, which drills with one bit changed by hand"
         }
         Needs::Rotary | Needs::Nothing => {
-            "This machine has no 4th axis, so it cannot cut this toolpath: tick 4th axis in \
-             Machine Configuration (its firmware must drive an A axis), or make the machine \
+            "This machine has no 4th axis, so it cannot cut this toolpath: pick Rotary (A) as \
+             its Fourth axis in Machine Configuration (its firmware must drive an A axis), or make the machine \
              with one the active one"
         }
     })

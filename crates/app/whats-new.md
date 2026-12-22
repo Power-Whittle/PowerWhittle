@@ -1,4 +1,4 @@
-- Modules in plain Lua, a Rust helper, and a guide to adopting one as built-in
-- Import WebP pictures
-- Library tags from pictures and search by meaning (ADV-Lib and Tag)
-- One Google AI key for every tool that draws with Google
+- Call the Depth add-on's program powerwhittle-depth
+- Monogram gadget
+- Library opens set archives (.zip) as categories
+- Import Model Pack for the Library

@@ -31,7 +31,7 @@ impl Clipart {
                 Show::Duplicates => copies.contains_key(&e.file),
             })
             .filter(|e| self.shaped(e))
-            .partition(|e| self.searched_for(&e.file, &words));
+            .partition(|e| self.searched_entry(e, &words));
         // then those whose pictures look like what was searched for (with ADV-Lib and Tag)
         if !words.is_empty() {
             shown.extend(self.looking_like(rest));
