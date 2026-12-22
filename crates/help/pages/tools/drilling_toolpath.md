@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-09
-see-also: drill_bank_toolpath, profile_toolpath
+reviewed: 2026-12-22
+see-also: drill_bank_toolpath, profile_toolpath, check_spoilboard
 ---
 
 ## Steps
@@ -13,7 +13,9 @@ see-also: drill_bank_toolpath, profile_toolpath
 
    ![Step 2](pictures/drilling_toolpath/step-2.png)
 
-3. Set the **Cut Depth** (D): how deep each hole goes.
+3. Set the **Cut Depth** (D): how deep each hole goes. Dowel holes that go on into the
+   spoilboard (to flip a two-sided job) need the machine to allow that depth: see
+   [Cutting into the spoilboard on purpose](help:check_spoilboard).
 
    ![Step 3](pictures/drilling_toolpath/step-3.png)
 

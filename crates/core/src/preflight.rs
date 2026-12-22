@@ -482,7 +482,9 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
                 format!(
                     "{name} cuts {} below the material, deeper into the spoilboard than the {} \
                      {} allows, and could cut into the bed. Check the material thickness in \
-                     Job Setup and the toolpath's cut depth",
+                     Job Setup and the toolpath's cut depth. If it is on purpose (such as \
+                     dowel holes to flip a two-sided job), raise Allowed into spoilboard in \
+                     Machine Configuration, Protect the Machine, to at least that depth",
                     units.length(below, 1),
                     units.length(protect.spoilboard_depth, 1),
                     machine_name(limits),
