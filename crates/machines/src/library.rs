@@ -303,7 +303,10 @@ mod tests {
             assert!(log[0].starts_with("Who"), "{log:?}");
             // the posts whose bit change or spin-up wait went to the machine were changed
             // last on 2026-12-05; Mach3's already left both to it
-            let last = if entry.name.contains("Mach3") {
+            // the Knife C posts were written on 2026-12-16
+            let last = if entry.key.contains("_knife_c_") {
+                "2026-12-16"
+            } else if entry.name.contains("Mach3") {
                 "2026-10-31"
             } else {
                 "2026-12-05"

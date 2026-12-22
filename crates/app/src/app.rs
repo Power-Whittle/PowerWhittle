@@ -31,6 +31,7 @@ mod edit_apply;
 mod entry;
 mod favourites_bar;
 mod feeds_page;
+mod final_rendering;
 mod first_run;
 mod fit_import;
 mod follow;
@@ -63,7 +64,6 @@ use dialogs::{
     DIALOG_FOLDER, DIALOG_PARENT, brush_dialog, file_dialog, filtered_dialog, job_dialog,
     on_the_desktop, saving_path, template_dialog, texture_dialog, toolpath_template_dialog,
 };
-pub(crate) use tool_sections::trimmed as trimmed_value;
 mod readouts;
 use readouts::{
     hms, inspected, inspected_rows, length, measured, measured_rows, sheet_length, summary_table,
@@ -91,6 +91,7 @@ mod icons_page;
 mod installed;
 mod job_files;
 mod keyboard;
+mod knife_form;
 mod language_page;
 mod layout_choice;
 mod layouts;
@@ -713,6 +714,9 @@ pub(crate) struct CutCraftApp {
     ribbon_unfold: Option<&'static str>,
     /// What the Canvas layout has open.
     canvas: canvas_layout::CanvasState,
+    /// Where the Canvas layout's modeling and toolpaths bars were drawn this frame (none in
+    /// other layouts): the view's own buttons keep clear of them.
+    canvas_bar_rects: [Option<egui::Rect>; 2],
     /// What the toolbars of your own have open.
     toolbars: custom_toolbars::ToolbarState,
     /// View ▸ Customize Toolbars…, while it is open.
@@ -762,6 +766,13 @@ pub(crate) struct CutCraftApp {
     machines_unsaved: bool,
     /// PowerWhittle's posts and the user's custom ones.
     posts: powerwhittle_machines::Library,
+    /// What each post can do (capabilities.json over its lines), read once for the post
+    /// lists that show only what fits the machine; read again once Post-Processor
+    /// Management closes, where it is corrected.
+    post_caps: std::cell::OnceCell<powerwhittle_machines::CapabilityDb>,
+    /// Save Toolpaths' Show all posts: the machine's posts that don't fit it offered too, there
+    /// and in Immediate Output; off again each time Save Toolpaths closes.
+    all_posts: std::cell::Cell<bool>,
     /// The open Machine Configuration Management and Post-Processor Management windows.
     machine_window: Option<powerwhittle_machines::MachineManager>,
     /// First-time setup's questions, while they are shown.
@@ -898,6 +909,8 @@ pub(crate) struct CutCraftApp {
     job_sheet_window: bool,
     /// Gadgets ▸ Cut List Optimizer: its window and settings window.
     clo: cut_list_window::CutListWindow,
+    /// 3D view ▸ Final Rendering: its window, settings and the pictures being made.
+    final_rendering: final_rendering::FinalRendering,
     /// Toolpaths ▸ Print Part Labels is open.
     part_labels_window: bool,
     /// Toolpaths ▸ Clearing Settings is open (or Clearing Settings… in a form's Cutting

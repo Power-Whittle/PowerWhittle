@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2026-12-12
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
@@ -11,6 +11,10 @@ off); everything else floats over the view, so you see the most of your job. Two
 it, both at once: the **Modeling** bar on the left, for drawing and modeling, and the
 **Toolpaths** bar on the right, for making toolpaths and saving them for your machine.
 
+The view's own buttons along the top of the 2D view (such as **Draw 2D Toolpath Previews**
+and the view directions) start beside the bars, never under them, so you can always click
+them.
+
 ![The Canvas layout, light theme on the left and dark on the right](pictures/layouts/canvas-light-and-dark.png)
 
 ## Finding a tool
@@ -21,9 +25,10 @@ it, both at once: the **Modeling** bar on the left, for drawing and modeling, an
    reports and **Save for the Machine**. In a short window a bar goes on to a second
    column, so every group shows.
 2. Point at an icon. The group's tools are listed beside the bar, on the drawing's side,
-   by icon and name. The list is only as big as its tools, and wide enough for the longest
-   name, so no name is cut short. Point at a tool to see what it
-   does and what to do first.
+   level with that icon (a long list near the foot moves up to fit), by icon and name.
+   Move the pointer straight across to it: it stays open on the way. The list is only as
+   big as its tools, and wide enough for the longest name, so no name is cut short. Point
+   at a tool to see what it does and what to do first.
 3. Click a tool. Its settings open stuck to the Toolpaths bar, on the side facing the
    middle of the window, and the list closes. Beside a bar running down their top is level
    with the bar's; drag the bar past the middle and they flip to its other side. Under (or,

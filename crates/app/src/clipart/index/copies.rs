@@ -37,6 +37,10 @@ pub fn confirm(files: &[PathBuf]) -> Vec<Vec<PathBuf>> {
 /// The SHA-256 of all of `file`.
 fn whole(file: &Path) -> std::io::Result<[u8; 32]> {
     let mut hash = Sha256::new();
+    if crate::clipart::archive::is_member(file) {
+        hash.update(crate::clipart::archive::bytes(file)?);
+        return Ok(hash.finalize().into());
+    }
     std::io::copy(&mut std::fs::File::open(file)?, &mut hash)?;
     Ok(hash.finalize().into())
 }

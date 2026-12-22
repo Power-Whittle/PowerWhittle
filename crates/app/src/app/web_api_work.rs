@@ -702,6 +702,8 @@ impl CutCraftApp {
         Ok(json!({
             "message": self.status.message,
             "state": job::state(&self.doc, self.toolpath_pick.picked()),
+            // the lengths sent were read in mm, whatever the job's units (#1011)
+            "settings_units": "mm",
         }))
     }
 

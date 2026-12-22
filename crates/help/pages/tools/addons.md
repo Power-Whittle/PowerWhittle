@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-06
+reviewed: 2026-12-22
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -116,6 +116,10 @@ pack doesn't appear in My Gadgets. Pick it in **Edit ▸ Options ▸ Language** 
   - **Rail**: the last button in the column of group icons, after **★** Favourites.
   - **Ribbon**: a **Gadgets** tab, after Favourites.
 
+  A gadget that comes without a picture of its own shows the first letters of its name on
+  its button instead (**CL** for Cut List Optimizer). Rest the pointer on it to see the
+  whole name.
+
 While nothing is installed, My Gadgets says **Nothing installed yet** and there is no
 Gadgets section.
 
@@ -165,9 +169,9 @@ Open **Add-ons…** again: an add-on with a newer release shows an **Update** bu
 **Remove** asks first, because you would have to download it again to use it. A removed
 add-on leaves My Gadgets at once; a removed gadget leaves the menu when PowerWhittle restarts.
 
-When one of PowerWhittle's own add-ons moves to a new home on GitHub (the Depth add-on and the
-language packs are moving to the Power-Whittle organisation), you don't need to do anything.
-PowerWhittle knows both addresses and looks in Power-Whittle first, falling back to the old
+When one of PowerWhittle's own add-ons moves to a new home on GitHub (they moved to the
+Power-Whittle organisation, then took PowerWhittle names), you don't need to do anything.
+PowerWhittle knows every address and looks at the newest first, falling back to an old
 address while the new one is still empty. Your copy keeps updating, and its next update
 quietly records the new address. You never need to remove it and install it again.
 

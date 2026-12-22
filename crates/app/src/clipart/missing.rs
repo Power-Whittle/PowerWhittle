@@ -41,6 +41,7 @@ pub fn entry(file: PathBuf) -> Entry {
         kind,
         seen: None,
         missing: true,
+        set: None,
     }
 }
 

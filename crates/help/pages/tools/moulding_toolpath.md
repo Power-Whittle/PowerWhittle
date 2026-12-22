@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-13
 see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover, reference_shapes
 ---
 

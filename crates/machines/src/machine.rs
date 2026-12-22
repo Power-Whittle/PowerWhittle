@@ -65,6 +65,13 @@ pub struct Machine {
     /// its files keep unwinding A as they did.
     #[serde(default = "powerwhittle_core::rotary_axis::RotaryAxis::saved_before")]
     pub rotary_axis: powerwhittle_core::rotary_axis::RotaryAxis,
+    /// A knife axis (C) turning a tangential knife so its blade faces along the cut (added
+    /// with the knife axis): the machine's 4th axis instead of a rotary, never both.
+    /// See [`Self::fourth_axis`].
+    pub knife: bool,
+    /// Which way the blade faces at C=0, which way C turns, and when it unwinds: used once
+    /// [`Self::has_knife_axis`].
+    pub knife_axis: powerwhittle_core::knife_axis::KnifeAxis,
     /// Areas of the bed a tool must never pass over in any job (clamps fixed to the bed),
     /// in the machine's millimetres from the job's XY origin, as its G-code is.
     pub keep_out: Vec<Zone>,
@@ -136,6 +143,50 @@ pub enum Firmware {
 /// What a 4th axis says on a machine whose firmware has none.
 pub const NO_A_AXIS: &str = "Standard GRBL supports only 3 axes (X, Y and Z). For an A axis, \
                              use custom firmware or your controller's own firmware.";
+
+/// Why Knife (C) is greyed out on a machine whose firmware has no 4th axis.
+pub const NO_KNIFE_AXIS: &str = "Standard GRBL supports only 3 axes (X, Y and Z), so it can't \
+                                 turn a knife. A knife axis (C) needs grblHAL, FluidNC or \
+                                 Mach3/Mach4: pick that firmware above if your controller runs it.";
+
+/// A machine's 4th axis, if any (Machine Configuration's Fourth axis): PowerWhittle drives 4
+/// axes at most, so a machine is XYZ, XYZ + A or XYZ + C, never both.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FourthAxis {
+    /// X, Y and Z only.
+    #[default]
+    None,
+    /// A rotary (A) turning the material, for rotary jobs.
+    Rotary,
+    /// A knife axis (C) turning a tangential knife, for Drag Knife toolpaths.
+    Knife,
+}
+
+impl FourthAxis {
+    /// Every choice, in the order shown.
+    pub const ALL: [Self; 3] = [Self::None, Self::Rotary, Self::Knife];
+
+    /// Its name in the Fourth axis list.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::None => "None",
+            Self::Rotary => "Rotary (A)",
+            Self::Knife => "Knife (C)",
+        }
+    }
+
+    /// What it is, for its hover.
+    pub fn hint(self) -> &'static str {
+        match self {
+            Self::None => "X, Y and Z only: most routers",
+            Self::Rotary => "An A axis turning the material, for cutting round a cylinder",
+            Self::Knife => {
+                "A C axis turning a tangential knife so the blade always faces along the cut, \
+                 for vinyl, card, leather and foam board"
+            }
+        }
+    }
+}
 
 impl Firmware {
     pub const ALL: [Self; 5] = [
@@ -229,6 +280,34 @@ impl Machine {
     /// GRBL. A tick kept from before stays, and counts again if the firmware is changed.
     pub fn has_rotary(&self) -> bool {
         self.rotary && self.firmware().has_a_axis()
+    }
+
+    /// Its 4th axis as picked: a rotary wins over a knife if a hand-edited file has both.
+    pub fn fourth_axis(&self) -> FourthAxis {
+        if self.rotary {
+            FourthAxis::Rotary
+        } else if self.knife {
+            FourthAxis::Knife
+        } else {
+            FourthAxis::None
+        }
+    }
+
+    /// Picks its 4th axis: the one picked, and no other.
+    pub fn set_fourth_axis(&mut self, axis: FourthAxis) {
+        self.rotary = axis == FourthAxis::Rotary;
+        self.knife = axis == FourthAxis::Knife;
+    }
+
+    /// It has a knife axis (C) its firmware can drive: Knife (C) picked, on firmware other
+    /// than standard GRBL (which has no 4th axis).
+    pub fn has_knife_axis(&self) -> bool {
+        self.fourth_axis() == FourthAxis::Knife && self.firmware().has_a_axis()
+    }
+
+    /// The knife axis its posts turn, when it has one ([`Self::has_knife_axis`]).
+    pub fn knife_axis(&self) -> Option<powerwhittle_core::knife_axis::KnifeAxis> {
+        self.has_knife_axis().then_some(self.knife_axis)
     }
 
     /// Whether it has what a toolpath `needs` ([`Needs`](powerwhittle_core::Needs)): a laser
@@ -338,6 +417,39 @@ impl Machine {
             }
         }
         self.posts.extend(twins);
+    }
+
+    /// Picking Knife (C): for each of PowerWhittle's flat posts the machine has, its Knife C
+    /// twin in `library` (`… Knife C Arcs (units)` or `… Straight (units)`). GRBL's twins
+    /// are grblHAL's: standard GRBL has no 4th axis. Custom posts have no twins to find. The
+    /// default post's twin becomes the default, since a knife post also writes toolpaths that
+    /// don't turn the knife (with no C).
+    pub fn add_knife_posts(&mut self, library: &[String]) {
+        let twin_of = |post: &str| {
+            if post.contains(" Rotary A") || post.contains(" Knife C") {
+                return None;
+            }
+            let (base, moves) = if post.contains(" Straight (") {
+                (post.replace(" Straight (", " ("), "Straight")
+            } else {
+                (post.replace(" Arcs (", " ("), "Arcs")
+            };
+            let at = base.find(" (")?;
+            let controller = base[..at].replace("PowerWhittle GRBL", "PowerWhittle grblHAL");
+            let twin = format!("{controller} Knife C {moves}{}", &base[at..]);
+            library.contains(&twin).then_some(twin)
+        };
+        let default = self.post().and_then(twin_of);
+        let mut twins = vec![];
+        for twin in self.posts.iter().filter_map(|p| twin_of(p)) {
+            if !self.posts.contains(&twin) && !twins.contains(&twin) {
+                twins.push(twin);
+            }
+        }
+        self.posts.extend(twins);
+        if default.is_some() {
+            self.default_post = default;
+        }
     }
 
     /// Its posts named as PowerWhittle's own rotary posts were before they were renamed
@@ -684,6 +796,89 @@ mod packages {
             "the default post's twins: {:?}",
             atc.posts
         );
+    }
+
+    #[test]
+    fn knife_c_adds_the_knife_twins_of_cut_crafts_posts() {
+        let library: Vec<String> = powerwhittle_post::BUILT_IN
+            .iter()
+            .map(|(_, text)| powerwhittle_post::Post::parse(text).unwrap().name)
+            .collect();
+        let mut genmitsu = package(PACKAGES[2].1).machines.remove(0);
+        let before = genmitsu.posts.len();
+        genmitsu.posts.push("My Own (*.nc)".into());
+        genmitsu.add_knife_posts(&library);
+        genmitsu.add_knife_posts(&library);
+        let added: Vec<&str> = genmitsu.posts[before + 1..]
+            .iter()
+            .map(String::as_str)
+            .collect();
+        assert!(!added.is_empty(), "{:?}", genmitsu.posts);
+        assert!(
+            added
+                .iter()
+                .all(|p| p.starts_with("PowerWhittle grblHAL Knife C ")),
+            "GRBL's twins are grblHAL's, once each; a custom post has none: {added:?}"
+        );
+        let mut atc = Machine {
+            posts: vec![
+                "PowerWhittle FluidNC ATC (mm) (*.nc)".into(),
+                "PowerWhittle FluidNC ATC Straight (inch) (*.nc)".into(),
+                "PowerWhittle FluidNC ATC Rotary A, cylinder along X (mm) (*.nc)".into(),
+            ],
+            ..Machine::default()
+        };
+        atc.add_knife_posts(&library);
+        assert_eq!(
+            atc.posts[3..],
+            [
+                "PowerWhittle FluidNC ATC Knife C Arcs (mm) (*.nc)",
+                "PowerWhittle FluidNC ATC Knife C Straight (inch) (*.nc)",
+            ],
+            "arcs and straight kept apart; a rotary post has no knife twin"
+        );
+        assert_eq!(
+            atc.post(),
+            Some("PowerWhittle FluidNC ATC Knife C Arcs (mm) (*.nc)"),
+            "the default post's knife twin saves from now on"
+        );
+    }
+
+    #[test]
+    fn a_machine_has_one_4th_axis_at_most_and_knife_c_needs_a_4th_axis_firmware() {
+        let mut machine = Machine {
+            rotary: true,
+            ..Machine::default()
+        };
+        assert_eq!(
+            machine.fourth_axis(),
+            FourthAxis::Rotary,
+            "rotary ticked before"
+        );
+        machine.set_fourth_axis(FourthAxis::Knife);
+        assert!(!machine.rotary && machine.knife);
+        assert!(
+            !machine.has_knife_axis() && machine.knife_axis().is_none(),
+            "unknown firmware is standard GRBL: no C"
+        );
+        machine.firmware = Some(Firmware::GrblHal);
+        assert!(machine.has_knife_axis() && !machine.has_rotary());
+        assert!(machine.knife_axis().is_some());
+        machine.set_fourth_axis(FourthAxis::None);
+        assert_eq!(machine.fourth_axis(), FourthAxis::None);
+        // a hand-edited file with both reads as rotary, and so has no knife
+        let both: Machine =
+            serde_json::from_str(r#"{"rotary": true, "knife": true, "firmware": "Mach"}"#).unwrap();
+        assert_eq!(both.fourth_axis(), FourthAxis::Rotary);
+        assert!(!both.has_knife_axis());
+        // the knife's setup is kept between runs
+        let mut saved = Machine::default();
+        saved.set_fourth_axis(FourthAxis::Knife);
+        saved.knife_axis.blade_zero = 90.0;
+        saved.knife_axis.reverse = true;
+        saved.knife_axis.unwind_after = 3;
+        let text = serde_json::to_string(&saved).unwrap();
+        assert_eq!(serde_json::from_str::<Machine>(&text).unwrap(), saved);
     }
 
     #[test]

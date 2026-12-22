@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-25
+reviewed: 2026-12-12
 see-also: updates, smooth_selected_components, component_properties, addons, protect_the_machine
 ---
 
@@ -97,14 +97,20 @@ without it, but every call tried from it needs it. The page works without the in
 Every call starts `http://localhost:7340/api/v1/` (from another computer, this computer's
 address in place of `localhost`). While other computers are allowed, every call also sends
 the header `Authorization: Bearer <token>`. Calls that send settings use POST with
-`Content-Type: application/json`. Lengths are in the job's units unless a call says
+`Content-Type: application/json`. Answers give lengths in the job's units and name them
+(`units`). Settings you send to **POST run** and **POST job/new** are always in mm, as each
+tool's settings say, whatever the job's units: the answer says so with `"settings_units":
+"mm"`. A 1/2 in depth is sent as 12.7. **POST select** `inside` reads its box in the job's units
+unless it says
 `"units": "mm"` or `"in"`.
 
 - **GET status**: the version, whether a job is open, whether it is busy, the job's units,
   the open form and the status bar's message, and **progress** as GET progress gives it.
 - **GET commands**: every tool, by id, with its name and group.
 - **GET commands/draw_circle**: one tool's settings: what each one is and what its form
-  starts with.
+  starts with. Settings set in a window of their own rather than on the form (a profile's
+  `tab` sizes and spacing and its placed `tab_points`, from **Edit Tabs**) are listed too,
+  marked `"x-form": false`.
 - **GET actions**: every menu item and tool button, by id, with whether it can be used now.
 - **GET job**: the layers, every vector (its id, layer, part name, size, open or closed,
   selected), the toolpaths and the selection.

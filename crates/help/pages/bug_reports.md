@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-12
 see-also: settings, updates, contents, language
 ---
 
@@ -14,7 +14,9 @@ a shape to move it closes it too.
 
 If PowerWhittle closes because of an error, it keeps a crash log. The next time it starts it
 sends that log, or offers it to you in the same form, as you chose in
-[Edit ▸ Options ▸ Bug Reports](help:settings).
+[Edit ▸ Options ▸ Bug Reports](help:settings). If you chose not to send them, the log is
+kept as `last-crash.log` in PowerWhittle's settings folder, and the status bar says where.
+Only a real crash writes it, so it always holds the last one.
 
 ![The Report a Bug form, with the details of this computer ticked and shown underneath](pictures/bug-report-form.png)
 

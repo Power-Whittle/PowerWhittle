@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-20
+reviewed: 2026-12-12
 see-also: settings, materials, view_3d, interface_layout
 icon: common/materials_appearance.png
 ---
@@ -36,7 +36,9 @@ dim screen in the workshop), pick other colors.
 - The 3D view draws vectors in the same vector color.
 - What you have selected is always blue, whichever colors you choose.
 - Solid previews (**Toolpaths ▸ Toolpath Drawing ▸ Make 2D Previews Solid**) take the
-  **2D solid preview color** in **Options ▸ Toolpath Settings** instead.
+  **2D solid preview color** in **Options ▸ Toolpath Settings** instead. Each cut is drawn as
+  wide as the bit cuts there: a V-bit's narrow where it cuts shallow, so V-carved letters
+  stay thin and crisp, as in the 3D preview.
 - The 3D preview's colors (the wood, the cut) are in **Toolpaths ▸ Preview Colors**: see
   [Materials](help:materials).
 

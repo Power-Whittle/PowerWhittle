@@ -1,11 +1,11 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-13
 see-also: align_right, center_horizontally, space_horizontally
 ---
 
 ## Steps
 
-1. Line up the left edges of the selected shapes.
+1. Line up the left edges of shapes with the one you pick last. Click the shapes to move, then Shift-click the shape to line them up on: it stays where it is.
 
    ![Step 1](pictures/align_left/step-1.png)
 
@@ -16,3 +16,13 @@ see-also: align_right, center_horizontally, space_horizontally
 3. Their left edges now line up.
 
    ![Step 3](pictures/align_left/step-3.png)
+
+## Good to know
+
+- The shape you pick last stays put and the others move to it. After a window select or
+  **Ctrl+A**, the last may not be the one you want: Shift-click the one to line up on twice (off,
+  then on again) to make it the last.
+- With only one shape selected there is nothing to line up on. To centre shapes on the
+  sheet, use [Center in Material](help:center_in_material).
+- A group moves as one piece. To move several shapes together and keep how they sit, group
+  them first.

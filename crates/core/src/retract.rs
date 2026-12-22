@@ -77,9 +77,11 @@ pub fn retracted(mut toolpath: Toolpath, job: &Job) -> Toolpath {
     let count = toolpath.moves.len();
     // a list that does not match its moves is left as it is, for the post to refuse: moves
     // added here could make the two the same length again, each at another move's place
-    if [&toolpath.power, &toolpath.feeds, &toolpath.across]
-        .iter()
-        .any(|list| !list.is_empty() && list.len() != count)
+    // a knife turned by its axis lifts out to turn, so its lifts are its own to choose
+    if !toolpath.knife.is_empty()
+        || [&toolpath.power, &toolpath.feeds, &toolpath.across]
+            .iter()
+            .any(|list| !list.is_empty() && list.len() != count)
     {
         return toolpath;
     }
@@ -190,6 +192,7 @@ mod tests {
             fallbacks: vec![],
             across: vec![],
             feeds: vec![],
+            knife: vec![],
         }
     }
 

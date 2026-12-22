@@ -402,6 +402,7 @@ fn sheet_toolpaths(
             .any(|m| m.text && m.template.iter().any(|v| t.vectors.contains(v)));
         for sheet in 0..sheets {
             let (mut moves, mut power, mut vectors) = (vec![], vec![], vec![]);
+            let mut knife = vec![];
             // where each copy is, for a drill bank's plunges
             let mut placed = vec![];
             for (k, &(_, at)) in spots.iter().enumerate().filter(|(_, s)| s.0 == sheet) {
@@ -412,6 +413,7 @@ fn sheet_toolpaths(
                     to: m.to + DVec3::new(shift.x, shift.y, 0.0),
                 }));
                 power.extend(t.power.iter().copied());
+                knife.extend(t.knife.iter().copied());
                 vectors.extend(plate_vectors(made, k, &t.vectors));
             }
             let name = format!("S{} - {}", sheet + 1, t.name);
@@ -426,6 +428,7 @@ fn sheet_toolpaths(
                 vectors,
                 moves,
                 power,
+                knife,
                 stale: cuts_text,
                 // the sheets after the first are cut on boards of their own, one at a time:
                 // saving what is shown cuts only the first
@@ -773,6 +776,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         };
         let mut c = Change::builder(&doc);
         c.add_toolpath(toolpath("Carve name", letters));
@@ -873,6 +877,7 @@ mod tests {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         });
         doc.apply(&c.finish()).unwrap();
         let without = doc.clone();

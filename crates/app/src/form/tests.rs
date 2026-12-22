@@ -6,6 +6,7 @@ mod choice_pictures;
 mod columns;
 mod letters;
 mod materials;
+mod off_the_form;
 
 fn schema(id: &str) -> Value {
     registry().get(id).unwrap().schema()

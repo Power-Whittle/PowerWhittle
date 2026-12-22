@@ -41,10 +41,24 @@ pub(super) fn read_most(
                 break;
             }
             let mut read = list(&folder, importable, greys);
+            read.entries
+                .extend(sets(&folder, importable, &mut all.sets));
             for entry in &read.entries {
-                let up = entry.file.ancestors().skip(1);
-                for folder in up.take_while(|a| a.starts_with(root)) {
+                // a set archive's models count in the archive, however deep they are in it
+                let at = match super::archive::split(&entry.file) {
+                    Some((zip, _)) if entry.set.is_some() => zip,
+                    _ => entry.file.parent().map_or_default(Path::to_path_buf),
+                };
+                for folder in at.ancestors().take_while(|a| a.starts_with(root)) {
                     *all.counts.entry(folder.to_path_buf()).or_default() += 1;
+                }
+            }
+            // a set archive that can't be read is in the tree too, saying so
+            let broken = (all.sets.iter())
+                .filter(|(zip, set)| set.trouble.is_some() && zip.parent() == Some(&folder));
+            for (zip, _) in broken {
+                for folder in zip.ancestors().take_while(|a| a.starts_with(root)) {
+                    all.counts.entry(folder.to_path_buf()).or_default();
                 }
             }
             all.entries.append(&mut read.entries);
@@ -52,8 +66,75 @@ pub(super) fn read_most(
             waiting.extend(subfolders(&folder));
         }
     }
-    all.entries.sort_by(|a, b| a.file.cmp(&b.file));
+    all.entries.sort_by(order);
     all
+}
+
+/// The order tiles are listed in: by path, the models of a set archive in the set's order.
+pub(super) fn order(a: &Entry, b: &Entry) -> std::cmp::Ordering {
+    let key = |e: &Entry| match &e.set {
+        Some(set) => (super::archive::split(&e.file).map(|(zip, _)| zip), set.rank),
+        None => (None, 0),
+    };
+    let ((za, ra), (zb, rb)) = (key(a), key(b));
+    let (pa, pb) = (
+        za.as_deref().unwrap_or(&a.file),
+        zb.as_deref().unwrap_or(&b.file),
+    );
+    pa.cmp(pb)
+        .then(ra.cmp(&rb))
+        .then_with(|| a.file.cmp(&b.file))
+}
+
+/// The models in the set archives in `folder`, each archive's name and tags kept in `sets`
+/// (one that can't be read too, with nothing in it).
+fn sets(
+    folder: &Path,
+    importable: &Importable,
+    sets: &mut std::collections::BTreeMap<PathBuf, super::archive::About>,
+) -> Vec<Entry> {
+    use super::archive;
+    let Ok(read) = std::fs::read_dir(folder) else {
+        return vec![];
+    };
+    let mut zips: Vec<PathBuf> = (read.flatten())
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
+        .map(|e| e.path())
+        .filter(|p| archive::is_archive(p))
+        .collect();
+    zips.sort();
+    let mut entries = vec![];
+    for zip in zips {
+        let read = archive::read_kept(&zip, importable);
+        let set = match read.as_ref() {
+            Ok(set) => set,
+            Err(e) => {
+                sets.insert(zip.clone(), archive::About::unreadable(&zip, e));
+                continue;
+            }
+        };
+        sets.insert(zip.clone(), archive::About::of(set));
+        let stamp = preview::stamp(&zip).unwrap_or(0);
+        let seen = index::seen(&zip);
+        entries.extend(set.tiles.iter().enumerate().map(|(rank, tile)| {
+            let file = archive::path_of(&zip, &tile.member);
+            Entry {
+                // each model's preview its own, changed when its archive is
+                stamp: stamp ^ preview::stamp_of_contents(&tile.member, preview::Turn::default()),
+                seen,
+                missing: false,
+                kind: Kind::Model,
+                picture: None,
+                set: Some(archive::InSet {
+                    label: tile.label.clone(),
+                    rank,
+                }),
+                file,
+            }
+        }));
+    }
+    entries
 }
 
 /// The folders in `folder`, but not hidden ones or links to folders.
@@ -136,6 +217,7 @@ pub(super) fn list(folder: &Path, importable: &Importable, greys: &mut Greys) ->
                 stamp,
                 seen: index::seen(file),
                 missing: false,
+                set: None,
                 file: file.clone(),
                 picture,
                 kind,

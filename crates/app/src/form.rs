@@ -8,6 +8,7 @@ use powerwhittle_i18n::tr;
 use serde_json::Value;
 mod font_picker;
 pub mod format_bar;
+pub mod formula_list;
 mod inputs;
 pub mod rich_text;
 pub use inputs::*;
@@ -345,6 +346,7 @@ pub fn material(
         height: job.height / factor,
         thickness: job.thickness / factor,
         variables: doc.variable_values(),
+        units: Some(factor),
     }
 }
 
@@ -952,6 +954,8 @@ fn object_fields(root: &Value, schema: &Value) -> Vec<Field> {
     };
     props
         .iter()
+        // described for the Web API but set in a window of its own (Edit Tabs)
+        .filter(|(_, s)| s.get("x-form") != Some(&Value::Bool(false)))
         .map(|(key, s)| Field {
             key: key.clone(),
             label: s["title"]

@@ -18,6 +18,9 @@ use powerwhittle_core::glam::{DMat4, DVec3};
 use powerwhittle_core::simulation::Material;
 use std::sync::Arc;
 
+mod errors;
+pub use errors::{on_error, surface_status};
+
 /// The window's depth buffer: the view's faces are sorted by it.
 pub const DEPTH_BITS: u8 = 32;
 /// The camera uniform's size: as `Camera` in `surface.wgsl` lays it out.
@@ -454,6 +457,20 @@ pub fn rank(fits: bool, kind: wgpu::DeviceType) -> (bool, bool, u8) {
     (kind == wgpu::DeviceType::Cpu, !fits, order)
 }
 
+/// The best of `adapters` (whether each says it can draw the window, whether it fits, its kind)
+/// by [`rank`], among those that say they can draw the window. When none says so, the best of
+/// them all: that answer can be a passing no from a working card (#1078), and wgpu trying the
+/// card beats closing the app with advice to install a driver that is already there.
+pub fn pick(adapters: &[(bool, bool, wgpu::DeviceType)]) -> Option<usize> {
+    let any_draws = adapters.iter().any(|a| a.0);
+    adapters
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.0 || !any_draws)
+        .min_by_key(|(_, a)| rank(a.1, a.2))
+        .map(|(i, _)| i)
+}
+
 /// Picks the window's adapter by [`rank`] among those that can draw to `surface`. wgpu's own
 /// choice goes by the kind of card alone, so an integrated card's OpenGL beat DX12 on WARP,
 /// and then the 3D view's first pipeline was a validation error: a crash without a word.
@@ -461,28 +478,30 @@ pub fn choose_adapter(
     adapters: &[wgpu::Adapter],
     surface: Option<&wgpu::Surface<'_>>,
 ) -> Result<wgpu::Adapter, String> {
-    adapters
+    let seen: Vec<_> = adapters
         .iter()
-        .filter(|a| surface.is_none_or(|s| a.is_surface_supported(s)))
-        .min_by_key(|a| rank(adapter_fits(a), a.get_info().device_type))
-        .cloned()
-        .ok_or_else(|| {
-            let found: Vec<String> = adapters
-                .iter()
-                .map(|a| {
-                    let info = a.get_info();
-                    format!("{} ({:?})", info.name, info.backend)
-                })
-                .collect();
-            format!(
-                "no graphics adapter can draw the window (found: {})",
-                if found.is_empty() {
-                    "none".to_owned()
-                } else {
-                    found.join(", ")
-                }
-            )
+        .map(|a| {
+            let draws = surface.is_none_or(|s| a.is_surface_supported(s));
+            (draws, adapter_fits(a), a.get_info().device_type)
         })
+        .collect();
+    pick(&seen).map(|i| adapters[i].clone()).ok_or_else(|| {
+        let found: Vec<String> = adapters
+            .iter()
+            .map(|a| {
+                let info = a.get_info();
+                format!("{} ({:?})", info.name, info.backend)
+            })
+            .collect();
+        format!(
+            "no graphics adapter can draw the window (found: {})",
+            if found.is_empty() {
+                "none".to_owned()
+            } else {
+                found.join(", ")
+            }
+        )
+    })
 }
 
 /// The window's device: eframe's, but with buffers as big as the card allows rather than
@@ -879,6 +898,19 @@ mod tests {
         assert!(rank(false, DiscreteGpu) < rank(false, Cpu));
         assert!(rank(true, Other) < rank(true, Cpu));
         assert!(rank(true, VirtualGpu) < rank(true, Cpu));
+    }
+
+    #[test]
+    fn a_card_that_says_it_cannot_draw_the_window_is_still_tried_when_it_is_the_only_one() {
+        use wgpu::DeviceType::{Cpu, DiscreteGpu};
+        // one card, its "can it draw here" answer a passing no (#1078)
+        assert_eq!(pick(&[(false, true, DiscreteGpu)]), Some(0));
+        // a card that says yes still beats a better one that says no
+        assert_eq!(
+            pick(&[(false, true, DiscreteGpu), (true, true, Cpu)]),
+            Some(1)
+        );
+        assert_eq!(pick(&[]), None);
     }
 
     #[test]

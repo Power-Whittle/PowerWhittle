@@ -43,7 +43,8 @@ impl Index {
         gone
     }
 
-    /// Forgets the missing file last seen at `last`, tags and all.
+    /// Forgets the missing file last seen at `last`, tags and all (a set archive: every
+    /// model that was in it).
     pub fn forget_missing(&mut self, last: &Path) -> Result<(), String> {
         let present: HashSet<Fingerprint> = self
             .saved
@@ -51,7 +52,7 @@ impl Index {
             .values()
             .map(|k| k.fingerprint.clone())
             .collect();
-        (self.saved.records).retain(|f, r| r.path != last || present.contains(f));
+        (self.saved.records).retain(|f, r| !r.path.starts_with(last) || present.contains(f));
         self.save()
     }
 

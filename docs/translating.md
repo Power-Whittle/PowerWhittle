@@ -170,7 +170,7 @@ start of a line, is written in Fluent.
 Open a pull request with your folder. Once it's merged, the **Language packs** workflow
 (`.github/workflows/language-packs.yml`) zips each pack as `language-<code>.zip`, signs it
 with PowerWhittle's release key (so it shows as official), and publishes it on
-[NoobyNull/CutCraft-Translations](https://github.com/NoobyNull/CutCraft-Translations).
+[Power-Whittle/PowerWhittle-Translations](https://github.com/Power-Whittle/PowerWhittle-Translations).
 PowerWhittle offers an update to anyone who has the pack installed.
 
 ### Official, community supported

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-22
+reviewed: 2026-12-12
 see-also: contents, settings
 ---
 
@@ -41,4 +41,5 @@ Its arrows are **"Increase Cut Depth"** and **"Decrease Cut Depth"**.
 Drawing and picking shapes in the 2D and 3D views still need the mouse. The drawing tools
 that take numbers (Draw Rectangle, Draw Circle, Draw Polyline and others) can be used by
 typing their position and size instead. Some pictures, check boxes and side tabs are not
-named yet, and messages in the status bar are not read out on their own.
+named yet, and messages in the status bar are not read out on their own. Every box and
+list in the Bit Library and Machine Configuration is read by its name.

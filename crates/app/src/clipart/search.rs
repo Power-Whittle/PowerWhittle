@@ -184,8 +184,14 @@ impl Clipart {
             .collect()
     }
 
-    /// Whether `file` is found by the search typed.
-    pub(super) fn searched_for(&self, file: &Path, words: &[Word]) -> bool {
+    /// Whether `entry` is found by the search typed: a set archive's model by its label too.
+    pub(super) fn searched_entry(&self, entry: &super::Entry, words: &[Word]) -> bool {
+        let label = entry.set.as_ref().map(|s| s.label.as_str());
+        self.searched_named(&entry.file, label, words)
+    }
+
+    /// Whether `file`, also called `label`, is found by the search typed.
+    fn searched_named(&self, file: &Path, label: Option<&str>, words: &[Word]) -> bool {
         if words.is_empty() {
             return true;
         }
@@ -193,7 +199,9 @@ impl Clipart {
         let tags: Vec<&str> = (self.index.tags_of(file))
             .chain(suggested.iter().map(String::as_str))
             .collect();
-        matches(words, &names(file, self.root_of(file)), &tags)
+        let mut names = names(file, self.root_of(file));
+        names.extend(label.map(str::to_owned));
+        matches(words, &names, &tags)
     }
 
     /// Keeps the tags suggested for each of `files` as tags.

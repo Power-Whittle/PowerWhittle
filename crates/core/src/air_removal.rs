@@ -90,7 +90,8 @@ pub fn remove_air(job: &Job, toolpaths: &mut [Toolpath], how: &AirRemoval) -> Re
         }
         let changes = toolpath.drill_bank.is_none()
             && toolpath.across.is_empty()
-            && toolpath.feeds.is_empty();
+            && toolpath.feeds.is_empty()
+            && toolpath.knife.is_empty();
         let air = if changes {
             in_air(&material, toolpath, how.across)
         } else {

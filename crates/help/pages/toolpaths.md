@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-11
+reviewed: 2026-12-12
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -300,9 +300,12 @@ copied into My Bits, say); the library's own feeds still wait for its OK.
 Deleting a whole group in the Bit Library asks first, under the tree, counting its bits,
 those Hide Unset Bits hides, those loaded in the tool changer and the job's toolpaths that
 cut with them; Cancel still brings them back until OK.
-Its Materials Library… button keeps your changes first, as Apply does; when they delete bits
-or materials it asks first, as Cancel could not bring those back afterwards (a bit only
-renamed is not counted).
+Its Materials Library… button closes the Bit Library to open the Materials Library. With
+changes not applied yet, it asks first, under the tree: **Keep and Open** keeps them, as
+Apply does; **Discard and Open** throws them away, as Cancel does; **Not Now** stays in the
+Bit Library with them still waiting. When the changes delete bits or materials, the question
+names them, as Cancel could not bring those back once kept (a bit only renamed is not
+counted). With nothing changed it opens straight away, and saves nothing.
 
 Which material a toolpath's feeds are for: name the board once in
 [Job Setup](help:job_setup) ▸ Material, and every layer uses it. Only a layer cut from

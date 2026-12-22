@@ -463,16 +463,44 @@ fn the_materials_library_button_asks_first_when_it_would_keep_deletions() {
     let question = m.library_question().expect("a question");
     assert!(question.contains("1 deleted bit"), "{question}");
     assert!(question.contains(&gone), "{question}");
-    m.answer_library(false);
+    m.answer_library(LibraryAnswer::NotNow);
     assert!(m.pending.is_none() && m.library_question().is_none());
     assert_eq!(m.draft.tools.len(), db.tools.len() - 1, "the edits stay");
     m.open_materials_library();
-    m.answer_library(true);
+    m.answer_library(LibraryAnswer::KeepAndOpen);
     assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
     // once applied, the deletion is kept already: no question
     m.applied();
     m.open_materials_library();
     assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+}
+
+#[test]
+fn the_materials_library_button_asks_first_when_any_change_waits() {
+    // a pass depth changed and not applied: asked, not kept behind the user's back (#990)
+    let db = ToolDatabase::starter();
+    let mut m = Manager::new(&db);
+    let before = m.draft.tools[0].pass_depth;
+    m.draft.tools[0].pass_depth = before + 0.2;
+    m.open_materials_library();
+    assert!(m.pending.is_none(), "it asks first");
+    let question = m.library_question().expect("a question");
+    assert!(question.contains("not applied"), "{question}");
+    // Not Now: back to the window, the change still waiting
+    m.answer_library(LibraryAnswer::NotNow);
+    assert!(m.pending.is_none() && m.dirty());
+    // Discard and Open: the change dropped, then the library
+    m.open_materials_library();
+    m.answer_library(LibraryAnswer::DiscardAndOpen);
+    assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+    assert!(!m.dirty());
+    assert_eq!(m.draft.tools[0].pass_depth, before);
+    // Keep and Open: the change kept
+    m.draft.tools[0].pass_depth = before + 0.2;
+    m.open_materials_library();
+    m.answer_library(LibraryAnswer::KeepAndOpen);
+    assert!(matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)));
+    assert_eq!(m.draft.tools[0].pass_depth, before + 0.2);
 }
 
 #[test]
@@ -482,11 +510,10 @@ fn a_renamed_tool_is_not_asked_about_as_deleted() {
     m.draft.tools[0].name = "Renamed".into();
     m.note_rename(&before, "Renamed");
     m.open_materials_library();
-    assert!(
-        matches!(m.pending.take(), Some(Outcome::MaterialsLibrary)),
-        "{:?}",
-        m.library_question()
-    );
+    // a change waits, so it asks, but names nothing deleted
+    let question = m.library_question().expect("a question");
+    assert!(!question.contains("deleted"), "{question}");
+    m.answer_library(LibraryAnswer::NotNow);
     // renamed and then deleted: deleted
     m.draft.tools.remove(0);
     m.open_materials_library();
@@ -674,4 +701,77 @@ fn a_toolpath_forms_select_offers_only_the_kind_of_tool_it_cuts_with() {
     assert!(m.may_pick(&laser) && !m.may_pick(&bit));
     m.lasers = Some(false);
     assert!(!m.may_pick(&laser) && m.may_pick(&bit));
+}
+
+/// The boxes and lists a screen reader would read with no name: their roles and values.
+fn unnamed_boxes(manager: &mut Manager, ctx: &egui::Context) -> Vec<String> {
+    use egui::accesskit::Role;
+    ctx.enable_accesskit();
+    frame(manager, ctx);
+    frame(manager, ctx);
+    let look = Look {
+        picture: &|_| None,
+        profile: None,
+    };
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1200.0, 800.0),
+        )),
+        ..Default::default()
+    };
+    let mut out = ctx.run_pass(input, |ctx| {
+        manager.show(ctx, &look);
+    });
+    out.textures_delta.clear();
+    let tree = out.platform_output.accesskit_update.expect("a tree");
+    tree.nodes
+        .iter()
+        .filter(|(_, n)| {
+            matches!(
+                n.role(),
+                Role::TextInput | Role::MultilineTextInput | Role::ComboBox
+            ) && n.label().is_none_or(str::is_empty)
+                && n.labelled_by().is_empty()
+        })
+        .map(|(_, n)| format!("{:?} {:?}", n.role(), n.value()))
+        .collect()
+}
+
+#[test]
+fn a_picked_bit_s_boxes_and_lists_have_names() {
+    // #1008: Name, Bit Type, Group and Notes were read as unnamed
+    let ctx = egui::Context::default();
+    let mut m = Manager::new(&ToolDatabase::starter());
+    m.pick = Some(Pick::Tool(0));
+    let unnamed = unnamed_boxes(&mut m, &ctx);
+    assert!(unnamed.is_empty(), "read with no name: {unnamed:?}");
+}
+
+#[test]
+fn inch_bits_and_new_bits_in_an_inch_job_read_in_inches() {
+    // #998: the starter's 1/4 in End Mill, and a bit added in an inch job, showed mm
+    let db = ToolDatabase::starter();
+    let quarter = db.get("1/4 in End Mill").unwrap();
+    assert_eq!(quarter.units, Units::Inch);
+    assert_eq!(db.get("6 mm Ball Nose").unwrap().units, Units::Mm);
+    let mut m = Manager::new(&db);
+    m.job_units = Units::Inch;
+    m.act(TreeAction::NewTool);
+    let Some(Pick::Tool(new)) = m.pick else {
+        panic!("the new tool is picked")
+    };
+    let bit = &m.draft.tools[new];
+    assert_eq!(bit.units, Units::Inch);
+    assert!(
+        (bit.diameter - 6.35).abs() < 1e-9,
+        "a 1/4 in bit, not 0.2362 in"
+    );
+    m.job_units = Units::Mm;
+    m.act(TreeAction::NewTool);
+    let Some(Pick::Tool(metric)) = m.pick else {
+        panic!("picked")
+    };
+    assert_eq!(m.draft.tools[metric].units, Units::Mm);
+    assert!((m.draft.tools[metric].diameter - 6.0).abs() < 1e-9);
 }

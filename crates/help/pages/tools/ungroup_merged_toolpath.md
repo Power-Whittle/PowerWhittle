@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-16
 see-also: merged_toolpath, ungroup_toolpaths, toolpath_properties
 ---
 

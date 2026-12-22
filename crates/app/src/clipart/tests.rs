@@ -208,6 +208,7 @@ fn pictures_go_with_their_models() {
         Entry {
             seen: index::seen(&dir.join(file)),
             missing: false,
+            set: None,
             file: dir.join(file),
             stamp: preview::stamp(&source).unwrap(),
             picture,
@@ -736,6 +737,7 @@ fn thousands_of_files() {
     let entry = |file: PathBuf| Entry {
         seen: index::seen(&file),
         missing: false,
+        set: None,
         file,
         picture: None,
         stamp: 0,

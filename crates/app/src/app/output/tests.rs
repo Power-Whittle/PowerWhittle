@@ -48,6 +48,7 @@ fn job() -> (Document, Vec<EntityId>) {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         })
     });
     doc.apply(&c.finish()).unwrap();

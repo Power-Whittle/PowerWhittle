@@ -1,0 +1,3236 @@
+{
+  "format": "cut-craft-job",
+  "version": 1,
+  "document": {
+    "job": {
+      "width": 300.0,
+      "height": 200.0,
+      "thickness": 20.0,
+      "units": "Mm",
+      "clearance": 5.0,
+      "z_zero": "material_surface",
+      "datum": "bottom_left",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "resolution": "standard",
+      "colour": [
+        214,
+        160,
+        102
+      ],
+      "machined_area": "material_color",
+      "fill_colour": [
+        70,
+        130,
+        180
+      ],
+      "lithophane_light": 0.5,
+      "model_position": {
+        "from": "above",
+        "gap": 0.0
+      },
+      "clearing": {
+        "loops": {
+          "width": 100.0,
+          "step": 10.0,
+          "turn": "anticlockwise"
+        },
+        "way_back": "keep_climb"
+      }
+    },
+    "vectors": {
+      "1": {
+        "start": [
+          10.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              60.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              60.0,
+              60.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              60.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "3": {
+        "start": [
+          47.0,
+          90.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              23.0,
+              90.0
+            ],
+            "center": [
+              35.0,
+              90.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              47.0,
+              90.0
+            ],
+            "center": [
+              35.0,
+              90.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "5": {
+        "start": [
+          80.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              130.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              130.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              80.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              80.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "7": {
+        "start": [
+          180.0,
+          30.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              140.0,
+              30.0
+            ],
+            "center": [
+              160.0,
+              30.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              180.0,
+              30.0
+            ],
+            "center": [
+              160.0,
+              30.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "9": {
+        "start": [
+          195.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              245.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              245.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              195.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              195.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "11": {
+        "start": [
+          268.0,
+          15.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              262.0,
+              15.0
+            ],
+            "center": [
+              265.0,
+              15.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              268.0,
+              15.0
+            ],
+            "center": [
+              265.0,
+              15.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "12": {
+        "start": [
+          268.0,
+          30.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              262.0,
+              30.0
+            ],
+            "center": [
+              265.0,
+              30.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              268.0,
+              30.0
+            ],
+            "center": [
+              265.0,
+              30.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "13": {
+        "start": [
+          268.0,
+          45.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              262.0,
+              45.0
+            ],
+            "center": [
+              265.0,
+              45.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              268.0,
+              45.0
+            ],
+            "center": [
+              265.0,
+              45.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "15": {
+        "start": [
+          90.0,
+          108.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              85.29771798166021,
+              96.47213595499957
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              72.88098270668723,
+              95.56230589874906
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              82.39154786963877,
+              87.52786404500043
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              79.41986545873549,
+              75.43769410125094
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              90.0,
+              82.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              100.58013454126451,
+              75.43769410125094
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              97.60845213036123,
+              87.52786404500041
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              107.11901729331277,
+              95.56230589874905
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              94.70228201833979,
+              96.47213595499957
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              90.0,
+              108.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "17": {
+        "start": [
+          125.0,
+          75.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              155.0,
+              75.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              140.0,
+              100.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              125.0,
+              75.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "19": {
+        "start": [
+          175.0,
+          70.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              175.0,
+              110.0
+            ]
+          }
+        ],
+        "closed": false
+      },
+      "21": {
+        "start": [
+          195.0,
+          70.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              235.0,
+              70.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              235.0,
+              100.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              195.0,
+              100.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              195.0,
+              70.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "23": {
+        "start": [
+          250.0,
+          70.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              70.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              100.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              250.0,
+              100.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              250.0,
+              70.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "25": {
+        "start": [
+          22.0,
+          140.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              18.0,
+              140.0
+            ],
+            "center": [
+              20.0,
+              140.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              22.0,
+              140.0
+            ],
+            "center": [
+              20.0,
+              140.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "26": {
+        "start": [
+          15.287455141544342,
+          140.59533286914228
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              15.25,
+              140.00000000819563
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.287455141544342,
+              139.40466714724897
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.399230003356934,
+              138.8187230311334
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.583561658859253,
+              138.25140834674238
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.837543249130249,
+              137.71167004927992
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.15716928243637,
+              137.2080200396478
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.537398993968964,
+              136.74840123280882
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.972236037254333,
+              136.34006209000944
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.454822719097137,
+              135.98944235667585
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.977548360824585,
+              135.70207149609922
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              18.53216928243637,
+              135.48248154744505
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              19.109938740730286,
+              135.33413554057478
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              19.70174503326416,
+              135.2593730174005
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              20.29825496673584,
+              135.2593730174005
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              20.890061259269714,
+              135.33413554057478
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              21.46783071756363,
+              135.48248154744505
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.022451639175415,
+              135.70207149609922
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.545177280902863,
+              135.98944235667585
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.027763962745667,
+              136.34006209000944
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.462601006031036,
+              136.74840123280882
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.84283071756363,
+              137.2080200396478
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.16245675086975,
+              137.71167004927992
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.416438341140747,
+              138.25140834674238
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.600769996643066,
+              138.8187230311334
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.712544858455658,
+              139.40466714724897
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.75,
+              140.00000000819563
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.712544858455658,
+              140.59533286914228
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.600769996643066,
+              141.18127698525785
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.416438341140747,
+              141.74859161004423
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              24.16245675086975,
+              142.28832996711134
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.84283071756363,
+              142.79197997674345
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.462601006031036,
+              143.25159878358244
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              23.027763962745667,
+              143.65993792638182
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.545177280902863,
+              144.0105576597154
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.400000035762787,
+              144.0903695307672
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.400000035762787,
+              165.39999998435377
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.399999976158142,
+              165.39999998435377
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.36353862285614,
+              165.81675560101866
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.255262315273285,
+              166.2208483301103
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.0784609913826,
+              166.60000003203749
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              21.838506639003754,
+              166.94269026145338
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              21.54269027709961,
+              167.23850668296217
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              21.19999998807907,
+              167.47846097573637
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              20.82084834575653,
+              167.65526229962705
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              20.416755616664886,
+              167.7635386072099
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              20.0,
+              167.80000002011656
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              19.583244383335114,
+              167.7635386072099
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              19.17915165424347,
+              167.65526229962705
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              18.80000001192093,
+              167.47846097573637
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              18.45730972290039,
+              167.23850668296217
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              18.161493360996246,
+              166.94269026145338
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.9215390086174,
+              166.60000003203749
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.744737684726715,
+              166.2208483301103
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.63646137714386,
+              165.81675560101866
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.600000023841858,
+              165.39999998435377
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.599999964237213,
+              165.39999998435377
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.599999964237213,
+              144.0903695307672
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              17.454822719097137,
+              144.0105576597154
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.972236037254333,
+              143.65993792638182
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.537398993968964,
+              143.25159878358244
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              16.15716928243637,
+              142.79197997674345
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.837543249130249,
+              142.28832996711134
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.583561658859253,
+              141.74859161004423
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.399230003356934,
+              141.18127698525785
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              15.287455141544342,
+              140.59533286914228
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "28": {
+        "start": [
+          80.0,
+          150.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              60.0,
+              150.0
+            ],
+            "center": [
+              70.0,
+              150.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              80.0,
+              150.0
+            ],
+            "center": [
+              70.0,
+              150.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "30": {
+        "start": [
+          130.0,
+          150.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              100.0,
+              150.0
+            ],
+            "center": [
+              115.0,
+              150.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              130.0,
+              150.0
+            ],
+            "center": [
+              115.0,
+              150.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "32": {
+        "start": [
+          165.0,
+          168.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              158.63603896932108,
+              156.36396103067892
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              147.0,
+              150.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              158.63603896932108,
+              143.63603896932108
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              165.0,
+              132.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              171.36396103067892,
+              143.63603896932108
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              183.0,
+              150.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              171.36396103067892,
+              156.36396103067892
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              165.0,
+              168.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "37": {
+        "start": [
+          200.0,
+          120.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              120.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              185.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              200.0,
+              185.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              200.0,
+              120.0
+            ]
+          }
+        ],
+        "closed": true
+      }
+    },
+    "selection": [],
+    "toolpaths": {
+      "2": {
+        "name": "Cut out, tabs, ramp, lead",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "flat",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 4,
+            "distance": 150.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "smooth",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "circular",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Cut out, tabs, ramp, lead"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          1
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "4": {
+        "name": "Hole, inside",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 5.0,
+          "through": false,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "inside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "none",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 4,
+            "distance": 150.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Hole, inside"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          3
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "6": {
+        "name": "Pocket, offset",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, offset",
+          "depth": 5.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "offset",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          5
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "8": {
+        "name": "Pocket, raster",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, raster",
+          "depth": 4.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "raster",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 30.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          7
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "10": {
+        "name": "Pocket, adaptive",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, adaptive",
+          "depth": 6.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "adaptive",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          9
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "14": {
+        "name": "Drilling",
+        "strategy": "drilling_toolpath",
+        "params": {
+          "name": "Drilling",
+          "depth": 8.0,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "peck": true,
+          "retract": "above_start_depth",
+          "retract_gap": 1.0,
+          "dwell": 0.0,
+          "use_vector_selection_order": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          11,
+          12,
+          13
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "16": {
+        "name": "V-Carve",
+        "strategy": "vcarve_engrave_toolpath",
+        "params": {
+          "name": "V-Carve",
+          "start_depth": 0.0,
+          "flat_depth": 0.0,
+          "place": "fill",
+          "depth": 1.0,
+          "tool": {
+            "name": "90° V-Bit",
+            "shape": "v_bit",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 12.7,
+            "pass_depth": 3.0,
+            "stepover": 0.02,
+            "finish_stepover": 0.02,
+            "feed_rate": 1500.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "group": "Metric Bits/V-Bits",
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "style": "stay_down",
+          "order": "round_the_shape",
+          "direction": "shallow_in",
+          "clearance_tools": [],
+          "clearing": null,
+          "cleared_within": null,
+          "project_onto_model": false,
+          "use_vector_start_points": false,
+          "use_vector_selection_order": false,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          }
+        },
+        "tool": {
+          "name": "90° V-Bit",
+          "shape": "v_bit",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 12.7,
+          "pass_depth": 3.0,
+          "stepover": 0.02,
+          "finish_stepover": 0.02,
+          "feed_rate": 1500.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "group": "Metric Bits/V-Bits",
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          15
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "18": {
+        "name": "Quick Engrave",
+        "strategy": "quick_engrave_toolpath",
+        "params": {
+          "name": "Quick Engrave",
+          "depth": 0.3,
+          "strategy": "outline",
+          "fill_pattern": "offset",
+          "stepover": 0.5,
+          "passes": 1,
+          "tool": {
+            "name": "Engraver (0.5 mm)",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 0.5,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "Engraver (0.5 mm)",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 0.5,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          17
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "20": {
+        "name": "Fluting",
+        "strategy": "fluting_toolpath",
+        "params": {
+          "name": "Fluting",
+          "start_depth": 0.0,
+          "flute_depth": 3.0,
+          "flute_type": "ramp_at_start_and_end",
+          "ramp_type": "smooth",
+          "use_ramp_percent": true,
+          "ramp_length": 10.0,
+          "ramp_percent": 50.0,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          19
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "22": {
+        "name": "Prism",
+        "strategy": "prism_toolpath",
+        "params": {
+          "name": "Prism",
+          "start_depth": 0.0,
+          "prism_depth": 5.0,
+          "depth_for_full_prism": false,
+          "cut_direction": "climb",
+          "ways": "one",
+          "tool": {
+            "name": "90° V-Bit",
+            "shape": "v_bit",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 12.7,
+            "pass_depth": 3.0,
+            "stepover": 0.02,
+            "finish_stepover": 0.02,
+            "feed_rate": 1500.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "group": "Metric Bits/V-Bits",
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "90° V-Bit",
+          "shape": "v_bit",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 12.7,
+          "pass_depth": 3.0,
+          "stepover": 0.02,
+          "finish_stepover": 0.02,
+          "feed_rate": 1500.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "group": "Metric Bits/V-Bits",
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          21
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "24": {
+        "name": "Chamfer",
+        "strategy": "chamfer_toolpath",
+        "params": {
+          "name": "Chamfer",
+          "start_depth": 0.0,
+          "width": 3.0,
+          "angle": 45.0,
+          "overcut": 0.0,
+          "side": "outside",
+          "slope": "down",
+          "cut_direction": "climb",
+          "ways": "one",
+          "tool": {
+            "name": "90° V-Bit",
+            "shape": "v_bit",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 12.7,
+            "pass_depth": 3.0,
+            "stepover": 0.02,
+            "finish_stepover": 0.02,
+            "feed_rate": 1500.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "group": "Metric Bits/V-Bits",
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "90° V-Bit",
+          "shape": "v_bit",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 12.7,
+          "pass_depth": 3.0,
+          "stepover": 0.02,
+          "finish_stepover": 0.02,
+          "feed_rate": 1500.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "group": "Metric Bits/V-Bits",
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          23
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "27": {
+        "name": "Keyhole",
+        "strategy": "keyhole_toolpath",
+        "params": {
+          "name": "Keyhole",
+          "direction": "bottom_to_top",
+          "entry": "single",
+          "slot_depth": 6.35,
+          "slot_length": 25.4,
+          "create_preview_vectors": true,
+          "entry_hole_diameter": 9.5,
+          "slot_diameter": 4.8,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          25
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "29": {
+        "name": "Thread Milling",
+        "strategy": "thread_milling_toolpath",
+        "params": {
+          "name": "Thread Milling",
+          "start_depth": 0.0,
+          "max_depth": 10.0,
+          "pitch_preset": "custom",
+          "pitch": 1.5,
+          "diameter": 20.0,
+          "fit_tolerance": 0.0,
+          "thread_type": "internal",
+          "thread_direction": "right_handed",
+          "cut_direction": "down",
+          "create_circles": false,
+          "use_selection_order": false,
+          "tooth_offset": 2.0,
+          "tool": {
+            "name": "10 mm Thread Mill",
+            "shape": "thread_mill",
+            "tip_radius": 1.0,
+            "angle": 60.0,
+            "diameter": 10.0,
+            "pass_depth": 3.0,
+            "stepover": 0.1,
+            "finish_stepover": 0.1,
+            "feed_rate": 1500.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "group": "Metric Bits/Thread Mills",
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "10 mm Thread Mill",
+          "shape": "thread_mill",
+          "tip_radius": 1.0,
+          "angle": 60.0,
+          "diameter": 10.0,
+          "pass_depth": 3.0,
+          "stepover": 0.1,
+          "finish_stepover": 0.1,
+          "feed_rate": 1500.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "group": "Metric Bits/Thread Mills",
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          28
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "31": {
+        "name": "Inlay, male",
+        "strategy": "inlay_toolpath",
+        "params": {
+          "name": "Inlay, male",
+          "inlay_type": "male_straight",
+          "start_depth": 0.0,
+          "cut_depth": 6.0,
+          "step_depth": 3.0,
+          "step_width": 3.0,
+          "allowance": 0.0,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          }
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          30
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "33": {
+        "name": "V-Carve Inlay - Pocket",
+        "strategy": "vcarve_engrave_toolpath",
+        "params": {
+          "name": "V-Carve Inlay - Pocket",
+          "start_depth": 0.0,
+          "flat_depth": 5.0,
+          "place": "fill",
+          "depth": 1.0,
+          "tool": {
+            "name": "90° V-Bit",
+            "shape": "v_bit",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 12.7,
+            "pass_depth": 3.0,
+            "stepover": 0.02,
+            "finish_stepover": 0.02,
+            "feed_rate": 1500.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "group": "Metric Bits/V-Bits",
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "style": "stay_down",
+          "order": "round_the_shape",
+          "direction": "shallow_in",
+          "clearance_tools": [],
+          "clearing": null,
+          "cleared_within": null,
+          "project_onto_model": false,
+          "use_vector_start_points": false,
+          "use_vector_selection_order": false,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          }
+        },
+        "tool": {
+          "name": "90° V-Bit",
+          "shape": "v_bit",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 12.7,
+          "pass_depth": 3.0,
+          "stepover": 0.02,
+          "finish_stepover": 0.02,
+          "feed_rate": 1500.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "group": "Metric Bits/V-Bits",
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          32
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "38": {
+        "name": "Texture",
+        "strategy": "texture_toolpath",
+        "params": {
+          "name": "Texture",
+          "use_selected_vectors_as_pattern": false,
+          "ramp_at_start_and_end": true,
+          "max_cut_depth": 1.5,
+          "min_depth_percent": 50.0,
+          "max_cut_length": 20.0,
+          "min_length_percent": 50.0,
+          "max_overlap_percent": 25.0,
+          "overlap_variation_percent": 100.0,
+          "stepover": 5.0,
+          "angle": 0.0,
+          "boundary_offset": 0.0,
+          "seed": 1,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          37
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "39": {
+        "name": "Surfacing",
+        "strategy": "surfacing_toolpath",
+        "params": {
+          "name": "Surfacing",
+          "area": "whole_material",
+          "spoilboard_width": 0.0,
+          "spoilboard_height": 0.0,
+          "bed": [
+            0.0,
+            0.0
+          ],
+          "depth": 0.25,
+          "tool": {
+            "name": "1 in Surfacing Bit",
+            "shape": "surfacing_bit",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 25.4,
+            "pass_depth": 1.0,
+            "stepover": 0.75,
+            "feed_rate": 3000.0,
+            "plunge_rate": 500.0,
+            "spindle_speed": 16000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 12.7,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "pattern": "along_x",
+          "overhang": 25.0,
+          "direction": "climb",
+          "rows": "back_and_forth"
+        },
+        "tool": {
+          "name": "1 in Surfacing Bit",
+          "shape": "surfacing_bit",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 25.4,
+          "pass_depth": 1.0,
+          "stepover": 0.75,
+          "feed_rate": 3000.0,
+          "plunge_rate": 500.0,
+          "spindle_speed": 16000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 12.7,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [],
+        "moves": "",
+        "visible": true
+      }
+    },
+    "layers": [
+      {
+        "id": 1,
+        "name": "Layer 1",
+        "visible": true,
+        "locked": false
+      }
+    ],
+    "current_layer": 1,
+    "vector_layers": {
+      "26": 1
+    },
+    "components": {},
+    "bitmaps": {},
+    "selected_components": [],
+    "selected_bitmaps": [],
+    "vector_groups": {},
+    "levels": {
+      "0": {
+        "name": "Level 1",
+        "combine": "add",
+        "visible": true,
+        "base_height": 0.0,
+        "clip": [],
+        "clip_vectors": [],
+        "mirror": "off",
+        "wrapping": false
+      }
+    },
+    "sheets": [
+      {
+        "name": "Sheet 1",
+        "job": {
+          "width": 600.0,
+          "height": 400.0,
+          "thickness": 20.0,
+          "units": "Mm",
+          "clearance": 5.0,
+          "z_zero": "material_surface",
+          "datum": "bottom_left",
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "resolution": "standard",
+          "colour": [
+            214,
+            160,
+            102
+          ],
+          "machined_area": "material_color",
+          "fill_colour": [
+            70,
+            130,
+            180
+          ],
+          "lithophane_light": 0.5,
+          "model_position": {
+            "from": "above",
+            "gap": 0.0
+          },
+          "clearing": {
+            "loops": {
+              "width": 100.0,
+              "step": 10.0,
+              "turn": "anticlockwise"
+            },
+            "way_back": "keep_climb"
+          }
+        },
+        "visible": true
+      },
+      {
+        "name": "Inlay plug",
+        "job": {
+          "width": 300.0,
+          "height": 200.0,
+          "thickness": 20.0,
+          "units": "Mm",
+          "clearance": 5.0,
+          "z_zero": "material_surface",
+          "datum": "bottom_left",
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "resolution": "standard",
+          "colour": [
+            214,
+            160,
+            102
+          ],
+          "machined_area": "material_color",
+          "fill_colour": [
+            70,
+            130,
+            180
+          ],
+          "lithophane_light": 0.5,
+          "model_position": {
+            "from": "above",
+            "gap": 0.0
+          },
+          "clearing": {
+            "loops": {
+              "width": 100.0,
+              "step": 10.0,
+              "turn": "anticlockwise"
+            },
+            "way_back": "keep_climb"
+          }
+        },
+        "visible": true,
+        "objects": {
+          "vectors": {
+            "34": {
+              "path": {
+                "start": [
+                  135.0,
+                  168.0
+                ],
+                "segments": [
+                  {
+                    "kind": "line",
+                    "to": [
+                      141.36396103067892,
+                      156.36396103067892
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      153.0,
+                      150.0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      141.36396103067892,
+                      143.63603896932108
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.0,
+                      132.0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      128.63603896932108,
+                      143.63603896932108
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      117.0,
+                      150.0
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      128.63603896932108,
+                      156.36396103067892
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.0,
+                      168.0
+                    ]
+                  }
+                ],
+                "closed": true
+              },
+              "layer": 1,
+              "group": null
+            },
+            "35": {
+              "path": {
+                "start": [
+                  112.57382482290268,
+                  150.81153839826584
+                ],
+                "segments": [
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.50668370723724,
+                      150.24439680576324
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.51191574335098,
+                      149.6733186841011
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.58943665027618,
+                      149.10750246047974
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.7379978299141,
+                      148.55606150627136
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.9552064538002,
+                      148.0278778076172
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.23756390810013,
+                      147.5314588546753
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.58052235841751,
+                      147.07480031251907
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.97855776548386,
+                      146.66525745391846
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      114.42525917291641,
+                      146.30942684412003
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      114.84072524309158,
+                      146.05192345380783
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      125.32039934396744,
+                      140.32039934396744
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.05192345380783,
+                      129.84072524309158
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.35722011327744,
+                      129.35807347297668
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.72117537260056,
+                      128.91796654462814
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      132.13794219493866,
+                      128.52750146389008
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      132.6008077263832,
+                      128.1929673552513
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      133.10231667757034,
+                      127.9197525382042
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      133.6343913078308,
+                      127.71225768327713
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      134.18846160173416,
+                      127.57382482290268
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      134.75560319423676,
+                      127.50668370723724
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.3266813158989,
+                      127.51191574335098
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.89249753952026,
+                      127.58943665027618
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      136.44393849372864,
+                      127.7379978299141
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      136.9721221923828,
+                      127.9552064538002
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      137.4685411453247,
+                      128.23756390810013
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      137.92519968748093,
+                      128.5805223584175
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.33474254608154,
+                      128.97855776548386
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.69057315587997,
+                      129.4252591729164
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.94807654619217,
+                      129.84072524309158
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      144.67960065603256,
+                      140.32039934396744
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      155.15927475690842,
+                      146.05192345380783
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      155.64192652702332,
+                      146.35722011327744
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.08203345537186,
+                      146.72117537260056
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.47249853610992,
+                      147.13794219493866
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.8070326447487,
+                      147.6008077263832
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.0802474617958,
+                      148.10231667757034
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.28774231672287,
+                      148.6343913078308
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.42617517709732,
+                      149.18846160173416
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.49331629276276,
+                      149.75560319423676
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.48808425664902,
+                      150.3266813158989
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.41056334972382,
+                      150.89249753952026
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.2620021700859,
+                      151.44393849372864
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      157.0447935461998,
+                      151.9721221923828
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.76243609189987,
+                      152.4685411453247
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.4194776415825,
+                      152.92519968748093
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      156.02144223451614,
+                      153.33474254608154
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      155.5747408270836,
+                      153.69057315587997
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      155.15927475690842,
+                      153.94807654619217
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      144.67960065603256,
+                      159.67960065603256
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.94807654619217,
+                      170.15927475690842
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.64277988672256,
+                      170.64192652702332
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      138.27882462739944,
+                      171.08203345537186
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      137.86205780506134,
+                      171.47249853610992
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      137.3991922736168,
+                      171.8070326447487
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      136.89768332242966,
+                      172.0802474617958
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      136.3656086921692,
+                      172.28774231672287
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.81153839826584,
+                      172.42617517709732
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      135.24439680576324,
+                      172.49331629276276
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      134.6733186841011,
+                      172.48808425664902
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      134.10750246047974,
+                      172.41056334972382
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      133.55606150627136,
+                      172.2620021700859
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      133.0278778076172,
+                      172.0447935461998
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      132.5314588546753,
+                      171.76243609189987
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      132.07480031251907,
+                      171.4194776415825
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.66525745391846,
+                      171.02144223451614
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.30942684412003,
+                      170.5747408270836
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      131.05192345380783,
+                      170.15927475690842
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      125.32039934396744,
+                      159.67960065603256
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      114.84072524309158,
+                      153.94807654619217
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      114.35807347297668,
+                      153.64277988672256
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.91796654462814,
+                      153.27882462739944
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.52750146389008,
+                      152.86205780506134
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      113.19296735525131,
+                      152.3991922736168
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.9197525382042,
+                      151.89768332242966
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.71225768327713,
+                      151.3656086921692
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "to": [
+                      112.57382482290268,
+                      150.81153839826584
+                    ]
+                  }
+                ],
+                "closed": true
+              },
+              "layer": 1,
+              "group": null
+            }
+          },
+          "components": {},
+          "bitmaps": {},
+          "toolpaths": {
+            "36": {
+              "name": "V-Carve Inlay - Plug",
+              "strategy": "vcarve_engrave_toolpath",
+              "params": {
+                "name": "V-Carve Inlay - Plug",
+                "start_depth": 4.8,
+                "flat_depth": 1.5,
+                "place": "fill",
+                "depth": 1.0,
+                "tool": {
+                  "name": "90° V-Bit",
+                  "shape": "v_bit",
+                  "tip_radius": 1.0,
+                  "angle": 90.0,
+                  "diameter": 12.7,
+                  "pass_depth": 3.0,
+                  "stepover": 0.02,
+                  "finish_stepover": 0.02,
+                  "feed_rate": 1500.0,
+                  "plunge_rate": 500.0,
+                  "spindle_speed": 18000.0,
+                  "taper": 0.0,
+                  "shank_diameter": 0.0,
+                  "flute_length": 0.0,
+                  "flutes": 2,
+                  "group": "Metric Bits/V-Bits",
+                  "rate_units": "mm_per_min",
+                  "units": "Mm",
+                  "tooth_size": 1.0,
+                  "tooth_offset": 2.0
+                },
+                "style": "stay_down",
+                "order": "round_the_shape",
+                "direction": "shallow_in",
+                "clearance_tools": [],
+                "clearing": null,
+                "cleared_within": null,
+                "project_onto_model": false,
+                "use_vector_start_points": false,
+                "use_vector_selection_order": false,
+                "entry": {
+                  "mode": "plunge",
+                  "helix_diameter": 75.0,
+                  "helix_angle": 3.0,
+                  "zigzag_angle": 10.0,
+                  "zigzag_passes": 4,
+                  "ramp_distance": 25.0
+                }
+              },
+              "tool": {
+                "name": "90° V-Bit",
+                "shape": "v_bit",
+                "tip_radius": 1.0,
+                "angle": 90.0,
+                "diameter": 12.7,
+                "pass_depth": 3.0,
+                "stepover": 0.02,
+                "finish_stepover": 0.02,
+                "feed_rate": 1500.0,
+                "plunge_rate": 500.0,
+                "spindle_speed": 18000.0,
+                "taper": 0.0,
+                "shank_diameter": 0.0,
+                "flute_length": 0.0,
+                "flutes": 2,
+                "group": "Metric Bits/V-Bits",
+                "rate_units": "mm_per_min",
+                "units": "Mm",
+                "tooth_size": 1.0,
+                "tooth_offset": 2.0
+              },
+              "vectors": [
+                34,
+                35
+              ],
+              "moves": "AJfmGlmBslxAA89itfjMYkAAAAAAAAAUQAGX5hpZgbJcQAPPYrX4zGJAMzMzMzMzGcACpW7/4VuwXEBLHkcK6MNiQDMzMzMzMxnAAuQoR7OGsFxAdiNoQ8e6YkAzMzMzMzMZwALTPGYcAbNcQLcPkAS8sWJAMzMzMzMzGcACUWp75cC3XEDgeheY66hiQDMzMzMzMxnAAh9JQ6Wru1xAIvcPn/ejYkAzMzMzMzMZwALIJaE2ucdcQKFtFQ6LmGJAMzMzMzMzGcACN+ll5a/SXEBJibZ3PpFiQDMzMzMzMxnAAj/7+09p31xAaHYzrLKKYkAzMzMzMzMZwAK84JwxO+5cQEbdER/PhGJAMzMzMzMzGcAC+QzY0Rz/XEDolLj8rX9iQDMzMzMzMxnAAlV6Ps1rmV9ABdPuWnnJYUAzMzMzMzMZwAJNFxJbnKxfQPTf6vW9w2FAMzMzMzMzGcAC6AlOGm28X0D0BCeNNr5hQDMzMzMzMxnAAgDA1et7x19AlAuJLU62YUAzMzMzMzMZwAIUpt218tJfQCE9n+a1rGFAMzMzMzMzGcAC7pS4/K2fYEBzBuxojl9gQDMzMzMzMxnAAp8G9A3GpWBAfE7AzcVVYEAzMzMzMzMZwALJaDB7l6tgQIewn7m8TmBAMzMzMzMzGcAC4XYU1kCyYEBEXUX+fkhgQDMzMzMzMxnAAib+WtKmuWBAdlqSHyZDYEAzMzMzMzMZwAItXRTuqsFgQHs8HirIPmBAMzMzMzMzGcACD/3gGyzKYEDWaoAfdztgQDMzMzMzMxnAAv0wnUoH02BAS3ONrEA5YEAzMzMzMzMZwAK14bj1F9xgQFK3//AtOGBAMzMzMzMzGcACityXvDjlYEBylKNZQzhgQDMzMzMzMxnAAknwb/tD7mBAaR4zjoA5YEAzMzMzMzMZwAIghehnFPdgQCm1vXLgO2BAMzMzMzMzGcACVYS3CN0CYUC59WVqKkFgQDMzMzMzMxnAAl+S6vF0B2FA5JJQm9xDYEAzMzMzMzMZwAK3dkmIwQ5hQJz0svJXSWBAMzMzMzMzGcACmInMU00VYUCg/f2ntE9gQDMzMzMzMxnAAroi7uAwG2FAXnDOmB1XYEAzMzMzMzMZwAISa0cDUiBhQHMG7GiOX2BAMzMzMzMzGcAC9iwRpYbWYUAhPZ/mtaxhQDMzMzMzMxnAAgAgFQpC3GFAlAuJLU62YUAzMzMzMzMZwAIM+9hyyeFhQPUEJ402vmFAMzMzMzMzGcACWvR20rHpYUD03+r1vcNhQDMzMzMzMxnAAszCYBlK82FAANPuWnnJYUAzMzMzMzMZwAKN+ROXcUBjQO6UuPytf2JAMzMzMzMzGcACqTAkXgVMY0CvQ0MML4diQDMzMzMzMxnAAnlPYEZDUWNAyWgwe5eLYkAzMzMzMzMZwAK8oroBgVdjQOF2FNZAkmJAMzMzMzMzGcACiqVt4NlcY0Am/lrSppliQDMzMzMzMxnAAgVWN0stYGNAsXxuhaOfYkAzMzMzMzMZwAIqlX/giGRjQA/94BssqmJAMzMzMzMzGcACtYxyU79mY0D9MJ1KB7NiQDMzMzMzMxnAAq5IAA/SZ2NAteG49Re8YkAzMzMzMzMZwAKEAgvkSmdjQDsNBL//yGJAMzMzMzMzGcACl+HMcX9mY0BJ8G/7Q85iQDMzMzMzMxnAAtdKQo0fZGNAIIXoZxTXYkAzMzMzMzMZwAImGz/DpmBjQIqMCKqF32JAMzMzMzMzGcACHG2vZCNcY0BfkurxdOdiQDMzMzMzMxnAAhfTkN0OVGNA1r2BkojxYkAzMzMzMzMZwAJgAgJYS1BjQJiJzFNN9WJAMzMzMzMzGcACpo8xZ+JIY0C3Iu7gMPtiQDMzMzMzMxnAAq/5E5dxQGNA/2pHA1IAY0AzMzMzMzMZwALMwmAZSvNhQAAtEaWGtmNAMzMzMzMzGcACnfR20rHpYUDgHxUKQrxjQDMzMzMzMxnAAg372HLJ4WFAC/vYcsnBY0AzMzMzMzMZwAL0HxUKQtxhQH70dtKxyWNAMzMzMzMzGcACAC0RpYbWYUDMwmAZStNjQDMzMzMzMxnAAhxrRwNSIGFAevkTl3EgZUAzMzMzMzMZwAJ3GSdFfhthQHHwXW1UKGVAMzMzMzMzGcACN5fPhGgUYUB5T2BGQzFlQDMzMzMzMxnAAh+J6ym/DWFAvKK6AYE3ZUAzMzMzMzMZwALaAaUtWQZhQIqlbeDZPGVAMzMzMzMzGcACd4ORelwAYUDwVTdLLUBlQDMzMzMzMxnAAvECH+TT9WBAKpV/4IhEZUAzMzMzMzMZwAK7LINtMu9gQEGmj9k/RmVAMzMzMzMzGcACvpsxUS3mYEDQL5vEm0dlQDMzMzMzMxnAAvKK52ga4GBAkJ+2sdtHZUAzMzMzMzMZwAJ2I2hDx9pgQI5rXKa8R2VAMzMzMzMzGcACtw+QBLzRYECX4cxxf0ZlQDMzMzMzMxnAAuB6F5jryGBA10pCjR9EZUAzMzMzMzMZwAJ2c/dVesBgQCYbP8OmQGVAMzMzMzMzGcACoW0VDou4YEAcba9kIzxlQDMzMzMzMxnAAkmJtnc+sWBAZAtNDag2ZUAzMzMzMzMZwAJodjOssqpgQGACAlhLMGVAMzMzMzMzGcACSd0RH8+kYECmjzFn4ihlQDMzMzMzMxnAAtuUuPytn2BAa/kTl3EgZUAzMzMzMzMZwAL/pd218tJfQMzCYBlK02NAMzMzMzMzGcACGMDV63vHX0B+9HbSscljQDMzMzMzMxnAAuYJThptvF9AC/vYcsnBY0AzMzMzMzMZwALHFhJbnKxfQOAfFQpCvGNAMzMzMzMzGcACVXo+zWuZX0D7LBGlhrZjQDMzMzMzMxnAAvkM2NEc/1xAF2tHA1IAY0AzMzMzMzMZwALCnrdD9edcQFm8vPPQ+GJAMzMzMzMzGcACD2E/c3ndXEA3l8+EaPRiQDMzMzMzMxnAAom6ivz90FxAH4nrKb/tYkAzMzMzMzMZwALrtCQ/TMZcQNoBpS1Z5mJAMzMzMzMzGcAC9ng8VJC9XEDTousRVd5iQDMzMzMzMxnAAqzVAD/utlxA8QIf5NPVYkAzMzMzMzMZwAKX5hpZgbJcQAPPYrX4zGJAMzMzMzMzGcACrNUAP+62XEDxAh/k09ViQDMzMzMzMxnAAhhps1zNu1xA+OfIkDrcYkAzMzMzMzMZwALrtCQ/TMZcQNoBpS1Z5mJAMzMzMzMzGcACibqK/P3QXEAfiespv+1iQDMzMzMzMxnAAg9hP3N53VxAN5fPhGj0YkAzMzMzMzMZwAL5nICbi+tcQGH5C/I5+mJAMzMzMzMzGcACA4L9HxD3XEAx+uN87/1iQDMzMzMzMxnAAlV6Ps1rmV9A+ywRpYa2Y0AzMzMzMzMZwALHFhJbnKxfQOAfFQpCvGNAMzMzMzMzGcAC5glOGm28X0AL+9hyycFjQDMzMzMzMxnAAtVyI61YEmBAK43cUqeNY0AFRbV6a4MTwALmCU4abbxfQAv72HLJwWNAMzMzMzMzGcACGMDV63vHX0B+9HbSscljQDMzMzMzMxnAAv+l3bXy0l9AzMJgGUrTY0AzMzMzMzMZwALblLj8rZ9gQGv5E5dxIGVAMzMzMzMzGcACSd0RH8+kYECmjzFn4ihlQDMzMzMzMxnAAmh2M6yyqmBAYAICWEswZUAzMzMzMzMZwAJJibZ3PrFgQGQLTQ2oNmVAMzMzMzMzGcACoW0VDou4YEAcba9kIzxlQDMzMzMzMxnAAnZz91V6wGBAJhs/w6ZAZUAzMzMzMzMZwALgeheY68hgQNdKQo0fRGVAMzMzMzMzGcACtw+QBLzRYECX4cxxf0ZlQDMzMzMzMxnAAnYjaEPH2mBAjmtcprxHZUAzMzMzMzMZwALyiudoGuBgQJCftrHbR2VAMzMzMzMzGcACvpsxUS3mYEDQL5vEm0dlQDMzMzMzMxnAArssg20y72BAQaaP2T9GZUAzMzMzMzMZwALxAh/k0/VgQCqVf+CIRGVAMzMzMzMzGcACd4ORelwAYUDwVTdLLUBlQDMzMzMzMxnAAtoBpS1ZBmFAiqVt4Nk8ZUAzMzMzMzMZwAIfiespvw1hQLyiugGBN2VAMzMzMzMzGcACN5fPhGgUYUB5T2BGQzFlQDMzMzMzMxnAAncZJ0V+G2FAcfBdbVQoZUAzMzMzMzMZwAIca0cDUiBhQHr5E5dxIGVAMzMzMzMzGcACAC0RpYbWYUDMwmAZStNjQDMzMzMzMxnAAvQfFQpC3GFAfvR20rHJY0AzMzMzMzMZwAIN+9hyyeFhQAv72HLJwWNAMzMzMzMzGcACK43cUqetYUArjdxSp41jQAVFtXprgxPAAg372HLJ4WFAC/vYcsnBY0AzMzMzMzMZwAKd9HbSselhQOAfFQpCvGNAMzMzMzMzGcACzMJgGUrzYUAALRGlhrZjQDMzMzMzMxnAAq/5E5dxQGNA/2pHA1IAY0AzMzMzMzMZwAICk5uCLExjQKi0Zk2t+GJAMzMzMzMzGcACYAICWEtQY0CYicxTTfViQDMzMzMzMxnAAmQLTQ2oVmNAt3ZJiMHuYkAzMzMzMzMZwAIcba9kI1xjQF+S6vF052JAMzMzMzMzGcACJhs/w6ZgY0CKjAiqhd9iQDMzMzMzMxnAAtdKQo0fZGNAIIXoZxTXYkAzMzMzMzMZwAJQLoQflGVjQO+hr8v00WJAMzMzMzMzGcACjmtcprxnY0CK3Je8OMViQDMzMzMzMxnAAq5IAA/SZ2NAteG49Re8YkAzMzMzMzMZwAK1jHJTv2ZjQP0wnUoHs2JAMzMzMzMzGcACKpV/4IhkY0AP/eAbLKpiQDMzMzMzMxnAAoXD4dU3YWNALV0U7qqhYkAzMzMzMzMZwAKKpW3g2VxjQCb+WtKmmWJAMzMzMzMzGcACti3lSspZY0C7ywf4SpViQDMzMzMzMxnAAnlPYEZDUWNAyWgwe5eLYkAzMzMzMzMZwAKEsT8yOkpjQJ8G9A3GhWJAMzMzMzMzGcACjfkTl3FAY0DulLj8rX9iQDMzMzMzMxnAAszCYBlK82FAANPuWnnJYUAzMzMzMzMZwAJa9HbSselhQPTf6vW9w2FAMzMzMzMzGcACDPvYcsnhYUD1BCeNNr5hQDMzMzMzMxnAAiqN3FKnrWFA1nIjrVjyYUDURLV6a4MTwAIM+9hyyeFhQPUEJ402vmFAMzMzMzMzGcACACAVCkLcYUCUC4ktTrZhQDMzMzMzMxnAAvYsEaWG1mFAIT2f5rWsYUAzMzMzMzMZwAISa0cDUiBhQHMG7GiOX2BAMzMzMzMzGcACuiLu4DAbYUBecM6YHVdgQDMzMzMzMxnAApiJzFNNFWFAoP39p7RPYEAzMzMzMzMZwAK3dkmIwQ5hQJz0svJXSWBAMzMzMzMzGcACX5Lq8XQHYUDkklCb3ENgQDMzMzMzMxnAAoqMCKqF/2BA2uTAPFk/YEAzMzMzMzMZwAIghehnFPdgQCm1vXLgO2BAMzMzMzMzGcACSfBv+0PuYEBpHjOOgDlgQDMzMzMzMxnAAorcl7w45WBAcpSjWUM4YEAzMzMzMzMZwALedBiX5d9gQG9gSU4kOGBAMzMzMzMzGcAC2mPOrtLZYEA70GQ7ZDhgQDMzMzMzMxnAAojTfJLN0GBAsFlwJsA5YEAzMzMzMzMZwAIP/eAbLMpgQNZqgB93O2BAMzMzMzMzGcACsXxuhaO/YED7qci00j9gQDMzMzMzMxnAAib+WtKmuWBAdlqSHyZDYEAzMzMzMzMZwALhdhTWQLJgQERdRf5+SGBAMzMzMzMzGcACyWgwe5erYECHsJ+5vE5gQDMzMzMzMxnAApnm2LqBpGBAdg+ikqtXYEAzMzMzMzMZwALulLj8rZ9gQHMG7GiOX2BAMzMzMzMzGcACFKbdtfLSX0AhPZ/mtaxhQDMzMzMzMxnAAgDA1et7x19AlAuJLU62YUAzMzMzMzMZwALoCU4abbxfQPQEJ402vmFAMzMzMzMzGcAC1nIjrVgSYEDWciOtWPJhQNREtXprgxPAAt2vUPCcEGBA3a9Q8JzwYUBG4zf6PG8TwALxb0atWQ5gQPFvRq1Z7mFA1ES1emuDE8AC6AlOGm28X0D0BCeNNr5hQNREtXprgxPAAk0XElucrF9A9N/q9b3DYUDURLV6a4MTwAJVej7Na5lfQAXT7lp5yWFA1ES1emuDE8ACrvCY75b1XEA17jM8eoJiQNREtXprgxPAAj/7+09p31xAaHYzrLKKYkDURLV6a4MTwAI36WXlr9JcQEmJtnc+kWJA1ES1emuDE8ACyCWhNrnHXEChbRUOi5hiQNREtXprgxPAAh9JQ6Wru1xAIvcPn/ejYkDURLV6a4MTwAJRanvlwLdcQOB6F5jrqGJA1ES1emuDE8AC0zxmHAGzXEC3D5AEvLFiQNREtXprgxPAAuQoR7OGsFxAdiNoQ8e6YkDURLV6a4MTwALfwJKcSLBcQCGL52gawGJA1ES1emuDE8ACc6DJdsiwXEAbnDFRLcZiQNREtXprgxPAAmqz4EyAs1xAjiyDbTLPYkDURLV6a4MTwAKs1QA/7rZcQPECH+TT1WJA1ES1emuDE8AC9ng8VJC9XEDTousRVd5iQNREtXprgxPAAuu0JD9MxlxA2gGlLVnmYkDURLV6a4MTwAKJuor8/dBcQB+J6ym/7WJA1ES1emuDE8ACD2E/c3ndXEA3l8+EaPRiQNREtXprgxPAAsKet0P151xAWby889D4YkDURLV6a4MTwAL5DNjRHP9cQBdrRwNSAGNA1ES1emuDE8ACVXo+zWuZX0D7LBGlhrZjQNREtXprgxPAAscWElucrF9A4B8VCkK8Y0DURLV6a4MTwALmCU4abbxfQAv72HLJwWNA1ES1emuDE8ACGMDV63vHX0B+9HbSscljQNREtXprgxPAAv+l3bXy0l9AzMJgGUrTY0DURLV6a4MTwALblLj8rZ9gQGv5E5dxIGVA1ES1emuDE8ACSd0RH8+kYECmjzFn4ihlQNREtXprgxPAAmh2M6yyqmBAYAICWEswZUDURLV6a4MTwAJJibZ3PrFgQGQLTQ2oNmVA1ES1emuDE8ACoW0VDou4YEAcba9kIzxlQNREtXprgxPAAnZz91V6wGBAJhs/w6ZAZUDURLV6a4MTwALgeheY68hgQNdKQo0fRGVA1ES1emuDE8ACtw+QBLzRYECX4cxxf0ZlQNREtXprgxPAAnYjaEPH2mBAjmtcprxHZUDURLV6a4MTwALyiudoGuBgQJCftrHbR2VA1ES1emuDE8ACvpsxUS3mYEDQL5vEm0dlQNREtXprgxPAArssg20y72BAQaaP2T9GZUDURLV6a4MTwALxAh/k0/VgQCqVf+CIRGVA1ES1emuDE8ACd4ORelwAYUDwVTdLLUBlQNREtXprgxPAAtoBpS1ZBmFAiqVt4Nk8ZUDURLV6a4MTwAIfiespvw1hQLyiugGBN2VA1ES1emuDE8ACN5fPhGgUYUB5T2BGQzFlQNREtXprgxPAAncZJ0V+G2FAcfBdbVQoZUDURLV6a4MTwAIca0cDUiBhQHr5E5dxIGVA1ES1emuDE8ACAC0RpYbWYUDMwmAZStNjQNREtXprgxPAAvQfFQpC3GFAfvR20rHJY0DURLV6a4MTwAIAAGBA8NthQAAAAANCymNAMzMzMzMzGcACAABg5vrgYUAAAGDT+sBjQDMzMzMzMxnAAgAAYNsf7GFAAACgYOK6Y0AzMzMzMzMZwAIAAAAbB+RhQAAAYIZHwWNAMzMzMzMzGcACAABgQPDbYUAAAAADQspjQDMzMzMzMxnAAg372HLJ4WFAC/vYcsnBY0AzMzMzMzMZwAJZcSthIO9hQEXicLTjuGNAMzMzMzMzGcACr/kTl3FAY0D/akcDUgBjQDMzMzMzMxnAAgKTm4IsTGNAqLRmTa34YkAzMzMzMzMZwAJgAgJYS1BjQJiJzFNN9WJAMzMzMzMzGcACZAtNDahWY0C3dkmIwe5iQDMzMzMzMxnAAhxtr2QjXGNAX5Lq8XTnYkAzMzMzMzMZwAIyCpqV1V5jQHmEtwjd4mJAMzMzMzMzGcAC10pCjR9kY0AghehnFNdiQDMzMzMzMxnAApfhzHF/ZmNASfBv+0POYkAzMzMzMzMZwAKEAgvkSmdjQDsNBL//yGJAMzMzMzMzGcACkJ+2sdtnY0AOdRiX5b9iQDMzMzMzMxnAAs8vm8SbZ2NAN2TOrtK5YkAzMzMzMzMZwAK1jHJTv2ZjQP0wnUoHs2JAMzMzMzMzGcACKpV/4IhkY0AP/eAbLKpiQDMzMzMzMxnAAgVWN0stYGNAsXxuhaOfYkAzMzMzMzMZwAKKpW3g2VxjQCb+WtKmmWJAMzMzMzMzGcACvKK6AYFXY0DhdhTWQJJiQDMzMzMzMxnAAnlPYEZDUWNAyWgwe5eLYkAzMzMzMzMZwAKpMCReBUxjQK9DQwwvh2JAMzMzMzMzGcACjfkTl3FAY0DulLj8rX9iQDMzMzMzMxnAAszCYBlK82FAANPuWnnJYUAzMzMzMzMZwAJa9HbSselhQPTf6vW9w2FAMzMzMzMzGcACDPvYcsnhYUD1BCeNNr5hQDMzMzMzMxnAAgAAYNP64GFAAACgGQW/YUAzMzMzMzMZwAIAAKBg4tphQAAAoCTgs2FAMzMzMzMzGcACAABghkfhYUAAAADl+LthQDMzMzMzMxnAAgAAYH1t6mFAAABA6S/EYUAzMzMzMzMZwAIAAGDT+uBhQAAAoBkFv2FAMzMzMzMzGcACDPvYcsnhYUD1BCeNNr5hQDMzMzMzMxnAAgAgFQpC3GFAlAuJLU62YUAzMzMzMzMZwAL2LBGlhtZhQCE9n+a1rGFAMzMzMzMzGcACEmtHA1IgYUBzBuxojl9gQDMzMzMzMxnAAroi7uAwG2FAXnDOmB1XYEAzMzMzMzMZwAKYicxTTRVhQKD9/ae0T2BAMzMzMzMzGcACt3ZJiMEOYUCc9LLyV0lgQDMzMzMzMxnAAl+S6vF0B2FA5JJQm9xDYEAzMzMzMzMZwAKKjAiqhf9gQNrkwDxZP2BAMzMzMzMzGcACIIXoZxT3YEAptb1y4DtgQDMzMzMzMxnAAknwb/tD7mBAaR4zjoA5YEAzMzMzMzMZwAKK3Je8OOVgQHKUo1lDOGBAMzMzMzMzGcAC3nQYl+XfYEBvYElOJDhgQDMzMzMzMxnAAtpjzq7S2WBAO9BkO2Q4YEAzMzMzMzMZwAKI03ySzdBgQLBZcCbAOWBAMzMzMzMzGcACD/3gGyzKYEDWaoAfdztgQDMzMzMzMxnAArF8boWjv2BA+6nItNI/YEAzMzMzMzMZwAIm/lrSprlgQHZakh8mQ2BAMzMzMzMzGcAC4XYU1kCyYEBEXUX+fkhgQDMzMzMzMxnAAsloMHuXq2BAh7CfubxOYEAzMzMzMzMZwAKZ5ti6gaRgQHYPopKrV2BAMzMzMzMzGcAC7pS4/K2fYEBzBuxojl9gQDMzMzMzMxnAAhSm3bXy0l9AIT2f5rWsYUAzMzMzMzMZwAIAwNXre8dfQJQLiS1OtmFAMzMzMzMzGcAC6AlOGm28X0D0BCeNNr5hQDMzMzMzMxnAAk0XElucrF9A9N/q9b3DYUAzMzMzMzMZwAJVej7Na5lfQAXT7lp5yWFAMzMzMzMzGcAC+QzY0Rz/XEDolLj8rX9iQDMzMzMzMxnAAs7ZyPqm51xAakuZslKHYkAzMzMzMzMZwAI/+/tPad9cQGh2M6yyimJAMzMzMzMzGcACN+ll5a/SXEBJibZ3PpFiQDMzMzMzMxnAAsgloTa5x1xAoW0VDouYYkAzMzMzMzMZwAK1yYF5sr5cQHZz91V6oGJAMzMzMzMzGcACUWp75cC3XEDgeheY66hiQDMzMzMzMxnAAkGj98DXtFxASF5QNAuuYkAzMzMzMzMZwALkKEezhrBcQHYjaEPHumJAMzMzMzMzGcACc6DJdsiwXEAbnDFRLcZiQDMzMzMzMxnAApfmGlmBslxAA89itfjMYkAzMzMzMzMZwAKs1QA/7rZcQPECH+TT1WJAMzMzMzMzGcACIFSRaaW/XEB3g5F6XOBiQDMzMzMzMxnAAuu0JD9MxlxA2gGlLVnmYkAzMzMzMzMZwAKJuor8/dBcQB+J6ym/7WJAMzMzMzMzGcACD2E/c3ndXEA3l8+EaPRiQDMzMzMzMxnAAsKet0P151xAWby889D4YkAzMzMzMzMZwAL5DNjRHP9cQBdrRwNSAGNAMzMzMzMzGcACVXo+zWuZX0D7LBGlhrZjQDMzMzMzMxnAAgAAQFkKvl9AAABg5vrAY0AzMzMzMzMZwAIAAMA+O8pfQAAAYNsfzGNAMzMzMzMzGcACAABA83C9X0AAAAAbB8RjQDMzMzMzMxnAAgAAAPp7q19AAABgQPC7Y0AzMzMzMzMZwALHFhJbnKxfQOAfFQpCvGNAMzMzMzMzGcACkh2pPb+hX0BZ4nC047hjQDMzMzMzMxnAAvkM2NEc/1xAF2tHA1IAY0AzMzMzMzMZwAL5nICbi+tcQGH5C/I5+mJAMzMzMzMzGcACD2E/c3ndXEA3l8+EaPRiQDMzMzMzMxnAAom6ivz90FxAH4nrKb/tYkAzMzMzMzMZwALrtCQ/TMZcQNoBpS1Z5mJAMzMzMzMzGcAC9ng8VJC9XEDTousRVd5iQDMzMzMzMxnAAqzVAD/utlxA8QIf5NPVYkAzMzMzMzMZwAKX5hpZgbJcQAPPYrX4zGJAMzMzMzMzGcAC38CSnEiwXEAhi+doGsBiQDMzMzMzMxnAAuQoR7OGsFxAdiNoQ8e6YkAzMzMzMzMZwALTPGYcAbNcQLcPkAS8sWJAMzMzMzMzGcACUWp75cC3XEDgeheY66hiQDMzMzMzMxnAArXJgXmyvlxAdnP3VXqgYkAzMzMzMzMZwALIJaE2ucdcQKFtFQ6LmGJAMzMzMzMzGcACN+ll5a/SXEBJibZ3PpFiQDMzMzMzMxnAAj/7+09p31xAaHYzrLKKYkAzMzMzMzMZwAK84JwxO+5cQEbdER/PhGJAMzMzMzMzGcAC+QzY0Rz/XEDolLj8rX9iQDMzMzMzMxnAAlV6Ps1rmV9ABdPuWnnJYUAzMzMzMzMZwAJNFxJbnKxfQPTf6vW9w2FAMzMzMzMzGcAC6AlOGm28X0D0BCeNNr5hQDMzMzMzMxnAAgAAQDMKvl9AAACgLAW/YUAzMzMzMzMZwAIAAEBJwKdfQAAAYJ8dxWFAMzMzMzMzGcACAAAAyvG3X0AAAKB5uL5hQDMzMzMzMxnAAgAAgNJfyF9AAACggpK1YUAzMzMzMzMZwAIAAEAzCr5fQAAAoCwFv2FAMzMzMzMzGcAC6MP5t+A/XkBBTlvXwD9iQNhVen/hMBnAAmUjwwKkFl1AHovQBuGjYkB/tOTnyykXwAL0LwFqBgxdQEpNOXZ0p2JAvz0ayK9EF8ACyELeBBr8XECNcFad0axiQND4yp2UrBfAAp1Vu58t7FxA0JNzxC6yYkACO5tH9FAYwAJwaJg6QdxcQBO3kOuLt2JAdLJ/lXwfGcACt243bvLWXEApGEWjVbliQDMzMzMzMxnAAgAAgA2Zv1xAAABAJTPBYkAzMzMzMzMZwAIAAEBpIcRcQAAAAE/z0GJAMzMzMzMzGcACAACAs4zOXEAAAOBaF95iQDMzMzMzMxnAAgAAwE0t3FxAAAAgE2boYkAzMzMzMzMZwAIAAMCk6u5cQAAAIInB8WJAMzMzMzMzGcACAAAAvVUCXUAAAKADYPhiQDMzMzMzMxnAAgAAgIUEyl9AAABAvf26Y0AzMzMzMzMZwAIAAAARkqhgQAAAQOZaIGVAMzMzMzMzGcACAADgKf6wYEAAAED7sitlQDMzMzMzMxnAAgAAIOPwumBAAADgZ3A0ZUAzMzMzMzMZwAIAAACQ3sRgQAAAIFsqOmVAMzMzMzMzGcACAAAgjh/TYEAAAEB06D5lQDMzMzMzMxnAAgAAQCUz4WBAAABAeTNAZUAzMzMzMzMZwAIAAABP8/BgQAAAYEvvPWVAMzMzMzMzGcACAACgY93+YEAAAIDlRThlQDMzMzMzMxnAAgAAIP5tCmFAAADA+CcwZUAzMzMzMzMZwAIAAKBwNRNhQAAA4A3GJmVAMzMzMzMzGcACAACgA2AYYUAAAIAh1R5lQDMzMzMzMxnAAgAAQL392mFAAABAvf26Y0AzMzMzMzMZwAIAAOCGOD9jQAAAIAIm+GJAMzMzMzMzGcACAADgIrdJY0AAAMD70PBiQDMzMzMzMxnAAgAA4NvRUmNAAACgNDPnYkAzMzMzMzMZwAIAAOD07FRjQAAA4H1O5GJAMzMzMzMzGcACAACgUZZbY0AAAAC32NdiQDMzMzMzMxnAAgAAwAw+X2NAAACAcx7LYkAzMzMzMzMZwAIAAMBzEGBjQAAAwIkevGJAMzMzMzMzGcACAABgS+9dY0AAAACxDK9iQDMzMzMzMxnAAgAAQKa5WGNAAAAgpeihYkAzMzMzMzMZwAIAAGA6xFBjQAAAoO05lmJAMzMzMzMzGcACAADgDcZGY0AAAGCPyoxiQDMzMzMzMxnAAgAAgCHVPmNAAABg/J+HYkAzMzMzMzMZwAIAAEC9/dphQAAAwEICxWFAMzMzMzMzGcACAAAA720XYUAAAMAZpV9gQDMzMzMzMxnAAgAAINYBD2FAAADABE1UYEAzMzMzMzMZwAIAAOAcDwVhQAAAIJiPS2BAMzMzMzMzGcACAAAAcCH7YEAAAOCk1UVgQDMzMzMzMxnAAgAA4HHg7GBAAADAixdBYEAzMzMzMzMZwAIAAMDazN5gQAAAwIbMP2BAMzMzMzMzGcACAAAAsQzPYEAAAKC0EEJgQDMzMzMzMxnAAgAAYJwiwWBAAACAGrpHYEAzMzMzMzMZwAIAAOABkrVgQAAAQAfYT2BAMzMzMzMzGcACAABgj8qsYEAAACDyOVlgQDMzMzMzMxnAAgAAYPyfp2BAAACA3iphYEAzMzMzMzMZwAIAAICFBMpfQAAAwEICxWFAMzMzMzMzGcACAACAM0r/XEAAAAARkohiQDMzMzMzMxnAAgAAQKPh6VxAAACgXl2QYkAzMzMzMzMZwAIAAEAwH9dcQAAAIOPwmmJAMzMzMzMzGcACAABAGN7KXEAAAGC4q6ViQDMzMzMzMxnAAgAAwIidwlxAAAAg7ECyYkAzMzMzMzMZwAIAAIANmb9cQAAAQCUzwWJAMzMzMzMzGcACAAAAOGKjXEAAAIC8W85iQDMzMzMzMxnAAgAAQPMBoVxAAADAtlLEYkAzMzMzMzMZwAIAAEBWMaFcQAAAAJM4umJAMzMzMzMzGcACAACApO+jXEAAAOCMNbBiQDMzMzMzMxnAAgAAwDYxqVxAAACgQHSmYkAzMzMzMzMZwAIAAED34LBcQAAAgMUbnWJAMzMzMzMzGcACAACAdN66XEAAAACVU5RiQDMzMzMzMxnAAgAAAC8Bx1xAAAAgPD+MYkAzMzMzMzMZwAIAAABlFtVcQAAA4IMAhWJAMzMzMzMzGcACAAAAOFvlXEAAAKC4hX5iQDMzMzMzMxnAAgAAwJ+H9lxAAACASTN5YkAzMzMzMzMZwAIAAEB98pJfQAAA4LdmwmFAMzMzMzMzGcACAAAAZOerX0AAAACNQrlhQDMzMzMzMxnAAgAAAOgNu19AAAAgieiwYUAzMzMzMzMZwAIAAIByQcVfQAAAYNcVqWFAMzMzMzMzGcACAAAgPA+ZYEAAACC0hVtgQDMzMzMzMxnAAgAAID+Nn2BAAAAgL0JRYEAzMzMzMzMZwAIAAGCw/aVgQAAAINV4SWBAMzMzMzMzGcACAACAF12tYEAAAKCKkEJgQDMzMzMzMxnAAgAAoISNtWBAAADAW6U8YEAzMzMzMzMZwAIAACBIbb5gQAAAALzPN2BAMzMzMzMzGcACAACAxNbHYEAAAGAZJDRgQDMzMzMzMxnAAgAAgEOk0WBAAAAAHLExYEAzMzMzMzMZwAIAAEBJrdtgQAAAoPmAMGBAMzMzMzMzGcACAAAAbcflYEAAACCrmDBgQDMzMzMzMxnAAgAAIHPK72BAAABA0vcxYEAzMzMzMzMZwAIAAGC/i/lgQAAAYJuYNGBAMzMzMzMzGcACAACAOuQCYUAAAKB7cDhgQDMzMzMzMxnAAgAAAGusC2FAAABAOm89YEAzMzMzMzMZwAIAAODDwBNhQAAAgJeAQ2BAMzMzMzMzGcACAAAgfP8aYUAAAIAyi0pgQDMzMzMzMxnAAgAAYEd6IWFAAAAAnK1SYEAzMzMzMzMZwAIAAIC2zCZhQAAA4M9DW2BAMzMzMzMzGcACAAAgSJndYUAAAKA+ealhQDMzMzMzMxnAAgAAAHO95mFAAAAAsvO1YUAzMzMzMzMZwAIAAOB2F+9hQAAAAPSGvWFAMzMzMzMzGcACAACgKOr2YUAAAEC5oMJhQDMzMzMzMxnAAgAA4Et6RGNAAAAgPA95YkAzMzMzMzMZwAIAAODQvU5jQAAAID+Nf2JAMzMzMzMzGcACAADgKodWY0AAAGCw/YViQDMzMzMzMxnAAgAAYHVvXWNAAACAF12NYkAzMzMzMzMZwAIAAECkWmNjQAAAoISNlWJAMzMzMzMzGcACAAAARDBoY0AAACBIbZ5iQDMzMzMzMxnAAgAAoObba2NAAACAxNanYkAzMzMzMzMZwAIAAADkTm5jQAAAgEOksWJAMzMzMzMzGcACAABgBn9vY0AAAEBJrbtiQDMzMzMzMxnAAgAA4FRnb2NAAAAAbcfFYkAzMzMzMzMZwAIAAMAtCG5jQAAAIHPKz2JAMzMzMzMzGcACAACgZGdrY0AAAGC/i9liQDMzMzMzMxnAAgAAYISPZ2NAAACAOuTiYkAzMzMzMzMZwAIAAMDFkGJjQAAAAGus62JAMzMzMzMzGcACAACAaH9cY0AAAODDwPNiQDMzMzMzMxnAAgAAgM10VWNAAAAgfP/6YkAzMzMzMzMZwAIAAABkUk1jQAAAYEd6AWNAMzMzMzMzGcACAAAgMLxEY0AAAIC2zAZjQDMzMzMzMxnAAgAAYMGG9mFAAAAgSJm9Y0AzMzMzMzMZwAIAAAAbsOphQAAAQKccxmNAMzMzMzMzGcACAAAADHniYUAAAOB2F89jQDMzMzMzMxnAAgAAwEZf3WFAAACgKOrWY0AzMzMzMzMZwAIAAODD8CZhQAAA4Et6JGVAMzMzMzMzGcACAADgwHIgYUAAAODQvS5lQDMzMzMzMxnAAgAAoE8CGmFAAADgKoc2ZUAzMzMzMzMZwAIAAIDoohJhQAAAYHVvPWVAMzMzMzMzGcACAABge3IKYUAAAECkWkNlQDMzMzMzMxnAAgAA4LeSAWFAAAAARDBIZUAzMzMzMzMZwAIAAIA7KfhgQAAAoObbS2VAMzMzMzMzGcACAACAvFvuYEAAAADkTk5lQDMzMzMzMxnAAgAAwLZS5GBAAABgBn9PZUAzMzMzMzMZwAIAAACTONpgQAAA4FRnT2VAMzMzMzMzGcACAADgjDXQYEAAAMAtCE5lQDMzMzMzMxnAAgAAoEB0xmBAAACgZGdLZUAzMzMzMzMZwAIAAIDFG71gQAAAYISPR2VAMzMzMzMzGcACAAAAlVO0YEAAAMDFkEJlQDMzMzMzMxnAAgAAIDw/rGBAAACAaH88ZUAzMzMzMzMZwAIAAOCDAKVgQAAAgM10NWVAMzMzMzMzGcACAACguIWeYEAAAABkUi1lQDMzMzMzMxnAAgAAgEkzmWBAAAAgMLwkZUAzMzMzMzMZwAIAAMBvzcRfQAAAYMGG1mNAMzMzMzMzGcACAAAAGoWyX0AAAABODMpjQDMzMzMzMxnAAgAAQBLRoV9AAAAADHnCY0AzMzMzMzMZwAIAAMCuK5JfQAAAwEZfvWNAMzMzMzMzGcACAABAaAv3XEAAAODD8AZjQDMzMzMzMxnAAgAAQF6E4lxAAADgwHIAY0AzMzMzMzMZwAIAAECq8dJcQAAAoE8C+mJAMzMzMzMzGcACAABAFSHFXEAAAIDoovJiQDMzMzMzMxnAAgAAgLdKuVxAAABge3LqYkAzMzMzMzMZwAIAAAB4n69cQAAA4LeS4WJAMzMzMzMzGcACAADAMkioXEAAAIA7KdhiQDMzMzMzMxnAAgAAADhio1xAAACAvFvOYkAzMzMzMzMZwAIAAEBS2M9cQAAAIEnvwGJAMzMzMzMzGcACAAAAwPjSXEAAAACZLs1iQDMzMzMzMxnAAgAAwNAD3VxAAADg+GHaYkAzMzMzMzMZwAIAAMBs9epcQAAAIJSS5GJAMzMzMzMzGcACAAAAAzD6XEAAACAf5utiQDMzMzMzMxnAAgAAgJsiCl1AAAAAcz7xYkAzMzMzMzMZwAIAAEDI/tVfQAAA4JsAtWNAMzMzMzMzGcACAADAlzqvYEAAAGCUsRtlQDMzMzMzMxnAAgAAQFZ4tmBAAADgnbElZUAzMzMzMzMZwAIAAMD3Rr5gQAAAgH7QLGVAMzMzMzMzGcACAAAAYebIYEAAAEBxGzNlQDMzMzMzMxnAAgAAoGCk1GBAAACAVuw2ZUAzMzMzMzMZwAIAACBJ7+BgQAAA4NYTOGVAMzMzMzMzGcACAAAAmS7tYEAAAACggzZlQDMzMzMzMxnAAgAA4Phh+mBAAACgF34xZUAzMzMzMzMZwAIAACCUkgRhQAAAoEmFKmVAMzMzMzMzGcACAAAgH+YLYUAAAID+5yJlQDMzMzMzMxnAAgAAAHM+EWFAAABAsu4aZUAzMzMzMzMZwAIAAOCbANVhQAAA4JsAtWNAMzMzMzMzGcACAABAsu46Y0AAAABzPvFiQDMzMzMzMxnAAgAAYJJZRGNAAAAgBLbqYkAzMzMzMzMZwAIAAIB+0ExjQAAAQAi54WJAMzMzMzMzGcACAACAbNFTY0AAAIBCddViQDMzMzMzMxnAAgAAAO9BV2NAAAAAoZnJYkAzMzMzMzMZwAIAAIDmBFhjQAAAQOVGvWJAMzMzMzMzGcACAAAg4BBWY0AAAEDyFbFiQDMzMzMzMxnAAgAAoBd+UWNAAAAgB56lYkAzMzMzMzMZwAIAAKBJhUpjQAAA4Gttm2JAMzMzMzMzGcACAAAAcLZBY0AAAGC7JpNiQDMzMzMzMxnAAgAAQLLuOmNAAAAAjcGOYkAzMzMzMzMZwAIAAOCbANVhQAAAIGT/ymFAMzMzMzMzGcACAABAaMUQYUAAAKBrTmRgQDMzMzMzMxnAAgAAwKmHCWFAAAAgYk5aYEAzMzMzMzMZwAIAAEAIuQFhQAAAgIEvU2BAMzMzMzMzGcACAAAAnxn3YEAAAMCO5ExgQDMzMzMzMxnAAgAAYJ9b62BAAACAqRNJYEAzMzMzMzMZwAIAAOC2EN9gQAAAICnsR2BAMzMzMzMzGcACAAAAZ9HSYEAAAABgfElgQDMzMzMzMxnAAgAAIAeexWBAAABg6IFOYEAzMzMzMzMZwAIAAOBrbbtgQAAAYLZ6VWBAMzMzMzMzGcACAADg4Bm0YEAAAIABGF1gQDMzMzMzMxnAAgAAAI3BrmBAAADATRFlYEAzMzMzMzMZwAIAAEDI/tVfQAAAIGT/ymFAMzMzMzMzGcACAABA15wIXUAAAMCXOo9iQDMzMzMzMxnAAgAAQMSc9FxAAABAVniWYkAzMzMzMzMZwAIAAAADX+ZcQAAAwPdGnmJAMzMzMzMzGcACAACAHcnZXEAAAABh5qhiQDMzMzMzMxnAAgAAAFMn0lxAAACgYKS0YkAzMzMzMzMZwAIAAEBS2M9cQAAAIEnvwGJAMzMzMzMzGcACAAAApFyTXEAAAGCt089iQDMzMzMzMxnAAgAAQDq+kFxAAADgL8TEYkAzMzMzMzMZwAIAAMB48pBcQAAAwPaguWJAMzMzMzMzGcACAAAAg/iTXEAAAAAmmK5iQDMzMzMzMxnAAgAAQM/DmVxAAAAAPdejYkAzMzMzMzMZwAIAAAC+PKJcQAAAYCeKmWJAMzMzMzMzGcACAADAIkCtXEAAAAC8249iQDMzMzMzMxnAAgAAQE6gulxAAADgC/SGYkAzMzMzMzMZwAIAAADtJspcQAAAQEj3fmJAMzMzMzMzGcACAADA4/nbXEAAAADq3XdiQDMzMzMzMxnAAgAAQK9Y7lxAAAAAiCxyYkAzMzMzMzMZwAIAAIDRXopfQAAA4Cl/u2FAMzMzMzMzGcACAAAAqeSfX0AAAIBgyLNhQDMzMzMzMxnAAgAAgGoirl9AAADgvvmrYUAzMzMzMzMZwAIAAABV/rZfQAAAIGkvpWFAMzMzMzMzGcACAADgZw2SYEAAAIBCZVdgQDMzMzMzMxnAAgAAIHH1mGBAAACAH3pMYEAzMzMzMzMZwAIAAOB0DqBgQAAAoO3kQ2BAMzMzMzMzGcACAACgKC+oYEAAAICJRzxgQDMzMzMzMxnAAgAAgPs1sWBAAAAgZsE1YEAzMzMzMzMZwAIAAMC+/bpgQAAAoGJtMGBAMzMzMzMzGcACAACgR17FYEAAAGBoYSxgQDMzMzMzMxnAAgAAoFIs0GBAAAAAUq4pYEAzMzMzMzMZwAIAACDQO9tgQAAAIB1fKGBAMzMzMzMzGcACAABACV/mYEAAAGA8eShgQDMzMzMzMxnAAgAAANpn8WBAAACAQfwpYEAzMzMzMzMZwAIAAADDKPxgQAAAoOfhLGBAMzMzMzMzGcACAACg2HUGYUAAAABfHjFgQDMzMzMzMxnAAgAAAEQkEGFAAABgEaA2YEAzMzMzMzMZwAIAACD0CxlhQAAAICdQPWBAMzMzMzMzGcACAADAtwghYUAAAIB2E0VgQDMzMzMzMxnAAgAAABYiKGFAAADg8fxNYEAzMzMzMzMZwAIAAAB40y1hQAAAoFcsV2BAMzMzMzMzGcACAAAg1oDkYUAAAMBoL6VhQDMzMzMzMxnAAgAAgJ837GFAAACAVPKvYUAzMzMzMzMZwAIAACBBBvRhQAAAQDURt2FAMzMzMzMzGcACAADgltD6YUAAAIAqf7thQDMzMzMzMxnAAgAAgL2aSGNAAADgZw1yYkAzMzMzMzMZwAIAAIDghVNjQAAAIHH1eGJAMzMzMzMzGcACAABgEhtcY0AAAOB0DoBiQDMzMzMzMxnAAgAAgHa4Y2NAAACgKC+IYkAzMzMzMzMZwAIAAOCZPmpjQAAAgPs1kWJAMzMzMzMzGcACAABgnZJvY0AAAMC+/ZpiQDMzMzMzMxnAAgAAoJeec2NAAACgR16lYkAzMzMzMzMZwAIAAACuUXZjQAAAoFIssGJAMzMzMzMzGcACAADg4qB3Y0AAACDQO7tiQDMzMzMzMxnAAgAAoMOGd2NAAABACV/GYkAzMzMzMzMZwAIAAIC+A3ZjQAAAANpn0WJAMzMzMzMzGcACAABgGB5zY0AAAADDKNxiQDMzMzMzMxnAAgAAAKHhbmNAAACg2HXmYkAzMzMzMzMZwAIAAKDuX2ljQAAAAEQk8GJAMzMzMzMzGcACAADg2K9iY0AAACD0C/liQDMzMzMzMxnAAgAAgInsWmNAAADAtwgBY0AzMzMzMzMZwAIAACAOA1JjQAAAABYiCGNAMzMzMzMzGcACAABgqNNIY0AAAAB40w1jQDMzMzMzMxnAAgAAQJfQ+mFAAAAg1oDEY0AzMzMzMzMZwAIAAICrDfBhQAAAgJ83zGNAMzMzMzMzGcACAADAyu7oYUAAACBBBtRjQDMzMzMzMxnAAgAAgNWA5GFAAADgltDaY0AzMzMzMzMZwAIAACCY8i1hQAAAgL2aKGVAMzMzMzMzGcACAADgjgonYUAAAIDghTNlQDMzMzMzMxnAAgAAIIvxH2FAAABgEhs8ZUAzMzMzMzMZwAIAAGDX0BdhQAAAgHa4Q2VAMzMzMzMzGcACAACABMoOYUAAAOCZPkplQDMzMzMzMxnAAgAAQEECBWFAAABgnZJPZUAzMzMzMzMZwAIAAGC4ofpgQAAAoJeeU2VAMzMzMzMzGcACAABgrdPvYEAAAACuUVZlQDMzMzMzMxnAAgAA4C/E5GBAAADg4qBXZUAzMzMzMzMZwAIAAMD2oNlgQAAAoMOGV2VAMzMzMzMzGcACAAAAJpjOYEAAAIC+A1ZlQDMzMzMzMxnAAgAAAD3Xw2BAAABgGB5TZUAzMzMzMzMZwAIAAGAnirlgQAAAAKHhTmVAMzMzMzMzGcACAAAAvNuvYEAAAKDuX0llQDMzMzMzMxnAAgAA4Av0pmBAAADg2K9CZUAzMzMzMzMZwAIAAEBI955gQAAAgInsOmVAMzMzMzMzGcACAAAA6t2XYEAAACAOAzJlQDMzMzMzMxnAAgAAAIgskmBAAABgqNMoZUAzMzMzMzMZwAIAAMBT/rZfQAAAQJfQ2mNAMzMzMzMzGcACAAAAwZCnX0AAAICrDdBjQDMzMzMzMxnAAgAAwH3zl19AAADAyu7IY0AzMzMzMzMZwAIAAEDSXopfQAAAgNWAxGNAMzMzMzMzGcACAAAAhcruXEAAACCY8g1jQDMzMzMzMxnAAgAAAD/02FxAAADgjgoHY0AzMzMzMzMZwAIAAEDbycdcQAAAIIvx/2JAMzMzMzMzGcACAAAAE4+4XEAAAGDX0PdiQDMzMzMzMxnAAgAAQMyCq1xAAACABMruYkAzMzMzMzMZwAIAAEDF2qBcQAAAQEEC5WJAMzMzMzMzGcACAADA0MKYXEAAAGC4odpiQDMzMzMzMxnAAgAAAKRck1xAAABgrdPPYkAzMzMzMzMZwALax2KPWNVcQATM02uOw2JAMzMzMzMzGcACv8JrMFjbXEA0ajvacMJiQIxzfFwuGRnAAgAAgE0N4FxAAABAv5DBYkAzMzMzMzMZwAIAAIDaD+NcQAAAgD0GzGJAMzMzMzMzGcACAACAbJPqXEAAACCO5tViQDMzMzMzMxnAAgAAAMs69lxAAAAgKrfeYkAzMzMzMzMZwAIAAEBhdQVdQAAAILUK5mJAMzMzMzMzGcACAAAAe+8RXUAAAIDhHOpiQDMzMzMzMxnAAgAAgAz54V9AAADAeQOvY0AzMzMzMzMZwAIAAIAe47VgQAAAgEIIF2VAMzMzMzMzGcACAACggvK7YEAAAIBAsB9lQDMzMzMzMxnAAgAAICTBw2BAAAAgIc8mZUAzMzMzMzMZwAIAAAAy7sxgQAAAYIcMLGVAMzMzMzMzGcACAAAg1QfXYEAAAGBxJy9lQDMzMzMzMxnAAgAAQL+Q4WBAAABAWfkvZUAzMzMzMzMZwAIAAIA9BuxgQAAAwBJ4LmVAMzMzMzMzGcACAAAgjub1YEAAAMBJtiplQDMzMzMzMxnAAgAAICq3/mBAAACAmuIkZUAzMzMzMzMZwAIAACC1CgZhQAAAYE9FHWVAMzMzMzMzGcACAACA4RwKYUAAAIBCCBdlQDMzMzMzMxnAAgAAwHkDz2FAAADAeQOvY0AzMzMzMzMZwAIAAIBCCDdjQAAAgOEc6mJAMzMzMzMzGcACAACAQLA/Y0AAAGB9DeRiQDMzMzMzMxnAAgAAICHPRmNAAADg2z7cYkAzMzMzMzMZwAIAAGCHDExjQAAAAM4R02JAMzMzMzMzGcACAABgcSdPY0AAAOAq+MhiQDMzMzMzMxnAAgAAQFn5T2NAAADAQG++YkAzMzMzMzMZwAIAAMASeE5jQAAAgML5s2JAMzMzMzMzGcACAADASbZKY0AAAOBxGapiQDMzMzMzMxnAAgAAgJriRGNAAADg1UihYkAzMzMzMzMZwAIAAGBPRT1jQAAA4Er1mWJAMzMzMzMzGcACAACAQgg3Y0AAAIAe45ViQDMzMzMzMxnAAgAAwHkDz2FAAABAhvzQYUAzMzMzMzMZwAIAAIDhHAphQAAAgL33aGBAMzMzMzMzGcACAABgfQ0EYUAAAIC/T2BgQDMzMzMzMxnAAgAA4Ns+/GBAAADg3jBZYEAzMzMzMzMZwAIAAADOEfNgQAAAoHjzU2BAMzMzMzMzGcACAADgKvjoYEAAAKCO2FBgQDMzMzMzMxnAAgAAwEBv3mBAAADApgZQYEAzMzMzMzMZwAIAAIDC+dNgQAAAQO2HUWBAMzMzMzMzGcACAADgcRnKYEAAAEC2SVVgQDMzMzMzMxnAAgAA4NVIwWBAAACAZR1bYEAzMzMzMzMZwAIAAOBK9blgQAAAoLC6YmBAMzMzMzMzGcACAACAHuO1YEAAAIC992hgQDMzMzMzMxnAAgAAgAz54V9AAABAhvzQYUAzMzMzMzMZwAIAAAB77xFdQAAAgB7jlWJAMzMzMzMzGcACAAAAf58AXUAAAKCC8ptiQDMzMzMzMxnAAgAAwL1h8lxAAAAgJMGjYkAzMzMzMzMZwAIAAEDx5udcQAAAADLurGJAMzMzMzMzGcACAABAHbHhXEAAACDVB7diQDMzMzMzMxnAAgAAgE0N4FxAAABAv5DBYkAzMzMzMzMZwAIIke0sNItcQPrdWw/2z2JAMzMzMzMzGcAC0faZqiSFXECwJPBL/dBiQFxF1E6U6hjAAgAAwBJXg1xAAADgnEvRYkAzMzMzMzMZwAIAAIB0eoBcQAAAIGY1xWJAMzMzMzMzGcACAADAi7OAXEAAAACrCbliQDMzMzMzMxnAAgAAAGwBhFxAAABgsfqsYkAzMzMzMzMZwAIAAMB4VopcQAAAgB86oWJAMzMzMzMzGcACAABAmJiTXEAAAEBs+JViQDMzMzMzMxnAAgAAAJGhn1xAAABgD2SLYkAzMzMzMzMZwAIAAEDRP65cQAAAAJuogWJAMzMzMzMzGcACAAAACje/XEAAAEA27nhiQDMzMzMzMxnAAgAAQMOY0lxAAADgBTZxYkAzMzMzMzMZwAIAAEAOKeZcQAAAoPcla2JAMzMzMzMzGcACAADA8ZGCX0AAACCYXbRhQDMzMzMzMxnAAgAAAO7hk19AAAAANE6uYUAzMzMzMzMZwAIAAICvH6JfQAAAYJJ/pmFAMzMzMzMzGcACAABAMLuoX0AAAOD4SKFhQDMzMzMzMxnAAgAAQHwLi2BAAADg8kRTYEAzMzMzMzMZwAIAAICbXZJgQAAAIBmyR2BAMzMzMzMzGcACAABgSR+aYEAAAMDyUD5gQDMzMzMzMxnAAgAAgBgBo2BAAAAgo/41YEAzMzMzMzMZwAIAAIBp3qxgQAAAwHndLmBAMzMzMzMzGcACAACAkY63YEAAAGDbCilgQDMzMzMzMxnAAgAAgHflwmBAAADgzZ4kYEAzMzMzMzMZwAIAACBjtM5gQAAAYImrIWBAMzMzMzMzGcACAADgmcraYEAAAEA6PSBgQDMzMzMzMxnAAgAAAFX25mBAAADgxVkgYEAzMzMzMzMZwAIAAKBOBfNgQAAAALYAImBAMzMzMzMzGcACAACA4MX+YEAAAGA8KyVgQDMzMzMzMxnAAgAAwJMHCmFAAAAgTMwpYEAzMzMzMzMZwAIAAKDwmxRhQAAAgMjQL2BAMzMzMzMzGcACAAAAZVceYUAAAKDoHzdgQDMzMzMzMxnAAgAAwMkRJ2FAAAAAhZs/YEAzMzMzMzMZwAIAACD6yS5hQAAAoGFMSWBAMzMzMzMzGcACAABgCNo0YUAAACCHFFNgQDMzMzMzMxnAAgAA4Gei62FAAADg+EihYUAzMzMzMzMZwAIAAADMsfFhQAAAAPfwqWFAMzMzMzMzGcACAACgbYD5YUAAAMDXD7FhQDMzMzMzMxnAAgAAIAe3/mFAAAAgmF20YUAzMzMzMzMZwAIAACANu0xjQAAAQHwLa2JAMzMzMzMzGcACAADg5k1YY0AAAICbXXJiQDMzMzMzMxnAAgAAQA2vYWNAAABgSR96YkAzMzMzMzMZwAIAAOBcAWpjQAAAgBgBg2JAMzMzMzMzGcACAABAhiJxY0AAAIBp3oxiQDMzMzMzMxnAAgAAoCT1dmNAAACAkY6XYkAzMzMzMzMZwAIAACAyYXtjQAAAgHflomJAMzMzMzMzGcACAACgdlR+Y0AAACBjtK5iQDMzMzMzMxnAAgAAwMXCf2NAAADgmcq6YkAzMzMzMzMZwAIAACA6pn9jQAAAAFX2xmJAMzMzMzMzGcACAAAASv99Y0AAAKBOBdNiQDMzMzMzMxnAAgAAoMPUemNAAACA4MXeYkAzMzMzMzMZwAIAAOCzM3ZjQAAAwJMH6mJAMzMzMzMzGcACAACANy9wY0AAAKDwm/RiQDMzMzMzMxnAAgAAYBfgaGNAAAAAZVf+YkAzMzMzMzMZwAIAAAB7ZGBjQAAAwMkRB2NAMzMzMzMzGcACAABgnrNWY0AAACD6yQ5jQDMzMzMzMxnAAgAA4HjrTGNAAABgCNoUY0AzMzMzMzMZwAIAACAHt/5hQAAA4Geiy2NAMzMzMzMzGcACAAAACQ/2YUAAAADMsdFjQDMzMzMzMxnAAgAAQCjw7mFAAACgbYDZY0AzMzMzMzMZwAIAAOBnouthQAAAIAe33mNAMzMzMzMzGcACAADAg/Q0YUAAACANuyxlQDMzMzMzMxnAAgAAgGSiLWFAAADg5k04ZUAzMzMzMzMZwAIAAKC24CVhQAAAQA2vQWVAMzMzMzMzGcACAACA5/4cYUAAAOBcAUplQDMzMzMzMxnAAgAAgJYhE2FAAABAhiJRZUAzMzMzMzMZwAIAAIBucQhhQAAAoCT1VmVAMzMzMzMzGcACAACAiBr9YEAAACAyYVtlQDMzMzMzMxnAAgAA4JxL8WBAAACgdlReZUAzMzMzMzMZwAIAACBmNeVgQAAAwMXCX2VAMzMzMzMzGcACAAAAqwnZYEAAACA6pl9lQDMzMzMzMxnAAgAAYLH6zGBAAAAASv9dZUAzMzMzMzMZwAIAAIAfOsFgQAAAoMPUWmVAMzMzMzMzGcACAABAbPi1YEAAAOCzM1ZlQDMzMzMzMxnAAgAAYA9kq2BAAACANy9QZUAzMzMzMzMZwAIAAACbqKFgQAAAYBfgSGVAMzMzMzMzGcACAABANu6YYEAAAAB7ZEBlQDMzMzMzMxnAAgAA4AU2kWBAAABgnrM2ZUAzMzMzMzMZwAIAAKD3JYtgQAAA4HjrLGVAMzMzMzMzGcACAABAMLuoX0AAACAHt95jQDMzMzMzMxnAAgAAAGicnF9AAAAACQ/WY0AzMzMzMzMZwAIAAMAk/4xfQAAAQCjwzmNAMzMzMzMzGcACAADA8ZGCX0AAAOBnostjQDMzMzMzMxnAAgAAwOWJ5lxAAADAg/QUY0AzMzMzMzMZwAIAAEAyZM9cQAAAgGSiDWNAMzMzMzMzGcACAACA5aG8XEAAAKC24AVjQDMzMzMzMxnAAgAAQEb9q1xAAACA5/78YkAzMzMzMzMZwAIAAIDzup1cQAAAgJYh82JAMzMzMzMzGcACAADAthWSXEAAAIBucehiQDMzMzMzMxnAAgAAwJs9iVxAAACAiBrdYkAzMzMzMzMZwAIAAMASV4NcQAAA4JxL0WJAMzMzMzMzGcAAAADAEleDXEAAAOCcS9FiQAAAAAAAABRA",
+              "visible": true
+            }
+          }
+        }
+      }
+    ],
+    "active_sheet": 0
+  }
+}

@@ -167,6 +167,9 @@ impl CutCraftApp {
         }
         self.pressed(&form, pressed);
         self.save_form = (open && self.save_after.is_none()).then_some(form);
+        if self.save_form.is_none() {
+            self.all_posts.set(false);
+        }
         match asked {
             Some(Asked::Again) => self.check_again(),
             Some(Asked::GoTo(finding, place)) => {
@@ -195,7 +198,13 @@ impl CutCraftApp {
         plan: &Result<Vec<Vec<EntityId>>, String>,
     ) -> Option<usize> {
         use crate::files::SaveMode;
-        let choices = self.post_choices();
+        // Show all posts, off each time Save Toolpaths opens
+        let mut all_posts = self.all_posts.get();
+        let choices = if all_posts {
+            self.post_choices()
+        } else {
+            self.fitting_post_choices(form.post.as_deref())
+        };
         let default = self.output_post().map(|p| p.name);
         let changer = self.has_tool_changer();
         let post = self.form_post(form);
@@ -229,6 +238,17 @@ impl CutCraftApp {
                 });
         }
         post_combo(ui, "save_post", &mut form.post, &default, &choices);
+        if self.machines.active().is_some()
+            && ui
+                .checkbox(&mut all_posts, t!("Show all posts"))
+                .on_hover_hint(t!(
+                    "Also the machine's posts for other controllers and other 4th axes, for an \
+                     unusual setup"
+                ))
+                .changed()
+        {
+            self.all_posts.set(all_posts);
+        }
         ui.separator();
         ui.strong(tr!("views-toolpaths-to-save"));
         for (mode, label) in [

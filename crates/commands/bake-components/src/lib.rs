@@ -7,13 +7,26 @@ use powerwhittle_core::component::{
     Combine, Component, level_shape_at_resolution, shown_components,
 };
 use powerwhittle_core::document::Document;
-use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
+use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
 pub struct BakeComponents;
 
+/// Joins the visible 3D parts into one part holding the same model.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct Params {
+    /// Bake only the components picked in the Components tab, leaving the rest as they are.
+    /// Not on the form, which bakes every visible one; gadgets use it to bake only what they
+    /// made
+    #[schemars(skip)]
+    pub only_selected: bool,
+}
+
 impl Command for BakeComponents {
     const ID: &'static str = "bake_components";
-    type Params = NoParams;
+    type Params = Params;
 
     fn meta() -> Meta {
         Meta {
@@ -25,12 +38,24 @@ impl Command for BakeComponents {
         }
     }
 
-    fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        let shown = shown_components(doc);
-        if shown.len() < 2 {
+    fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
+        let mut shown = shown_components(doc);
+        if p.only_selected {
+            shown.retain(|id| doc.selected_components.contains(id));
+            if shown.len() < 2 {
+                return Err(CommandError::Failed(
+                    "select at least two shown components to bake together".into(),
+                ));
+            }
+        } else if shown.len() < 2 {
             return Err(CommandError::Failed(
                 "show at least two components to bake together".into(),
             ));
+        }
+        // only the components being baked make the baked one's shape
+        let mut alone = doc.clone();
+        for (id, k) in &mut alone.components {
+            k.visible = shown.contains(id);
         }
         let mut c = Change::builder(doc);
         // each shown level's components baked into one on that level, so the level's base
@@ -47,7 +72,7 @@ impl Command for BakeComponents {
             let mut baked = Component::from_material(
                 "Baked",
                 Combine::Add,
-                &level_shape_at_resolution(doc, level),
+                &level_shape_at_resolution(&alone, level),
             );
             baked.level = level;
             for id in on {
@@ -55,10 +80,11 @@ impl Command for BakeComponents {
             }
             c.add_component(baked);
         }
-        let hidden_level = doc
-            .components
-            .iter()
-            .any(|(id, k)| k.visible && !shown.contains(id));
+        let hidden_level = !p.only_selected
+            && doc
+                .components
+                .iter()
+                .any(|(id, k)| k.visible && !shown.contains(id));
         if hidden_level {
             c.note(
                 "Components on a hidden level were left as they are: show the level and bake \
@@ -106,7 +132,7 @@ mod tests {
         let mut doc = on_levels();
         let middle = Point::new(20.0, 20.0);
         let before = model_at_resolution(&doc).at(middle).unwrap();
-        let change = BakeComponents::run(&doc, &NoParams {}).unwrap();
+        let change = BakeComponents::run(&doc, &Params::default()).unwrap();
         assert!(
             change.notes.iter().any(|n| n.contains("hidden level")),
             "{:?}",
@@ -134,7 +160,7 @@ mod tests {
     #[test]
     fn the_baked_component_has_shape_only_where_the_model_has() {
         let mut doc = two_components();
-        let change = BakeComponents::run(&doc, &NoParams {}).unwrap();
+        let change = BakeComponents::run(&doc, &Params::default()).unwrap();
         doc.apply(&change).unwrap();
         let baked = doc.components.values().next().unwrap();
         assert!(
@@ -145,11 +171,55 @@ mod tests {
     }
 
     #[test]
+    fn only_the_selected_components_can_be_baked() {
+        use powerwhittle_core::selection::Selection;
+        let mut doc = two_components();
+        let mut c = Change::builder(&doc);
+        let third = doc.components.values().next().unwrap().clone();
+        c.add_component(third);
+        doc.apply(&c.finish()).unwrap();
+        let ids: Vec<_> = doc.components.keys().copied().collect();
+        doc.selected_components = ids[1..].iter().copied().collect::<Selection>();
+        let p = Params {
+            only_selected: true,
+        };
+        doc.apply(&BakeComponents::run(&doc, &p).unwrap()).unwrap();
+        assert_eq!(doc.components.len(), 2, "two baked into one, one left");
+        assert!(
+            doc.components.contains_key(&ids[0]),
+            "the unpicked one stays"
+        );
+    }
+
+    #[test]
+    fn baking_the_selected_needs_two_of_them() {
+        let doc = two_components();
+        let p = Params {
+            only_selected: true,
+        };
+        let err = BakeComponents::run(&doc, &p).unwrap_err().to_string();
+        assert!(err.contains("Select at least two"), "{err}");
+    }
+
+    #[test]
+    fn the_form_has_no_new_setting_and_still_runs_at_once() {
+        let mut r = powerwhittle_core::Registry::default();
+        r.add::<BakeComponents>();
+        let schema = r.get(BakeComponents::ID).unwrap().schema();
+        assert!(
+            schema["properties"]
+                .as_object()
+                .is_none_or(serde_json::Map::is_empty),
+            "{schema}"
+        );
+    }
+
+    #[test]
     fn one_component_makes_the_same_model() {
         let mut doc = two_components();
         let middle = Point::new(20.0, 20.0);
         let before = model_at_resolution(&doc).at(middle);
-        let change = BakeComponents::run(&doc, &NoParams {}).unwrap();
+        let change = BakeComponents::run(&doc, &Params::default()).unwrap();
         doc.apply(&change).unwrap();
         assert_eq!(doc.components.len(), 1);
         let after = model_at_resolution(&doc).at(middle);

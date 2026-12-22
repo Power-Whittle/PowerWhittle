@@ -100,10 +100,10 @@ fn settings_a_newer_version_added_are_named_rather_than_dropped_silently() {
         serde_json::from_slice(&save_job(&sample_document())).unwrap();
     json["document"]["hologram"] = serde_json::json!(true);
     json["document"]["job"]["glitter"] = serde_json::json!(3);
-    let (doc, unknown) = load_job_noting(&serde_json::to_vec(&json).unwrap()).unwrap();
+    let (doc, unknown, _) = load_job_noting(&serde_json::to_vec(&json).unwrap()).unwrap();
     assert_eq!(doc, sample_document());
     assert_eq!(unknown, ["job.glitter", "hologram"]);
-    let (_, unknown) = load_job_noting(&save_job(&sample_document())).unwrap();
+    let (_, unknown, _) = load_job_noting(&save_job(&sample_document())).unwrap();
     assert!(
         unknown.is_empty(),
         "its own files know every setting: {unknown:?}"

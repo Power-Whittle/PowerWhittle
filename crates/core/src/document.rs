@@ -387,6 +387,7 @@ impl Document {
             height: self.job.height / per,
             thickness: self.job.thickness / per,
             variables: BTreeMap::new(),
+            units: Some(per),
         }
     }
 

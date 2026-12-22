@@ -17,6 +17,21 @@ use powerwhittle_i18n::tr;
 /// Where a crash log is kept when the person chose not to send crash logs.
 const LAST_CRASH: &str = "last-crash.log";
 
+/// Where a crash log is kept: beside the settings.
+#[cfg(not(test))]
+fn crash_log_dir() -> Option<std::path::PathBuf> {
+    files::config_dir()
+}
+
+/// In tests, a scratch folder of this run's own, so a made-up crash never overwrites the
+/// person's real `last-crash.log` (#1009).
+#[cfg(test)]
+fn crash_log_dir() -> Option<std::path::PathBuf> {
+    let dir = std::env::temp_dir().join(format!("powerwhittle-tests-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
 /// The extensions of the files that, dropped or opened with PowerWhittle, open as a job.
 const DROPPED_JOBS: [&str; 5] = [
     JOB_EXTENSIONS[0],
@@ -229,6 +244,7 @@ impl CutCraftApp {
             .map_or_default(|e| e.to_string_lossy().to_lowercase());
         !(DROPPED_JOBS.contains(&ext.as_str())
             || ext == "pp"
+            || ext == "zip"
             || (files::TOOL_FILE_EXTENSIONS.contains(&ext.as_str()) && ext != "json"))
     }
 
@@ -245,6 +261,8 @@ impl CutCraftApp {
                 }
             }
             "pp" => self.install_post(path),
+            // a zip of models is a model pack, for the Library
+            "zip" => self.clipart.import_pack(path.to_path_buf(), None, None),
             e if files::TOOL_FILE_EXTENSIONS.contains(&e) && e != "json" => self.import_tools(path),
             _ if self.screen != Screen::Job => self.status.set_message(&powerwhittle_i18n::tr!(
                 "status-open-a-job-to-import",
@@ -261,7 +279,7 @@ impl CutCraftApp {
         use crate::options::CrashLogs;
         match self.options.bug_reports.crash_logs {
             CrashLogs::DontSend => {
-                let kept = files::config_dir()
+                let kept = crash_log_dir()
                     .map(|d| d.join(LAST_CRASH))
                     .filter(|path| std::fs::write(path, &crash).is_ok());
                 self.status.set_message(&kept.map_or_else(
@@ -432,6 +450,7 @@ impl CutCraftApp {
         self.snap_options_window(ctx);
         self.job_sheet_window(ctx);
         self.cut_list_window(ctx);
+        self.final_rendering_window(ctx);
         self.part_labels_window(ctx);
         self.clearing_window(ctx);
         self.stl_window(ctx);
@@ -520,6 +539,7 @@ impl CutCraftApp {
 
     /// A job's panels around the views, as its window layout arranges them.
     fn job_layout(&mut self, ui: &mut egui::Ui) {
+        self.canvas_bar_rects = [None, None];
         match self.options.general.layout {
             WindowLayout::Classic => self.job_pages(ui),
             WindowLayout::Rail => self.rail_layout(ui),

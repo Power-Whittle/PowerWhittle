@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-13
 see-also: center_horizontally_in_material, center_vertically_in_material, job_setup
 ---
 
@@ -16,3 +16,8 @@ see-also: center_horizontally_in_material, center_vertically_in_material, job_se
 3. It moves to the middle of the material.
 
    ![Step 3](pictures/center_in_material/step-3.png)
+
+## Good to know
+
+- The selected shapes move together and keep how they sit. To line shapes up on one of them
+  instead, use [Center](help:center): the shape you pick last stays put.

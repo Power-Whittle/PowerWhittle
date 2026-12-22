@@ -34,9 +34,12 @@ const LIST_SHARE: f32 = 0.6;
 /// What the Canvas layout has open: the palette's group (by name, so it stays the same
 /// group when another machine offers other groups) whose tools fly out beside it, and the
 /// chip (an index into `INSPECTOR_TABS`) whose list floats above the chips.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct CanvasState {
     pub group: Option<&'static str>,
+    /// Where the open group's icon was drawn: its list opens level with it, so the pointer
+    /// goes straight across to it (#1035)
+    pub group_icon: Option<egui::Rect>,
     pub chip: Option<usize>,
     /// The bar or list the open form's tool was picked from (Matthew, 2026-12-03: "if the
     /// tool launches from menu x, stay on menu x"), for the form to float beside it; none
@@ -160,6 +163,7 @@ impl CutCraftApp {
                 self.form_picked(before, bar.id());
             }
         }
+        self.canvas_bar_rects = rects;
         let [modeling, _] = rects;
         // a header list (Favourites, Gadgets, a toolbar of your own) floats beside the
         // modeling bar on the left, never over it
@@ -497,7 +501,17 @@ impl CutCraftApp {
         // a bar is
         let gap = ui.spacing().item_spacing.x;
         let window = ui.ctx().content_rect();
-        let (at, pivot) = crate::bars::toward_centre(bar, place.runs_across(), window, gap);
+        let (mut at, pivot) = crate::bars::toward_centre(bar, place.runs_across(), window, gap);
+        // level with the group's own icon, not the bar's first: the pointer goes straight
+        // across to it without passing over the other groups (#1035); a list too long for
+        // the room below is kept in the window by its area
+        if let Some(icon) = self.canvas.group_icon.filter(|i| bar.contains_rect(*i)) {
+            if place.runs_across() {
+                at.x = icon.left();
+            } else {
+                at.y = icon.top();
+            }
+        }
         let list = self.canvas_flyout(ui, at, pivot, group.name, &tools);
         // on hover, the list closes once the pointer moves away from both it and the palette
         let near = |rect: egui::Rect, at: egui::Pos2| rect.expand(2.0 * gap).contains(at);
@@ -564,6 +578,9 @@ impl CutCraftApp {
                 } else if response.clicked() {
                     app.canvas.group =
                         (hover || app.canvas.group != Some(group.name)).then_some(group.name);
+                }
+                if app.canvas.group == Some(group.name) {
+                    app.canvas.group_icon = Some(response.rect);
                 }
                 // one list open at a time: a group's closes the header's
                 if app.canvas.group.is_some() {

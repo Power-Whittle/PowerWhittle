@@ -34,6 +34,7 @@ impl Post {
             line_number: self.numbering.start,
         };
         let mut winding = self.winding(&doc.job);
+        let mut turning = super::knife::Turning::new(self.knife.unwrap_or_default());
         let wrapped = |label: &str, flat: f64, winding: &mut Option<winding::Winding>| match (
             winding.as_mut(),
             &self.wrap,
@@ -149,14 +150,26 @@ impl Post {
                 }
                 let mut steps = self.steps(&part, &doc.job, at, held);
                 if let Some(w) = winding.as_mut() {
-                    steps = w.plan(steps, at);
+                    let planned = w.plan(steps.into_iter().map(|(s, _)| s).collect(), at);
+                    steps = planned.into_iter().map(|s| (s, None)).collect();
                 }
-                for step in steps {
+                turning.next_toolpath();
+                for (step, heading) in steps {
                     let (kind, to, across) = match step {
                         Step::Line(kind, to, _, across, _) => (kind, to, across),
                         Step::Arc(kind, arc, _) => (kind, arc.to, 0.0),
                     };
                     let from = std::mem::replace(&mut at, to);
+                    match heading {
+                        Some(h) => {
+                            let clear = doc.job.clearance - 1e-6;
+                            let lifted = kind == MoveKind::Rapid && from.z.min(to.z) >= clear;
+                            v.numbers.insert("KNIFE", turning.c(h, lifted));
+                        }
+                        None => {
+                            v.numbers.remove("KNIFE");
+                        }
+                    }
                     let moved_across = across - std::mem::replace(&mut held, across);
                     // the bit moving only across the axis still moves
                     let length = (to.distance_squared(from) + moved_across * moved_across).sqrt();
@@ -281,6 +294,7 @@ impl Post {
                 t.name
             ));
         }
+        self.can_turn_knives(doc, toolpaths)?;
         if let Some(t) = toolpaths
             .iter()
             .find(|t| dwell(t) > 0.0 && !self.blocks.contains_key("DWELL_MOVE"))
@@ -300,6 +314,73 @@ impl Post {
         {
             return Err(format!(
                 "{} is a laser toolpath, but this post does not support lasers (LASER_SUPPORT)",
+                t.name
+            ));
+        }
+        Ok(())
+    }
+
+    /// Refuses knives it cannot turn: a toolpath turning its knife with the knife axis needs
+    /// a knife post, and its headings must still match its moves; a knife post can't write
+    /// a rotary job (no machine runs both).
+    fn can_turn_knives(
+        &self,
+        doc: &Document,
+        toolpaths: &[&powerwhittle_core::toolpath::Toolpath],
+    ) -> Result<(), String> {
+        if let Some(letter) = &self.knife_letter
+            && doc.job.rotary.is_some()
+        {
+            return Err(format!(
+                "this post turns a knife with {letter}, and a rotary job needs a post that turns A: \
+                 set the job up as flat in Job Setup, or pick one of PowerWhittle's Rotary A posts"
+            ));
+        }
+        // made to turn its knife with the knife axis, but its angles were lost on the way:
+        // written as it is, it would cut with the blade facing wherever C was left
+        if let Some(t) = toolpaths.iter().find(|t| {
+            t.knife.is_empty()
+                && t.params.get("blade_turned_by").and_then(|v| v.as_str()) == Some("knife_axis")
+        }) {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, but it has no knife angles: \
+                 calculate it again before saving",
+                t.name
+            ));
+        }
+        // every one of them: a move added or dropped without its angle would cut with the
+        // blade facing the wrong way from there on
+        if let Some(t) = toolpaths
+            .iter()
+            .find(|t| !t.knife.is_empty() && t.knife.len() != t.moves.len())
+        {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, but its moves and its knife angles no \
+                 longer match ({} moves, {} angles): calculate it again before saving",
+                t.name,
+                t.moves.len(),
+                t.knife.len()
+            ));
+        }
+        let Some(t) = toolpaths.iter().find(|t| !t.knife.is_empty()) else {
+            return Ok(());
+        };
+        let writes =
+            (self.blocks.values().flatten()).any(|l| super::labels(l).any(|l| l == "KNIFE"));
+        if self.knife_letter.is_none() || !writes {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, and this post can't write it: pick \
+                 one of PowerWhittle's Knife C posts, or set Blade turned by to Swivel",
+                t.name
+            ));
+        }
+        // which way the blade faces at C0 is the machine's to say: never guessed
+        if self.knife.is_none() {
+            return Err(format!(
+                "\"{}\" turns its knife with the knife axis, but the machine's knife axis isn't \
+                 set up: in Machine Configuration pick Knife (C) as its Fourth axis (firmware \
+                 grblHAL, FluidNC or Mach3/Mach4) and say which way the blade faces, or set \
+                 Blade turned by to Swivel",
                 t.name
             ));
         }
@@ -463,14 +544,15 @@ impl Post {
     /// The moves of `toolpath`, starting from `at` with the bit held `held_across` off the
     /// turning axis, as they are written: a plunge from above the job's Plunge (Z2) gap goes
     /// down to it at the rapid rate first, and runs of cuts become arcs where the post can
-    /// write them.
+    /// write them. Each step comes with the knife's heading at its end, for a toolpath
+    /// turning its knife with the knife axis (`None` for any other).
     pub(super) fn steps(
         &self,
         toolpath: &Toolpath,
         job: &Job,
         mut at: DVec3,
         mut held_across: f64,
-    ) -> Vec<Step> {
+    ) -> Vec<(Step, Option<f64>)> {
         let gap = job.plunge_gap();
         // a bit held off the turning axis: its moves are where its tip cuts, written as where A
         // turns to and how high the bit is
@@ -488,10 +570,18 @@ impl Post {
             }
             _ => None,
         };
-        // (kind, to, laser power, across, feed)
+        // (kind, to, laser power, across, feed), and the knife's heading
         let mut lines = Vec::with_capacity(toolpath.moves.len());
+        let mut headings: Vec<Option<f64>> = Vec::with_capacity(toolpath.moves.len());
         let mut from = at;
         for (i, m) in toolpath.moves.iter().enumerate() {
+            let heading = toolpath.knife.get(i).copied();
+            // a move added before this one turns nothing: it keeps the heading the last had
+            let kept = if i == 0 {
+                heading
+            } else {
+                toolpath.knife.get(i - 1).copied()
+            };
             let across = toolpath.across.get(i).copied().unwrap_or(0.0);
             let mut to = m.to;
             if let Some((round, radius)) = held {
@@ -503,6 +593,7 @@ impl Post {
             if m.kind != MoveKind::Rapid && from.z > gap + 1e-9 && to.z < gap {
                 let down = from.lerp(to, (from.z - gap) / (from.z - to.z));
                 lines.push((MoveKind::Rapid, down, 0.0, across, 0.0));
+                headings.push(kept);
             }
             if let Some((round, high)) = corners
                 && m.kind == MoveKind::Rapid
@@ -518,10 +609,12 @@ impl Post {
                     0.0,
                 ));
                 lines.push((MoveKind::Rapid, to.with_z(to.z.max(high)), 0.0, across, 0.0));
+                headings.extend([kept, kept]);
             }
             let power = toolpath.power.get(i).copied().unwrap_or(0.0);
             let feed = toolpath.feeds.get(i).copied().unwrap_or(0.0);
             lines.push((m.kind, to, power, across, feed));
+            headings.push(heading);
             from = to;
             held_across = across;
         }
@@ -529,23 +622,40 @@ impl Post {
             Step::Line(kind, to, power, across, feed)
         };
         let Some(limits) = self.arc_limits(!toolpath.power.is_empty()) else {
-            return lines.iter().map(line).collect();
+            return lines.iter().map(line).zip(headings).collect();
         };
         // runs of cuts, and of plunges (a helix goes down in arcs at the plunge rate), each
         // at one feed
         let mut steps = Vec::with_capacity(lines.len());
+        let turning = !toolpath.knife.is_empty();
+        let mut start = 0;
+        // the heading at `at`, where the next run starts
+        let mut heading_at = headings.first().copied().flatten().unwrap_or_default();
         for run in lines.chunk_by(|a, b| a.0 == b.0 && a.4 == b.4) {
             let (kind, feed) = (run[0].0, run[0].4);
+            let turns = &headings[start..start + run.len()];
             if kind == MoveKind::Rapid {
-                steps.extend(run.iter().map(line));
+                steps.extend(run.iter().map(line).zip(turns.iter().copied()));
             } else {
                 let cuts: Vec<DVec3> = run.iter().map(|l| l.1).collect();
-                steps.extend(arcs::fit(at, &cuts, &limits).into_iter().map(|p| match p {
-                    arcs::Piece::Line(to) => Step::Line(kind, to, 0.0, 0.0, feed),
-                    arcs::Piece::Arc(arc) => Step::Arc(kind, arc, feed),
+                // the knife's heading turns evenly along an arc, as the controller turns C
+                let carried: Option<Vec<f64>> = turning.then(|| {
+                    std::iter::once(heading_at)
+                        .chain(turns.iter().map(|h| h.unwrap_or_default()))
+                        .collect()
+                });
+                let pieces = arcs::fit_carrying(at, &cuts, carried.as_deref(), &limits);
+                steps.extend(pieces.into_iter().map(|(p, end)| {
+                    let step = match p {
+                        arcs::Piece::Line(to) => Step::Line(kind, to, 0.0, 0.0, feed),
+                        arcs::Piece::Arc(arc) => Step::Arc(kind, arc, feed),
+                    };
+                    (step, turns[end])
                 }));
             }
             at = run[run.len() - 1].1;
+            heading_at = turns[run.len() - 1].unwrap_or(heading_at);
+            start += run.len();
         }
         steps
     }

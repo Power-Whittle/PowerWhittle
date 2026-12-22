@@ -1185,3 +1185,52 @@ fn jobs_saved_by_powerwhittle_open_by_drop_like_any_other_job() {
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_crash_kept_in_tests_goes_to_a_scratch_folder_not_the_real_settings() {
+    // #1009: the made-up crash must never overwrite the user's own last-crash.log
+    let mut h = Harness::new();
+    h.given_options(|o| o.bug_reports.crash_logs = crate::options::CrashLogs::DontSend);
+    h.crashed_last_time(CRASH.into());
+    let said = h.status_message().to_owned();
+    let scratch = std::env::temp_dir();
+    assert!(
+        said.contains(&scratch.display().to_string()),
+        "kept under {}: {said}",
+        scratch.display()
+    );
+    if let Some(real) = crate::files::config_dir() {
+        assert!(!said.contains(&real.display().to_string()), "{said}");
+    }
+}
+
+/// #1085, #1096: a gadget with no picture of its own showed its whole name on a button as
+/// wide as the name, in a cell one icon wide, so it ran over the gadget beside it. Its
+/// button now carries the name's first letters, which fit the cell (the name is in its tip).
+#[test]
+fn a_gadget_with_no_icon_fits_its_cell_and_does_not_cover_the_next() {
+    let mut h = Harness::new();
+    h.given_installed_addons(vec![
+        (
+            "Cut List Optimizer".to_owned(),
+            Some("cut_list_optimizer"),
+            true,
+        ),
+        (
+            "Depth (Relief from Photo)".to_owned(),
+            Some("relief_from_photo"),
+            true,
+        ),
+    ]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let page = h.text_at("Create Vectors").expect("the Design page");
+    let face = h.scroll_to(page, "CL");
+    h.frame(vec![]);
+    assert!(
+        h.text_at("Cut List Optimizer").is_none(),
+        "the whole name is not drawn on a one-icon button: {:?}",
+        h.texts()
+    );
+    assert!(face.is_some(), "its first letters: {:?}", h.texts());
+}

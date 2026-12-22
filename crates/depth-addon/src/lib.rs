@@ -131,17 +131,30 @@ impl Estimator {
             (1, 3, SIDE, SIDE),
             &Device::Cpu,
         )?;
-        let depth = self
-            .model
-            .forward(&input)?
-            .flatten_all()?
-            .to_vec1::<f32>()?;
+        let depth = square_depth(&self.model.forward(&input)?)?;
         Ok(resample(
             &depth,
             (SIDE, SIDE),
             (columns as usize, rows as usize),
         ))
     }
+}
+
+/// The network's answer (one picture, one channel) as [`SIDE`] square, rows from the top.
+/// candle's Depth Anything V2 ends in a 1x1 convolution padded by one, so it answers
+/// [`SIDE`] + 2 square with a ring that is padding, not depth; read [`SIDE`] wide, every row
+/// would start two values later than the last and the map would shear diagonally. The
+/// middle [`SIDE`] square is kept.
+fn square_depth(depth: &Tensor) -> candle_core::Result<Vec<f32>> {
+    let (_, _, rows, columns) = depth.dims4()?;
+    if rows < SIDE || columns < SIDE {
+        candle_core::bail!("the depth network answered {columns} by {rows}, smaller than {SIDE}");
+    }
+    depth
+        .narrow(2, (rows - SIDE) / 2, SIDE)?
+        .narrow(3, (columns - SIDE) / 2, SIDE)?
+        .flatten_all()?
+        .to_vec1::<f32>()
 }
 
 /// The weights in `path`: safetensors, or a `PyTorch` `.pth` (read as data; candle's
@@ -290,7 +303,7 @@ mod tests {
 
     #[test]
     fn large_weights_are_stored_at_half_size_and_read_back_whole() {
-        let dir = std::env::temp_dir().join(format!("cutcraft-depth-l-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("powerwhittle-depth-l-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (pth, out) = (dir.join("large.safetensors"), dir.join("out.safetensors"));
         candle_core::safetensors::save(&token(1024), &pth).unwrap();
@@ -327,7 +340,7 @@ mod tests {
 
     #[test]
     fn converted_weights_read_back_the_same() {
-        let dir = std::env::temp_dir().join(format!("cutcraft-depth-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("powerwhittle-depth-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("w.safetensors");
         let t = Tensor::new(&[1.0_f32, 2.0, 3.0], &Device::Cpu).unwrap();
@@ -343,6 +356,51 @@ mod tests {
         let large = Estimator::with(VarBuilder::zeros(DType::F32, &Device::Cpu), Size::Large);
         let depth = large.unwrap().estimate(&[128; 3 * 2 * 2], 2, 2).unwrap();
         assert_eq!(depth.len(), 4);
+    }
+
+    /// A network answer `side` + 2 square: a one-pixel ring of -1 round a middle where each
+    /// value is its own row number.
+    #[expect(clippy::cast_precision_loss, reason = "small row numbers")]
+    fn ringed(side: usize) -> Tensor {
+        let outer = side + 2;
+        let values: Vec<f32> = (0..outer * outer)
+            .map(|i| {
+                let (r, c) = (i / outer, i % outer);
+                if r == 0 || c == 0 || r == outer - 1 || c == outer - 1 {
+                    -1.0
+                } else {
+                    (r - 1) as f32
+                }
+            })
+            .collect();
+        Tensor::from_vec(values, (1, 1, outer, outer), &Device::Cpu).unwrap()
+    }
+
+    #[test]
+    fn the_padding_ring_round_the_depth_is_dropped() {
+        let depth = square_depth(&ringed(SIDE)).unwrap();
+        assert_eq!(depth.len(), SIDE * SIDE);
+        assert!(depth.iter().all(|&d| d >= 0.0), "a ring value survived");
+    }
+
+    #[test]
+    #[expect(clippy::cast_precision_loss, reason = "small row numbers")]
+    fn every_row_of_the_depth_stays_straight() {
+        // read too wide, each row would start two values later and drift across rows
+        let depth = square_depth(&ringed(SIDE)).unwrap();
+        for (r, row) in depth.chunks(SIDE).enumerate() {
+            assert!(row.iter().all(|&d| d == r as f32), "row {r} is sheared");
+        }
+    }
+
+    #[test]
+    #[expect(clippy::cast_precision_loss, reason = "small test values")]
+    fn a_depth_already_the_right_size_is_kept_whole() {
+        let values: Vec<f32> = (0..SIDE * SIDE).map(|i| i as f32).collect();
+        let t = Tensor::from_vec(values.clone(), (1, 1, SIDE, SIDE), &Device::Cpu).unwrap();
+        assert_eq!(square_depth(&t).unwrap(), values);
+        let small = Tensor::zeros((1, 1, 4, 4), DType::F32, &Device::Cpu).unwrap();
+        assert!(square_depth(&small).is_err());
     }
 
     #[test]

@@ -2,6 +2,10 @@
 # other words are in text.ftl.
 
 machines-showing = Showing { $shown } of { $total }
+machines-fit = { $controller } posts
+machines-fit-axis = { $controller } posts, { $axis }
+machines-fit-any = Every controller's posts
+machines-fit-any-axis = Every controller's posts, { $axis }
 machines-delete-post = Delete { $name }? Its file is removed, which cannot be undone.
 machines-post-renamed = Renamed { $name }: machines using { $old } need it chosen again
 machines-post-will-not-load = Will not load: { $why }
