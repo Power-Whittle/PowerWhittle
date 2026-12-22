@@ -74,11 +74,14 @@ struct File {
 }
 
 /// The fields this version knows: the file's, and each place's line's.
+#[cfg(test)]
 const FILE_FIELDS: [&str; 4] = ["version", "base", "updated", "videos"];
+#[cfg(test)]
 const ENTRY_FIELDS: [&str; 4] = ["available", "video", "start", "minutes"];
 
 /// The fields in a `videos.json` this version does not know, such as a misspelt
 /// `avaliable`: the repository's file must have none, though the app passes them over.
+#[cfg(test)]
 pub fn unknown_fields(text: &str) -> Vec<String> {
     let Ok(serde_json::Value::Object(file)) = serde_json::from_str(text) else {
         return vec![];

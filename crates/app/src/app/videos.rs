@@ -128,7 +128,7 @@ impl CutCraftApp {
 
     /// Asks GitHub for its videos list in the background, unless already asking.
     pub(super) fn fetch_help_videos(&mut self, ctx: &egui::Context) {
-        if self.videos.rx.is_some() {
+        if self.videos.asking() {
             return;
         }
         let (tx, rx) = channel();

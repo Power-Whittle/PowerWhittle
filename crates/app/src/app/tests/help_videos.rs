@@ -200,6 +200,10 @@ fn scratch(name: &str) -> std::path::PathBuf {
 }
 
 /// GitHub's list: one tip's video.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "stands in for the fetch, which can fail"
+)]
 fn github_has_one() -> Result<String, String> {
     Ok(
         r#"{"version": 1, "base": "https://www.youtube.com/watch?v=", "updated": "2099-01-01",
@@ -212,6 +216,10 @@ fn github_offline() -> Result<String, String> {
     Err("could not reach GitHub".to_owned())
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "stands in for the fetch, which can fail"
+)]
 fn github_garbled() -> Result<String, String> {
     Ok("<html>rate limited</html>".to_owned())
 }
