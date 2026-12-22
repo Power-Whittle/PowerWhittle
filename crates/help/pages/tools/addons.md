@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-13
+reviewed: 2026-12-22
 see-also: relief_from_photo, open_gadgets_folder, settings, language, icons, confirmation_choices, web_api
 ---
 
@@ -115,6 +115,10 @@ pack doesn't appear in My Gadgets. Pick it in **Edit ▸ Options ▸ Language** 
     favourites, right-click the **Design** side tab and pick **Show All Tools** first.
   - **Rail**: the last button in the column of group icons, after **★** Favourites.
   - **Ribbon**: a **Gadgets** tab, after Favourites.
+
+  A gadget that comes without a picture of its own shows the first letters of its name on
+  its button instead (**CL** for Cut List Optimizer). Rest the pointer on it to see the
+  whole name.
 
 While nothing is installed, My Gadgets says **Nothing installed yet** and there is no
 Gadgets section.

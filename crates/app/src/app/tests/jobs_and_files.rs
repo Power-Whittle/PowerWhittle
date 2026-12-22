@@ -1203,3 +1203,34 @@ fn a_crash_kept_in_tests_goes_to_a_scratch_folder_not_the_real_settings() {
         assert!(!said.contains(&real.display().to_string()), "{said}");
     }
 }
+
+/// #1085, #1096: a gadget with no picture of its own showed its whole name on a button as
+/// wide as the name, in a cell one icon wide, so it ran over the gadget beside it. Its
+/// button now carries the name's first letters, which fit the cell (the name is in its tip).
+#[test]
+fn a_gadget_with_no_icon_fits_its_cell_and_does_not_cover_the_next() {
+    let mut h = Harness::new();
+    h.given_installed_addons(vec![
+        (
+            "Cut List Optimizer".to_owned(),
+            Some("cut_list_optimizer"),
+            true,
+        ),
+        (
+            "Depth (Relief from Photo)".to_owned(),
+            Some("relief_from_photo"),
+            true,
+        ),
+    ]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let page = h.text_at("Create Vectors").expect("the Design page");
+    let face = h.scroll_to(page, "CL");
+    h.frame(vec![]);
+    assert!(
+        h.text_at("Cut List Optimizer").is_none(),
+        "the whole name is not drawn on a one-icon button: {:?}",
+        h.texts()
+    );
+    assert!(face.is_some(), "its first letters: {:?}", h.texts());
+}
