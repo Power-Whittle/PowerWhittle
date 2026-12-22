@@ -7,6 +7,7 @@ use eframe::egui::{Event, PointerButton, Pos2, RawInput, Rect, vec2};
 mod accessibility;
 mod announcements;
 mod backups;
+mod typed_then_applied;
 #[path = "web_api_tests.rs"]
 mod web_api;
 

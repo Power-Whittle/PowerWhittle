@@ -32,11 +32,14 @@ impl CutCraftApp {
 
     /// The open form's buttons: OK and Cancel for a new job's setup; else its commit button
     /// when pressing it would do something (named for what it does, [`commit`]), Close and
-    /// Cancel.
-    pub(super) fn form_buttons(&mut self, ui: &mut egui::Ui) {
-        let Some(open) = &self.form else { return };
+    /// Cancel. Whether OK or Apply was pressed: the caller commits the form
+    /// ([`Self::commit_form`]) once its settings are drawn, so a number still being typed
+    /// in one of them, taken as the box loses the keys, is the one used.
+    pub(super) fn form_buttons(&mut self, ui: &mut egui::Ui) -> bool {
+        let Some(open) = &self.form else { return false };
         if open.id == "orientate_3d_model" {
-            return self.import_buttons(ui);
+            self.import_buttons(ui);
+            return false;
         }
         let new_job = open.new_job;
         let committing = self.commit_button();
@@ -88,29 +91,29 @@ impl CutCraftApp {
         }
         if next {
             self.next_form_tab();
-            return;
+            return false;
         }
         if new_shape {
             if let Some(form) = self.form.as_mut() {
                 (form.drawn, form.applied) = (None, None);
             }
-            return;
+            return false;
         }
         if as_new {
             self.calculate_as_new();
-            return;
+            return false;
         }
         if reset {
             self.reset_form();
-            return;
+            return false;
         }
         if default {
             self.job_setup_default();
-            return;
+            return false;
         }
         if cancel {
             self.cancel_form();
-            return;
+            return false;
         }
         // Close and keep these settings: kept, then closed as Close closes (left open when
         // they could not be kept, so nothing is lost)
@@ -121,21 +124,31 @@ impl CutCraftApp {
                 self.form = None;
                 self.pages.done_with(page);
             }
-            return;
+            return false;
         }
-        match (new_job, apply, close) {
-            (true, true, _) => self.job_setup_ok(),
-            (true, _, true) => self.job_setup_cancel(),
-            (false, true, _) => {
-                let (id, params) = (open.id, open.params.clone());
-                self.calculate_checked(id, &params);
-            }
-            (false, _, true) => {
+        if apply {
+            return true;
+        }
+        if close {
+            if new_job {
+                self.job_setup_cancel();
+            } else {
                 let page = open.page;
                 self.form = None;
                 self.pages.done_with(page);
             }
-            _ => {}
+        }
+        false
+    }
+
+    /// The open form's OK (a new job's setup) or Apply, pressed.
+    fn commit_form(&mut self) {
+        let Some(open) = &self.form else { return };
+        if open.new_job {
+            self.job_setup_ok();
+        } else {
+            let (id, params) = (open.id, open.params.clone());
+            self.calculate_checked(id, &params);
         }
     }
 
@@ -353,20 +366,24 @@ impl CutCraftApp {
     /// ([`fitted_height`]), for a floating form to grow and shrink to fit the tab shown.
     pub(super) fn form_panel(&mut self, ui: &mut egui::Ui) {
         let given = ui.max_rect().height();
-        egui::Panel::bottom("form_foot")
+        let committed = egui::Panel::bottom("form_foot")
             .frame(super::chrome::nested())
             .show(ui, |ui| {
                 ui.add_space(ui.spacing().item_spacing.y);
                 self.form_error(ui);
                 self.reference_choice(ui);
-                self.form_buttons(ui);
-            });
+                self.form_buttons(ui)
+            })
+            .inner;
         // Notes fill the panel with their own editor and Variable Explorer
         if self.form.as_ref().is_some_and(|f| f.id == "notes") {
             forget_fitted_height(ui.ctx());
             powerwhittle_bug_report::mark(ui, "Tool form: Notes");
             self.form_heading(ui);
             self.notes_editor(ui);
+            if committed {
+                self.commit_form();
+            }
             return;
         }
         if self.form_is_tabbed() {
@@ -390,6 +407,11 @@ impl CutCraftApp {
                 super::chrome::fade_in(ui, egui::Id::unique("form_fade"), showing);
                 self.command_form(ui);
             });
+        // OK or Apply, pressed above: worked out now the settings are drawn, so a number
+        // typed in a box and not yet entered (taken as the box let go of the keys) counts
+        if committed {
+            self.commit_form();
+        }
         let wanted = given - settings.inner_rect.height() + settings.content_size.y;
         ui.ctx()
             .data_mut(|d| d.insert_temp(fitted_height_id(), wanted));

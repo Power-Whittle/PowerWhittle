@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-22
 see-also: transform, rotate, center_in_material, orientate_3d_model
 ---
 
