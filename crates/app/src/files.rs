@@ -17,6 +17,9 @@ pub struct Session {
     /// Settings in the opened file that this version does not know (a newer one added
     /// them): saving from here leaves them out.
     pub newer_settings: Vec<String>,
+    /// Document variables renamed as the job opened, each as it was and as it is now: a name
+    /// now kept for the material, a constant or a unit (`T` became `T_1`).
+    pub renamed_variables: Vec<(String, String)>,
 }
 
 impl Session {
@@ -46,6 +49,7 @@ impl Session {
             path: None,
             saved: u64::MAX,
             newer_settings: vec![],
+            renamed_variables: vec![],
         }
     }
 
@@ -69,10 +73,11 @@ impl Session {
     /// The opened job with a fresh history; the session now points at it.
     pub fn open(&mut self, path: &Path) -> Result<(Document, History), String> {
         let bytes = read(path)?;
-        let (doc, newer_settings) =
+        let (doc, newer_settings, renamed_variables) =
             load_job_noting(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
         let history = History::default();
         self.newer_settings = newer_settings;
+        self.renamed_variables = renamed_variables;
         self.path = Some(path.to_owned());
         self.saved = history.revision();
         Ok((doc, history))
@@ -862,6 +867,12 @@ pub fn library_index_path() -> Option<PathBuf> {
 /// ADV-Lib and Tag add-on).
 pub fn library_vectors_path() -> Option<PathBuf> {
     config_dir().map(|dir| dir.join("library-vectors.bin"))
+}
+
+/// Where the Library takes models out of set archives (`.zip`) to open them: files it can
+/// take out again, so in the cache folder.
+pub fn library_archives_path() -> Option<PathBuf> {
+    cache_dir().map(|dir| dir.join("library-archives"))
 }
 
 /// Where the Library tab keeps the previews it has made of models.

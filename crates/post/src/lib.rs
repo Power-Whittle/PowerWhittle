@@ -4,6 +4,7 @@
 
 mod arcs;
 mod built_in;
+mod knife;
 mod preamble;
 mod winding;
 
@@ -122,6 +123,7 @@ const NUMBERS: &[&str] = &[
     "DBX",
     "DBY",
     "CD",
+    "KNIFE",
 ];
 const LENGTHS: &[&str] = &[
     "ACROSS",
@@ -192,6 +194,7 @@ const THREE_PLACES: &[&str] = &[
     "ArcMidYI",
     "Radius",
     "Angle",
+    "KNIFE",
 ];
 const TEXTS: [&str; 19] = [
     "TOOLNAME",
@@ -313,6 +316,12 @@ pub struct Post {
     /// The machine's rotary, for a wrapping post: how far A may turn, its backlash and top
     /// speed ([`Post::with_rotary`]). Without it A is written just as the job unrolls.
     rotary: Option<powerwhittle_core::rotary_axis::RotaryAxis>,
+    /// A knife post (`KNIFE_AXIS = "C"`): the letter the knife axis's angle (`[KNIFE]`)
+    /// prints with.
+    knife_letter: Option<String>,
+    /// The machine's knife axis, for a knife post: where C counts from, which way it turns,
+    /// and when it unwinds ([`Post::with_knife`]). Without it C is the blade's heading.
+    knife: Option<powerwhittle_core::knife_axis::KnifeAxis>,
     /// Laser toolpaths may be written (`LASER_SUPPORT = "YES"`).
     laser: bool,
     /// Arcs smaller (`MIN_ARC_RADIUS`) or larger (`MAX_ARC_RADIUS`) than these stay lines, in
@@ -489,6 +498,19 @@ impl Post {
         self
     }
 
+    /// This post writing for a machine whose knife axis is `axis`: C counted from where its
+    /// blade faces at C=0, turning its way, unwound as it allows. Only a knife post uses it.
+    #[must_use]
+    pub fn with_knife(mut self, axis: powerwhittle_core::knife_axis::KnifeAxis) -> Self {
+        self.knife = Some(axis);
+        self
+    }
+
+    /// The letter of the knife axis it turns (`C`); `None` for a post with no knife axis.
+    pub fn knife_axis(&self) -> Option<&str> {
+        self.knife_letter.as_deref()
+    }
+
     /// The axis it wraps onto the rotary one (`X` or `Y`); `None` for a flat post.
     pub fn wraps(&self) -> Option<&str> {
         self.wrap.as_ref().map(|(axis, _)| *axis)
@@ -509,6 +531,8 @@ impl Post {
             wrap: None,
             inverse_time: false,
             rotary: None,
+            knife_letter: None,
+            knife: None,
             laser: false,
             arc_radius: (None, None),
             formats: HashMap::new(),
@@ -590,6 +614,7 @@ impl Post {
             }
             "ROTARY_WRAP_X" => self.wrap = Some(("X", unquote(value))),
             "ROTARY_WRAP_Y" => self.wrap = Some(("Y", unquote(value))),
+            "KNIFE_AXIS" => self.knife_letter = Some(unquote(value)),
             "INVERSE_TIME_MODE" => self.inverse_time = unquote(value).eq_ignore_ascii_case("YES"),
             "LASER_SUPPORT" => self.laser = unquote(value).eq_ignore_ascii_case("YES"),
             "MIN_ARC_RADIUS" => self.arc_radius.0 = Some(number()?),
@@ -604,6 +629,25 @@ impl Post {
         if self.inverse_time && self.wrap.is_none() {
             return Err(
                 "INVERSE_TIME_MODE can only be used when wrapping is on (ROTARY_WRAP_X or _Y)"
+                    .into(),
+            );
+        }
+        if self.knife_letter.is_some() && self.wrap.is_some() {
+            return Err(
+                "a post can turn a rotary axis (ROTARY_WRAP_X or _Y) or a knife axis \
+                        (KNIFE_AXIS), not both: PowerWhittle drives 4 axes at most"
+                    .into(),
+            );
+        }
+        let uses_knife = WRITTEN
+            .iter()
+            .filter_map(|name| self.blocks.get(*name))
+            .flatten()
+            .any(|line| labels(line).any(|l| l == "KNIFE"));
+        if uses_knife && self.knife_letter.is_none() {
+            return Err(
+                "the post writes [KNIFE] but does not say which axis turns the knife: add \
+                 KNIFE_AXIS = \"C\""
                     .into(),
             );
         }
@@ -747,6 +791,7 @@ fn parts(toolpath: &Toolpath) -> Vec<(Option<&BankHit>, std::borrow::Cow<'_, Too
                 visible: true,
                 stale: false,
                 group: None,
+                knife: vec![],
             };
             (Some(hit), std::borrow::Cow::Owned(part))
         })
@@ -933,8 +978,9 @@ impl Output<'_> {
                 })
                 .collect();
         }
-        if label == "ACROSS" && !v.numbers.contains_key(label) {
-            // no toolpath holds the bit off the axis: leave the across axis where it was set up
+        if matches!(label, "ACROSS" | "KNIFE") && !v.numbers.contains_key(label) {
+            // no toolpath holds the bit off the axis: leave the across axis where it was set
+            // up; a toolpath not turning the knife leaves it where it is
             return String::new();
         }
         let raw = if label == "N" {
@@ -961,6 +1007,10 @@ impl Output<'_> {
             .unwrap_or_else(|| Format::default_for(label));
         if let Some((axis, letter)) = wrap {
             format.prefix = format.prefix.replace(axis, letter);
+        }
+        // the knife's angle prints with the knife axis's letter
+        if let (Some(letter), "KNIFE") = (&self.post.knife_letter, label) {
+            letter.clone_into(&mut format.prefix);
         }
         let text = format.number(value);
         if format.only_changes {

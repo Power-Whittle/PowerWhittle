@@ -29,6 +29,13 @@ impl Harness {
 
     // ---- updating, recovery and closing ----
 
+    /// The startup update check's answer arrives, naming the next minor version.
+    pub(in super::super) fn startup_check_finds_a_new_version(&mut self) {
+        let now = powerwhittle_updater::current_version();
+        let next = powerwhittle_updater::Version::new(now.major, now.minor + 1, 0);
+        self.app.updates.startup_check_found(next);
+    }
+
     /// Whether the Updates window is open.
     pub(in super::super) fn updates_window_open(&self) -> bool {
         self.app.updates.is_open()

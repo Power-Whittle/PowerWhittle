@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-10
+reviewed: 2026-12-22
 see-also: checks_before_cutting, check_reach, protect_the_machine
 ---
 
@@ -46,5 +46,20 @@ depth is wrong.
 Measure the material and check the **Thickness** in Job Setup, then the toolpath's
 **Cut Depth**. If the thickness is right, press **Use** under the problem (such as **Use 20 mm**):
 the cut then ends at the bottom of the material. Press **Calculate** to make it.
+
+## Cutting into the spoilboard on purpose
+
+Some holes are meant to go into the spoilboard, such as dowel holes drilled through the
+material and on down, so a two-sided job can be flipped onto the dowels and line up. To
+allow them:
+
+1. Open **Machine Configuration** and pick the machine.
+2. Open **Protect the Machine**.
+3. Set **Allowed into spoilboard** to at least how far below the material the holes go
+   (the message says how far, such as *10.0 mm below the material*).
+4. Press **Apply**, then save the toolpaths again.
+
+Set it back afterwards if you want the check to catch a wrong thickness on other jobs.
+See [Protect the Machine](help:protect_the_machine).
 
 See also [Checks before cutting](help:checks_before_cutting).

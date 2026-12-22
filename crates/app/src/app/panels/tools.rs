@@ -128,6 +128,7 @@ impl CutCraftApp {
             manager.job_tools.clear();
             let names = self.doc.toolpaths.values().map(|t| t.tool.name.clone());
             manager.job_tools.extend(names);
+            manager.job_units = self.doc.job.units;
         }
     }
 
@@ -596,7 +597,7 @@ impl CutCraftApp {
         let label = self.tool_label(id);
         let explicit = self.explicit_icon(id);
         let button = self
-            .icon_button(explicit, id, &label, edge)
+            .tool_face(explicit, id, &label, edge)
             .selected(self.tool_in_hand(id));
         let available = self.available(id);
         let response = tool_cell(ui, edge, |ui| ui.add_enabled(available, button));
@@ -639,9 +640,7 @@ impl CutCraftApp {
         let any_available = button.members.iter().any(|m| self.available(m));
         // the tip names the tools the flyout holds too, so they are found without opening it
         let tip = self.tool_tip(id, &tooltip(&about, &others));
-        let face = self
-            .icon_button(explicit, id, &label, edge)
-            .selected(in_hand);
+        let face = self.tool_face(explicit, id, &label, edge).selected(in_hand);
         let response = tool_cell(ui, edge, |ui| ui.add_enabled(any_available, face));
         super::super::guide::hover(&response, &tip);
         for m in &button.members {
@@ -773,6 +772,16 @@ impl CutCraftApp {
         };
         self.icon_button(icon, "", &label, edge).selected(pinned)
     }
+
+    /// A tool's face in a cell one icon wide: its icon, or, for a tool with none (a gadget
+    /// that brings no picture), the first letters of its name, which fit the cell where the
+    /// whole name ran over the button beside it. The name is in the button's tip.
+    fn tool_face(&self, icon: &str, id: &str, label: &str, edge: f32) -> egui::Button<'static> {
+        if self.icons.find(icon, id).is_some() {
+            return self.icon_button(icon, id, label, edge);
+        }
+        egui::Button::new(initials(label)).min_size(egui::vec2(edge, edge))
+    }
 }
 
 /// How wide a box of `n` tool buttons is laid out on one row, with its `caption`'s width,
@@ -797,4 +806,31 @@ fn box_rows(widths: &[f32], full: f32, gap: f32) -> Vec<Vec<usize>> {
         rows.last_mut().expect("a row").push(i);
     }
     rows
+}
+
+/// Up to two first letters of `name`'s words, as capitals: "Cut List Optimizer" is "CL".
+/// Words in brackets or after a dash are left out, as they say more about the tool.
+fn initials(name: &str) -> String {
+    name.split(['(', '—', '-'])
+        .next()
+        .unwrap_or(name)
+        .split_whitespace()
+        .filter_map(|w| w.chars().find(|c| c.is_alphanumeric()))
+        .flat_map(char::to_uppercase)
+        .take(2)
+        .collect()
+}
+
+#[cfg(test)]
+mod face_tests {
+    use super::initials;
+
+    #[test]
+    fn initials_take_the_first_letters_of_the_first_two_words() {
+        assert_eq!(initials("Cut List Optimizer"), "CL");
+        assert_eq!(initials("box maker"), "BM");
+        assert_eq!(initials("Depth (Relief from Photo)"), "D");
+        assert_eq!(initials("Étoile"), "É");
+        assert_eq!(initials(""), "");
+    }
 }

@@ -83,6 +83,7 @@ packages = [
 ]
 modules = [
   "toolpath_order",
+  "golden_gcode",
   "app::calculate_again",
   "app::check_list",
   "app::cutting",
@@ -94,7 +95,7 @@ modules = [
   "app::surfacing",
   "app::tabs",
 ]
-paths = ["machines/**"]
+paths = ["machines/**", "tests/golden/**"]
 # a toolpath is drawn and played in the preview, and its form is in the tours; rotary jobs use
 # its posts and machines
 affects = ["rotary", "display", "help", "how-to", "workflows"]
@@ -149,7 +150,8 @@ affects = ["help", "how-to", "workflows"]
 
 [suites.display]
 title = "Display and preview"
-modules = ["view2d", "view3d", "display", "preview_detail", "frame_rate", "compute", "polyline"]
+packages = ["powerwhittle-final-render"]
+modules = ["view2d", "view3d", "display", "preview_detail", "frame_rate", "compute", "polyline", "final_render", "app::final_rendering", "app::tests::final_rendering"]
 affects = ["how-to", "workflows"]
 
 [suites.files]

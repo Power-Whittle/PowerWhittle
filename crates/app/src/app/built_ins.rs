@@ -391,6 +391,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("save_shaded_image", "Save Shaded Image", "Save Shaded Image: saves a picture of the 3D view, to show what the finished piece will look like")
         .when(|a| a.preview.material.is_some() || a.player.playback.is_some() || !a.doc.components.is_empty(), "actions-why-preview-or-model")
         .run(CutCraftApp::save_shaded_image_picked),
+    act("final_rendering", "Final Rendering", "Final Rendering: makes a lifelike picture of the finished piece, with soft shadows and real wood, to save and share").icon("view/final_rendering.png").window()
+        .run(|a, _| a.open_final_rendering()),
     act("edit_object", "Edit Object", "Edit Object: opens the selected object in the tool that made it, with its settings, to change them").keys("E")
         .when(|a| a.object_to_edit().is_some() || a.shape_to_edit(), "actions-why-select-shape")
         .run(CutCraftApp::edit_object),
@@ -444,6 +446,8 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.split = None),
     act("add_clipart_folder", "Add Clipart Folder", "Add Clipart Folder: picks a folder of drawings, pictures or 3D clipart to show in the Library tab")
         .run(|a, _| a.add_clipart_folder()),
+    act("import_model_pack", "Import Model Pack", "Import Model Pack: copies a zip of models into one of your library folders, where the Library shows it as a folder of its own")
+        .run(|a, ctx| a.import_model_pack(ctx, None)),
     act("split_stacked", "2D over 3D", "2D over 3D: shows the 2D view above the 3D view; press again for one view at a time")
         .run(|a, _| a.split_toggle(Split::Stacked)),
     act("split_side_by_side", "2D beside 3D", "2D beside 3D: shows the 2D and 3D views side by side; press again for one view at a time")

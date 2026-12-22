@@ -46,21 +46,21 @@ pub const OFFICIAL: &[Official] = &[
         name: "Depth (Relief from Photo)",
         about: "Estimates how far away each part of a photo is, so Relief from Photo can \
                 carve it. About 100 MB.",
-        repo: "Power-Whittle/CutCraft-Depth",
+        repo: "Power-Whittle/PowerWhittle-Depth",
     },
     Official {
         id: "borders",
         name: "Borders (Generate Border)",
         about: "Makes repeating picture-frame borders in nine styles with your own Google \
                 key, for Generate Border. About 5 MB.",
-        repo: "Power-Whittle/CutCraft-Borders",
+        repo: "Power-Whittle/PowerWhittle-Borders",
     },
     Official {
         id: "icons-3d",
         name: "3D Icons",
         about: "Every button and picture drawn in 3D, face-on or angled. Pick it in Edit ▸ \
                 Options ▸ Icons; anything it lacks keeps its flat icon.",
-        repo: "Power-Whittle/CutCraft-Icons-3D",
+        repo: "Power-Whittle/PowerWhittle-Icons-3D",
     },
     Official {
         id: "clo",
@@ -81,19 +81,32 @@ pub const OFFICIAL: &[Official] = &[
 
 /// The repository every language pack is published on: each release carries one
 /// `language-<code>.zip` per language (and its signature), each installed on its own.
-pub const TRANSLATIONS: &str = "Power-Whittle/CutCraft-Translations";
+pub const TRANSLATIONS: &str = "Power-Whittle/PowerWhittle-Translations";
 
 /// Repositories known by more than one address, because they moved from `NoobyNull` to the
-/// Power-Whittle organisation. Each list is one repository: an add-on installed from any of
-/// its addresses is the same add-on, so it keeps updating, and PowerWhittle's own add-ons stay
-/// its own. The address in [`OFFICIAL`] or [`TRANSLATIONS`] (Power-Whittle) is preferred
-/// ([`current_address`]); the others are asked, in order, only while it has no release, so
-/// downloads work before and after the move ([`first_answer`]).
+/// Power-Whittle organisation, then were renamed from CutCraft-* to PowerWhittle-*. Each list
+/// is one repository: an add-on installed from any of its addresses is the same add-on, so it
+/// keeps updating, and PowerWhittle's own add-ons stay its own. The address in [`OFFICIAL`] or
+/// [`TRANSLATIONS`] is preferred ([`current_address`]); the others are asked, in order, only
+/// while it has no release, so downloads work before and after each move ([`first_answer`]).
 pub const SAME_REPOSITORY: &[&[&str]] = &[
-    &["NoobyNull/CutCraft-Depth", "Power-Whittle/CutCraft-Depth"],
     &[
-        "NoobyNull/CutCraft-Translations",
+        "Power-Whittle/PowerWhittle-Depth",
+        "Power-Whittle/CutCraft-Depth",
+        "NoobyNull/CutCraft-Depth",
+    ],
+    &[
+        "Power-Whittle/PowerWhittle-Borders",
+        "Power-Whittle/CutCraft-Borders",
+    ],
+    &[
+        "Power-Whittle/PowerWhittle-Icons-3D",
+        "Power-Whittle/CutCraft-Icons-3D",
+    ],
+    &[
+        "Power-Whittle/PowerWhittle-Translations",
         "Power-Whittle/CutCraft-Translations",
+        "NoobyNull/CutCraft-Translations",
     ],
 ];
 
@@ -232,7 +245,7 @@ impl Repo {
         } else {
             Err(format!(
                 "\"{text}\" is not a GitHub repository. Type it as owner/name, such as \
-                 NoobyNull/CutCraft-Depth, or paste its GitHub link."
+                 Power-Whittle/PowerWhittle-Depth, or paste its GitHub link."
             ))
         }
     }
@@ -810,8 +823,8 @@ fn owns_its_id(addons: &Path, manifest: &Manifest, repo: &Repo) -> Result<(), St
         && Repo::parse(own.repo).is_ok_and(|r| !same_home(&r, repo))
     {
         return Err(format!(
-            "Not installed: {repo}'s add-on uses the name \"{}\", which belongs to Cut \
-             Craft's own {} add-on from {}. Installing it would replace that one. Ask \
+            "Not installed: {repo}'s add-on uses the name \"{}\", which belongs to \
+             PowerWhittle's own {} add-on from {}. Installing it would replace that one. Ask \
              {repo}'s maker to give it a name of its own",
             manifest.id, own.name, own.repo
         ));

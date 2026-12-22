@@ -27,6 +27,7 @@ error-set-rows-and-columns-to-cd6d0a = set rows and columns to 1 or more
 error-one-row-of-one-column-2d41dd = one row of one column makes no copies. Set rows or columns to 2 or more
 
 ## commands/bake-components/src/lib.rs
+error-select-at-least-two-shown-9a8cc4 = select at least two shown components to bake together
 error-show-at-least-two-components-0bdcf2 = show at least two components to bake together
 
 ## commands/bitmap-properties/src/lib.rs
@@ -539,6 +540,7 @@ error-set-flutes-to-1-or-f57712 = set flutes to 1 or more
 error-set-strands-to-1-or-712767 = set strands to 1 or more, and the pitch or spacing above 0
 
 ## core/src/change.rs
+error-pick-the-shapes-to-move-a68417 = pick the shapes to move, then last the shape to line them up on. To centre one shape on the sheet, use Center in Material
 error-select-the-objects-to-space-5fd609 = select the objects to space, then the vector to space them inside
 error-select-at-least-three-objects-9a936a = select at least three objects to space
 

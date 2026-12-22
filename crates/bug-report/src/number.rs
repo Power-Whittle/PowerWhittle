@@ -8,6 +8,10 @@ use std::ops::RangeInclusive;
 use eframe::egui;
 use eframe::egui::emath::Numeric;
 
+mod formula;
+
+pub use formula::{Entry, Explain};
+
 /// How long a button is held before it starts repeating, and how often it then repeats (s).
 const REPEAT_AFTER: f64 = 0.4;
 const REPEAT_EVERY: f64 = 0.06;
@@ -100,16 +104,19 @@ pub struct Number<'a, N: Numeric> {
     trim_zeros: bool,
     name: String,
     assist: Option<Assist<'a>>,
+    /// A box that takes formulas: how one is worked out, or why it cannot be.
+    explain: Option<Explain<'a>>,
 }
 
-/// Help while a sum is typed in a box ([`Number::assist`]): what was typed in it before, the
-/// names a sum may use, offered as chips to click in, and where what is typed is told.
+/// Help while a formula is typed in a box ([`Number::assist`]): what was typed in it before,
+/// the names a formula may use (the variable list, offered as a letter is typed and in the
+/// builder), and where what is typed is told.
 pub struct Assist<'a> {
-    /// What was typed in the box last time (a sum such as `depth / 2`): shown in place of the
-    /// number when typing starts.
+    /// What was typed in the box last time (a formula such as `depth / 2`): shown in place of
+    /// the number when typing starts.
     pub remembered: Option<String>,
-    /// Each name a sum may use, with its value as shown on its chip.
-    pub names: Vec<(String, String)>,
+    /// Each name a formula may use, with what it is and its value.
+    pub entries: Vec<Entry>,
     /// Set to what was typed when a sum typed in is taken.
     pub typed: &'a mut Option<String>,
 }
@@ -134,6 +141,7 @@ impl<'a, N: Numeric> Number<'a, N> {
             trim_zeros: false,
             name: String::new(),
             assist: None,
+            explain: None,
         }
     }
 
@@ -197,6 +205,17 @@ impl<'a, N: Numeric> Number<'a, N> {
         self
     }
 
+    /// The box takes formulas, worked out by `explain` (the number in the box's units, or why
+    /// there is none, said under the box): it gets the ƒ button and the builder, and
+    /// right-click ▸ Insert variable….
+    pub fn formula(mut self, explain: impl 'a + Fn(&str) -> Result<f64, String>) -> Self {
+        let explain: Explain<'a> = std::rc::Rc::new(explain);
+        let read = std::rc::Rc::clone(&explain);
+        self.parser = Some(Box::new(move |text| read(text).ok()));
+        self.explain = Some(explain);
+        self
+    }
+
     /// Reads what is typed (a sum, say) in place of a plain number.
     pub fn custom_parser(mut self, parser: impl 'a + Fn(&str) -> Option<f64>) -> Self {
         self.parser = Some(Box::new(parser));
@@ -230,99 +249,232 @@ impl<N: Numeric> egui::Widget for Number<'_, N> {
             trim_zeros,
             name,
             assist,
+            explain,
             ..
         } = self;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 1.0;
-            // with help offered, a sum is typed in a box of its own (see `typed_box`)
+            // with help offered, a formula is typed in a box of its own (see `typed_box`)
             let key = ui.next_auto_id().with("number_typing");
             let mut assist = assist;
-            if let Some(help) = assist.as_mut()
-                && let Some(state) = ui.data(|d| d.get_temp::<Typing>(key))
-            {
-                let parse = parser.as_ref();
-                return typed_box(ui, key, state, help, parse, (value, &range, integer));
-            }
-            // no speed said: egui's own (1), and an empty prefix or suffix shows nothing
-            // typed text is taken on Enter or on leaving the box, not key by key: a value
-            // stored in other units comes back a hair off each frame, and egui would then
-            // write it over the text half typed (`31.5` became `31.5.00`, #987); and `1/`,
-            // on the way to `1/4`, would leave the value at 1 (#988)
-            let mut drag = egui::DragValue::new(&mut *value)
-                .update_while_editing(false)
-                .range(range.clone())
-                .speed(speed.unwrap_or(1.0))
-                .prefix(prefix)
-                .suffix(suffix.clone());
-            if let Some(d) = max_decimals {
-                drag = drag.max_decimals(d);
-            }
-            if let Some(d) = fixed_decimals {
-                drag = drag.fixed_decimals(d);
-            }
-            // text that is no number leaves the value as it was, and says so under the box
-            let (read, refused) = reader(parser);
-            drag = drag.custom_parser(read);
-            if trim_zeros && fixed_decimals.is_none() {
-                drag = drag.custom_formatter(|n, places| {
-                    egui::emath::format_with_decimals_in_range(n, 0..=*places.end())
-                });
-            }
-            let unit = suffix.trim();
-            let field = ui.add(drag);
-            refusal(ui, &field, refused.take());
-            if let Some(help) = &assist
-                && field.has_focus()
-            {
-                start_typing(ui, key, field.id, help, value.to_f64(), max_decimals);
-            }
-            if field.hovered() {
-                crate::hint::hint(ui.ctx(), VALUE_HINT);
-            }
-            let now = value.to_f64();
-            let (up, down) = arrows(
-                ui,
-                field.id,
-                field.rect.height(),
-                (now < *range.end(), now > *range.start()),
-            );
-            announce(&name, unit, &field, [&up, &down]);
-            let big = ui.input(|i| i.modifiers.shift);
-            let by = if big { step * 10.0 } else { step };
-            let words = |which: &str| {
-                format!(
-                    "{which} by {}{}{unit}; hold Shift for {}{}{unit}",
-                    trimmed(step),
-                    if unit.is_empty() { "" } else { " " },
-                    trimmed(step * 10.0),
-                    if unit.is_empty() { "" } else { " " },
-                )
+            let typing = if assist.is_some() {
+                ui.data(|d| d.get_temp::<Typing>(key))
+            } else {
+                None
             };
-            if up.response.hovered() {
-                crate::hint::hint(ui.ctx(), &words("Up"));
-            }
-            if down.response.hovered() {
-                crate::hint::hint(ui.ctx(), &words("Down"));
-            }
-            let mut response = field | up.response | down.response;
-            let times = up.times.cast_signed() - down.times.cast_signed();
-            if times != 0 {
-                let mut n = now;
-                for _ in 0..times.unsigned_abs() {
-                    n = nudged(n, by, times > 0, &range);
+            let mut response = if let (Some(help), Some(state)) = (assist.as_mut(), typing) {
+                typed_box(
+                    ui,
+                    key,
+                    state,
+                    help,
+                    (parser.as_ref(), explain.as_ref()),
+                    (&mut *value, &range, integer),
+                )
+            } else {
+                {
+                    let box_ = Plain {
+                        range: &range,
+                        speed,
+                        prefix,
+                        suffix: &suffix,
+                        max_decimals,
+                        fixed_decimals,
+                        trim_zeros,
+                        name: &name,
+                        step,
+                        integer,
+                    };
+                    plain_box(
+                        ui,
+                        key,
+                        &mut *value,
+                        box_,
+                        parser,
+                        explain.as_ref(),
+                        assist.as_ref(),
+                    )
                 }
-                if integer {
-                    n = n.round();
-                }
-                if n.to_bits() != now.to_bits() {
-                    *value = N::from_f64(n);
+            };
+            if let Some(explain) = &explain {
+                let held = assist.as_ref().and_then(|a| a.remembered.clone());
+                let number = trimmed_value(value.to_f64(), max_decimals);
+                let fx = ways_in(ui, key, &response, held, number);
+                let entries = assist.as_ref().map_or(&[][..], |a| &a.entries[..]);
+                let below = response.rect.union(fx.rect);
+                if let Some(text) = formula::builder(ui, key, below, entries, explain, &suffix)
+                    && let Ok(n) = explain(&text)
+                {
+                    let n = n.clamp(*range.start(), *range.end());
+                    *value = N::from_f64(if integer { n.round() } else { n });
+                    if let Some(help) = assist.as_mut() {
+                        *help.typed = Some(text);
+                    }
                     response.mark_changed();
                 }
+                response |= fx;
             }
             response
         })
         .inner
     }
+}
+
+/// Two ways into the builder of a box that takes formulas: the ƒ button beside it (`held`:
+/// the formula it holds, if any) and right-click ▸ Insert variable…. The builder opens on what
+/// is being typed, else the formula held, else the box's `number`. The ƒ button.
+fn ways_in(
+    ui: &mut egui::Ui,
+    key: egui::Id,
+    field: &egui::Response,
+    held: Option<String>,
+    number: String,
+) -> egui::Response {
+    let fx = formula::button(ui, key, held.as_deref());
+    let mut insert = false;
+    field.context_menu(|ui| {
+        if ui
+            .button(powerwhittle_i18n::tr!("number-box-insert-variable"))
+            .clicked()
+        {
+            insert = true;
+            ui.close();
+        }
+    });
+    if fx.clicked() && formula::is_open(ui, key) {
+        formula::close(ui, key);
+    } else if fx.clicked() || insert {
+        let typed = ui
+            .data_mut(|d| d.remove_temp::<Typing>(key))
+            .map(|t| t.text);
+        formula::open(ui, key, typed.or(held).unwrap_or(number));
+    }
+    fx
+}
+
+/// How a box with no formula being typed in it looks and steps.
+struct Plain<'s> {
+    range: &'s RangeInclusive<f64>,
+    speed: Option<f64>,
+    prefix: String,
+    suffix: &'s str,
+    max_decimals: Option<usize>,
+    fixed_decimals: Option<usize>,
+    trim_zeros: bool,
+    name: &'s str,
+    step: f64,
+    integer: bool,
+}
+
+/// The box with its arrows, as it is when no formula is being typed in it: clicked into, a
+/// box with help starts typing (`start_typing`).
+fn plain_box<N: Numeric>(
+    ui: &mut egui::Ui,
+    key: egui::Id,
+    value: &mut N,
+    b: Plain<'_>,
+    parser: Option<Parser<'_>>,
+    explain: Option<&Explain<'_>>,
+    assist: Option<&Assist<'_>>,
+) -> egui::Response {
+    let Plain {
+        range,
+        speed,
+        prefix,
+        suffix,
+        max_decimals,
+        fixed_decimals,
+        trim_zeros,
+        name,
+        step,
+        integer,
+    } = b;
+    // no speed said: egui's own (1), and an empty prefix or suffix shows nothing
+    // typed text is taken on Enter or on leaving the box, not key by key: a value
+    // stored in other units comes back a hair off each frame, and egui would then
+    // write it over the text half typed (`31.5` became `31.5.00`, #987); and `1/`,
+    // on the way to `1/4`, would leave the value at 1 (#988)
+    let mut drag = egui::DragValue::new(&mut *value)
+        .update_while_editing(false)
+        .range(range.clone())
+        .speed(speed.unwrap_or(1.0))
+        .prefix(prefix)
+        .suffix(suffix.to_owned());
+    if let Some(d) = max_decimals {
+        drag = drag.max_decimals(d);
+    }
+    if let Some(d) = fixed_decimals {
+        drag = drag.fixed_decimals(d);
+    }
+    // text that is no number leaves the value as it was, and says why under the box
+    let (read, refused) = reader(parser);
+    drag = drag.custom_parser(read);
+    if trim_zeros && fixed_decimals.is_none() {
+        drag = drag.custom_formatter(|n, places| {
+            egui::emath::format_with_decimals_in_range(n, 0..=*places.end())
+        });
+    }
+    let unit = suffix.trim();
+    let field = ui.add(drag);
+    let refused = refused.take().map(|text| refused_words(&text, explain));
+    refusal(ui, key, &field, refused);
+    if let Some(help) = assist
+        && field.has_focus()
+    {
+        start_typing(ui, key, field.id, help, value.to_f64(), max_decimals);
+    }
+    if field.hovered() {
+        crate::hint::hint(ui.ctx(), VALUE_HINT);
+    }
+    let now = value.to_f64();
+    let (up, down) = arrows(
+        ui,
+        field.id,
+        field.rect.height(),
+        (now < *range.end(), now > *range.start()),
+    );
+    announce(name, unit, &field, [&up, &down]);
+    let big = ui.input(|i| i.modifiers.shift);
+    let by = if big { step * 10.0 } else { step };
+    let words = |which: &str| {
+        format!(
+            "{which} by {}{}{unit}; hold Shift for {}{}{unit}",
+            trimmed(step),
+            if unit.is_empty() { "" } else { " " },
+            trimmed(step * 10.0),
+            if unit.is_empty() { "" } else { " " },
+        )
+    };
+    if up.response.hovered() {
+        crate::hint::hint(ui.ctx(), &words("Up"));
+    }
+    if down.response.hovered() {
+        crate::hint::hint(ui.ctx(), &words("Down"));
+    }
+    let mut response = field | up.response | down.response;
+    let times = up.times.cast_signed() - down.times.cast_signed();
+    if times != 0 {
+        let mut n = now;
+        for _ in 0..times.unsigned_abs() {
+            n = nudged(n, by, times > 0, range);
+        }
+        if integer {
+            n = n.round();
+        }
+        if n.to_bits() != now.to_bits() {
+            *value = N::from_f64(n);
+            response.mark_changed();
+        }
+    }
+    response
+}
+
+/// Why `text` was not taken: what the box's formula reader says (`explain`), else that it is
+/// no number.
+fn refused_words(text: &str, explain: Option<&Explain<'_>>) -> String {
+    explain
+        .and_then(|e| e(text).err())
+        .unwrap_or_else(|| powerwhittle_i18n::tr!("number-box-refused", text = text.to_owned()))
 }
 
 /// What reads typed text in a box: `parser`, else [`read_number`]; and where the text it
@@ -347,30 +499,35 @@ fn reader(parser: Option<Parser<'_>>) -> (impl Fn(&str) -> Option<f64> + '_, Ref
 /// How long the note under a box that refused what was typed stays up (s).
 const REFUSED_FOR: f64 = 6.0;
 
-/// Under `field`, for a few seconds, the note that `refused` (just typed in it, if anything
-/// was) is no number and the value was kept.
-fn refusal(ui: &egui::Ui, field: &egui::Response, refused: Option<String>) {
-    let key = field.id.with("refused");
+/// Puts up the note under the box `key` saying why what was typed was not taken (`words`).
+fn tell_refused(ui: &egui::Ui, key: egui::Id, words: String) {
     let now = ui.input(|i| i.time);
-    if let Some(text) = refused {
-        ui.data_mut(|d| d.insert_temp(key, (now, text)));
+    ui.data_mut(|d| d.insert_temp(key.with("refused"), (now, words)));
+}
+
+/// Under `field`, for a few seconds, why what was just typed in it (if anything was:
+/// `refused`) was not taken, the value kept.
+fn refusal(ui: &egui::Ui, key: egui::Id, field: &egui::Response, refused: Option<String>) {
+    let note = key.with("refused");
+    let now = ui.input(|i| i.time);
+    if let Some(words) = refused {
+        tell_refused(ui, key, words);
     }
-    let Some((at, text)) = ui.data(|d| d.get_temp::<(f64, String)>(key)) else {
+    let Some((at, words)) = ui.data(|d| d.get_temp::<(f64, String)>(note)) else {
         return;
     };
     // typed in again, or long enough: gone
     if now - at > REFUSED_FOR || field.has_focus() && now > at {
-        ui.data_mut(|d| d.remove::<(f64, String)>(key));
+        ui.data_mut(|d| d.remove::<(f64, String)>(note));
         return;
     }
-    let words = powerwhittle_i18n::tr!("number-box-refused", text = text);
-    egui::Area::new(key)
+    egui::Area::new(note)
         .order(egui::Order::Tooltip)
         .fixed_pos(field.rect.left_bottom() + egui::vec2(0.0, 2.0))
         .show(ui.ctx(), |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 ui.set_max_width(260.0);
-                ui.colored_label(ui.visuals().warn_fg_color, words);
+                ui.colored_label(ui.visuals().error_fg_color, words);
             });
         });
     ui.ctx()
@@ -378,8 +535,9 @@ fn refusal(ui: &egui::Ui, field: &egui::Response, refused: Option<String>) {
 }
 
 /// A box being typed in, with help ([`Assist`]): its text, whether it takes the keys next
-/// frame (all of it picked, for typing over, or the cursor at its end), and where its chips
-/// were, so a click on one is not taken for leaving the box.
+/// frame (all of it picked, for typing over, or the cursor at its end), where its list was,
+/// so a click on it is not taken for leaving the box, which entry of the list is picked, and
+/// the word the list was closed on (Escape) so it stays closed until another is typed.
 #[derive(Clone, Default)]
 struct Typing {
     text: String,
@@ -388,10 +546,12 @@ struct Typing {
     focus: bool,
     select_all: bool,
     chips: Option<egui::Rect>,
+    pick: usize,
+    closed: Option<String>,
 }
 
-/// Clicked into, a box with help is typed in as text from now on, starting from the sum it
-/// was last given (or its value), all of it picked to type over.
+/// Clicked into, a box with help is typed in as text from now on, starting from the formula
+/// it was last given (or its value), all of it picked to type over.
 fn start_typing(
     ui: &egui::Ui,
     key: egui::Id,
@@ -409,34 +569,119 @@ fn start_typing(
         text,
         focus: true,
         select_all: true,
-        chips: None,
+        ..Default::default()
     };
     ui.data_mut(|d| d.insert_temp(key, state));
     ui.memory_mut(|m| m.surrender_focus(field));
     ui.ctx().request_repaint();
 }
 
-/// The box while a sum is typed in it: the chips of the names that fit the word being typed
-/// under it, and on Enter or leaving it the sum worked out into `value` (kept in `range`,
-/// whole when `integer`) and told as typed. Escape, or a sum that is no number, leaves the
-/// value as it was.
+/// The keys the list under the box takes while it is up: arrows move the pick, Enter or Tab
+/// put the name picked in (which one, if so), Escape closes the list (whether it did).
+fn list_keys(ui: &egui::Ui, state: &mut Typing, entries: &[Entry]) -> (Option<String>, bool) {
+    let offer = offered(state, entries);
+    let (mut put, mut closed) = (None, false);
+    if offer.is_empty() {
+        return (put, closed);
+    }
+    let count = offer.len();
+    ui.input_mut(|i| {
+        let none = egui::Modifiers::NONE;
+        if i.consume_key(none, egui::Key::ArrowDown) {
+            state.pick = (state.pick + 1) % count;
+        }
+        if i.consume_key(none, egui::Key::ArrowUp) {
+            state.pick = (state.pick + count - 1) % count;
+        }
+        if i.consume_key(none, egui::Key::Enter) || i.consume_key(none, egui::Key::Tab) {
+            put = offer.get(state.pick.min(count - 1)).map(|e| e.name.clone());
+        }
+        if i.consume_key(none, egui::Key::Escape) {
+            state.closed = Some(last_word(&state.text).to_owned());
+            closed = true;
+        }
+    });
+    (put, closed)
+}
+
+/// `text`, typed in the box `key`, worked out into `value` (kept in `range`, whole when
+/// `integer`), told as typed and `response` marked changed; when it is no number, the value is
+/// kept and the note under the box says why.
+fn take_typed<N: Numeric>(
+    ui: &egui::Ui,
+    key: egui::Id,
+    text: &str,
+    (typed, parse, explain): (
+        &mut Option<String>,
+        Option<&Parser<'_>>,
+        Option<&Explain<'_>>,
+    ),
+    (value, range, integer): (&mut N, &RangeInclusive<f64>, bool),
+    response: &mut egui::Response,
+) {
+    let parsed = match parse {
+        Some(p) => p(text),
+        None => text.parse().ok(),
+    };
+    match parsed {
+        Some(n) => {
+            let n = n.clamp(*range.start(), *range.end());
+            let n = if integer { n.round() } else { n };
+            *value = N::from_f64(n);
+            *typed = Some(text.to_owned());
+            response.mark_changed();
+        }
+        None if !text.is_empty() => tell_refused(ui, key, refused_words(text, explain)),
+        None => {}
+    }
+}
+
+/// What the list under the box offers for `state`'s text: the entries fitting the word being
+/// typed, unless the list was closed on that word.
+fn offered<'e>(state: &Typing, entries: &'e [Entry]) -> Vec<&'e Entry> {
+    let word = last_word(&state.text);
+    if state.closed.as_deref() == Some(word) {
+        return Vec::new();
+    }
+    formula::fitting(entries, word, formula::after_number(&state.text, word))
+}
+
+/// The box while a formula is typed in it: the variable list under it for the word being
+/// typed (arrows pick, Enter or Tab put the name in, Escape closes it), and on Enter or
+/// leaving it the formula worked out into `value` (kept in `range`, whole when `integer`)
+/// and told as typed. Escape leaves the value as it was; a formula that is no number does
+/// too, and says why under the box.
 fn typed_box<N: Numeric>(
     ui: &mut egui::Ui,
     key: egui::Id,
     mut state: Typing,
     help: &mut Assist<'_>,
-    parse: Option<&Parser<'_>>,
+    (parse, explain): (Option<&Parser<'_>>, Option<&Explain<'_>>),
     (value, range, integer): (&mut N, &RangeInclusive<f64>, bool),
 ) -> egui::Response {
     let edit_id = key.with("edit");
     let width = ui.spacing().interact_size.x * 2.0;
-    let mut response = ui.add(
-        egui::TextEdit::singleline(&mut state.text)
-            .id(edit_id)
-            .desired_width(width),
-    );
-    // typing is no change yet: only a sum taken is (see below)
+    // the list takes the keys it uses before the box sees them
+    let listed = !offered(&state, &help.entries).is_empty();
+    let (put, closed_now) = list_keys(ui, &mut state, &help.entries);
+    let works = explain.is_none_or(|e| state.text.trim().is_empty() || e(&state.text).is_ok());
+    let mut edit = egui::TextEdit::singleline(&mut state.text)
+        .id(edit_id)
+        .desired_width(width)
+        // with the list up, Tab puts a name in instead of moving on
+        .lock_focus(listed);
+    if !works {
+        edit = edit.text_color(ui.visuals().error_fg_color);
+    }
+    let mut response = ui.add(edit);
+    // typing is no change yet: only a formula taken is (see below)
     response.flags.remove(egui::response::Flags::CHANGED);
+    if response.changed() || state.text != state.from {
+        // a new word typed: the list may open again
+        if state.closed.as_deref() != Some(last_word(&state.text)) {
+            state.closed = None;
+        }
+    }
     // the arrows' room kept, so nothing beside the box moves
     let height = response.rect.height();
     ui.allocate_exact_size(
@@ -458,18 +703,24 @@ fn typed_box<N: Numeric>(
         }
     }
     let was_on_chips = state.chips.take();
-    let picked = chips(
-        ui,
-        key,
-        &response,
-        &help.names,
-        &state.text,
-        &mut state.chips,
-    );
-    if let Some(name) = picked {
+    let offer = offered(&state, &help.entries);
+    if offer.len() <= state.pick {
+        state.pick = 0;
+    }
+    let clicked =
+        formula::typing_list(ui, key, response.rect, &offer, state.pick, &mut state.chips);
+    if closed_now {
+        // Escape closed the list only: typing goes on where it was
+        state.focus = true;
+        state.select_all = false;
+        ui.data_mut(|d| d.insert_temp(key, state));
+        return response;
+    }
+    if let Some(name) = put.or(clicked) {
         state.text = with_last_word(&state.text, &name);
         state.focus = true;
         state.select_all = false;
+        state.pick = 0;
         ui.data_mut(|d| d.insert_temp(key, state));
         ui.ctx().request_repaint();
         return response;
@@ -482,7 +733,7 @@ fn typed_box<N: Numeric>(
                 i.pointer.interact_pos(),
             )
         });
-        // a click on a chip takes the keys from the box for a moment: typing goes on
+        // a click on the list takes the keys from the box for a moment: typing goes on
         let on_chips = was_on_chips
             .zip(pointer)
             .is_some_and(|(r, p)| r.contains(p));
@@ -494,72 +745,21 @@ fn typed_box<N: Numeric>(
         }
         ui.data_mut(|d| d.remove::<Typing>(key));
         // clicked in and out: no change, not even the places shown rounded off
-        if state.text == state.from {
-            return response;
-        }
-        let parsed = match parse {
-            Some(p) => p(&state.text),
-            None => state.text.trim().parse().ok(),
-        };
-        if !escaped && let Some(n) = parsed {
-            let n = n.clamp(*range.start(), *range.end());
-            let n = if integer { n.round() } else { n };
-            *value = N::from_f64(n);
-            *help.typed = Some(state.text.trim().to_owned());
-            response.mark_changed();
+        if state.text != state.from && !escaped {
+            let help = (&mut *help.typed, parse, explain);
+            take_typed(
+                ui,
+                key,
+                state.text.trim(),
+                help,
+                (value, range, integer),
+                &mut response,
+            );
         }
         return response;
     }
     ui.data_mut(|d| d.insert_temp(key, state));
     response
-}
-
-/// Under the box being typed in: a chip for each name that starts as the word being typed
-/// at the end does, its value beside it. Where they were drawn
-/// goes in `drawn`; the name of the one clicked.
-fn chips(
-    ui: &egui::Ui,
-    key: egui::Id,
-    under: &egui::Response,
-    names: &[(String, String)],
-    text: &str,
-    drawn: &mut Option<egui::Rect>,
-) -> Option<String> {
-    let word = last_word(text).to_ascii_lowercase();
-    // only once a name is being typed: a click in the box leaves the fields below it clear
-    if word.is_empty() {
-        return None;
-    }
-    let fitting: Vec<&(String, String)> = names
-        .iter()
-        .filter(|(n, _)| {
-            n.to_ascii_lowercase().starts_with(&word) && !n.eq_ignore_ascii_case(&word)
-        })
-        .take(12)
-        .collect();
-    if fitting.is_empty() {
-        return None;
-    }
-    let mut picked = None;
-    let area = egui::Area::new(key.with("chips"))
-        .order(egui::Order::Foreground)
-        .fixed_pos(under.rect.left_bottom() + egui::vec2(0.0, 2.0))
-        .show(ui.ctx(), |ui| {
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                ui.set_max_width(ui.spacing().interact_size.x * 7.0);
-                ui.horizontal_wrapped(|ui| {
-                    for (name, shown) in fitting {
-                        let words = egui::RichText::new(format!("{name}  {shown}"));
-                        let chip = egui::Button::new(words).corner_radius(10.0).small();
-                        if ui.add(chip).on_hover_text(shown).clicked() {
-                            picked = Some(name.clone());
-                        }
-                    }
-                });
-            });
-        });
-    *drawn = Some(area.response.rect);
-    picked
 }
 
 /// The name being typed at the end of `text`: its last run of letters, digits and _, when it
@@ -1175,3 +1375,6 @@ mod assist_tests;
 
 #[cfg(test)]
 mod typing_tests;
+
+#[cfg(test)]
+mod formula_tests;

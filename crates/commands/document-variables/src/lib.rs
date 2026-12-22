@@ -101,7 +101,7 @@ impl Command for DocumentVariables {
             }
             if calc::is_taken(name) {
                 return Err(CommandError::InvalidParams(format!(
-                    "rename \"{name}\": it already means the material or a number in sums"
+                    "rename \"{name}\": it already means the material, π or a unit in formulas"
                 )));
             }
             if typed.keys().any(|n: &String| n.eq_ignore_ascii_case(name)) {

@@ -193,6 +193,21 @@ impl CutCraftApp {
         powerwhittle_machines::post_choices(self.machines.active(), &self.doc.job, &self.posts)
     }
 
+    /// [`Self::post_choices`] that fit the active machine (its controller and Fourth axis),
+    /// for the post lists with Show all posts off; `keep`, the post already picked, stays.
+    pub(super) fn fitting_post_choices(&self, keep: Option<&str>) -> Vec<String> {
+        let db = self
+            .post_caps
+            .get_or_init(|| powerwhittle_machines::CapabilityDb::load(&self.posts));
+        powerwhittle_machines::fitting(
+            self.machines.active(),
+            self.post_choices(),
+            keep,
+            &self.posts,
+            db,
+        )
+    }
+
     /// Save Toolpaths' Save: the checks before cutting, a file name (the dialog opening in
     /// the project's folder in the machine's G-code programs folder, when it has one), then
     /// each file of the form's plan through its post (and each tile, when the job is tiled),

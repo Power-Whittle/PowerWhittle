@@ -29,6 +29,7 @@ fn job(toolpaths: &[(&str, &str)]) -> (Document, Vec<EntityId>) {
                 fallbacks: vec![],
                 feeds: vec![],
                 across: vec![],
+                knife: vec![],
             })
         })
         .collect();

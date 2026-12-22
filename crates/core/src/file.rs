@@ -298,6 +298,12 @@ fn looks_like_a_job(bytes: &[u8]) -> bool {
 }
 
 pub fn load_job(bytes: &[u8]) -> Result<Document, LoadError> {
+    load_upgraded(bytes).map(|(doc, _)| doc)
+}
+
+/// [`load_job`], with the document variables renamed as it opened, each as it was and as it
+/// is now (a name now kept for the material, a constant or a unit: [`crate::formula_upgrade`]).
+fn load_upgraded(bytes: &[u8]) -> Result<(Document, Vec<(String, String)>), LoadError> {
     let header: Header = serde_json::from_slice(bytes).map_err(|e| {
         if looks_like_a_job(bytes) {
             LoadError::Damaged(e.to_string())
@@ -316,14 +322,23 @@ pub fn load_job(bytes: &[u8]) -> Result<Document, LoadError> {
     let mut doc = loaded.document;
     // 4-Axis Rotary Machining's strategies have toolpaths of their own now
     crate::rotary_upgrade::upgrade(&mut doc);
-    Ok(doc)
+    // formulas written before they took units, in today's language
+    let renamed = crate::formula_upgrade::upgrade(&mut doc);
+    Ok((doc, renamed))
 }
 
 /// [`load_job`], with the settings in the file this build does not know (a newer version
 /// added them), by their place in the document (`job.glitter`). They are not kept: saving
-/// the job from this build leaves them out.
-pub fn load_job_noting(bytes: &[u8]) -> Result<(Document, Vec<String>), LoadError> {
-    let doc = load_job(bytes)?;
+/// the job from this build leaves them out. And the document variables renamed as it opened,
+/// each as it was and as it is now.
+#[expect(
+    clippy::type_complexity,
+    reason = "the job, and two lists of what opening it did"
+)]
+pub fn load_job_noting(
+    bytes: &[u8],
+) -> Result<(Document, Vec<String>, Vec<(String, String)>), LoadError> {
+    let (doc, renamed) = load_upgraded(bytes)?;
     let mut unknown = Vec::new();
     let mut reader = serde_json::Deserializer::from_slice(bytes);
     let _ = serde_ignored::deserialize(&mut reader, |path| {
@@ -334,5 +349,5 @@ pub fn load_job_noting(bytes: &[u8]) -> Result<(Document, Vec<String>), LoadErro
         }
     })
     .map(|loaded: Loaded| loaded.document);
-    Ok((doc, unknown))
+    Ok((doc, unknown, renamed))
 }

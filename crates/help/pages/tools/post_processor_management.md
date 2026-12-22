@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-05
+reviewed: 2026-12-17
 see-also: save_toolpaths, check_tool_changer, job_setup, rotary_firmware
 ---
 
@@ -12,33 +12,50 @@ the top of **Machine ▸ Post-Processor Management** narrow the list to the ones
 
 ![Post-Processor Management, filtered to millimetre posts with arcs or straight lines](pictures/post_processor_management/filters.png)
 
-1. Open **Machine ▸ Post-Processor Management**. The filters start from your machine: its
-   units (**mm** or **inch**), **Arcs** and **Straight** ticked, and **Rotary (A)** ticked only
-   if the machine has a 4th axis.
+1. Open **Machine ▸ Post-Processor Management**. The list shows only the posts that fit your
+   machine: those for its controller (its **Firmware** in Machine Configuration) and its
+   **Fourth axis**. The line beside the search box says which, such as "GRBL / grblHAL posts,
+   Knife (C)". A machine with no 4th axis sees flat posts; a **Rotary (A)** machine sees flat
+   and rotary posts, so it can still save flat jobs; a **Knife (C)** machine sees its Knife C
+   posts, which cut flat work too. Posts you installed whose controller PowerWhittle can't tell
+   always show. The units (**mm** or **inch**) start from your machine, with **Arcs** and
+   **Straight** ticked.
+
+   For an unusual setup, tick **Show all posts** under the list: the controller choice and the
+   **Rotary (A)** and **Knife (C)** filters come back, to pick by hand. A post for another
+   controller can stop your machine part-way through a job, so leave it off unless you know you
+   need it. If the list is empty, tick more filters or **Show all posts**, or check the
+   machine's **Firmware** and **Fourth axis**.
 2. Tick or untick the filters. A post shows when its units **and** its moves are ticked:
    - **mm** / **inch**: the units the G-code is written in. Use the units your controller is
      set to.
    - **Arcs**: curves written as arcs (G2 / G3). Smaller files and smoother curves. Pick these
      if your controller does arcs (grbl, grblHAL, FluidNC and Mach3 all do).
    - **Straight**: lines only (G1), for controllers that can't do arcs.
-   - **Rotary (A)**: for a 4th axis. The side that goes round the cylinder is written as A, in
+   - **Rotary (A)** (with **Show all posts**): for a 4th axis. The side that goes round the cylinder is written as A, in
      degrees. These posts are named **Rotary A, cylinder along X** (or **Y**): pick the one
      that matches which way the rotary lies on your bed. **G93** at a name's end means its
      feeds are in inverse time. Standard GRBL has no A axis, so GRBL's rotary posts are named
      **grblHAL** (see [The 4th axis and your firmware](help:rotary_firmware)).
-3. Pick your controller in **Any controller** to see only its posts, or type part of a name
+   - **Knife (C)** (with **Show all posts**): for a tangential knife turned by a knife axis. C is written in degrees.
+     These posts are named **Knife C Arcs** or **Knife C Straight**; they show on a machine whose
+     Fourth axis is Knife (C). Standard GRBL has no C axis, so there are
+     none for it (see [Drag Knife](help:drag_knife_toolpath)).
+3. With **Show all posts**, pick a controller in **Any controller** to see only its posts. Or type part of a name
    in **Search posts…**.
 4. The posts are grouped: **Installed by you** first, then PowerWhittle's own under their
    controller. Hover a post to read what it is for.
 5. Click a post and press **Select** to make it the one your machine saves toolpaths through.
 
-If nothing is left, the list says so: tick more filters, or press **Show All**. The filters
+If nothing is left, the list says so and how to see more: tick more filters or **Show all
+posts** (with no machine, press **Show All**). The filters
 start afresh each time the window opens.
 
-![The same window with only Rotary (A) ticked and GRBL / grblHAL picked](pictures/post_processor_management/rotary.png)
+![The same window with Show all posts ticked, then only Rotary (A) ticked and GRBL / grblHAL picked](pictures/post_processor_management/rotary.png)
 
 The same filters sit at the top of **Add a post-processor** in **Machine ▸ Machine
-Configuration**, so you can find a post to add to a machine the same way.
+Configuration**, so you can find a post to add to a machine the same way: only the posts that
+fit it, unless you tick **Show all posts**.
 
 ## A post from somewhere else
 

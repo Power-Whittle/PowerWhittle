@@ -118,6 +118,8 @@ pub struct Manager {
     /// The tool each of the open job's toolpaths cuts with, one name per toolpath: Delete
     /// says how many of them cut with the tools it would take.
     pub job_tools: Vec<String>,
+    /// The open job's units: a bit added reads in them, a 1/4 in bit in an inch job.
+    pub job_units: Units,
     /// Where the tree was last drawn: a question showing never moves it.
     #[cfg(test)]
     tree_rect: egui::Rect,
@@ -276,7 +278,9 @@ fn tool_type(ui: &mut egui::Ui, tool: &mut Tool) {
                     make_tapered_ball(tool);
                 }
             }
-        });
+        })
+        .response
+        .accessible_name(powerwhittle_i18n::t!("Bit Type"));
 }
 
 /// Makes the tool a tapered ball nose, keeping its taper and shank when it has them, else a
@@ -337,6 +341,7 @@ impl Manager {
             saved_changer: None,
             closing: false,
             job_tools: vec![],
+            job_units: Units::Mm,
             #[cfg(test)]
             tree_rect: egui::Rect::NOTHING,
         }
@@ -712,7 +717,8 @@ impl Manager {
             egui::TextEdit::singleline(&mut self.search)
                 .hint_text(powerwhittle_i18n::t!("Search bit names"))
                 .desired_width(f32::INFINITY),
-        );
+        )
+        .accessible_name(powerwhittle_i18n::t!("Search bit names"));
         if self.search.trim().is_empty() {
             let all = tree::groups(&self.draft);
             ui.strong(powerwhittle_i18n::t!("My Bits"))
@@ -1120,7 +1126,13 @@ impl Manager {
         let group = group.to_owned();
         match action {
             TreeAction::NewTool => {
-                self.pick = Some(Pick::Tool(tree::add_tool(&mut self.draft, &group)));
+                let i = tree::add_tool(&mut self.draft, &group);
+                // in an inch job, a 1/4 in bit read in inches (#998)
+                if self.job_units == Units::Inch {
+                    let tool = &mut self.draft.tools[i];
+                    (tool.units, tool.diameter, tool.pass_depth) = (Units::Inch, 6.35, 3.175);
+                }
+                self.pick = Some(Pick::Tool(i));
             }
             TreeAction::NewGroup => {
                 self.pick = Some(Pick::Group(tree::add_group(&mut self.draft, &group)));
@@ -1254,7 +1266,9 @@ impl Manager {
                             ui.selectable_value(active, m.name.clone(), &m.name);
                         }
                     }
-                });
+                })
+                .response
+                .accessible_name(powerwhittle_i18n::t!("Material"));
             if ui
                 .button(powerwhittle_i18n::t!("Materials Library…"))
                 .on_hover_hint(powerwhittle_i18n::t!(
@@ -1269,7 +1283,8 @@ impl Manager {
             ui.add(
                 egui::TextEdit::singleline(&mut self.new_material)
                     .hint_text(powerwhittle_i18n::t!("New material")),
-            );
+            )
+            .accessible_name(powerwhittle_i18n::t!("New material"));
             let typed = !self.new_material.trim().is_empty();
             if ui
                 .add_enabled(

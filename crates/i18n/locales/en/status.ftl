@@ -75,6 +75,10 @@ status-cancelled = { $tool } cancelled
 status-nothing-saved-job-changed = Nothing saved: the job changed while saving. Save again, so the checks before cutting look at it as it is now
 status-toolpaths-not-sent = Toolpaths not sent
 status-toolpaths-not-saved = Toolpaths not saved
+status-previewing-one = Previewing { $name }
+status-previewing-many = Previewing { $count } toolpaths
+status-previewed-one = Previewed { $name }
+status-previewed-many = Previewed { $count } toolpaths
 
 ## Selecting and snapping
 # $kind: what it snapped to, such as midpoint.

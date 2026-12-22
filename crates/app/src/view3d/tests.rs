@@ -1339,3 +1339,45 @@ fn a_picked_outline_round_the_whole_job_lies_level_on_a_flat_floor() {
         assert!((pair[1] - pair[0]).truncate().length() <= m.cell + 1e-9);
     }
 }
+
+#[test]
+fn a_knife_blade_stands_on_its_point_with_its_edge_leading_the_way_it_faces() {
+    // facing +Y: flat across X, the edge out ahead in +Y, nothing behind the point
+    let corners = blade_corners(90.0);
+    for c in &corners {
+        assert!(c.x.abs() <= BLADE_THICKNESS / 2.0 + 1e-9, "flat: {c}");
+        assert!(c.y >= -1e-9, "nothing behind the point: {c}");
+        assert!(c.z >= -1e-9, "nothing below the point: {c}");
+    }
+    let lowest: Vec<&DVec3> = corners.iter().filter(|c| c.z.abs() < 1e-9).collect();
+    assert!(
+        !lowest.is_empty() && lowest.iter().all(|c| c.y.abs() < 1e-9),
+        "the point is at the tip: {lowest:?}"
+    );
+    let [point, edge_top] = blade_edge(90.0);
+    assert!(point.length() < 1e-9, "the edge starts at the point");
+    assert!(
+        edge_top.y > 1.0 && edge_top.z > 1.0,
+        "and runs up and ahead: {edge_top}"
+    );
+    // turned to face +X, it leads in +X
+    let [_, ahead] = blade_edge(0.0);
+    assert!(ahead.x > 1.0 && ahead.y.abs() < 1e-9, "{ahead}");
+    // turned on past a whole turn it faces the same way
+    let [_, again] = blade_edge(360.0);
+    assert!(again.distance(ahead) < 1e-9, "{again} {ahead}");
+}
+
+#[test]
+#[expect(clippy::cast_possible_truncation, reason = "small test coordinates")]
+fn a_knife_blade_is_drawn_as_one_outline_round_all_its_corners() {
+    let side = |p: DVec3| Pos2::new(p.y as f32, -p.z as f32);
+    let outline = blade_outline(side, DVec3::ZERO, 90.0);
+    assert!(outline.len() >= 4, "{outline:?}");
+    // seen from the side, it reaches from the point forward to the edge's top
+    let ahead = outline.iter().map(|p| p.x).fold(f32::MIN, f32::max);
+    assert!(
+        (f64::from(ahead) - blade_edge(90.0)[1].y).abs() < 1e-3,
+        "{outline:?}"
+    );
+}

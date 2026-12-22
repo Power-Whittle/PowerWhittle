@@ -7,31 +7,31 @@
 pub const HINTS: &[(&str, &str)] = &[
     (
         "align_left",
-        "Align Left: moves the selected objects sideways so their left edges line up with the selection's left edge",
+        "Align Left: moves the selected objects sideways so their left edges line up with the one picked last, which stays put",
     ),
     (
         "align_right",
-        "Align Right: moves the selected objects sideways so their right edges line up with the selection's right edge",
+        "Align Right: moves the selected objects sideways so their right edges line up with the one picked last, which stays put",
     ),
     (
         "align_top",
-        "Align Top: moves the selected objects up or down so their top edges line up with the selection's top",
+        "Align Top: moves the selected objects up or down so their tops line up with the one picked last, which stays put",
     ),
     (
         "align_bottom",
-        "Align Bottom: moves the selected objects up or down so their bottom edges line up with the selection's bottom",
+        "Align Bottom: moves the selected objects up or down so their bottoms line up with the one picked last, which stays put",
     ),
     (
         "center_horizontally",
-        "Center Horizontally: moves the selected objects sideways so their centres line up on one vertical line. A group, like a word of text, moves as one piece",
+        "Center Horizontally: moves the selected objects sideways so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center_vertically",
-        "Center Vertically: moves the selected objects up or down so their centres line up on one horizontal line. A group, like a word of text, moves as one piece",
+        "Center Vertically: moves the selected objects up or down so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center",
-        "Center: moves the selected objects so their centres all sit on one point, the middle of the selection. A group, like a word of text, moves as one piece",
+        "Center: moves the selected objects onto the centre of the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center_horizontally_in_material",
@@ -345,6 +345,10 @@ pub const HINTS: &[(&str, &str)] = &[
     (
         "gadget_hole_pattern",
         "Hole Pattern: draws circles spaced evenly round a circle in the middle of the job, for bolt circles and clock faces",
+    ),
+    (
+        "gadget_monogram",
+        "Monogram: raises the selected text and the ornaments round it as one 3D piece, with a gap cleared round each letter",
     ),
 ];
 

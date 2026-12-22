@@ -5,6 +5,7 @@ use powerwhittle_core::document::Units;
 mod choice_pictures;
 mod columns;
 mod letters;
+mod off_the_form;
 
 fn schema(id: &str) -> Value {
     registry().get(id).unwrap().schema()

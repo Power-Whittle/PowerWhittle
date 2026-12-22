@@ -1390,3 +1390,22 @@ fn a_2d_picture_leaves_the_2d_view_zoomed_as_it_was() {
     let back = h.app.camera.expect("zoomed as before");
     assert_eq!((back.origin, back.scale), (zoomed.origin, zoomed.scale));
 }
+
+#[test]
+fn replies_name_the_units_the_settings_were_read_in() {
+    // #1011: inch values sent to an inch job were read as mm without a word
+    let (mut h, at) = switched_on();
+    let (status, made) = call(
+        &mut h,
+        at,
+        "POST",
+        "job/new",
+        Some(json!({ "settings": { "size": { "units": "Inch" } }, "discard": true })),
+    );
+    assert_eq!(status, 200, "{made}");
+    assert_eq!(made["settings_units"], "mm", "{made}");
+    let circle = json!({ "command": "draw_circle", "params": { "radius": 10 } });
+    let (status, drawn) = call(&mut h, at, "POST", "run", Some(circle));
+    assert_eq!(status, 200, "{drawn}");
+    assert_eq!(drawn["settings_units"], "mm", "{drawn}");
+}

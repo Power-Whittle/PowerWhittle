@@ -676,3 +676,22 @@ fn a_low_palette_groups_list_opens_beside_it_and_stays_while_the_pointer_goes_ov
         assert_eq!(h.open_canvas_group(), Some(group), "still open at {at:?}");
     }
 }
+
+#[test]
+fn the_2d_preview_buttons_start_clear_of_the_modeling_bar() {
+    // #1036: they were drawn under the top of the left column, only a sliver showing
+    let mut h = canvas();
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let bar = palette(&h);
+    let buttons = h.buttons();
+    for name in ["Draw 2D Toolpath Previews", "Make 2D Previews Solid"] {
+        let Some((_, rect)) = buttons.iter().find(|(n, _)| n == name) else {
+            panic!("the {name} button: {buttons:?}");
+        };
+        assert!(
+            !rect.intersects(bar),
+            "{name} at {rect:?} is under the modeling bar at {bar:?}"
+        );
+    }
+}

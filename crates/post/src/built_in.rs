@@ -1,7 +1,7 @@
 // PowerWhittle's own posts: add a new one here by hand.
 
 /// PowerWhittle's own posts, as (file name, text): provided, not edited (customise a copy).
-pub const BUILT_IN: [(&str, &str); 37] = [
+pub const BUILT_IN: [(&str, &str); 49] = [
     (
         "fluidnc_atc_mm.pp",
         include_str!("../posts/fluidnc_atc_mm.pp"),
@@ -146,5 +146,53 @@ pub const BUILT_IN: [(&str, &str); 37] = [
     (
         "fluidnc_atc_wrap_x_a_g93_inch.pp",
         include_str!("../posts/fluidnc_atc_wrap_x_a_g93_inch.pp"),
+    ),
+    (
+        "grblhal_knife_c_arcs_mm.pp",
+        include_str!("../posts/grblhal_knife_c_arcs_mm.pp"),
+    ),
+    (
+        "grblhal_knife_c_straight_mm.pp",
+        include_str!("../posts/grblhal_knife_c_straight_mm.pp"),
+    ),
+    (
+        "grblhal_knife_c_arcs_inch.pp",
+        include_str!("../posts/grblhal_knife_c_arcs_inch.pp"),
+    ),
+    (
+        "grblhal_knife_c_straight_inch.pp",
+        include_str!("../posts/grblhal_knife_c_straight_inch.pp"),
+    ),
+    (
+        "fluidnc_atc_knife_c_arcs_mm.pp",
+        include_str!("../posts/fluidnc_atc_knife_c_arcs_mm.pp"),
+    ),
+    (
+        "fluidnc_atc_knife_c_straight_mm.pp",
+        include_str!("../posts/fluidnc_atc_knife_c_straight_mm.pp"),
+    ),
+    (
+        "fluidnc_atc_knife_c_arcs_inch.pp",
+        include_str!("../posts/fluidnc_atc_knife_c_arcs_inch.pp"),
+    ),
+    (
+        "fluidnc_atc_knife_c_straight_inch.pp",
+        include_str!("../posts/fluidnc_atc_knife_c_straight_inch.pp"),
+    ),
+    (
+        "mach3_knife_c_arcs_mm.pp",
+        include_str!("../posts/mach3_knife_c_arcs_mm.pp"),
+    ),
+    (
+        "mach3_knife_c_straight_mm.pp",
+        include_str!("../posts/mach3_knife_c_straight_mm.pp"),
+    ),
+    (
+        "mach3_knife_c_arcs_inch.pp",
+        include_str!("../posts/mach3_knife_c_arcs_inch.pp"),
+    ),
+    (
+        "mach3_knife_c_straight_inch.pp",
+        include_str!("../posts/mach3_knife_c_straight_inch.pp"),
     ),
 ];

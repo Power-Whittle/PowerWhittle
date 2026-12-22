@@ -1,4 +1,5 @@
-//! Align Objects: the selected vectors lined up on an edge or the centre of the selection, or
+//! Align Objects: the selected vectors lined up on an edge or the centre of the shape marked 1
+//! (else the one picked last), which stays put; or
 //! centred in the material. Ten commands that differ only in where each item moves to; a
 //! group (a word of text, say) moves as one piece.
 
@@ -27,7 +28,7 @@ impl Command for AlignLeft {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| Point::new(sel.min.x - path.min.x, 0.0))
+        Change::align_to_reference(doc, |path, sel| Point::new(sel.min.x - path.min.x, 0.0))
     }
 }
 
@@ -42,7 +43,7 @@ impl Command for AlignRight {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| Point::new(sel.max.x - path.max.x, 0.0))
+        Change::align_to_reference(doc, |path, sel| Point::new(sel.max.x - path.max.x, 0.0))
     }
 }
 
@@ -57,7 +58,7 @@ impl Command for AlignTop {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| Point::new(0.0, sel.max.y - path.max.y))
+        Change::align_to_reference(doc, |path, sel| Point::new(0.0, sel.max.y - path.max.y))
     }
 }
 
@@ -72,7 +73,7 @@ impl Command for AlignBottom {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| Point::new(0.0, sel.min.y - path.min.y))
+        Change::align_to_reference(doc, |path, sel| Point::new(0.0, sel.min.y - path.min.y))
     }
 }
 
@@ -91,7 +92,7 @@ impl Command for CenterHorizontally {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| {
+        Change::align_to_reference(doc, |path, sel| {
             Point::new(sel.center().x - path.center().x, 0.0)
         })
     }
@@ -112,7 +113,7 @@ impl Command for CenterVertically {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        Change::align_selected(doc, |path, sel| {
+        Change::align_to_reference(doc, |path, sel| {
             Point::new(0.0, sel.center().y - path.center().y)
         })
     }
@@ -229,8 +230,8 @@ mod tests {
         powerwhittle_core::contract_tests!(AlignLeft);
 
         #[test]
-        fn every_left_edge_meets_the_selection_s() {
-            assert!(every_bounds::<AlignLeft>(|b| (b.min.x - 10.0).abs() < 1e-9));
+        fn every_left_edge_meets_the_last_picked_s() {
+            assert!(every_bounds::<AlignLeft>(|b| (b.min.x - 175.0).abs() < 1e-9));
         }
     }
 
@@ -239,7 +240,7 @@ mod tests {
         powerwhittle_core::contract_tests!(AlignRight);
 
         #[test]
-        fn every_right_edge_meets_the_selection_s() {
+        fn every_right_edge_meets_the_last_picked_s() {
             assert!(every_bounds::<AlignRight>(
                 |b| (b.max.x - 225.0).abs() < 1e-9
             ));
@@ -251,7 +252,7 @@ mod tests {
         powerwhittle_core::contract_tests!(AlignTop);
 
         #[test]
-        fn every_top_edge_meets_the_selection_s() {
+        fn every_top_edge_meets_the_last_picked_s() {
             assert!(every_bounds::<AlignTop>(|b| (b.max.y - 125.0).abs() < 1e-9));
         }
     }
@@ -261,9 +262,9 @@ mod tests {
         powerwhittle_core::contract_tests!(AlignBottom);
 
         #[test]
-        fn every_bottom_edge_meets_the_selection_s() {
+        fn every_bottom_edge_meets_the_last_picked_s() {
             assert!(every_bounds::<AlignBottom>(
-                |b| (b.min.y - 10.0).abs() < 1e-9
+                |b| (b.min.y - 75.0).abs() < 1e-9
             ));
         }
     }
@@ -275,7 +276,7 @@ mod tests {
         #[test]
         fn every_centre_lines_up_vertically() {
             assert!(every_bounds::<CenterHorizontally>(|b| {
-                (b.center().x - 117.5).abs() < 1e-9
+                (b.center().x - 200.0).abs() < 1e-9
             }));
         }
     }
@@ -287,7 +288,7 @@ mod tests {
         #[test]
         fn every_centre_lines_up_horizontally() {
             assert!(every_bounds::<CenterVertically>(|b| {
-                (b.center().y - 67.5).abs() < 1e-9
+                (b.center().y - 100.0).abs() < 1e-9
             }));
         }
     }
@@ -297,10 +298,43 @@ mod tests {
         powerwhittle_core::contract_tests!(Center);
 
         #[test]
-        fn every_centre_meets_the_selection_s() {
+        fn every_centre_meets_the_last_picked_s() {
             assert!(every_bounds::<Center>(|b| {
-                (b.center() - Point::new(117.5, 67.5)).length() < 1e-9
+                (b.center() - Point::new(200.0, 100.0)).length() < 1e-9
             }));
+        }
+
+        #[test]
+        fn the_last_picked_stays_put() {
+            // #1018: centring an arc on a circle moved the circle
+            let before = sample_document();
+            let last = before.selection.last().unwrap();
+            let done = after::<Center>(&NoParams {});
+            assert_eq!(done.vectors[&last], before.vectors[&last]);
+        }
+
+        #[test]
+        fn a_marked_shape_is_lined_up_on_in_place_of_the_last_picked() {
+            let mut doc = sample_document();
+            let first = *doc.selection.iter().next().unwrap();
+            doc.selection.toggle_mark(first);
+            run_on::<Center>(&mut doc, &NoParams {});
+            assert!(
+                doc.vectors
+                    .values()
+                    .all(|p| (p.bounds().center() - Point::new(20.0, 20.0)).length() < 1e-9)
+            );
+        }
+
+        #[test]
+        fn one_shape_has_nothing_to_line_up_on() {
+            let mut doc = sample_document();
+            let last = doc.selection.last().unwrap();
+            doc.selection.retain(|id| *id == last);
+            let Err(CommandError::Failed(why)) = Center::run(&doc, &NoParams {}) else {
+                panic!("refused")
+            };
+            assert!(why.contains("Center in Material"), "{why}");
         }
     }
 

@@ -482,7 +482,9 @@ fn spoilboard(doc: &Document, toolpath: &Toolpath, limits: &Limits, found: &mut 
                 format!(
                     "{name} cuts {} below the material, deeper into the spoilboard than the {} \
                      {} allows, and could cut into the bed. Check the material thickness in \
-                     Job Setup and the toolpath's cut depth",
+                     Job Setup and the toolpath's cut depth. If it is on purpose (such as \
+                     dowel holes to flip a two-sided job), raise Allowed into spoilboard in \
+                     Machine Configuration, Protect the Machine, to at least that depth",
                     units.length(below, 1),
                     units.length(protect.spoilboard_depth, 1),
                     machine_name(limits),
@@ -1379,7 +1381,10 @@ fn cut_in_order(
             continue;
         }
         flush(material, &mut batch, &mut cut);
-        let into = material.overcut_near(tool, a, b, &peaks, clear);
+        // below the underside is the spoilboard, which the Spoilboard check speaks for: a
+        // bit lifting out of its own cut into it is measured from the underside (#1081)
+        let floor = |p: DVec3| DVec3::new(p.x, p.y, p.z.max(material.bottom));
+        let into = material.overcut_near(tool, floor(a), floor(b), &peaks, clear);
         if into > CRASH {
             cut.crashes += 1;
             if cut.worst.is_none_or(|(deepest, _)| into > deepest) {

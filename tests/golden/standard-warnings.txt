@@ -1,0 +1,13 @@
+AirCutting, Warning: Cuts only air
+Bed, Damage: the job
+Collisions, MustAsk: Deeper than the flutes reach
+Collisions, MustAsk: Into the spoilboard
+Drilling, Warning: A drill moved sideways
+KeepOut, Damage: Under a clamp
+LooseParts, Warning: Cut free with no tabs
+MachineSpeeds, Warning: Faster than the machine
+Reach, Warning: Past the end of the flutes
+SpindleRange, Warning: Faster than the machine
+Spoilboard, Damage: Into the spoilboard
+ZTravel, Damage: the job
+Zeroing, Warning: the job

@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/modules", "crates/help", "crates/i18n", "crates/core", "crates/scripting", "crates/post", "crates/vtdb", "crates/tool-database", "crates/bug-report", "crates/window-owner", "crates/priority", "crates/env", "crates/build-name", "crates/updater", "crates/machines", "crates/rotary", "crates/rotary-carving", "crates/depth-addon", "crates/border-tile", "crates/web-api", "crates/content-pack", "crates/backup", "crates/packs/*", "crates/commands/*", "crates/formats/*"]
+members = ["crates/app", "crates/modules", "crates/help", "crates/i18n", "crates/core", "crates/scripting", "crates/post", "crates/vtdb", "crates/tool-database", "crates/bug-report", "crates/window-owner", "crates/priority", "crates/env", "crates/build-name", "crates/updater", "crates/machines", "crates/rotary", "crates/rotary-carving", "crates/depth-addon", "crates/border-tile", "crates/web-api", "crates/content-pack", "crates/backup", "crates/final-render", "crates/packs/*", "crates/commands/*", "crates/formats/*"]
 
 [workspace.package]
-version = "3.0.0"
+version = "5.0.0"
 edition = "2024"
 license-file = "LICENSE"
 # Nothing here goes to crates.io; it also tells cargo-deny these are our own crates
@@ -13,6 +13,8 @@ publish = false
 powerwhittle-core = { path = "crates/core" }
 powerwhittle-env = { path = "crates/env" }
 powerwhittle-build-name = { path = "crates/build-name" }
+# property tests: random shapes aimed at the cases hand-picked ones miss
+proptest = { version = "1.12", default-features = false, features = ["std"] }
 powerwhittle-border-tile = { path = "crates/border-tile" }
 powerwhittle-rotary = { path = "crates/rotary" }
 powerwhittle-rotary-carving = { path = "crates/rotary-carving" }

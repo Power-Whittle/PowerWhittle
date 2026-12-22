@@ -607,6 +607,37 @@ impl Change {
         })
     }
 
+    /// Moves each selected object (a group counts as one) by `offset(its bounds, the
+    /// reference's bounds)`: the reference is the shape marked 1, else the one picked last,
+    /// and it stays put (#1018). Align and Center are one call each to this.
+    pub fn align_to_reference(
+        doc: &Document,
+        offset: impl Fn(Rect, Rect) -> Point,
+    ) -> Result<Self, CommandError> {
+        let items = doc.selected_items(false);
+        let reference = doc.selection.references(1, crate::selection::End::Last);
+        let Some(anchor) = items
+            .iter()
+            .find(|item| reference.iter().any(|id| item.contains(id)))
+        else {
+            // only 3D model parts picked: they line up on their box together, as before
+            return Self::align_selected(doc, offset);
+        };
+        if items.len() + doc.selected_components.len() < 2 {
+            return Err(CommandError::Failed(
+                "pick the shapes to move, then last the shape to line them up on. To centre \
+                 one shape on the sheet, use Center in Material"
+                    .into(),
+            ));
+        }
+        let to = anchor
+            .iter()
+            .map(|id| doc.vectors[id].bounds())
+            .reduce(Rect::union)
+            .ok_or(CommandError::NothingSelected)?;
+        Self::transform_selected(doc, |bounds| DAffine2::from_translation(offset(bounds, to)))
+    }
+
     /// Spaces the selected objects (a group counts as one) evenly along x (or y when `vertical`) in `sequence`: the
     /// outermost stay put; or with `inside_last`, the last one picked stays and the others
     /// are spread inside it, the same gap at its edges as between them.

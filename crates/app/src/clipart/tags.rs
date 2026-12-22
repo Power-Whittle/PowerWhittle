@@ -14,12 +14,29 @@ pub const DEPTH_MAP: &str = "depth map";
 const FAVOURITE: &str = "\u{1}favourite";
 
 impl Index {
-    /// `file`'s tags, in order.
+    /// `file`'s tags, in order; then those its set archive gives it, if it is in one.
     pub fn tags_of(&self, file: &Path) -> impl Iterator<Item = &str> {
+        let fixed = (!self.fixed.is_empty())
+            .then(|| self.fixed.get(&super::network::kept(file)))
+            .flatten();
+        self.own_tags_of(file)
+            .chain(fixed.into_iter().flatten().map(String::as_str))
+    }
+
+    /// The tags given to `file` by hand (or kept from suggestions), in order.
+    fn own_tags_of(&self, file: &Path) -> impl Iterator<Item = &str> {
         (self.tags(file).into_iter().flatten())
             .map(String::as_str)
             // favourites and My Folders are kept as tags too, never shown as one
             .filter(|t| !t.starts_with('\u{1}'))
+    }
+
+    /// The tags set archives' manifests give the models in them, by each model's path:
+    /// shown and searched with their own, never saved.
+    pub fn set_fixed(&mut self, fixed: impl IntoIterator<Item = (PathBuf, Vec<String>)>) {
+        self.fixed = (fixed.into_iter())
+            .map(|(f, tags)| (super::network::kept(&f), tags))
+            .collect();
     }
 
     /// Whether `file` is a favourite.
@@ -43,11 +60,12 @@ impl Index {
         self.save()
     }
 
-    /// The tags any of `files` has, in order, once each.
+    /// The tags any of `files` has been given (not those of a set archive, which can't be
+    /// taken off), in order, once each.
     pub fn tags_of_all(&self, files: &[PathBuf]) -> BTreeSet<String> {
         files
             .iter()
-            .flat_map(|f| self.tags_of(f))
+            .flat_map(|f| self.own_tags_of(f))
             .map(str::to_owned)
             .collect()
     }

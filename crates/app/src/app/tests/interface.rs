@@ -336,12 +336,13 @@ fn menu_items_that_reuse_existing_tools() {
 /// save-changes question (the smoke test's job has unsaved work), the file manager and
 /// quitting. Running one in a test puts a real window on the desktop.
 fn needs_a_person(h: &Harness, id: &str) -> bool {
-    const ASKS: [&str; 31] = [
+    const ASKS: [&str; 32] = [
         "save_shaded_image",
         "import_toolpaths_file",
         // opens the browser
         "print_job_sheet",
         "add_clipart_folder",
+        "import_model_pack",
         "segment_3d_model_file",
         "new",
         "open",
@@ -644,6 +645,7 @@ fn the_log_says_what_a_command_made() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     assert_eq!(
         super::background::summary(&c.finish()),

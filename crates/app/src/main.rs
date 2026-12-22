@@ -36,12 +36,15 @@ mod display;
 mod error_messages;
 mod file_filters;
 mod files;
+mod final_render;
 mod flyout;
 mod form;
 mod form_sets;
 mod frame_rate;
 mod gadgets;
 mod generated;
+#[cfg(test)]
+mod golden_gcode;
 mod google_ai;
 mod gui;
 mod hints;
