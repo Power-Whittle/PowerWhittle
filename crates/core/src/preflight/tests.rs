@@ -1072,6 +1072,16 @@ fn a_cut_well_into_the_spoilboard_is_flagged() {
             .any(|m| m.contains("3.0 mm below the material")),
         "past the 1 mm allowed unless set: {found:?}"
     );
+    // #1034: holes meant to go into the spoilboard (dowels to flip a two-sided job) are
+    // told where to allow them, not only that the depth looks wrong
+    assert!(
+        messages(&found, Severity::Damage)
+            .iter()
+            .any(|m| m.contains("on purpose")
+                && m.contains("Allowed into spoilboard")
+                && m.contains("Protect the Machine")),
+        "{found:?}"
+    );
 }
 
 #[test]
