@@ -1379,7 +1379,10 @@ fn cut_in_order(
             continue;
         }
         flush(material, &mut batch, &mut cut);
-        let into = material.overcut_near(tool, a, b, &peaks, clear);
+        // below the underside is the spoilboard, which the Spoilboard check speaks for: a
+        // bit lifting out of its own cut into it is measured from the underside (#1081)
+        let floor = |p: DVec3| DVec3::new(p.x, p.y, p.z.max(material.bottom));
+        let into = material.overcut_near(tool, floor(a), floor(b), &peaks, clear);
         if into > CRASH {
             cut.crashes += 1;
             if cut.worst.is_none_or(|(deepest, _)| into > deepest) {
