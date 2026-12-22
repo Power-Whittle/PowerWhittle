@@ -270,6 +270,16 @@ pub(super) fn markdown(videos: Option<&crate::videos::Videos>) -> String {
              **Tell me more** opens the help page about it."
         )
     );
+    if videos.is_some_and(|v| v.places().any(|p| p.starts_with("tip:"))) {
+        let _ = write!(
+            md,
+            "\n{}\n",
+            t!(
+                "A tip marked **▶ Video** has a short video of its own: click it to watch it in \
+                 your web browser (see [Watch a video](help:finding_help))."
+            )
+        );
+    }
     let more = t!("Tell me more");
     for area in Area::ALL {
         let _ = write!(md, "\n## {}\n\n", area.heading());

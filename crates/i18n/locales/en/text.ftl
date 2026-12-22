@@ -203,6 +203,7 @@ text-preview-save-and-send-d1b063 = Preview, save and send
 text-settings-help-and-updates-5a6aa8 = Settings, help and updates
 text-cutting-safely-ac5923 = Cutting safely
 text-short-tips-for-getting-more-038b37 = Short tips for getting more out of PowerWhittle. One is shown each time PowerWhittle starts, one you have not seen yet (a few come up more often than others), until you have seen them all and they come round again; turn that off in the tip's window or in **Edit ▸ Options ▸ General**. A tip counts as seen once it is on screen, from **Next** or **Previous** too. Which you have seen is kept with your settings on this computer and goes nowhere else. The tip's window stays in front of PowerWhittle until you close it (see [Windows that open beside PowerWhittle](help:contents)). Each tip's **Tell me more** opens the help page about it.
+text-a-tip-marked-video-has-6369a9 = A tip marked **▶ Video** has a short video of its own: click it to watch it in your web browser (see [Watch a video](help:finding_help)).
 text-tell-me-more-ca75bd = Tell me more
 
 ## src/app/title_bar.rs

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-22
 see-also: find_tool, tips, getting_started, keyboard_shortcuts
 icon: view/zoom_selected.png
 ---
@@ -68,6 +68,30 @@ Each time PowerWhittle starts it shows one short tip, and **Tell Me More…** op
 that explains it. **Help ▸ Did You Know?** shows them all, one after another, and
 [Did You Know?](help:tips) lists every tip by subject. Turn the tip at startup off in
 **Edit ▸ Options ▸ General Settings**.
+
+## Watch a video
+
+Some tips and help pages have a short video showing the same thing on screen. Where one
+does, a **▶** button shows:
+
+![A tip's ▶ Watch button, beside Tell Me More, opens the video in your web browser](pictures/basics/watch_video.svg)
+
+1. In a **Did You Know?** tip, press **▶ Watch (1 min)** beside **Tell Me More…**. On a
+   help page, press **▶ Watch the video** at the right of the row along the top.
+2. The video opens on YouTube in your web browser. The tip or page stays open, to read again
+   after watching.
+
+On the [Did You Know?](help:tips) page, each tip with a video says **▶ Video**: click it to
+watch.
+
+- **Nothing opened?** PowerWhittle shows the video's link with **Copy Link**. Paste it into
+  your browser's address bar. Some computers say the browser opened when it didn't: then
+  right-click the ▶ button and pick **Copy Video Link**.
+- **No ▶ anywhere?** Not every page has a video yet; new ones are added as they are made,
+  with no update needed. PowerWhittle reads the list of videos from GitHub as it starts (see
+  [Updates](help:updates)). Watching needs an internet connection, and YouTube may be blocked
+  on some school or work networks.
+- The videos are in English, with English captions.
 
 ## Credits and the licence
 

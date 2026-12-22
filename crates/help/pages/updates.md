@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-12
+reviewed: 2026-12-22
 see-also: web_api, contents, settings, backups
 ---
 
@@ -168,5 +168,12 @@ startup check. **Help ▸ Check for Updates** still works.
 **Edit ▸ Options ▸ Updates ▸ Show announcements when PowerWhittle starts** opens the team's
 [Announcements](help:announcements) at the first start of a day they are meant for. Turning it
 off also stops PowerWhittle reading them from GitHub.
+
+**Edit ▸ Options ▸ Updates ▸ Look for new help videos** (on unless you turn it off) reads the
+list of help videos from GitHub as PowerWhittle starts, so a video made after your version
+came out still gets its **▶ Watch** button (see [Watch a video](help:finding_help)). Only the
+short list is read; no video is downloaded. The last list read is kept on this computer for
+next time. Turned off, PowerWhittle uses the list it came with and the last one it kept, and
+asks GitHub for nothing.
 
 See also: [Help Contents](help:contents)
