@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-13
+reviewed: 2026-12-22
 see-also: subtract_vectors, overlap_intersect, trim_objects
 ---
 
