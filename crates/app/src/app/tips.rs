@@ -63,6 +63,9 @@ pub(super) enum Picture {
 /// layout it offers to try, if any (not shown to someone already in that layout).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Tip {
+    /// Its permanent name, kept when it is reworded: `videos.json` names its video by it
+    /// (`tip:` and the id). Tips an add-on brings have none.
+    pub id: Option<&'static str>,
     pub area: Area,
     pub picture: Picture,
     pub text: &'static str,
@@ -137,8 +140,15 @@ fn roll() -> u64 {
 }
 
 /// A tip with a scene of its own.
-const fn scene(area: Area, picture: &'static str, text: &'static str, topic: &'static str) -> Tip {
+const fn scene(
+    id: &'static str,
+    area: Area,
+    picture: &'static str,
+    text: &'static str,
+    topic: &'static str,
+) -> Tip {
     Tip {
+        id: Some(id),
         area,
         picture: Picture::Scene(picture),
         text,
@@ -149,8 +159,9 @@ const fn scene(area: Area, picture: &'static str, text: &'static str, topic: &'s
 }
 
 /// A tip about one tool, showing its icon and opening its help.
-const fn tool(area: Area, id: &'static str, text: &'static str) -> Tip {
+const fn tool(tip: &'static str, area: Area, id: &'static str, text: &'static str) -> Tip {
     Tip {
+        id: Some(tip),
         area,
         picture: Picture::Icon(id),
         text,
@@ -161,8 +172,15 @@ const fn tool(area: Area, id: &'static str, text: &'static str) -> Tip {
 }
 
 /// A tip showing `icon` (a tool's id or an icon's path), opening help page `topic`.
-const fn icon(area: Area, icon: &'static str, text: &'static str, topic: &'static str) -> Tip {
+const fn icon(
+    id: &'static str,
+    area: Area,
+    icon: &'static str,
+    text: &'static str,
+    topic: &'static str,
+) -> Tip {
     Tip {
+        id: Some(id),
         area,
         picture: Picture::Icon(icon),
         text,
@@ -175,6 +193,7 @@ const fn icon(area: Area, icon: &'static str, text: &'static str, topic: &'stati
 /// Every tip: PowerWhittle's own, then those the installed modules bring.
 pub(super) fn tips() -> Vec<Tip> {
     let brought = crate::modules::tips().into_iter().map(|tip| Tip {
+        id: None,
         area: if tip.toolpaths {
             Area::Toolpaths
         } else {
@@ -458,12 +477,28 @@ mod tests {
 
     #[test]
     fn a_tips_key_is_its_words() {
-        let tip = scene(Area::Start, "tips/x.png", "Some words", "x");
+        let tip = scene("x", Area::Start, "tips/x.png", "Some words", "x");
         assert_eq!(tip.key(), tip.weighted(3).key());
-        let reworded = scene(Area::Start, "tips/x.png", "Other words", "x");
+        let reworded = scene("x", Area::Start, "tips/x.png", "Other words", "x");
         assert_ne!(tip.key(), reworded.key());
         // the same on every computer and version: FNV-1a of "a"
-        assert_eq!(scene(Area::Start, "", "a", "").key(), 0xaf63_dc4c_8601_ec8c);
+        assert_eq!(
+            scene("a", Area::Start, "", "a", "").key(),
+            0xaf63_dc4c_8601_ec8c
+        );
+    }
+
+    #[test]
+    fn every_tip_has_its_own_id_that_can_name_a_video() {
+        let mut ids = std::collections::BTreeSet::new();
+        for tip in TIPS.iter() {
+            let id = tip.id.expect("every built-in tip has an id");
+            assert!(
+                crate::videos::is_place(&format!("tip:{id}")),
+                "{id:?}: lower-case letters, digits and _ only"
+            );
+            assert!(ids.insert(id), "two tips are called {id:?}");
+        }
     }
 
     #[test]

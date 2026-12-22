@@ -142,7 +142,7 @@ fn every_tip_says_something_and_its_more_is_a_help_page() {
     let h = Harness::new();
     let topics = h.all_help_topics();
     let mut seen = std::collections::HashSet::new();
-    for tip in super::tips::TIPS {
+    for tip in super::tips::TIPS.iter() {
         assert!(tip.text.split_whitespace().count() >= 10, "{}", tip.text);
         assert!(seen.insert(tip.text), "said twice: {}", tip.text);
         assert!(
@@ -195,7 +195,7 @@ fn the_tips_page_sorts_them_by_subject_and_links_each_to_its_help() {
             .unwrap_or_else(|| panic!("{heading:?} missing, or out of order"));
         at += found + heading.len();
     }
-    for tip in super::tips::TIPS {
+    for tip in super::tips::TIPS.iter() {
         let line = format!("- {} [Tell me more](help:{})", tip.text, tip.topic);
         assert!(page.contains(&line), "not listed with its link: {line}");
     }
@@ -208,7 +208,7 @@ fn every_tip_has_an_illustration_of_its_own_or_its_tools_icon() {
     let icons = icon_set();
     let mut seen = std::collections::HashSet::new();
     let mut missing = vec![];
-    for tip in super::tips::TIPS {
+    for tip in super::tips::TIPS.iter() {
         match tip.picture {
             Picture::Scene(picture) => {
                 assert!(

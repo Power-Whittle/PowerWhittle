@@ -1,13 +1,20 @@
-//! Every tip's words, in the order startup shows them.
+//! Every tip's words, in the order startup shows them. Each tip's first word is its id, which
+//! never changes once given, even when the tip is reworded: `videos.json` names its video by it.
 
 use super::{Area, Tip, icon, scene, tool};
-use crate::options::WindowLayout;
+use std::sync::LazyLock;
+mod later;
 
 /// Every tip, in the order startup shows them: the first few are what a beginner needs on day
 /// one, the rest make the work quicker, safer or easier to find. Each is true of PowerWhittle as
 /// it is: check a tip whenever the tool it names changes.
-pub(in super::super) const TIPS: &[Tip] = &[
+pub(in super::super) static TIPS: LazyLock<Vec<Tip>> =
+    LazyLock::new(|| [FIRST, later::LATER].concat());
+
+/// The first half of [`TIPS`] (split in two to keep each file short).
+const FIRST: &[Tip] = &[
     scene(
+        "sample_project",
         Area::Start,
         "tips/sample_project.svg",
         "New to PowerWhittle? On the blank sheet it opens with, **Try a sample project** opens a \
@@ -16,6 +23,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "getting_started",
     ),
     scene(
+        "f1_help",
         Area::Start,
         "tips/f1_help.svg",
         "Press **F1** with a tool's settings open to read the help for that tool. With nothing \
@@ -23,6 +31,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "finding_help",
     ),
     scene(
+        "hover_note",
         Area::Start,
         "tips/hover_note.svg",
         "Not sure what a setting means? Hover the pointer over its name for a short note about \
@@ -30,6 +39,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "finding_help",
     ),
     scene(
+        "tool_list",
         Area::Start,
         "tips/tool_list.svg",
         "The **?** at the top of the Design and Toolpaths pages lists every tool on that page, \
@@ -37,6 +47,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "design",
     ),
     scene(
+        "design_then_toolpaths",
         Area::Start,
         "tips/design_then_toolpaths.svg",
         "PowerWhittle works in two steps. **Design** is where you draw what you want. \
@@ -44,6 +55,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "getting_started",
     ),
     scene(
+        "preview_cut",
         Area::Start,
         "tips/preview_cut.svg",
         "Always **Preview** a toolpath before you cut. It shows the bit carving the material on \
@@ -51,6 +63,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "toolpaths",
     ),
     scene(
+        "closed_shape",
         Area::Drawing,
         "tips/closed_shape.svg",
         "Most toolpaths need a **closed** shape: one whose line meets itself all the way round. \
@@ -59,6 +72,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "join_open_ends",
     ),
     scene(
+        "common_lines",
         Area::Drawing,
         "tips/common_lines.svg",
         "Lines drawn in **red** are common lines: two vectors on the same layer lying exactly \
@@ -67,6 +81,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "design",
     ),
     scene(
+        "tool_database",
         Area::Toolpaths,
         "tips/tool_database.svg",
         "Picking a bit from the **Bit Library** fills in its speeds, feeds and depth per pass \
@@ -74,6 +89,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "tool_database",
     ),
     scene(
+        "out_of_date",
         Area::Toolpaths,
         "tips/out_of_date.svg",
         "Changed a shape, or the material's thickness in Job Setup, after making its toolpath? \
@@ -82,6 +98,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "toolpaths",
     ),
     scene(
+        "number_sums",
         Area::Program,
         "tips/number_sums.svg",
         "Number fields take sums. Type **W/2** for half the material's width, or **T** for its \
@@ -89,6 +106,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "number_fields",
     ),
     scene(
+        "number_arrows",
         Area::Program,
         "tips/number_arrows.svg",
         "Every number field has small up and down arrows. Hold **Shift** while clicking them \
@@ -96,6 +114,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "number_fields",
     ),
     scene(
+        "units",
         Area::Start,
         "tips/units.svg",
         "Switching between millimetres and inches converts every measurement in the job, so \
@@ -103,6 +122,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "getting_started",
     ),
     scene(
+        "mouse_zoom",
         Area::Start,
         "tips/mouse_zoom.svg",
         "Roll the mouse wheel to zoom in and out about the pointer. Drag with the middle mouse \
@@ -110,6 +130,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_2d",
     ),
     scene(
+        "views_2d_3d",
         Area::Start,
         "tips/views_2d_3d.svg",
         "**F2** shows the 2D view and **F3** the 3D view. **F11** and **F12** switch between \
@@ -117,12 +138,14 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_2d",
     ),
     scene(
+        "esc_close",
         Area::Program,
         "tips/esc_close.svg",
         "Press **Esc** to close the open tool's settings without making anything.",
         "keyboard_shortcuts",
     ),
     scene(
+        "edit_again",
         Area::Drawing,
         "tips/edit_again.svg",
         "Select a shape and press **E** to change it in the tool that made it, with the same \
@@ -130,6 +153,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "keyboard_shortcuts",
     ),
     scene(
+        "snapping",
         Area::Drawing,
         "tips/snapping.svg",
         "Drawing snaps to the grid, guides and the ends and middles of lines. **F4** chooses \
@@ -138,6 +162,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "snapping",
     ),
     scene(
+        "undo",
         Area::Start,
         "tips/undo.svg",
         "Made a mistake? **Ctrl+Z** undoes it, as many times as you need. **Ctrl+Y** puts it \
@@ -145,6 +170,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "getting_started",
     ),
     scene(
+        "favourites",
         Area::Program,
         "tips/favourites.svg",
         "Use a tool all the time? Right-click its button ▸ **Add to Favourites**, then \
@@ -152,6 +178,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "favourites",
     ),
     scene(
+        "bigger_bits_first",
         Area::Toolpaths,
         "tips/bigger_bits_first.svg",
         "Pockets with fine detail cut much faster with **Clear with bigger bits first**: a \
@@ -160,6 +187,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "pocket_toolpath",
     ),
     scene(
+        "toolpath_time",
         Area::Cutting,
         "tips/toolpath_time.svg",
         "**Toolpath Summary**, on the Toolpaths page, says how long each toolpath takes to cut, \
@@ -167,6 +195,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "toolpath_summary",
     ),
     scene(
+        "increment_save",
         Area::Program,
         "tips/increment_save.svg",
         "**File ▸ Increment and Save** saves a new copy with the next number on its name (sign_1, \
@@ -174,6 +203,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "saving_jobs",
     ),
     scene(
+        "recovery_copy",
         Area::Program,
         "tips/recovery_copy.svg",
         "PowerWhittle keeps a recovery copy of unsaved work every 30 seconds. If the power goes \
@@ -182,12 +212,14 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "saving_jobs",
     ),
     scene(
+        "trace_bitmap",
         Area::Drawing,
         "tips/trace_bitmap.svg",
         "Have a picture or logo? **Trace Bitmap** turns it into vectors you can carve.",
         "trace_bitmap",
     ),
     scene(
+        "relief_from_photo",
         Area::Modelling,
         "tips/relief_from_photo.svg",
         "**Relief from Photo** (Modeling ▸ Shape Creation) turns a picture into a 3D shape to \
@@ -195,6 +227,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "relief_from_photo",
     ),
     scene(
+        "job_sheet",
         Area::Cutting,
         "tips/job_sheet.svg",
         "**Toolpaths ▸ Print Job Sheet** prints what the job needs at the machine: the file \
@@ -202,6 +235,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "print_job_sheet",
     ),
     scene(
+        "report_bug",
         Area::Program,
         "tips/report_bug.svg",
         "Something not working as it should? Right-click ▸ **Report a Bug Here…** sends a \
@@ -209,6 +243,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "bug_reports",
     ),
     scene(
+        "first_setup",
         Area::Program,
         "tips/first_setup.svg",
         "Got a new machine, or set it up wrong the first time? **Help ▸ Run First-Time Setup \
@@ -218,6 +253,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "first_time_setup",
     ),
     scene(
+        "keyboard",
         Area::Program,
         "tips/keyboard.svg",
         "**Help ▸ Keyboard Shortcuts** lists the key for every tool, so you can work without \
@@ -226,18 +262,21 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "keyboard_shortcuts",
     ),
     tool(
+        "draw_rectangle",
         Area::Drawing,
         "draw_rectangle",
         "**Draw Rectangle** can round or notch the corners as it draws: pick the **Corner Type** \
          and set its **Radius**, and a plaque's outline is done in one step.",
     ),
     tool(
+        "draw_rectangle_from_center",
         Area::Drawing,
         "draw_rectangle_from_center",
         "To centre a rectangle on a point, pick **Center** under **Draw from** at the top of \
          **Draw Rectangle**'s form, then drag from the middle out to a corner.",
     ),
     tool(
+        "draw_circle_from_edge",
         Area::Drawing,
         "draw_circle_from_edge",
         "Pick **Edge** under **Draw from** in **Draw Circle**'s form to drag from one side \
@@ -245,18 +284,21 @@ pub(in super::super) const TIPS: &[Tip] = &[
          rather than where its centre is.",
     ),
     tool(
+        "draw_polygon",
         Area::Drawing,
         "draw_polygon",
         "**Draw Polygon** makes any regular shape: 3 **Sides** for a triangle, 6 for a hexagon. \
          At a **Rotation** of 0, a corner points straight up.",
     ),
     tool(
+        "draw_star",
         Area::Drawing,
         "draw_star",
         "**Draw Star** sets the tips and the notches between them on their own, with **Outer \
          radius** and **Inner radius**: close together for a fat star, far apart for a spiky one.",
     ),
     tool(
+        "draw_freehand",
         Area::Drawing,
         "draw_freehand",
         "Drawing with a mouse is shaky. **Draw Freehand**'s **Stabilize** setting only pulls the \
@@ -264,126 +306,147 @@ pub(in super::super) const TIPS: &[Tip] = &[
          ignored.",
     ),
     tool(
+        "draw_curve",
         Area::Drawing,
         "draw_curve",
         "**Draw Curve** makes a smooth curve through the points you click, with no handles to \
          drag. Tick **Closed** to join it smoothly back to where it started.",
     ),
     tool(
+        "draw_polyline",
         Area::Drawing,
         "draw_polyline",
         "With **Draw Line / Polyline**, click for straight spans, or drag between two points to \
          make that span a smooth curve.",
     ),
     tool(
+        "draw_text",
         Area::Drawing,
         "draw_text",
         "**Draw Text** can bend a line of words into an arc: drag the green handles above and \
          below the text, or set **Arc angle**. Above zero it bends up, below zero down.",
     ),
     tool(
+        "edit_text",
         Area::Drawing,
         "edit_text",
         "Spotted a spelling mistake? Double-click the text to open it in **Edit Text** and change \
          its words, font or size, even when it is inside a group.",
     ),
     tool(
+        "convert_text_to_curves",
         Area::Drawing,
         "convert_text_to_curves",
         "Want to reshape one letter? **Convert Text to Curves** turns text into plain vectors you \
          can node edit. Check the spelling first: afterwards it can't be edited as text.",
     ),
     tool(
+        "text_on_a_curve",
         Area::Drawing,
         "text_on_a_curve",
         "**Text along a Path** lays a line of text along any curve, above, on or below it. The text \
          stays editable and keeps its curve, so you can change the words later.",
     ),
     tool(
+        "draw_text_draw_text",
         Area::Drawing,
         "draw_text",
         "**Draw Text** can fill a shape: pick **In a Shape**, select a closed vector, and the \
          words wrap to follow its outline, as big as they will go with a border kept clear.",
     ),
     tool(
+        "dimensions",
         Area::Drawing,
         "dimensions",
         "**Dimensions** draws real measurements onto the job (lengths, angles and radii) as \
          vectors: useful on a plan you print. Keep them on a layer you never make toolpaths from.",
     ),
     tool(
+        "create_fillets",
         Area::Drawing,
         "create_fillets",
         "A round bit can't cut a sharp inside corner, so a square tenon won't go into its slot. \
          **Create Fillets** can cut dog-bone or T-bone relief into the corners so the joint fits.",
     ),
     tool(
+        "offset_vectors",
         Area::Drawing,
         "offset_vectors",
         "**Offset Vectors** draws a copy of a shape a set distance outside it (positive) or \
          inside it (negative): an easy border round a sign or a frame round a picture.",
     ),
     tool(
+        "weld_vectors",
         Area::Drawing,
         "weld_vectors",
         "Letters or shapes overlapping? **Weld Vectors** merges them into one outline and takes \
          away the lines inside, so a profile cuts round the outside only.",
     ),
     tool(
+        "subtract_vectors",
         Area::Drawing,
         "subtract_vectors",
         "**Subtract Vectors** works like a cookie cutter: the other selected shapes are cut out \
          of the largest one.",
     ),
     tool(
+        "overlap_intersect",
         Area::Drawing,
         "overlap_intersect",
         "**Overlap** keeps only the part where all the selected shapes overlap, such as the \
          corner a circle and a square share.",
     ),
     tool(
+        "interactive_vector_trim",
         Area::Drawing,
         "interactive_vector_trim",
         "**Interactive Vector Trim** removes the piece of line between two crossings with one \
          click. Drag across several pieces and every piece the drag crosses goes.",
     ),
     tool(
+        "join_vectors",
         Area::Drawing,
         "join_vectors",
         "Press **J** to **Join Vectors**: selected open vectors whose ends lie close together \
          become one, and it is closed when its ends meet.",
     ),
     tool(
+        "join_smooth_curve",
         Area::Drawing,
         "join_smooth_curve",
         "**Join Smooth Curve** bridges the gap between two open ends with a curve that carries on \
          smoothly, where a straight line would leave a kink.",
     ),
     tool(
+        "close_extend_vector",
         Area::Drawing,
         "close_extend_vector",
         "**Close / Extend Vector** can close shapes by extending their end lines until they meet. \
          Its **Max gap** stops it closing ends that are far apart.",
     ),
     tool(
+        "vector_validator",
         Area::Drawing,
         "vector_validator",
         "Toolpath won't calculate? Run **Vector Validator**: it finds and selects vectors that \
          overlap, cross each other or have zero-length spans, and can remove those spans for you.",
     ),
     tool(
+        "vector_validator_checking_letters",
         Area::Drawing,
         "vector_validator",
         "Checking letters for a V-carve? Tick **V-Carving Mode** in **Vector Validator**: letters \
          overlapping within one text are let be, since V-carving cuts them fine.",
     ),
     tool(
+        "fit_curves_to_vectors",
         Area::Drawing,
         "fit_curves_to_vectors",
         "Traced or imported shapes made of thousands of tiny lines cut slowly and roughly. **Edit \
          ▸ Fit Curves to Vectors** redraws them as arcs and smooth curves within a tolerance.",
     ),
     icon(
+        "copy_duplicate",
         Area::Drawing,
         "common/copy_duplicate.png",
         "**Edit ▸ Selection ▸ Select All Duplicate Vectors** picks the extra copies of vectors \
@@ -391,101 +454,118 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "design",
     ),
     tool(
+        "select",
         Area::Drawing,
         "select",
         "**Edit ▸ Selection ▸ Select Vectors Inside** adds every vector lying wholly inside a \
          selected closed shape, so a part and all its holes are picked in one go.",
     ),
     tool(
+        "node_edit",
         Area::Drawing,
         "node_edit",
         "Press **N** for **Node Edit** to drag the points a vector is made of. Right-click a \
          point or a span to add, delete or change points.",
     ),
     tool(
+        "transform",
         Area::Drawing,
         "transform",
         "Click a shape with **Transform** to size it with handles you drag; click it again to \
          switch to turning it.",
     ),
     tool(
+        "move",
         Area::Drawing,
         "move",
         "For exact positions and sizes, press **M** for **Move**, **T** for **Set Size** and \
          **R** for **Rotate**, then type the numbers.",
     ),
     tool(
+        "set_size",
         Area::Drawing,
         "set_size",
         "In **Set Size**, tick **Link XY** and type only the width or the height: the other is \
          worked out for you, so the shape is never stretched.",
     ),
     tool(
+        "mirror",
         Area::Drawing,
         "mirror",
         "**Mirror** with **Create mirrored copy** ticked keeps the original and adds a flipped \
          copy: ideal for the left and right halves of a symmetrical design.",
     ),
     tool(
+        "center_in_material",
         Area::Drawing,
         "center_in_material",
         "Press **F9** to move the selection to the very middle of the material.",
     ),
     tool(
+        "left_to_right",
         Area::Drawing,
         "left_to_right",
         "**Space Left to Right** spreads the selected objects evenly across while the outer ones \
          stay put, so place the two end ones first. A word of text counts as one object.",
     ),
     tool(
+        "array_copy",
         Area::Drawing,
         "array_copy",
         "**Array Copy** makes a grid of copies in one go. **Row displacement** shifts every other \
          row along, for a brick or honeycomb pattern.",
     ),
     tool(
+        "circular_copy",
         Area::Drawing,
         "circular_copy",
         "**Circular Copy** spaces copies evenly round a centre, like the numbers on a clock. Tick \
          **Rotate copies** so each one turns with its place on the circle.",
     ),
     tool(
+        "copy_along_vectors",
         Area::Drawing,
         "copy_along_vectors",
         "**Copy Along Vectors** spaces copies of an object along a line or curve, such as studs \
          round a border. Tick **Align to vector** so each copy follows the line.",
     ),
     tool(
+        "nest_parts",
         Area::Drawing,
         "nest_parts",
         "Cutting lots of parts from one board? **Nest Parts** packs them in a bit's width apart, \
          and with **True shape** small parts go into the holes of bigger ones.",
     ),
     tool(
+        "name_part",
         Area::Drawing,
         "name_part",
         "**Name Part** gives a part a name such as \"Left side\". **Save Cut List** and **Print \
          Part Labels** use it, so every piece is easy to tell apart once cut.",
     ),
     tool(
+        "engrave_part_names",
         Area::Drawing,
         "engrave_part_names",
         "**Engrave Part Names** writes each part's number and name in its middle, on a Part Names \
          layer, so a Quick Engrave from that layer marks every piece.",
     ),
     tool(
+        "import_cut_list",
         Area::Drawing,
         "import_cut_list",
         "Have a cut list in a spreadsheet? Save it as CSV and use **Import Cut List**: a part is \
          drawn for each row, ready for **Nest Parts**.",
     ),
     tool(
+        "plate_production",
         Area::Drawing,
         "plate_production",
         "Making a set of name badges? **Plate Production** fills a template's text from a data \
          file, one plate per row, swapping words such as `!!name!!` for each row's own.",
     ),
     tool(
+        "document_variables",
         Area::Drawing,
         "document_variables",
         "Use one value in many places: make a **Document Variable** such as `depth`, even a sum \
@@ -493,138 +573,161 @@ pub(in super::super) const TIPS: &[Tip] = &[
          in earlier keep their numbers.",
     ),
     tool(
+        "import_into_shape",
         Area::Drawing,
         "import_into_shape",
         "**Import into Selected Shape** brings in a drawing or picture sized to fit inside a \
          selected shape, or bent along a selected line, like lettering round an arc.",
     ),
     tool(
+        "clipart_library",
         Area::Drawing,
         "clipart_library",
         "The **Library** tab holds ready-made drawings, pictures and 3D clipart. Drag one onto \
          the job to use it.",
     ),
     tool(
+        "paste_in_place",
         Area::Drawing,
         "paste_in_place",
         "**Ctrl+Shift+V** (Paste in Place) puts what you copied exactly where it was copied from: \
          the way to move shapes into another job at the same spot.",
     ),
     tool(
+        "vector_texture",
         Area::Drawing,
         "vector_texture",
         "**Create Vector Texture** fills a shape with wavy lines or decorative fills. Keep its \
          **Smallest gap** wider than your bit cuts, or neighbouring cuts run together.",
     ),
     tool(
+        "embellish",
         Area::Drawing,
         "embellish",
         "**Embellish** fills a closed shape with ornament designed for it, or runs a pattern such \
          as a rope or leaves along an open line, as a border.",
     ),
     tool(
+        "quick_trace",
         Area::Drawing,
         "quick_trace",
         "**Quick Trace** traces a picture with no settings to choose, picking them itself. Open \
          **Trace Bitmap** when you want to see a preview and change them.",
     ),
     tool(
+        "trace_bitmap_trace_bitmap",
         Area::Drawing,
         "trace_bitmap",
         "**Trace Bitmap** can trace one line down the middle of each stroke instead of round its \
          outline: set **Trace type** for handwriting or line drawings to engrave.",
     ),
     tool(
+        "edit_picture",
         Area::Drawing,
         "edit_picture",
         "A faint scan traces badly. **Edit Picture** raises a picture's contrast and brightness \
          before you trace it, and a colour trace sees the change too.",
     ),
     tool(
+        "crop_bitmap",
         Area::Drawing,
         "crop_bitmap",
         "**Crop Bitmap** trims a picture to a selected shape, clearing everything outside it to \
          white, so tracing leaves the background out.",
     ),
     tool(
+        "vector_boundary",
         Area::Drawing,
         "vector_boundary",
         "**Vector Boundary** draws one closed outline round the selected shapes. Tick **Rubber \
          Band Boundary** for the outline a rubber band stretched round them would make.",
     ),
     tool(
+        "measure_inspect",
         Area::Drawing,
         "measure_inspect",
         "**Measure** reads the distance and angle between two points you drag between, both ends \
          snapping as drawing does. Click an object instead to see its size.",
     ),
     tool(
+        "notes",
         Area::Drawing,
         "notes",
         "**Notes** keep text with the job, such as which board it is for. Start them with a full \
          stop (.) and they open by themselves whenever the job is opened.",
     ),
     tool(
+        "distort_object",
         Area::Drawing,
         "distort_object",
         "**Distort Object** bends vectors, or 3D components, into an envelope, such as the band \
          above a curve: the quick way to an arched sign.",
     ),
     tool(
+        "create_shape_round",
         Area::Modelling,
         "create_shape_round",
         "**Create Shape** raises a closed vector into 3D: **Round** for a dome, **Angled** for a \
          roof, **Smooth** for gently curving sides and **Flat** for a plateau.",
     ),
     tool(
+        "create_shape_smooth",
         Area::Modelling,
         "create_shape_smooth",
         "In **Create Shape**, **Total height** scales the whole shape, base and all, to an exact \
          height, so it fits the material you have.",
     ),
     tool(
+        "create_shape_angled",
         Area::Modelling,
         "create_shape_angled",
         "Tick **Blend to inner vectors** in **Create Shape**, and a shape drawn inside the \
          outline becomes the top instead of a hole: the sides rise from the edge up to it.",
     ),
     tool(
+        "sculpt",
         Area::Modelling,
         "sculpt",
         "**Sculpting** smooths, smudges, adds or removes height as you brush over a component. \
          Keys **1** to **5** switch brushes, and each stroke undoes on its own.",
     ),
     tool(
+        "smooth_selected_components",
         Area::Modelling,
         "smooth_selected_components",
         "Model looks bumpy? **Smooth Selected Components** averages each height with its \
          neighbours: more **Passes** make it smoother.",
     ),
     tool(
+        "emboss",
         Area::Modelling,
         "emboss",
         "**Emboss Component** makes a model much lower while keeping its surface detail, turning \
          a deep 3D model into a shallow carving for thin material.",
     ),
     tool(
+        "scale_model_z_height",
         Area::Modelling,
         "scale_model_z_height",
         "**Scale Model Z Height** stretches or squashes the whole model to a new height in one \
          step, every visible component together.",
     ),
     tool(
+        "slice",
         Area::Modelling,
         "slice",
         "Model thicker than your board? **Slice Model** divides it into bands, each a component \
          on a level of its own, to carve from separate boards and glue up.",
     ),
     tool(
+        "material_setup",
         Area::Modelling,
         "material_setup",
         "A 3D model is usually thinner than its board. **Material Setup**'s **Model Position in \
          Material** sets the gap above and below it: type one, and the other is what is left.",
     ),
     icon(
+        "material_size_xyz",
         Area::Modelling,
         "job_setup/material_size_xyz.png",
         "Not sure where to put the model in the board? In **Material Setup**, press **⬆ Top at \
@@ -632,6 +735,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "material_setup",
     ),
     icon(
+        "slice_model_drawn",
         Area::Safety,
         "slice",
         "A model drawn in red pokes out of the material: out of the bottom, the bit would cut \
@@ -639,6 +743,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "material_setup",
     ),
     icon(
+        "3d_view",
         Area::Modelling,
         "view/3d_view.png",
         "To change one model's height in the 3D view, double-click it, then double-click it \
@@ -646,6 +751,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_3d",
     ),
     icon(
+        "recalculate_toolpath",
         Area::Modelling,
         "toolpaths/recalculate_toolpath.png",
         "**Auto-rotate**, the last of the 3D view's buttons at its top left, turns the job round \
@@ -653,6 +759,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_3d",
     ),
     icon(
+        "zoom_to_job",
         Area::Modelling,
         "zoom_to_job",
         "In the 3D view, press **F** or double-click off the job to fit it all in view. Click a \
@@ -660,6 +767,7 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_3d",
     ),
     icon(
+        "component_levels",
         Area::Modelling,
         "component_levels",
         "Rather type a model's heights than drag them? Right-click it in the 3D view and choose \
@@ -667,768 +775,38 @@ pub(in super::super) const TIPS: &[Tip] = &[
         "view_3d",
     ),
     tool(
+        "replace_below",
         Area::Modelling,
         "replace_below",
         "**Replace Below** removes or flattens the parts of a component lower than a height you \
          set: a quick way to trim the base off an imported model.",
     ),
     tool(
+        "split",
         Area::Modelling,
         "split",
         "**Split Component** cuts a component in two with a selected closed vector, like a cookie \
          cutter: the inside is named \"- A\" and the outside \"- B\".",
     ),
     tool(
+        "turn_and_spin",
         Area::Modelling,
         "turn_and_spin",
         "**Turn and Spin** makes a lathe-turned shape or a dish from one open line: draw half the \
          outline, and it is swept round to make the rest.",
     ),
     tool(
+        "two_rail_sweep",
         Area::Modelling,
         "two_rail_sweep",
         "**Two Rail Sweep** stretches a cross-section between two rails all the way along: \
          frames, handles and curved mouldings.",
     ),
     tool(
+        "extrude_and_weave",
         Area::Modelling,
         "extrude_and_weave",
         "**Extrude and Weave** can send rails over and under each other where they cross, \
          alternately along each one, for woven and knotwork designs.",
-    ),
-    tool(
-        Area::Modelling,
-        "texture_area",
-        "**Create Texture Area** tiles a component over a shape, with gaps, shifts and mirrored \
-         tiles, for a repeating 3D texture such as scales or studs.",
-    ),
-    tool(
-        Area::Modelling,
-        "ornament",
-        "**Ornament** carves a design you generated round the edge of a shape, or across its \
-         inside. It keeps the design's shape and fits whole repeats, so the ends meet.",
-    ),
-    tool(
-        Area::Modelling,
-        "decorative_relief",
-        "**Create Decorative Relief** fills a shape with carved 3D scrolls. Set **Finishing bit** \
-         to the ball nose you will use, and nothing in it is finer than that bit can carve.",
-    ),
-    tool(
-        Area::Modelling,
-        "create_component_from_bitmap",
-        "**Create Component from Bitmap** turns a picture's tones into heights, white high or \
-         black high: a quick relief from a drawing or a depth map.",
-    ),
-    tool(
-        Area::Modelling,
-        "relief_from_photo",
-        "In **Relief from Photo**, tick **Only what the bit can carve** to see the relief as your \
-         bit will really cut it, with grooves too narrow for it filled in.",
-    ),
-    tool(
-        Area::Modelling,
-        "add_draft",
-        "Making a mould? **Add Draft to Model** leans every wall steeper than the draft angle, so \
-         the cast comes out cleanly.",
-    ),
-    tool(
-        Area::Modelling,
-        "export_as_stl",
-        "**Export Model as STL** saves the 3D model for a 3D printer, so you can print a small \
-         test before carving the real thing.",
-    ),
-    tool(
-        Area::Modelling,
-        "export_as_3d_clipart",
-        "Made a 3D part you will want again? **Export Model as 3D Clipart** saves it, to drop \
-         into other jobs from the Library.",
-    ),
-    tool(
-        Area::Modelling,
-        "reset_inside_selected_vectors",
-        "**Reset Inside Selected Vectors** flattens the model back to its base inside a selected \
-         shape: room cleared for a name or a logo.",
-    ),
-    tool(
-        Area::Modelling,
-        "job_setup",
-        "**Job Setup**'s **Modeling Resolution** sets how finely 3D shapes are worked out. \
-         Standard suits most work; High is about three times slower, Highest slower still.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/preview_toolpaths.png",
-        "The Toolpaths page runs in the order a job goes: **Create** a toolpath, **Preview** it, \
-         **Analyse** it for problems, then **Output** the file your machine runs.",
-        "toolpaths",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/side_outside.png",
-        "In **Profile Toolpath**, **Outside** cuts a part out, **Inside** cuts a hole and **On \
-         the Line** follows the line. Pick the wrong one and the part comes out a bit's width too \
-         small or too big.",
-        "profile_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "profile_toolpath",
-        "Profile's **Allowance Offset** leaves a part a little bigger (positive), to trim later \
-         or sand to fit, or cuts into it (negative) for a looser fit.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/side_inside.png",
-        "Tick **Add tabs to toolpath** on a Profile: small bridges hold the part in place on the \
-         last pass, so it can't come loose and be caught by the bit. Cut them off afterwards.",
-        "profile_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/depth_profile.svg",
-        "Tab sizes can come from the bit: as thick as its pass depth (at most half the cut) and \
-         twice as long, so a 1/4\" bit taking 1/4\" passes leaves 1/2\" x 1/4\" tabs.",
-        "profile_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/cut_climb_outside.png",
-        "Want tabs in exact places? Set the tabs to **Where clicked**, then, with the form open, \
-         click a vector in the 2D view to add a tab there, and click a tab to take it off.",
-        "profile_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/passes_one.png",
-        "**3D Tabs** rise to the tab's thickness and down the other side without stopping, while \
-         **2D Tabs** go up, across and down again.",
-        "profile_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/cut_conventional_outside.png",
-        "A Profile always cuts the shapes inside others first, so a part stays held by the board \
-         round it for as long as it can.",
-        "profile_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/motion_trochoidal.png",
-        "Every Profile and Pocket has **Entry…**: the bit goes down in a **Helix**, a \
-         **Zig-zag**, a **Ramp** or **Straight down**. Straight down is quickest but hardest on \
-         the bit, and only for bits that cut at their centre.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/loops_anticlockwise.png",
-        "An entry fits the room it has: a helix gets smaller in a tight spot, then turns into a \
-         zig-zag. Only where there is no room at all does it go straight down, and the checks \
-         before cutting say where.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/engraving.png",
-        "A V-Carve never goes down in a helix, which would carve outside the groove: the bit \
-         slides in along the groove's own centre line instead.",
-        "vcarve_engrave_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "pocket_toolpath",
-        "**Pocket Toolpath** clears in **Offset** rings, **Raster** lines or **Adaptive**, which \
-         keeps a thin, steady bite so the bit never cuts its full width in a corner.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/adaptive_channel.svg",
-        "With **Adaptive** clearing the bit takes only a thin bite everywhere, so it can go a \
-         full pass deep with confidence: gentler on the bit and on the machine.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/light_step.svg",
-        "**Toolpaths ▸ Clearing Settings** sets adaptive clearing's **Light Step**, the bite it \
-         takes. 5 to 15% of the bit suits most work.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/passes_both.png",
-        "**Clearing Settings ▸ On the Way Back**: **Keep climb** cuts every row climb, for a \
-         cleaner wall; **Alternate** cuts back and forth, which is quicker.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/edge_pass.svg",
-        "Pocket's **Leave for Edge Pass** stops the clearing just short of the wall, then one \
-         thin, even skim takes it off, for a straighter, cleaner wall.",
-        "pocket_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/rings_outline_in.png",
-        "Tick Pocket's **Edge Pass at Full Depth** and the wall is finished in one pass at the \
-         full depth, with no lines between passes, where the bit's flutes reach that deep.",
-        "pocket_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "vcarve_engrave_toolpath",
-        "V-Carve's **Carve** setting: **Fill** carves the whole shape as deep as its width needs; \
-         **Inside**, **On the Line** and **Outside** carve a groove of the depth you set.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/depth_vcarve.svg",
-        "Big letters V-carved deep take ages with a V-bit alone. Set a **Flat depth** and add an \
-         end mill under **Clearance Bits**: it clears the flat bottom first, and the V-bit cuts \
-         only what is left.",
-        "vcarve_engrave_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "vcarve_inlay_toolpath",
-        "**V-Carve Inlay Toolpath** makes a pocket and a plug that fit together. The plug goes on \
-         a sheet of its own, called Inlay plug, as it is cut from a second board.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/vcarve_inlay_fit.svg",
-        "In a V-Carve Inlay, the **Glue gap** is the room left between the top of the plug and \
-         the bottom of the pocket once fitted.",
-        "vcarve_inlay_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "inlay_toolpath",
-        "**Inlay Toolpath** rounds every corner to the bit's radius first, so the part's outside \
-         corners match the cavity's, which a round bit can't cut sharp.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "drilling_toolpath",
-        "**Drilling Toolpath** drills straight down at the centre of each shape picked, with the \
-         bit you choose: you make sure the right drill is in the chuck.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "diagrams/depth_drill.svg",
-        "**Use Peck Drilling** drills a pass depth at a time, rising between pecks, which suits \
-         deep holes better than one long plunge.",
-        "drilling_toolpath",
-    ),
-    tool(
-        Area::Toolpaths,
-        "chamfer_toolpath",
-        "**Chamfer Toolpath** cuts a sloped edge with a V-bit's side: a 90° V-bit cuts a 45° \
-         chamfer.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "fluting_toolpath",
-        "**Fluting Toolpath** ramps the depth along each line so the cut tapers in and out, for \
-         decorative flutes on columns and panels.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "prism_toolpath",
-        "**Prism Carving** runs a V-bit round each shape deep enough to leave it standing as a \
-         raised, ridged bevel, like chiselled letters.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "surfacing_toolpath",
-        "New spoilboard or a cupped board? **Surfacing Toolpath** flattens it with a wide bit, \
-         always going down beside the work and feeding in from the side, as a surfacing bit must \
-         never plunge.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "quick_engrave_toolpath",
-        "**Quick Engrave** (**Ctrl+Q**, except on a Mac) marks lines at a shallow depth, or fills \
-         shapes with hatching: the quickest way to put a name or a mark on a part.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "texture_toolpath",
-        "**Texture Toolpath** cuts rows of shallow scallops of random depth and length for a \
-         hand-tooled finish. Change its **Seed** for another random pattern.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "keyhole_toolpath",
-        "**Keyhole Toolpath** cuts hanging slots in the back of a sign with a keyhole cutter. \
-         **Create preview vectors** draws how the slots will look.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "thread_milling_toolpath",
-        "**Thread Milling Toolpath** cuts a thread inside a hole or round a post. Tick **Create \
-         Circles for Internal Threads** for circles to pocket the hole out first.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "drag_knife_toolpath",
-        "A drag knife needs a flat surface: make **Drag Knife Toolpath** the first toolpath, or \
-         put it straight after a Surfacing toolpath.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "3d_roughing_toolpath",
-        "Carving a 3D model? Rough it first with **3D Roughing Toolpath**, which leaves an \
-         **Allowance**, then finish with **3D Finishing Toolpath** and a ball nose.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "3d_finishing_toolpath",
-        "**3D Finishing Toolpath** can take several bits at once: each later bit cuts only what \
-         the ones before it left (rest machining).",
-    ),
-    tool(
-        Area::Toolpaths,
-        "3d_pencil_toolpath",
-        "After a 3D finish, **3D Pencil Toolpath** runs a smaller ball nose along only the \
-         valleys and inside corners the big bit could not reach: minutes, not hours.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/3d_finishing_toolpath.png",
-        "For a 3D Pencil toolpath, pick a ball nose about half the size of the finishing bit: a 3 \
-         mm ball after a 6 mm one, or 1/16\" after 1/8\".",
-        "3d_pencil_toolpath",
-    ),
-    icon(
-        Area::Toolpaths,
-        "toolpaths/fluting_toolpath.png",
-        "Profile, Pocket, V-Carve, Fluting and more can **Project toolpath onto 3D Model**, \
-         cutting their depth below the model's surface: lettering on a dome, say.",
-        "toolpaths",
-    ),
-    tool(
-        Area::Toolpaths,
-        "keep_out_zones",
-        "Clamps on the board? **Keep-Out Zones** marks areas a bit must not pass over, such as \
-         round each clamp. A toolpath that would cut into one is not made, unless Options let it \
-         be clipped.",
-    ),
-    icon(
-        Area::Toolpaths,
-        "common/tool_database.png",
-        "Renaming a bit in the **Bit Library** renames it in this job's toolpaths too, and in \
-         other jobs when they open.",
-        "tool_database",
-    ),
-    tool(
-        Area::Toolpaths,
-        "save_selected_toolpath_as_template",
-        "Make the same cuts often? **Save Toolpath as Template** keeps a toolpath's settings and \
-         bits, and **Load Toolpath Template** adds them to another job, ready to pick vectors and \
-         calculate.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "merged_toolpath",
-        "**Merge Visible Toolpaths** joins toolpaths that use the same bit into one, in whichever \
-         order leaves the least travelling between cuts.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "array_copy_toolpath",
-        "Cutting the same part many times? Make its toolpaths once, then **Array Copy Toolpath** \
-         copies them in a grid, and recalculating copies them again.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "toolpath_tiling",
-        "Job bigger than your machine? **Toolpath Tiling** splits the toolpaths into tiles, a \
-         file each, and says in red when a tile is bigger than the machine's bed.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "laser_cut_fill_toolpath",
-        "**Laser Cut / Fill** keeps the laser off while it comes down to the surface, so no dot \
-         is burned where a line starts.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "laser_picture_toolpath",
-        "Tick **Dither image** in **Laser Picture** and the laser switches full on and off to \
-         give a photo's tones: for materials that either burn or don't.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "laser_cut_fill_toolpath",
-        "Have a laser on your machine? Tick **Laser fitted** in **Machine ▸ Machine \
-         Configuration** and the **Laser** toolpaths show on the Toolpaths page.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "photo_vcarve_toolpath",
-        "**Photo V-Carve Toolpath** carves a photo with nothing but a V-bit, as grooves that are \
-         deeper, and so wider, where the picture is darker.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rounding_toolpath",
-        "On a rotary job, **Rounding Toolpath** turns a square or round blank down to the job's \
-         diameter first, ready for the carving.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_roughing_toolpath",
-        "On a rotary job, **Rotary Roughing** takes the bulk off a level at a time, and cuts only \
-         what the toolpaths above it in the list leave.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_finishing_toolpath",
-        "On a rotary job, **Rotary Finishing** keeps the bit on the model all the way round, and \
-         with **Off centre** the side of the ball cuts, not its slow tip, for a cleaner finish.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_locked_angles_toolpath",
-        "On a rotary job, **Rotary Locked Angles** holds A still at the angles that reach the \
-         most, one after another, and stops when nothing worth another is left: four for a \
-         square part.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_details_toolpath",
-        "On a rotary job, **Rotary Details** runs a smaller bit after the finish, only where \
-         the bigger bits before it could not reach.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_machining_toolpath",
-        "On a rotary job, **4-Axis Rotary Machining** finishes the model ring by ring all the \
-         way round, worked out round the turning axis itself so a bit cutting deep never \
-         catches the part beside it.",
-    ),
-    tool(
-        Area::Toolpaths,
-        "rotary_lathe_toolpath",
-        "On a rotary job, **Rotary Lathe** spins the material like a lathe: face an end flat, \
-         turn the part round to its outline, or part it off, leaving a small stub to hold it.",
-    ),
-    tool(
-        Area::Cutting,
-        "materials",
-        "In the preview, each toolpath cuts in the colour of the swatch beside it in the toolpath \
-         list, so you can see which toolpath cut what. **Toolpaths ▸ Preview Colors** sets how.",
-    ),
-    icon(
-        Area::Cutting,
-        "toolpaths/preview_toolpaths.png",
-        "Want a preview straight away? Turn off **Toolpaths ▸ Toolpath Drawing ▸ Animate \
-         Preview** and it shows all at once instead of cutting step by step.",
-        "toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "view/zoom_box.png",
-        "Small, fine carving looks rough in the preview? **Toolpaths ▸ Toolpath Drawing ▸ Preview \
-         Simulation Quality** draws it finer, from High (twice as slow) up to Maximum.",
-        "toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "view/2d_toolpath_drawing_on.png",
-        "**Toolpaths ▸ Toolpath Drawing ▸ Draw Rapid Moves** shows the fast moves the bit makes \
-         above the material between cuts, so you can see where it travels.",
-        "toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "view/3d_view.png",
-        "**Create Component from Toolpath Preview**, on the Model menu, turns what the preview \
-         cut into a 3D component, to carve on or use again.",
-        "toolpaths",
-    ),
-    tool(
-        Area::Cutting,
-        "save_toolpaths",
-        "**View G-code** in Save Toolpaths shows the file it would write, to read or copy, \
-         without saving anything.",
-    ),
-    icon(
-        Area::Cutting,
-        "toolpaths/hide_toolpaths.png",
-        "Save Toolpaths can put every shown (ticked) toolpath in one file, or each in a file of \
-         its own: untick any you don't want in this file.",
-        "save_toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "job_setup/single_sided_job.png",
-        "No tool changer? Save Toolpaths can write a file for each bit in turn, so you change \
-         bits by hand between files: the safest way without one.",
-        "save_toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "file/open_folder.png",
-        "Can this computer see your machine's card or shared folder? **Send to Machine** in Save \
-         Toolpaths saves the files straight into it. Set the folder in **Machine ▸ Machine \
-         Configuration**.",
-        "save_toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "common/open.png",
-        "**Machine ▸ Machine Files** shows what is on the machine's card or shared folder, to \
-         upload, rename or delete files without walking over to the machine.",
-        "save_toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "toolpaths/save_toolpaths.png",
-        "Saving where an earlier save left G-code? It can replace the old files, numbered ones \
-         too so none is run by mistake, or archive them. **Edit ▸ Options ▸ Confirmation \
-         Choices** sets which.",
-        "save_toolpaths",
-    ),
-    tool(
-        Area::Cutting,
-        "import_toolpaths_file",
-        "Got a G-code file from somewhere else? **Import Toolpaths (G-code)** reads it back in, \
-         so you can preview and check it before it runs.",
-    ),
-    icon(
-        Area::Cutting,
-        "toolpaths/recalculate_toolpath.png",
-        "**Toolpaths ▸ Recalculate All Toolpaths** brings every out-of-date toolpath, marked ⚠ in \
-         the list, up to date in one go.",
-        "toolpaths",
-    ),
-    icon(
-        Area::Cutting,
-        "toolpaths/save_toolpaths.png",
-        "Too many post-processors to find yours? **Machine ▸ Post-Processor Management** has \
-         filters: tick **mm** or **inch**, **Arcs**, **Straight** or **Rotary (A)**, pick your \
-         controller, or type part of a name. They start from your machine each time.",
-        "post_processor_management",
-    ),
-    tool(
-        Area::Cutting,
-        "cut_list",
-        "**Save Cut List** writes the job's parts and their sizes as a spreadsheet (CSV), to \
-         check against your boards before you cut.",
-    ),
-    tool(
-        Area::Cutting,
-        "create_job_sheet",
-        "**Gadgets ▸ Job Sheet Editor** chooses what the job sheet shows: the job, its bits \
-         and its toolpaths.",
-    ),
-    icon(
-        Area::Program,
-        "file/github_link.png",
-        "An update is one click: **Install Now** downloads it, checks it is genuine, installs it \
-         and reopens PowerWhittle on your job, asking you to save first.",
-        "updates",
-    ),
-    icon(
-        Area::Program,
-        "toolpaths/recalculate_toolpath.png",
-        "**Skip This Version** stops PowerWhittle offering that update when it starts. A newer one \
-         is still offered, and **Help ▸ Check for Updates** still finds it.",
-        "updates",
-    ),
-    icon(
-        Area::Program,
-        "common/save.png",
-        "Updates never touch your jobs, settings, bits or machines, and nothing is downloaded \
-         until you press **Install Now**.",
-        "updates",
-    ),
-    icon(
-        Area::Program,
-        "view/interface_layout.png",
-        "**Edit ▸ Options ▸ Web API** lets a script or program drive PowerWhittle. It is off until \
-         you turn it on, and every step it takes shows in the window and can be undone.",
-        "web_api",
-    ),
-    icon(
-        Area::Program,
-        "file/notes.png",
-        "With the Web API on, **Open Docs Page** in Options lists every call and tool, ready to \
-         try in your web browser, and works without the internet.",
-        "web_api",
-    ),
-    icon(
-        Area::Program,
-        "view/2d_view.png",
-        "While the Web API is on, the status bar shows green **WEB API Running**, or red if it \
-         could not start: point at it to see why.",
-        "web_api",
-    ),
-    icon(
-        Area::Program,
-        "zoom_box",
-        "Can't remember where a tool lives? Press **Ctrl+K** for **Find Tool**, type part of its \
-         name, and press Enter to open the first match.",
-        "find_tool",
-    ),
-    scene(
-        Area::Program,
-        "tips/four_layouts.svg",
-        "PowerWhittle can arrange its window four ways: **Ribbon**, **Rail**, **Canvas** or \
-         **Classic**. Press **Window Layout** (under 2D View Control) to see each and pick \
-         one. Every tool is in every layout.",
-        "interface_layout",
-    ),
-    scene(
-        Area::Program,
-        "tips/canvas_layout.svg",
-        "Want more room to draw? The **Canvas** layout gives the drawing the whole window: the \
-         tools float in a small palette at the left and open as you point at them, and the \
-         open form floats on the right. Press **Try Canvas** to switch, and **Window \
-         Layout** to switch back.",
-        "layout_canvas",
-    )
-    .tries(WindowLayout::Canvas)
-    .weighted(5),
-    icon(
-        Area::Program,
-        "common/materials_appearance.png",
-        "Find vectors and toolpaths hard to tell apart? **Edit ▸ Options ▸ Appearance** has \
-         color-blind friendly colours, or pick your own.",
-        "colors_on_screen",
-    ),
-    icon(
-        Area::Program,
-        "common/materials_appearance.png",
-        "Changes in **Edit ▸ Options** wait for **Apply**, so you can try a setting and \
-         **Cancel** it. **Close** asks first if anything is still waiting.",
-        "settings",
-    ),
-    icon(
-        Area::Program,
-        "common/edit.png",
-        "Hover over a greyed-out menu item or tool to see what it is waiting for, such as a \
-         selection or a toolpath picked in the list.",
-        "finding_help",
-    ),
-    icon(
-        Area::Program,
-        "zoom_selected",
-        "**Search help**, along the top of the Help window, finds every page with your words: a \
-         tool's name, a setting such as stepover, or what you want to do.",
-        "finding_help",
-    ),
-    icon(
-        Area::Program,
-        "common/add_tool.png",
-        "Every tool's help page shows the picture on its button, and the **?** lists show every \
-         tool by its icon, so you can find a tool by how it looks.",
-        "finding_help",
-    ),
-    icon(
-        Area::Program,
-        "pan",
-        "Drag a guide line out of a ruler to line things up against. **View ▸ Guide Lines** \
-         shows, locks or deletes them all at once.",
-        "guide_lines",
-    ),
-    icon(
-        Area::Program,
-        "open",
-        "Open a drawing or picture with PowerWhittle from your file manager and it is brought into \
-         a new, blank job: change the material's size with **Set Up Material**.",
-        "saving_jobs",
-    ),
-    icon(
-        Area::Program,
-        "file/open.png",
-        "A job that won't open says why, and stays in **Recent Files** to try again. \"Damaged\" \
-         usually means a copy or sync didn't finish: open a backup.",
-        "saving_jobs",
-    ),
-    icon(
-        Area::Program,
-        "common/reset_undo.png",
-        "Started dragging the wrong thing? Press **Esc** while still dragging, in the 2D or 3D \
-         view, and the drag is cancelled with nothing changed.",
-        "view_2d",
-    ),
-    icon(
-        Area::Program,
-        "toolpaths/motion_straight.png",
-        "Drag sideways on a number to change it finely: each point you move changes it by a tenth \
-         of a step, 0.01 mm or 0.001 in for a length.",
-        "number_fields",
-    ),
-    icon(
-        Area::Program,
-        "diagrams/size_wh.svg",
-        "Number fields know units: in a millimetre job type `2*M` for two inches, and in an \
-         inch job `3'` for three feet or `6*I` for 6 mm.",
-        "number_fields",
-    ),
-    icon(
-        Area::Program,
-        "diagrams/arc_radius.svg",
-        "Need a circle's distance round? Number fields know **P** is π: type 2*P*50 for a 50 mm \
-         radius.",
-        "number_fields",
-    ),
-    icon(
-        Area::Safety,
-        "job_setup/z_zero_material_surface.png",
-        "Zero Z where **Material Setup** says, on the material's top or on the machine bed. The \
-         G-code's heights depend on it: the wrong one cuts too deep, or in the air.",
-        "material_setup",
-    ),
-    icon(
-        Area::Safety,
-        "job_setup/clearance_z1.png",
-        "Set **Rapid Z Gaps above Material** higher than your clamps and hold-downs, so the bit \
-         clears them as it travels between cuts.",
-        "job_setup",
-    ),
-    icon(
-        Area::Safety,
-        "job_setup/xy_datum_bottom_left.png",
-        "**XY Datum Position** says which point of the material is X0, Y0 on the machine. Set \
-         your machine's zero on that same point before you run the file.",
-        "job_setup",
-    ),
-    tool(
-        Area::Safety,
-        "save_toolpaths",
-        "Saving or sending toolpaths runs the **checks before cutting** first, and lists anything \
-         that would stop or spoil the cut, each with how to put it right.",
-    ),
-    icon(
-        Area::Safety,
-        "toolpaths/print_job_sheet.png",
-        "Before each toolpath runs, check the bit in the machine is the one the job sheet lists \
-         for it: a different bit cuts a different size.",
-        "print_job_sheet",
-    ),
-    tool(
-        Area::Safety,
-        "inlay_toolpath",
-        "An inlay part or hole cut right through has no tabs to hold it: hold it down, or leave a \
-         thin skin to cut off by hand, so it can't be thrown loose.",
-    ),
-    tool(
-        Area::Safety,
-        "keep_out_zones",
-        "**View ▸ Draw Keep-Out Zones in 3D View** shows the areas round your clamps in 3D, so \
-         you can see the cuts keep clear of them.",
-    ),
-    icon(
-        Area::Safety,
-        "diagrams/drag_knife_pressure.svg",
-        "**Edit ▸ Options ▸ Confirmation Choices ▸ Warn when material left is over** sets \
-         when the checks warn that a bit's taper or shape will leave material on the model.",
-        "confirmation_choices",
     ),
 ];
