@@ -190,3 +190,93 @@ fn write_video_places() {
     }
     std::fs::write(places_file(), out).unwrap();
 }
+
+/// A folder of this test's own, empty.
+fn scratch(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("pw-videos-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// GitHub's list: one tip's video.
+fn github_has_one() -> Result<String, String> {
+    Ok(
+        r#"{"version": 1, "base": "https://www.youtube.com/watch?v=", "updated": "2099-01-01",
+         "videos": {"tip:f1_help": {"available": true, "video": "gzFG2vYmrKU"}}}"#
+            .to_owned(),
+    )
+}
+
+fn github_offline() -> Result<String, String> {
+    Err("could not reach GitHub".to_owned())
+}
+
+fn github_garbled() -> Result<String, String> {
+    Ok("<html>rate limited</html>".to_owned())
+}
+
+#[test]
+fn at_start_githubs_list_is_used_and_kept_for_next_time() {
+    let dir = scratch("kept");
+    let saved = dir.join("videos.json");
+    let mut h = Harness::new();
+    h.given_options(|o| o.updates.look_for_videos = true);
+    h.start_with_videos(&saved, github_has_one);
+    assert!(
+        h.video_link("tip:f1_help").is_some(),
+        "GitHub's list in use"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&saved).unwrap(),
+        github_has_one().unwrap(),
+        "kept as it came"
+    );
+    // the next start, offline: the copy kept
+    let mut h = Harness::new();
+    h.given_options(|o| o.updates.look_for_videos = true);
+    h.start_with_videos(&saved, github_offline);
+    assert!(h.video_link("tip:f1_help").is_some(), "the copy kept");
+    // a list that won't read changes neither the list nor the copy
+    h.start_with_videos(&saved, github_garbled);
+    assert!(h.video_link("tip:f1_help").is_some());
+    assert_eq!(
+        std::fs::read_to_string(&saved).unwrap(),
+        github_has_one().unwrap()
+    );
+}
+
+#[test]
+fn with_looking_for_new_videos_off_github_is_not_asked() {
+    let dir = scratch("off");
+    let saved = dir.join("videos.json");
+    let mut h = Harness::new();
+    h.given_options(|o| o.updates.look_for_videos = false);
+    h.start_with_videos(&saved, github_has_one);
+    assert_eq!(h.video_link("tip:f1_help"), None, "the built-in list only");
+    assert!(!saved.exists(), "nothing asked, nothing kept");
+    // a copy kept from before is still used
+    std::fs::write(&saved, github_has_one().unwrap()).unwrap();
+    h.start_with_videos(&saved, github_offline);
+    assert!(h.video_link("tip:f1_help").is_some());
+}
+
+#[test]
+fn a_kept_copy_older_than_the_built_in_list_is_set_aside() {
+    let dir = scratch("older");
+    let saved = dir.join("videos.json");
+    std::fs::write(
+        &saved,
+        r#"{"version": 1, "base": "https://www.youtube.com/watch?v=", "updated": "2000-01-01",
+           "videos": {"tip:f1_help": {"available": true, "video": "gzFG2vYmrKU"}}}"#,
+    )
+    .unwrap();
+    let mut h = Harness::new();
+    h.given_options(|o| o.updates.look_for_videos = false);
+    h.start_with_videos(&saved, github_offline);
+    assert_eq!(
+        h.video_link("tip:f1_help"),
+        None,
+        "the built-in list is newer"
+    );
+}

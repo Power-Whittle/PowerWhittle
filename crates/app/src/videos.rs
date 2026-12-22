@@ -50,7 +50,6 @@ pub struct Video {
 
 /// One place's line in the file.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-#[serde(deny_unknown_fields)]
 struct Entry {
     #[serde(default)]
     available: bool,
@@ -61,16 +60,43 @@ struct Entry {
     minutes: Option<u32>,
 }
 
-/// The whole file, as written.
+/// The whole file, as written. A field this program does not know is passed over, so a list
+/// written for a newer version still reads in an older one ([`unknown_fields`] names them,
+/// for the repository's own check).
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 struct File {
     version: u32,
     base: String,
     #[serde(default)]
     updated: Option<NaiveDate>,
     #[serde(default)]
-    videos: BTreeMap<String, Entry>,
+    videos: BTreeMap<String, serde_json::Value>,
+}
+
+/// The fields this version knows: the file's, and each place's line's.
+const FILE_FIELDS: [&str; 4] = ["version", "base", "updated", "videos"];
+const ENTRY_FIELDS: [&str; 4] = ["available", "video", "start", "minutes"];
+
+/// The fields in a `videos.json` this version does not know, such as a misspelt
+/// `avaliable`: the repository's file must have none, though the app passes them over.
+pub fn unknown_fields(text: &str) -> Vec<String> {
+    let Ok(serde_json::Value::Object(file)) = serde_json::from_str(text) else {
+        return vec![];
+    };
+    let mut unknown: Vec<String> = file
+        .keys()
+        .filter(|k| !FILE_FIELDS.contains(&k.as_str()))
+        .cloned()
+        .collect();
+    if let Some(serde_json::Value::Object(videos)) = file.get("videos") {
+        for (place, entry) in videos {
+            if let serde_json::Value::Object(entry) = entry {
+                let odd = entry.keys().filter(|k| !ENTRY_FIELDS.contains(&k.as_str()));
+                unknown.extend(odd.map(|k| format!("{place}: {k}")));
+            }
+        }
+    }
+    unknown
 }
 
 /// The videos a `videos.json` lists, by place.
@@ -120,7 +146,14 @@ pub fn parse(text: &str) -> Result<(Videos, Vec<String>), String> {
     }
     let mut problems = vec![];
     let mut entries = BTreeMap::new();
-    for (place, entry) in file.videos {
+    for (place, line) in file.videos {
+        let entry: Entry = match serde_json::from_value(line) {
+            Ok(entry) => entry,
+            Err(e) => {
+                problems.push(format!("{place}: does not read: {e}"));
+                continue;
+            }
+        };
         if !is_place(&place) {
             problems.push(format!("{place:?} is not a place (help:page or tip:id)"));
         } else if !is_video_id(&entry.video) {
@@ -291,12 +324,32 @@ mod tests {
         assert!(parse(r#"{"version": 2, "base": "https://www.youtube.com/watch?v="}"#).is_err());
         assert!(parse(r#"{"version": 1, "base": "https://example.com/?v="}"#).is_err());
         assert!(parse(r#"{"version": 1, "base": "file:///etc/"}"#).is_err());
-        assert!(
-            parse(r#"{"version": 1, "base": "https://www.youtube.com/watch?v=", "extra": 1}"#)
-                .is_err(),
-            "a word the program does not know is a mistake, not ignored"
-        );
         assert!(parse(r#"{"version": 1, "base": "https://www.youtube.com/watch?v="}"#).is_ok());
+    }
+
+    #[test]
+    fn fields_from_a_newer_version_are_passed_over_but_named_for_the_repository() {
+        let text = file(
+            r#""tip:hover_note": {"available": true, "video": "ecUECPzlHjQ", "chapters": [1]},
+               "tip:undo": {"avaliable": true, "video": "A_k91HBRvn8"},
+               "tip:f1_help": {"available": "yes", "video": "gzFG2vYmrKU"}"#,
+        )
+        .replace(r#""version": 1,"#, r#""version": 1, "language": "en","#);
+        let (v, problems) = parse(&text).unwrap();
+        assert!(
+            v.video("tip:hover_note").is_some(),
+            "read in an older version"
+        );
+        assert_eq!(v.video("tip:undo"), None, "misspelt: not available");
+        assert_eq!(problems.len(), 1, "one line that won't read: {problems:?}");
+        assert_eq!(
+            unknown_fields(&text),
+            [
+                "language",
+                "tip:hover_note: chapters",
+                "tip:undo: avaliable"
+            ]
+        );
     }
 
     #[test]
@@ -332,5 +385,6 @@ mod tests {
         let (v, problems) = parse(BUNDLED).expect("videos.json");
         assert!(problems.is_empty(), "videos.json: {problems:?}");
         assert!(v.updated.is_some(), "videos.json needs its updated date");
+        assert_eq!(unknown_fields(BUNDLED), Vec::<String>::new(), "misspelt?");
     }
 }

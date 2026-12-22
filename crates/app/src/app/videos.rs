@@ -50,6 +50,11 @@ fn saved_path() -> Option<PathBuf> {
 }
 
 impl HelpVideos {
+    /// Whether GitHub is being asked.
+    pub fn asking(&self) -> bool {
+        self.rx.is_some()
+    }
+
     /// GitHub's answer, once it has come.
     fn answer(&mut self) -> Option<Result<String, String>> {
         let answer = self.rx.as_ref()?.try_recv().ok()?;
@@ -97,8 +102,13 @@ impl CutCraftApp {
     /// As PowerWhittle starts: the last good list kept on this computer (unless the one built
     /// in is newer), then, unless turned off, GitHub's in the background.
     pub(super) fn help_videos_at_startup(&mut self, ctx: &egui::Context) {
+        self.start_help_videos(ctx, saved_path());
+    }
+
+    /// [`Self::help_videos_at_startup`], keeping the last good copy at `saved`.
+    pub(super) fn start_help_videos(&mut self, ctx: &egui::Context, saved: Option<PathBuf>) {
         let v = &mut self.videos;
-        v.saved = saved_path();
+        v.saved = saved;
         let saved = v
             .saved
             .as_ref()

@@ -219,6 +219,30 @@ impl Harness {
         self.app.videos.unopened.clone()
     }
 
+    /// The window holding a video link the web browser could not open, on `link`.
+    pub(in super::super) fn given_unopened_video(&mut self, link: &str) {
+        self.app.videos.unopened = Some(link.to_owned());
+    }
+
+    /// PowerWhittle starting with its last good videos list kept at `saved`, GitHub answering
+    /// with `github` (when looking for new videos is on): frames until it has.
+    pub(in super::super) fn start_with_videos(
+        &mut self,
+        saved: &std::path::Path,
+        github: fn() -> Result<String, String>,
+    ) {
+        self.app.videos.fetch = github;
+        let ctx = self.ctx.clone();
+        self.app.start_help_videos(&ctx, Some(saved.to_owned()));
+        for _ in 0..200 {
+            self.frame(vec![]);
+            if !self.app.videos.asking() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     /// Every place a video can belong to.
     pub(in super::super) fn video_places(&self) -> Vec<String> {
         self.app.video_places()

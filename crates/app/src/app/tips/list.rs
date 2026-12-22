@@ -432,7 +432,7 @@ const FIRST: &[Tip] = &[
          overlap, cross each other or have zero-length spans, and can remove those spans for you.",
     ),
     tool(
-        "vector_validator_checking_letters",
+        "validate_letters",
         Area::Drawing,
         "vector_validator",
         "Checking letters for a V-carve? Tick **V-Carving Mode** in **Vector Validator**: letters \
@@ -615,7 +615,7 @@ const FIRST: &[Tip] = &[
          **Trace Bitmap** when you want to see a preview and change them.",
     ),
     tool(
-        "trace_bitmap_trace_bitmap",
+        "trace_centreline",
         Area::Drawing,
         "trace_bitmap",
         "**Trace Bitmap** can trace one line down the middle of each stroke instead of round its \

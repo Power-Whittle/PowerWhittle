@@ -35,7 +35,7 @@ pub(super) const LATER: &[Tip] = &[
          black high: a quick relief from a drawing or a depth map.",
     ),
     tool(
-        "relief_from_photo_relief_photo",
+        "relief_photo_carvable",
         Area::Modelling,
         "relief_from_photo",
         "In **Relief from Photo**, tick **Only what the bit can carve** to see the relief as your \
@@ -352,7 +352,7 @@ pub(super) const LATER: &[Tip] = &[
          valleys and inside corners the big bit could not reach: minutes, not hours.",
     ),
     icon(
-        "3d_finishing_toolpath_3d_pencil",
+        "pencil_bit_size",
         Area::Toolpaths,
         "toolpaths/3d_finishing_toolpath.png",
         "For a 3D Pencil toolpath, pick a ball nose about half the size of the finishing bit: a 3 \
@@ -360,7 +360,7 @@ pub(super) const LATER: &[Tip] = &[
         "3d_pencil_toolpath",
     ),
     icon(
-        "fluting_toolpath_profile_pocket",
+        "project_onto_model",
         Area::Toolpaths,
         "toolpaths/fluting_toolpath.png",
         "Profile, Pocket, V-Carve, Fluting and more can **Project toolpath onto 3D Model**, \
@@ -376,7 +376,7 @@ pub(super) const LATER: &[Tip] = &[
          be clipped.",
     ),
     icon(
-        "tool_database_renaming_bit",
+        "rename_bit",
         Area::Toolpaths,
         "common/tool_database.png",
         "Renaming a bit in the **Bit Library** renames it in this job's toolpaths too, and in \
@@ -427,7 +427,7 @@ pub(super) const LATER: &[Tip] = &[
          give a photo's tones: for materials that either burn or don't.",
     ),
     tool(
-        "laser_cut_fill_toolpath_laser_machine",
+        "laser_fitted",
         Area::Toolpaths,
         "laser_cut_fill_toolpath",
         "Have a laser on your machine? Tick **Laser fitted** in **Machine ▸ Machine \
@@ -499,7 +499,7 @@ pub(super) const LATER: &[Tip] = &[
          list, so you can see which toolpath cut what. **Toolpaths ▸ Preview Colors** sets how.",
     ),
     icon(
-        "preview_toolpaths_want_preview",
+        "preview_without_animation",
         Area::Cutting,
         "toolpaths/preview_toolpaths.png",
         "Want a preview straight away? Turn off **Toolpaths ▸ Toolpath Drawing ▸ Animate \
@@ -515,7 +515,7 @@ pub(super) const LATER: &[Tip] = &[
         "toolpaths",
     ),
     icon(
-        "2d_toolpath_drawing_on",
+        "draw_rapid_moves",
         Area::Cutting,
         "view/2d_toolpath_drawing_on.png",
         "**Toolpaths ▸ Toolpath Drawing ▸ Draw Rapid Moves** shows the fast moves the bit makes \
@@ -523,7 +523,7 @@ pub(super) const LATER: &[Tip] = &[
         "toolpaths",
     ),
     icon(
-        "3d_view_create_component",
+        "component_from_preview",
         Area::Cutting,
         "view/3d_view.png",
         "**Create Component from Toolpath Preview**, on the Model menu, turns what the preview \
@@ -571,7 +571,7 @@ pub(super) const LATER: &[Tip] = &[
         "save_toolpaths",
     ),
     icon(
-        "save_toolpaths_saving_where",
+        "replace_old_gcode",
         Area::Cutting,
         "toolpaths/save_toolpaths.png",
         "Saving where an earlier save left G-code? It can replace the old files, numbered ones \
@@ -587,7 +587,7 @@ pub(super) const LATER: &[Tip] = &[
          so you can preview and check it before it runs.",
     ),
     icon(
-        "recalculate_toolpath_toolpaths_recalculate",
+        "recalculate_all",
         Area::Cutting,
         "toolpaths/recalculate_toolpath.png",
         "**Toolpaths ▸ Recalculate All Toolpaths** brings every out-of-date toolpath, marked ⚠ in \
@@ -595,7 +595,7 @@ pub(super) const LATER: &[Tip] = &[
         "toolpaths",
     ),
     icon(
-        "save_toolpaths_too_many",
+        "post_filters",
         Area::Cutting,
         "toolpaths/save_toolpaths.png",
         "Too many post-processors to find yours? **Machine ▸ Post-Processor Management** has \
@@ -626,7 +626,7 @@ pub(super) const LATER: &[Tip] = &[
         "updates",
     ),
     icon(
-        "recalculate_toolpath_skip_version",
+        "skip_version",
         Area::Program,
         "toolpaths/recalculate_toolpath.png",
         "**Skip This Version** stops PowerWhittle offering that update when it starts. A newer one \
@@ -666,7 +666,7 @@ pub(super) const LATER: &[Tip] = &[
         "web_api",
     ),
     icon(
-        "zoom_box_remember_where",
+        "find_tool_ctrl_k",
         Area::Program,
         "zoom_box",
         "Can't remember where a tool lives? Press **Ctrl+K** for **Find Tool**, type part of its \
@@ -703,7 +703,7 @@ pub(super) const LATER: &[Tip] = &[
         "colors_on_screen",
     ),
     icon(
-        "materials_appearance_changes_edit",
+        "options_apply",
         Area::Program,
         "common/materials_appearance.png",
         "Changes in **Edit ▸ Options** wait for **Apply**, so you can try a setting and \
@@ -815,7 +815,7 @@ pub(super) const LATER: &[Tip] = &[
         "job_setup",
     ),
     tool(
-        "save_toolpaths_saving_sending",
+        "checks_before_saving",
         Area::Safety,
         "save_toolpaths",
         "Saving or sending toolpaths runs the **checks before cutting** first, and lists anything \
@@ -830,14 +830,14 @@ pub(super) const LATER: &[Tip] = &[
         "print_job_sheet",
     ),
     tool(
-        "inlay_toolpath_inlay_part",
+        "inlay_hold_down",
         Area::Safety,
         "inlay_toolpath",
         "An inlay part or hole cut right through has no tabs to hold it: hold it down, or leave a \
          thin skin to cut off by hand, so it can't be thrown loose.",
     ),
     tool(
-        "keep_out_zones_view_draw",
+        "keep_out_zones_3d",
         Area::Safety,
         "keep_out_zones",
         "**View ▸ Draw Keep-Out Zones in 3D View** shows the areas round your clamps in 3D, so \
