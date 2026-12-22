@@ -8,8 +8,9 @@
 # made from English here, before zipping, so it always has every key.
 # Started when a pack or the English words change on main, or by "Run workflow". Every release carries every pack;
 # its version is 1.0.<run number>, so it is always newer than the one before. Needs
-# ADDON_RELEASE_TOKEN (a token that may write releases on TRANSLATIONS_REPO) and the release
-# key: MINISIGN_SECRET_KEY and MINISIGN_PASSWORD.
+# ADDON_SIGN_TOKEN (the one add-on token: Contents read and write on all Power-Whittle
+# repositories, TRANSLATIONS_REPO among them) and the release key: MINISIGN_SECRET_KEY and
+# MINISIGN_PASSWORD.
 name: Language packs
 
 on:
@@ -53,10 +54,10 @@ jobs:
         run: scripts/sign-release out
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.ADDON_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.ADDON_SIGN_TOKEN }}
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::ADDON_RELEASE_TOKEN is not set: add a token that may write releases on $TRANSLATIONS_REPO"
+            echo "::error::ADDON_SIGN_TOKEN is not set: add the Power-Whittle add-on token (Contents read and write on all its repositories, $TRANSLATIONS_REPO among them)"
             exit 1
           fi
           # a new repository has no commit to tag yet: start it with a README
