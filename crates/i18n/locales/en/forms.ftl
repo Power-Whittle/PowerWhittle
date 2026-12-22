@@ -19,6 +19,7 @@ commit-none = Changes show as you make them
 
 form-close = Close
     .tooltip = Close, keeping what is there
+form-job-material = Job's material ({ $material })
 # Close and keep these settings: a click on Close (Wheel Click unless set otherwise in
 # Options ▸ Mouse and Shortcuts) keeps the form's settings for next time, then closes it.
 form-close-keep = Close and keep these settings

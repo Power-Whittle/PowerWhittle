@@ -42,7 +42,7 @@ pub(super) fn edit(
             changed
         }
         Kind::Choice(options, widget) => choose(ui, options, widget, value, around, look),
-        Kind::Material => pick_material(ui, value, look.materials),
+        Kind::Material { job_default } => pick_material(ui, value, look, *job_default),
         Kind::Generated => crate::generated::pick(ui, value),
         Kind::Group(inner) => ui.vertical(|ui| show(ui, inner, value, look)).inner,
         Kind::List(item) => {
