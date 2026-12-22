@@ -361,3 +361,41 @@ fn a_sharp_offset_keeps_its_distance_where_two_points_sit_a_hair_apart() {
         );
     }
 }
+
+/// #1071: where an outline crosses itself close to one of its own corners, union could
+/// hand back an extra ring of no area, a spike thinner than a micron, which offset leaves
+/// out. Nobody can cut a micron, so union leaves it out too and the two agree.
+#[test]
+fn union_leaves_out_a_ring_of_no_area_where_an_outline_crosses_itself() {
+    let star = Path::polyline(
+        &[
+            Point::new(-29.659, 0.0),
+            Point::new(-11.025, 26.137),
+            Point::new(28.603, 10.860),
+            Point::new(-16.603, 25.686),
+            Point::new(13.592, 15.780),
+        ],
+        true,
+    );
+    let rings = polygon::union(std::slice::from_ref(&star));
+    for ring in &rings {
+        let area = polygon::area(ring).abs();
+        let mut at = ring.start;
+        let length: f64 = ring
+            .segments
+            .iter()
+            .map(|s| {
+                let to = s.end();
+                let d = at.distance(to);
+                at = to;
+                d
+            })
+            .sum();
+        assert!(
+            2.0 * area / length >= 1e-3,
+            "a ring {:.2e} mm wide (area {area:.2e}): {:?} {ring:?}",
+            2.0 * area / length,
+            rings.iter().map(polygon::area).collect::<Vec<_>>()
+        );
+    }
+}

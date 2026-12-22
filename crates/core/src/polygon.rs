@@ -251,11 +251,28 @@ fn signed_area(c: &[[f64; 2]]) -> f64 {
         / 2.0
 }
 
+/// How thin a ring may be, on average across (twice its area over its length), before it
+/// counts as no material at all: a micron.
+const NO_WIDTH: f64 = 1e-3;
+
+/// Whether ring `c` has no width to speak of: a spike an outline crossing itself near its
+/// own corner can leave (#1071), which no bit can cut and which offsets leave out.
+fn no_width(c: &[[f64; 2]]) -> bool {
+    let n = c.len();
+    let length: f64 = (0..n)
+        .map(|i| {
+            let (a, b) = (c[i], c[(i + 1) % n]);
+            (b[0] - a[0]).hypot(b[1] - a[1])
+        })
+        .sum();
+    length <= 0.0 || 2.0 * signed_area(c).abs() / length < NO_WIDTH
+}
+
 fn to_paths(shapes: Vec<Vec<Contour>>) -> Vec<Path> {
     shapes
         .into_iter()
         .flatten()
-        .filter(|c| c.len() >= 3)
+        .filter(|c| c.len() >= 3 && !no_width(c))
         .map(|c| {
             Path::polyline(
                 &c.iter().map(|&[x, y]| Point::new(x, y)).collect::<Vec<_>>(),
