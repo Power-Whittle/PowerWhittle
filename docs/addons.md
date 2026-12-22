@@ -74,16 +74,18 @@ GitHub's SHA-256 checksum of every file must match, or the install is refused.
 
 `.github/workflows/depth-addon.yml` is a worked example. It builds `powerwhittle-depth` for
 Linux, Windows and Macs (Apple Silicon and Intel), zips each with `addon.toml`, converts the Small
-model's weights and publishes the release on `Power-Whittle/PowerWhittle-Depth`. It does not sign
-(see Signing), so it needs only the `ADDON_RELEASE_TOKEN` secret.
+model's weights, signs every file with the release key and publishes the release on
+`Power-Whittle/PowerWhittle-Depth`. It publishes with `ADDON_SIGN_TOKEN`, the one add-on token
+(see Signing).
 
 Publishing Depth the first time (until this is done, Install Depth Add-on says the add-on
 "is not available to download yet"; issue #567):
 
 1. Create the public repository `Power-Whittle/PowerWhittle-Depth` (it may stay empty: releases
    need no code in it).
-2. Make a fine-grained token with **Contents: Read and write** on that repository only,
-   and add it to this repository as the Actions secret `ADDON_RELEASE_TOKEN`.
+2. Make sure this repository has the Actions secret `ADDON_SIGN_TOKEN`, the one add-on token
+   (see Signing). It reaches every Power-Whittle repository, the new one too, so nothing else
+   is needed.
 3. Actions ▸ Depth add-on ▸ Run workflow. Its release appears on `PowerWhittle-Depth`, and
    every PowerWhittle already installed finds it: no PowerWhittle release is needed.
 
@@ -134,6 +136,10 @@ the release key's secrets and `ADDON_SIGN_TOKEN`, a fine-grained Power-Whittle t
 Contents read and write on **all** Power-Whittle repositories. So no add-on repository holds a
 copy of the key, and a new official add-on needs only the `powerwhittle-addon` topic (and an
 entry in `addon::OFFICIAL` to be listed in the Add-ons window).
+
+`ADDON_SIGN_TOKEN` is the one add-on token: the Depth add-on and Language packs workflows
+publish their releases with it too, so revoking or replacing that one token covers every
+add-on release, and a new add-on repository needs no token of its own (Matthew, 2026-12-19).
 
 - **Signed** means every file in the release has a `.minisig` that checks out against
   the release key built into PowerWhittle (`crates/updater/release-key.pub`, the updater's

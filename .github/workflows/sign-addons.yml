@@ -12,6 +12,8 @@
 # One add-on that fails is reported and the rest are still signed; the run then fails.
 # Needs MINISIGN_SECRET_KEY and MINISIGN_PASSWORD (the release key) and ADDON_SIGN_TOKEN: a
 # fine-grained token on Power-Whittle with Contents read and write on all its repositories.
+# It is the one add-on token: the Depth add-on and Language packs workflows publish with it
+# too, so revoking it stops every add-on release at once (Matthew, 2026-12-19).
 name: Sign add-ons
 
 on:

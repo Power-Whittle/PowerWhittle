@@ -7,8 +7,9 @@
 # Each file signed with PowerWhittle's release key (FILE.minisig beside it), so Add-ons
 # installs it as official, with no "not official" warning (Matthew, 2026-11-18).
 # Started by "Run workflow" or a depth-v* tag; the version is addon.toml's. Needs
-# ADDON_RELEASE_TOKEN, a token that may write releases on DEPTH_REPO (the workflow's own
-# token can only write to this repository), and the release key the app's releases use:
+# ADDON_SIGN_TOKEN, the one add-on token (a fine-grained Power-Whittle token with Contents read
+# and write on all its repositories; the workflow's own token can only write to this
+# repository), and the release key the app's releases use:
 # MINISIGN_SECRET_KEY and MINISIGN_PASSWORD.
 name: Depth add-on
 
@@ -113,7 +114,7 @@ jobs:
       # fetched so they get signed too, but only those with no signature yet.
       - name: Fetch unsigned files already on the release
         env:
-          GH_TOKEN: ${{ secrets.ADDON_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.ADDON_SIGN_TOKEN }}
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/depth-addon/addon.toml)
           if [[ -n "$GH_TOKEN" ]] && gh release view "v$version" --repo "$DEPTH_REPO" >/dev/null 2>&1; then
@@ -137,10 +138,10 @@ jobs:
         run: scripts/sign-release out
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.ADDON_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.ADDON_SIGN_TOKEN }}
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::ADDON_RELEASE_TOKEN is not set: add a token that may write releases on $DEPTH_REPO"
+            echo "::error::ADDON_SIGN_TOKEN is not set: add the Power-Whittle add-on token (Contents read and write on all its repositories, $DEPTH_REPO among them)"
             exit 1
           fi
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/depth-addon/addon.toml)
