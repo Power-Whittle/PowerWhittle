@@ -26,6 +26,7 @@
 use chrono::NaiveDate;
 use serde::Deserialize;
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 /// The `videos.json` this version was built with.
 pub const BUNDLED: &str = include_str!("../../../videos.json");
@@ -139,7 +140,7 @@ pub fn parse(text: &str) -> Result<(Videos, Vec<String>), String> {
 
 /// The videos built into this version.
 pub fn bundled() -> Videos {
-    parse(BUNDLED).map(|(v, _)| v).unwrap_or_default()
+    parse(BUNDLED).map_or_else(|_| Videos::default(), |(v, _)| v)
 }
 
 /// Which list to use with only the one built in and a saved copy to go on: the saved copy,
@@ -157,7 +158,7 @@ impl Videos {
         let entry = self.entries.get(place).filter(|e| e.available)?;
         let mut link = format!("{}{}", self.base, entry.video);
         if let Some(start) = entry.start.filter(|s| *s > 0) {
-            link.push_str(&format!("&t={start}s"));
+            let _ = write!(link, "&t={start}s");
         }
         Some(Video {
             link,
@@ -199,7 +200,7 @@ mod tests {
             r#""tip:hover_note": {"available": true, "video": "ecUECPzlHjQ", "minutes": 1}"#,
         ))
         .unwrap();
-        assert!(problems.is_empty());
+        assert_eq!(problems, Vec::<String>::new());
         assert_eq!(
             v.video("tip:hover_note"),
             Some(Video {

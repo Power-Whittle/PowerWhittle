@@ -191,6 +191,7 @@ impl CutCraftApp {
             tip: None,
             tips_cache: egui_commonmark::CommonMarkCache::default(),
             announcements: super::announcements::Announcements::default(),
+            videos: super::videos::HelpVideos::default(),
             credits: crate::credits::Window::default(),
             sketch_areas: None,
             carve_area: None,

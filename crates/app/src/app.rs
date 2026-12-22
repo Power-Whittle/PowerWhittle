@@ -156,6 +156,7 @@ mod turning;
 mod units_ask;
 mod updates;
 mod variables_window;
+mod videos;
 mod view_modes;
 mod views;
 mod views_drawn;
@@ -864,6 +865,8 @@ pub(crate) struct CutCraftApp {
     tips_cache: egui_commonmark::CommonMarkCache,
     /// The Announcements window, and the announcements GitHub has.
     announcements: announcements::Announcements,
+    /// The help videos list, and a video link the web browser could not open.
+    videos: videos::HelpVideos,
     /// Help ▸ Credits: its search and rendered licence texts.
     credits: crate::credits::Window,
     /// Sketch Carving's green areas, with the form settings, revision and selection they

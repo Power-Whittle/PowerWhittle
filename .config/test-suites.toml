@@ -163,7 +163,9 @@ affects = ["workflows"]
 [suites.help]
 title = "Help"
 packages = ["powerwhittle-help"]
-modules = ["hints", "app::help", "app::guide", "app::tips", "app::help_coverage"]
+modules = ["hints", "videos", "app::help", "app::guide", "app::tips", "app::videos", "app::help_coverage", "app::tests::help_videos"]
+# the help videos list, and every place a video can belong to
+paths = ["videos.json", "videos-places.txt"]
 affects = ["how-to"]
 
 [suites.how-to]

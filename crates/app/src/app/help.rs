@@ -3,6 +3,7 @@
 
 use super::help_browser::Step;
 use super::{CutCraftApp, Info, Page, dialog_size, egui, form, gui};
+use crate::videos::Video;
 use egui_commonmark::CommonMarkViewer;
 use powerwhittle_help::wiki::{Name, Sidebar, autolink, sidebar};
 use powerwhittle_i18n::tr;
@@ -69,12 +70,34 @@ impl CutCraftApp {
             self.help_search_results(&query)
         };
         let (markdown, bar) = if query.is_empty() {
-            let md = self.help_page(topic);
+            let mut md = self.help_page(topic);
             let bar = self.help_sidebar_rows(topic, &md, &topics);
+            if topic == "tips" {
+                // the page of tips marks each tip with a video, a link to watch it
+                md = super::tips::markdown(Some(&self.videos.list));
+            }
             (powerwhittle_help::with_picture_uris(&md), bar)
         } else {
             (String::new(), vec![])
         };
+        let tip_videos: Vec<(String, crate::videos::Video)> = super::tips::TIPS
+            .iter()
+            .filter_map(|t| t.id)
+            .filter_map(|id| {
+                Some((
+                    super::tips::watch_link(id),
+                    self.video(&format!("tip:{id}"))?,
+                ))
+            })
+            .collect();
+        for (link, _) in &tip_videos {
+            self.help.cache.add_link_hook(link.clone());
+        }
+        let page_video = query
+            .is_empty()
+            .then(|| self.video(&format!("help:{topic}")))
+            .flatten();
+        let mut watch = false;
         let found_icons: Vec<Option<String>> = found
             .iter()
             .map(|(t, ..)| self.help_icon_uri(t, LIST_ICON))
@@ -90,7 +113,8 @@ impl CutCraftApp {
         let (id, size) = (egui::Id::unique("help"), dialog_size(ctx));
         let title = t!("PowerWhittle Help");
         powerwhittle_bug_report::dialog(ctx, id, &title, size, &mut open, |ui| {
-            let (stepped, top) = top_bar(ui, search, can_back, can_forward);
+            let video = (page_video.as_ref(), &mut watch);
+            let (stepped, top) = top_bar(ui, search, can_back, can_forward, video);
             step = stepped.or(step);
             picked = top.or(picked);
             ui.separator();
@@ -117,6 +141,14 @@ impl CutCraftApp {
         });
         if picked.is_some() {
             self.help.search.clear();
+        }
+        // ▶ Watch the Video, or a tip's ▶ Video on the page of tips
+        let tip_video = tip_videos
+            .into_iter()
+            .find(|(link, _)| self.help.cache.get_link_hook(link) == Some(true))
+            .map(|(_, video)| video);
+        if let Some(video) = page_video.filter(|_| watch).or(tip_video) {
+            self.watch(&video);
         }
         let to = self.help.go(topic, step, clicked);
         self.info = match (open, to) {
@@ -304,7 +336,7 @@ impl CutCraftApp {
             "contents" => written("contents").to_owned(),
             "design" => tools_page(Page::Design, written("design")),
             "toolpaths" => tools_page(Page::Toolpaths, written("toolpaths")),
-            "tips" => super::tips::markdown(),
+            "tips" => super::tips::markdown(None),
             id if self.is_concept(id) => {
                 let words = written(id).trim_end();
                 // the icon its header names, beside its title as a tool's page shows its own
@@ -479,11 +511,13 @@ fn page_and_side_bar(
 /// The row along the Help window's top: Back, Forward, the search box, Contents and Did You
 /// Know?. Gives the way Back or Forward was asked for (by the buttons, a mouse's own back and
 /// forward buttons, or Alt+Left and Alt+Right, as in a web browser) and the page asked for.
+/// When the page has a `video`, ▶ Watch the Video ends the row; `watch` is set when pressed.
 fn top_bar(
     ui: &mut egui::Ui,
     search: &mut String,
     can_back: bool,
     can_forward: bool,
+    (video, watch): (Option<&Video>, &mut bool),
 ) -> (Option<Step>, Option<&'static str>) {
     let (mut step, mut picked) = (None, None);
     let (mouse_back, mouse_forward) = ui.input(|i| {
@@ -512,6 +546,9 @@ fn top_bar(
         if !search.is_empty() {
             after.push(tr!("help-clear"));
         }
+        if video.is_some() {
+            after.push(tr!("videos-watch"));
+        }
         let buttons: f32 = after.into_iter().map(|t| button_room(ui, t)).sum();
         let room = ui.available_width();
         ui.add(
@@ -527,6 +564,10 @@ fn top_bar(
         }
         if ui.button(tr!("help-did-you-know")).clicked() {
             picked = Some("tips");
+        }
+        if let Some(video) = video {
+            let (words, hint) = (tr!("videos-watch"), tr!("videos-watch.tooltip"));
+            *watch |= super::videos::watch_button(ui, video, words, hint);
         }
     });
     (step, picked)

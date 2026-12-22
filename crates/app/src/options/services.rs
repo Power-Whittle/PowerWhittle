@@ -17,6 +17,14 @@ pub struct Updates {
     #[serde(default = "on")]
     #[schemars(title = "Show announcements when PowerWhittle starts")]
     pub show_announcements: bool,
+    /// Show a ▶ Watch button on help pages and tips that have a video, using the newest list.
+    /// As it starts, PowerWhittle reads the list of help videos from GitHub (no video is
+    /// downloaded) and keeps a copy for next time. Turned off, it uses the list it came with,
+    /// so videos made since this version are not offered. Watching opens YouTube in your
+    /// web browser
+    #[serde(default = "on")]
+    #[schemars(title = "Look for new help videos")]
+    pub look_for_videos: bool,
     /// When GitHub was last asked, in seconds since 1970: a record only (every start asks),
     /// kept to tell when an update was last looked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -33,6 +41,7 @@ impl Default for Updates {
         Self {
             check_at_startup: on(),
             show_announcements: on(),
+            look_for_videos: on(),
             last_check: None,
             skipped_version: None,
         }

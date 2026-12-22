@@ -2,5 +2,56 @@
   "version": 1,
   "base": "https://www.youtube.com/watch?v=",
   "updated": "2026-12-22",
-  "videos": {}
+  "videos": {
+    "tip:hover_note": {
+      "available": true,
+      "video": "ecUECPzlHjQ",
+      "minutes": 1
+    },
+    "tip:preview_cut": {
+      "available": true,
+      "video": "ONos5Y09qsk",
+      "minutes": 1
+    },
+    "tip:number_sums": {
+      "available": true,
+      "video": "gzFG2vYmrKU",
+      "minutes": 1
+    },
+    "tip:number_arrows": {
+      "available": true,
+      "video": "AK8UKsj8kyQ",
+      "minutes": 1
+    },
+    "tip:mouse_zoom": {
+      "available": true,
+      "video": "ZxSMpU5KQeI",
+      "minutes": 1
+    },
+    "tip:views_2d_3d": {
+      "available": true,
+      "video": "b8-l3UV6eKE",
+      "minutes": 1
+    },
+    "tip:esc_close": {
+      "available": true,
+      "video": "Nx00m_7iH8o",
+      "minutes": 1
+    },
+    "tip:edit_again": {
+      "available": true,
+      "video": "L8QQ_mzB2YY",
+      "minutes": 1
+    },
+    "tip:undo": {
+      "available": true,
+      "video": "A_k91HBRvn8",
+      "minutes": 1
+    },
+    "tip:draw_rectangle": {
+      "available": true,
+      "video": "hs0e3e9U0so",
+      "minutes": 1
+    }
+  }
 }
