@@ -373,9 +373,26 @@ impl CutCraftApp {
                 .map(|id| id.0)
                 .collect::<Vec<_>>()
         };
+        let removed: Vec<u64> = vectors
+            .iter()
+            .filter(|id| !self.doc.vectors.contains_key(id))
+            .map(|id| id.0)
+            .collect();
+        // a tool that edits what is picked (Draw Text on selected text) says so (#1012)
+        let message = if params.get("replaces").is_some_and(|r| !r.is_null()) {
+            format!(
+                "{} It replaced the selected text ({} vectors): unselect it first to add new \
+                 text instead.",
+                self.status.message,
+                removed.len()
+            )
+        } else {
+            self.status.message.clone()
+        };
         Ok(json!({
-            "message": self.status.message,
+            "message": message.trim(),
             "added_vectors": added(&mut self.doc.vectors.keys(), &vectors),
+            "removed_vectors": removed,
             "added_toolpaths": added(&mut self.doc.toolpaths.keys(), &toolpaths),
             // the lengths sent were read in mm, whatever the job's units (#1011)
             "settings_units": "mm",

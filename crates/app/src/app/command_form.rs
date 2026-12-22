@@ -160,6 +160,7 @@ impl CutCraftApp {
             tool: Some(&tool),
             group_end: Some(&group_end),
             materials: Some(&self.materials),
+            job_material: self.doc.job_material(),
             pattern: Some(pattern_maker()),
             cuts: open.id.ends_with("_toolpath"),
         };

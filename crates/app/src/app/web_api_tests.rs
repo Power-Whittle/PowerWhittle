@@ -1375,6 +1375,27 @@ fn a_2d_picture_holds_every_vector_and_cut_past_the_sheet() {
 }
 
 #[test]
+fn draw_text_over_selected_text_says_it_replaced_that_text() {
+    // #1012: with WELCOME picked, a new text took its place and the reply gave no sign
+    let (mut h, at) = switched_on();
+    let text = |words: &str| json!({ "command": "draw_text", "params": { "text": words } });
+    let (status, first) = call(&mut h, at, "POST", "run", Some(text("WELCOME")));
+    assert_eq!(status, 200, "{first}");
+    assert_eq!(first["removed_vectors"], json!([]), "nothing taken away");
+    let welcome = first["added_vectors"].clone();
+    // the new text is still selected, as on screen: drawing again edits it
+    let (status, second) = call(&mut h, at, "POST", "run", Some(text("TO OUR HOME")));
+    assert_eq!(status, 200, "{second}");
+    assert_eq!(second["removed_vectors"], welcome, "says WELCOME went");
+    assert!(
+        second["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("replaced")),
+        "{second}"
+    );
+}
+
+#[test]
 fn a_2d_picture_leaves_the_2d_view_zoomed_as_it_was() {
     let (mut h, at) = switched_on();
     h.app.view = super::super::View::TwoD;

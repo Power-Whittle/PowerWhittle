@@ -5,6 +5,7 @@ use powerwhittle_core::document::Units;
 mod choice_pictures;
 mod columns;
 mod letters;
+mod materials;
 mod off_the_form;
 
 fn schema(id: &str) -> Value {
@@ -370,6 +371,7 @@ fn job_setups_datum_x_and_y_follow_the_datum_sections_own_tick_when_drawn() {
             tool: None,
             group_end: None,
             materials: None,
+            job_material: "",
             pattern: None,
             cuts: false,
         };
@@ -642,6 +644,7 @@ fn drawn(fields: &[Field], params: &mut Value, units: Units) -> Vec<String> {
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };
@@ -1004,10 +1007,13 @@ fn text_marked_multiline_is_a_box_of_lines() {
     assert_eq!(field(&f, "text").kind, Kind::Text { multiline: true });
     let job = fields(&schema("layer_properties"));
     assert_eq!(field(&job, "name").kind, Kind::Text { multiline: false });
-    assert_eq!(field(&job, "material").kind, Kind::Material);
+    assert_eq!(
+        field(&job, "material").kind,
+        Kind::Material { job_default: true }
+    );
     assert_eq!(
         field(&fields(&schema("job_setup")), "material").kind,
-        Kind::Material
+        Kind::Material { job_default: false }
     );
     assert!(
         matches!(&field(&f, "font").kind, Kind::Choice(fonts, Widget::DropDown) if fonts.iter().any(|c| c.value == "Test Boxes")),
@@ -1306,6 +1312,7 @@ fn drawn_with_pictures(fields: &[Field], params: &mut Value) -> (Vec<String>, Ve
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };
@@ -1437,6 +1444,7 @@ fn lines_drawn(fields: &[Field], params: &mut Value, rows: crate::options::Setti
         tool: None,
         group_end: None,
         materials: None,
+        job_material: "",
         pattern: None,
         cuts: false,
     };
