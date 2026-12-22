@@ -174,7 +174,9 @@ pub fn document(tools: &[Tool<'_>], actions: &[(String, String)], token: bool) -
                 "summary": "Run a tool",
                 "description": "Runs a tool straight away with these settings, with no \
                     form. Settings left out are what its form starts with; a misspelt one is \
-                    refused with the names there are. Pick a tool under Examples to start \
+                    refused with the names there are. The answer lists the vectors and toolpaths \
+                    it added and the vectors it removed: Draw Text on selected text edits that \
+                    text, as on screen. Pick a tool under Examples to start \
                     from its settings.",
                 "requestBody": body(json!({
                     "type": "object", "required": ["command"],
