@@ -28,6 +28,7 @@ extend-ignore-re = [
 extend-exclude = [
   "credits/libraries.md",            # other projects' licence texts, copied as written
   "tests/golden/**/*.nc",            # G-code, moves not words
+  "videos.json",                     # YouTube video ids, letters at random
   "tests/golden/**/*.pwjob",         # job files the code wrote
   "docs/courses*.md",                # video titles and search patterns
   "docs/courses-capabilities.tsv",

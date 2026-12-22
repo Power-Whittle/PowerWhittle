@@ -44,6 +44,30 @@ It fails only on gaps not listed in `crates/app/help/coverage-baseline.txt`. Whe
 gap, delete its line there. The Help coverage workflow keeps one GitHub issue (label
 `help-coverage`) listing every gap still open.
 
+### Adding a help video
+
+A help page or a Did You Know? tip gets a **▶ Watch** button by one line in `videos.json` at the
+top of the repository, no release needed: installed copies read the file from `main` as they
+start.
+
+    "tip:hover_note": { "available": true, "video": "ecUECPzlHjQ", "minutes": 1 },
+    "help:offset":    { "available": true, "video": "ONos5Y09qsk", "start": 30 }
+
+1. Make the video **public** on YouTube first. A private or scheduled video gets
+   `"available": false` (or no line) until it is public.
+2. Find the place in `videos-places.txt`: `help:` and a help page, or `tip:` and a tip's id
+   (the first word of each tip in `crates/app/src/app/tips/list.rs`). A tip's id never
+   changes, even when the tip is reworded.
+3. Add the line: `video` is the 11 characters after `watch?v=` (or after `/shorts/`).
+   `start` skips to that second; `minutes` shows on a tip's button.
+4. Set `updated` to today and open a pull request. The tests refuse a place the app doesn't
+   have, an id that isn't one, and a file that won't read.
+
+`videos-places.txt` is written by `cargo test -p powerwhittle --bin powerwhittle
+write_video_places -- --ignored` (a test fails when it is out of date, after a help page or
+tip is added). The **Help videos** workflow checks every Monday that each available video can
+still be watched, and keeps one issue listing any that can't; it never edits `videos.json`.
+
 ## Logging
 
 Log where something crosses a boundary, not on every line. A bug report is only as good as the

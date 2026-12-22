@@ -183,4 +183,87 @@ impl Harness {
     pub(in super::super) fn tip_picture(&self, tip: &crate::app::tips::Tip) -> Option<&str> {
         self.app.tip_picture(tip)
     }
+
+    // ---- help videos ----
+
+    /// The help videos list is `json` (a `videos.json`), and the web browser opens whatever it
+    /// is asked to, or nothing when `browser` is false.
+    pub(in super::super) fn given_videos(&mut self, json: &str, browser: bool) {
+        self.app.videos.list = crate::videos::parse(json).expect("a videos.json").0;
+        self.app.videos.open = if browser { opened } else { no_browser };
+        OPENED.lock().unwrap().clear();
+    }
+
+    /// GitHub's videos list arriving: whether it was taken.
+    pub(in super::super) fn github_videos(&mut self, answer: Result<String, String>) -> bool {
+        let known = self.app.video_places();
+        self.app.videos.take(answer, &known)
+    }
+
+    /// The link to `place`'s video in the list in use, if it has one.
+    pub(in super::super) fn video_link(&self, place: &str) -> Option<String> {
+        self.app.video(place).map(|v| v.link)
+    }
+
+    /// The links the web browser was asked to open.
+    #[expect(
+        clippy::unused_self,
+        reason = "read like the other verbs, h.opened_links()"
+    )]
+    pub(in super::super) fn opened_links(&self) -> Vec<String> {
+        OPENED.lock().unwrap().clone()
+    }
+
+    /// The link the window says to copy, when the browser did not open.
+    pub(in super::super) fn unopened_video(&self) -> Option<String> {
+        self.app.videos.unopened.clone()
+    }
+
+    /// The window holding a video link the web browser could not open, on `link`.
+    pub(in super::super) fn given_unopened_video(&mut self, link: &str) {
+        self.app.videos.unopened = Some(link.to_owned());
+    }
+
+    /// PowerWhittle starting with its last good videos list kept at `saved`, GitHub answering
+    /// with `github` (when looking for new videos is on): frames until it has.
+    pub(in super::super) fn start_with_videos(
+        &mut self,
+        saved: &std::path::Path,
+        github: fn() -> Result<String, String>,
+    ) {
+        self.app.videos.fetch = github;
+        let ctx = self.ctx.clone();
+        self.app.start_help_videos(&ctx, Some(saved.to_owned()));
+        for _ in 0..200 {
+            self.frame(vec![]);
+            if !self.app.videos.asking() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
+    /// Every place a video can belong to.
+    pub(in super::super) fn video_places(&self) -> Vec<String> {
+        self.app.video_places()
+    }
+}
+
+/// What the stand-in web browser was asked to open.
+static OPENED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// A web browser that opens anything.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "stands in for the opener, which can fail"
+)]
+fn opened(link: &str) -> Result<(), String> {
+    OPENED.lock().unwrap().push(link.to_owned());
+    Ok(())
+}
+
+/// No web browser on this computer.
+fn no_browser(link: &str) -> Result<(), String> {
+    OPENED.lock().unwrap().push(link.to_owned());
+    Err("no browser found".to_owned())
 }

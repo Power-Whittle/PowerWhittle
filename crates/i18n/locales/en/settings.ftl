@@ -727,6 +727,13 @@ setting-open-a-short-announcement-from-2693e2 =
     such as news of the program or a holiday note, until you tick Don't show this again.
     PowerWhittle looks on GitHub for new ones as it starts; turning this off stops that too.
     Help ▸ Announcements shows the current ones whenever you like
+setting-look-for-new-help-videos-90ba36 = Look for new help videos
+setting-show-a-watch-button-on-24a91c =
+    Show a ▶ Watch button on help pages and tips that have a video, using the newest list.
+    As it starts, PowerWhittle reads the list of help videos from GitHub (no video is
+    downloaded) and keeps a copy for next time. Turned off, it uses the list it came with,
+    so videos made since this version are not offered. Watching opens YouTube in your
+    web browser
 setting-backups-ddaf64 = Backups
 setting-options-backups-the-backups-powerwhittle-38531f =
     Options ▸ Backups: the backups PowerWhittle makes by itself. Help ▸ Back Up Settings makes one

@@ -26,6 +26,8 @@ powerwhittle-modules.workspace = true
 powerwhittle-i18n.workspace = true
 powerwhittle-updater = { path = "../updater" }
 ureq = { version = "3", features = ["platform-verifier"] }
+# opens help videos in the web browser (egui's own open_url says nothing when it fails)
+webbrowser = "1.2"
 powerwhittle-backup.workspace = true
 powerwhittle-machines = { path = "../machines" }
 powerwhittle-post = { path = "../post" }

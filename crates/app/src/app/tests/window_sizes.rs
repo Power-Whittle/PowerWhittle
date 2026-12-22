@@ -62,6 +62,9 @@ const WINDOWS: &[Window] = &[
     window!("app/src/app/announcements.rs", "announcements", |h| {
         h.invoke("announcements");
     }),
+    window!("app/src/app/videos.rs", "video_link", |h| {
+        h.given_unopened_video("https://www.youtube.com/watch?v=ecUECPzlHjQ");
+    }),
     window!("app/src/app/backups.rs", "back_up_settings", |h| {
         h.invoke("back_up_settings");
     }),

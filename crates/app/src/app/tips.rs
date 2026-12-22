@@ -63,6 +63,9 @@ pub(super) enum Picture {
 /// layout it offers to try, if any (not shown to someone already in that layout).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Tip {
+    /// Its permanent name, kept when it is reworded: `videos.json` names its video by it
+    /// (`tip:` and the id). Tips an add-on brings have none.
+    pub id: Option<&'static str>,
     pub area: Area,
     pub picture: Picture,
     pub text: &'static str,
@@ -137,8 +140,15 @@ fn roll() -> u64 {
 }
 
 /// A tip with a scene of its own.
-const fn scene(area: Area, picture: &'static str, text: &'static str, topic: &'static str) -> Tip {
+const fn scene(
+    id: &'static str,
+    area: Area,
+    picture: &'static str,
+    text: &'static str,
+    topic: &'static str,
+) -> Tip {
     Tip {
+        id: Some(id),
         area,
         picture: Picture::Scene(picture),
         text,
@@ -149,8 +159,9 @@ const fn scene(area: Area, picture: &'static str, text: &'static str, topic: &'s
 }
 
 /// A tip about one tool, showing its icon and opening its help.
-const fn tool(area: Area, id: &'static str, text: &'static str) -> Tip {
+const fn tool(tip: &'static str, area: Area, id: &'static str, text: &'static str) -> Tip {
     Tip {
+        id: Some(tip),
         area,
         picture: Picture::Icon(id),
         text,
@@ -161,8 +172,15 @@ const fn tool(area: Area, id: &'static str, text: &'static str) -> Tip {
 }
 
 /// A tip showing `icon` (a tool's id or an icon's path), opening help page `topic`.
-const fn icon(area: Area, icon: &'static str, text: &'static str, topic: &'static str) -> Tip {
+const fn icon(
+    id: &'static str,
+    area: Area,
+    icon: &'static str,
+    text: &'static str,
+    topic: &'static str,
+) -> Tip {
     Tip {
+        id: Some(id),
         area,
         picture: Picture::Icon(icon),
         text,
@@ -175,6 +193,7 @@ const fn icon(area: Area, icon: &'static str, text: &'static str, topic: &'stati
 /// Every tip: PowerWhittle's own, then those the installed modules bring.
 pub(super) fn tips() -> Vec<Tip> {
     let brought = crate::modules::tips().into_iter().map(|tip| Tip {
+        id: None,
         area: if tip.toolpaths {
             Area::Toolpaths
         } else {
@@ -228,8 +247,15 @@ pub(super) fn startup_tip(layout: WindowLayout, seen: &mut Vec<u64>, roll: u64) 
     pick(&weights, roll)
 }
 
-/// The Help window's page of every tip, by subject, each linked to its help page.
-pub(super) fn markdown() -> String {
+/// The link a tip's ▶ Video in the page of tips goes to: not a web address, so the Help window
+/// opens it itself (see `app::videos`).
+pub(super) fn watch_link(id: &str) -> String {
+    format!("watch:tip:{id}")
+}
+
+/// The Help window's page of every tip, by subject, each linked to its help page and, when
+/// `videos` lists one for it, marked ▶ Video, a link to watch it.
+pub(super) fn markdown(videos: Option<&crate::videos::Videos>) -> String {
     let mut md = format!(
         "# {}\n\n{}\n",
         tr!("tools-did-you-know"),
@@ -244,11 +270,28 @@ pub(super) fn markdown() -> String {
              **Tell me more** opens the help page about it."
         )
     );
+    if videos.is_some_and(|v| v.places().any(|p| p.starts_with("tip:"))) {
+        let _ = write!(
+            md,
+            "\n{}\n",
+            t!(
+                "A tip marked **▶ Video** has a short video of its own: click it to watch it in \
+                 your web browser (see [Watch a video](help:finding_help))."
+            )
+        );
+    }
     let more = t!("Tell me more");
     for area in Area::ALL {
         let _ = write!(md, "\n## {}\n\n", area.heading());
         for tip in tips().iter().filter(|t| t.area == area) {
-            let _ = writeln!(md, "- {} [{more}](help:{})", tip.words(), tip.topic);
+            let _ = write!(md, "- {} [{more}](help:{})", tip.words(), tip.topic);
+            let watch = tip
+                .id
+                .filter(|id| videos.is_some_and(|v| v.video(&format!("tip:{id}")).is_some()));
+            if let Some(id) = watch {
+                let _ = write!(md, " [{}]({})", tr!("videos-tip-has-video"), watch_link(id));
+            }
+            md.push('\n');
         }
     }
     md
@@ -259,6 +302,7 @@ enum Press {
     Previous,
     Next,
     More(&'static str),
+    Watch(crate::videos::Video),
     Try(WindowLayout),
     Close,
 }
@@ -325,13 +369,15 @@ impl CutCraftApp {
         }
     }
 
-    /// First-time setup, the layout question, the announcements, then the tip, while open.
+    /// First-time setup, the layout question, the announcements, then the tip, while open, and
+    /// a video link the web browser could not open.
     pub(super) fn welcome_windows(&mut self, ctx: &egui::Context) {
         self.first_run_window(ctx);
         self.layout_window(ctx);
         self.new_settings_window(ctx);
         self.announcements_window(ctx);
         self.tips_window(ctx);
+        self.help_videos_window(ctx);
     }
 
     /// The tips window, while it is open.
@@ -346,6 +392,7 @@ impl CutCraftApp {
         let key = self.tip_picture(&tip).map(str::to_owned);
         let scene = matches!(tip.picture, Picture::Scene(_));
         let words = tip.words();
+        let video = tip.id.and_then(|id| self.video(&format!("tip:{id}")));
         let title = tr!("tools-did-you-know");
         let (cache, icons) = (&mut self.tips_cache, &self.icons);
         let id = egui::Id::unique("did_you_know");
@@ -407,6 +454,13 @@ impl CutCraftApp {
                             if ui.button(tr!("tips-tell-me-more")).clicked() {
                                 press = Some(Press::More(tip.topic));
                             }
+                            if let Some(video) = &video {
+                                let words = super::videos::tip_button_words(video);
+                                let hint = tr!("videos-watch-tip.tooltip");
+                                if super::videos::watch_button(ui, video, words, hint) {
+                                    press = Some(Press::Watch(video.clone()));
+                                }
+                            }
                             if let Some(layout) = tip.tries {
                                 let name = super::layout_choice::name(layout);
                                 if ui.button(tr!("tips-try-layout", layout = name)).clicked() {
@@ -421,8 +475,16 @@ impl CutCraftApp {
             self.options.general.show_tips_at_startup = show;
             self.save_options();
         }
-        self.tip = match press {
-            _ if !open => None,
+        self.tip = if open {
+            self.tip_pressed(n, press)
+        } else {
+            None
+        };
+    }
+
+    /// The tip shown after `press` on tip `n`: none when the window closed.
+    fn tip_pressed(&mut self, n: usize, press: Option<Press>) -> Option<usize> {
+        match press {
             Some(Press::Previous) => Some(self.step_tips(n, previous)),
             Some(Press::Next) => Some(self.step_tips(n, next)),
             Some(Press::Try(layout)) => {
@@ -434,9 +496,14 @@ impl CutCraftApp {
                 self.info = Some(Info::Help(topic));
                 None
             }
+            Some(Press::Watch(video)) => {
+                // the tip stays open, to read again after watching
+                self.watch(&video);
+                Some(n)
+            }
             Some(Press::Close) => None,
             None => Some(n),
-        };
+        }
     }
 }
 
@@ -458,12 +525,28 @@ mod tests {
 
     #[test]
     fn a_tips_key_is_its_words() {
-        let tip = scene(Area::Start, "tips/x.png", "Some words", "x");
+        let tip = scene("x", Area::Start, "tips/x.png", "Some words", "x");
         assert_eq!(tip.key(), tip.weighted(3).key());
-        let reworded = scene(Area::Start, "tips/x.png", "Other words", "x");
+        let reworded = scene("x", Area::Start, "tips/x.png", "Other words", "x");
         assert_ne!(tip.key(), reworded.key());
         // the same on every computer and version: FNV-1a of "a"
-        assert_eq!(scene(Area::Start, "", "a", "").key(), 0xaf63_dc4c_8601_ec8c);
+        assert_eq!(
+            scene("a", Area::Start, "", "a", "").key(),
+            0xaf63_dc4c_8601_ec8c
+        );
+    }
+
+    #[test]
+    fn every_tip_has_its_own_id_that_can_name_a_video() {
+        let mut ids = std::collections::BTreeSet::new();
+        for tip in TIPS.iter() {
+            let id = tip.id.expect("every built-in tip has an id");
+            assert!(
+                crate::videos::is_place(&format!("tip:{id}")),
+                "{id:?}: lower-case letters, digits and _ only"
+            );
+            assert!(ids.insert(id), "two tips are called {id:?}");
+        }
     }
 
     #[test]

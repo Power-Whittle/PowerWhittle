@@ -66,6 +66,7 @@ mod tool_names;
 mod toolpath_order;
 mod trust;
 mod update;
+mod videos;
 mod view2d;
 mod view3d;
 mod words;

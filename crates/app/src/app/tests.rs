@@ -28,6 +28,7 @@ mod form_buttons;
 mod form_feeds;
 mod go_to;
 mod help_pages;
+mod help_videos;
 mod how_to;
 mod interface;
 mod jobs_and_files;

@@ -160,12 +160,28 @@ pub fn announcements_url(home: &str) -> String {
 
 /// The team's `announcements.md`, from the first of [`ANNOUNCEMENT_HOMES`] that has it.
 pub fn announcements() -> Result<String, String> {
-    let urls: Vec<String> = match powerwhittle_env::var(ANNOUNCEMENTS_VARIABLE) {
+    read_from_homes(ANNOUNCEMENTS_VARIABLE, announcements_url)
+}
+
+/// Points the help videos list elsewhere, such as a file served locally for a test.
+pub const VIDEOS_VARIABLE: &str = "POWERWHITTLE_VIDEOS_URL";
+
+/// The address of `videos.json` (which help pages and tips have a video) on `home`'s `main`.
+pub fn videos_url(home: &str) -> String {
+    format!("https://raw.githubusercontent.com/{home}/main/videos.json")
+}
+
+/// The team's `videos.json`, from the first of [`ANNOUNCEMENT_HOMES`] that has it.
+pub fn videos() -> Result<String, String> {
+    read_from_homes(VIDEOS_VARIABLE, videos_url)
+}
+
+/// A file from the first of [`ANNOUNCEMENT_HOMES`] that has it (at `url` of the home), or
+/// from the address in `variable` when that is set.
+fn read_from_homes(variable: &str, url: fn(&str) -> String) -> Result<String, String> {
+    let urls: Vec<String> = match powerwhittle_env::var(variable) {
         Some(url) => vec![url],
-        _ => ANNOUNCEMENT_HOMES
-            .iter()
-            .map(|h| announcements_url(h))
-            .collect(),
+        _ => ANNOUNCEMENT_HOMES.iter().map(|h| url(h)).collect(),
     };
     first_answer(&urls, &|url| {
         agent(Some(Duration::from_secs(15)))
@@ -616,6 +632,15 @@ mod tests {
         assert_eq!(first_answer(&urls, &none), Err("b is down".to_owned()));
         let both = |url: &str| Ok::<_, String>(format!("from {url}"));
         assert_eq!(first_answer(&urls, &both), Ok("from a".to_owned()));
+    }
+
+    #[test]
+    fn videos_json_is_read_beside_the_announcements() {
+        assert_eq!(
+            videos_url("Power-Whittle/PowerWhittle"),
+            "https://raw.githubusercontent.com/Power-Whittle/PowerWhittle/main/videos.json"
+        );
+        assert_ne!(VIDEOS_VARIABLE, ANNOUNCEMENTS_VARIABLE);
     }
 
     #[test]
