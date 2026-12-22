@@ -6,7 +6,6 @@ Drilling, Warning: A drill moved sideways
 KeepOut, Damage: Under a clamp
 LooseParts, Warning: Cut free with no tabs
 MachineSpeeds, Warning: Faster than the machine
-Rapids, Error: Into the spoilboard
 Reach, Warning: Past the end of the flutes
 SpindleRange, Warning: Faster than the machine
 Spoilboard, Damage: Into the spoilboard

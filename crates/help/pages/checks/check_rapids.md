@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-11-28
-see-also: checks_before_cutting, check_air_cutting
+reviewed: 2026-12-22
+see-also: checks_before_cutting, check_air_cutting, check_spoilboard
 ---
 
 # Rapid moves clear of the material
@@ -12,6 +12,10 @@ see-also: checks_before_cutting, check_air_cutting
 PowerWhittle cuts the whole job, in order, from a block of material, and watches every
 **rapid move** (the moves at full speed between cuts) for one that goes into material that
 is still there.
+
+It looks only down to the material's underside. A cut that goes on into the spoilboard is
+the [spoilboard check](help:check_spoilboard)'s to speak for, so the bit lifting straight up
+out of that cut is not called a crash here.
 
 ## Why it matters
 

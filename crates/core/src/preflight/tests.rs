@@ -3,6 +3,7 @@ use crate::document::Job;
 use crate::toolpath::{Move, Tool};
 
 mod magazine;
+mod spoilboard_rapids;
 
 fn job() -> Document {
     Document {
