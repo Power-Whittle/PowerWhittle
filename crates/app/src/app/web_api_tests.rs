@@ -1345,6 +1345,36 @@ fn a_script_never_makes_g_code_that_could_damage_the_machine() {
 }
 
 #[test]
+fn a_2d_picture_holds_every_vector_and_cut_past_the_sheet() {
+    // #1014: an outside profile round a circle the sheet's size was cut off at the edge
+    use powerwhittle_core::geometry::{Path, Point, Rect};
+    use powerwhittle_core::toolpath::{Move, MoveKind};
+    let mut doc = powerwhittle_core::testing::with_toolpath();
+    let sheet = doc.job.area();
+    let past = Path::circle(sheet.max, 10.0);
+    doc.vectors
+        .insert(powerwhittle_core::document::EntityId(99), past.clone());
+    let id = *doc.toolpaths.keys().next().unwrap();
+    let tp = doc.toolpaths.get_mut(&id).unwrap();
+    tp.moves = vec![Move {
+        kind: MoveKind::Cut,
+        to: (sheet.min - Point::splat(20.0)).extend(-1.0),
+    }];
+    let radius = tp.tool.diameter / 2.0;
+    let shown = super::super::web_api_work::everything_2d(&doc);
+    let wanted = sheet
+        .union(past.bounds())
+        .union(Rect::point(sheet.min - Point::splat(20.0 + radius)));
+    assert!(
+        shown.min.x <= wanted.min.x + 1e-9
+            && shown.min.y <= wanted.min.y + 1e-9
+            && shown.max.x >= wanted.max.x - 1e-9
+            && shown.max.y >= wanted.max.y - 1e-9,
+        "{shown:?} holds {wanted:?}"
+    );
+}
+
+#[test]
 fn draw_text_over_selected_text_says_it_replaced_that_text() {
     // #1012: with WELCOME picked, a new text took its place and the reply gave no sign
     let (mut h, at) = switched_on();
@@ -1363,6 +1393,23 @@ fn draw_text_over_selected_text_says_it_replaced_that_text() {
             .is_some_and(|m| m.contains("replaced")),
         "{second}"
     );
+}
+
+#[test]
+fn a_2d_picture_leaves_the_2d_view_zoomed_as_it_was() {
+    let (mut h, at) = switched_on();
+    h.app.view = super::super::View::TwoD;
+    h.frame(vec![]);
+    let zoomed = crate::view2d::ViewTransform {
+        origin: egui::pos2(-500.0, 900.0),
+        scale: 9.0,
+    };
+    h.app.camera = Some(zoomed);
+    let (status, _, _) = get_picture(&mut h, at, "view.png?view=2d");
+    assert_eq!(status, 200);
+    h.frame(vec![]);
+    let back = h.app.camera.expect("zoomed as before");
+    assert_eq!((back.origin, back.scale), (zoomed.origin, zoomed.scale));
 }
 
 #[test]
