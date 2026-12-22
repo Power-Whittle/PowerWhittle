@@ -39,8 +39,12 @@ pub struct Seen {
     pub modified: u64,
 }
 
-/// What `path` looks like now; `None` if it can't be read.
+/// What `path` looks like now (a model in a set archive: as its archive does); `None` if it
+/// can't be read.
 pub fn seen(path: &Path) -> Option<Seen> {
+    if let Some((zip, _)) = crate::clipart::archive::member_of(path) {
+        return seen(&zip);
+    }
     let meta = std::fs::metadata(path).ok()?;
     let modified = meta
         .modified()
@@ -54,8 +58,19 @@ pub fn seen(path: &Path) -> Option<Seen> {
 }
 
 /// `path`'s fingerprint, from its size and its first, middle and last [`PIECE`] (the whole
-/// of a file smaller than three of them).
+/// of a file smaller than three of them). A model in a set archive is known by the
+/// archive's fingerprint and its path in it, with its own size.
 pub fn of(path: &Path) -> std::io::Result<Fingerprint> {
+    if let Some((zip, member)) = crate::clipart::archive::member_of(path) {
+        let archive = of(&zip)?;
+        let size = crate::clipart::archive::member_size(&zip, &member)?;
+        let digest = Sha256::new()
+            .chain_update(archive.as_str().as_bytes())
+            .chain_update([0])
+            .chain_update(member.as_bytes())
+            .finalize();
+        return Ok(Fingerprint(format!("{size}-{}", hex(&digest[..8]))));
+    }
     let mut file = std::fs::File::open(path)?;
     let size = file.metadata()?.len();
     let mut hash = Sha256::new();
@@ -73,12 +88,16 @@ pub fn of(path: &Path) -> std::io::Result<Fingerprint> {
         }
     }
     let digest = hash.finalize();
-    let hex = digest[..8].iter().fold(String::new(), |mut hex, b| {
+    Ok(Fingerprint(format!("{size}-{}", hex(&digest[..8]))))
+}
+
+/// `bytes` in hexadecimal.
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::new(), |mut hex, b| {
         use std::fmt::Write as _;
         let _ = write!(hex, "{b:02x}");
         hex
-    });
-    Ok(Fingerprint(format!("{size}-{hex}")))
+    })
 }
 
 /// A file fingerprinted: where, what it looked like, its fingerprint (`None`: it couldn't

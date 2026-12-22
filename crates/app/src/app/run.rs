@@ -167,6 +167,9 @@ pub fn run(title: &str, shots: Option<Pictures>, open: Option<&std::path::Path>)
                 let flags = rs.adapter.get_downlevel_capabilities().flags;
                 if view3d::gpu::fits(flags, &rs.device.limits()) {
                     app.gpu_3d = Some(view3d::gpu::Gpu::new(rs, samples));
+                    // Final Rendering's path tracer on the same card
+                    app.final_rendering
+                        .set_card(crate::final_render::Card::of(rs));
                     // the grid kernels (preview, 3D toolpaths) on the same card
                     powerwhittle_core::compute::use_compute(Some(std::sync::Arc::new(
                         crate::compute::GpuCompute::new(rs.device.clone(), rs.queue.clone()),

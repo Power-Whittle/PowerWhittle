@@ -154,11 +154,12 @@ pub struct Params {
     pub tabs: Tabs,
     /// Their size, how many and where: set in the Edit Tabs window, so the form stays short
     #[serde(default)]
-    #[schemars(skip)]
+    #[schemars(title = "Tab Settings", extend("x-form" = false))]
     pub tab: TabSettings,
-    /// Tabs placed by clicking in the 2D view, on the vectors
+    /// Tabs placed by clicking in the 2D view, on the vectors: for a tab spacing of placed,
+    /// each point (x, y in mm) on a vector a tab stands at
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[schemars(skip)]
+    #[schemars(title = "Placed Tabs", with = "Vec<[f64; 2]>", extend("x-form" = false))]
     pub tab_points: Vec<Point>,
     /// How toolpaths made before entry modes went down into each pass, kept for them: with
     /// `entry` unset they go down as they did. The form sets `entry` instead

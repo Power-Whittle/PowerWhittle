@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-11
-see-also: job_setup, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail
+reviewed: 2026-12-16
+see-also: job_setup, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail, final_rendering
 ---
 
 # 3D View
@@ -25,6 +25,13 @@ up to the [Preview detail](help:preview_detail) slider on the Toolpaths page's P
   buttons, does nothing to the view under it. To have these buttons in a row of their own
   above the view instead, set **Options ▸ Appearance ▸ 3D view buttons** to **In a row**
   (see [Settings](help:settings)).
+
+## A picture to share
+
+**Final Rendering**, on the same button bar (or **Final Rendering…** when you right-click
+the view), makes a lifelike picture of the finished piece from the angle the view shows:
+real wood grain, soft shadows and light, saved as a PNG. See
+[Final Rendering](help:final_rendering).
 
 ## The view cube
 

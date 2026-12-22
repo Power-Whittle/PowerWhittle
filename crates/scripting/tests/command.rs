@@ -74,6 +74,31 @@ fn its_settings_become_a_form_in_the_order_written() {
 }
 
 #[test]
+fn a_choice_can_say_what_each_option_does() {
+    let g = load_gadget(
+        "shapes.lua",
+        r#"
+        settings = {
+          { key = "look", type = "choice",
+            choices = { { value = "Round", help = "Domes over" }, "Flat" } },
+        }
+        function run() end
+    "#,
+        commands(),
+    )
+    .unwrap();
+    let look = &g.schema()["properties"]["look"];
+    assert_eq!(
+        look["oneOf"],
+        json!([
+            { "const": "Round", "title": "Round", "description": "Domes over" },
+            { "const": "Flat", "title": "Flat" },
+        ])
+    );
+    assert_eq!(g.default_params()["look"], "Round");
+}
+
+#[test]
 fn the_form_starts_from_the_gadgets_defaults() {
     let g = load_gadget("hole-pattern.lua", HOLES, commands()).unwrap();
     assert_eq!(

@@ -447,6 +447,7 @@ fn a_double_click_on_the_preview_takes_away_the_piece_cut_free_under_it() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     h.given_previewed(Some(m));
     h.given_orbit(view3d::Orbit::TOP);
@@ -1118,4 +1119,30 @@ fn ramped_tabs_snap_too() {
         sim.at(powerwhittle_core::geometry::Point::new(50.0, 50.0)),
         Some(0.0)
     );
+}
+
+#[test]
+fn the_preview_status_is_in_the_chosen_language() {
+    // #1031: "Previewed 2 toolpaths" was written in the code, out of a language pack's reach
+    powerwhittle_i18n::use_language(Some(powerwhittle_i18n::pseudo()));
+    let mut h = Harness::new();
+    h.given_progress_shown_at_once();
+    h.given_animated_preview(false);
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    for id in ["profile_toolpath", "pocket_toolpath"] {
+        h.invoke(id);
+        let params = h.form_settings().clone();
+        h.apply_form(id, &params).unwrap();
+        until_not_busy(&mut h);
+        h.close_form();
+    }
+    h.preview_all(false);
+    until_not_busy(&mut h);
+    let said = h.status_message().to_owned();
+    powerwhittle_i18n::use_language(None);
+    assert!(
+        !said.starts_with("Previewed"),
+        "still plain English: {said}"
+    );
+    assert!(said.contains('2'), "{said}");
 }

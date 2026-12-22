@@ -213,6 +213,7 @@ pub(super) fn name_format(
                 .hint_text("{Bit Type} {Diameter|F}")
                 .desired_width(f32::INFINITY),
         )
+        .accessible_name(powerwhittle_i18n::t!("Name Format"))
         .on_hover_hint(powerwhittle_i18n::t!(
             "The name made from the tool's own sizes: leave empty to type the name. \
              Modifiers: |U upper case, |L lower case, |0.00 decimals, |F inches as a \
@@ -230,15 +231,18 @@ pub(super) fn name_format_buttons(
     key: &str,
 ) {
     use powerwhittle_core::tool_names::VARIABLES;
+    let add = powerwhittle_i18n::t!("Add variable");
     egui::ComboBox::from_id_salt("name_variable")
-        .selected_text("Add variable")
+        .selected_text(&add)
         .show_ui(ui, |ui| {
             for v in VARIABLES {
                 if ui.selectable_label(false, v).clicked() {
                     tool.name_format.extend(["{", v, "}"]);
                 }
             }
-        });
+        })
+        .response
+        .accessible_name(add);
     if ui
         .button(powerwhittle_i18n::t!("Set as Default"))
         .on_hover_hint(powerwhittle_i18n::t!(
@@ -309,7 +313,8 @@ pub(super) fn tool_info(
         ui.add_enabled(
             tool.name_format.is_empty(),
             egui::TextEdit::singleline(&mut tool.name).desired_width(f32::INFINITY),
-        );
+        )
+        .accessible_name(powerwhittle_i18n::t!("Name"));
         ui.end_row();
         // under the name it makes (rather than in a dialog of its own)
         ui.label(powerwhittle_i18n::t!("Name Format"));
@@ -321,7 +326,8 @@ pub(super) fn tool_info(
             egui::TextEdit::singleline(&mut tool.manufacturer)
                 .hint_text(powerwhittle_i18n::t!("e.g. Amana, Whiteside"))
                 .desired_width(f32::INFINITY),
-        );
+        )
+        .accessible_name(powerwhittle_i18n::t!("Manufacturer"));
         ui.end_row();
         ui.label(powerwhittle_i18n::t!("Bit Type"));
         ui.horizontal(|ui| {
@@ -359,7 +365,9 @@ pub(super) fn tool_info(
                 for g in groups {
                     ui.selectable_value(&mut tool.group, g.clone(), g);
                 }
-            });
+            })
+            .response
+            .accessible_name(powerwhittle_i18n::t!("Group"));
         ui.end_row();
         ui.label(powerwhittle_i18n::t!("Bit Number"))
             .on_hover_hint(powerwhittle_i18n::t!("The post's [T] for this bit without a tool changer, and its holder for Load by Bit Number; 0 for none"));
@@ -393,7 +401,8 @@ pub(super) fn tool_info(
             egui::TextEdit::multiline(&mut tool.notes)
                 .desired_rows(NOTES_ROWS)
                 .desired_width(f32::INFINITY),
-        );
+        )
+        .accessible_name(powerwhittle_i18n::t!("Notes"));
         ui.end_row();
     });
 }

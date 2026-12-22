@@ -100,10 +100,13 @@ fn the_tab_settings_are_in_edit_tabs_not_on_the_form() {
     let schema = schemars::schema_for!(Params);
     let schema = schema.as_value();
     assert_eq!(schema["properties"]["tabs"]["x-group"], "Tabs");
-    assert!(
-        schema["properties"].get("tab").is_none(),
-        "the size and spacing are set in the Edit Tabs window"
+    // #1013: described for the Web API, but set in the Edit Tabs window, not on the form
+    let tab = &schema["properties"]["tab"];
+    assert_eq!(
+        tab["x-form"], false,
+        "the size and spacing are set in Edit Tabs"
     );
+    assert_eq!(schema["properties"]["tab_points"]["x-form"], false);
     // still kept with the toolpath
     let tp = profile(Side::Outside, 10.0).unwrap();
     assert_eq!(tp.params["tab"]["spacing"], "automatic");

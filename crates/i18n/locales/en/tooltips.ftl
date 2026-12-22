@@ -1,13 +1,13 @@
 # What each tool does: its tooltip, and the status line while it is pointed at. A tooltip's
 # key is `tooltip-` and the tool's id, as its name's is `tools-` and its id.
 
-tooltip-align-left = Align Left: moves the selected objects sideways so their left edges line up with the selection's left edge
-tooltip-align-right = Align Right: moves the selected objects sideways so their right edges line up with the selection's right edge
-tooltip-align-top = Align Top: moves the selected objects up or down so their top edges line up with the selection's top
-tooltip-align-bottom = Align Bottom: moves the selected objects up or down so their bottom edges line up with the selection's bottom
-tooltip-center-horizontally = Center Horizontally: moves the selected objects sideways so their centres line up on one vertical line. A group, like a word of text, moves as one piece
-tooltip-center-vertically = Center Vertically: moves the selected objects up or down so their centres line up on one horizontal line. A group, like a word of text, moves as one piece
-tooltip-center = Center: moves the selected objects so their centres all sit on one point, the middle of the selection. A group, like a word of text, moves as one piece
+tooltip-align-left = Align Left: moves the selected objects sideways so their left edges line up with the one picked last, which stays put
+tooltip-align-right = Align Right: moves the selected objects sideways so their right edges line up with the one picked last, which stays put
+tooltip-align-top = Align Top: moves the selected objects up or down so their tops line up with the one picked last, which stays put
+tooltip-align-bottom = Align Bottom: moves the selected objects up or down so their bottoms line up with the one picked last, which stays put
+tooltip-center-horizontally = Center Horizontally: moves the selected objects sideways so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece
+tooltip-center-vertically = Center Vertically: moves the selected objects up or down so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece
+tooltip-center = Center: moves the selected objects onto the centre of the one picked last, which stays put. A group, like a word of text, moves as one piece
 tooltip-center-horizontally-in-material = Center Horizontally in Material: moves the selection sideways to the middle of the material's width
 tooltip-center-vertically-in-material = Center Vertically in Material: moves the selection up or down to the middle of the material's height
 tooltip-center-in-material = Center in Material: moves the selection to the very middle of the material
@@ -90,6 +90,7 @@ tooltip-community-5 = Pinterest: opens Pinterest's home page in your browser, fo
 tooltip-community-6 = Thingiverse: opens Thingiverse's home page in your browser, for designs to download
 tooltip-gadget-drill-grid = Drill Grid: draws rows and columns of circles in the middle of the job, for pegboards, shelf-pin holes and speaker grilles
 tooltip-gadget-hole-pattern = Hole Pattern: draws circles spaced evenly round a circle in the middle of the job, for bolt circles and clock faces
+tooltip-gadget-monogram = Monogram: raises the selected text and the ornaments round it as one 3D piece, with a gap cleared round each letter
 tooltip-3d-finishing-toolpath = 3D Finishing Toolpath: a ball nose rasters over the model, as low as it can go at each point without cutting into it
 tooltip-3d-pencil-toolpath = 3D Pencil Toolpath: a small ball nose runs along the valleys and inside corners of the model, where the bigger bit that finished it was too round to reach, and cleans out what it left there
 tooltip-3d-roughing-toolpath = 3D Roughing Toolpath: an end mill clears the material above the model level by level, leaving an allowance for the finishing toolpath: flat at each level (Z level), or riding over the model a pass depth at a time (3D raster)
@@ -362,6 +363,7 @@ tooltip-preview-all-toolpaths = Preview All Toolpaths: shows every toolpath cutt
 tooltip-preview-visible-toolpaths = Preview Visible Toolpaths: shows the toolpaths ticked in the Toolpath List cutting the material in the 3D view
 tooltip-undo-last-preview = Undo Last Preview: goes back to the preview as it was before the last Preview or Reset Preview, once, turned over to the side the job is on now
 tooltip-save-shaded-image = Save Shaded Image: saves a picture of the 3D view, to show what the finished piece will look like
+tooltip-final-rendering = Final Rendering: makes a lifelike picture of the finished piece, with soft shadows and real wood, to save and share
 tooltip-edit-object = Edit Object: opens the selected object in the tool that made it, with its settings, to change them
 tooltip-cut-list-optimizer = Cut List Optimizer: plans how your pieces come out of sheets and boards, on the table saw and on the CNC
 tooltip-job-sheet-editor = Job Sheet Editor: chooses what the printed job sheet shows: the job, its bits and its toolpaths
@@ -383,6 +385,7 @@ tooltip-tile-windows-horizontal = Show 2D over 3D: shows the 2D and 3D views tog
 tooltip-tile-windows-vertical = Show 2D beside 3D: shows the 2D and 3D views together, side by side
 tooltip-cascade-windows = Show One View at a Time: back to one view at a time, the 2D and 3D views on tabs
 tooltip-add-clipart-folder = Add Clipart Folder: picks a folder of drawings, pictures or 3D clipart to show in the Library tab
+tooltip-import-model-pack = Import Model Pack: copies a zip of models into one of your library folders, where the Library shows it as a folder of its own
 tooltip-split-stacked = 2D over 3D: shows the 2D view above the 3D view; press again for one view at a time
 tooltip-split-side-by-side = 2D beside 3D: shows the 2D and 3D views side by side; press again for one view at a time
 tooltip-split-picture = Picture in Picture: shows one view small in a corner of the other; press again for one view at a time

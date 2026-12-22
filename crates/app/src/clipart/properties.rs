@@ -57,9 +57,13 @@ pub struct Read {
 impl Read {
     /// Everything about `file`.
     fn of(file: &Path) -> Self {
-        let metadata = std::fs::metadata(file).ok();
+        // a model in a set archive: its own size, its archive's date
+        let archive = super::archive::member_of(file);
+        let metadata = std::fs::metadata(archive.as_ref().map_or(file, |(zip, _)| zip)).ok();
+        let member =
+            (archive.as_ref()).and_then(|(zip, m)| super::archive::member_size(zip, m).ok());
         Self {
-            bytes: metadata.as_ref().map(std::fs::Metadata::len),
+            bytes: member.or(metadata.as_ref().map(std::fs::Metadata::len)),
             modified: metadata.and_then(|m| m.modified().ok()),
             measured: measure(file),
         }
@@ -140,7 +144,8 @@ pub fn measure(file: &Path) -> Result<Measured, String> {
     let extension = super::preview::extension(file);
     let name = super::name(file);
     if extension == "ccclip" {
-        let bytes = std::fs::read(file).map_err(|e| format!("Couldn't read {name}: {e}"))?;
+        let bytes =
+            super::archive::bytes(file).map_err(|e| format!("Couldn't read {name}: {e}"))?;
         let k = fmt_export_as_3d_clipart::read_clip(&bytes).map_err(|e| format!("{name}: {e}"))?;
         let size = k.extent().size();
         let (low, high) = k.height_range().unwrap_or_default();
@@ -150,7 +155,8 @@ pub fn measure(file: &Path) -> Result<Measured, String> {
         });
     }
     if super::preview::MODELS.contains(&extension.as_str()) {
-        let bytes = std::fs::read(file).map_err(|e| format!("Couldn't read {name}: {e}"))?;
+        let bytes =
+            super::archive::bytes(file).map_err(|e| format!("Couldn't read {name}: {e}"))?;
         let triangles = fmt_import_stl::triangles(&bytes).map_err(|e| format!("{name}: {e}"))?;
         let corners = triangles.iter().flatten();
         let low = corners

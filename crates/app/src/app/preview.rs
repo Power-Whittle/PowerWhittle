@@ -23,6 +23,12 @@ pub(crate) struct Preview {
     /// The mark each toolpath's cells take in the preview, where it is not its own id: the
     /// one it was previewed under before a reorder moved it to another id.
     pub(super) marks: BTreeMap<EntityId, u32>,
+    /// What the preview was cut from when it last finished cutting in the background
+    /// (`CutCraftApp::preview_stamp`): Final Rendering's As carved makes it again when the
+    /// job's toolpaths have changed since. None while a preview is under way, or after Undo.
+    pub(super) stamp: Option<u64>,
+    /// Counts each change of the material shown, for what is drawn from it to know.
+    pub(super) generation: u64,
 }
 
 impl Preview {
@@ -35,6 +41,7 @@ impl Preview {
             self.material.clone()
         };
         self.before = Some(BeforePreview(material, self.side));
+        self.stamp = None;
     }
 
     /// Undo Last Preview: the material before the last preview shown again. The side it was
@@ -42,6 +49,7 @@ impl Preview {
     pub(super) fn undo(&mut self) -> Option<bool> {
         let BeforePreview(material, side) = self.before.take()?;
         self.material = material;
+        self.stamp = None;
         Some(side)
     }
 

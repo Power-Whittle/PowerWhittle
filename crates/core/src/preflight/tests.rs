@@ -3,6 +3,7 @@ use crate::document::Job;
 use crate::toolpath::{Move, Tool};
 
 mod magazine;
+mod spoilboard_rapids;
 
 fn job() -> Document {
     Document {
@@ -90,6 +91,7 @@ pub(super) fn slot(name: &str, y: f64, x0: f64, x1: f64, depth: f64) -> Toolpath
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     }
 }
 
@@ -1070,6 +1072,16 @@ fn a_cut_well_into_the_spoilboard_is_flagged() {
             .iter()
             .any(|m| m.contains("3.0 mm below the material")),
         "past the 1 mm allowed unless set: {found:?}"
+    );
+    // #1034: holes meant to go into the spoilboard (dowels to flip a two-sided job) are
+    // told where to allow them, not only that the depth looks wrong
+    assert!(
+        messages(&found, Severity::Damage)
+            .iter()
+            .any(|m| m.contains("on purpose")
+                && m.contains("Allowed into spoilboard")
+                && m.contains("Protect the Machine")),
+        "{found:?}"
     );
 }
 

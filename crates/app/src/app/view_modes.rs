@@ -14,10 +14,23 @@ impl CutCraftApp {
         let row = ui.spacing().interact_size.y;
         let edge = TOOL_ICON_ROWS * row;
         let gap = ui.spacing().item_spacing;
-        let room = egui::Rect::from_min_max(
+        let mut room = egui::Rect::from_min_max(
             area.min + egui::vec2(row, row) + gap,
             egui::pos2(area.max.x - gap.x, area.max.y),
         );
+        // the Canvas layout's bars float over the view: the buttons start past a bar beside
+        // their row, never under it (#1036)
+        let line = egui::Rangef::new(room.top(), room.top() + edge);
+        for bar in self.canvas_bar_rects.into_iter().flatten() {
+            if !bar.y_range().intersects(line) {
+                continue;
+            }
+            if bar.center().x < room.center().x {
+                room.min.x = room.min.x.max(bar.right() + gap.x);
+            } else {
+                room.max.x = room.max.x.min(bar.left() - gap.x);
+            }
+        }
         let in_hand = |id: &str| self.view_tool.is_some_and(|t| t.id() == id);
         let mut clicked = None;
         // The toolpath drawing toggles over the top left of the 2D view

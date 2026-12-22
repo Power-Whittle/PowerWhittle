@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       repo:
-        description: 'One add-on repository (e.g. Power-Whittle/CutCraft-Borders); empty for all'
+        description: 'One add-on repository (e.g. Power-Whittle/PowerWhittle-Borders); empty for all'
         required: false
       tag:
         description: 'Its release tag (e.g. v0.1.0); empty for its newest release'

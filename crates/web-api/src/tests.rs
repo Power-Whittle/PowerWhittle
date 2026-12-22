@@ -342,6 +342,7 @@ mod job {
             fallbacks: vec![],
             feeds: vec![],
             across: vec![],
+            knife: vec![],
         };
         doc.toolpaths.insert(EntityId(50), t("Outline", false));
         doc.toolpaths.insert(EntityId(51), t("Pocket", true));

@@ -38,30 +38,64 @@ fn a_pocket_clears_with_the_clearing_stepover_not_the_finishing_one() {
     assert_ne!(with(0.2, 0.4), with(0.4, 0.4), "clearing does");
 }
 
-#[test]
-fn the_tool_reaches_the_middle() {
-    let tp = pocket(20.0, &Params::default()).unwrap();
-    let middle = Point::new(10.0, 10.0);
-    // distance to the cut segments themselves, not just their end points
-    let closest = tp
-        .moves
-        .windows(2)
-        .filter(|w| w[1].kind == MoveKind::Cut)
-        .map(|w| polyline_distance(&[w[0].to.truncate(), w[1].to.truncate()], middle))
-        .fold(f64::MAX, f64::min);
-    assert!(
-        closest <= Tool::default().diameter / 2.0,
-        "the middle is {closest} mm from the nearest cut"
-    );
-}
-
-/// The nearest a cutting move comes to `at`.
+/// The nearest a cutting move comes to `at` (to the cut segments themselves, not just their
+/// end points).
 fn nearest_cut(tp: &Toolpath, at: Point) -> f64 {
     tp.moves
         .windows(2)
         .filter(|w| w[1].kind == MoveKind::Cut)
         .map(|w| polyline_distance(&[w[0].to.truncate(), w[1].to.truncate()], at))
         .fold(f64::MAX, f64::min)
+}
+
+/// The pocket of a `size` square at the origin, cut with the default bit, leaves nothing
+/// standing and stays a bit radius inside the walls: no cut strays past them, and every
+/// point of a 21 by 21 grid over where the bit's middle may go is within a radius of a cut.
+fn assert_clears_and_stays_inside(tp: &Toolpath, size: f64, what: &str) {
+    let r = Tool::default().diameter / 2.0;
+    let b = cut_bounds(tp);
+    let (lo, hi) = (r - 0.02, size - r + 0.02);
+    assert!(
+        b.min.x >= lo && b.max.x <= hi && b.min.y >= lo && b.max.y <= hi,
+        "{what}: outside the walls: {b:?}"
+    );
+    for i in 0..=20 {
+        for j in 0..=20 {
+            let at = Point::new(
+                r + (size - 2.0 * r) * f64::from(i) / 20.0,
+                r + (size - 2.0 * r) * f64::from(j) / 20.0,
+            );
+            let gap = nearest_cut(tp, at);
+            assert!(
+                gap <= r + 0.05,
+                "{what}: {at:?} is {gap} mm from the nearest cut"
+            );
+        }
+    }
+}
+
+#[test]
+fn offset_and_raster_clear_the_whole_pocket_and_stay_inside_it() {
+    for (strategy, raster_angle) in [
+        (Strategy::Offset, 0.0),
+        (Strategy::Raster, 0.0),
+        (Strategy::Raster, 30.0),
+        (Strategy::Raster, 90.0),
+    ] {
+        for size in [20.0, 40.0] {
+            let p = Params {
+                strategy,
+                raster_angle,
+                ..Params::default()
+            };
+            let tp = pocket(size, &p).unwrap();
+            assert_clears_and_stays_inside(
+                &tp,
+                size,
+                &format!("{strategy:?} {raster_angle}° {size} mm"),
+            );
+        }
+    }
 }
 
 /// A 40 mm square with a 10 mm square island in its middle, pocketed with `p`.
@@ -166,22 +200,7 @@ fn adaptive_clears_the_whole_pocket_and_stays_inside_it() {
     };
     let tp = pocket(40.0, &p).unwrap();
     let r = Tool::default().diameter / 2.0;
-    let b = cut_bounds(&tp);
-    assert!(
-        b.min.x >= r - 0.02 && b.max.x <= 40.0 - r + 0.02,
-        "inside the walls: {b:?}"
-    );
-    assert!(b.min.y >= r - 0.02 && b.max.y <= 40.0 - r + 0.02, "{b:?}");
-    for i in 0..=20 {
-        for j in 0..=20 {
-            let at = Point::new(
-                r + (40.0 - 2.0 * r) * f64::from(i) / 20.0,
-                r + (40.0 - 2.0 * r) * f64::from(j) / 20.0,
-            );
-            let gap = nearest_cut(&tp, at);
-            assert!(gap <= r + 0.05, "{at:?} is {gap} mm from the nearest cut");
-        }
-    }
+    assert_clears_and_stays_inside(&tp, 40.0, "adaptive");
     // the wall gets its own pass: cuts run along it, a radius in, at the bottom
     let along_wall = tp
         .moves
@@ -433,24 +452,7 @@ fn trochoidal_loops_clear_the_whole_pocket_and_stay_inside_it() {
         ..Params::default()
     };
     let tp = pocket(40.0, &p).unwrap();
-    let r = Tool::default().diameter / 2.0;
-    let b = cut_bounds(&tp);
-    assert!(
-        b.min.x >= r - 0.02 && b.max.x <= 40.0 - r + 0.02,
-        "inside the walls: {b:?}"
-    );
-    assert!(b.min.y >= r - 0.02 && b.max.y <= 40.0 - r + 0.02, "{b:?}");
-    // every place the tool's middle may go is cut
-    for i in 0..=20 {
-        for j in 0..=20 {
-            let at = Point::new(
-                r + (40.0 - 2.0 * r) * f64::from(i) / 20.0,
-                r + (40.0 - 2.0 * r) * f64::from(j) / 20.0,
-            );
-            let gap = nearest_cut(&tp, at);
-            assert!(gap <= r + 0.05, "{at:?} is {gap} mm from the nearest cut");
-        }
-    }
+    assert_clears_and_stays_inside(&tp, 40.0, "trochoidal");
     // it loops: within a dozen moves the tool heads back the way it came, again and again
     let offset = pocket(40.0, &Params::default()).unwrap();
     let turns = |tp: &Toolpath| {

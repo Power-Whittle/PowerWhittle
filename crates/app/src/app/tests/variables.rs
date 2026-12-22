@@ -54,11 +54,11 @@ fn chained_variables_named_like_the_materials_letters_are_kept() {
         { "name": "margin", "value": "6" },
         { "name": "X", "value": "3" },
         { "name": "y", "value": "2" },
-        { "name": "Z", "value": "X + y" },
-        { "name": "A", "value": "Z + y" },
+        { "name": "Q", "value": "X + y" },
+        { "name": "A", "value": "Q + y" },
     ]});
     h.run("document_variables", &variables).unwrap();
-    assert_eq!(h.doc().variables["Z"], 5.0);
+    assert_eq!(h.doc().variables["Q"], 5.0);
     assert_eq!(h.doc().variables["A"], 7.0);
     assert_eq!(h.doc().variables["inside"], h.doc().job.width - 12.0);
 }
@@ -173,8 +173,8 @@ fn a_sum_typed_in_a_real_forms_box_is_kept_on_the_toolpath_and_shown_again() {
     h.frame(vec![Event::Text("dep".into())]);
     h.frame(vec![]);
     let chip = h
-        .text_at("depth  6")
-        .expect("the depth chip, with its value");
+        .text_at("depth · Document variable · 6")
+        .expect("depth in the list, with its value");
     h.click(chip, Modifiers::NONE);
     h.frame(vec![]);
     h.frame(vec![Event::Text(" / 2".into())]);
@@ -541,21 +541,26 @@ fn the_material_rows_follow_job_setup_in_the_jobs_units() {
 fn a_variable_named_like_a_materials_letter_takes_that_letter() {
     let mut h = Harness::new();
     let variables = serde_json::json!({ "variables": [
-        { "name": "z", "value": "3" },
-        { "name": "P", "value": "2" },
+        { "name": "x", "value": "3" },
+        { "name": "Y", "value": "2" },
     ]});
     h.run("document_variables", &variables).unwrap();
     h.invoke("document_variables");
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(
-        h.text_at("also T; Z is your variable").is_some(),
+        h.text_at("also W; X is your variable").is_some(),
         "{:?}",
         h.texts()
     );
-    assert!(h.text_at("P is your variable").is_some());
+    assert!(h.text_at("also H; Y is your variable").is_some());
     assert!(
-        h.text_at("also W or X").is_some(),
+        h.text_at("also T or Z").is_some(),
         "the others are as they were"
     );
+    // the letters kept for the material, π and the units are no one's
+    for kept in ["z", "P", "in", "m"] {
+        let taken = serde_json::json!({ "variables": [{ "name": kept, "value": "1" }] });
+        assert!(h.run("document_variables", &taken).is_err(), "{kept}");
+    }
 }

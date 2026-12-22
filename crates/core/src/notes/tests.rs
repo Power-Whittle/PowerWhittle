@@ -229,6 +229,7 @@ fn toolpaths_and_tools_are_numbered_and_listed() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     doc.toolpaths
         .insert(EntityId(901), path("Pocket", tool("6 mm End Mill")));
@@ -300,6 +301,7 @@ fn the_collet_nut_spindle_and_stick_out_come_from_the_machine_and_the_bit() {
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     };
     let small = Holder {
         nut_diameter: 25.0,

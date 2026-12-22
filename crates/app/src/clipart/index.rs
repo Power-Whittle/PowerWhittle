@@ -8,7 +8,7 @@
 //! a network folder share it: see [`shared`].
 
 mod copies;
-mod fingerprint;
+pub(crate) mod fingerprint;
 pub(crate) mod health;
 mod missing;
 mod pictured;
@@ -135,6 +135,9 @@ pub struct Index {
     unsaved: Option<Instant>,
     /// The library folders last read in full (as kept), where a file not found is missing.
     reached: Vec<PathBuf>,
+    /// The tags a set archive's manifest gives its models, by path (as kept): shown and
+    /// searched as tags, never saved (the archive has them).
+    pub(crate) fixed: HashMap<PathBuf, Vec<String>>,
 }
 
 impl Index {

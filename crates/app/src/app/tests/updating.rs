@@ -182,3 +182,19 @@ fn closing_again_after_the_work_is_kept_neither_asks_nor_throws_it_away() {
     drop(h);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn the_update_offer_waits_for_first_time_setup_to_finish() {
+    // #994: the offer opened over the first question of first-time setup
+    let mut h = Harness::new();
+    h.open_first_run();
+    h.startup_check_finds_a_new_version();
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    assert!(h.first_run_open());
+    assert!(!h.updates_window_open(), "held while setup asks");
+    h.finish_first_run();
+    h.frame(vec![]);
+    assert!(h.updates_window_open(), "offered once setup is done");
+}

@@ -22,8 +22,8 @@ impl Drawn3d {
         self.fit = Some(fit);
     }
 
-    /// Where the picture was fitted last, if the 3D view has been drawn.
-    #[cfg(test)]
+    /// Where the picture was fitted last, if the 3D view has been drawn: Final Rendering
+    /// frames its picture as the view framed this.
     pub(super) fn fit(&self) -> Option<Rect> {
         self.fit
     }

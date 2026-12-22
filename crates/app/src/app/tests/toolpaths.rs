@@ -1032,6 +1032,7 @@ fn a_toolpath_of_millions_of_cuts_is_drawn_in_a_frame_the_graphics_card_takes() 
         fallbacks: vec![],
         feeds: vec![],
         across: vec![],
+        knife: vec![],
     });
     h.make(c.finish(), "made");
     h.frame(vec![]);

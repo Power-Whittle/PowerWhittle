@@ -224,6 +224,34 @@ fn a_bit_with_no_shank_set_is_flagged_while_its_preview_plays() {
 }
 
 #[test]
+fn a_knife_turned_by_the_knife_axis_is_drawn_as_its_blade_so_no_shank_is_guessed() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("profile_toolpath");
+    let params = h.form_settings().clone();
+    h.run("profile_toolpath", &params).unwrap();
+    h.close_form();
+    h.given_document(|d| {
+        for t in d.toolpaths.values_mut() {
+            t.tool.shank_diameter = 0.0;
+            // the blade turned by C with every move
+            t.knife = vec![0.0; t.moves.len()];
+        }
+    });
+    h.given_animated_preview(true);
+    h.invoke("preview_all_toolpaths");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert!(
+        !h.texts()
+            .iter()
+            .any(|t| t.contains("no shank diameter set")),
+        "{:?}",
+        h.texts()
+    );
+}
+
+#[test]
 fn a_tool_changer_loads_tools_and_the_gcode_calls_their_slots() {
     let mut h = Harness::new();
     h.given_machine();

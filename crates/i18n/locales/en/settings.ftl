@@ -1318,6 +1318,9 @@ setting-how-high-above-the-material-c9cf30 =
     How high above the material it waits. Left at the clearance, it follows Clearance
     (Z1) when that is changed, so the start and end moves never travel lower
 
+## Subtract Vectors (subtract_vectors)
+setting-cuts-the-other-selected-closed-192d53 = Cuts the other selected closed shapes out of the largest one, like a cookie cutter.
+
 ## Offset Vectors (offset_vectors)
 setting-distance-d96082 = Distance
 setting-outwards-when-positive-inwards-when-8cb72a = Outwards when positive, inwards when negative
@@ -2099,9 +2102,20 @@ setting-how-far-the-middle-of-eca199 =
     so the edges are cut cleanly
 
 ## Drag Knife Toolpath (drag_knife_toolpath)
+setting-blade-turned-by-a73256 = Blade turned by
+setting-what-turns-the-blade-it-fc7a88 =
+    What turns the blade: it swivels by itself behind its pivot, or the machine's knife
+    axis (C) turns it to face along the cut. Knife axis is offered on a machine with
+    Knife (C) picked as its Fourth axis in Machine Configuration
+setting-knife-7e797a = Knife
+setting-swivel-bf3c05 = Swivel
+setting-the-blade-trails-behind-its-c59772 = The blade trails behind its pivot and swings round by itself, as a drag knife does
+setting-knife-axis-c-8fb2eb = Knife axis (C)
+setting-the-machine-s-knife-axis-4f5362 =
+    The machine's knife axis (C) turns the blade to face along the cut: for a tangential
+    knife
 setting-blade-offset-841d30 = Blade offset
 setting-from-the-knife-s-pivot-081bed = From the knife's pivot to its tip (from the maker)
-setting-knife-7e797a = Knife
 setting-tolerance-angle-83343b = Tolerance angle
 setting-corners-turning-less-than-this-a4eab8 = Corners turning less than this are cut straight through, without a swivel
 setting-spring-travel-c34598 = Spring travel
@@ -2119,14 +2133,41 @@ setting-how-hard-it-presses-while-870ebf =
     How hard it presses while it turns at a corner, as a share of the spring travel: less
     than the cutting pressure, so the blade can swivel
 setting-sharp-corner-angle-680863 = Sharp Corner Angle
-setting-corners-turning-more-than-this-9bc98d =
+setting-corners-turning-more-than-this-58fc2f =
     Corners turning more than this are sharp: the knife cuts on through the corner by
-    the overshoot, lifts out and starts again along the next edge. Gentler corners turn
-    the blade without lifting it out
+    the overshoot, lifts out and starts again along the next edge (with the knife axis,
+    as Sharp Corners says). Gentler corners turn the blade without lifting it out
 setting-overshoot-fa4efa = Overshoot
-setting-how-far-the-cut-runs-490e06 =
+setting-how-far-the-cut-runs-efb5ab =
     How far the cut runs on past a sharp corner (and past the start of a closed shape),
-    so the cuts meet cleanly; never into another vector
+    so the cuts meet cleanly; never into another vector. With the knife axis's undercut,
+    how far short of the corner each cut stops instead
+setting-sharp-corners-21ee99 = Sharp corners
+setting-what-the-knife-axis-does-b2e378 = What the knife axis does at a sharp corner
+setting-lift-and-turn-undercut-0a259e = Lift and turn, undercut
+setting-lift-out-turn-the-blade-4ce6b6 =
+    Lift out, turn the blade in the air and come down on the next edge, each cut stopping
+    the overshoot short of the corner, so the pieces stay held at their corners. Finish
+    the corners with a craft knife after
+setting-lift-and-turn-overcut-b46fea = Lift and turn, overcut
+setting-lift-out-and-turn-in-aced61 =
+    Lift out and turn in the air, each cut running the overshoot past the corner so it
+    comes out clean. Pieces cut free can move: hold the sheet with a vacuum table or
+    clamps
+setting-loop-outside-f928d0 = Loop outside
+setting-carry-on-past-the-corner-19ae8a =
+    Carry on past the corner and loop round through the waste, turning the blade as it
+    goes, without lifting. Where there is no room for the loop, it lifts and overcuts
+    instead; where the loop would cut into the piece (a hole's corners, an inside corner),
+    it lifts and undercuts
+setting-round-the-corner-587f2d = Round the corner
+setting-round-the-corner-off-with-a3c57b =
+    Round the corner off with the corner radius, turning the blade as it goes: the
+    piece's corner comes out slightly rounded
+setting-corner-radius-8d88f6 = Corner radius
+setting-the-radius-of-a-loop-b97a6a =
+    The radius of a loop through the waste, or of a rounded corner: small, so a rounded
+    corner stays close to sharp
 setting-equal-passes-down-to-the-14a73b =
     Equal passes down to the cut depth; each pass swivels at its own share of the swivel
     depth, so it never presses deeper turning a corner than it cuts
@@ -2589,6 +2630,9 @@ setting-seam-blend-0743b4 = Seam blend
 setting-how-far-in-from-each-a401d1 =
     How far in from each end the two ends are blended so repeats meet without a step, as
     a share of the length. 0 for none
+
+## Bake Components (bake_components)
+setting-joins-the-visible-3d-parts-7a00ac = Joins the visible 3D parts into one part holding the same model.
 
 ## Smooth Selected Components (smooth_selected_components)
 setting-passes-of-smoothing-more-is-35235d = Passes of smoothing: more is smoother
@@ -4324,3 +4368,22 @@ setting-pattern-diameter-f64ce4 = Pattern diameter
 setting-the-size-of-the-circle-bc8911 = The size of the circle the holes' centres sit on.
 setting-first-hole-at-degrees-62a986 = First hole at (degrees)
 setting-0-is-to-the-right-be5ad6 = 0 is to the right of the middle, 90 is straight up.
+
+## Monogram (gadget_monogram)
+setting-raises-the-selected-text-and-a81ef1 = Raises the selected text and the ornaments round it as one 3D monogram, with a gap cleared between each letter and the ornaments.
+setting-gap-round-the-letters-2894f1 = Gap round the letters
+setting-how-much-ornament-is-cleared-ceed8d = How much ornament is cleared away round each letter, so the letters stand apart.
+setting-letter-shape-a67730 = Letter shape
+setting-how-the-letters-rise-from-22a094 = How the letters rise from their edges.
+setting-angled-74c354 = Angled
+setting-rises-to-a-sharp-ridge-aa96c6 = Rises to a sharp ridge down the middle of each stroke, like a chisel cut
+setting-rises-from-the-edges-and-02bce7 = Rises from the edges and domes over the top
+setting-one-height-all-over-with-acab3d = One height all over, with straight sides
+setting-letter-height-66a238 = Letter height
+setting-how-high-the-letters-stand-d4a5a6 = How high the letters stand at their highest point.
+setting-ornament-shape-92c7b8 = Ornament shape
+setting-how-the-ornaments-rise-from-d908f4 = How the ornaments rise from their edges.
+setting-ornament-height-97f210 = Ornament height
+setting-how-high-the-ornaments-stand-4f48e4 = How high the ornaments stand. Keep it below the letter height so the letters stand out.
+setting-bake-into-one-component-a15731 = Bake into one component
+setting-join-the-letters-and-ornaments-5650fe = Join the letters and ornaments into one component. Your other components are left as they are.

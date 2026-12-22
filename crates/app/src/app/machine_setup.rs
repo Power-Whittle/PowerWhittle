@@ -178,6 +178,10 @@ impl CutCraftApp {
             .post_window
             .as_mut()
             .and_then(|w| w.show(ctx, &self.posts, &look));
+        // capabilities may be corrected there: read again once it is closed, however it is
+        if self.post_window.is_some() {
+            self.post_caps = std::cell::OnceCell::new();
+        }
         if let Some((outcome, draft)) = machine {
             use powerwhittle_machines::MachineOutcome;
             match outcome {

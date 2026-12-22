@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-13
 see-also: create_fillets, profile_toolpath, inlay_toolpath
 ---
 
@@ -16,3 +16,7 @@ see-also: create_fillets, profile_toolpath, inlay_toolpath
 3. Set the **Distance** and choose outside or inside, then press **Apply**.
 
    ![Step 3](pictures/offset_vectors/step-3.png)
+
+## Good to know
+
+A shape whose outline crosses itself, such as a figure eight, is offset loop by loop: each loop grows or shrinks like a shape of its own.

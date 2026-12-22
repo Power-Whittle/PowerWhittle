@@ -101,12 +101,14 @@ pub enum Dialog<'a> {
     /// Help ▸ Restore Settings: the backup to restore.
     OpenBackup,
     SheetPhoto,
+    /// Import Model Pack: a zip of models.
+    ModelPack,
 }
 
 #[cfg(test)]
 impl Dialog<'static> {
     /// Every dialog, for the tests; exporters are covered by [`Dialog::Export`] on each one.
-    pub const ALL: [Dialog<'static>; 28] = [
+    pub const ALL: [Dialog<'static>; 29] = [
         Dialog::OpenJob,
         Dialog::SaveJob,
         Dialog::JobTemplate,
@@ -138,6 +140,7 @@ impl Dialog<'static> {
         Dialog::SaveBackup,
         Dialog::OpenBackup,
         Dialog::SheetPhoto,
+        Dialog::ModelPack,
     ];
 }
 
@@ -225,6 +228,7 @@ pub fn filters(dialog: Dialog<'_>, registry: &Registry) -> Vec<Filter> {
             "Photo",
             &["jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"],
         )],
+        Dialog::ModelPack => vec![Filter::new("Model packs", &["zip"])],
     }
 }
 
@@ -370,6 +374,7 @@ mod tests {
                 Dialog::SheetPhoto,
                 &["jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"],
             ),
+            (Dialog::ModelPack, &["zip"]),
         ];
         assert_eq!(
             expected.len(),

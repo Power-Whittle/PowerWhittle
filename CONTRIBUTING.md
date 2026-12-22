@@ -164,6 +164,22 @@ The **How-to tours** suite plays every tool's tour (`crates/app/src/help_tours.r
 headless, step by step, and fails when a step can no longer find the button, field or tab it
 rings, so the help pictures never point at something that moved.
 
+The **Toolpath generation** suite also checks the golden parts in `tests/golden/`: each job's
+toolpaths are recalculated and the G-code compared with the file kept beside it. Cut parts came
+off a real machine right; the standard parts use each kind of toolpath once and were never cut.
+A change that moves the bit fails until the new G-code is checked and written again;
+`tests/golden/README.md` says how to add a part and how to accept a change that is meant.
+
+## Test coverage
+
+The **Coverage** workflow (`.github/workflows/coverage.yml`) runs every test on Linux under
+cargo-llvm-cov each night and by hand (Actions > Coverage > Run workflow). It writes the share
+of lines, functions and regions the tests run to the run's summary, keeps the per-file report
+as the **coverage** artifact, and publishes the line figure to the `badges` branch for the
+README's badge. Test code is left out of the count. It never blocks a merge; a pull request
+that changes the workflow runs it once, without publishing. To measure on your own machine:
+`cargo install cargo-llvm-cov`, then `cargo llvm-cov nextest --workspace --open`.
+
 ## Keep Power-Whittle up to date
 
 PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its

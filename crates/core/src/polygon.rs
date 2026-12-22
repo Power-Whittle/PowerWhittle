@@ -43,9 +43,10 @@ pub fn intersection(subject: &[Path], clip: &[Path]) -> Vec<Path> {
     overlay(subject, clip, OverlayRule::Intersect, FillRule::NonZero)
 }
 
-/// Grows (positive `distance`) or shrinks (negative) the closed paths.
+/// Grows (positive `distance`) or shrinks (negative) the closed paths: the area they fill
+/// together ([`union`]), so each loop of an outline that crosses itself grows or shrinks.
 pub fn offset(paths: &[Path], distance: f64, corners: Corners) -> Vec<Path> {
-    outline(&contours(paths), distance, corners)
+    offset_regions(&union(paths), distance, corners)
 }
 
 /// The closed paths as regions where a path inside another is a hole (even-odd), as outlines
@@ -183,7 +184,31 @@ pub fn area(path: &Path) -> f64 {
 }
 
 fn overlay(subject: &[Path], clip: &[Path], rule: OverlayRule, fill: FillRule) -> Vec<Path> {
-    to_paths(contours(subject).overlay(&contours(clip), rule, fill))
+    let side = |paths: &[Path]| match fill {
+        FillRule::NonZero => filled(paths),
+        _ => contours(paths),
+    };
+    to_paths(side(subject).overlay(&side(clip), rule, fill))
+}
+
+/// Closed paths as the regions they fill, each by itself: an outline that crosses itself
+/// (a figure eight) fills both its loops, whichever way each runs. Turning the whole path
+/// one way is not enough: one of a figure eight's loops always runs the other way, and
+/// counted together with other shapes it took away where they overlapped instead of adding.
+fn filled(paths: &[Path]) -> Vec<Contour> {
+    contours(paths)
+        .into_iter()
+        .flat_map(|c| {
+            vec![c]
+                .overlay(
+                    &Vec::<Contour>::new(),
+                    OverlayRule::Union,
+                    FillRule::NonZero,
+                )
+                .into_iter()
+                .flatten()
+        })
+        .collect()
 }
 
 /// Closed paths as counter-clockwise contours, so each is a filled region whatever its direction.
@@ -207,7 +232,12 @@ fn contour(path: &Path) -> Contour {
         .into_iter()
         .map(|p| [p.x, p.y])
         .collect();
-    if points.len() > 1 && points.first() == points.last() {
+    // points a hair apart (a doubled node from an imported drawing) make a corner that
+    // turns almost all the way back, and a sharp offset there came millimetres too close
+    // to the edge: closer than a tenth of the chord tolerance they are one point
+    let near = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) < TOLERANCE / 10.0;
+    points.dedup_by(|b, a| near(*a, *b));
+    while points.len() > 1 && near(points[0], points[points.len() - 1]) {
         points.pop();
     }
     points
@@ -221,11 +251,28 @@ fn signed_area(c: &[[f64; 2]]) -> f64 {
         / 2.0
 }
 
+/// How thin a ring may be, on average across (twice its area over its length), before it
+/// counts as no material at all: a micron.
+const NO_WIDTH: f64 = 1e-3;
+
+/// Whether ring `c` has no width to speak of: a spike an outline crossing itself near its
+/// own corner can leave (#1071), which no bit can cut and which offsets leave out.
+fn no_width(c: &[[f64; 2]]) -> bool {
+    let n = c.len();
+    let length: f64 = (0..n)
+        .map(|i| {
+            let (a, b) = (c[i], c[(i + 1) % n]);
+            (b[0] - a[0]).hypot(b[1] - a[1])
+        })
+        .sum();
+    length <= 0.0 || 2.0 * signed_area(c).abs() / length < NO_WIDTH
+}
+
 fn to_paths(shapes: Vec<Vec<Contour>>) -> Vec<Path> {
     shapes
         .into_iter()
         .flatten()
-        .filter(|c| c.len() >= 3)
+        .filter(|c| c.len() >= 3 && !no_width(c))
         .map(|c| {
             Path::polyline(
                 &c.iter().map(|&[x, y]| Point::new(x, y)).collect::<Vec<_>>(),

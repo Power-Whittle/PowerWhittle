@@ -1,6 +1,6 @@
-//! `cutcraft-depth WEIGHTS PHOTO OUT.png`: the photo's estimated depth as a 16-bit grey
+//! `powerwhittle-depth WEIGHTS PHOTO OUT.png`: the photo's estimated depth as a 16-bit grey
 //! picture the photo's size, white nearest. PowerWhittle runs it; it can be run by hand too.
-//! `cutcraft-depth convert depth_anything_v2_vits.pth OUT.safetensors` (or `_vitl.pth`) makes
+//! `powerwhittle-depth convert depth_anything_v2_vits.pth OUT.safetensors` (or `_vitl.pth`) makes
 //! the shipped weights from the official file. Small and Large both run; the weights say
 //! which.
 
@@ -17,7 +17,7 @@ fn main() -> ExitCode {
         [weights, photo, out] => run(weights, photo, out),
         _ => {
             eprintln!(
-                "usage: cutcraft-depth WEIGHTS PHOTO OUT.png\n       cutcraft-depth convert IN.pth OUT.safetensors"
+                "usage: powerwhittle-depth WEIGHTS PHOTO OUT.png\n       powerwhittle-depth convert IN.pth OUT.safetensors"
             );
             return ExitCode::from(2);
         }

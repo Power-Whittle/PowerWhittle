@@ -14,8 +14,22 @@ use crate::{Change, Edit};
 pub const KEY: &str = "$formulas";
 
 /// Remembers `sum` as typed in the box of setting `key` (or forgets it, for `None`): `per`
-/// is how many of the kept unit one of the shown is, `units` the job's units then.
+/// is how many of the kept unit one of the shown is, `units` the job's units then. Which
+/// units the box itself is in is worked out from them ([`box_units`]); [`set_in`] says it.
 pub fn set(params: &mut Value, key: &str, sum: Option<&str>, per: f64, units: Units) {
+    set_in(params, key, sum, per, units, None);
+}
+
+/// [`set`], saying too how many millimetres one of the box's units is (`None` for a box that
+/// is no length, or not said), so a formula with units in it works out the same again.
+pub fn set_in(
+    params: &mut Value,
+    key: &str,
+    sum: Option<&str>,
+    per: f64,
+    units: Units,
+    mm: Option<f64>,
+) {
     let Some(o) = params.as_object_mut() else {
         return;
     };
@@ -26,6 +40,9 @@ pub fn set(params: &mut Value, key: &str, sum: Option<&str>, per: f64, units: Un
                 *kept = Value::Object(Map::new());
             }
             kept[key] = serde_json::json!({ "sum": sum, "per": per, "units": units });
+            if let Some(mm) = mm {
+                kept[key]["mm"] = Value::from(mm);
+            }
         }
         None => {
             if let Some(kept) = o.get_mut(KEY).and_then(Value::as_object_mut) {
@@ -35,6 +52,25 @@ pub fn set(params: &mut Value, key: &str, sum: Option<&str>, per: f64, units: Un
                 }
             }
         }
+    }
+}
+
+/// How many millimetres one of the units of the box a remembered sum (`kept`, one entry under
+/// [`KEY`]) was typed in is: as said, else from how many of the kept unit one shown was (a
+/// box in inches shows 1/25.4 of a millimetre), a millimetre box taken for one with no units
+/// said. `None` for a box that is no length.
+pub fn box_units(kept: &Value) -> Option<f64> {
+    if let Some(mm) = kept.get("mm") {
+        return mm.as_f64();
+    }
+    let per = kept.get("per").and_then(Value::as_f64)?;
+    let inch = |n: f64| (per - n).abs() < 1e-9 * n;
+    if inch(25.4) || inch(25_400.0) {
+        Some(25.4)
+    } else if (per - 1.0).abs() < 1e-12 && kept.get("units") == Some(&Value::from("Mm")) {
+        Some(1.0)
+    } else {
+        None
     }
 }
 
@@ -55,6 +91,7 @@ pub fn worked_again(params: &Value, doc: &Document) -> Option<Value> {
         let (Some(sum), Some(per)) = (f["sum"].as_str(), f["per"].as_f64()) else {
             continue;
         };
+        values.units = box_units(f);
         let Some(n) = crate::calc::evaluate(sum, &values) else {
             continue;
         };

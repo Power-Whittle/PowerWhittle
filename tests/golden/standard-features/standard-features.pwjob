@@ -1,0 +1,1846 @@
+{
+  "format": "cut-craft-job",
+  "version": 1,
+  "document": {
+    "job": {
+      "width": 300.0,
+      "height": 200.0,
+      "thickness": 20.0,
+      "units": "Mm",
+      "clearance": 5.0,
+      "z_zero": "material_surface",
+      "datum": "bottom_left",
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "resolution": "standard",
+      "colour": [
+        214,
+        160,
+        102
+      ],
+      "machined_area": "material_color",
+      "fill_colour": [
+        70,
+        130,
+        180
+      ],
+      "lithophane_light": 0.5,
+      "model_position": {
+        "from": "above",
+        "gap": 0.0
+      },
+      "clearing": {
+        "loops": {
+          "width": 100.0,
+          "step": 10.0,
+          "turn": "anticlockwise"
+        },
+        "way_back": "keep_climb"
+      }
+    },
+    "vectors": {
+      "1": {
+        "start": [
+          10.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              60.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              60.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "3": {
+        "start": [
+          80.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              130.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              130.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              80.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              80.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "5": {
+        "start": [
+          150.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              200.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              200.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              150.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              150.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "7": {
+        "start": [
+          220.0,
+          10.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              270.0,
+              10.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              270.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              220.0,
+              50.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              220.0,
+              10.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "9": {
+        "start": [
+          40.0,
+          125.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              31.77100646790538,
+              106.32623792124926
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              11.468304511145394,
+              104.27050983124843
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              26.68520877186785,
+              90.67376207875074
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              22.366442431225803,
+              70.72949016875158
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              40.0,
+              81.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              57.63355756877419,
+              70.72949016875157
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              53.31479122813215,
+              90.67376207875073
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              68.53169548885461,
+              104.27050983124842
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              48.22899353209463,
+              106.32623792124926
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              40.0,
+              125.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "11": {
+        "start": [
+          90.0,
+          70.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              140.0,
+              70.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              140.0,
+              115.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              90.0,
+              115.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              90.0,
+              70.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "13": {
+        "start": [
+          202.0,
+          92.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              158.0,
+              92.0
+            ],
+            "center": [
+              180.0,
+              92.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              202.0,
+              92.0
+            ],
+            "center": [
+              180.0,
+              92.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "15": {
+        "start": [
+          225.0,
+          70.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              70.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              285.0,
+              115.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              225.0,
+              115.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              225.0,
+              70.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "17": {
+        "start": [
+          10.0,
+          135.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              70.0,
+              135.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              70.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              10.0,
+              135.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "19": {
+        "start": [
+          137.0,
+          162.0
+        ],
+        "segments": [
+          {
+            "kind": "arc",
+            "to": [
+              83.0,
+              162.0
+            ],
+            "center": [
+              110.0,
+              162.0
+            ],
+            "ccw": true
+          },
+          {
+            "kind": "arc",
+            "to": [
+              137.0,
+              162.0
+            ],
+            "center": [
+              110.0,
+              162.0
+            ],
+            "ccw": true
+          }
+        ],
+        "closed": true
+      },
+      "21": {
+        "start": [
+          150.0,
+          135.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              210.0,
+              135.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              210.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              150.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              150.0,
+              135.0
+            ]
+          }
+        ],
+        "closed": true
+      },
+      "23": {
+        "start": [
+          225.0,
+          135.0
+        ],
+        "segments": [
+          {
+            "kind": "line",
+            "to": [
+              290.0,
+              135.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              290.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              225.0,
+              190.0
+            ]
+          },
+          {
+            "kind": "line",
+            "to": [
+              225.0,
+              135.0
+            ]
+          }
+        ],
+        "closed": true
+      }
+    },
+    "selection": [],
+    "toolpaths": {
+      "2": {
+        "name": "Tabs, flat, by number",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "flat",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "constant_number",
+            "number": 3,
+            "distance": 60.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Tabs, flat, by number"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          1
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "4": {
+        "name": "Tabs, ramped, automatic",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "ramped",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 3,
+            "distance": 60.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Tabs, ramped, automatic"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          3
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "6": {
+        "name": "Tabs, by distance",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "flat",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "constant_distance",
+            "number": 3,
+            "distance": 60.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Tabs, by distance"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          5
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "8": {
+        "name": "Tabs, at the start point",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "flat",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "constant_number",
+            "number": 3,
+            "distance": 60.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "at_start",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Tabs, at the start point"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          7
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "10": {
+        "name": "Tabs, kept off corners",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 20.0,
+          "through": true,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "flat",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "constant_number",
+            "number": 5,
+            "distance": 60.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "avoid_corners",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Tabs, kept off corners"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          9
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "12": {
+        "name": "Ramp, zigzag; lead, straight",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 9.0,
+          "through": false,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "none",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 4,
+            "distance": 150.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "zig_zag",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "straight",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": true,
+            "overcut": 2.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Ramp, zigzag; lead, straight"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          11
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "14": {
+        "name": "Ramp, spiral; inside",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 9.0,
+          "through": false,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "inside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "none",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 4,
+            "distance": 150.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "spiral",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Ramp, spiral; inside"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          13
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "16": {
+        "name": "Profile, trochoidal",
+        "strategy": "profile_toolpath",
+        "params": {
+          "depth": 6.0,
+          "through": false,
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "side": "outside",
+          "direction": "climb",
+          "ways": "one",
+          "motion": "trochoidal",
+          "loops": {
+            "width": 30.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "allowance": 0.0,
+          "tabs": "none",
+          "tab": {
+            "size_from_tool": true,
+            "length": 12.7,
+            "thickness": 6.35,
+            "spacing": "automatic",
+            "number": 4,
+            "distance": 150.0,
+            "minimum": 1,
+            "maximum": 100,
+            "placement": "evenly",
+            "ramp_angle": 45.0
+          },
+          "ramp": "none",
+          "ramping": {
+            "by": "distance",
+            "distance": 10.0,
+            "angle": 10.0
+          },
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "lead": "none",
+          "leads": {
+            "angle": 45.0,
+            "radius": 5.0,
+            "length": 5.0,
+            "lead_out": false,
+            "overcut": 0.0
+          },
+          "order": {
+            "vector_selection_order": true,
+            "left_to_right": true,
+            "bottom_to_top": true,
+            "grid": true,
+            "shortest_path": true
+          },
+          "start_at": "optimize",
+          "start_near": "top_left",
+          "sharp_corners": false,
+          "project_onto_model": false,
+          "name": "Profile, trochoidal"
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          15
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "18": {
+        "name": "Pocket, helix entry",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, helix entry",
+          "depth": 9.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "offset",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "helix",
+            "helix_diameter": 50.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          17
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "20": {
+        "name": "Pocket, zigzag entry, raster",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, zigzag entry, raster",
+          "depth": 9.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "raster",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "zig_zag",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          19
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "22": {
+        "name": "Pocket, trochoidal, ramped plunges",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, trochoidal, ramped plunges",
+          "depth": 6.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "offset",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "trochoidal",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": true,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          21
+        ],
+        "moves": "",
+        "visible": true
+      },
+      "24": {
+        "name": "Pocket, round a clamp",
+        "strategy": "pocket_toolpath",
+        "params": {
+          "name": "Pocket, round a clamp",
+          "depth": 5.0,
+          "cut_order": "one_at_a_time",
+          "tool": {
+            "name": "6 mm End Mill",
+            "shape": "end_mill",
+            "tip_radius": 1.0,
+            "angle": 90.0,
+            "diameter": 6.0,
+            "pass_depth": 3.0,
+            "stepover": 0.4,
+            "feed_rate": 1000.0,
+            "plunge_rate": 300.0,
+            "spindle_speed": 18000.0,
+            "taper": 0.0,
+            "shank_diameter": 0.0,
+            "flute_length": 0.0,
+            "flutes": 2,
+            "rate_units": "mm_per_min",
+            "units": "Mm",
+            "tooth_size": 1.0,
+            "tooth_offset": 2.0
+          },
+          "clearance_tools": [],
+          "strategy": "offset",
+          "direction": "climb",
+          "allowance": 0.0,
+          "raster_angle": 0.0,
+          "profile_pass": "last",
+          "edge_allowance": 0.0,
+          "edge_full_depth": false,
+          "ways": "one",
+          "rings": "middle_out",
+          "motion": "straight",
+          "loops": {
+            "width": 100.0,
+            "step": 10.0,
+            "turn": "anticlockwise"
+          },
+          "ramp_plunge_moves": false,
+          "ramp_distance": 10.0,
+          "entry": {
+            "mode": "plunge",
+            "helix_diameter": 75.0,
+            "helix_angle": 3.0,
+            "zigzag_angle": 10.0,
+            "zigzag_passes": 4,
+            "ramp_distance": 25.0
+          },
+          "project_onto_model": false
+        },
+        "tool": {
+          "name": "6 mm End Mill",
+          "shape": "end_mill",
+          "tip_radius": 1.0,
+          "angle": 90.0,
+          "diameter": 6.0,
+          "pass_depth": 3.0,
+          "stepover": 0.4,
+          "feed_rate": 1000.0,
+          "plunge_rate": 300.0,
+          "spindle_speed": 18000.0,
+          "taper": 0.0,
+          "shank_diameter": 0.0,
+          "flute_length": 0.0,
+          "flutes": 2,
+          "rate_units": "mm_per_min",
+          "units": "Mm",
+          "tooth_size": 1.0,
+          "tooth_offset": 2.0
+        },
+        "vectors": [
+          23
+        ],
+        "moves": "",
+        "visible": true
+      }
+    },
+    "layers": [
+      {
+        "id": 1,
+        "name": "Layer 1",
+        "visible": true,
+        "locked": false
+      }
+    ],
+    "current_layer": 1,
+    "vector_layers": {},
+    "components": {},
+    "bitmaps": {},
+    "selected_components": [],
+    "selected_bitmaps": [],
+    "vector_groups": {},
+    "levels": {
+      "0": {
+        "name": "Level 1",
+        "combine": "add",
+        "visible": true,
+        "base_height": 0.0,
+        "clip": [],
+        "clip_vectors": [],
+        "mirror": "off",
+        "wrapping": false
+      }
+    },
+    "sheets": [
+      {
+        "name": "Sheet 1",
+        "job": {
+          "width": 600.0,
+          "height": 400.0,
+          "thickness": 20.0,
+          "units": "Mm",
+          "clearance": 5.0,
+          "z_zero": "material_surface",
+          "datum": "bottom_left",
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "resolution": "standard",
+          "colour": [
+            214,
+            160,
+            102
+          ],
+          "machined_area": "material_color",
+          "fill_colour": [
+            70,
+            130,
+            180
+          ],
+          "lithophane_light": 0.5,
+          "model_position": {
+            "from": "above",
+            "gap": 0.0
+          },
+          "clearing": {
+            "loops": {
+              "width": 100.0,
+              "step": 10.0,
+              "turn": "anticlockwise"
+            },
+            "way_back": "keep_climb"
+          }
+        },
+        "visible": true
+      }
+    ],
+    "active_sheet": 0,
+    "keep_out": [
+      {
+        "name": "Clamp",
+        "path": {
+          "start": [
+            265.0,
+            170.0
+          ],
+          "segments": [
+            {
+              "kind": "line",
+              "to": [
+                300.0,
+                170.0
+              ]
+            },
+            {
+              "kind": "line",
+              "to": [
+                300.0,
+                200.0
+              ]
+            },
+            {
+              "kind": "line",
+              "to": [
+                265.0,
+                200.0
+              ]
+            },
+            {
+              "kind": "line",
+              "to": [
+                265.0,
+                170.0
+              ]
+            }
+          ],
+          "closed": true
+        },
+        "stands": 20.0
+      }
+    ]
+  }
+}

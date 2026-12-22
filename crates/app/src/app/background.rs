@@ -280,6 +280,9 @@ impl CutCraftApp {
         start: Material,
         then: impl FnOnce(&mut Self) + 'static,
     ) {
+        // what the preview is cut from, taken now: a toolpath changed while it cuts leaves
+        // it out of date
+        let stamp = self.preview_stamp(ids);
         let source = self.preview_source();
         let cuts: Vec<(u32, powerwhittle_core::toolpath::Toolpath)> = ids
             .iter()
@@ -293,15 +296,22 @@ impl CutCraftApp {
         let (job, holding) = (source.job, self.holding());
         let clamps: Vec<_> = source.named_keep_out().cloned().collect();
         drop(source);
-        let what = match &cuts[..] {
-            [(_, one)] => format!("Previewing {}", one.name),
-            _ => format!("Previewing {} toolpaths", cuts.len()),
+        let what = if let [(_, one)] = &cuts[..] {
+            powerwhittle_i18n::tr!("status-previewing-one", name = one.name.clone())
+        } else {
+            powerwhittle_i18n::tr!("status-previewing-many", count = cuts.len())
         };
         // the same split as the progress title: the one toolpath's name, else how many
         let done = match &cuts[..] {
             [] => None,
-            [(_, one)] => Some(format!("Previewed {}", one.name)),
-            _ => Some(format!("Previewed {} toolpaths", cuts.len())),
+            [(_, one)] => Some(powerwhittle_i18n::tr!(
+                "status-previewed-one",
+                name = one.name.clone()
+            )),
+            _ => Some(powerwhittle_i18n::tr!(
+                "status-previewed-many",
+                count = cuts.len()
+            )),
         };
         let tools: Vec<powerwhittle_core::toolpath::Tool> =
             cuts.iter().map(|(_, t)| t.tool.clone()).collect();
@@ -333,6 +343,7 @@ impl CutCraftApp {
                 let fine_bit =
                     crate::display::fine_bit_note(&tools, material.cell, app.display.detail);
                 app.preview.material = Some(material);
+                app.preview.stamp = Some(stamp);
                 app.player.kept = None;
                 app.preview_changed();
                 if app.display.auto_open_3d {

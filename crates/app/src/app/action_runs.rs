@@ -25,6 +25,7 @@ impl CutCraftApp {
     /// go, to be made again from it.
     pub(super) fn preview_changed(&mut self) {
         (self.preview.coarse, self.meshes.surface_gpu) = (None, None);
+        self.preview.generation += 1;
         self.meshes.fine.clear();
     }
 

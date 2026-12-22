@@ -274,3 +274,128 @@ fn pieces_keep_each_outline_with_its_holes() {
         .collect();
     assert_eq!(shapes, vec![(1, 100.0), (1, 100.0), (2, 900.0)]);
 }
+
+/// A figure eight: two 10 mm triangles meeting at (5, 5), the left loop running one way
+/// round and the right loop the other.
+fn figure_eight() -> Path {
+    let p = Point::new;
+    Path::polyline(
+        &[p(0.0, 0.0), p(10.0, 10.0), p(10.0, 0.0), p(0.0, 10.0)],
+        true,
+    )
+}
+
+fn inside_of(paths: &[Path], at: Point) -> bool {
+    let rings: Vec<Vec<Point>> = paths
+        .iter()
+        .map(|p| p.flatten(polygon::TOLERANCE))
+        .collect();
+    powerwhittle_core::geometry::inside(&rings, at)
+}
+
+#[test]
+fn an_outline_that_crosses_itself_offsets_both_its_loops() {
+    // issue #1070: the loop running backwards was offset as a hole
+    let (left, right) = (Point::new(2.0, 5.0), Point::new(8.0, 5.0));
+    let shrunk = polygon::offset(&[figure_eight()], -0.5, Corners::Round);
+    assert!(
+        inside_of(&shrunk, left) && inside_of(&shrunk, right),
+        "shrunk"
+    );
+    let grown = polygon::offset(&[figure_eight()], 0.5, Corners::Sharp);
+    let beside = [Point::new(-0.3, 5.0), Point::new(10.3, 5.0)];
+    assert!(beside.iter().all(|&at| inside_of(&grown, at)), "grown");
+}
+
+#[test]
+fn a_shape_over_the_backwards_loop_of_a_figure_eight_adds_to_it() {
+    // issue #1070: the backwards loop counted as minus one and cancelled the overlap
+    let over_right = square(6.0, 3.0, 8.0);
+    let joined = polygon::union(&[figure_eight(), over_right]);
+    for at in [
+        Point::new(2.0, 5.0),
+        Point::new(8.0, 5.0),
+        Point::new(13.0, 5.0),
+    ] {
+        assert!(inside_of(&joined, at), "{at:?} left out");
+    }
+    assert!(
+        close(total_area(&joined), 25.0 + 25.0 + 64.0 - 19.5, 1e-6),
+        "{}",
+        total_area(&joined)
+    );
+}
+
+/// The nearest any point of `out` comes to the closed outline through `ring`.
+fn nearest_to(ring: &[Point], out: &[Path]) -> f64 {
+    let mut edge = ring.to_vec();
+    edge.extend(ring.first());
+    out.iter()
+        .flat_map(|p| p.flatten(polygon::TOLERANCE))
+        .map(|p| powerwhittle_core::geometry::polyline_distance(&edge, p))
+        .fold(f64::INFINITY, f64::min)
+}
+
+#[test]
+fn a_sharp_offset_keeps_its_distance_where_two_points_sit_a_hair_apart() {
+    // issue #1069: a doubled node 6 microns apart (as imported drawings often have) made the
+    // corner turn almost all the way back, and the sharp offset came 2.7 mm from the edge
+    let p = Point::new;
+    let ring = [
+        p(0.5, 0.0),
+        p(-13.311_672, 19.400_582),
+        p(-22.325_758, -1.374_138),
+        p(-9.177_022_671, -4.488_056_295),
+        p(-9.177_028_359, -4.488_055_055),
+        p(-20.744_926, -13.589_762),
+        p(-0.566_565, -2.664_453),
+        p(0.488_584, -0.106_236),
+    ];
+    for corners in [Corners::Sharp, Corners::Round] {
+        let out = polygon::offset(&[Path::polyline(&ring, true)], -4.5, corners);
+        assert!(!out.is_empty(), "{corners:?}");
+        let nearest = nearest_to(&ring, &out);
+        assert!(
+            nearest > 4.5 - 0.01,
+            "{corners:?}: {nearest} mm from the edge"
+        );
+    }
+}
+
+/// #1071: where an outline crosses itself close to one of its own corners, union could
+/// hand back an extra ring of no area, a spike thinner than a micron, which offset leaves
+/// out. Nobody can cut a micron, so union leaves it out too and the two agree.
+#[test]
+fn union_leaves_out_a_ring_of_no_area_where_an_outline_crosses_itself() {
+    let star = Path::polyline(
+        &[
+            Point::new(-29.659, 0.0),
+            Point::new(-11.025, 26.137),
+            Point::new(28.603, 10.860),
+            Point::new(-16.603, 25.686),
+            Point::new(13.592, 15.780),
+        ],
+        true,
+    );
+    let rings = polygon::union(std::slice::from_ref(&star));
+    for ring in &rings {
+        let area = polygon::area(ring).abs();
+        let mut at = ring.start;
+        let length: f64 = ring
+            .segments
+            .iter()
+            .map(|s| {
+                let to = s.end();
+                let d = at.distance(to);
+                at = to;
+                d
+            })
+            .sum();
+        assert!(
+            2.0 * area / length >= 1e-3,
+            "a ring {:.2e} mm wide (area {area:.2e}): {:?} {ring:?}",
+            2.0 * area / length,
+            rings.iter().map(polygon::area).collect::<Vec<_>>()
+        );
+    }
+}
