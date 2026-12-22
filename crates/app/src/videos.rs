@@ -80,7 +80,7 @@ const FILE_FIELDS: [&str; 4] = ["version", "base", "updated", "videos"];
 const ENTRY_FIELDS: [&str; 4] = ["available", "video", "start", "minutes"];
 
 /// The fields in a `videos.json` this version does not know, such as a misspelt
-/// `avaliable`: the repository's file must have none, though the app passes them over.
+/// field name: the repository's file must have none, though the app passes them over.
 #[cfg(test)]
 pub fn unknown_fields(text: &str) -> Vec<String> {
     let Ok(serde_json::Value::Object(file)) = serde_json::from_str(text) else {
@@ -334,7 +334,7 @@ mod tests {
     fn fields_from_a_newer_version_are_passed_over_but_named_for_the_repository() {
         let text = file(
             r#""tip:hover_note": {"available": true, "video": "ecUECPzlHjQ", "chapters": [1]},
-               "tip:undo": {"avaliable": true, "video": "A_k91HBRvn8"},
+               "tip:undo": {"shown": true, "video": "A_k91HBRvn8"},
                "tip:f1_help": {"available": "yes", "video": "gzFG2vYmrKU"}"#,
         )
         .replace(r#""version": 1,"#, r#""version": 1, "language": "en","#);
@@ -343,15 +343,11 @@ mod tests {
             v.video("tip:hover_note").is_some(),
             "read in an older version"
         );
-        assert_eq!(v.video("tip:undo"), None, "misspelt: not available");
+        assert_eq!(v.video("tip:undo"), None, "a misspelt field: not available");
         assert_eq!(problems.len(), 1, "one line that won't read: {problems:?}");
         assert_eq!(
             unknown_fields(&text),
-            [
-                "language",
-                "tip:hover_note: chapters",
-                "tip:undo: avaliable"
-            ]
+            ["language", "tip:hover_note: chapters", "tip:undo: shown"]
         );
     }
 
