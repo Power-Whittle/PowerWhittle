@@ -12,6 +12,9 @@
 //! The material is kept on a fine grid; the toolpath is the bit's centre in the plane, the
 //! same for every depth of a straight-walled cut. Our own code: the idea is the general one
 //! (hold the engagement near a target), no other program's code was used.
+//!
+//! The engagement is read between the cells (how far each point round the bit is inside
+//! the cut space), so a loop does not pick up the grid's square wobble and pass it on.
 
 mod channels;
 
@@ -258,6 +261,9 @@ struct Work {
     grid: Grid,
     /// Uncut material.
     material: Vec<bool>,
+    /// How far each cell is inside the cleared space (mm), from the cuts so far; less
+    /// than 0 in uncut material. Only near the edge of the cut is it a true distance.
+    depth: Vec<f32>,
     /// Where the bit's centre may go.
     allowed: Vec<bool>,
     /// The cells within the bit's radius of its centre, as offsets.
@@ -265,7 +271,8 @@ struct Work {
     /// The cells past the bit's edge and within a bite of it, as offsets: material there
     /// is what a cut from a place can take.
     ring: Vec<(i64, i64)>,
-    /// Points round the bit's edge, as unit vectors.
+    /// Points round the leading half of the bit's edge, from a quarter turn one side of
+    /// its heading to a quarter turn the other, as unit vectors with the heading along x.
     edge: Vec<Point>,
     radius: f64,
     bite: f64,
@@ -342,8 +349,8 @@ impl Work {
                 d > c.radius - cell && d <= c.radius + bite
             })
             .collect();
-        let edge = (0..EDGE)
-            .map(|n| Point::from_angle(TAU * n as f64 / EDGE as f64))
+        let edge = (0..=EDGE / 2)
+            .map(|n| Point::from_angle(PI * n as f64 / (EDGE / 2) as f64 - FRAC_PI_2))
             .collect();
         let blocks = Blocks::new(&grid, &material);
         let material_at_start = material.iter().filter(|&&m| m).count();
@@ -358,6 +365,11 @@ impl Work {
             route_seen: vec![0; grid.len()],
             route_from: vec![0; grid.len()],
             grid,
+            #[expect(clippy::cast_possible_truncation)]
+            depth: material
+                .iter()
+                .map(|&m| if m { -cell as f32 } else { cell as f32 })
+                .collect(),
             material,
             allowed,
             disk,
@@ -365,8 +377,8 @@ impl Work {
             edge,
             radius: c.radius,
             bite,
-            // a little under, for the grid's coarseness: the cut never goes over
-            target: 0.95 * engagement_for(bite, c.radius),
+            // read between the cells, the engagement is close enough to hold the target itself
+            target: engagement_for(bite, c.radius),
             step: (c.radius / 10.0).max(cell),
             climb: c.climb,
             pieces: vec![],
@@ -383,23 +395,52 @@ impl Work {
 
     /// Degrees of the bit's edge, on the half leading towards `heading`, in uncut material
     /// with the bit's centre at `p`; more than any engagement when `p` is out of bounds.
+    ///
+    /// Read from how far each point round the edge is inside the cleared space, between
+    /// the cells, and where the edge crosses from cleared to uncut found between the
+    /// points: so the engagement changes smoothly as the bit moves, the same whichever
+    /// way it goes across the grid. Counting whole cells instead gave a loop a slight
+    /// square wobble (the grid's), which the next loop copied, and so on out, growing.
     #[expect(clippy::cast_precision_loss)]
     fn engagement(&self, p: Point, heading: Point) -> f64 {
         if !self.may_go(p) {
             return f64::INFINITY;
         }
-        // just inside the edge: material there is cut, not rubbed past
-        // just inside its edge: a cell there is under the bit, so it is cut, not rubbed past
+        // just inside its edge: the edge's own sides run along what it has just cut
         let r = self.radius - 0.5 * self.grid.cell;
-        let r2 = self.radius * self.radius;
-        let touching = self
+        let depths: Vec<f64> = self
             .edge
             .iter()
-            .filter(|e| e.dot(heading) >= 0.0)
-            .filter_map(|e| self.grid.index(self.grid.at(p + r * *e)))
-            .filter(|&k| self.material[k] && self.grid.centre(k).distance_squared(p) <= r2)
-            .count();
-        touching as f64 * 360.0 / EDGE as f64
+            .map(|e| self.cleared_by(p + r * heading.rotate(*e)))
+            .collect();
+        let in_material: f64 = depths
+            .windows(2)
+            .map(|w| match (w[0] < 0.0, w[1] < 0.0) {
+                (true, true) => 1.0,
+                (false, false) => 0.0,
+                // the share of the way between them that is uncut
+                _ => -w[0].min(w[1]) / (w[0] - w[1]).abs(),
+            })
+            .sum();
+        in_material * 180.0 / (self.edge.len() - 1) as f64
+    }
+
+    /// How far `q` is inside the cleared space (mm; less than 0 in uncut material), read
+    /// between the four cells round it.
+    #[expect(clippy::cast_possible_truncation, clippy::many_single_char_names)]
+    fn cleared_by(&self, q: Point) -> f64 {
+        let g = (q - self.grid.origin) / self.grid.cell;
+        let (i, j) = (g.x.floor(), g.y.floor());
+        let (fx, fy) = (g.x - i, g.y - j);
+        let (i, j) = (i as i64, j as i64);
+        let cell = self.grid.cell;
+        let d = |a: i64, b: i64| {
+            self.grid
+                .index((a, b))
+                .map_or(cell, |k| f64::from(self.depth[k]))
+        };
+        (d(i, j) * (1.0 - fx) + d(i + 1, j) * fx) * (1.0 - fy)
+            + (d(i, j + 1) * (1.0 - fx) + d(i + 1, j + 1) * fx) * fy
     }
 
     /// The engagement moving to `p` heading `heading`, but no more than the target when the
@@ -435,6 +476,14 @@ impl Work {
 
     /// The bit's centre moves to `p`: the material under it is gone. How many cells were.
     fn cut_at(&mut self, p: Point) -> usize {
+        let (ci, cj) = self.grid.at(p);
+        for &(i, j) in &self.disk {
+            if let Some(k) = self.grid.index((ci + i, cj + j)) {
+                #[expect(clippy::cast_possible_truncation)]
+                let d = (self.radius - self.grid.centre(k).distance(p)) as f32;
+                self.depth[k] = self.depth[k].max(d);
+            }
+        }
         let under: Vec<usize> = self.under(p).collect();
         let mut gone = 0;
         for k in under {
@@ -1330,6 +1379,136 @@ mod tests {
         assert!(n <= 60, "{n} cuts in the 40 mm square");
     }
 
+    /// How far each whole loop of the spiral out from `centre` along `cut` strays from a
+    /// smooth one (mm, root mean square), up to where it gets within `limit` of the centre's
+    /// reach: each loop's distance from `centre` against its angle, less the best fit of a
+    /// steady growth and a shift of centre.
+    #[expect(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::needless_range_loop
+    )]
+    fn roughness(cut: &[Point], centre: Point, limit: f64) -> Vec<f64> {
+        let mut turned = 0.0;
+        let mut polar: Vec<(f64, f64)> = vec![];
+        for w in cut.windows(2) {
+            let (a, b) = (w[0] - centre, w[1] - centre);
+            if b.length() > limit {
+                break;
+            }
+            if a.length() > 1e-9 {
+                turned += a.perp_dot(b).atan2(a.dot(b));
+                polar.push((turned.abs(), b.length()));
+            }
+        }
+        let loops = (polar.last().map_or(0.0, |p| p.0) / TAU).floor() as usize;
+        (0..loops)
+            .map(|n| {
+                let lo = n as f64 * TAU;
+                let pts: Vec<(f64, f64)> = polar
+                    .iter()
+                    .copied()
+                    .filter(|&(t, _)| t >= lo && t < lo + TAU)
+                    .collect();
+                // least squares for r = a + b t + c cos t + d sin t
+                let row = |t: f64| [1.0, t - lo, t.cos(), t.sin()];
+                let mut m = [[0.0; 5]; 4];
+                for &(t, r) in &pts {
+                    let f = row(t);
+                    for i in 0..4 {
+                        for j in 0..4 {
+                            m[i][j] += f[i] * f[j];
+                        }
+                        m[i][4] += f[i] * r;
+                    }
+                }
+                for i in 0..4 {
+                    let p = m[i][i];
+                    for j in i..5 {
+                        m[i][j] /= p;
+                    }
+                    for k in 0..4 {
+                        if k != i {
+                            let f = m[k][i];
+                            for j in i..5 {
+                                m[k][j] -= f * m[i][j];
+                            }
+                        }
+                    }
+                }
+                let fit = |t: f64| (0..4).map(|i| m[i][4] * row(t)[i]).sum::<f64>();
+                let sq: f64 = pts.iter().map(|&(t, r)| (r - fit(t)).powi(2)).sum();
+                (sq / pts.len() as f64).sqrt()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_roughness_check_tells_a_smooth_spiral_from_a_wavy_one() {
+        let spiral = |wave: f64| -> Vec<Point> {
+            (0..4000)
+                .map(|n| {
+                    let t = f64::from(n) * 0.01;
+                    let r = 1.0 + BITE * t / TAU + wave * (8.0 * t).sin();
+                    Point::new(1.0, 2.0) + r * Point::from_angle(t)
+                })
+                .collect()
+        };
+        let centre = Point::new(1.1, 2.0); // a little off centre: a shift is no wave
+        let smooth = roughness(&spiral(0.0), centre, 100.0);
+        let wavy = roughness(&spiral(0.1), centre, 100.0);
+        assert!(smooth.len() >= 5, "{smooth:?}");
+        assert!(smooth.iter().all(|&r| r < 0.02), "{smooth:?}");
+        assert!(wavy.iter().all(|&r| r > 0.05), "{wavy:?}");
+    }
+
+    #[test]
+    fn the_loops_out_stay_smooth_instead_of_passing_waves_on() {
+        let cases = [
+            (25.4, 1.2, R + 0.254),
+            (40.0, BITE, R),
+            (60.0, 1.2, R),
+            (80.0, 1.5, R),
+        ];
+        for (side, bite, inset) in cases {
+            let region = polygon::offset_regions(
+                &polygon::regions(&[square(0.0, 0.0, side)]),
+                -inset,
+                Corners::Round,
+            );
+            let pieces = clear(&Clearing {
+                bite,
+                ..clearing(&region)
+            });
+            let Some(Piece::Enter(centre)) = pieces.first() else {
+                panic!("no entry");
+            };
+            // the spiral and the cut on from it, while they keep clear of the walls
+            let cut: Vec<Point> = pieces
+                .iter()
+                .skip(1)
+                .take(2)
+                .flat_map(|p| match p {
+                    Piece::Cut(points) => points.clone(),
+                    _ => vec![],
+                })
+                .collect();
+            let limit = side / 2.0 - inset - R - bite;
+            let r = roughness(&cut, *centre, limit);
+            assert!(r.len() >= 4, "{side} mm square: {} loops", r.len());
+            // no loop strays more than a few hundredths of a millimetre (on main the outer
+            // loops of the 80 mm square strayed 0.12), and the last no more than the first
+            let most = r.iter().copied().fold(0.0, f64::max);
+            assert!(most <= 0.04, "{side} mm square: loops stray {r:.3?} mm");
+            let first = r.iter().copied().find(|&x| x > 0.0).unwrap_or(0.0);
+            let last = r.last().copied().unwrap_or(0.0);
+            assert!(
+                last <= first.max(0.03),
+                "{side} mm square: the waves grow out {r:.3?}"
+            );
+        }
+    }
     #[test]
     fn the_engagement_for_a_bite() {
         assert!((engagement_for(R, R) - 90.0).abs() < 1e-9);
