@@ -5,7 +5,9 @@
 //! take: in open areas it sweeps round in growing loops, in narrow ones it turns tight, and
 //! in corners it takes the material in thin slices instead of cutting full width. When a cut
 //! runs out of material it moves through space it has already cleared to the nearest place
-//! with material left, and carries on from there. It never goes outside `region`.
+//! with material left, back along its edge to where the edge begins, and carries on from
+//! there: in a corner, one arc across it from wall to wall per bite. It never goes outside
+//! `region`.
 //!
 //! The material is kept on a fine grid; the toolpath is the bit's centre in the plane, the
 //! same for every depth of a straight-walled cut. Our own code: the idea is the general one
@@ -84,6 +86,10 @@ const LONGER: &str = "Adaptive works out every step of the bit, so some areas ta
 
 /// Most cells the material grid has: bigger areas get coarser cells.
 const MOST_CELLS: f64 = 3.0e6;
+
+/// How far back along the material's edge a new cut may start, in bit radii: far enough
+/// to take a corner's edge from wall to wall.
+const BACK_ALONG: f64 = 4.0;
 
 /// Points round the bit's edge the engagement is measured at.
 const EDGE: usize = 120;
@@ -691,16 +697,10 @@ impl Work {
     /// The next place to cut from after a cut ending at `at`: the nearest place, going
     /// through cleared space, where the bit fits with material in reach, and the move there
     /// at depth; with no way through, the nearest place at all and a jump to it.
-    #[expect(
-        clippy::cast_precision_loss,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::many_single_char_names
-    )]
+    #[expect(clippy::many_single_char_names)]
     fn next_from(&mut self, at: Point) -> Option<(Point, Point)> {
         // a new round: what was worked out last time is out of date
         self.round = self.round.wrapping_add(1).max(1);
-        let cell = self.grid.cell;
         let enough = self.enough();
         let place = |w: &mut Self, k: usize| -> bool {
             if w.tried[k] || !w.gap(k).is_some_and(|g| g <= w.radius + w.bite) {
@@ -753,23 +753,19 @@ impl Work {
             }
             None
         });
-        let clear = |w: &mut Self, a: Point, b: Point| {
-            let steps = (a.distance(b) / cell).ceil().max(1.0);
-            (1..steps as usize).all(|n| {
-                let p = a.lerp(b, n as f64 / steps);
-                w.grid.index(w.grid.at(p)).is_some_and(|k| w.free(k))
-            })
-        };
         let (to, piece) = if let Some(cells) = route {
-            // the route as few straight moves as stay in the clear
-            let points: Vec<Point> = std::iter::once(at)
+            let mut points: Vec<Point> = std::iter::once(at)
                 .chain(cells[1..].iter().map(|&k| self.grid.centre(k)))
                 .collect();
+            // on, back along the material's edge to where it starts, so the cut takes all of it
+            let end = *points.last().expect("a place");
+            points.extend(self.back_along(end));
+            // the route as few straight moves as stay in the clear
             let mut way = vec![at];
             let mut i = 0;
             while i + 1 < points.len() {
                 let mut j = points.len() - 1;
-                while j > i + 1 && !clear(self, points[i], points[j]) {
+                while j > i + 1 && !self.clear_between(points[i], points[j]) {
                     j -= 1;
                 }
                 way.push(points[j]);
@@ -788,16 +784,98 @@ impl Work {
                 .into_iter()
                 .map(|(k, _)| k)
                 .find(|&k| place(self, k))?;
-            let to = self.grid.centre(k);
+            let near = self.grid.centre(k);
+            let to = self.back_along(near).last().copied().unwrap_or(near);
             (to, Piece::Jump(to))
         };
-        let k = self.grid.index(self.grid.at(to)).expect("on the grid");
-        let (a, b) = self.nearest_material(k).expect("material in reach");
-        let towards = Point::new(f64::from(a), f64::from(b)).normalize_or(Point::X);
-        // material on the right going climb: heading a quarter turn left of it
-        let heading = self.turned(towards, FRAC_PI_2);
+        let heading = self.heading_at(to).expect("material in reach");
         self.pieces.push(piece);
         Some((to, heading))
+    }
+
+    /// Which way a cut from `p` sets off: along the nearest material, with it on the side
+    /// the cut direction wants (on the right going climb: a quarter turn left of it).
+    fn heading_at(&mut self, p: Point) -> Option<Point> {
+        let k = self.grid.index(self.grid.at(p))?;
+        let (a, b) = self.nearest_material(k)?;
+        let towards = Point::new(f64::from(a), f64::from(b)).normalize_or(Point::X);
+        Some(self.turned(towards, FRAC_PI_2))
+    }
+
+    /// The way back from `to`, through cleared space and the same distance from the
+    /// material, against the way a cut from there would go, to where the material's edge
+    /// begins (at a wall, say), or [`BACK_ALONG`] bit radii back at most. A cut from
+    /// there takes the whole edge in one slice, wall to wall, instead of the part ahead
+    /// of `to` and a link back for the rest: in a corner, one arc across it per bite
+    /// instead of many short slices into it.
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    fn back_along(&mut self, to: Point) -> Vec<Point> {
+        let enough = self.enough();
+        let mut way = vec![];
+        let Some(k) = self.grid.index(self.grid.at(to)) else {
+            return way;
+        };
+        let Some(gap) = self.gap(k) else {
+            return way;
+        };
+        let most = (BACK_ALONG * self.radius / self.step).ceil() as usize;
+        let mut at = to;
+        let mut was: Option<Point> = None;
+        for _ in 0..most {
+            let Some(heading) = self.heading_at(at) else {
+                break;
+            };
+            // never doubling back round the end of the material
+            if was.is_some_and(|w| w.dot(heading) < 0.5) {
+                break;
+            }
+            let mut next = at - self.step * heading;
+            // held the same distance from the material as the edge curves
+            if let Some(k) = self.grid.index(self.grid.at(next))
+                && let (Some(g), Some((a, b))) = (self.gap(k), self.nearest_material(k))
+            {
+                let towards = Point::new(f64::from(a), f64::from(b)).normalize_or_zero();
+                next += (g - gap).clamp(-self.step, self.step) * towards;
+            }
+            let Some(k) = self.grid.index(self.grid.at(next)) else {
+                break;
+            };
+            let room = self.gap(k).is_some_and(|g| g <= self.radius + self.bite);
+            if self.tried[k]
+                || !room
+                || !self.free(k)
+                || self.in_reach(next) < enough
+                || !self.clear_between(at, next)
+            {
+                break;
+            }
+            way.push(next);
+            at = next;
+            was = Some(heading);
+        }
+        // ending in the middle of a cell, where the bit is known to be clear of the material
+        if let Some(last) = way.last_mut()
+            && let Some(k) = self.grid.index(self.grid.at(*last))
+        {
+            *last = self.grid.centre(k);
+        }
+        way
+    }
+
+    /// Whether the bit goes straight from `a` to `b` clear of the material.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    fn clear_between(&mut self, a: Point, b: Point) -> bool {
+        let steps = (a.distance(b) / self.grid.cell).ceil().max(1.0);
+        (1..=steps as usize).all(|n| {
+            let p = a.lerp(b, n as f64 / steps);
+            self.grid
+                .index(self.grid.at(p))
+                .is_some_and(|k| self.free(k))
+        })
     }
 }
 
@@ -1221,6 +1299,35 @@ mod tests {
     #[test]
     fn nothing_to_clear_when_the_bit_does_not_fit() {
         assert_eq!(clear(&clearing(&[])), vec![]);
+    }
+
+    /// How many cuts `pieces` has.
+    fn cuts(pieces: &[Piece]) -> usize {
+        pieces.iter().filter(|p| matches!(p, Piece::Cut(_))).count()
+    }
+
+    #[test]
+    fn corners_are_cleared_in_a_few_arcs_from_wall_to_wall() {
+        // issue 1121: a 1 inch square, a 6 mm bit, a 20 % bite, 0.25 mm left on the wall;
+        // each corner took many short slices into it, with a link back after each
+        let region = polygon::offset_regions(
+            &polygon::regions(&[square(0.0, 0.0, 25.4)]),
+            -(R + 0.254),
+            Corners::Round,
+        );
+        let c = Clearing {
+            bite: 1.2,
+            ..clearing(&region)
+        };
+        let pieces = clear(&c);
+        check_bite("inch", &region, &pieces, 1.2);
+        // the spiral out, then a handful of arcs in each corner
+        let n = cuts(&pieces);
+        assert!(n <= 2 + 4 * 4, "{n} cuts");
+        // a bigger square: a few arcs a corner, not hundreds of slices
+        let region = centre_region(&[square(0.0, 0.0, 40.0)]);
+        let n = cuts(&clear(&clearing(&region)));
+        assert!(n <= 60, "{n} cuts in the 40 mm square");
     }
 
     #[test]
