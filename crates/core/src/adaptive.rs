@@ -13,8 +13,9 @@
 //! same for every depth of a straight-walled cut. Our own code: the idea is the general one
 //! (hold the engagement near a target), no other program's code was used.
 //!
-//! The engagement is read between the cells (how far each point round the bit is inside
-//! the cut space), so a loop does not pick up the grid's square wobble and pass it on.
+//! The engagement is worked out from how far each point round the bit is inside the cut
+//! space, exactly near the edge of the cut (from where the bit was), so a loop does not
+//! pick up the grid's square shape and pass it on, growing, to the next.
 
 mod channels;
 
@@ -264,6 +265,10 @@ struct Work {
     /// How far each cell is inside the cleared space (mm), from the cuts so far; less
     /// than 0 in uncut material. Only near the edge of the cut is it a true distance.
     depth: Vec<f32>,
+    /// For each cell, where the bit's centre was for the cut that went deepest past it:
+    /// so how far a place is inside the cut is worked out exactly near the edge of the
+    /// cut, not read between cells, whose error has the grid's square shape.
+    cut_from_here: Vec<Option<[f32; 2]>>,
     /// Where the bit's centre may go.
     allowed: Vec<bool>,
     /// The cells within the bit's radius of its centre, as offsets.
@@ -364,6 +369,7 @@ impl Work {
             nearest_found: vec![None; grid.len()],
             route_seen: vec![0; grid.len()],
             route_from: vec![0; grid.len()],
+            cut_from_here: vec![None; grid.len()],
             grid,
             #[expect(clippy::cast_possible_truncation)]
             depth: material
@@ -377,7 +383,8 @@ impl Work {
             edge,
             radius: c.radius,
             bite,
-            // read between the cells, the engagement is close enough to hold the target itself
+            // worked out exactly near the cut's edge, the engagement is close enough to hold
+            // the target itself
             target: engagement_for(bite, c.radius),
             step: (c.radius / 10.0).max(cell),
             climb: c.climb,
@@ -425,22 +432,43 @@ impl Work {
         in_material * 180.0 / (self.edge.len() - 1) as f64
     }
 
-    /// How far `q` is inside the cleared space (mm; less than 0 in uncut material), read
-    /// between the four cells round it.
+    /// How far `q` is inside the cleared space (mm; less than 0 in uncut material).
+    ///
+    /// Near the edge of the cut, worked out exactly from where the bit was for the cuts
+    /// that went deepest past the four cells round `q`: read between the cells instead, it
+    /// comes out short across a round edge, most on the diagonals, and that square error
+    /// is what grew into waves. Elsewhere (in uncut material, or space cleared before),
+    /// read between the four cells.
     #[expect(clippy::cast_possible_truncation, clippy::many_single_char_names)]
     fn cleared_by(&self, q: Point) -> f64 {
         let g = (q - self.grid.origin) / self.grid.cell;
         let (i, j) = (g.x.floor(), g.y.floor());
         let (fx, fy) = (g.x - i, g.y - j);
         let (i, j) = (i as i64, j as i64);
+        let corners = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)];
+        let mut exact = f64::NEG_INFINITY;
+        let mut all = true;
+        for c in corners {
+            match self.grid.index(c).and_then(|k| self.cut_from_here[k]) {
+                Some([x, y]) => {
+                    let by = Point::new(f64::from(x), f64::from(y));
+                    exact = exact.max(self.radius - q.distance(by));
+                }
+                None => all = false,
+            }
+        }
+        if all {
+            return exact;
+        }
         let cell = self.grid.cell;
-        let d = |a: i64, b: i64| {
+        let d = |c: (i64, i64)| {
             self.grid
-                .index((a, b))
+                .index(c)
                 .map_or(cell, |k| f64::from(self.depth[k]))
         };
-        (d(i, j) * (1.0 - fx) + d(i + 1, j) * fx) * (1.0 - fy)
-            + (d(i, j + 1) * (1.0 - fx) + d(i + 1, j + 1) * fx) * fy
+        let between = (d(corners[0]) * (1.0 - fx) + d(corners[1]) * fx) * (1.0 - fy)
+            + (d(corners[2]) * (1.0 - fx) + d(corners[3]) * fx) * fy;
+        exact.max(between)
     }
 
     /// The engagement moving to `p` heading `heading`, but no more than the target when the
@@ -481,7 +509,12 @@ impl Work {
             if let Some(k) = self.grid.index((ci + i, cj + j)) {
                 #[expect(clippy::cast_possible_truncation)]
                 let d = (self.radius - self.grid.centre(k).distance(p)) as f32;
-                self.depth[k] = self.depth[k].max(d);
+                if d > self.depth[k] {
+                    self.depth[k] = d;
+                    #[expect(clippy::cast_possible_truncation)]
+                    let by = [p.x as f32, p.y as f32];
+                    self.cut_from_here[k] = Some(by);
+                }
             }
         }
         let under: Vec<usize> = self.under(p).collect();
@@ -1470,6 +1503,7 @@ mod tests {
             (40.0, BITE, R),
             (60.0, 1.2, R),
             (80.0, 1.5, R),
+            (160.0, 1.5, R),
         ];
         for (side, bite, inset) in cases {
             let region = polygon::offset_regions(
@@ -1498,7 +1532,8 @@ mod tests {
             let r = roughness(&cut, *centre, limit);
             assert!(r.len() >= 4, "{side} mm square: {} loops", r.len());
             // no loop strays more than a few hundredths of a millimetre (on main the outer
-            // loops of the 80 mm square strayed 0.12), and the last no more than the first
+            // loops strayed 0.12 by the outside of the 80 mm square, 0.43 of the 160), and the
+            // last no more than the first: the waves die away instead of growing
             let most = r.iter().copied().fold(0.0, f64::max);
             assert!(most <= 0.04, "{side} mm square: loops stray {r:.3?} mm");
             let first = r.iter().copied().find(|&x| x > 0.0).unwrap_or(0.0);
@@ -1509,6 +1544,7 @@ mod tests {
             );
         }
     }
+
     #[test]
     fn the_engagement_for_a_bite() {
         assert!((engagement_for(R, R) - 90.0).abs() < 1e-9);
