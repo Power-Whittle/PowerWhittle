@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-12
+reviewed: 2026-12-23
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -367,6 +367,13 @@ than the bit can reach, is left for the pass round the edge.
 In open areas the loops grow out evenly round from where the bit went down, each a Light
 Step out from the last, so the bite stays the same all the way round and the loops stay
 smooth instead of picking up waves.
+
+Round an island (a shape inside the pocket that is left standing), the bit first clears a
+band about one and a half bits wide all the way round it, in the same D-shaped loops as a
+channel. Then the loops go round the island and grow out from it to the walls, each taking
+on a little less of the island's shape and a little more of the wall's. Started anywhere
+else, the cleared space would reach the island and the wall and leave the uncut part as a
+strip across the gap between them, which takes many short slices and moves back to sweep.
 
 Adaptive works out every step the bit takes, so a big pocket can take a little while to
 calculate. The progress window says which step it is on (finding the narrow channels,
