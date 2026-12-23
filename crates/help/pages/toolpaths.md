@@ -359,6 +359,11 @@ the bit can't be reached by it: clear it with a smaller bit or a V-bit.
 
 ![A narrow channel from above: down in the middle, out in a spiral, then D-shaped loops a Light Step apart from wall to wall](bytes://icons/diagrams/adaptive_channel.svg)
 
+A corner is cleared in a few curved slices, each one Light Step deeper into it and each
+running from one wall across to the other, with a short move back through the cleared
+space (at depth, without lifting) to start the next. The last sliver in the corner, thinner
+than the bit can reach, is left for the pass round the edge.
+
 Adaptive works out every step the bit takes, so a big pocket can take a little while to
 calculate. The progress window says which step it is on (finding the narrow channels,
 sweeping each one, clearing the wider areas), how far it has got and about how long is
