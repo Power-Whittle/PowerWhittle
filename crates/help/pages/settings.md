@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-11
+reviewed: 2026-12-23
 see-also: feeds_and_speeds, clipart_library, checks_before_cutting, toolbars, backups, view_2d, performance, setup_material, job_setup, web_api, bug_reports, favourites, keyboard_shortcuts, colors_on_screen, confirmation_choices, screen_readers
 ---
 
@@ -214,8 +214,9 @@ The other windows that hold settings work the same way:
 ![Snapping Options with a change not applied yet](pictures/snapping-not-applied.png)
 
 - **Machine Configuration**, the **Bit Library** and the **Materials Library** keep their
-  **OK**, **Cancel** and **Apply** where they always were. **Apply** is greyed out until you
-  change something, the same **● Changes not applied yet** note shows beside it while
+  **OK**, **Cancel** and **Apply** along the window's foot, always in sight: in Machine
+  Configuration the settings scroll above them on a short screen. **Apply** is greyed out until
+  you change something, the same **● Changes not applied yet** note shows beside it while
   changes wait, and **OK** keeps them and closes.
 - In **Machine Configuration**, tick **Laser fitted** if your machine has a laser on its head,
   and **4th axis** if it has a rotary. The [laser toolpaths](help:laser_cut_fill_toolpath)
