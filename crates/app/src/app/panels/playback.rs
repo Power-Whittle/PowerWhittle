@@ -428,10 +428,16 @@ impl CutCraftApp {
     /// Retract and Stop, the speed, the tool's place along the whole path and close up
     /// (drag to scrub), and how long is left. Over both views, so Stop is always to hand; Esc
     /// stops it too. Once stopped or played through they stay, to scrub it again, with
-    /// Close in place of Stop, till another preview, Reset Preview or another job.
+    /// Close in place of Stop, till another preview, Reset Preview or another job; the 2D
+    /// view on its own leaves them out then (#1041).
     pub(in super::super) fn playback_bar(&mut self, ui: &mut egui::Ui) {
         powerwhittle_bug_report::mark(ui, "Toolpath playback bar");
         let kept = self.player.playback.is_none();
+        // stopped, they wait in the 3D view, where it is scrubbed, and leave the 2D view its
+        // room (#1041); while it plays, Stop stays to hand over either
+        if kept && self.split.is_none() && self.view == View::TwoD {
+            return;
+        }
         let Some(playback) = self.player.playback.as_ref().or(self.player.kept.as_ref()) else {
             return;
         };
