@@ -11,7 +11,8 @@ use powerwhittle_core::entry::{
 use powerwhittle_core::geometry::{Path, Point, winding};
 use powerwhittle_core::polygon::{self, Corners};
 use powerwhittle_core::toolpath::{
-    Move, MoveKind, Tool, cut_points, hatch_lines, made_by, project_onto_model,
+    Move, MoveKind, Tool, cut_points, hatch_lines, hatch_lines_edge_to_edge, made_by,
+    project_onto_model,
 };
 use powerwhittle_core::{
     Change, Command, CommandError, Form, Meta, ensure_positive, tool_does_not_fit,
@@ -166,8 +167,8 @@ pub struct Params {
     #[serde(default)]
     #[schemars(skip)]
     pub rings: RingOrder,
-    /// Straight, or in small loops: trochoidal clears in looped bands from the outline in,
-    /// then cuts once round the edge
+    /// Straight, or in small loops along the chosen path: trochoidal follows Offset in looped
+    /// bands from the outline in, or Raster in rows of loops; either way then once round the edge
     #[serde(default)]
     #[schemars(skip)]
     pub motion: Motion,
@@ -387,9 +388,15 @@ fn clear(
     let mut loops = vec![];
     let mut loops_back = vec![];
     if p.motion == Motion::Trochoidal {
-        loops = trochoidal(edge, p, &clearing.loops, false);
+        // the loops follow the chosen path: raster rows, or bands round from the outline in
+        let along = if p.strategy == Strategy::Raster {
+            raster_loops
+        } else {
+            trochoidal
+        };
+        loops = along(edge, p, &clearing.loops, false);
         // run back the other way, still turning the same way: still climb
-        loops_back = trochoidal(edge, p, &clearing.loops, true);
+        loops_back = along(edge, p, &clearing.loops, true);
         if loops.is_empty() {
             loops.clone_from(&rings); // too narrow for loops: rings
         }
@@ -873,6 +880,56 @@ fn trochoidal(edge: &[Path], p: &Params, loops: &Loops, back: bool) -> Vec<Path>
     out
 }
 
+/// Trochoidal loops along raster rows across the region inside `edge` (where the bit's middle
+/// may go): rows a loop's width plus a step apart, kept a loop radius in from the edge, each
+/// row back the other way and joined to the next along the wall, the loops running on round
+/// the join so the bit never cuts straight across uncut stock. Rows a straight join would take
+/// out of the pocket start a run of their own. `back`: each run the other way, its loops still
+/// turning `loops`' way.
+fn raster_loops(edge: &[Path], p: &Params, loops: &Loops, back: bool) -> Vec<Path> {
+    let (radius, advance) = loops.sized(p.tool.diameter);
+    let step = p.tool.stepover * p.tool.diameter;
+    let region = polygon::offset_regions(edge, -radius, Corners::Round);
+    if region.is_empty() {
+        return vec![];
+    }
+    let room = Room::inside(region.iter().map(cut_points).collect());
+    let apart = 2.0 * radius + step;
+    let spans = hatch_lines_edge_to_edge(&region, apart, p.raster_angle)
+        .into_iter()
+        .enumerate()
+        .flat_map(|(row, spans)| {
+            let mut spans = spans;
+            if row % 2 == 1 {
+                spans.reverse();
+                spans = spans.into_iter().map(|(a, b)| (b, a)).collect();
+            }
+            spans
+        });
+    // joined runs: the next row's start near and in a straight line through the pocket
+    let mut runs: Vec<Vec<Point>> = vec![];
+    for (a, b) in spans {
+        match runs.last_mut() {
+            Some(run)
+                if run.last().is_some_and(|&end| {
+                    end.distance(a) <= 2.0 * apart + 1e-9 && room.holds(end, a)
+                }) =>
+            {
+                run.extend([a, b]);
+            }
+            _ => runs.push(vec![a, b]),
+        }
+    }
+    runs.into_iter()
+        .map(|mut run| {
+            if back {
+                run.reverse();
+            }
+            let points = trochoid(&run, false, radius, advance, loops.anticlockwise());
+            Path::polyline(&points, false)
+        })
+        .collect()
+}
 /// A raster pocket's rows (across `walls_at`'s inner region) and its pass round `edge` when
 /// it goes round at each pass, in the order they are cut, as one run so each links on to the
 /// next; rows kept climb (or `p`'s direction) with `keep_climb`.

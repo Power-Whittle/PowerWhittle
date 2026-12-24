@@ -88,6 +88,7 @@ impl Cutting {
             At::Outside => tr!("cutting-headline-outside", way = way),
             At::Inside => tr!("cutting-headline-inside", way = way),
             At::On => tr!("cutting-headline-on", way = way),
+            At::Pocket if self.raster && self.trochoidal => tr!("cutting-headline-rows-loops"),
             At::Pocket if self.raster => tr!("cutting-headline-rows"),
             At::Pocket if self.adaptive => tr!("cutting-headline-adaptive"),
             At::Pocket => tr!("cutting-headline-rings", way = way),
@@ -102,6 +103,10 @@ impl Cutting {
                 tr!("cutting-told-adaptive-tighter"),
                 tr!("cutting-told-adaptive-wall", way = way(self.clockwise())),
             ];
+        }
+        if self.raster && self.trochoidal {
+            // the loops' turn decides climb or conventional, whichever way a row runs
+            return vec![tr!("cutting-told-rows-loops"), self.loops_line()];
         }
         if self.raster {
             return vec![if self.keep_climb {
@@ -146,14 +151,19 @@ impl Cutting {
             });
         }
         if self.trochoidal {
-            let anticlockwise = self.loops.turn == Turn::Anticlockwise;
-            lines.push(tr!(
-                "cutting-told-loops",
-                way = way(!anticlockwise),
-                cut = cut(anticlockwise)
-            ));
+            lines.push(self.loops_line());
         }
         lines
+    }
+
+    /// Which way the loops turn, and so how each cuts.
+    fn loops_line(&self) -> String {
+        let anticlockwise = self.loops.turn == Turn::Anticlockwise;
+        tr!(
+            "cutting-told-loops",
+            way = way(!anticlockwise),
+            cut = cut(anticlockwise)
+        )
     }
 }
 
@@ -547,9 +557,9 @@ fn choices(ui: &mut egui::Ui, params: &mut Value) {
                 ],
             );
         }
-        // loops are for cutting along a line; a pocket clears with a light bite by Adaptive
-        // (only a pocket made in loops before keeps the choice, to change it back)
-        if params.get("side").is_some() || params["motion"] == "trochoidal" {
+        // the motion along the path, chosen apart from it: loops along a profile, or along a
+        // pocket's rows or rings (adaptive clearing is loops already, following the shape)
+        if params.get("side").is_some() || params["strategy"] != "adaptive" {
             choose(
                 ui,
                 split,
