@@ -1361,3 +1361,5 @@ fn a_pocket_inside_an_earlier_deeper_one_lifts_over_its_passes_through_air() {
     remove_air(&job, &mut alone, &how);
     assert_eq!(alone[0], second);
 }
+
+mod raster_loops;

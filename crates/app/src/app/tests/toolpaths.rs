@@ -634,8 +634,22 @@ fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
         h.frame(vec![]);
         assert_eq!(params(&h)[key], value, "{choice}");
     }
-    // a pocket clears with a light bite by Adaptive, not in loops
-    assert!(h.text_at("Trochoidal").is_none());
+    // the motion is chosen apart from the path: loops along the rings, or along the rows
+    h.click(
+        h.text_at("Trochoidal").expect("Trochoidal"),
+        Modifiers::NONE,
+    );
+    h.frame(vec![]);
+    assert_eq!(params(&h)["motion"], "trochoidal");
+    h.edit_form(|p| p["strategy"] = "raster".into());
+    for _ in 0..3 {
+        h.frame(vec![]);
+    }
+    assert!(
+        h.text_at("Clears the pocket in rows of small loops")
+            .is_some(),
+        "the window says what raster with loops makes"
+    );
     h.edit_form(|p| p["strategy"] = "adaptive".into());
     // adaptive: the job's Clearing Settings, a button away, set its bite and the loops
     for _ in 0..3 {

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-22
+reviewed: 2026-12-24
 see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 ---
 
@@ -40,6 +40,8 @@ see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 ## Good to know
 
 The bit clears the inside in rows that overlap a little. How far over each row moves is the [stepover](help:stepover): it starts at the bit's, from the Bit Library, and the form's **Stepover** on the **Bit & Depth** tab can lower it for this pocket, never raise it. **Pocket Allowance** (PA on the picture beside the Clear Pocket settings) is left on the walls after all of it, for a later finishing pass; a negative one cuts past the vectors.
+
+The rings or rows can also be cut in small trochoidal loops, a sliver of the bit's edge at a time: press **Cutting…** and pick **Trochoidal** under Motion ([how the loops work](help:toolpaths)).
 
 ## Several pockets in one toolpath
 
