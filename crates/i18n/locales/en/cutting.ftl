@@ -84,3 +84,12 @@ cutting-choice-straight = Straight
     .tooltip = Along the path, the cutter's whole side cutting
 cutting-choice-trochoidal = Trochoidal
     .tooltip = In small loops, a sliver of the edge cutting
+# What an Auto pocket picked, said under its Clear Pocket in place of the Cutting picture.
+cutting-auto-headline = Auto clears the pocket with a thin, steady bite, then once round the wall
+cutting-auto-bite = The bit bites { $bite } into the wood at a time, never its full width, even in corners
+cutting-auto-passes = { $passes ->
+    [one] One pass, { $depth } deep
+   *[other] { $passes } passes, { $depth } deep each
+}
+cutting-auto-feed = Feed { $feed }, faster than a full-width cut because each tooth takes a thinner chip
+cutting-auto-manual = Pick Manual under Clearing to choose the pattern, motion and passes yourself

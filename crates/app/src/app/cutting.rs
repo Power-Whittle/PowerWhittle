@@ -207,6 +207,10 @@ pub(super) fn group_end(
     if !ours {
         return false;
     }
+    if params["clearing"] == "auto" {
+        auto_said(ui, params, units, clearing);
+        return false;
+    }
     let id = egui::Id::unique("cutting");
     let mut open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
     let row = ui.spacing().interact_size.y;
@@ -239,6 +243,42 @@ pub(super) fn group_end(
     }
     ui.data_mut(|d| d.insert_temp(id, open));
     before != *params
+}
+
+/// Under an Auto pocket's Clear Pocket: what Auto picked, in plain words, in place of the
+/// Cutting picture and button (Manual has those).
+fn auto_said(
+    ui: &mut egui::Ui,
+    params: &Value,
+    units: powerwhittle_core::document::Units,
+    clearing: &ClearingSettings,
+) {
+    let Ok(p) = serde_json::from_value::<cmd_pocket_toolpath::Params>(params.clone()) else {
+        return;
+    };
+    let choice = cmd_pocket_toolpath::auto_choice(&p, clearing);
+    ui.label(tr!("cutting-auto-headline"));
+    for line in auto_lines(&choice, p.tool.feed_rate, units) {
+        ui.small(line);
+    }
+}
+
+/// What Auto picked, a line each: the bite, the passes, the feed, and how to choose instead.
+fn auto_lines(
+    choice: &cmd_pocket_toolpath::AutoChoice,
+    feed: f64,
+    units: powerwhittle_core::document::Units,
+) -> Vec<String> {
+    vec![
+        tr!("cutting-auto-bite", bite = units.length(choice.bite, 2)),
+        tr!(
+            "cutting-auto-passes",
+            passes = choice.passes,
+            depth = units.length(choice.pass_depth, 1)
+        ),
+        tr!("cutting-auto-feed", feed = units.feed(feed, 0)),
+        tr!("cutting-auto-manual"),
+    ]
 }
 
 /// What a profile cut on `side` of the vectors makes, in plain words for someone who has not

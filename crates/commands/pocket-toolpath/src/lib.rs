@@ -20,6 +20,9 @@ use powerwhittle_core::{
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+mod auto;
+pub use auto::{AutoChoice, auto_choice, auto_feeds_step};
+
 pub struct PocketToolpath;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -35,6 +38,18 @@ pub enum Strategy {
     /// Keeps the bit taking a thin, steady bite everywhere, never cutting full width in
     /// a corner: gentler on the bit and machine, so it can go a full pass deep with confidence
     Adaptive,
+}
+
+/// Who picks how the pocket is cleared: the pocket itself, or you.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ClearingMode {
+    /// Picks for you: adaptive clearing, a thin bite at a time, at the bit's own pass depth,
+    /// with the feed raised for the thinner chip; it says what it picked
+    Auto,
+    /// You pick the pattern, the motion along it, the cut direction and the passes
+    #[default]
+    Manual,
 }
 
 /// Which way an offset pocket's rings step. Turning the cut direction's way, rings stepping
@@ -116,9 +131,14 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Clearance Bits")]
     pub clearance_tools: Vec<Tool>,
+    /// Auto picks how to clear the pocket and says what it picked; Manual lets you choose
+    /// every part of it (pockets saved before Auto existed stay Manual)
+    #[serde(default)]
+    #[schemars(title = "Clearing", extend("x-group" = "Clear Pocket"))]
+    pub clearing: ClearingMode,
     /// The pattern that clears the inside of the pocket
     #[serde(default)]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub strategy: Strategy,
     /// Which way round the rings and the profile pass run
     #[serde(default)]
@@ -132,7 +152,7 @@ pub struct Params {
     /// 0° along X, 90° along Y
     #[serde(default)]
     #[schemars(
-        extend("x-unit" = "°", "x-show-when" = {"strategy": "raster"}),
+        extend("x-unit" = "°", "x-show-when" = {"clearing": "manual", "strategy": "raster"}),
         range(min = 0, max = 90)
     )]
     #[schemars(extend("x-group" = "Clear Pocket"))]
@@ -141,7 +161,7 @@ pub struct Params {
     /// Raster only: adaptive clearing always goes round last, if at all; offset rings end on
     /// the edge anyway)
     #[serde(default)]
-    #[schemars(extend("x-show-when" = {"strategy": ["raster", "adaptive"]}))]
+    #[schemars(extend("x-show-when" = {"clearing": "manual", "strategy": ["raster", "adaptive"]}))]
     #[schemars(extend("x-group" = "Clear Pocket"))]
     pub profile_pass: ProfilePass,
     /// How much the clearing leaves on the walls for the pass round the edge to take off in
@@ -149,14 +169,14 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Leave for Edge Pass", extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-dim" = "A", "x-diagram" = "diagrams/edge_pass.svg"))]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub edge_allowance: f64,
     /// Go round the edge once, at the full depth, after all the clearing passes: one clean
     /// wall with no lines between the passes. Only where the bit's flutes reach that deep;
     /// otherwise it goes round at each pass
     #[serde(default)]
     #[schemars(title = "Edge Pass at Full Depth")]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub edge_full_depth: bool,
     /// Every pass the same way, or each back the way the last came
     #[serde(default)]
@@ -209,6 +229,7 @@ impl Default for Params {
             cut_order: CutOrder::OneAtATime,
             tool: Tool::default(),
             clearance_tools: vec![],
+            clearing: ClearingMode::Manual,
             strategy: Strategy::Offset,
             direction: Direction::Climb,
             allowance: 0.0,
@@ -242,7 +263,16 @@ impl Command for PocketToolpath {
         }
     }
 
+    /// A new pocket starts on Auto; one saved before keeps what it had (Manual).
+    fn initial_params(_doc: &Document) -> Params {
+        Params {
+            clearing: ClearingMode::Auto,
+            ..Params::default()
+        }
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
+        let p = &auto::choices(p);
         let mut c = Change::builder(doc);
         if p.clearance_tools.is_empty() {
             c.add_toolpath(pocket(doc, p)?);
@@ -345,6 +375,10 @@ fn pocket(
         moves = project_onto_model(doc, &p.tool, &moves)?;
     }
     let mut toolpath = made_by::<PocketToolpath>(p, p.name.clone(), p.tool.clone(), ids, moves);
+    if p.clearing == ClearingMode::Auto && p.strategy == Strategy::Adaptive {
+        // fed for the thin chip its bite makes, and judged by it before cutting
+        toolpath.tool.stepover = auto::feeds_step(&p.tool, &doc.job.clearing);
+    }
     toolpath.fallbacks = fallbacks;
     Ok(toolpath)
 }
