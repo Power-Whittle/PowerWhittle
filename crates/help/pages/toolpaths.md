@@ -186,9 +186,10 @@ times faster than the machine; the slider goes from ×0.25 to ×1000, and Option
 it starts. The line under the controls gives the machine time left, and how long that
 takes to watch at the chosen speed. A finishing toolpath with a small bit can take hours,
 so speed it up, drag Progress on, or press Stop (or Esc) to keep what is cut so far. Once
-stopped or played to the end the controls stay, so you can scrub back over it, until
-another preview, Reset Preview, or Close (Undo Last Preview brings back a preview Reset
-Preview cleared). New, Open and Close on the File menu clear the
+stopped or played to the end the controls stay with the 3D view, so you can scrub back over
+it, until another preview, Reset Preview, or Close (Undo Last Preview brings back a preview
+Reset Preview cleared). Back in the 2D view on its own they step aside, leaving the sheet its
+room, and come back with the 3D view. New, Open and Close on the File menu clear the
 preview, its controls and Undo Last Preview, so nothing of the old job shows in the next. Any
 change to the job (an edit, a recalculation, Undo) stops a playing preview where it is and
 closes the controls, as its moves are out of date: preview again to play the new ones. A
