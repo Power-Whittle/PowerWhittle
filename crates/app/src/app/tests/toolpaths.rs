@@ -590,19 +590,12 @@ fn edit_tabs_adds_tabs_by_number_off_the_corners_and_sets_2d_or_3d() {
     assert_eq!(h.form_settings()["tab_points"], serde_json::json!([]));
 }
 
-#[test]
-fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
-    let mut h = Harness::new();
-    h.rectangle(10.0, 10.0, 50.0, 50.0);
-    h.invoke("pocket_toolpath");
-    h.frame(vec![]);
-    h.frame(vec![]);
-    h.form_tab(crate::form::form_tabs::FormTab::Own);
-    // down the form to its Clear Pocket, the picture and Cutting… at its foot; the form's
-    // heading, not the Design page's tip naming the tool
+/// Scrolls the open form down until `text` shows in its upper part: the form's heading, not
+/// the Design page's tip naming the tool.
+fn scroll_form_to(h: &mut Harness, text: &str) {
     let over = h.form_heading("Pocket Toolpath");
     for _ in 0..30 {
-        if h.text_at("Cutting…").is_some_and(|b| b.y < 700.0) {
+        if h.text_at(text).is_some_and(|b| b.y < 700.0) {
             break;
         }
         h.frame(vec![Event::PointerMoved(over + egui::vec2(0.0, 200.0))]);
@@ -614,6 +607,49 @@ fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
             modifiers: Modifiers::NONE,
         }]);
     }
+}
+
+#[test]
+fn an_auto_pocket_says_what_it_picked_in_place_of_the_cutting_window() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("pocket_toolpath");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    h.edit_form(|p| p["depth"] = 12.0.into());
+    h.form_tab(crate::form::form_tabs::FormTab::Own);
+    scroll_form_to(
+        &mut h,
+        "Auto clears the pocket with a thin, steady bite, then once round the wall",
+    );
+    for _ in 0..30 {
+        h.frame(vec![]);
+    }
+    assert!(
+        h.text_at("Auto clears the pocket with a thin, steady bite, then once round the wall")
+            .is_some()
+    );
+    assert!(
+        h.text_at("2 passes, 6.0 mm deep each").is_some(),
+        "the passes it picked"
+    );
+    assert!(
+        h.text_at("Cutting…").is_none(),
+        "Manual's window, not Auto's"
+    );
+}
+
+#[test]
+fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
+    let mut h = Harness::new();
+    h.rectangle(10.0, 10.0, 50.0, 50.0);
+    h.invoke("pocket_toolpath");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    // the Cutting window is Manual's: Auto picks for itself
+    h.edit_form(|p| p["clearing"] = "manual".into());
+    h.form_tab(crate::form::form_tabs::FormTab::Own);
+    scroll_form_to(&mut h, "Cutting…");
     for _ in 0..30 {
         h.frame(vec![]);
     }
