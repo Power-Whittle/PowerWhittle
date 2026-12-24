@@ -21,7 +21,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 mod auto;
-pub use auto::{AutoChoice, auto_choice, auto_cut};
+pub use auto::{AutoChoice, auto_choice, auto_feeds_step};
 
 pub struct PocketToolpath;
 
@@ -44,8 +44,8 @@ pub enum Strategy {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ClearingMode {
-    /// Picks for you: adaptive clearing, a thin bite at a time, passes as deep as the bit is
-    /// wide and a feed raised to match; it says what it picked
+    /// Picks for you: adaptive clearing, a thin bite at a time, at the bit's own pass depth,
+    /// with the feed raised for the thinner chip; it says what it picked
     Auto,
     /// You pick the pattern, the motion along it, the cut direction and the passes
     #[default]
@@ -136,12 +136,6 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Clearing", extend("x-group" = "Clear Pocket"))]
     pub clearing: ClearingMode,
-    /// How deep each of Auto's passes goes, as a share of the bit's diameter (never past its
-    /// flutes): 100 % is a safe start on a hobby router; more is quicker on a stiff machine
-    #[serde(default = "auto_pass_depth")]
-    #[schemars(title = "Pass Depth", extend("x-unit" = "%"), range(min = 10, max = 400))]
-    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "auto"}))]
-    pub auto_pass_depth: f64,
     /// The pattern that clears the inside of the pocket
     #[serde(default)]
     #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
@@ -223,11 +217,6 @@ pub struct Params {
     pub project_onto_model: bool,
 }
 
-/// Auto's pass depth to start with, a share of the bit's diameter, %.
-fn auto_pass_depth() -> f64 {
-    auto::PASS_DEPTH
-}
-
 fn ramp_distance() -> f64 {
     Ramping::default().distance
 }
@@ -241,7 +230,6 @@ impl Default for Params {
             tool: Tool::default(),
             clearance_tools: vec![],
             clearing: ClearingMode::Manual,
-            auto_pass_depth: auto_pass_depth(),
             strategy: Strategy::Offset,
             direction: Direction::Climb,
             allowance: 0.0,
@@ -369,7 +357,6 @@ fn pocket(
     doc: &Document,
     p: &Params,
 ) -> Result<powerwhittle_core::toolpath::Toolpath, CommandError> {
-    let p = &auto::bit(p);
     check(p)?;
     let (ids, edge) = pocket_edge(doc, p)?;
     let areas = match p.cut_order {

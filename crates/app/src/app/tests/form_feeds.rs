@@ -331,7 +331,7 @@ fn a_finer_stepover_stays_when_the_bit_library_changes() {
 }
 
 #[test]
-fn an_auto_pocket_feeds_faster_for_its_thin_bite_and_cuts_its_own_pass_depth() {
+fn an_auto_pocket_feeds_faster_for_its_thin_bite_at_the_bits_own_pass_depth() {
     let mut h = pocket_in(WALNUT);
     assert_eq!(
         h.form_value("clearing"),
@@ -339,15 +339,12 @@ fn an_auto_pocket_feeds_faster_for_its_thin_bite_and_cuts_its_own_pass_depth() {
         "a new pocket starts on Auto"
     );
     let auto = feed(&h);
-    let auto_depth = h.form_value("tool")["pass_depth"].as_f64().unwrap();
-    let diameter = h.form_value("tool")["diameter"].as_f64().unwrap();
-    assert!(
-        (auto_depth - diameter).abs() < 1e-6,
-        "{auto_depth} {diameter}"
-    );
+    let depth = h.form_value("tool")["pass_depth"].as_f64().unwrap();
     h.set_form_value("/clearing", "manual".into());
     h.frame(vec![]);
     assert!(auto > feed(&h), "{auto} {}", feed(&h));
+    // the pass depth is the Bit Library's either way
+    assert_eq!(h.form_value("tool")["pass_depth"].as_f64(), Some(depth));
     // back on Auto, back to its feed
     h.set_form_value("/clearing", "auto".into());
     h.frame(vec![]);

@@ -1507,15 +1507,11 @@ setting-auto-picks-how-to-clear-19f756 =
     every part of it (pockets saved before Auto existed stay Manual)
 setting-clear-pocket-9c0b8c = Clear Pocket
 setting-auto-6befb6 = Auto
-setting-picks-for-you-adaptive-clearing-6a386a =
-    Picks for you: adaptive clearing, a thin bite at a time, passes as deep as the bit is
-    wide and a feed raised to match; it says what it picked
+setting-picks-for-you-adaptive-clearing-031702 =
+    Picks for you: adaptive clearing, a thin bite at a time, at the bit's own pass depth,
+    with the feed raised for the thinner chip; it says what it picked
 setting-manual-19f303 = Manual
 setting-you-pick-the-pattern-the-7c6ada = You pick the pattern, the motion along it, the cut direction and the passes
-setting-pass-depth-ff96ad = Pass Depth
-setting-how-deep-each-of-auto-45e19f =
-    How deep each of Auto's passes goes, as a share of the bit's diameter (never past its
-    flutes): 100 % is a safe start on a hobby router; more is quicker on a stiff machine
 setting-strategy-125944 = Strategy
 setting-the-pattern-that-clears-the-20d0a8 = The pattern that clears the inside of the pocket
 setting-offset-95c7ea = Offset

@@ -133,8 +133,7 @@ impl CutCraftApp {
         if feeds.source(&current.name, pick)?.from == FeedsFrom::NotByMaterial {
             return None;
         }
-        let auto = self.auto_cut(current);
-        let stepover = auto.map_or(current.stepover, |(step, _)| step);
+        let stepover = self.auto_step(current).unwrap_or(current.stepover);
         let picked = feeds.pick(&current.name, form, pick, Some(stepover))?;
         let mut tool = Tool {
             feed_rate: picked.feed_rate,
@@ -146,23 +145,19 @@ impl CutCraftApp {
             ..current.clone()
         };
         passes::keep_step(current, &mut tool);
-        if let Some((_, pass_depth)) = auto {
-            // Auto's own pass depth, the one it cuts at
-            tool.pass_depth = pass_depth;
-        }
         Some(tool)
     }
 
-    /// For the bit `tool` in an Auto pocket's form: the stepover its feeds go by (its thin
-    /// bite) and the pass depth Auto cuts at. `None` for any other form, or a Manual pocket.
-    fn auto_cut(&self, tool: &Tool) -> Option<(f64, f64)> {
+    /// For the bit `tool` in an Auto pocket's form: the stepover its feeds go by, its thin
+    /// bite. `None` for any other form, or a Manual pocket.
+    fn auto_step(&self, tool: &Tool) -> Option<f64> {
         if self.cutting_form() != "pocket_toolpath" {
             return None;
         }
         let params = &self.form.as_ref()?.params;
         let mut p: cmd_pocket_toolpath::Params = serde_json::from_value(params.clone()).ok()?;
         p.tool = tool.clone();
-        cmd_pocket_toolpath::auto_cut(&p, &self.doc.job.clearing)
+        cmd_pocket_toolpath::auto_feeds_step(&p, &self.doc.job.clearing)
     }
 
     /// Gives the open form's bits the feeds for the material it cuts: every one of them when
@@ -309,9 +304,7 @@ impl CutCraftApp {
         let cut_with_these = !cut.stale
             && same(four(&cut.tool), four(fed))
             && same(four(bit), four(fed))
-            && (cut.tool.stepover - self.auto_cut(bit).map_or(bit.stepover, |(step, _)| step))
-                .abs()
-                < 1e-6;
+            && (cut.tool.stepover - self.auto_step(bit).unwrap_or(bit.stepover)).abs() < 1e-6;
         let ready = if self.feeds_page_blocked() {
             Ready::Blocked
         } else if cut_with_these {

@@ -629,10 +629,11 @@ fn an_auto_pocket_says_what_it_picked_in_place_of_the_cutting_window() {
         h.text_at("Auto clears the pocket with a thin, steady bite, then once round the wall")
             .is_some()
     );
-    assert!(
-        h.text_at("2 passes, 6.0 mm deep each").is_some(),
-        "the passes it picked"
-    );
+    // the bit's own pass depth, evened out over the 12 mm
+    let per = h.form_value("tool")["pass_depth"].as_f64().unwrap();
+    let passes = (12.0 / per - 1e-9).ceil();
+    let said = format!("{passes} passes, {:.1} mm deep each", 12.0 / passes);
+    assert!(h.text_at(&said).is_some(), "the passes it picked: {said}");
     assert!(
         h.text_at("Cutting…").is_none(),
         "Manual's window, not Auto's"

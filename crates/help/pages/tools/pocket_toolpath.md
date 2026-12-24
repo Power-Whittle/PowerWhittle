@@ -25,7 +25,7 @@ see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 
    ![Step 5](pictures/pocket_toolpath/step-5.png)
 
-6. Under **Clear Pocket**, leave **Clearing** on **Auto** unless you want to choose for yourself. Auto clears the pocket with a thin, steady bite (adaptive clearing), so the bit never cuts its full width, even in corners. Each pass goes as deep as the bit is wide, never past its flutes, and the feed is raised because each tooth takes a thinner chip. Under the settings it says what it picked: the bite, how many passes and how deep, and the feed. **Pass Depth** makes Auto's passes deeper or shallower, as a share of the bit's width; 100 % is a safe start on a hobby router.
+6. Under **Clear Pocket**, leave **Clearing** on **Auto** unless you want to choose for yourself. Auto clears the pocket with a thin, steady bite (adaptive clearing), so the bit never cuts its full width, even in corners. Each pass goes as deep as the bit's pass depth in the Bit Library, and the feed is raised because each tooth takes a thinner chip. Under the settings it says what it picked: the bite, how many passes and how deep, and the feed. To cut deeper or shallower passes, change the bit's pass depth in the Bit Library.
 
    Pick **Manual** to choose the pattern (Offset rings, Raster rows or Adaptive), the motion along it and the passes yourself. Manual starts from what Auto had.
 
