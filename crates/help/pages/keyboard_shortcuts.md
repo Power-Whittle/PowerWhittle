@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-12
+reviewed: 2026-12-23
 see-also: find_tool, view_2d, settings, getting_started, screen_readers
 ---
 
@@ -107,5 +107,7 @@ what they do where the pointer is: over the drawing with Draw Rectangle open, Al
 "Alt+drag: draw it out from its centre" and Shift keeps its sides equal; with any drawing
 tool, Ctrl turns snapping off while held (on, if it is off); over a selection's corner handle, it says how the
 handle sizes it; over a form's **Close**, it names the click that keeps the form's settings.
-Let go and the status bar goes back to what it said. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
+Let go and the status bar goes back to what it said. A message just given, such as **Machines
+saved** after OK, stays a few seconds before the status bar shows what the pointer is over
+again, even with the pointer on the drawing when the window closes. Ctrl+C, Ctrl+X and Ctrl+V only ever copy,
 cut and paste. See [Changing settings](help:settings) for Apply, Cancel and Close.

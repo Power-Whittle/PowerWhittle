@@ -203,3 +203,44 @@ fn a_menu_is_as_wide_as_its_longest_item_not_the_room_it_is_given() {
         item.width()
     );
 }
+
+#[test]
+fn a_new_message_shows_in_the_status_bar_over_the_drawing_s_hint_for_a_while() {
+    // #993: OK in Machine Configuration closes it over the drawing, whose hint took the bar
+    // at once, so "Machines saved" never showed
+    let mut h = Harness::new();
+    let over = egui::pos2(700.0, 450.0);
+    h.frame(vec![Event::PointerMoved(over)]);
+    h.frame(vec![]);
+    let hint = h
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(t) if t.pos.y > 700.0 && t.pos.x < 400.0 => {
+                Some(t.galley.text().to_owned())
+            }
+            _ => None,
+        })
+        .expect("the bar says something");
+    h.app.status.set_message("Machines saved");
+    h.frame(vec![]);
+    assert!(
+        status_text(&h, "Machines saved").is_some(),
+        "the new message, not the hint {hint:?}"
+    );
+    // the harness's frames are a tenth of a second apart
+    for _ in 0..20 {
+        h.frame(vec![]);
+    }
+    assert!(
+        status_text(&h, "Machines saved").is_some(),
+        "still there 2 s on"
+    );
+    for _ in 0..60 {
+        h.frame(vec![]);
+    }
+    assert!(
+        status_text(&h, "Machines saved").is_none(),
+        "the hint back a few seconds on"
+    );
+}
