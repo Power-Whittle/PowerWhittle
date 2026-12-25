@@ -376,6 +376,10 @@ running from one wall across to the other, with a short move back through the cl
 space (at depth, without lifting) to start the next. The last sliver in the corner, thinner
 than the bit can reach, is left for the pass round the edge.
 
+In open areas the loops grow out evenly round from where the bit went down, each a Light
+Step out from the last, so the bite stays the same all the way round and the loops stay
+smooth instead of picking up waves.
+
 Adaptive works out every step the bit takes, so a big pocket can take a little while to
 calculate. The progress window says which step it is on (finding the narrow channels,
 sweeping each one, clearing the wider areas), how far it has got and about how long is
