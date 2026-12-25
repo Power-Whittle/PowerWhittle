@@ -197,65 +197,84 @@ impl MachineManager {
         let (mut outcome, mut row) = (None, None);
         let dirty = self.dirty();
         let (id, title) = (machine_window(), "Machine Configuration Management");
-        powerwhittle_bug_report::dialog(ctx, id, title, dialog_size(ctx), &mut open, |ui| {
-            powerwhittle_bug_report::mark(ui, "Machine Configuration Management");
-            unapplied::hold_close(ui, dirty);
-            if self.closing {
-                match unapplied::question(ui.ctx(), "machines_apply_question") {
-                    Some(Answer::ApplyAndClose) => outcome = Some(MachineOutcome::Ok),
-                    Some(Answer::Discard) => outcome = Some(MachineOutcome::Cancel),
-                    Some(Answer::KeepEditing) => self.closing = false,
-                    None => {}
+        // OK, Cancel and Apply are pinned to the window's foot, the settings scrolling above
+        // them: on a short screen they were only found by scrolling to the end (#1001)
+        powerwhittle_bug_report::dialog_with_panels(
+            ctx,
+            id,
+            title,
+            dialog_size(ctx),
+            &mut open,
+            |ui| {
+                powerwhittle_bug_report::mark(ui, "Machine Configuration Management");
+                unapplied::hold_close(ui, dirty);
+                if self.closing {
+                    match unapplied::question(ui.ctx(), "machines_apply_question") {
+                        Some(Answer::ApplyAndClose) => outcome = Some(MachineOutcome::Ok),
+                        Some(Answer::Discard) => outcome = Some(MachineOutcome::Cancel),
+                        Some(Answer::KeepEditing) => self.closing = false,
+                        None => {}
+                    }
                 }
-            }
-            row = self.machine_row(ui, look);
-            ui.separator();
-            let names_clash = self.draft.names_clash();
-            let Some(machine) = self.draft.active_mut() else {
-                ui.weak(powerwhittle_i18n::t!(
-                    "No machines yet: Add Machine makes one"
-                ));
-                outcome = buttons(ui, false, dirty).or(outcome.take());
-                return;
-            };
-            details(ui, machine, library, &mut self.find_firmware);
-            Setting::Rotary.drawn(ui, |ui| rotary(ui, machine));
-            fourth_axis::knife(ui, machine);
-            limits(ui, machine);
-            holder(ui, machine);
-            Setting::ToolChanger.drawn(ui, |ui| {
-                tool_changer(ui, machine, None);
-            });
-            Setting::BitChanges.drawn(ui, |ui| bit_changes(ui, machine));
-            keep_out(ui, machine);
-            protect(ui, machine);
-            drill_bank(ui, machine);
-            if let Some(asked) = g_code_folders(ui, machine) {
-                outcome = Some(asked);
-            }
-            if names_clash {
-                ui.colored_label(
-                    ui.visuals().error_fg_color,
-                    powerwhittle_i18n::t!("Two machines cannot have the same name"),
-                );
-            }
-            let entries = library.entries();
-            // read each frame (a small file), so corrections made in Post-Processor
-            // Management show here at once
-            let db = CapabilityDb::load(library);
-            if let Some(asked) = posts_section(
-                ui,
-                look,
-                machine,
-                &entries,
-                (&db, &mut self.post_filter, &mut self.adding_post),
-                &mut self.picked,
-                &mut self.viewing,
-            ) {
-                outcome = Some(asked);
-            }
-            outcome = buttons(ui, !names_clash, dirty).or(outcome.take());
-        });
+                let names_clash = self.draft.names_clash();
+                let any = self.draft.active().is_some();
+                let mut pressed = None;
+                egui::Panel::bottom("machine_configuration_buttons").show(ui, |ui| {
+                    if names_clash {
+                        ui.colored_label(
+                            ui.visuals().error_fg_color,
+                            powerwhittle_i18n::t!("Two machines cannot have the same name"),
+                        );
+                    }
+                    pressed = buttons(ui, any && !names_clash, dirty);
+                });
+                egui::CentralPanel::default().show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, true])
+                        .show(ui, |ui| {
+                            row = self.machine_row(ui, look);
+                            ui.separator();
+                            let Some(machine) = self.draft.active_mut() else {
+                                ui.weak(powerwhittle_i18n::t!(
+                                    "No machines yet: Add Machine makes one"
+                                ));
+                                return;
+                            };
+                            details(ui, machine, library, &mut self.find_firmware);
+                            Setting::Rotary.drawn(ui, |ui| rotary(ui, machine));
+                            fourth_axis::knife(ui, machine);
+                            limits(ui, machine);
+                            holder(ui, machine);
+                            Setting::ToolChanger.drawn(ui, |ui| {
+                                tool_changer(ui, machine, None);
+                            });
+                            Setting::BitChanges.drawn(ui, |ui| bit_changes(ui, machine));
+                            keep_out(ui, machine);
+                            protect(ui, machine);
+                            drill_bank(ui, machine);
+                            if let Some(asked) = g_code_folders(ui, machine) {
+                                outcome = Some(asked);
+                            }
+                            let entries = library.entries();
+                            // read each frame (a small file), so corrections made in Post-Processor
+                            // Management show here at once
+                            let db = CapabilityDb::load(library);
+                            if let Some(asked) = posts_section(
+                                ui,
+                                look,
+                                machine,
+                                &entries,
+                                (&db, &mut self.post_filter, &mut self.adding_post),
+                                &mut self.picked,
+                                &mut self.viewing,
+                            ) {
+                                outcome = Some(asked);
+                            }
+                        });
+                });
+                outcome = pressed.or(outcome.take());
+            },
+        );
         viewer(ctx, &mut self.viewing);
         // the close box drops the edits only once asked, while some wait
         if !open {

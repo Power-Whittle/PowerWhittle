@@ -1501,9 +1501,19 @@ setting-clearance-bits-b6bdcb = Clearance Bits
 setting-bigger-bits-that-clear-the-ac906a =
     Bigger bits that clear the pocket first, largest first: each makes a toolpath of its
     own and each bit after it cuts only what the ones before it left (rest machining)
+setting-clearing-d5895e = Clearing
+setting-auto-picks-how-to-clear-19f756 =
+    Auto picks how to clear the pocket and says what it picked; Manual lets you choose
+    every part of it (pockets saved before Auto existed stay Manual)
+setting-clear-pocket-9c0b8c = Clear Pocket
+setting-auto-6befb6 = Auto
+setting-picks-for-you-adaptive-clearing-031702 =
+    Picks for you: adaptive clearing, a thin bite at a time, at the bit's own pass depth,
+    with the feed raised for the thinner chip; it says what it picked
+setting-manual-19f303 = Manual
+setting-you-pick-the-pattern-the-7c6ada = You pick the pattern, the motion along it, the cut direction and the passes
 setting-strategy-125944 = Strategy
 setting-the-pattern-that-clears-the-20d0a8 = The pattern that clears the inside of the pocket
-setting-clear-pocket-9c0b8c = Clear Pocket
 setting-offset-95c7ea = Offset
 setting-rings-stepping-in-from-the-e61b72 = Rings stepping in from the outline
 setting-raster-a88b88 = Raster

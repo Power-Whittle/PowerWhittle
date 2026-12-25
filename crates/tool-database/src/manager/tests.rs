@@ -381,7 +381,9 @@ fn deleting_a_group_says_how_many_of_the_job_s_toolpaths_cut_with_its_tools() {
 }
 
 #[test]
-fn a_question_never_moves_the_tree_or_the_buttons_under_it() {
+fn a_question_never_moves_the_tree_s_rows_or_the_buttons_under_it() {
+    // #997: the questions' area is there only while one is asked, so the tree has the room
+    // the rest of the time; one asked takes room from the tree's foot, so its rows stay put
     let ctx = egui::Context::default();
     let mut m = Manager::new(&ToolDatabase::starter());
     let group = m.draft.tools[0].group.clone();
@@ -389,18 +391,29 @@ fn a_question_never_moves_the_tree_or_the_buttons_under_it() {
     frame(&mut m, &ctx);
     frame(&mut m, &ctx);
     let before = m.tree_rect;
+    let asked = |m: &Manager, what: &str| {
+        assert_eq!(m.tree_rect.top(), before.top(), "{what}: rows stay put");
+        assert_eq!(m.tree_rect.x_range(), before.x_range(), "{what}");
+        assert!(
+            m.tree_rect.bottom() < before.bottom(),
+            "{what}: its area comes from the tree's foot"
+        );
+    };
     m.act(TreeAction::Delete);
     assert!(m.delete_question().is_some());
     frame(&mut m, &ctx);
     frame(&mut m, &ctx);
-    assert_eq!(m.tree_rect, before, "the delete question has its own area");
+    asked(&m, "the delete question");
     m.answer_delete(false);
+    frame(&mut m, &ctx);
+    frame(&mut m, &ctx);
+    assert_eq!(m.tree_rect, before, "answered, the tree has its room back");
     m.draft.tools.remove(0);
     m.open_materials_library();
     assert!(m.library_question().is_some());
     frame(&mut m, &ctx);
     frame(&mut m, &ctx);
-    assert_eq!(m.tree_rect, before, "and so has Materials Library…'s");
+    asked(&m, "Materials Library…'s question");
 }
 
 #[test]
@@ -774,4 +787,20 @@ fn inch_bits_and_new_bits_in_an_inch_job_read_in_inches() {
     };
     assert_eq!(m.draft.tools[metric].units, Units::Mm);
     assert!((m.draft.tools[metric].diameter - 6.0).abs() < 1e-9);
+}
+
+#[test]
+fn the_bit_library_opens_wide_enough_for_the_bit_shape_on_a_small_main_window() {
+    // #996: a share of a first start's 800 × 600 window cut the Bit Shape off
+    let first_start = window_size(egui::vec2(800.0, 600.0), None);
+    assert!(first_start.x >= WINDOW_MIN.x && first_start.y >= WINDOW_MIN.y);
+    // a big main window still gives it its share
+    let big = window_size(egui::vec2(2000.0, 1200.0), Some(egui::vec2(2560.0, 1440.0)));
+    assert_eq!(big, egui::vec2(1400.0, 840.0));
+    // and a small screen keeps it on the screen
+    let small = window_size(egui::vec2(800.0, 600.0), Some(egui::vec2(1024.0, 700.0)));
+    assert!(
+        small.x <= 1024.0 * 0.9 && small.y <= 700.0 * 0.9,
+        "{small:?}"
+    );
 }

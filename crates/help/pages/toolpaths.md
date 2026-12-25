@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-23
+reviewed: 2026-12-24
 see-also: feeds_and_speeds, preview_detail, rotary_machining_toolpath, rotary_locked_angles_toolpath, rotary_firmware, job_setup
 ---
 
@@ -186,9 +186,10 @@ times faster than the machine; the slider goes from ×0.25 to ×1000, and Option
 it starts. The line under the controls gives the machine time left, and how long that
 takes to watch at the chosen speed. A finishing toolpath with a small bit can take hours,
 so speed it up, drag Progress on, or press Stop (or Esc) to keep what is cut so far. Once
-stopped or played to the end the controls stay, so you can scrub back over it, until
-another preview, Reset Preview, or Close (Undo Last Preview brings back a preview Reset
-Preview cleared). New, Open and Close on the File menu clear the
+stopped or played to the end the controls stay with the 3D view, so you can scrub back over
+it, until another preview, Reset Preview, or Close (Undo Last Preview brings back a preview
+Reset Preview cleared). Back in the 2D view on its own they step aside, leaving the sheet its
+room, and come back with the 3D view. New, Open and Close on the File menu clear the
 preview, its controls and Undo Last Preview, so nothing of the old job shows in the next. Any
 change to the job (an edit, a recalculation, Undo) stops a playing preview where it is and
 closes the controls, as its moves are out of date: preview again to play the new ones. A
@@ -343,10 +344,21 @@ marks the toolpaths they shape as needing to be calculated again.
 A raster pocket's rows step over to the next along the wall without lifting, so the bit
 goes down into the material once per pass instead of at the start of every row.
 
-Pocket no longer offers trochoidal loops: for a light bite at full depth, pick Adaptive
-under Clear Pocket, which follows the pocket's shape and takes the Light Step. Loops stay
-on Profile, for cutting along a line. A pocket made in loops before keeps them, and its
-Cutting window still lets you change it back to straight.
+In a pocket, the path and the motion along it are two separate choices. The path is
+picked under Clear Pocket: Offset rings or Raster rows. The motion is picked in the
+Cutting window: **Straight**, or **Trochoidal** (small loops, only a sliver of the bit's
+edge cutting at a time). So you can have rings of loops or rows of loops:
+
+1. Under **Clear Pocket**, pick **Offset** or **Raster** (and the Raster Angle for rows).
+2. Press **Cutting…** and pick **Trochoidal** under Motion.
+3. The window says what you get, for example "Clears the pocket in rows of small loops".
+   Rows of loops go back and forth, looping on along the wall from one row to the next
+   without lifting, so the bit never cuts straight across uncut wood.
+
+The loops' turn sets climb or conventional, whichever way a row runs: anticlockwise loops
+cut climb with a spindle turning clockwise. Set it, and the loops' width and step, in
+**Clearing Settings…**. Adaptive needs no Motion choice: it is loops already, following
+the pocket's shape by itself.
 
 Adaptive sweeps a narrow channel (up to about four bit widths wide) in one trip from end to
 end, in D-shaped loops: the round front of each cuts from wall to wall, a Light Step further

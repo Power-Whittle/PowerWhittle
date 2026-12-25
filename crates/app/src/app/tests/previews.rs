@@ -1146,3 +1146,44 @@ fn the_preview_status_is_in_the_chosen_language() {
     );
     assert!(said.contains('2'), "{said}");
 }
+
+#[test]
+fn a_finished_previews_controls_wait_in_the_3d_view_while_the_2d_view_shows_alone() {
+    // #1041: back in the 2D view after Preview All, the bar pushed the sheet down until Close
+    let mut h = playing_preview();
+    h.set_playback_speed(1000.0);
+    for _ in 0..600 {
+        if h.playback().is_none() {
+            break;
+        }
+        h.frame(vec![]);
+    }
+    assert!(
+        h.playback().is_none() && h.previewed().is_some(),
+        "played through"
+    );
+    h.show_view(View::TwoD);
+    h.frame(vec![]);
+    assert!(
+        h.text_at("Progress").is_none(),
+        "the 2D view gets its room back"
+    );
+    h.show_view(View::ThreeD);
+    h.frame(vec![]);
+    assert!(
+        h.text_at("Progress").is_some(),
+        "back with the preview, to scrub it"
+    );
+    h.invoke("split_side_by_side");
+    h.frame(vec![]);
+    assert!(h.text_at("Progress").is_some(), "and beside the 3D view");
+}
+
+#[test]
+fn a_playing_previews_controls_stay_over_the_2d_view() {
+    // Stop and Pause stay to hand while it plays, whichever view shows
+    let mut h = playing_preview();
+    h.show_view(View::TwoD);
+    h.frame(vec![]);
+    assert!(h.text_at("Progress").is_some());
+}

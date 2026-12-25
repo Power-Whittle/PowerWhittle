@@ -132,11 +132,25 @@ const SIZE: egui::Vec2 = egui::vec2(460.0, 340.0);
 const LEFT: f32 = 120.0;
 /// Room right of the tool for the length boxes.
 const RIGHT: f32 = 150.0;
-/// Room above the tool for the shank diameter and below it for the diameter.
-const ABOVE: f32 = 46.0;
-const BELOW: f32 = 54.0;
-/// A box and its caption.
-const BOX: egui::Vec2 = egui::vec2(120.0, 40.0);
+/// How wide a box and its caption are, points: a longer caption runs on to the right,
+/// never wrapping under its box.
+const BOX_WIDTH: f32 = 120.0;
+/// The gap kept between boxes, and between the diameter box and what follows the drawing.
+const BOX_GAP: f32 = 6.0;
+/// How far under the tip the diameter's dimension line runs.
+const DIAMETER_LINE: f32 = 12.0;
+/// The space between a caption and its box.
+const CAPTION_GAP: f32 = 2.0;
+
+/// A box with its one-line caption, as tall as the text size makes them: a fixed size let
+/// captions and boxes overlap at larger text (#996).
+fn box_size(ui: &egui::Ui) -> egui::Vec2 {
+    let caption = ui.text_style_height(&egui::TextStyle::Body);
+    egui::vec2(
+        BOX_WIDTH,
+        caption + CAPTION_GAP + ui.spacing().interact_size.y,
+    )
+}
 
 /// Where the drawing is: millimetres from the tool's tip to points.
 struct View {
@@ -147,10 +161,13 @@ struct View {
 }
 
 impl View {
-    fn new(rect: egui::Rect, shape: &Outline) -> Self {
+    /// Room left above the tool for the shank diameter's box and below it for the
+    /// diameter's, each `size` ([`box_size`]).
+    fn new(rect: egui::Rect, shape: &Outline, size: egui::Vec2) -> Self {
+        let (above, below) = (size.y + BOX_GAP, DIAMETER_LINE + BOX_GAP + size.y + BOX_GAP);
         let draw = egui::Rect::from_min_max(
-            rect.min + egui::vec2(LEFT, ABOVE),
-            rect.max - egui::vec2(RIGHT, BELOW),
+            rect.min + egui::vec2(LEFT, above),
+            rect.max - egui::vec2(RIGHT, below),
         );
         Self::within(rect, draw, shape)
     }
@@ -198,8 +215,12 @@ pub fn editor(ui: &mut egui::Ui, tool: &mut Tool) -> bool {
     let width = (ui.available_width() - 1.0)
         .floor()
         .clamp(LEFT + RIGHT + 60.0, SIZE.x);
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, SIZE.y), egui::Sense::hover());
-    let view = View::new(rect, &shape);
+    // taller with larger text: the shank diameter's box over the three lengths' down the
+    // side, and the diameter's under them
+    let size = box_size(ui);
+    let height = SIZE.y.max(DIAMETER_LINE + 6.0 * (size.y + BOX_GAP));
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
+    let view = View::new(rect, &shape, size);
     paint(ui, &view, &shape);
     let mut changed = lengths(ui, &view, &shape, tool);
     changed |= widths(ui, &view, &shape, tool);
@@ -340,6 +361,7 @@ fn paint(ui: &egui::Ui, view: &View, shape: &Outline) {
 
 /// The lengths up the right side, flutes, neck and shank, each box beside its stretch.
 fn lengths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> bool {
+    let size = box_size(ui);
     let painter = ui.painter_at(view.rect);
     let dim = egui::Stroke::new(1.0, ui.visuals().weak_text_color());
     let line_x = view.at(shape.radius.max(shape.shank_radius), 0.0).x + 14.0;
@@ -357,7 +379,7 @@ fn lengths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> 
         ],
         dim,
     );
-    // the boxes pushed apart where the stretches are short, kept in the drawing
+    // the boxes pushed apart where the stretches are short, kept in the drawing and
     let mids = [
         f64::midpoint(0.0, shape.flute_top),
         f64::midpoint(shape.flute_top, shape.neck_top),
@@ -365,9 +387,10 @@ fn lengths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> 
     ];
     let mut ys = mids.map(|m| view.at(0.0, m).y);
     for i in (0..2).rev() {
-        ys[i] = ys[i].max(ys[i + 1] + BOX.y + 6.0);
+        ys[i] = ys[i].max(ys[i + 1] + size.y + BOX_GAP);
     }
-    let over = (ys[0] - (view.rect.bottom() - BOX.y / 2.0)).max(0.0);
+    // above the diameter box under the tip, whose caption can reach across under them
+    let over = (ys[0] - (view.tip + DIAMETER_LINE - size.y / 2.0)).max(0.0);
     for y in &mut ys {
         *y -= over;
     }
@@ -405,7 +428,7 @@ fn lengths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> 
     for (i, (caption, hint, value)) in rows.into_iter().enumerate() {
         let from = egui::pos2(line_x, view.at(0.0, mids[i]).y);
         painter.line_segment([from, egui::pos2(box_x - 2.0, ys[i])], dim);
-        let area = egui::Rect::from_min_size(egui::pos2(box_x, ys[i] - BOX.y / 2.0), BOX);
+        let area = egui::Rect::from_min_size(egui::pos2(box_x, ys[i] - size.y / 2.0), size);
         changed |= labelled(ui, area, caption, hint, set[i], value, units);
     }
     changed
@@ -413,15 +436,17 @@ fn lengths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> 
 
 /// The diameter under the tip and the shank's over the top.
 fn widths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> bool {
+    let size = box_size(ui);
     let painter = ui.painter_at(view.rect);
     let dim = egui::Stroke::new(1.0, ui.visuals().weak_text_color());
-    let y = view.tip + 12.0;
+    let y = view.tip + DIAMETER_LINE;
     let (l, r) = (view.at(-shape.radius, 0.0).x, view.at(shape.radius, 0.0).x);
     painter.line_segment([egui::pos2(l, y), egui::pos2(r, y)], dim);
     for end in [l, r] {
         painter.line_segment([egui::pos2(end, y - 5.0), egui::pos2(end, y + 5.0)], dim);
     }
-    let area = egui::Rect::from_center_size(egui::pos2(view.axis, y + 6.0 + BOX.y / 2.0), BOX);
+    let area =
+        egui::Rect::from_center_size(egui::pos2(view.axis, y + BOX_GAP + size.y / 2.0), size);
     let diameter_hint = if tool.tapered().is_some() {
         "Across the tip, where the taper starts"
     } else {
@@ -448,8 +473,8 @@ fn widths(ui: &mut egui::Ui, view: &View, shape: &Outline, tool: &mut Tool) -> b
     );
     painter.line_segment([egui::pos2(l, y), egui::pos2(r, y)], dim);
     let area = egui::Rect::from_min_size(
-        egui::pos2(r + 10.0, (y - BOX.y / 2.0).max(view.rect.top())),
-        BOX,
+        egui::pos2(r + 10.0, (y - size.y / 2.0).max(view.rect.top())),
+        size,
     );
     let shank_hint = if tool.taper > 0.0 {
         "Where the taper ends: the shank's width. Toolpaths keep all of it off the model"
@@ -476,14 +501,14 @@ fn on_left(
     pointing: egui::Pos2,
     add: impl FnOnce(&mut egui::Ui) -> bool,
 ) -> bool {
-    let rect = view.rect;
+    let (rect, size) = (view.rect, box_size(ui));
     let y = view
         .at(0.0, height)
         .y
-        .clamp(rect.top() + BOX.y / 2.0, rect.bottom() - BOX.y / 2.0);
+        .clamp(rect.top() + size.y / 2.0, rect.bottom() - size.y / 2.0);
     let area = egui::Rect::from_min_size(
-        egui::pos2(rect.left(), y - BOX.y / 2.0),
-        BOX - egui::vec2(10.0, 0.0),
+        egui::pos2(rect.left(), y - size.y / 2.0),
+        size - egui::vec2(10.0, 0.0),
     );
     let faint = egui::Stroke::new(1.0, ui.visuals().weak_text_color());
     ui.painter_at(rect)
@@ -575,7 +600,9 @@ fn labelled(
     let ui = &mut ui.new_child(column(area));
     {
         ui.spacing_mut().item_spacing.y = 2.0;
-        ui.weak(caption).on_hover_hint(hint);
+        // one line, running on to the right: wrapped, it ran under its box (#996)
+        ui.add(egui::Label::new(egui::RichText::new(caption).weak()).extend())
+            .on_hover_hint(hint);
         ui.horizontal(|ui| {
             changed = length(ui, caption, value, units);
             if !set {
@@ -782,5 +809,91 @@ mod tests {
         };
         assert_eq!(picture_size(&laser, 50.0), None);
         assert_eq!(picture_size(&end_mill(0.0), 50.0), None);
+    }
+
+    /// The words and boxes the editor draws for `tool` at text `scale`, and the room it took.
+    fn drawn(tool: &mut Tool, scale: f32) -> (Vec<(String, egui::Rect)>, egui::Rect) {
+        let ctx = egui::Context::default();
+        ctx.all_styles_mut(|style| {
+            for font in style.text_styles.values_mut() {
+                font.size *= scale;
+            }
+            style.spacing.interact_size.y *= scale;
+        });
+        let mut taken = egui::Rect::NOTHING;
+        let mut shapes = vec![];
+        for _ in 0..3 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(700.0, 900.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let top = ui.cursor().top();
+                    editor(ui, tool);
+                    taken = egui::Rect::from_x_y_ranges(
+                        ui.max_rect().x_range(),
+                        top..=ui.cursor().top(),
+                    );
+                });
+            });
+            out.textures_delta.clear();
+            shapes = out.shapes;
+        }
+        let words = shapes
+            .into_iter()
+            .filter_map(|clipped| match clipped.shape {
+                egui::Shape::Text(t) if !t.galley.text().trim().is_empty() => Some((
+                    t.galley.text().to_owned(),
+                    egui::Rect::from_min_size(t.pos, t.galley.size()),
+                )),
+                _ => None,
+            })
+            .collect();
+        (words, taken)
+    }
+
+    #[test]
+    fn the_bit_shapes_captions_and_boxes_never_overlap_or_spill_below() {
+        // #996: "Flute length (cuts)" wrapped under the Neck box, and the Diameter box ran
+        // into Number of Flutes below the drawing
+        let bits = [
+            end_mill(3.0),
+            Tool {
+                shape: ToolShape::BallNose,
+                ..end_mill(6.0)
+            },
+            Tool {
+                shape: ToolShape::VBit,
+                angle: 90.0,
+                ..end_mill(12.7)
+            },
+            Tool {
+                shape: ToolShape::RadiusedEndMill,
+                tip_radius: 1.0,
+                ..end_mill(6.0)
+            },
+        ];
+        for scale in [1.0, 1.5, 2.0] {
+            for bit in &bits {
+                let (words, taken) = drawn(&mut bit.clone(), scale);
+                let what = format!("×{scale} {:?}", bit.shape);
+                for (i, (a, ra)) in words.iter().enumerate() {
+                    assert!(
+                        ra.bottom() <= taken.bottom() + 0.5,
+                        "{what}: {a:?} at {ra:?} spills below the drawing's {taken:?}"
+                    );
+                    for (b, rb) in &words[i + 1..] {
+                        assert!(
+                            !ra.shrink(0.5).intersects(rb.shrink(0.5)),
+                            "{what}: {a:?} at {ra:?} overlaps {b:?} at {rb:?}"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

@@ -8,6 +8,10 @@ use super::{
 };
 use crate::app::go_to::Asked;
 
+/// How long a message just given shows in the status bar before the hint of what the pointer
+/// is over takes it back, seconds.
+const NEW_MESSAGE_SECONDS: f64 = 4.0;
+
 impl CutCraftApp {
     /// The Toolpaths page: the job and its tools and the sub-tabs Make, Preview and Save
     /// held at the top, the open sub-tab scrolling under them, and the toolpath list always
@@ -838,6 +842,36 @@ impl CutCraftApp {
         ui.add_space(ui.spacing().item_spacing.y);
     }
 
+    /// When `text` was first seen, kept under `key` in the context: a different text (or none)
+    /// starts the clock again.
+    fn first_seen(ctx: &egui::Context, key: &str, text: Option<&str>) -> f64 {
+        let id = egui::Id::unique(key);
+        let now = ctx.input(|i| i.time);
+        let text = text.map(str::to_owned);
+        ctx.data_mut(|d| {
+            let seen = d.get_temp_mut_or_insert_with(id, || (text.clone(), f64::NEG_INFINITY));
+            if seen.0 != text {
+                *seen = (text, now);
+            }
+            seen.1
+        })
+    }
+
+    /// Whether the status message should show over the hint of what the pointer is over: it
+    /// was given in the last [`NEW_MESSAGE_SECONDS`], after that hint first showed. A hint
+    /// that comes after the message (the pointer moves onto something) wins, as before.
+    fn message_beats_hint(&self, ctx: &egui::Context, hint: Option<&str>) -> bool {
+        let now = ctx.input(|i| i.time);
+        let message = Self::first_seen(ctx, "status_message_since", Some(&self.status.message));
+        let hint = Self::first_seen(ctx, "status_hint_since", hint);
+        let new = now - message < NEW_MESSAGE_SECONDS;
+        if new {
+            // back to the hint once it is no longer new, with no event to wake the window
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(NEW_MESSAGE_SECONDS));
+        }
+        new && message > hint
+    }
+
     /// One fixed-height row: the hint (or last message) on the left, cut short with … when
     /// it does not fit, its whole text on hover; the tool, units and version on the right.
     pub(in super::super) fn status_bar(&mut self, ui: &mut egui::Ui) {
@@ -846,9 +880,15 @@ impl CutCraftApp {
         // what the pointer is over or the next step, else the last message; while the
         // pointer is on the bar, to read it, what it said last stays
         let kept = egui::Id::unique("status_bar_shown");
-        // with keys held, what they do here comes first
+        // with keys held, what they do here comes first; then a message just given (Machines
+        // saved after OK), for a few seconds, before a hint of what the pointer is over that
+        // was already showing:
+        // the window closed over the drawing, whose hint hid it at once (#993)
+        let hint = powerwhittle_bug_report::hint::current(ui.ctx());
+        let message_first = self.message_beats_hint(ui.ctx(), hint.as_deref());
         let fresh = powerwhittle_bug_report::hint::held(ui.ctx())
-            .or_else(|| powerwhittle_bug_report::hint::current(ui.ctx()))
+            .or_else(|| message_first.then(|| self.status.message.clone()))
+            .or(hint)
             .unwrap_or_else(|| self.status.message.clone());
         let on_bar = ui.rect_contains_pointer(ui.max_rect());
         let full = match ui.data(|d| d.get_temp::<String>(kept)) {

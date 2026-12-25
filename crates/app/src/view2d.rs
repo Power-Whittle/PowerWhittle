@@ -24,6 +24,11 @@ const OUTSIDE_GROUP_FADE: f32 = 0.35;
 const RULER_LABEL_ROWS: f32 = 3.0;
 /// Minor ruler ticks per labelled step.
 const RULER_MINOR_TICKS: f64 = 5.0;
+/// The most ticks a ruler draws: far more than any screen holds, so a view scaled past sense
+/// (a minimised window) draws none instead of asking for billions (#938).
+pub const MAX_RULER_TICKS: usize = 10_000;
+/// The most decimals a ruler label shows.
+pub const MAX_RULER_DECIMALS: usize = 9;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ViewTransform {
@@ -102,13 +107,41 @@ pub fn grid_step(spacing: f64, scale: f64, min_gap: f64) -> Option<f64> {
     Some(spacing * every)
 }
 
-/// The grid points `step` apart from the job's zero (whole multiples) inside `job`.
-#[expect(clippy::cast_possible_truncation, reason = "counts of grid points")]
+/// The most grid points drawn: far more than any screen shows apart, so a grid finer than
+/// sense draws none instead of filling memory (#938).
+pub const MAX_GRID_POINTS: usize = 1_000_000;
+
+/// The whole multiples of `step` from `lo` to `hi`, or none when there would be more than
+/// `most` or the numbers are not finite: a view scaled past sense (a minimised window makes
+/// its scale almost 0) must draw nothing rather than ask for billions (#938).
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "bounded by `most` before the casts"
+)]
+fn multiples(lo: f64, hi: f64, step: f64, most: usize) -> std::ops::RangeInclusive<i64> {
+    let none = std::ops::RangeInclusive::new(1, 0);
+    if !(lo.is_finite() && hi.is_finite() && step.is_finite() && step > 0.0) {
+        return none;
+    }
+    let (first, last) = ((lo / step).ceil(), (hi / step).floor());
+    if last < first || last - first + 1.0 > most as f64 {
+        return none;
+    }
+    first as i64..=last as i64
+}
+
+/// The grid points `step` apart from the job's zero (whole multiples) inside `job`; none
+/// when there would be more than [`MAX_GRID_POINTS`].
 pub fn grid_points(job: powerwhittle_core::geometry::Rect, step: f64) -> Vec<Point> {
-    let range = |lo: f64, hi: f64| (lo / step).ceil() as i64..=(hi / step).floor() as i64;
+    let rows = multiples(job.min.y, job.max.y, step, MAX_GRID_POINTS);
+    let columns = multiples(job.min.x, job.max.x, step, MAX_GRID_POINTS);
+    if rows.clone().count().saturating_mul(columns.clone().count()) > MAX_GRID_POINTS {
+        return vec![];
+    }
     let mut points = vec![];
-    for row in range(job.min.y, job.max.y) {
-        for column in range(job.min.x, job.max.x) {
+    for row in rows {
+        for column in columns.clone() {
             #[expect(clippy::cast_precision_loss, reason = "small counts")]
             points.push(Point::new(column as f64 * step, row as f64 * step));
         }
@@ -126,16 +159,28 @@ pub fn ruler_step(pixels_per_unit: f64, min_gap: f64) -> f64 {
         .unwrap_or(10.0 * power)
 }
 
-/// The multiples of `step` from `lo` to `hi`.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    reason = "tick counts are small"
-)]
+/// The multiples of `step` from `lo` to `hi`; none when there would be more than
+/// [`MAX_RULER_TICKS`].
+#[expect(clippy::cast_precision_loss, reason = "tick counts are small")]
 pub fn ruler_ticks(lo: f64, hi: f64, step: f64) -> Vec<f64> {
-    ((lo / step).ceil() as i64..=(hi / step).floor() as i64)
+    multiples(lo, hi, step, MAX_RULER_TICKS)
         .map(|k| k as f64 * step)
         .collect()
+}
+
+/// Decimals a ruler label needs to show multiples of `step`, at most
+/// [`MAX_RULER_DECIMALS`]: a step of 0 would otherwise ask for endless ones.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "clamped to a few decimals"
+)]
+pub fn ruler_decimals(step: f64) -> usize {
+    if step >= 1.0 {
+        0
+    } else {
+        ((-step.log10()).ceil() as usize).min(MAX_RULER_DECIMALS)
+    }
 }
 
 /// A node handle's edge, as a share of the theme's interactive row height.
@@ -370,11 +415,6 @@ impl Canvas {
     }
 
     /// Rulers along the top and left, in the job's units.
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a few decimals"
-    )]
     pub fn rulers(&self, ui: &egui::Ui, units: Units) {
         let (area, t) = (self.area, self.transform);
         let visuals = ui.visuals();
@@ -400,11 +440,7 @@ impl Canvas {
             f64::from(t.scale) * unit,
             f64::from(thick * RULER_LABEL_ROWS),
         );
-        let decimals = if step >= 1.0 {
-            0
-        } else {
-            (-step.log10()).ceil() as usize
-        };
+        let decimals = ruler_decimals(step);
         let font = egui::TextStyle::Small.resolve(ui.style());
         let label = |v: f64| format!("{v:.decimals$}");
         let minor = thick / 3.0;
