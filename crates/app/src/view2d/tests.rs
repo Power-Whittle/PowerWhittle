@@ -387,3 +387,51 @@ fn cuts_of_two_widths_draw_as_two_lines_each_its_own_width() {
     widths.sort_by(f32::total_cmp);
     assert_eq!(widths, [1.0, 12.75], "to the quarter point: {widths:?}");
 }
+
+#[test]
+fn a_view_with_no_height_draws_no_ruler_ticks_instead_of_crashing() {
+    // #938: a minimised window leaves the view wide but 0 high; the fit's tiny scale put the
+    // ruler's ends at minus infinity and asked for 2^63 ticks ("capacity overflow")
+    let area = Rect::from_min_size(pos2(0.0, 0.0), vec2(1000.0, 0.0));
+    let t = ViewTransform::fit(area, 18.0, Job::default().area());
+    let step = ruler_step(f64::from(t.scale), 50.0);
+    let (lo, hi) = (t.to_job(area.left_top()).x, t.to_job(area.right_top()).x);
+    assert!(ruler_ticks(lo, hi, step).len() <= MAX_RULER_TICKS);
+    assert!(ruler_ticks(lo, hi, step / RULER_MINOR_TICKS).len() <= MAX_RULER_TICKS);
+}
+
+#[test]
+fn ruler_ticks_past_any_screen_are_not_drawn() {
+    for (lo, hi, step) in [
+        (f64::NEG_INFINITY, 0.0, 1e39),
+        (0.0, f64::INFINITY, 1.0),
+        (f64::NAN, 10.0, 1.0),
+        (0.0, 10.0, 0.0),
+        (0.0, 10.0, f64::NAN),
+        (-1e30, 1e30, 1.0),
+    ] {
+        assert!(
+            ruler_ticks(lo, hi, step).is_empty(),
+            "{lo} to {hi} by {step}"
+        );
+    }
+}
+
+#[test]
+fn ruler_labels_never_ask_for_endless_decimals() {
+    assert_eq!(ruler_decimals(5.0), 0);
+    assert_eq!(ruler_decimals(0.1), 1);
+    assert_eq!(ruler_decimals(0.05), 2);
+    for step in [0.0, f64::MIN_POSITIVE, f64::NAN, -1.0] {
+        assert!(ruler_decimals(step) <= MAX_RULER_DECIMALS, "{step}");
+    }
+}
+
+#[test]
+fn the_grid_never_asks_for_more_points_than_a_screen_holds() {
+    let job =
+        powerwhittle_core::geometry::Rect::new(Point::new(0.0, 0.0), Point::new(600.0, 400.0));
+    for step in [0.0, 1e-9, f64::NAN, -1.0] {
+        assert!(grid_points(job, step).is_empty(), "{step}");
+    }
+}

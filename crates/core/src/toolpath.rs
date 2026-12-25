@@ -943,6 +943,49 @@ pub fn project_carrying(
 /// Parallel lines `step` apart at `angle` degrees from the x axis, clipped to `regions`
 /// (holes left out): each row's pieces as (start, end), rows in order across the regions.
 pub fn hatch_lines(regions: &[Path], step: f64, angle: f64) -> Vec<Vec<(Point, Point)>> {
+    hatch_rows(regions, angle, |low, high| {
+        let mut ys = vec![];
+        let mut y = low + step / 2.0;
+        while y < high {
+            ys.push(y);
+            y += step;
+        }
+        ys
+    })
+}
+
+/// Parallel lines at `angle` degrees from the x axis, clipped to `regions` as
+/// [`hatch_lines`], but spread evenly from one side of the regions to the other: the first
+/// and last rows along their edges, the rest at most `step` apart. For loops along the rows,
+/// which reach as far either side of a row as each other.
+pub fn hatch_lines_edge_to_edge(
+    regions: &[Path],
+    step: f64,
+    angle: f64,
+) -> Vec<Vec<(Point, Point)>> {
+    // just inside the edges, so a row along a straight edge still finds it
+    const IN: f64 = 1e-3;
+    hatch_rows(regions, angle, |low, high| {
+        let (low, high) = (low + IN, high - IN);
+        if high <= low {
+            return vec![f64::midpoint(low, high)];
+        }
+        let gaps = ((high - low) / step.max(1e-6)).ceil().max(1.0);
+        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let n = gaps as u32;
+        (0..=n)
+            .map(|k| low + (high - low) * f64::from(k) / gaps)
+            .collect()
+    })
+}
+
+/// Rows at `angle` degrees from the x axis clipped to `regions`, at the heights across them
+/// (low to high, measured square to the rows) that `ys` picks.
+fn hatch_rows(
+    regions: &[Path],
+    angle: f64,
+    ys: impl Fn(f64, f64) -> Vec<f64>,
+) -> Vec<Vec<(Point, Point)>> {
     let turn = Point::from_angle(angle.to_radians());
     // work with the rows along x: turn the shapes the other way, and back at the end
     let level = |p: Point| Point::new(turn.x * p.x + turn.y * p.y, turn.x * p.y - turn.y * p.x);
@@ -956,30 +999,31 @@ pub fn hatch_lines(regions: &[Path], step: f64, angle: f64) -> Vec<Vec<(Point, P
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), p| {
             (l.min(p.y), h.max(p.y))
         });
-    let mut rows = vec![];
-    let mut y = low + step / 2.0;
-    while y < high {
-        let mut xs: Vec<f64> = rings
-            .iter()
-            .flat_map(|ring| {
-                let n = ring.len();
-                (0..n).filter_map(move |i| {
-                    let (a, b) = (ring[i], ring[(i + 1) % n]);
-                    ((a.y <= y) != (b.y <= y)).then(|| a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x))
+    if low > high {
+        return vec![];
+    }
+    ys(low, high)
+        .into_iter()
+        .map(|y| {
+            let mut xs: Vec<f64> = rings
+                .iter()
+                .flat_map(|ring| {
+                    let n = ring.len();
+                    (0..n).filter_map(move |i| {
+                        let (a, b) = (ring[i], ring[(i + 1) % n]);
+                        ((a.y <= y) != (b.y <= y))
+                            .then(|| a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x))
+                    })
                 })
-            })
-            .collect();
-        xs.sort_by(f64::total_cmp);
-        rows.push(
+                .collect();
+            xs.sort_by(f64::total_cmp);
             xs.as_chunks::<2>()
                 .0
                 .iter()
                 .map(|&[a, b]| (turn.rotate(Point::new(a, y)), turn.rotate(Point::new(b, y))))
-                .collect(),
-        );
-        y += step;
-    }
-    rows
+                .collect()
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -1105,5 +1149,32 @@ mod renamed_tools {
             db.renamed
         );
         assert_eq!(db.renamed["Spiral"], "6 mm End Mill");
+    }
+}
+
+#[cfg(test)]
+mod hatching {
+    use super::*;
+    use crate::testing::square;
+
+    #[test]
+    fn edge_to_edge_rows_run_along_both_edges_and_no_further_apart_than_the_step() {
+        for angle in [0.0, 90.0] {
+            let rows = hatch_lines_edge_to_edge(&[square(0.0, 0.0, 10.0)], 3.0, angle);
+            // across: y for rows along x, x for rows along y
+            let across: Vec<f64> = rows
+                .iter()
+                .map(|r| if angle == 0.0 { r[0].0.y } else { r[0].0.x })
+                .collect();
+            let (lo, hi) = across
+                .iter()
+                .fold((f64::MAX, f64::MIN), |(l, h), &a| (l.min(a), h.max(a)));
+            assert!(
+                lo.abs() < 0.01 && (hi - 10.0).abs() < 0.01,
+                "{angle}°: {across:?}"
+            );
+            assert!(across.windows(2).all(|w| (w[1] - w[0]).abs() <= 3.0 + 1e-9));
+            assert_eq!(across.len(), 5, "{angle}°: {across:?}");
+        }
     }
 }

@@ -11,13 +11,17 @@ use powerwhittle_core::entry::{
 use powerwhittle_core::geometry::{Path, Point, winding};
 use powerwhittle_core::polygon::{self, Corners};
 use powerwhittle_core::toolpath::{
-    Move, MoveKind, Tool, cut_points, hatch_lines, made_by, project_onto_model,
+    Move, MoveKind, Tool, cut_points, hatch_lines, hatch_lines_edge_to_edge, made_by,
+    project_onto_model,
 };
 use powerwhittle_core::{
     Change, Command, CommandError, Form, Meta, ensure_positive, tool_does_not_fit,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+mod auto;
+pub use auto::{AutoChoice, auto_choice, auto_feeds_step};
 
 pub struct PocketToolpath;
 
@@ -34,6 +38,18 @@ pub enum Strategy {
     /// Keeps the bit taking a thin, steady bite everywhere, never cutting full width in
     /// a corner: gentler on the bit and machine, so it can go a full pass deep with confidence
     Adaptive,
+}
+
+/// Who picks how the pocket is cleared: the pocket itself, or you.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ClearingMode {
+    /// Picks for you: adaptive clearing, a thin bite at a time, at the bit's own pass depth,
+    /// with the feed raised for the thinner chip; it says what it picked
+    Auto,
+    /// You pick the pattern, the motion along it, the cut direction and the passes
+    #[default]
+    Manual,
 }
 
 /// Which way an offset pocket's rings step. Turning the cut direction's way, rings stepping
@@ -115,9 +131,14 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Clearance Bits")]
     pub clearance_tools: Vec<Tool>,
+    /// Auto picks how to clear the pocket and says what it picked; Manual lets you choose
+    /// every part of it (pockets saved before Auto existed stay Manual)
+    #[serde(default)]
+    #[schemars(title = "Clearing", extend("x-group" = "Clear Pocket"))]
+    pub clearing: ClearingMode,
     /// The pattern that clears the inside of the pocket
     #[serde(default)]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub strategy: Strategy,
     /// Which way round the rings and the profile pass run
     #[serde(default)]
@@ -131,7 +152,7 @@ pub struct Params {
     /// 0° along X, 90° along Y
     #[serde(default)]
     #[schemars(
-        extend("x-unit" = "°", "x-show-when" = {"strategy": "raster"}),
+        extend("x-unit" = "°", "x-show-when" = {"clearing": "manual", "strategy": "raster"}),
         range(min = 0, max = 90)
     )]
     #[schemars(extend("x-group" = "Clear Pocket"))]
@@ -140,7 +161,7 @@ pub struct Params {
     /// Raster only: adaptive clearing always goes round last, if at all; offset rings end on
     /// the edge anyway)
     #[serde(default)]
-    #[schemars(extend("x-show-when" = {"strategy": ["raster", "adaptive"]}))]
+    #[schemars(extend("x-show-when" = {"clearing": "manual", "strategy": ["raster", "adaptive"]}))]
     #[schemars(extend("x-group" = "Clear Pocket"))]
     pub profile_pass: ProfilePass,
     /// How much the clearing leaves on the walls for the pass round the edge to take off in
@@ -148,14 +169,14 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Leave for Edge Pass", extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-dim" = "A", "x-diagram" = "diagrams/edge_pass.svg"))]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub edge_allowance: f64,
     /// Go round the edge once, at the full depth, after all the clearing passes: one clean
     /// wall with no lines between the passes. Only where the bit's flutes reach that deep;
     /// otherwise it goes round at each pass
     #[serde(default)]
     #[schemars(title = "Edge Pass at Full Depth")]
-    #[schemars(extend("x-group" = "Clear Pocket"))]
+    #[schemars(extend("x-group" = "Clear Pocket", "x-show-when" = {"clearing": "manual"}))]
     pub edge_full_depth: bool,
     /// Every pass the same way, or each back the way the last came
     #[serde(default)]
@@ -166,8 +187,8 @@ pub struct Params {
     #[serde(default)]
     #[schemars(skip)]
     pub rings: RingOrder,
-    /// Straight, or in small loops: trochoidal clears in looped bands from the outline in,
-    /// then cuts once round the edge
+    /// Straight, or in small loops along the chosen path: trochoidal follows Offset in looped
+    /// bands from the outline in, or Raster in rows of loops; either way then once round the edge
     #[serde(default)]
     #[schemars(skip)]
     pub motion: Motion,
@@ -208,6 +229,7 @@ impl Default for Params {
             cut_order: CutOrder::OneAtATime,
             tool: Tool::default(),
             clearance_tools: vec![],
+            clearing: ClearingMode::Manual,
             strategy: Strategy::Offset,
             direction: Direction::Climb,
             allowance: 0.0,
@@ -241,7 +263,16 @@ impl Command for PocketToolpath {
         }
     }
 
+    /// A new pocket starts on Auto; one saved before keeps what it had (Manual).
+    fn initial_params(_doc: &Document) -> Params {
+        Params {
+            clearing: ClearingMode::Auto,
+            ..Params::default()
+        }
+    }
+
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {
+        let p = &auto::choices(p);
         let mut c = Change::builder(doc);
         if p.clearance_tools.is_empty() {
             c.add_toolpath(pocket(doc, p)?);
@@ -344,6 +375,10 @@ fn pocket(
         moves = project_onto_model(doc, &p.tool, &moves)?;
     }
     let mut toolpath = made_by::<PocketToolpath>(p, p.name.clone(), p.tool.clone(), ids, moves);
+    if p.clearing == ClearingMode::Auto && p.strategy == Strategy::Adaptive {
+        // fed for the thin chip its bite makes, and judged by it before cutting
+        toolpath.tool.stepover = auto::feeds_step(&p.tool, &doc.job.clearing);
+    }
     toolpath.fallbacks = fallbacks;
     Ok(toolpath)
 }
@@ -387,9 +422,15 @@ fn clear(
     let mut loops = vec![];
     let mut loops_back = vec![];
     if p.motion == Motion::Trochoidal {
-        loops = trochoidal(edge, p, &clearing.loops, false);
+        // the loops follow the chosen path: raster rows, or bands round from the outline in
+        let along = if p.strategy == Strategy::Raster {
+            raster_loops
+        } else {
+            trochoidal
+        };
+        loops = along(edge, p, &clearing.loops, false);
         // run back the other way, still turning the same way: still climb
-        loops_back = trochoidal(edge, p, &clearing.loops, true);
+        loops_back = along(edge, p, &clearing.loops, true);
         if loops.is_empty() {
             loops.clone_from(&rings); // too narrow for loops: rings
         }
@@ -873,6 +914,56 @@ fn trochoidal(edge: &[Path], p: &Params, loops: &Loops, back: bool) -> Vec<Path>
     out
 }
 
+/// Trochoidal loops along raster rows across the region inside `edge` (where the bit's middle
+/// may go): rows a loop's width plus a step apart, kept a loop radius in from the edge, each
+/// row back the other way and joined to the next along the wall, the loops running on round
+/// the join so the bit never cuts straight across uncut stock. Rows a straight join would take
+/// out of the pocket start a run of their own. `back`: each run the other way, its loops still
+/// turning `loops`' way.
+fn raster_loops(edge: &[Path], p: &Params, loops: &Loops, back: bool) -> Vec<Path> {
+    let (radius, advance) = loops.sized(p.tool.diameter);
+    let step = p.tool.stepover * p.tool.diameter;
+    let region = polygon::offset_regions(edge, -radius, Corners::Round);
+    if region.is_empty() {
+        return vec![];
+    }
+    let room = Room::inside(region.iter().map(cut_points).collect());
+    let apart = 2.0 * radius + step;
+    let spans = hatch_lines_edge_to_edge(&region, apart, p.raster_angle)
+        .into_iter()
+        .enumerate()
+        .flat_map(|(row, spans)| {
+            let mut spans = spans;
+            if row % 2 == 1 {
+                spans.reverse();
+                spans = spans.into_iter().map(|(a, b)| (b, a)).collect();
+            }
+            spans
+        });
+    // joined runs: the next row's start near and in a straight line through the pocket
+    let mut runs: Vec<Vec<Point>> = vec![];
+    for (a, b) in spans {
+        match runs.last_mut() {
+            Some(run)
+                if run.last().is_some_and(|&end| {
+                    end.distance(a) <= 2.0 * apart + 1e-9 && room.holds(end, a)
+                }) =>
+            {
+                run.extend([a, b]);
+            }
+            _ => runs.push(vec![a, b]),
+        }
+    }
+    runs.into_iter()
+        .map(|mut run| {
+            if back {
+                run.reverse();
+            }
+            let points = trochoid(&run, false, radius, advance, loops.anticlockwise());
+            Path::polyline(&points, false)
+        })
+        .collect()
+}
 /// A raster pocket's rows (across `walls_at`'s inner region) and its pass round `edge` when
 /// it goes round at each pass, in the order they are cut, as one run so each links on to the
 /// next; rows kept climb (or `p`'s direction) with `keep_climb`.

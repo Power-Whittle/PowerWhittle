@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-22
+reviewed: 2026-12-24
 see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 ---
 
@@ -25,21 +25,27 @@ see-also: profile_toolpath, vcarve_engrave_toolpath, stepover
 
    ![Step 5](pictures/pocket_toolpath/step-5.png)
 
-6. Press **Calculate** to make the toolpath.
+6. Under **Clear Pocket**, leave **Clearing** on **Auto** unless you want to choose for yourself. Auto clears the pocket with a thin, steady bite (adaptive clearing), so the bit never cuts its full width, even in corners. Each pass goes as deep as the bit's pass depth in the Bit Library, and the feed is raised because each tooth takes a thinner chip. Under the settings it says what it picked: the bite, how many passes and how deep, and the feed. To cut deeper or shallower passes, change the bit's pass depth in the Bit Library.
 
-   ![Step 6](pictures/pocket_toolpath/step-6.png)
+   Pick **Manual** to choose the pattern (Offset rings, Raster rows or Adaptive), the motion along it and the passes yourself. Manual starts from what Auto had.
 
-7. The orange lines are the path the bit will follow, round and round until the inside is cleared.
+7. Press **Calculate** to make the toolpath.
 
-   ![Step 7](pictures/pocket_toolpath/step-7.png)
+   ![Step 7](pictures/pocket_toolpath/step-6.png)
 
-8. Press **Preview All Toolpaths** to watch it cut in 3D before you send it to the machine.
+8. The orange lines are the path the bit will follow, round and round until the inside is cleared.
 
-   ![Step 8](pictures/pocket_toolpath/step-8.png)
+   ![Step 8](pictures/pocket_toolpath/step-7.png)
+
+9. Press **Preview All Toolpaths** to watch it cut in 3D before you send it to the machine.
+
+   ![Step 9](pictures/pocket_toolpath/step-8.png)
 
 ## Good to know
 
 The bit clears the inside in rows that overlap a little. How far over each row moves is the [stepover](help:stepover): it starts at the bit's, from the Bit Library, and the form's **Stepover** on the **Bit & Depth** tab can lower it for this pocket, never raise it. **Pocket Allowance** (PA on the picture beside the Clear Pocket settings) is left on the walls after all of it, for a later finishing pass; a negative one cuts past the vectors.
+
+The rings or rows can also be cut in small trochoidal loops, a sliver of the bit's edge at a time: press **Cutting…** and pick **Trochoidal** under Motion ([how the loops work](help:toolpaths)).
 
 ## Several pockets in one toolpath
 

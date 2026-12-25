@@ -21,7 +21,28 @@ pub use form::*;
 fn tool_window() -> egui::Id {
     egui::Id::unique("tool_database_window")
 }
+/// The window's share of the main window's size when it first opens.
 const WINDOW_SHARE: f32 = 0.7;
+/// The least it opens at, points: the tree beside the whole Bit Shape drawing and the Bit
+/// Type row. A share of a small main window (800 × 600 on a first start) cut them off (#996).
+const WINDOW_MIN: egui::Vec2 = egui::vec2(1040.0, 680.0);
+
+/// The size the window opens at: its share of the main window, at least [`WINDOW_MIN`],
+/// but never bigger than the screen when its size is known.
+fn window_size(main: egui::Vec2, screen: Option<egui::Vec2>) -> egui::Vec2 {
+    let size = (main * WINDOW_SHARE).max(WINDOW_MIN);
+    screen.map_or(size, |screen| size.min(screen * 0.9))
+}
+
+/// [`window_size`] for a window of its own; one drawn inside the main window (where no
+/// second window can open: the web, tests) takes its share of that.
+fn opening_size(ctx: &egui::Context) -> egui::Vec2 {
+    let main = ctx.content_rect().size();
+    if ctx.embed_viewports() {
+        return main * WINDOW_SHARE;
+    }
+    window_size(main, ctx.input(|i| i.viewport().monitor_size))
+}
 /// The tree's share of the window's width when it first opens.
 const TREE_SHARE: f32 = 0.35;
 /// The lines of text the questions' area under the tree keeps room for.
@@ -511,7 +532,7 @@ impl Manager {
         let mut open = true;
         let mut outcome = None;
         let dirty = self.dirty();
-        let size = ctx.content_rect().size() * WINDOW_SHARE;
+        let size = opening_size(ctx);
         powerwhittle_bug_report::dialog_with_panels(
             ctx,
             tool_window(),
@@ -573,15 +594,7 @@ impl Manager {
                         // the active material is the whole database's, so it sits by the tree
                         egui::Panel::bottom("tool_database_material")
                             .show(ui, |ui| self.materials(ui));
-                        // the questions' own area, kept whether one shows or not, so one
-                        // showing never moves the tree or the buttons
-                        let rows = ui.text_style_height(&egui::TextStyle::Body) * QUESTION_ROWS;
-                        let height =
-                            rows + ui.spacing().interact_size.y + ui.spacing().item_spacing.y * 2.0;
-                        egui::Panel::bottom("tool_database_question")
-                            .resizable(false)
-                            .exact_size(height)
-                            .show(ui, |ui| self.question(ui));
+                        self.question_area(ui);
                         #[cfg(test)]
                         {
                             self.tree_rect = ui.available_rect_before_wrap();
@@ -1059,6 +1072,20 @@ impl Manager {
                 changer.unload_missing(&self.draft);
             }
         }
+    }
+    /// The questions' own area under the tree, only while one is asked: kept always, it
+    /// left a blank under a list that had to be scrolled (#997). It takes its room from the
+    /// tree's foot, so the tree's rows and the buttons below never move.
+    fn question_area(&mut self, ui: &mut egui::Ui) {
+        if self.asking.is_none() {
+            return;
+        }
+        let rows = ui.text_style_height(&egui::TextStyle::Body) * QUESTION_ROWS;
+        let height = rows + ui.spacing().interact_size.y + ui.spacing().item_spacing.y * 2.0;
+        egui::Panel::bottom("tool_database_question")
+            .resizable(false)
+            .exact_size(height)
+            .show(ui, |ui| self.question(ui));
     }
 
     /// The question the window is asking, in its own area under the tree: Delete's, with

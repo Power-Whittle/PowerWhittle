@@ -141,7 +141,11 @@ const WINDOWS: &[Window] = &[
         }
     ),
     window!("app/src/app/cutting.rs", "cutting_window", |h| {
-        form_window(h, "pocket_toolpath", FormTab::Own, "cutting");
+        h.open_tool_form("pocket_toolpath");
+        // the Cutting window is Manual's: Auto picks for itself
+        h.edit_form(|p| p["clearing"] = "manual".into());
+        h.form_tab(FormTab::Own);
+        h.given_form_window_open("cutting");
     }),
     window!("app/src/app/depth.rs", "deep_cut", |h| {
         h.open_tool_form("profile_toolpath");

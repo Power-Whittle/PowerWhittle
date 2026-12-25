@@ -260,3 +260,42 @@ fn machine_configuration_boxes_and_lists_have_names() {
         .collect();
     assert!(unnamed.is_empty(), "read with no name: {unnamed:?}");
 }
+
+#[test]
+fn ok_cancel_and_apply_stay_in_sight_on_a_short_screen() {
+    // #1001: on a laptop-height screen the buttons were only reached by scrolling down
+    let ctx = egui::Context::default();
+    let library = Library::new(None);
+    let look = Look { picture: &|_| None };
+    let mut one = MachineManager::adding(&Machines::default());
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 600.0));
+    let mut shapes = vec![];
+    for _ in 0..6 {
+        let input = egui::RawInput {
+            screen_rect: Some(screen),
+            ..Default::default()
+        };
+        let mut out = ctx.run_pass(input, |ctx| {
+            one.show(ctx, &library, &look);
+        });
+        out.textures_delta.clear();
+        shapes = out.shapes;
+    }
+    let window = ctx
+        .memory(|m| m.area_rect(machine_window()))
+        .expect("drawn");
+    for label in ["OK", "Cancel", "Apply"] {
+        let at = shapes.iter().find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(t) if t.galley.text() == label => Some((
+                egui::Rect::from_min_size(t.pos, t.galley.size()),
+                clipped.clip_rect,
+            )),
+            _ => None,
+        });
+        let (text, clip) = at.unwrap_or_else(|| panic!("{label} is drawn"));
+        assert!(
+            clip.contains_rect(text) && window.contains_rect(text) && screen.contains_rect(text),
+            "{label} shows without scrolling: {text:?}, clipped to {clip:?}, window {window:?}"
+        );
+    }
+}
