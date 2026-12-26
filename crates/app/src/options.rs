@@ -176,7 +176,11 @@ pub struct Options {
     #[schemars(skip)]
     pub design_sections: Vec<String>,
     /// The Toolpaths sub-tabs shown as sections of their own, as `design_sections`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "sub_tabs_now_named"
+    )]
     #[schemars(skip)]
     pub toolpath_sections: Vec<String>,
     /// The tool each toolbox flyout shows: the one picked from it last.
@@ -257,6 +261,22 @@ impl Favourites {
             crate::pages::Page::Toolpaths => (&mut self.toolpaths, &mut self.toolpaths_only),
         }
     }
+}
+
+/// Sub-tab names kept in an options file, under the names they have now: `Analyse` became
+/// Analyze when the English became American (2026-12-26).
+fn sub_tabs_now_named<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    let names: Vec<String> = serde::Deserialize::deserialize(d)?;
+    Ok(names
+        .into_iter()
+        .map(|name| {
+            if name == "Analyse" {
+                "Analyze".into()
+            } else {
+                name
+            }
+        })
+        .collect())
 }
 
 /// The toolpath settings to start with, from what the views draw `d`.

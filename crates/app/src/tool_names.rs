@@ -201,7 +201,9 @@ const BRITISH_TO_AMERICAN: &[(&str, &str)] = &[
     ("modelling", "modeling"),
     ("labelled", "labeled"),
     ("cancelled", "canceled"),
-    ("analys", "analyz"),
+    ("analyse", "analyze"),
+    ("analysed", "analyzed"),
+    ("analysing", "analyzing"),
     ("customis", "customiz"),
     ("optimis", "optimiz"),
     ("organis", "organiz"),
@@ -224,13 +226,15 @@ fn american(typed: &str) -> String {
 /// Whether Find Tool lists tool `id`, shown as `name`, for `typed`: its name or one of its
 /// other words holds what was typed, in any case and in British or American spelling.
 pub fn found_by(id: &str, name: &str, typed: &str) -> bool {
-    let typed = american(&typed.trim().to_lowercase());
-    name.to_lowercase().contains(&typed)
+    let typed = typed.trim().to_lowercase();
+    let folded = american(&typed);
+    let holds = |text: &str| text.contains(&typed) || american(text).contains(&folded);
+    holds(&name.to_lowercase())
         || ALSO_FOUND_BY
             .iter()
             .filter(|(tool, _)| *tool == id)
             .flat_map(|(_, words)| words.iter())
-            .any(|word| word.contains(&typed))
+            .any(|word| holds(word))
 }
 
 #[cfg(test)]

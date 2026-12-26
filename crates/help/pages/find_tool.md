@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-06
+reviewed: 2026-12-26
 see-also: finding_help, keyboard_shortcuts, interface_layout
 icon: view/zoom_box.png
 ---
@@ -25,6 +25,8 @@ Toolpaths page, ready to fill in.
   shape. Point at a grayed-out button to see what it is waiting for.
 - **No tool has that in its name** means nothing matched: try a shorter part of the name,
   or another word for it.
+- British spellings work too: `colour` finds Preview Colors and `moulding` finds Molding
+  Toolpath, though PowerWhittle writes its names in American English.
 - Click the **☆** beside a tool to add it to your [favorites](help:favourites) without
   opening it; it turns to **★**. Click the **★** to take it off again.
 - **Esc** closes Find Tool without opening anything.

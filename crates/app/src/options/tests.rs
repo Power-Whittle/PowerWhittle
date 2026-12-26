@@ -1158,3 +1158,11 @@ fn an_old_tangent_and_perpendicular_tick_left_off_keeps_both_snaps_off() {
         "the new ones at their defaults"
     );
 }
+
+#[test]
+fn a_sub_tab_kept_apart_under_its_british_name_keeps_its_place() {
+    // the Analyse sub-tab is Analyze now: one made a section before stays a section
+    let older = r#"{ "toolpath_sections": ["Analyse", "Output"] }"#;
+    let (back, _) = Options::from_bytes(older.as_bytes());
+    assert_eq!(back.toolpath_sections, ["Analyze", "Output"]);
+}

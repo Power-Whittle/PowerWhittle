@@ -106,3 +106,6 @@ counterclockwise, anticlockwise, counter clockwise, ccw
 customize, customise
 analyze, analyse
 license, licence, licenses, licences
+modeling, modelling
+aluminum, aluminium
+fiber, fibre, fiberglass, fibreglass, fiberboard, fibreboard

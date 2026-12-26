@@ -141,10 +141,11 @@ fn without_code(line: &str) -> String {
 }
 
 /// Names that keep their British spelling because they are saved in people's files: the
-/// group a Bit Library keeps makers' catalogs in, and the Materials Library's own material
+/// group a Bit Library keeps makers' catalogs in, the Analyse sub-tab an options file may name, and
+/// the Materials Library's own material
 /// names (a job names its material, and a library saved before keeps its edits by name).
 /// Renaming one needs a migration of what is saved.
-const KEPT_NAMES: &[&str] = &["Catalogues"];
+const KEPT_NAMES: &[&str] = &["Catalogues", "Analyse"];
 
 /// Files whose shown words are saved names ([`KEPT_NAMES`]): the Materials Library's
 /// materials, and the words that sort them into classes.
@@ -373,4 +374,13 @@ fn a_help_pages_header_and_fluent_values_are_not_words() {
         &mut found,
     );
     assert!(found.is_empty(), "{found:#?}");
+}
+
+#[test]
+fn find_tool_still_finds_a_british_name_and_words_like_analysis() {
+    // a gadget of the user's own keeps the name they gave it
+    assert!(found_by("gadget_mine", "Centre Finder", "centre"));
+    assert!(found_by("gadget_mine", "Centre Finder", "center"));
+    assert!(found_by("analysis", "Toolpath Analysis", "analysis"));
+    assert!(found_by("analyze", "Analyze", "analyse"));
 }
