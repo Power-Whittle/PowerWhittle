@@ -752,3 +752,37 @@ fn a_big_model_being_imported_sits_on_the_modeling_plane_with_the_origin() {
     );
     let _ = std::fs::remove_file(file);
 }
+
+#[test]
+fn the_material_drop_down_shows_a_good_run_of_its_list_at_once() {
+    // #1004: about five rows showed at a time of the long Materials Library list
+    let mut h = Harness::new();
+    h.invoke("setup_material");
+    h.frame(vec![]);
+    let more = h
+        .text_at(setup_material::MORE)
+        .expect("the link to the rest");
+    h.click(more, Modifiers::NONE);
+    h.frame(vec![]);
+    let material = h.text_at("(none)").expect("the Material drop-down");
+    h.click(material, Modifiers::NONE);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let names: Vec<String> = powerwhittle_core::material_library::MaterialLibrary::starter()
+        .materials
+        .into_iter()
+        .map(|m| m.name)
+        .collect();
+    let shown = h
+        .shapes
+        .iter()
+        .filter(|clipped| match &clipped.shape {
+            egui::Shape::Text(t) => {
+                let rect = egui::Rect::from_min_size(t.pos, t.galley.size());
+                names.iter().any(|n| n == t.galley.text()) && clipped.clip_rect.contains_rect(rect)
+            }
+            _ => false,
+        })
+        .count();
+    assert!(shown >= 12, "{shown} materials in sight at once");
+}
