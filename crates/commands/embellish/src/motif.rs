@@ -1,6 +1,6 @@
 //! The pieces an embellishment is built from: curls that roll up as log spirals, bands along
 //! them, sunbursts, rosettes, petals and beads. Every piece is a closed outline (with a
-//! height for the carving) or a carved line, in millimetres.
+//! height for the carving) or a carved line, in millimeters.
 
 use crate::rng::Rng;
 use powerwhittle_core::geometry::Point;
@@ -122,14 +122,14 @@ pub fn normal(h: f64) -> Point {
     pt(-h.sin(), h.cos())
 }
 
-/// A centre line with its heading at each point.
+/// A center line with its heading at each point.
 #[derive(Clone, Debug, Default)]
 pub struct Track {
     pub p: Vec<Point>,
     pub h: Vec<f64>,
 }
 
-/// A curl: its centre line, its width and how far it has turned at each point, and the
+/// A curl: its center line, its width and how far it has turned at each point, and the
 /// radius it ends at.
 #[derive(Clone, Debug)]
 pub struct Curl {
@@ -139,7 +139,7 @@ pub struct Curl {
     pub rho_end: f64,
 }
 
-/// Walks `length` from `at` heading `h`, turning by `k(t, s)` per millimetre.
+/// Walks `length` from `at` heading `h`, turning by `k(t, s)` per millimeter.
 pub fn trace(at: Point, mut h: f64, length: f64, k: impl Fn(f64, f64) -> f64, ds: f64) -> Track {
     let ds = if ds > 0.0 {
         ds
@@ -169,7 +169,7 @@ pub fn trace(at: Point, mut h: f64, length: f64, k: impl Fn(f64, f64) -> f64, ds
 pub struct CurlSpec {
     /// The radius it starts rolling up at.
     pub rho0: f64,
-    /// How fast the radius shrinks per millimetre along it.
+    /// How fast the radius shrinks per millimeter along it.
     pub b: f64,
     /// A lead-in before it starts to roll, curving from `lead_k` up to the curl.
     pub lead: f64,
@@ -242,7 +242,7 @@ pub fn curl_path(o: &CurlSpec) -> Option<Curl> {
     (c.track.p.len() >= 6).then_some(c)
 }
 
-/// The outline between offsets `a` and `b` (to the left) of a centre line, with round caps.
+/// The outline between offsets `a` and `b` (to the left) of a center line, with round caps.
 pub fn ribbon(t: &Track, a: &[f64], b: &[f64], cap_start: bool, cap_end: bool) -> Vec<Point> {
     let n = t.p.len();
     let mut poly: Vec<Point> = (0..n).map(|i| t.p[i] + normal(t.h[i]) * b[i]).collect();
@@ -268,7 +268,7 @@ pub fn ribbon(t: &Track, a: &[f64], b: &[f64], cap_start: bool, cap_end: bool) -
     poly
 }
 
-/// A band of widths `w` centred on a line.
+/// A band of widths `w` centered on a line.
 pub fn band(t: &Track, w: &[f64], cap_start: bool, cap_end: bool) -> Vec<Point> {
     let a: Vec<f64> = w.iter().map(|w| -w / 2.0).collect();
     let b: Vec<f64> = w.iter().map(|w| w / 2.0).collect();
@@ -656,7 +656,7 @@ pub fn move_items(items: &[Item], at: Point, h: f64, flip: bool) -> Vec<Item> {
         .collect()
 }
 
-/// `items` centred on `at` (by their box), turned by `rot`, mirrored first when `flip`.
+/// `items` centered on `at` (by their box), turned by `rot`, mirrored first when `flip`.
 pub fn place(items: &[Item], at: Point, rot: f64, flip: bool) -> Vec<Item> {
     let (mut lo, mut hi) = (Point::splat(f64::INFINITY), Point::splat(f64::NEG_INFINITY));
     for it in items {

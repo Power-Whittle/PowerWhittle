@@ -41,7 +41,7 @@ pub enum Along {
     /// The text starts at the curve's start (a closed shape's top, or bottom for text
     /// under it)
     Left,
-    /// The text is centred along the curve (on a closed shape's top, or bottom)
+    /// The text is centered along the curve (on a closed shape's top, or bottom)
     #[default]
     Middle,
     /// The text ends at the curve's end (a closed shape's top, or bottom)
@@ -261,7 +261,7 @@ fn too_tight(spacing: f64) -> Option<String> {
 }
 
 /// The curve turned the way the text reads along it: a closed shape clockwise for text over
-/// its top, anticlockwise for text under its bottom, so the letters read left to right
+/// its top, counterclockwise for text under its bottom, so the letters read left to right
 /// either way; then the other way round when the text is to be on the other side.
 fn oriented(mut curve: Path, p: &Params) -> Path {
     if curve.closed {
@@ -322,7 +322,7 @@ fn laid_along(
     placed
 }
 
-/// Twice the area `pts` enclose, positive when they run anticlockwise.
+/// Twice the area `pts` enclose, positive when they run counterclockwise.
 fn signed_area(pts: &[Point]) -> f64 {
     pts.iter()
         .zip(pts.iter().cycle().skip(1))
@@ -666,7 +666,7 @@ mod tests {
             let b = laid_on(circle, &p);
             let all = b[0].union(b[1]);
             assert!(all.min.y > 45.0, "over the top, outside: {all:?}");
-            assert!(all.center().x.abs() < 1.0, "centred on the top: {all:?}");
+            assert!(all.center().x.abs() < 1.0, "centered on the top: {all:?}");
             assert!(b[0].center().x < b[1].center().x, "H then I: {b:?}");
         }
         // below: under the bottom, still reading left to right
@@ -686,7 +686,7 @@ mod tests {
             Path::polyline(&[Point::new(-50.0, 0.0), Point::new(50.0, 0.0)], false),
             &Params::default(),
         );
-        // centred by the letters' advances: the last one's spacing past its ink counts
+        // centered by the letters' advances: the last one's spacing past its ink counts
         let all = b[0].union(b[1]);
         assert!((all.min.x + 10.0).abs() < 1e-6, "{all:?}");
     }

@@ -1,5 +1,5 @@
 //! What makes the Options window easy to find one's way round: each page's picture (a
-//! coloured tile with a symbol, the same in the list and over the page), the chapters the
+//! colored tile with a symbol, the same in the list and over the page), the chapters the
 //! pages are listed under, a line under each page's name saying what it is for and the help
 //! page that tells more, and Find, which lists every setting whose name or explanation holds
 //! the words typed, on any page.
@@ -45,7 +45,7 @@ pub(super) struct Guide {
     pub key: &'static str,
     /// The symbol drawn on its tile: one the app's fonts all have (a test checks).
     pub symbol: &'static str,
-    /// The tile's colour.
+    /// The tile's color.
     pub tint: [u8; 3],
     pub chapter: Chapter,
     /// The help page that says more.
@@ -168,7 +168,7 @@ pub(super) fn listed(fields: &[Field]) -> Vec<(Option<Chapter>, Vec<usize>)> {
     out
 }
 
-/// The tile of page `key`, `edge` points square: its colour with its symbol in white.
+/// The tile of page `key`, `edge` points square: its color with its symbol in white.
 pub(super) fn tile(ui: &mut egui::Ui, key: &str, edge: f32) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(edge, edge), egui::Sense::hover());
     let Some(g) = of(key) else {
@@ -411,7 +411,7 @@ mod tests {
 
     fn pages() -> Vec<Field> {
         let schema = serde_json::to_value(schemars::schema_for!(crate::options::Options))
-            .expect("a schema serialises");
+            .expect("a schema serializes");
         crate::form::fields(&schema)
     }
 

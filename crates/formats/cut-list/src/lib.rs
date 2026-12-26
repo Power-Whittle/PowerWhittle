@@ -67,7 +67,7 @@ pub fn parts(doc: &Document) -> Vec<Part> {
             .filter(|&id| on.layer(on.layer_of(id)).is_none_or(|l| l.visible))
             .collect();
         let mut found = clusters(&on, &ids);
-        // reading order: the highest top first, then the leftmost; tops within a millimetre
+        // reading order: the highest top first, then the leftmost; tops within a millimeter
         // are one row
         found.sort_by(|(_, a), (_, b)| {
             let (ta, tb) = ((a.max.y).round(), (b.max.y).round());
@@ -172,7 +172,7 @@ pub struct Row {
 }
 
 /// The parts as cut list rows: parts with the same name, size and thickness (to a hundredth
-/// of a millimetre) are one row. Unnamed parts are "Unnamed part".
+/// of a millimeter) are one row. Unnamed parts are "Unnamed part".
 pub fn rows(parts: &[Part]) -> Vec<Row> {
     let near = |a: f64, b: f64| (a - b).abs() < 0.005;
     let mut out: Vec<Row> = Vec::new();
@@ -204,7 +204,7 @@ pub fn rows(parts: &[Part]) -> Vec<Row> {
 }
 
 /// A length in the job's units, as a plain number for a spreadsheet: up to two decimals in
-/// millimetres, three in inches, without trailing zeros.
+/// millimeters, three in inches, without trailing zeros.
 pub fn number(mm: f64, units: Units) -> String {
     let text = match units {
         Units::Mm => format!("{mm:.2}"),
@@ -279,7 +279,7 @@ impl Exporter for CutList {
     }
 }
 
-/// A line of an imported cut list, in millimetres.
+/// A line of an imported cut list, in millimeters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
     pub name: String,
@@ -315,7 +315,7 @@ fn column(heading: &str) -> Column {
     }
 }
 
-/// Millimetres per unit for a unit written in brackets after a heading (`Length (in)`,
+/// Millimeters per unit for a unit written in brackets after a heading (`Length (in)`,
 /// `Width [mm]`), if there is one PowerWhittle knows.
 fn heading_unit(heading: &str) -> Option<(f64, &'static str)> {
     let h = heading.trim().to_lowercase();
@@ -323,21 +323,21 @@ fn heading_unit(heading: &str) -> Option<(f64, &'static str)> {
     let unit = unit.split([')', ']']).next()?.trim();
     match unit {
         "mm" | "millimetre" | "millimetres" | "millimeter" | "millimeters" => {
-            Some((1.0, "millimetres"))
+            Some((1.0, "millimeters"))
         }
         "cm" | "centimetre" | "centimetres" | "centimeter" | "centimeters" => {
-            Some((10.0, "centimetres"))
+            Some((10.0, "centimeters"))
         }
         "in" | "in." | "inch" | "inches" | "\"" | "''" => Some((25.4, "inches")),
         _ => None,
     }
 }
 
-/// Millimetres per unit of the Length and Width columns, from the units written after their
+/// Millimeters per unit of the Length and Width columns, from the units written after their
 /// headings or else the job's `units`, and a note saying which units were used.
 fn scales(head: &[String], headed: bool, units: Units) -> ((f64, f64), String) {
     let job = match units {
-        Units::Mm => (1.0, "millimetres"),
+        Units::Mm => (1.0, "millimeters"),
         Units::Inch => (25.4, "inches"),
     };
     // a unit written after the Length or Width heading says what that column is in
@@ -663,7 +663,7 @@ mod tests {
         let change = ImportCutList::import(&doc, b"Name,Length,Width\nTop,600,300\n").unwrap();
         let notes = change.notes.join(" ");
         assert!(
-            notes.contains("millimetres") && notes.contains("job's units"),
+            notes.contains("millimeters") && notes.contains("job's units"),
             "{notes}"
         );
         let change =
@@ -682,13 +682,13 @@ mod tests {
         assert!((e[0].length - 609.6).abs() < 1e-9 && (e[0].width - 300.0).abs() < 1e-9);
         assert!(
             note.contains("Lengths read in inches")
-                && note.contains("widths in millimetres, the job's units")
+                && note.contains("widths in millimeters, the job's units")
                 && note.contains("Width heading"),
             "{note}"
         );
         let (_, note) = read_noting("Name,Length,Width (mm)\nTop,24,300\n", Units::Inch).unwrap();
         assert!(
-            note.contains("Widths read in millimetres")
+            note.contains("Widths read in millimeters")
                 && note.contains("lengths in inches, the job's units")
                 && note.contains("Length heading"),
             "{note}"
@@ -697,7 +697,7 @@ mod tests {
         let (_, note) =
             read_noting("Name,Length (in),Width (mm)\nTop,24,300\n", Units::Mm).unwrap();
         assert!(
-            note.contains("Lengths read in inches and widths in millimetres"),
+            note.contains("Lengths read in inches and widths in millimeters"),
             "{note}"
         );
     }

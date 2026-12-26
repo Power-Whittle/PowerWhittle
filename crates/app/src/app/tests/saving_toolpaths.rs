@@ -647,7 +647,7 @@ fn save_toolpaths_offers_send_to_machine_once_the_machine_has_a_files_folder() {
     h.invoke("save_toolpaths");
     h.frame(vec![]);
     h.frame(vec![]);
-    assert!(h.text_at("Send to Machine").is_some(), "shown, greyed");
+    assert!(h.text_at("Send to Machine").is_some(), "shown, grayed");
     assert!(h.text_at("Machine Files…").is_none());
     assert!(h.text_at("Save a job sheet with the files").is_some());
     h.edit_machine(|m| m.send_to.folder = "/media/card".into());
@@ -864,7 +864,7 @@ fn first_time_setup_again_keeps_the_rest_of_the_default_job() {
     let job = h.options().default_job.unwrap();
     assert_eq!(job.thickness, 12.0);
     assert_eq!(job.clearance, 12.5, "the clearance kept");
-    assert_eq!(job.colour, [10, 20, 30], "the colour kept");
+    assert_eq!(job.colour, [10, 20, 30], "the color kept");
 }
 
 #[test]
@@ -1190,10 +1190,10 @@ fn save_toolpaths_window_steps_aside_while_the_save_asks_then_comes_back() {
     );
     h.frame(vec![]);
     h.frame(vec![]);
-    // Matthew: each warning is acknowledged before saving; Save waits, greyed
+    // Matthew: each warning is acknowledged before saving; Save waits, grayed
     h.click(h.text_at("Save Toolpaths…").unwrap(), Modifiers::NONE);
     h.frame(vec![]);
-    assert!(h.save_form_open(), "greyed until the warning is ticked");
+    assert!(h.save_form_open(), "grayed until the warning is ticked");
     assert!(!h.save_waiting());
     h.click(h.text_at("⚠ Air cutting").unwrap(), Modifiers::NONE);
     h.frame(vec![]);
@@ -1379,7 +1379,7 @@ fn save_toolpaths_buttons_sit_at_the_foot_with_the_checks_filling_the_window() {
 fn the_welcome_stays_still_from_page_to_page() {
     let mut h = Harness::at_start();
     h.open_first_run();
-    // a window sizes itself unseen on its first frame, and centres on that size on its second
+    // a window sizes itself unseen on its first frame, and centers on that size on its second
     h.frame(vec![]);
     h.frame(vec![]);
     h.frame(vec![]);

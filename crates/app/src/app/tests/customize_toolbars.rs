@@ -27,7 +27,7 @@ fn the_view_menu_and_every_bars_menu_open_it() {
     assert!(h.text_at("Customize Toolbars").is_some(), "its title");
     assert!(
         h.text_at("Main tools (every tool)").is_some(),
-        "the main bar, greyed"
+        "the main bar, grayed"
     );
     let menu = crate::bars::menu(&crate::bars::Place::default(), "x:", None);
     assert_eq!(menu.last().unwrap().action, crate::bars::CUSTOMIZE);
@@ -43,7 +43,7 @@ fn a_favourite_added_is_picked_where_it_went_and_kept_through_options_apply() {
     h.customize_pick(Item::Tool("3d_roughing_toolpath".into()));
     h.frame(vec![]);
     click_text(&mut h, "Add →");
-    // Options open with a change waiting while Favourites change
+    // Options open with a change waiting while Favorites change
     h.open_options_at("general");
     h.frame(vec![]);
     h.options_edit_waiting(|o| o.general.recent_file_list_size += 1);
@@ -60,7 +60,7 @@ fn a_favourite_added_is_picked_where_it_went_and_kept_through_options_apply() {
     assert_eq!(
         h.favourite_items().len(),
         2,
-        "Apply keeps the Favourites added"
+        "Apply keeps the Favorites added"
     );
 }
 
@@ -79,7 +79,7 @@ fn options_general_opens_it_too() {
 fn add_puts_the_tool_on_favourites_and_remove_takes_it_off() {
     let mut h = customizing();
     assert!(!h.customize_can("add"), "nothing picked yet");
-    assert!(!h.customize_can("delete"), "Favourites is never deleted");
+    assert!(!h.customize_can("delete"), "Favorites is never deleted");
     h.customize_pick(Item::Tool("draw_circle".into()));
     h.frame(vec![]);
     click_text(&mut h, "Add →");

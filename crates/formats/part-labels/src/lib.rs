@@ -120,7 +120,7 @@ pub fn labels(doc: &Document, style: &Style, job: &str) -> Result<String, Comman
     }
     let (w, h) = style.size.mm();
     let paper = style.size == Size::PlainPaper;
-    // the text sized to the label: the name biggest, the rest smaller, all in millimetres
+    // the text sized to the label: the name biggest, the rest smaller, all in millimeters
     // the code as tall as the label, but no more than two fifths of its width; the words in
     // what is left, the name biggest
     let pad = (h * 0.06).max(1.5);

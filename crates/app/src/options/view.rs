@@ -23,8 +23,8 @@ pub struct View3d {
         extend("x-group" = "What the view shows")
     )]
     pub draw_vectors: bool,
-    /// The model drawn in the material's own colour, with a wood's grain; off draws it plain
-    /// grey, which can show small details better
+    /// The model drawn in the material's own color, with a wood's grain; off draws it plain
+    /// gray, which can show small details better
     #[schemars(
         title = "Use color shaded view",
         extend("x-group" = "What the view shows")
@@ -34,7 +34,7 @@ pub struct View3d {
     /// dark; off keeps it fixed above the job, like a lamp over the bench
     #[schemars(extend("x-group" = "What the view shows"))]
     pub light_follows_viewer: bool,
-    /// A soft colour or a picture behind the job instead of a plain one
+    /// A soft color or a picture behind the job instead of a plain one
     #[schemars(title = "Use shaded background", extend("x-group" = "Background"))]
     pub shaded_background: bool,
     /// What fills the 3D view behind the material, when the shaded background is on
@@ -286,7 +286,7 @@ pub enum MovingDetail {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CubeStyle {
-    /// Light grey with crisp bevels: easiest to read small
+    /// Light gray with crisp bevels: easiest to read small
     #[default]
     Flat,
     /// Shaded as a solid block lit from the upper left

@@ -22,13 +22,13 @@ pub enum MaterialClass {
     /// Solid wood and plywood, on the Janka scale
     #[serde(alias = "softwoods", alias = "hardwoods")]
     Wood,
-    /// The soft metals a router can cut: aluminium, brass, copper (Brinell)
+    /// The soft metals a router can cut: aluminum, brass, copper (Brinell)
     #[serde(alias = "soft_metals")]
     Metals,
     /// Nylon, PLA, PETG, HDPE, ABS, acrylic, polycarbonate (Shore D)
     #[serde(alias = "acrylics")]
     Plastics,
-    /// MDF, foam, fibreglass (G10), phenolic, carbon fibre
+    /// MDF, foam, fiberglass (G10), phenolic, carbon fiber
     Composites,
 }
 
@@ -139,14 +139,14 @@ impl MaterialClass {
         if has(&["plywood", "ply wood"]) {
             return Some(Self::Wood);
         }
-        // metals a router must not be set to cut as aluminium
+        // metals a router must not be set to cut as aluminum
         if has(&["steel", "titanium", "inconel", "iron "]) || word(&["iron"]) {
             return None;
         }
         if has(&["alumin", "brass", "copper", "bronze", "metal"]) {
             return Some(Self::Metals);
         }
-        // composites before plastics: "carbon fibre" is not a plastic, "fibreglass" holds
+        // composites before plastics: "carbon fiber" is not a plastic, "fiberglass" holds
         // "glass"
         if has(&[
             "mdf",

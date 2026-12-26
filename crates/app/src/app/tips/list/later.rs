@@ -45,7 +45,7 @@ pub(super) const LATER: &[Tip] = &[
         "add_draft",
         Area::Modelling,
         "add_draft",
-        "Making a mould? **Add Draft to Model** leans every wall steeper than the draft angle, so \
+        "Making a mold? **Add Draft to Model** leans every wall steeper than the draft angle, so \
          the cast comes out cleanly.",
     ),
     tool(
@@ -81,7 +81,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Toolpaths,
         "toolpaths/preview_toolpaths.png",
         "The Toolpaths page runs in the order a job goes: **Create** a toolpath, **Preview** it, \
-         **Analyse** it for problems, then **Output** the file your machine runs.",
+         **Analyze** it for problems, then **Output** the file your machine runs.",
         "toolpaths",
     ),
     icon(
@@ -146,7 +146,7 @@ pub(super) const LATER: &[Tip] = &[
         "toolpaths/motion_trochoidal.png",
         "Every Profile and Pocket has **Entry…**: the bit goes down in a **Helix**, a \
          **Zig-zag**, a **Ramp** or **Straight down**. Straight down is quickest but hardest on \
-         the bit, and only for bits that cut at their centre.",
+         the bit, and only for bits that cut at their center.",
         "pocket_toolpath",
     ),
     icon(
@@ -163,7 +163,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Toolpaths,
         "toolpaths/engraving.png",
         "A V-Carve never goes down in a helix, which would carve outside the groove: the bit \
-         slides in along the groove's own centre line instead.",
+         slides in along the groove's own center line instead.",
         "vcarve_engrave_toolpath",
     ),
     tool(
@@ -255,7 +255,7 @@ pub(super) const LATER: &[Tip] = &[
         "drilling_toolpath",
         Area::Toolpaths,
         "drilling_toolpath",
-        "**Drilling Toolpath** drills straight down at the centre of each shape picked, with the \
+        "**Drilling Toolpath** drills straight down at the center of each shape picked, with the \
          bit you choose: you make sure the right drill is in the chuck.",
     ),
     icon(
@@ -285,7 +285,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Toolpaths,
         "prism_toolpath",
         "**Prism Carving** runs a V-bit round each shape deep enough to leave it standing as a \
-         raised, ridged bevel, like chiselled letters.",
+         raised, ridged bevel, like chiseled letters.",
     ),
     tool(
         "surfacing_toolpath",
@@ -396,7 +396,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Toolpaths,
         "merged_toolpath",
         "**Merge Visible Toolpaths** joins toolpaths that use the same bit into one, in whichever \
-         order leaves the least travelling between cuts.",
+         order leaves the least traveling between cuts.",
     ),
     tool(
         "array_copy_toolpath",
@@ -459,7 +459,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Toolpaths,
         "rotary_finishing_toolpath",
         "On a rotary job, **Rotary Finishing** keeps the bit on the model all the way round, and \
-         with **Off centre** the side of the ball cuts, not its slow tip, for a cleaner finish.",
+         with **Off center** the side of the ball cuts, not its slow tip, for a cleaner finish.",
     ),
     tool(
         "rotary_locked_angles_toolpath",
@@ -495,7 +495,7 @@ pub(super) const LATER: &[Tip] = &[
         "materials",
         Area::Cutting,
         "materials",
-        "In the preview, each toolpath cuts in the colour of the swatch beside it in the toolpath \
+        "In the preview, each toolpath cuts in the color of the swatch beside it in the toolpath \
          list, so you can see which toolpath cut what. **Toolpaths ▸ Preview Colors** sets how.",
     ),
     icon(
@@ -699,7 +699,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Program,
         "common/materials_appearance.png",
         "Find vectors and toolpaths hard to tell apart? **Edit ▸ Options ▸ Appearance** has \
-         color-blind friendly colours, or pick your own.",
+         color-blind friendly colors, or pick your own.",
         "colors_on_screen",
     ),
     icon(
@@ -714,7 +714,7 @@ pub(super) const LATER: &[Tip] = &[
         "edit",
         Area::Program,
         "common/edit.png",
-        "Hover over a greyed-out menu item or tool to see what it is waiting for, such as a \
+        "Hover over a grayed-out menu item or tool to see what it is waiting for, such as a \
          selection or a toolpath picked in the list.",
         "finding_help",
     ),
@@ -763,7 +763,7 @@ pub(super) const LATER: &[Tip] = &[
         Area::Program,
         "common/reset_undo.png",
         "Started dragging the wrong thing? Press **Esc** while still dragging, in the 2D or 3D \
-         view, and the drag is cancelled with nothing changed.",
+         view, and the drag is canceled with nothing changed.",
         "view_2d",
     ),
     icon(
@@ -778,7 +778,7 @@ pub(super) const LATER: &[Tip] = &[
         "size_wh",
         Area::Program,
         "diagrams/size_wh.svg",
-        "Number fields know units: in a millimetre job type `2*M` for two inches, and in an \
+        "Number fields know units: in a millimeter job type `2*M` for two inches, and in an \
          inch job `3'` for three feet or `6*I` for 6 mm.",
         "number_fields",
     ),

@@ -20,5 +20,5 @@ Rendered from free models shared on [printables.com](https://www.printables.com)
 Used by: every part of Cut Craft.
 
 The Rust standard library is licensed under the MIT License or the Apache License 2.0, at
-your choice. Its licence texts are at <https://github.com/rust-lang/rust>, in the files
+your choice. Its license texts are at <https://github.com/rust-lang/rust>, in the files
 `LICENSE-MIT` and `LICENSE-APACHE`.

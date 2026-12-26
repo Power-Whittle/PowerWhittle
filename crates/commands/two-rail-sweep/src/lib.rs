@@ -2,7 +2,7 @@
 //! between them all the way along. Select the two rails, then the cross-sections: one is
 //! used all the way; several are each placed where they were drawn along the first rail and
 //! the shape blends from one to the next. Add to All Rail Nodes ties the rails' nodes in
-//! pairs (corners meet corners), and closed rails can have the inner one's centre filled.
+//! pairs (corners meet corners), and closed rails can have the inner one's center filled.
 
 use powerwhittle_core::component::{Combine, Component};
 use powerwhittle_core::document::{Document, EntityId};
@@ -195,7 +195,7 @@ fn sweep(
     let cell = doc.job.model_cell();
     let area = one.bounds().union(two.bounds());
     let mut made = Component::from_fn(&p.name, p.combine, area, cell, |_| None);
-    // ponytail: dense samples splatted into the cells (max wins); a quad rasteriser if it is
+    // ponytail: dense samples splatted into the cells (max wins); a quad rasterizer if it is
     // ever slow
     let along = ((r1.walk.total.max(r2.walk.total) / (cell / 2.0)).ceil() as usize).max(2);
     let ends = |k: usize| {

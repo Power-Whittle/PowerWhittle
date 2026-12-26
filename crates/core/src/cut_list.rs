@@ -1,5 +1,5 @@
 //! The Cut List Optimizer's cut list, kept with the job: the pieces and the stock they come
-//! from, in millimetres like the rest of the document. The settings that are the same for
+//! from, in millimeters like the rest of the document. The settings that are the same for
 //! every job (kerf, bit, margins, cut preference) are the add-on's settings, kept with the
 //! options ([`CutSettings`]).
 //!
@@ -184,7 +184,7 @@ pub struct CutStock {
     /// the add-on.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub photo: Option<SheetPhoto>,
-    /// A slab's edge, trimmed, sheet millimetres from its corner (Y up): nothing is placed
+    /// A slab's edge, trimmed, sheet millimeters from its corner (Y up): nothing is placed
     /// outside it. Empty for a sheet.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub outline: Vec<[f64; 2]>,
@@ -379,7 +379,7 @@ fn make_presets() -> Vec<Preset> {
 }
 
 /// A length as a shop tape reads it, without its unit: `11 3/4` in inches (nearest 1/16),
-/// `298.5` in millimetres (to the tenth, no `.0`).
+/// `298.5` in millimeters (to the tenth, no `.0`).
 pub fn shop(mm: f64, units: crate::document::Units) -> String {
     match units {
         crate::document::Units::Mm => {

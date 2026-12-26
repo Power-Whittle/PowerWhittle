@@ -415,7 +415,7 @@ pub(super) fn put_listed(params: &mut Value, which: ToolList, at: ListSlot, tool
         ToolList::Rest => {
             if !params["rest"].is_object() {
                 params["rest"] = serde_json::to_value(powerwhittle_core::rest::Rest::default())
-                    .expect("rest settings serialise");
+                    .expect("rest settings serialize");
             }
             &mut params["rest"]["after"]
         }
@@ -433,7 +433,7 @@ pub(super) fn put_listed(params: &mut Value, which: ToolList, at: ListSlot, tool
 
 /// The form tool's name as the tool changer has it: `T3  name` when loaded in holder 3.
 /// How wide a bit's name may be in a form, in rows of the theme's interactive height: a
-/// name past it (a whole catalogue listing) is cut with "…" and shown whole on hover, so the
+/// name past it (a whole catalog listing) is cut with "…" and shown whole on hover, so the
 /// form never widens for it.
 pub(super) const BIT_NAME_ROWS: f32 = 14.0;
 
@@ -609,7 +609,7 @@ pub(super) fn tools_section(
     .inner
 }
 
-/// A length kept in millimetres as the form shows it: in `units`, to three places at most,
+/// A length kept in millimeters as the form shows it: in `units`, to three places at most,
 /// with its unit (`3.175 mm`, `0.125 in`).
 pub(super) fn shown_length(mm: f64, units: Units) -> String {
     format!("{} {}", trimmed(mm / units.per()), units.suffix())
@@ -883,7 +883,7 @@ pub(super) fn selector_section(
         match after {
             Some(selector) => {
                 params["selector"] =
-                    serde_json::to_value(&selector).expect("selector settings serialise");
+                    serde_json::to_value(&selector).expect("selector settings serialize");
             }
             None => {
                 if let Some(map) = params.as_object_mut() {
@@ -931,7 +931,7 @@ pub(super) fn locked_face_section(ui: &mut egui::Ui, params: &mut Value) {
     if after != before {
         match after {
             Some(face) => {
-                params[KEY] = serde_json::to_value(face).expect("a locked face serialises");
+                params[KEY] = serde_json::to_value(face).expect("a locked face serializes");
             }
             None => {
                 if let Some(map) = params.as_object_mut() {
@@ -996,7 +996,7 @@ pub(super) fn rest_section(
         }
     });
     if rest != before {
-        params["rest"] = serde_json::to_value(&rest).expect("rest settings serialise");
+        params["rest"] = serde_json::to_value(&rest).expect("rest settings serialize");
     }
     ask
 }

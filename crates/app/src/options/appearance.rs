@@ -1,4 +1,4 @@
-//! How PowerWhittle looks: themes, the canvas colours, its lines and the language.
+//! How PowerWhittle looks: themes, the canvas colors, its lines and the language.
 
 use super::{Deserialize, JsonSchema, Serialize, egui, rgb};
 
@@ -247,12 +247,12 @@ impl Appearance {
         ]
     }
 
-    /// The 2D view's colours for the dark theme, or for the light one.
+    /// The 2D view's colors for the dark theme, or for the light one.
     pub fn canvas(&self, dark: bool) -> &CanvasColours {
         if dark { &self.dark_2d } else { &self.light_2d }
     }
 
-    /// The colours the 2D view draws vectors, toolpaths and rapid moves in (vectors in the
+    /// The colors the 2D view draws vectors, toolpaths and rapid moves in (vectors in the
     /// 3D view too), for the dark theme or the light one, as [`Self::line_colors`] says.
     pub fn lines(&self, dark: bool) -> Lines {
         let (visuals, own) = if dark {
@@ -315,7 +315,7 @@ pub struct CanvasColours {
 }
 
 impl CanvasColours {
-    /// The light theme's: its own field colour for the sheet, a grey that stands out on it.
+    /// The light theme's: its own field color for the sheet, a gray that stands out on it.
     pub fn light() -> Self {
         Self::of(&egui::Visuals::light())
     }
@@ -325,7 +325,7 @@ impl CanvasColours {
         Self::of(&egui::Visuals::dark())
     }
 
-    /// The sheet in the theme's field colour, the grid as near it as stays easy to see.
+    /// The sheet in the theme's field color, the grid as near it as stays easy to see.
     pub(super) fn of(visuals: &egui::Visuals) -> Self {
         let sheet = rgb(visuals.widgets.inactive.bg_fill);
         let lines = Lines::standard(visuals);
@@ -339,7 +339,7 @@ impl CanvasColours {
     }
 }
 
-/// Which colours vectors, toolpaths and rapid moves are drawn in.
+/// Which colors vectors, toolpaths and rapid moves are drawn in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum LinePalette {
@@ -356,7 +356,7 @@ pub enum LinePalette {
     MyOwn,
 }
 
-/// The colours the views draw vectors, toolpaths and rapid moves in, `[r, g, b]`.
+/// The colors the views draw vectors, toolpaths and rapid moves in, `[r, g, b]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Lines {
     pub vector: [u8; 3],
@@ -365,7 +365,7 @@ pub struct Lines {
 }
 
 impl Lines {
-    /// The theme's own: text, warning and error colours, as the views always drew them.
+    /// The theme's own: text, warning and error colors, as the views always drew them.
     pub(super) fn standard(visuals: &egui::Visuals) -> Self {
         Self {
             vector: rgb(visuals.text_color()),
@@ -374,8 +374,8 @@ impl Lines {
         }
     }
 
-    /// From Okabe and Ito's colour-blind safe colours: vermillion toolpaths and reddish
-    /// purple rapids (one warm, one blue-ish to a red-green colour-blind eye) against black
+    /// From Okabe and Ito's color-blind safe colors: vermillion toolpaths and reddish
+    /// purple rapids (one warm, one blue-ish to a red-green color-blind eye) against black
     /// or white vectors, far apart in lightness so hue is not needed to tell them apart.
     /// Blue is left to the selection.
     pub(super) fn colour_blind(dark: bool) -> Self {
@@ -387,7 +387,7 @@ impl Lines {
     }
 }
 
-/// The colour the grid was before each theme had its own: the light theme's faint text,
+/// The color the grid was before each theme had its own: the light theme's faint text,
 /// all but hidden on the dark theme's sheet. Options saved with it drop it.
 pub(super) fn old_grid_color() -> [u8; 3] {
     rgb(egui::Visuals::light().weak_text_color())
@@ -426,7 +426,7 @@ pub(super) fn contrasting(under: [u8; 3], toward: [u8; 3]) -> [u8; 3] {
         })
 }
 
-/// WCAG's contrast ratio between two colours, from 1 (the same) to 21 (black on white).
+/// WCAG's contrast ratio between two colors, from 1 (the same) to 21 (black on white).
 pub(crate) fn contrast(a: [u8; 3], b: [u8; 3]) -> f64 {
     let luminance = |c: [u8; 3]| {
         let channel = |v: u8| {

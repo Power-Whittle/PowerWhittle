@@ -20,7 +20,7 @@ this is left: **0.1 mm** to start with.
 
 - **Raise it** (say to 0.3 mm) if the warnings are about bits of wood too small to matter,
   or that sanding will take off.
-- **Lower it** for fine detail where every tenth of a millimetre shows.
+- **Lower it** for fine detail where every tenth of a millimeter shows.
 
 It goes from 0 to 10 mm. Material a later toolpath cleans up (a smaller bit's finishing
 pass after it) is never warned about.
@@ -66,5 +66,5 @@ runs it without asking from then on, until its code changes (see
 way.
 
 **Forget These Answers** makes every one of them ask again before it next runs. It happens
-straight away: you don't need to press Apply. The button is greyed out while there is
+straight away: you don't need to press Apply. The button is grayed out while there is
 nothing to forget.

@@ -52,7 +52,7 @@ fn a_horizontal_line_stays_level_until_freed() {
     let mut h = History::default();
     let c = Constraint::horizontal(&doc.vectors[&l], l, 0).unwrap();
     add(&mut doc, &mut h, c);
-    assert!(near(end(&doc, l), p(10.0, 0.0)), "levelled at once");
+    assert!(near(end(&doc, l), p(10.0, 0.0)), "leveled at once");
     // its start moved up: the end follows level
     replace(&mut doc, &mut h, l, line(p(0.0, 5.0), p(10.0, 0.0)));
     assert!(near(end(&doc, l), p(10.0, 5.0)), "{:?}", end(&doc, l));

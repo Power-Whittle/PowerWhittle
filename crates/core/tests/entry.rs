@@ -9,7 +9,7 @@ use powerwhittle_core::toolpath::{Move, MoveKind};
 
 const SAFE: f64 = 5.0;
 
-/// A 40 mm square, anticlockwise.
+/// A 40 mm square, counterclockwise.
 fn square() -> Vec<Point> {
     [(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (0.0, 40.0)]
         .map(|(x, y)| Point::new(x, y))
@@ -155,7 +155,7 @@ fn a_straight_lead_comes_in_from_the_side_asked_at_the_angle() {
             overcut: 2.0,
             ..Leads::default()
         },
-        side: -1.0, // right of travel: outside an anticlockwise square
+        side: -1.0, // right of travel: outside an counterclockwise square
         ..Entry::default()
     };
     let moves = path_moves(&square(), true, &[-3.0], 0.0, SAFE, &entry);
@@ -195,9 +195,9 @@ fn a_circular_lead_meets_the_path_along_it() {
         .iter()
         .position(|m| m.kind == MoveKind::Plunge)
         .unwrap();
-    // a quarter circle centred 5 mm outside the start: it starts 5 mm behind and out
+    // a quarter circle centered 5 mm outside the start: it starts 5 mm behind and out
     assert!(moves[plunge].to.truncate().distance(Point::new(-5.0, -5.0)) < 1e-6);
-    // every point of the arc is 5 mm from its centre, and the last step runs along +x
+    // every point of the arc is 5 mm from its center, and the last step runs along +x
     let centre = Point::new(0.0, -5.0);
     let arc: Vec<Point> = moves[plunge..=plunge + 16]
         .iter()
@@ -267,7 +267,7 @@ fn flat_tabs_lift_over_length_and_diameter_only_on_passes_below_them() {
 
 #[test]
 fn ramped_tabs_leave_their_full_size_with_sloped_ends() {
-    // 4 mm long, 2 mm thick, 45° ramps, 6 mm bit: the bit's centre is at the tab's top from
+    // 4 mm long, 2 mm thick, 45° ramps, 6 mm bit: the bit's center is at the tab's top from
     // x = 15 to 25 (the length and the bit, as a 2D tab) and slopes 2 mm out each side
     let moves = tabbed(Tabs::Ramped);
     let bottom_side: Vec<&Move> = moves
@@ -407,7 +407,7 @@ fn add_tabs_spreads_them_on_the_path_to_move_by_hand_after() {
     }
 }
 
-/// Twice the area inside the cutting moves at depth `z`: positive anticlockwise.
+/// Twice the area inside the cutting moves at depth `z`: positive counterclockwise.
 fn winding_at(moves: &[Move], z: f64) -> f64 {
     let ring: Vec<Point> = moves
         .iter()
@@ -441,7 +441,7 @@ fn both_directions_take_turns_and_keep_the_tabs_in_place() {
     let turns: Vec<f64> = depths.iter().map(|&z| winding_at(&moves, z)).collect();
     assert!(
         turns[0] > 0.0 && turns[1] < 0.0 && turns[2] > 0.0,
-        "anticlockwise, back, anticlockwise: {turns:?}"
+        "counterclockwise, back, counterclockwise: {turns:?}"
     );
     // each pass rises over the same tabs: the places it is up on a tab, by pass
     #[expect(

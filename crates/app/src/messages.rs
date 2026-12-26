@@ -64,7 +64,7 @@ pub fn not_a_machine_package(path: &Path) -> String {
 pub fn cannot_keep_words(path: &Path, e: &Error) -> String {
     log::warn!("cannot keep the words in {}: {e}", path.display());
     format!(
-        "The word is checked as spelt right until PowerWhittle closes, but could not be kept in \
+        "The word is checked as spelled right until PowerWhittle closes, but could not be kept in \
          {}: {}. Check that folder can be written to.",
         path.display(),
         reason(e)

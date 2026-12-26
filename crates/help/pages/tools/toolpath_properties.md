@@ -3,8 +3,8 @@ reviewed: 2026-12-01
 see-also: toolpath_summary, duplicate_toolpath, tool_database
 ---
 
-A toolpath's name, whether it is shown, and its colour in the preview are changed from the
-Toolpath List: right-click ▸ **Rename**, the tick before it, and its coloured square.
+A toolpath's name, whether it is shown, and its color in the preview are changed from the
+Toolpath List: right-click ▸ **Rename**, the tick before it, and its colored square.
 
 ## Steps
 
@@ -16,15 +16,15 @@ Toolpath List: right-click ▸ **Rename**, the tick before it, and its coloured 
 
    ![Step 2](pictures/toolpath_properties/step-2.png)
 
-3. The tick before a toolpath shows or hides it. Its coloured square, shown when the material's Machined Area Color is Toolpath Color, sets its colour.
+3. The tick before a toolpath shows or hides it. Its colored square, shown when the material's Machined Area Color is Toolpath Color, sets its color.
 
    ![Step 3](pictures/toolpath_properties/step-3.png)
 
 ## Good to know
 
 - **Preview Color: No Fill** on the right-click menu shows its areas in the material's own
-  colour.
-- The coloured square shows only when the material's **Machined Area Color** is **Toolpath
+  color.
+- The colored square shows only when the material's **Machined Area Color** is **Toolpath
   Color**.
 - Hidden (unticked) toolpaths are not drawn, and **Preview Visible** and **Save Toolpaths**
   (shown ones) leave them out. **Preview All** still previews them, and saving the selected

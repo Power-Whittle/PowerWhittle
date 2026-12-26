@@ -9,7 +9,7 @@ use powerwhittle_core::geometry::{Point, Rect};
 use powerwhittle_core::snap::{Snap, SnapKind};
 
 /// How a rotary job's sheet wraps: where it is, which way is round, one turn's length and
-/// how far the bands reach past each seam, all in job millimetres.
+/// how far the bands reach past each seam, all in job millimeters.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wrap {
     sheet: Rect,
@@ -45,7 +45,7 @@ impl Wrap {
         self.round == 1
     }
 
-    /// `d` millimetres the way round.
+    /// `d` millimeters the way round.
     fn round_by(&self, d: f64) -> Point {
         let mut p = Point::ZERO;
         p[self.round] = d;

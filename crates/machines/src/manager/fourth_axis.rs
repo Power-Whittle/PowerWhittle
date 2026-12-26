@@ -1,5 +1,5 @@
 //! Machine Configuration's Fourth axis: None, Rotary (A) or Knife (C), one at most; both
-//! greyed out on standard GRBL with a "Why greyed out?" link; and the knife axis's own setup:
+//! grayed out on standard GRBL with a "Why grayed out?" link; and the knife axis's own setup:
 //! which way the blade faces at C=0 (picked on a picture), which way C turns, and when it
 //! unwinds.
 
@@ -7,7 +7,7 @@ use super::{Library, Machine, Number, egui};
 use crate::machine::{FourthAxis, NO_A_AXIS, NO_KNIFE_AXIS};
 use powerwhittle_bug_report::hint::HoverHint;
 
-/// Whether the "Why greyed out?" text is showing, kept in egui's memory.
+/// Whether the "Why grayed out?" text is showing, kept in egui's memory.
 fn why_id() -> egui::Id {
     egui::Id::unique("machine_fourth_axis_why")
 }
@@ -48,7 +48,7 @@ pub(super) fn choice(ui: &mut egui::Ui, machine: &mut Machine, library: &Library
             ));
         if !can {
             let why = ui
-                .link(powerwhittle_i18n::t!("Why greyed out?"))
+                .link(powerwhittle_i18n::t!("Why grayed out?"))
                 .on_hover_hint(powerwhittle_i18n::t!(NO_KNIFE_AXIS));
             if why.clicked() {
                 let showing = ui.data(|d| d.get_temp::<bool>(why_id()).unwrap_or(false));
@@ -76,7 +76,7 @@ fn pick(ui: &egui::Ui, machine: &mut Machine, library: &Library, axis: FourthAxi
     }
 }
 
-/// Below the details grid (so they wrap to the window): why the 4th axis is greyed out when
+/// Below the details grid (so they wrap to the window): why the 4th axis is grayed out when
 /// asked, and a warning for a 4th axis picked before that the firmware can't drive, with a
 /// link to the Firmware choice (`find_firmware`).
 pub(super) fn notes(ui: &mut egui::Ui, machine: &Machine, find_firmware: &mut bool) {
@@ -146,7 +146,7 @@ pub(super) fn knife(ui: &mut egui::Ui, machine: &mut Machine) {
                                 .name("Blade at C0 faces"),
                         )
                         .on_hover_hint(powerwhittle_i18n::t!(
-                            "Degrees anticlockwise from +X (right): 0 right, 90 back (+Y), \
+                            "Degrees counterclockwise from +X (right): 0 right, 90 back (+Y), \
                              180 left, 270 front. Use the arrows, or type it for a blade set at \
                              an angle"
                         ));
@@ -156,7 +156,7 @@ pub(super) fn knife(ui: &mut egui::Ui, machine: &mut Machine) {
                     ui.radio_value(
                         &mut axis.reverse,
                         false,
-                        powerwhittle_i18n::t!("Anticlockwise (seen from above)"),
+                        powerwhittle_i18n::t!("Counterclockwise (seen from above)"),
                     );
                     ui.radio_value(
                         &mut axis.reverse,
@@ -196,7 +196,7 @@ fn unwind(ui: &mut egui::Ui, turns: &mut u32) {
     });
 }
 
-/// Which way `degrees` (anticlockwise from +X) points, in words.
+/// Which way `degrees` (counterclockwise from +X) points, in words.
 fn facing(degrees: f64) -> String {
     let d = degrees.rem_euclid(360.0);
     let named = [
@@ -225,7 +225,7 @@ fn picture(ui: &mut egui::Ui, blade_zero: &mut f64, reverse: bool) {
     let accent = ui.visuals().selection.bg_fill;
     let ring = size * 0.2;
     painter.circle_stroke(centre, ring, egui::Stroke::new(1.0, faint));
-    // the blade: a narrow triangle from the centre, its point along the facing
+    // the blade: a narrow triangle from the center, its point along the facing
     let angle = blade_zero.to_radians() as f32;
     let along = egui::vec2(angle.cos(), -angle.sin());
     let across = egui::vec2(-along.y, along.x);

@@ -30,7 +30,7 @@ pub enum Axis {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum FileUnits {
-    /// The file was drawn in millimetres
+    /// The file was drawn in millimeters
     #[default]
     Mm,
     /// The file was drawn in inches
@@ -584,7 +584,7 @@ mod tests {
         };
         let plain = segmented("faces", &p(vec![]));
         let size = named(&plain, "2").extent().size();
-        assert!((size.y - 10.0).abs() < 1.0, "lying as modelled: {size:?}");
+        assert!((size.y - 10.0).abs() < 1.0, "lying as modeled: {size:?}");
         let front = segmented(
             "faces-front",
             &p(vec![Placement {

@@ -2,7 +2,7 @@
 //! from the center, Draw Circle from the center or across from an edge. **Draw from** at the
 //! top of the shape's form picks the way, and the shape's button opens the way picked last
 //! (Matthew, 2026-11-24). Options ▸ General ▸ *Other ways to draw a shape* set to *As
-//! buttons* gives each way its button back, as before. Find Tool, menus, favourites and help name
+//! buttons* gives each way its button back, as before. Find Tool, menus, favorites and help name
 //! every way either way, so none is lost ([`crate::flyout::WAYS`]).
 
 use super::{CutCraftApp, HoverHint, egui};

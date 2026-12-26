@@ -144,7 +144,7 @@ impl Draft {
         }))
     }
 
-    /// Where the values typed place the next point, `unit` millimetres to a typed unit and
+    /// Where the values typed place the next point, `unit` millimeters to a typed unit and
     /// `toward` the pointer: `length` along the pointer's direction from the last point,
     /// `x,y`, or `angle A length L` (degrees from the last point).
     pub fn typed_point(&self, unit: f64, toward: Point) -> Option<Point> {

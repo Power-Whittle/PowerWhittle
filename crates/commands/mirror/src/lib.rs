@@ -1,4 +1,4 @@
-//! Mirror (Mirror Selected Objects): flips the selection in place, about the job's centre,
+//! Mirror (Mirror Selected Objects): flips the selection in place, about the job's center,
 //! or beside itself (to the left, right, top or bottom), or about the line between the ends
 //! of the vector picked last; or leaves the selection and adds mirrored copies.
 
@@ -28,10 +28,11 @@ pub enum Flip {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum About {
-    /// Flipped in place, about the selection's own centre
+    /// Flipped in place, about the selection's own center
     #[default]
     Selection,
-    /// About the job's centre lines
+    /// About the job's center lines
+    #[schemars(title = "Job center")]
     JobCentre,
     /// Beside the selection, to the left: about its left edge
     Left,

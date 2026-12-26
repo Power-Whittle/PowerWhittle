@@ -1016,7 +1016,7 @@ pub fn toolpath_template(doc: &Document, ids: &[powerwhittle_core::document::Ent
             t
         })
         .collect();
-    serde_json::to_vec_pretty(&toolpaths).expect("toolpaths serialise")
+    serde_json::to_vec_pretty(&toolpaths).expect("toolpaths serialize")
 }
 
 /// The key a template keeps each toolpath's id under, in its settings.
@@ -1152,7 +1152,7 @@ pub fn form_settings(id: &str, label: &str, params: &serde_json::Value) -> Vec<u
     serde_json::to_vec_pretty(
         &serde_json::json!({ "form": id, "label": label, "settings": params }),
     )
-    .expect("settings serialise")
+    .expect("settings serialize")
 }
 
 /// A settings file's values put into the form `id`'s `params`: only the settings the form

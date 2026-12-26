@@ -277,10 +277,10 @@ fn not_enough_power_lowers_the_depth_per_pass_and_keeps_the_feed() {
         rated_rpm: 30000.0,
         ..SPINDLE
     };
-    let mut metal = wood("Aluminium", 600.0);
+    let mut metal = wood("Aluminum", 600.0);
     metal.energy = 0.7;
     metal.chip_factor = 0.5;
-    let r = run(&bit(), &one("Aluminium"), weak, &[metal]);
+    let r = run(&bit(), &one("Aluminum"), weak, &[metal]);
     let rpm = 12.0 * 600.0 / (std::f64::consts::PI * 0.25);
     let feed = rpm * 2.0 * 0.05;
     assert_close!(r.feed, feed);
@@ -431,11 +431,11 @@ fn a_bit_s_band_is_for_wood_and_moves_with_each_material_s_chip_factor() {
     };
     let aluminium = MaterialCut {
         chip_factor: 0.35,
-        ..wood("Aluminium", 400.0)
+        ..wood("Aluminum", 400.0)
     };
     let r = run(
         &open,
-        &one("Aluminium"),
+        &one("Aluminum"),
         SPINDLE,
         std::slice::from_ref(&aluminium),
     );
@@ -446,7 +446,7 @@ fn a_bit_s_band_is_for_wood_and_moves_with_each_material_s_chip_factor() {
     );
     assert_close!(r.workings.as_ref().unwrap().chip, 0.1 * 0.35);
     // a band of its own is for wood too: 0.05 to 0.2 becomes 0.0175 to 0.07
-    let r = run(&bit(), &one("Aluminium"), SPINDLE, &[aluminium]);
+    let r = run(&bit(), &one("Aluminum"), SPINDLE, &[aluminium]);
     assert!(
         !r.limits.contains(&Limit::ChipRaisedToMin),
         "{:?}",

@@ -522,7 +522,7 @@ fn a_dxf_without_units_asks_which_with_the_guess_picked_then_zooms_to_it() {
             .is_some()
     );
     assert!(
-        h.text_at("Millimetres: 6.0 mm by 6.0 mm (too small to see)")
+        h.text_at("Millimeters: 6.0 mm by 6.0 mm (too small to see)")
             .is_some()
     );
     let camera = h.zoom_2d_scale();
@@ -655,7 +655,7 @@ fn answering_dont_save_keeps_the_job_unsaved_until_something_replaces_it() {
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 20.0, 20.0);
     assert!(h.has_unsaved_changes());
-    // No at "Save changes?", then the file picker cancelled (or the file would not open):
+    // No at "Save changes?", then the file picker canceled (or the file would not open):
     // the job is still there and still unsaved, so it is asked about again and kept safe
     assert!(h.discard_answered(&rfd::MessageDialogResult::No));
     assert!(
@@ -1070,7 +1070,7 @@ fn a_gadgets_section_shows_in_every_layout_once_something_is_installed() {
     h.show_ribbon_tab("Gadgets");
     h.frame(vec![]);
     assert_eq!(h.ribbon_tab(), RIBBON_TABS[0]);
-    // the Rail: a last button, after Favourites, opening their list
+    // the Rail: a last button, after Favorites, opening their list
     let mut h = harness(WindowLayout::Rail, true);
     assert!(h.text_at("Relief from Photo").is_none(), "no list open");
     h.open_rail_gadgets();

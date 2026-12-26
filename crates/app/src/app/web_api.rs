@@ -290,7 +290,7 @@ impl CutCraftApp {
     }
 
     /// `GET actions`: every menu item and tool button, by id and name, each with whether it
-    /// can be used now (a greyed-out item cannot).
+    /// can be used now (a grayed-out item cannot).
     fn web_actions(&self) -> Value {
         let mut seen = BTreeSet::new();
         let mut list = vec![];
@@ -335,7 +335,7 @@ impl CutCraftApp {
         }
         if !self.available(action) {
             return Err(ApiError::refused(format!(
-                "{} cannot be used now (it is greyed out in the window).",
+                "{} cannot be used now (it is grayed out in the window).",
                 self.tool_label(action)
             )));
         }

@@ -8,7 +8,7 @@ use powerwhittle_core::testing::{document_with, square, two_sheets};
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
 use powerwhittle_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
 
-/// Test strategy, a toolpath: one plunge at the centre of each selected vector.
+/// Test strategy, a toolpath: one plunge at the center of each selected vector.
 struct Centres;
 
 impl Command for Centres {
@@ -17,7 +17,7 @@ impl Command for Centres {
 
     fn meta() -> Meta {
         Meta {
-            label: "Centres",
+            label: "Centers",
             group: "Toolpath Operations",
             icon: "",
             shortcut: "",
@@ -40,7 +40,7 @@ impl Command for Centres {
         let mut c = Change::builder(doc);
         c.add_toolpath(made_by::<Self>(
             p,
-            "Centres".into(),
+            "Centers".into(),
             Tool::default(),
             ids,
             moves.collect(),

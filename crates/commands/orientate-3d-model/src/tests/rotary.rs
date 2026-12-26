@@ -117,7 +117,7 @@ fn a_full_model_previews_turned_round_the_axis_as_it_is_wrapped() {
     assert!((out - 15.0).abs() < 0.1, "{out}");
     let (_, highest) = k.height_range().unwrap();
     assert!((highest - out).abs() < 0.5, "{highest} against {out}");
-    // 75 long (1.5 times), centred along the 100 mm job
+    // 75 long (1.5 times), centered along the 100 mm job
     let job = doc.job.area();
     let along = |f: fn(f64, f64) -> f64, from| corners().map(|v| v.x).fold(from, f);
     let (first, last) = (
@@ -143,7 +143,7 @@ fn a_full_model_on_a_rotary_job_is_kept_as_it_really_is_round_the_axis() {
     let (doc, k) = import("kept", &faces, &p);
     let solid = k.solid_triangles();
     assert_eq!(solid.len(), faces.len(), "every triangle kept");
-    // what the 3D view shows turned round the axis, to the micrometre
+    // what the 3D view shows turned round the axis, to the micrometer
     let shown = preview(
         &rotary_job(),
         &Params {
@@ -366,7 +366,7 @@ fn a_file_saved_again_within_the_clock_tick_is_read_again() {
 }
 
 /// `cargo test -p cmd-orientate-3d-model -- --ignored --nocapture big_model`: how long
-/// a two-million-face model takes to place, rasterise and judge.
+/// a two-million-face model takes to place, rasterize and judge.
 #[test]
 #[ignore = "timing, by hand"]
 #[expect(clippy::cast_precision_loss, reason = "a test grid")]

@@ -50,7 +50,7 @@ or the day's limit reached); **5xx** try later. No CORS, no cookies.
 
 `POST /v1/bug` takes Report a Bug's reports from anyone, GitHub account or not. It puts the
 pictures in `BUG_PICTURE_REPO` (a public repository of their own, so the token never touches
-code) and opens the issue in `BUG_REPO`, labelled `bug`, with the `BUG_PICTURE_TOKEN` and `BUG_TOKEN` secrets.
+code) and opens the issue in `BUG_REPO`, labeled `bug`, with the `BUG_PICTURE_TOKEN` and `BUG_TOKEN` secrets.
 Nothing of a bug report is kept here but a count per network hash, for the caps.
 
 | Field | Rule |

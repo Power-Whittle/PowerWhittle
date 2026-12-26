@@ -186,7 +186,7 @@ impl CutCraftApp {
             };
             let params = serde_json::to_value(params).expect("params serialize");
             if self.apply("reorder_component", &params).is_ok() {
-                // the moved component took its neighbour's id; keep it picked
+                // the moved component took its neighbor's id; keep it picked
                 self.doc.selected_components = [to].into();
             }
         }

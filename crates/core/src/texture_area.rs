@@ -161,7 +161,7 @@ pub fn tiled(
 /// `area` (a texture area component) tiled again over its own box, inside its clip rings
 /// when it has them, its tiles the same size, as the texture areas keep their tiles when
 /// resized. None when it is no texture area or its seed is gone; the result keeps its name,
-/// combine, level, group, visibility, shaping and colour.
+/// combine, level, group, visibility, shaping and color.
 #[must_use]
 pub fn retiled(
     area: &Component,

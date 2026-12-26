@@ -159,7 +159,7 @@ impl Harness {
             .expect("the 2D view was drawn")
     }
 
-    /// How many screen points a millimetre is in the 2D view.
+    /// How many screen points a millimeter is in the 2D view.
     pub(in super::super) fn zoom_2d(&self) -> f32 {
         self.app
             .views_drawn

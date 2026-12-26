@@ -1,8 +1,8 @@
-//! Favourites as a bar: the first of the bars, always there (it can be renamed but never
-//! deleted), holding the favourite tools and groups of both pages, Create/Edit ones first.
+//! Favorites as a bar: the first of the bars, always there (it can be renamed but never
+//! deleted), holding the favorite tools and groups of both pages, Create/Edit ones first.
 //! It sits wherever its grip puts it like any bar; attached to the layout it shows as it
-//! always has (the Ribbon and Canvas Favourites tab, the Rail's ★, Classic's Show
-//! Favourites).
+//! always has (the Ribbon and Canvas Favorites tab, the Rail's ★, Classic's Show
+//! Favorites).
 
 use super::bars::{Bar, Room};
 use super::custom_toolbars::{FAVOURITES, FAVOURITES_BAR, Strip};
@@ -13,11 +13,11 @@ use crate::pages::Page;
 use crate::tool_model::Place as MenuPlace;
 use powerwhittle_i18n::tr;
 
-/// A whole group as Favourites keep it, among the tools' ids.
+/// A whole group as Favorites keep it, among the tools' ids.
 const GROUP: &str = "group:";
 
 impl CutCraftApp {
-    /// What Favourites is called: what it was renamed to, or Favourites.
+    /// What Favorites is called: what it was renamed to, or Favorites.
     pub(super) fn favourites_name(&self) -> String {
         self.options
             .favourites
@@ -26,13 +26,13 @@ impl CutCraftApp {
             .unwrap_or_else(|| tr!("bars-favourites"))
     }
 
-    /// Whether Favourites is attached to the layout (its tab, the Rail's ★) rather than a
+    /// Whether Favorites is attached to the layout (its tab, the Rail's ★) rather than a
     /// bar of its own.
     pub(super) fn favourites_in_layout(&self) -> bool {
         self.options.favourites.bar == Place::Layout
     }
 
-    /// Favourites' tools and groups in order, Create/Edit ones first; any this machine or
+    /// Favorites' tools and groups in order, Create/Edit ones first; any this machine or
     /// this version no longer has are left out.
     pub(super) fn favourite_items(&self) -> Vec<Item> {
         let model = self.tool_model();
@@ -57,14 +57,14 @@ impl CutCraftApp {
         items
     }
 
-    /// The page a group's favourite is kept with: its first tool's.
+    /// The page a group's favorite is kept with: its first tool's.
     fn group_page(&self, name: &str) -> Option<Page> {
         let group = self.group_named(name)?;
         let first = group.tools.first()?;
         Some(self.tool_model().kind_of(first))
     }
 
-    /// A group's Add to (or Remove from) Favourites.
+    /// A group's Add to (or Remove from) Favorites.
     pub(super) fn group_favourite_item(&self, name: &str) -> Option<gui::MenuItem> {
         let page = self.group_page(name)?;
         let key = format!("{GROUP}{name}");
@@ -76,7 +76,7 @@ impl CutCraftApp {
         })
     }
 
-    /// What a right-click on an item of the Favourites bar offers: take it off, move it
+    /// What a right-click on an item of the Favorites bar offers: take it off, move it
     /// along, and add it to your toolbars.
     pub(super) fn favourite_item_menu(&self, item: &Item) -> Vec<gui::MenuItem> {
         let menu = match item {
@@ -102,7 +102,7 @@ impl CutCraftApp {
         self.with_toolbar_menu(menu, item)
     }
 
-    /// Favourites renamed to `name` (back to Favourites when it is that again, or empty).
+    /// Favorites renamed to `name` (back to Favorites when it is that again, or empty).
     pub(super) fn rename_favourites(&mut self, name: &str) {
         let name = name.trim();
         self.options.favourites.name =
@@ -110,7 +110,7 @@ impl CutCraftApp {
         self.save_options();
     }
 
-    /// The Favourites bar's grip menu: where it sits, then Rename (never Delete).
+    /// The Favorites bar's grip menu: where it sits, then Rename (never Delete).
     pub(super) fn favourites_menu(&self) -> Vec<gui::MenuItem> {
         let mut menu = bars::menu(
             &self.options.favourites.bar,
@@ -125,15 +125,15 @@ impl CutCraftApp {
         menu
     }
 
-    /// A right-click on Favourites' tab or ★ in the layout: its grip's menu.
+    /// A right-click on Favorites' tab or ★ in the layout: its grip's menu.
     pub(super) fn favourites_tab_menu(&mut self, response: &egui::Response) {
         if let Some(action) = self.popup(response, || self.favourites_menu()) {
             self.toolbars.pending = Some(action);
         }
     }
 
-    /// The Favourites bar when it is snapped (no `start`) or floating (from `start`). How
-    /// many floating bars it drew (so the next starts under it). With no favourites it is
+    /// The Favorites bar when it is snapped (no `start`) or floating (from `start`). How
+    /// many floating bars it drew (so the next starts under it). With no favorites it is
     /// not shown at all, and takes no room, until the first is added.
     pub(super) fn placed_favourites(
         &mut self,
@@ -176,7 +176,7 @@ impl CutCraftApp {
     }
 }
 
-/// The id of the Favourites bar while it is snapped or floating.
+/// The id of the Favorites bar while it is snapped or floating.
 pub(super) fn favourites_bar_id() -> egui::Id {
     egui::Id::unique("favourites_bar")
 }

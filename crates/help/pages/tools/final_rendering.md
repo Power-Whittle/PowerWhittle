@@ -42,8 +42,8 @@ To turn the job in the window, **drag** the picture; **roll the wheel** over it 
 - **Stop** (while a picture is being made) stops it and keeps the best picture so far. The
   window marks it *not finished*; press **Save PNG…** again for a clean one.
 - **Material**: the job's own (the one picked in Job Setup), a wood, MDF, foam, plastic or
-  metal. A job with a colour of its own is drawn plain in that colour.
-- **Finish** (wood only): **Raw** is bare wood, pale and dry. **Oil** deepens the colour with
+  metal. A job with a color of its own is drawn plain in that color.
+- **Finish** (wood only): **Raw** is bare wood, pale and dry. **Oil** deepens the color with
   a soft sheen. **Satin** (the default) is a varnish with a gentle shine.
 - **Light**: **Workshop** is one lamp to the side with clear shadows. **Soft daylight** is
   a big high window, gentle and even. **Raking light** skims low across the surface: long
@@ -52,9 +52,9 @@ To turn the job in the window, **drag** the picture; **roll the wheel** over it 
   edge is at the bottom), and nearer the edge is lower in the sky, with longer shadows. The
   picture is drawn quickly while you drag, then cleaned up when you let go. **Reset** puts
   the light back where the light setting has it.
-- **Background**: a **Gradient** of two colours, one **Plain** colour, or **Transparent**:
+- **Background**: a **Gradient** of two colors, one **Plain** color, or **Transparent**:
   the PNG is see-through round the piece, to lay over a photo or a web page. The window shows
-  a grey chequer where it is see-through.
+  a gray checker where it is see-through.
 - **Picture size**: 1920 × 1080 (a screen or a video), 3840 × 2160 (a big screen or
   print), 1080 × 1080 (listings and posts), or **Custom**, from 16 to 8192 pixels each way.
 

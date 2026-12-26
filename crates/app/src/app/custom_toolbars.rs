@@ -21,16 +21,16 @@ pub(super) const PALETTE: &str = "palette:";
 /// The Canvas toolpaths bar's actions, after [`toolbars::ACTION`], as [`PALETTE`]'s.
 pub(super) const TOOLPATHS_BAR: &str = "toolpaths_bar:";
 
-/// The Favourites bar's actions, after [`toolbars::ACTION`]: then what to do to where it
+/// The Favorites bar's actions, after [`toolbars::ACTION`]: then what to do to where it
 /// sits ([`bars::apply`]).
 pub(super) const FAVOURITES: &str = "favourites:";
 
-/// Favourites, where a toolbar's index is wanted (an open group's list, the name being
+/// Favorites, where a toolbar's index is wanted (an open group's list, the name being
 /// typed): never one of your own toolbars'.
 pub(super) const FAVOURITES_BAR: usize = usize::MAX;
 
-/// The built-in tab Favourites has while attached to the layout.
-pub(super) const FAVOURITES_TAB: &str = "Favourites";
+/// The built-in tab Favorites has while attached to the layout.
+pub(super) const FAVOURITES_TAB: &str = "Favorites";
 
 /// The header tabs that swap the Ribbon's tool groups; the Canvas has a bar for each kind
 /// of tool instead, so its header leaves them out.
@@ -99,7 +99,7 @@ impl CutCraftApp {
         menu
     }
 
-    /// A group's right-click menu: Add to Favourites, then Add to each toolbar, for the
+    /// A group's right-click menu: Add to Favorites, then Add to each toolbar, for the
     /// whole group.
     pub(super) fn group_menu(&self, name: &str) -> Vec<gui::MenuItem> {
         let favourite = self.group_favourite_item(name).into_iter().collect();
@@ -158,7 +158,7 @@ impl CutCraftApp {
         if self.toolbars.ribbon.is_some_and(|n| !docked.contains(&n)) {
             self.toolbars.ribbon = None;
         }
-        // Favourites has a tab only while it is attached to the layout
+        // Favorites has a tab only while it is attached to the layout
         let favourites = self.favourites_in_layout();
         if !favourites && RIBBON_TABS[self.ribbon_tab] == FAVOURITES_TAB {
             self.ribbon_tab = 0;
@@ -203,13 +203,13 @@ impl CutCraftApp {
         clicked
     }
 
-    /// Closes the list a Canvas header tab opened (Favourites, Gadgets, a toolbar of your
+    /// Closes the list a Canvas header tab opened (Favorites, Gadgets, a toolbar of your
     /// own): the first tab, Design, opens none there.
     pub(super) fn close_header_list(&mut self) {
         (self.ribbon_tab, self.toolbars.ribbon) = (0, None);
     }
 
-    /// The Rail's buttons for the toolbars of your own, one each after Favourites: its
+    /// The Rail's buttons for the toolbars of your own, one each after Favorites: its
     /// first item's icon, or as much of its name as fits.
     pub(super) fn rail_toolbar_buttons(&mut self, ui: &mut egui::Ui, edge: f32) {
         for n in self.docked_toolbars() {
@@ -438,7 +438,7 @@ impl CutCraftApp {
                     action = action.or(menu);
                 }
             }
-            // Favourites move along by their menus
+            // Favorites move along by their menus
             if !favourites {
                 action = action.or_else(|| Self::drag_along(ui, response, n, at, strip));
             }
@@ -673,7 +673,7 @@ impl CutCraftApp {
     ) {
         let home = self.bar_home();
         let step = super::favourites_bar::bar_step(ui);
-        // Favourites first, as the first of the bars
+        // Favorites first, as the first of the bars
         let mut floating = self.placed_favourites(ui, room, start);
         for n in 0..self.options.toolbars.len() {
             let Some(toolbar) = self.options.toolbars.get(n) else {

@@ -7,7 +7,7 @@ icon: snapping/grid_snapping_on.png
 # Snapping
 
 When you draw or drag a point near something worth lining up with, PowerWhittle pulls the
-point onto it: the end of a line, the middle of a line, the centre of a circle, a corner of
+point onto it: the end of a line, the middle of a line, the center of a circle, a corner of
 the material, a [guide line](help:guide_lines) or the grid. That pull is **snapping**. It
 makes shapes meet exactly, with no tiny gaps that spoil a toolpath.
 
@@ -63,7 +63,7 @@ distance past the end. A snap that would clash with a point already kept still p
 point but doesn't keep it; the status bar says why.
 
 Stretch a circle into an ellipse (a corner dragged without Shift) and the points tied to
-its centre or its quarter points stay tied, to the ellipse's middle and ends. Points along
+its center or its quarter points stay tied, to the ellipse's middle and ends. Points along
 its edge, touching it, or tied to be as big round as it are let go, since an ellipse has no
 one radius. Hold **Shift** while you drag to keep it a circle.
 
@@ -78,9 +78,9 @@ At the top right of the 2D view:
 - **Snaps** ▾ is the **snap bar**: click it for a tick box for each snap above and one for
   **Auto Constrain**. Tick and untick as many as you like; the list stays open until you
   click elsewhere. These are the same settings as in Snapping Options, used straight away.
-  The snaps on shapes are greyed while Geometry Snapping is off.
+  The snaps on shapes are grayed while Geometry Snapping is off.
 - **Constraints** ▾, left of the snap bar, puts a rule on the selected shapes: keep a line
-  level or upright, two lines parallel or the same length, two circles on one centre or the
+  level or upright, two lines parallel or the same length, two circles on one center or the
   same size, or a shape where it is. The right-click menu has the same rules under
   **Constraints**. See [Constraints](help:constraints).
 - **Geometry Snapping** (points on your shapes), **Smart Snapping** (lining up across or up

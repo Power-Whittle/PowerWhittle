@@ -1,6 +1,6 @@
 //! Snapping: points the pointer jumps to while drawing or moving nodes. Snapping
-//! Options (F4) choose them: geometry (span ends and middles, arc centres, object centres),
-//! the job's centre and corners, and a grid. Smart snapping lines the pointer up with those
+//! Options (F4) choose them: geometry (span ends and middles, arc centers, object centers),
+//! the job's center and corners, and a grid. Smart snapping lines the pointer up with those
 //! points across or up and down when none is near, and puts it on the tangent of a span
 //! where the span ends, or square to that tangent. A line's far end also snaps, as a CAD
 //! program's object snaps do, to where the line would meet a span square on (Perpendicular)
@@ -40,7 +40,7 @@ pub struct SnapOptions {
     /// Halfway along each line or curve (a triangle marker)
     #[schemars(title = "Middle points")]
     pub span_mid_points: bool,
-    /// The centre of each circle and arc (a plus marker)
+    /// The center of each circle and arc (a plus marker)
     pub arc_centers: bool,
     /// The top, bottom, left and right of each circle and arc (a diamond marker)
     #[serde(default = "on")]
@@ -192,11 +192,11 @@ pub enum SnapKind {
     End,
     /// Halfway along a span
     Mid,
-    /// The centre of an arc or circle
+    /// The center of an arc or circle
     ArcCenter,
-    /// The centre of a vector's bounding box
+    /// The center of a vector's bounding box
     ObjectCenter,
-    /// A corner or the centre of the job
+    /// A corner or the center of the job
     JobPoint,
     /// Where a line from the previous point just touches a curve
     Tangent,
@@ -222,7 +222,7 @@ pub enum SnapKind {
     Parallel,
     /// Two lines kept as long, or two circles as big (a constraint, not a snap)
     Equal,
-    /// A circle kept on another's centre (a constraint, not a snap)
+    /// A circle kept on another's center (a constraint, not a snap)
     Concentric,
     /// A point or shape held where it is (a constraint, not a snap)
     Fixed,
@@ -673,7 +673,7 @@ impl SnapOptions {
                 }
                 from = to;
             }
-            // after the spans, so a circle's own centre names it where the two meet
+            // after the spans, so a circle's own center names it where the two meet
             if self.object_centers {
                 let on = Some(Anchor::ShapeCenter { vector });
                 put(path.bounds().center(), SnapKind::ObjectCenter, on);

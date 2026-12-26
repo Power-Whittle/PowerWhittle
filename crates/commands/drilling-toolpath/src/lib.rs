@@ -1,4 +1,4 @@
-//! Drilling Toolpath: a hole at the centre of each selected closed vector, straight down or
+//! Drilling Toolpath: a hole at the center of each selected closed vector, straight down or
 //! pecked a pass depth at a time, retracting above the start or above the last peck, and
 //! dwelling at the bottom of each peck if asked (the post needs a `DWELL_MOVE` block). Every
 //! hole comes out the bit's width, whatever size it is drawn, so the form (and the checks
@@ -34,7 +34,7 @@ pub struct Params {
     #[schemars(title = "Cut Depth", extend("x-group" = "Cutting Depths"))]
     #[schemars(extend("x-dim" = "D", "x-diagram" = "diagrams/depth_drill.svg"))]
     pub depth: f64,
-    /// The bit drilled at each hole's centre: make sure the right one is in the chuck
+    /// The bit drilled at each hole's center: make sure the right one is in the chuck
     pub tool: Tool,
     /// Drill in pecks of the bit's pass depth, rising between them; off drills straight down
     #[serde(default = "yes")]
@@ -99,7 +99,7 @@ impl Command for DrillingToolpath {
         let (ids, paths) = doc.selected_paths(|path| path.closed);
         if ids.is_empty() {
             return Err(CommandError::Failed(
-                "select closed vectors to drill at their centres".into(),
+                "select closed vectors to drill at their centers".into(),
             ));
         }
         if p.dwell < 0.0 || p.retract_gap < 0.0 {
@@ -283,6 +283,6 @@ mod tests {
             &Params::default(),
         )
         .unwrap_err();
-        assert_eq!(err, "Select closed vectors to drill at their centres.");
+        assert_eq!(err, "Select closed vectors to drill at their centers.");
     }
 }

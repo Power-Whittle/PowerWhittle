@@ -78,5 +78,5 @@ the toolpath preview in the [3D view](help:view_3d).
 ## Changed your mind mid-drag?
 
 Started dragging the wrong thing, in the 2D or 3D view? Press **Esc** while the mouse
-button is still down. The drag is cancelled and nothing changes: whatever you were pulling,
+button is still down. The drag is canceled and nothing changes: whatever you were pulling,
 a shape or a guide line, stays where it was.

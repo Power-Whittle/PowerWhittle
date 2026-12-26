@@ -88,12 +88,12 @@ again to close it. **Checks** shows what would stop or spoil the cut before you 
 
 ## Your tools at hand
 
-Right-click a tool in a list, or a group's icon, and pick **Add to Favourites**. Your
-favourites float over the drawing as a bar of their own. Right-click its dots and pick
-**Attach to Header** to make them a **Favourites** tab after the menus (in the header, with
+Right-click a tool in a list, or a group's icon, and pick **Add to Favorites**. Your
+favorites float over the drawing as a bar of their own. Right-click its dots and pick
+**Attach to Header** to make them a **Favorites** tab after the menus (in the header, with
 **Tabs in the menu bar** off) instead: click it to
 list them beside the Modeling bar, and click it again to close the list. Once you install a
-gadget or add-on, a **Gadgets** tab comes last, and opens and closes its list the same way. See [Favourites](help:favourites).
+gadget or add-on, a **Gadgets** tab comes last, and opens and closes its list the same way. See [Favorites](help:favourites).
 
 The view's own bar (2D or 3D, the split, the sheet, layer and level, and snapping) stays at
 the top of the view, as in every layout.

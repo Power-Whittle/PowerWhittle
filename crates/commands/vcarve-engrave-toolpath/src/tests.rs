@@ -72,7 +72,7 @@ fn with_vector_start_points_the_first_pass_starts_by_the_vectors_start() {
         Point::new(m.to.x, m.to.y)
     };
     let corner = Point::new(20.0, 20.0);
-    // light passes start down the centre line, from the corner itself
+    // light passes start down the center line, from the corner itself
     let light = start(Style::LightPasses);
     assert!(light.distance(corner) < 1.0, "{light}");
     // staying down starts at the corner of the first pass's floor, the nearest it cuts
@@ -104,7 +104,7 @@ fn deepest(t: &Toolpath) -> f64 {
     t.moves.iter().map(|m| m.to.z).fold(f64::INFINITY, f64::min)
 }
 
-/// The material of a 100 mm long job after the toolpath, in quarter-millimetre cells.
+/// The material of a 100 mm long job after the toolpath, in quarter-millimeter cells.
 fn carved(t: &Toolpath, job: &Job) -> Material {
     let mut m = Material::new(job, 400);
     m.cut(t);
@@ -547,8 +547,8 @@ fn inside_and_outside_carve_a_groove_beside_the_edge_with_sharp_corners() {
         assert!((o - outside).abs() < 0.12, "outside at x {x}: {o}");
         assert!((i - inside).abs() < 0.12, "inside at x {x}: {i}");
     }
-    // inside, the groove runs right into the corner: half a millimetre in from both edges
-    // it is half a millimetre deep
+    // inside, the groove runs right into the corner: half a millimeter in from both edges
+    // it is half a millimeter deep
     let z = at(Place::Inside, 10.5, 10.5);
     assert!((z + 0.5).abs() < 0.12, "{z}");
 }
@@ -628,7 +628,7 @@ fn the_area_to_carve_is_what_the_form_will_carve() {
             depth: 1.0,
             ..Params::default()
         };
-        // outlines run anticlockwise and holes clockwise: their signed areas add up
+        // outlines run counterclockwise and holes clockwise: their signed areas add up
         carved_area(&paths, &p)
             .iter()
             .map(|r| {

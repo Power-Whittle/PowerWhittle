@@ -650,7 +650,7 @@ fn cutting_accuracy_reaches_the_toolpaths_in_mm_and_is_sealed() {
             Advanced::default().finishing_3d_accuracy
         ),
         (10, 2),
-        "the fixed values they replace, in micrometres"
+        "the fixed values they replace, in micrometers"
     );
     let mut o = Options::default();
     o.advanced.curve_accuracy = 50;
@@ -820,7 +820,7 @@ fn keep_out_labels_show_and_clipping_is_off_until_turned_on() {
     assert_eq!(older, o.toolpaths);
 }
 
-/// WCAG's contrast ratio between two colours, 1 to 21.
+/// WCAG's contrast ratio between two colors, 1 to 21.
 fn contrast_of(a: [u8; 3], b: [u8; 3]) -> f64 {
     contrast(a, b)
 }
@@ -837,7 +837,7 @@ fn the_2d_grid_stands_out_from_the_sheet_in_both_themes() {
             c.sheet_color
         );
     }
-    // the sheet looks as it always has: each theme's own field colour
+    // the sheet looks as it always has: each theme's own field color
     let field = |v: egui::Visuals| rgb(v.widgets.inactive.bg_fill);
     assert_eq!(a.canvas(false).sheet_color, field(egui::Visuals::light()));
     assert_eq!(a.canvas(true).sheet_color, field(egui::Visuals::dark()));
@@ -879,8 +879,8 @@ fn reset_puts_the_2d_colours_back() {
 
 #[test]
 fn standard_line_colours_are_the_theme_s_own() {
-    // what the 2D view always drew: vectors in the text colour, toolpaths in the warning
-    // colour, rapid moves in the error colour
+    // what the 2D view always drew: vectors in the text color, toolpaths in the warning
+    // color, rapid moves in the error color
     let a = Appearance::default();
     assert_eq!(a.line_colors, LinePalette::Standard);
     for (dark, v) in [
@@ -896,8 +896,8 @@ fn standard_line_colours_are_the_theme_s_own() {
 
 #[test]
 fn colour_blind_lines_differ_in_brightness_not_only_hue() {
-    // issue from 0.6.11: a colour-blind user could not tell vectors from toolpaths,
-    // the dark theme's grey vectors and orange toolpaths being as bright as each other
+    // issue from 0.6.11: a color-blind user could not tell vectors from toolpaths,
+    // the dark theme's gray vectors and orange toolpaths being as bright as each other
     let a = Appearance {
         line_colors: LinePalette::ColorBlind,
         ..Appearance::default()
@@ -934,7 +934,7 @@ fn my_own_line_colours_are_used_only_once_chosen() {
     assert_ne!(
         a.lines(false).toolpath,
         [1, 2, 3],
-        "still the colour-blind set"
+        "still the color-blind set"
     );
     a.line_colors = LinePalette::MyOwn;
     assert_eq!(a.lines(false).toolpath, [1, 2, 3]);
@@ -951,7 +951,7 @@ fn my_own_line_colours_are_used_only_once_chosen() {
 
 #[test]
 fn options_saved_before_line_colours_keep_their_2d_colours() {
-    // 0.6.11 saved each theme's sheet and grid colours, nothing more
+    // 0.6.11 saved each theme's sheet and grid colors, nothing more
     let mut file = serde_json::to_value(Options::default()).unwrap();
     file["appearance"]["dark_2d"] =
         serde_json::json!({ "sheet_color": [9, 9, 9], "grid_color": [200, 200, 200] });
@@ -967,7 +967,7 @@ fn options_saved_before_line_colours_keep_their_2d_colours() {
     assert_eq!(a.line_colors, LinePalette::Standard);
     assert_eq!(a.dark_2d.sheet_color, [9, 9, 9]);
     assert_eq!(a.light_2d.grid_color, [1, 1, 1]);
-    // each theme's line colours start as that theme's own
+    // each theme's line colors start as that theme's own
     let (dark, light) = (CanvasColours::dark(), CanvasColours::light());
     assert_eq!(a.dark_2d.vector_color, dark.vector_color);
     assert_eq!(a.dark_2d.toolpath_color, dark.toolpath_color);
@@ -997,7 +997,7 @@ fn my_own_line_colours_show_only_once_chosen() {
         f.when.as_ref().is_none_or(|w| w.shown(&values))
     };
     assert!(!shown(toolpath, &options));
-    assert!(shown(sheet, &options), "the sheet's colour always shows");
+    assert!(shown(sheet, &options), "the sheet's color always shows");
     options.appearance.line_colors = LinePalette::MyOwn;
     assert!(shown(toolpath, &options));
 }
@@ -1157,4 +1157,12 @@ fn an_old_tangent_and_perpendicular_tick_left_off_keeps_both_snaps_off() {
         s.auto_constrain && !s.nearest,
         "the new ones at their defaults"
     );
+}
+
+#[test]
+fn a_sub_tab_kept_apart_under_its_british_name_keeps_its_place() {
+    // the Analyse sub-tab is Analyze now: one made a section before stays a section
+    let older = r#"{ "toolpath_sections": ["Analyse", "Output"] }"#;
+    let (back, _) = Options::from_bytes(older.as_bytes());
+    assert_eq!(back.toolpath_sections, ["Analyze", "Output"]);
 }

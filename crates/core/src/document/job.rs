@@ -2,12 +2,12 @@
 
 use super::{Deserialize, Point, Rect, Serialize};
 
-/// Display units. The document always stores millimetres.
+/// Display units. The document always stores millimeters.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
 )]
 pub enum Units {
-    /// Lengths shown in millimetres
+    /// Lengths shown in millimeters
     #[default]
     #[schemars(title = "mm")]
     Mm,
@@ -17,7 +17,7 @@ pub enum Units {
 }
 
 impl Units {
-    /// Millimetres in one of these units.
+    /// Millimeters in one of these units.
     pub fn per(self) -> f64 {
         match self {
             Self::Mm => 1.0,
@@ -33,7 +33,7 @@ impl Units {
         }
     }
 
-    /// `mm` as these units show it, with its unit: `decimals` places in millimetres, two more
+    /// `mm` as these units show it, with its unit: `decimals` places in millimeters, two more
     /// in inches (an inch being 25.4 times longer), so `12.7 mm` reads `0.500 in`, not
     /// `12.7 in`.
     pub fn length(self, mm: f64, decimals: usize) -> String {
@@ -43,7 +43,7 @@ impl Units {
         }
     }
 
-    /// An area of `mm2` square millimetres, as [`Units::length`] shows a length.
+    /// An area of `mm2` square millimeters, as [`Units::length`] shows a length.
     pub fn area(self, mm2: f64, decimals: usize) -> String {
         match self {
             Self::Mm => format!("{mm2:.decimals$} mm²"),
@@ -166,9 +166,9 @@ pub struct Support {
     /// Leave a round beam of material this far across along the turning axis, from the
     /// chuck to the tailstock, through the model and past it: the rotary toolpaths cut round
     /// it, so a long or thin part is held at both ends. 0 leaves none. Needs the material
-    /// turning true on the axis (centred in the chuck). A last toolpath with Cut Away the
+    /// turning true on the axis (centered in the chuck). A last toolpath with Cut Away the
     /// Support ticked takes it off
-    #[schemars(title = "Centre Stock Diameter", extend("x-unit" = "mm"), range(min = 0))]
+    #[schemars(title = "Center Stock Diameter", extend("x-unit" = "mm"), range(min = 0))]
     pub beam: f64,
 }
 
@@ -277,6 +277,7 @@ pub enum Datum {
     /// The material's bottom right corner
     BottomRight,
     /// The middle of the material
+    #[schemars(title = "Center")]
     Centre,
 }
 
@@ -402,7 +403,7 @@ pub struct Home {
     pub z: f64,
 }
 
-/// The material block, in millimetres. Job coordinates are the machine's: the datum is at
+/// The material block, in millimeters. Job coordinates are the machine's: the datum is at
 /// `offset` (0, 0 unless an offset is used), so the material lies where [`Job::area`] says.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Job {
@@ -422,13 +423,13 @@ pub struct Job {
     pub offset: Point,
     #[serde(default)]
     pub resolution: Resolution,
-    /// The material's colour in the 3D view.
+    /// The material's color in the 3D view.
     #[serde(default = "default_colour")]
     pub colour: [u8; 3],
-    /// How the preview colours what the toolpaths cut (added with preview colours).
+    /// How the preview colors what the toolpaths cut (added with preview colors).
     #[serde(default)]
     pub machined_area: MachinedArea,
-    /// Global Fill Color's colour.
+    /// Global Fill Color's color.
     #[serde(default = "default_fill")]
     pub fill_colour: [u8; 3],
     /// The lithophane preview's light, 0 (high contrast) to 1 (light, as with no light
@@ -461,20 +462,20 @@ pub(super) fn default_clearance() -> f64 {
     Job::default().clearance
 }
 
-/// How the toolpath preview colours the areas it cuts.
+/// How the toolpath preview colors the areas it cuts.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
 )]
 #[serde(rename_all = "snake_case")]
 pub enum MachinedArea {
-    /// The material's own colour, as the uncut surface
+    /// The material's own color, as the uncut surface
     #[default]
     MaterialColor,
-    /// Every machined area in the one fill colour
+    /// Every machined area in the one fill color
     GlobalFillColor,
-    /// Each toolpath's areas in its own colour (none: the material's)
+    /// Each toolpath's areas in its own color (none: the material's)
     ToolpathColor,
-    /// Lit from behind: white where nothing is left, the material's colour at full
+    /// Lit from behind: white where nothing is left, the material's color at full
     /// thickness, between by what is left (added with the lithophane preview)
     Lithophane,
 }

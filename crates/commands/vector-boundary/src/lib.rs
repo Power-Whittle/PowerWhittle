@@ -152,7 +152,7 @@ impl Params {
 fn made_by(p: &Params) -> MadeBy {
     MadeBy {
         tool: VectorBoundary::ID.to_owned(),
-        settings: serde_json::to_value(p).expect("settings serialise"),
+        settings: serde_json::to_value(p).expect("settings serialize"),
     }
 }
 
@@ -193,7 +193,7 @@ fn reworked(doc: &Document, p: &Params, before: &[Params]) -> Change {
     c.finish()
 }
 
-/// The convex hull of `points`, anticlockwise (Andrew's monotone chain).
+/// The convex hull of `points`, counterclockwise (Andrew's monotone chain).
 fn hull(mut points: Vec<Point>) -> Vec<Point> {
     points.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
     points.dedup();

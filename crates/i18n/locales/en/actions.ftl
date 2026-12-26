@@ -1,7 +1,7 @@
 # src/app/actions.rs
 actions-tool = Bit
 
-# Why a built-in action is greyed out, shown on hover (src/app/built_ins.rs).
+# Why a built-in action is grayed out, shown on hover (src/app/built_ins.rs).
 actions-why-nothing-to-undo = Nothing to undo yet
 actions-why-nothing-to-redo = Nothing to redo: undo something first
 actions-why-no-job = No job is open

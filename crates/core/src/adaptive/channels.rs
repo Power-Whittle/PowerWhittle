@@ -1,4 +1,4 @@
-//! Narrow channels cleared in one trip: along the channel's centre line in loops that reach
+//! Narrow channels cleared in one trip: along the channel's center line in loops that reach
 //! from wall to wall, each loop a light step on from the last, before the rest of the area
 //! is cleared adaptively. A channel up to a few bits wide is cleared in a single sweep from
 //! end to end, the bite held at the step, instead of in many short cuts and links.
@@ -13,12 +13,12 @@ use crate::medial::centre_lines;
 use crate::toolpath::cut_points;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
-/// The widest channel swept: the tool centre's room either side of the centre line, in bit
+/// The widest channel swept: the tool center's room either side of the center line, in bit
 /// radii (3: a channel four bits wide). Wider areas are cleared adaptively.
 const WIDEST: f64 = 3.0;
 
-/// How fast the channel may widen or narrow along its centre line and still be swept: the
-/// centre lines into a corner (which narrow at 0.7 and more) are left to the adaptive.
+/// How fast the channel may widen or narrow along its center line and still be swept: the
+/// center lines into a corner (which narrow at 0.7 and more) are left to the adaptive.
 const STEEPEST: f64 = 0.4;
 
 /// How far short of each end of a channel the sweep stops, in bit radii: the adaptive
@@ -75,7 +75,7 @@ pub fn sweeps(c: &Clearing) -> (Vec<Piece>, Vec<Path>) {
     (pieces, crate::polygon::union(&cleared))
 }
 
-/// The stretches of a centre line narrow enough to sweep: its points with the room either
+/// The stretches of a center line narrow enough to sweep: its points with the room either
 /// side, at least a step and at most [`WIDEST`] radii, changing gently; at least a bit
 /// long.
 fn runs(points: &[Point], radii: &[f64], radius: f64, step: f64) -> Vec<Vec<(Point, f64)>> {
@@ -103,7 +103,7 @@ fn runs(points: &[Point], radii: &[f64], radius: f64, step: f64) -> Vec<Vec<(Poi
     runs
 }
 
-/// The room a loop takes of `r`: a whisker under, for the centre line's own accuracy.
+/// The room a loop takes of `r`: a whisker under, for the center line's own accuracy.
 fn room(r: f64) -> f64 {
     (r - 0.02).max(0.0)
 }
@@ -157,7 +157,7 @@ impl Sweep {
 /// One loop round `centre`, from the wall at `centre + r * side` and back to it, shaped
 /// like a D: the front half a true circle that cuts from wall to wall, then straight back
 /// across with small round corners, so the way back through air (cut by the loops before)
-/// is as short as it can be, without lifting. `turn`: 1 anticlockwise.
+/// is as short as it can be, without lifting. `turn`: 1 counterclockwise.
 fn one_loop(centre: Point, r: f64, side: Point, turn: f64) -> Vec<Point> {
     let half = LOOP_POINTS / 2;
     let a0 = side.to_angle();
@@ -189,7 +189,7 @@ fn one_loop(centre: Point, r: f64, side: Point, turn: f64) -> Vec<Point> {
 
 /// The loops along `run`: from its start, down in the middle and out in a spiral a step
 /// each turn to the channel's size, then a loop every `step` along it, each as big as the
-/// channel is narrow along that step, stopping `trim` short of either end. Anticlockwise
+/// channel is narrow along that step, stopping `trim` short of either end. Counterclockwise
 /// climbing, else clockwise.
 fn sweep(
     run: &[(Point, f64)],
@@ -203,7 +203,7 @@ fn sweep(
         return None;
     }
     let turn = if climb { 1.0 } else { -1.0 };
-    // the room round a point: how far the nearest wall is (the centre line's own radii are
+    // the room round a point: how far the nearest wall is (the center line's own radii are
     // only at its points)
     let room_at = |q: Point| {
         let near = walls

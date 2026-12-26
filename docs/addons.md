@@ -1,6 +1,6 @@
 # Add-ons: how they plug into PowerWhittle
 
-An add-on is something too big, too specialised or too new to ship inside PowerWhittle: a
+An add-on is something too big, too specialized or too new to ship inside PowerWhittle: a
 helper program and its model weights (Depth), a set of Lua gadgets, or a content pack.
 This page is the contract between an add-on and PowerWhittle.
 
@@ -177,7 +177,7 @@ add-on there is a PowerWhittle tool that:
   the meantime.
 
 The program's interface is therefore private to the pair. For Depth it is
-`powerwhittle-depth WEIGHTS PHOTO OUT.png`: a 16-bit grey depth map, white nearest (see
+`powerwhittle-depth WEIGHTS PHOTO OUT.png`: a 16-bit gray depth map, white nearest (see
 `crates/app/src/depth.rs` and `crates/depth-addon`). Errors go to standard error in plain
 words, and PowerWhittle passes them on.
 

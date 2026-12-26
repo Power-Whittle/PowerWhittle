@@ -257,7 +257,7 @@ fn shapes(doc: &Document, list: &CutList) -> BTreeMap<String, Vec<Path>> {
         .collect()
 }
 
-/// A CNC part: its shape turned so its length runs the way the plan placed it, centred in its
+/// A CNC part: its shape turned so its length runs the way the plan placed it, centered in its
 /// place; a rectangle when it has no shape.
 fn cnc_part(p: &Placement, shape: Option<&Vec<Path>>) -> Vec<Path> {
     let Some(paths) = shape.filter(|s| !s.is_empty()) else {

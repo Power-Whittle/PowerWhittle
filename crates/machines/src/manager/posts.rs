@@ -118,7 +118,7 @@ pub(super) fn posts_section(
     asked
 }
 
-/// Apply on its own line (greyed out until something changes, with whether changes wait
+/// Apply on its own line (grayed out until something changes, with whether changes wait
 /// beside it), then OK and Cancel.
 pub(super) fn buttons(ui: &mut egui::Ui, can_keep: bool, dirty: bool) -> Option<MachineOutcome> {
     let mut outcome = None;
@@ -690,7 +690,7 @@ impl PostManager {
                         Ok(copy) => {
                             self.picked = Some(copy.name.clone());
                             self.editing = Editing::of(&copy);
-                            PostOutcome::Message(format!("Customised as {}", copy.name))
+                            PostOutcome::Message(format!("Customized as {}", copy.name))
                         }
                         Err(e) => PostOutcome::Message(e),
                     });

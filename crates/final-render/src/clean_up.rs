@@ -1,8 +1,8 @@
 //! The clean-up after the warm-up: an edge-keeping smoothing of what grain is left, our own
 //! "à-trous" filter (a blur whose taps spread twice as far each pass, with holes between).
 //!
-//! It smooths the light falling on the material, not the material's own colour: each pixel's
-//! colour is split into its albedo (the wood, its grain, the paint) and the light on it, the
+//! It smooths the light falling on the material, not the material's own color: each pixel's
+//! color is split into its albedo (the wood, its grain, the paint) and the light on it, the
 //! light is smoothed, and the albedo put back, so grain lines and painted edges stay crisp.
 //! A tap counts less the more its surface faces another way (normals), the further it is in
 //! depth than the slope there explains (a wall's edge, the block's outline), and the more its
@@ -16,7 +16,7 @@ pub struct Frame {
     pub height: usize,
     /// Each pixel's mean light, linear, where it shows material.
     pub colour: Vec<[f32; 3]>,
-    /// The surface's own colour there, linear.
+    /// The surface's own color there, linear.
     pub albedo: Vec<[f32; 3]>,
     /// Its normal, unit length.
     pub normal: Vec<[f32; 3]>,
@@ -48,7 +48,7 @@ fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
 }
 
 impl Frame {
-    /// The picture with its grain smoothed away and its edges kept: each pixel's colour,
+    /// The picture with its grain smoothed away and its edges kept: each pixel's color,
     /// linear; background pixels as they were.
     pub fn cleaned(&self) -> Vec<[f32; 3]> {
         let n = self.width * self.height;
@@ -130,7 +130,7 @@ impl Frame {
         out
     }
 
-    /// Pixel `i` after one pass: its neighbours `spread` apart, each weighed by the
+    /// Pixel `i` after one pass: its neighbors `spread` apart, each weighed by the
     /// filter's shape and how alike its surface and light are.
     #[expect(
         clippy::cast_possible_wrap,
@@ -267,8 +267,8 @@ mod tests {
 
     #[test]
     fn a_painted_edge_at_one_depth_stays_sharp_too() {
-        // the same depth and facing, only the colour changes: the light is smoothed across
-        // it, the colours are not
+        // the same depth and facing, only the color changes: the light is smoothed across
+        // it, the colors are not
         let f = halves((100.0, 0.8), (100.0, 0.2), 0.4);
         let out = f.cleaned();
         assert!((mean(&column(&out, 32, 15)) - 0.8).abs() < 0.04);

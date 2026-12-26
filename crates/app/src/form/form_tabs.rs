@@ -8,7 +8,7 @@
 //! name goes on the toolpath's own tab. A tab with nothing on it is left out, and Defaults
 //! is always last.
 //!
-//! A tab that would hold only one setting folds into a neighbour ([`FOLDS`]), keeping its
+//! A tab that would hold only one setting folds into a neighbor ([`FOLDS`]), keeping its
 //! block's heading, so no tab is turned to for a single thing.
 
 use super::{AFTER_TOOL, CUTTING_DEPTHS, Field, HoverHint, KNIFE, Value, WHICH_SIDE, egui, tr};
@@ -187,7 +187,7 @@ fn design_tab(f: &Field) -> FormTab {
 }
 
 /// The tab setting `f` of form `fields` stands on, once a tab of one setting or block has
-/// folded into its neighbour.
+/// folded into its neighbor.
 pub fn tab_of(fields: &[Field], f: &Field) -> FormTab {
     Folds::of(fields).of_tab(own_tab(fields, f))
 }

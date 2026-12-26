@@ -348,7 +348,7 @@ impl super::CutCraftApp {
 }
 
 /// The notes as they are typed, each `{{variable}}` drawn as a chip: in the selection's
-/// colour when it is a variable, in red when it is not (a typo).
+/// color when it is a variable, in red when it is not (a typo).
 fn chips(
     ui: &egui::Ui,
     text: &str,

@@ -1,7 +1,7 @@
 //! Draw Arc and Draw Curve clicked out in the 2D view, as Draw Line / Polyline is.
 //!
 //! An arc takes three clicks: its start, its end, then a point it passes through (or, after
-//! C, its centre, its start, then where it stops, counter-clockwise). A curve takes a click
+//! C, its center, its start, then where it stops, counter-clockwise). A curve takes a click
 //! for each point it passes through, and is finished as a polyline is: a double-click on
 //! its last point, a right-click, Space or Escape leave it open, a click on its first point
 //! or Tab close it. A drag places a curve's point with its handle pulled out to where the
@@ -31,7 +31,7 @@ pub const TOOLS: [&str; 2] = ["draw_arc", "draw_curve"];
 pub struct Clicks {
     /// The points clicked so far, in order.
     pub points: Vec<Point>,
-    /// An arc by its centre (C swaps), not through three points on it.
+    /// An arc by its center (C swaps), not through three points on it.
     pub centre: bool,
     /// A curve's points' own handles, pulled out by dragging.
     pub handles: Vec<cmd_draw_curve::Handles>,
@@ -60,7 +60,7 @@ impl Clicks {
         if id == "draw_arc" && self.points.len() == 2 {
             let arc = self.arc(at)?;
             self.points.clear();
-            return Some(serde_json::to_value(arc).expect("arc settings serialise"));
+            return Some(serde_json::to_value(arc).expect("arc settings serialize"));
         }
         // a point on the last one adds nothing
         if self.points.last() != Some(&at) {
@@ -106,7 +106,7 @@ impl Clicks {
         })
     }
 
-    /// C: an arc by its centre, or through three points; what was clicked is begun again.
+    /// C: an arc by its center, or through three points; what was clicked is begun again.
     pub fn swap_arc_way(&mut self) {
         self.centre = !self.centre;
         self.points.clear();
@@ -122,7 +122,7 @@ impl Clicks {
             }
             ("draw_arc", [first, second, last]) => {
                 let arc = self.arc(*last).map(|p| cmd_draw_arc::path(&p));
-                // round the centre: its radius drawn in too
+                // round the center: its radius drawn in too
                 let radius = self
                     .centre
                     .then(|| Path::polyline(&[*first, *second], false));
@@ -177,7 +177,7 @@ mod tests {
         let mut c = Clicks::default();
         c.click("draw_arc", Point::new(5.0, 5.0));
         c.swap_arc_way();
-        assert!(c.centre && c.is_empty(), "begun again by its centre");
+        assert!(c.centre && c.is_empty(), "begun again by its center");
         c.click("draw_arc", Point::new(0.0, 0.0));
         c.click("draw_arc", Point::new(10.0, 0.0));
         let (s, e) = arc_ends(&c.click("draw_arc", Point::new(0.0, 30.0)).unwrap());

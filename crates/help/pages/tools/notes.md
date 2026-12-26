@@ -30,8 +30,8 @@ are links; anything else is shown as you typed it.
 
 A **variable** is a value PowerWhittle fills in for you, written between double braces, like
 `{{material.thickness}}`. It always shows the value now: change the material in Job Setup
-and the notes change with it. While writing, a variable shows as a coloured chip (red if
-it is spelt wrong); point at one to see its value. **Preview** shows every value.
+and the notes change with it. While writing, a variable shows as a colored chip (red if
+it is spelled wrong); point at one to see its value. **Preview** shows every value.
 
 ![The Variable Explorer searched for "pocket": the pocket toolpath's bit, feed rate, plunge rate and spindle speed, each with its value now](pictures/notes-explorer.png)
 

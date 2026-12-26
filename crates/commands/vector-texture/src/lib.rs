@@ -69,7 +69,7 @@ pub struct Params {
     /// The lines' angle from the X axis
     #[schemars(extend("x-unit" = "deg", "x-show-when" = {"style": "wavy_lines"}), range(min = -90, max = 90))]
     pub angle: f64,
-    /// The widest gap between neighbouring lines
+    /// The widest gap between neighboring lines
     #[schemars(title = "Max. spacing", extend("x-unit" = "mm", "x-show-when" = {"style": "wavy_lines"}), range(min = 0))]
     pub max_spacing: f64,
     /// 0 keeps the lines evenly spaced; 100 lets the gaps run from nothing to the maximum
@@ -89,7 +89,7 @@ pub struct Params {
     #[schemars(title = "Pattern size", extend("x-unit" = "mm", "x-hide-when" = {"style": "wavy_lines"}), range(min = 0))]
     pub size: f64,
     /// The least room between two lines, and between a line and the edge. Keep it wider than
-    /// your bit cuts, or neighbouring cuts run together: a 60° V-bit 1 mm deep cuts about
+    /// your bit cuts, or neighboring cuts run together: a 60° V-bit 1 mm deep cuts about
     /// 1.2 mm wide
     #[serde(default = "smallest_gap")]
     #[schemars(title = "Smallest gap", extend("x-unit" = "mm", "x-hide-when" = {"style": "wavy_lines"}), range(min = 0))]
@@ -462,7 +462,7 @@ fn without_thin_walls(paths: Vec<Path>, gap: f64) -> Vec<Path> {
 }
 
 /// Outlines from the polygon booleans with the points the curve doesn't need dropped (the
-/// round offsets put one every hundredth of a millimetre).
+/// round offsets put one every hundredth of a millimeter).
 fn lighter(paths: &[Path], gap: f64) -> Vec<Path> {
     let rings: Vec<fill::Stroke> = paths
         .iter()

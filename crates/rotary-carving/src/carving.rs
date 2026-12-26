@@ -43,7 +43,7 @@ pub struct Reach {
     pub end: f64,
     pub step: f64,
     pub allowance: f64,
-    /// Cut away the centre stock Job Setup leaves along the axis.
+    /// Cut away the center stock Job Setup leaves along the axis.
     pub cut_support: bool,
 }
 

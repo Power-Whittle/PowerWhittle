@@ -19,7 +19,7 @@ pub struct Params {
     pub intersections: bool,
     /// Spans, or whole vectors, shorter than the tolerance
     pub zero_length_spans: bool,
-    /// Open vectors: they cannot be pocketed or modelled
+    /// Open vectors: they cannot be pocketed or modeled
     pub open: bool,
     /// Instead of selecting problems, remove the zero-length spans from the vectors checked
     pub fix_zero_length_spans: bool,
@@ -220,7 +220,7 @@ fn crossing(flat: &[Vec<Point>], closed: &[bool]) -> Vec<usize> {
 }
 
 /// Which pairs of the polylines `flat` cross (a polyline with itself: the same index
-/// twice): two of their edges meet that are not neighbours along one polyline. Edges are
+/// twice): two of their edges meet that are not neighbors along one polyline. Edges are
 /// swept left to right so only ones that overlap in x are compared.
 fn crossing_pairs(flat: &[Vec<Point>], closed: &[bool]) -> Vec<(usize, usize)> {
     let mut edges = vec![];

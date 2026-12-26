@@ -140,7 +140,7 @@ impl Limit {
             turn -= c;
         }
         let (along, round) = (b.0 - a.0, turn);
-        // looked at every tenth of a millimetre on the way (no more than a few dozen times)
+        // looked at every tenth of a millimeter on the way (no more than a few dozen times)
         let steps = ((along.hypot(round) / STEP).ceil() as usize).clamp(1, MOST_STEPS);
         (1..steps).all(|k| {
             let t = k as f64 / steps as f64;

@@ -18,7 +18,7 @@ pub enum CutDirection {
     /// Clockwise round the shapes
     #[default]
     Climb,
-    /// Anticlockwise round the shapes
+    /// Counterclockwise round the shapes
     Conventional,
 }
 

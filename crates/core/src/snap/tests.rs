@@ -23,7 +23,7 @@ fn rotate_snap_angles_halve_a_turn_to_22_5_then_go_every_10_or_5() {
         22.5,
         "the default"
     );
-    // the dialog offers just these, labelled in degrees
+    // the dialog offers just these, labeled in degrees
     let schema = serde_json::to_value(schemars::schema_for!(SnapOptions)).expect("schema");
     let text = schema.to_string();
     for label in ["90°", "45°", "22.5°", "10°", "5°"] {
@@ -139,7 +139,7 @@ fn a_line_snaps_tangent_and_square_onto_a_bezier_curve() {
         closed: false,
     };
     let doc = document_with(vec![hump]);
-    // the top is the curve's middle too: leave that and the centre out
+    // the top is the curve's middle too: leave that and the center out
     let s = SnapOptions {
         job_center_and_corners: false,
         smart_snapping: false,
@@ -186,7 +186,7 @@ fn points_snap_to_corners_middles_centres_and_the_grid() {
     assert_eq!(
         s.snap(&doc, Point::new(19.5, 20.5), 1.0),
         Point::new(20.0, 20.0),
-        "the centre"
+        "the center"
     );
     assert_eq!(
         s.snap(&doc, Point::new(57.0, 57.0), 1.0),
@@ -255,7 +255,7 @@ fn smart_snapping_lines_the_pointer_up_with_a_point() {
     assert_eq!(
         s.snap(&doc, Point::new(45.0, 19.4), 1.0),
         Point::new(45.0, 20.0),
-        "level with the centre"
+        "level with the center"
     );
     // the right side runs on up to there too: its own tick
     let off = SnapOptions {
@@ -473,7 +473,7 @@ fn crossing_spans_snap_to_where_they_cross() {
         .expect("a snap");
     assert_eq!(hit.kind, SnapKind::Intersection);
     assert!(hit.at.distance(Point::new(10.0, 10.0)) < 1e-9, "{hit:?}");
-    // a line across a circle: within a ten-thousandth of a millimetre
+    // a line across a circle: within a ten-thousandth of a millimeter
     let cross = Point::new(70.0 - 75.0_f64.sqrt(), 55.0);
     let hit = s
         .find(&doc, None, cross + Point::new(0.4, 0.3), 1.0)
@@ -818,7 +818,7 @@ fn a_lined_up_snap_names_the_points_it_lines_up_with() {
         s.lined_up_with(&doc, Point::new(50.0, 10.0)),
         [Point::new(30.0, 10.0)]
     );
-    // of the middles and the centre on one line, the nearest
+    // of the middles and the center on one line, the nearest
     let lit = s.lined_up_with(&doc, Point::new(20.0, 60.0));
     assert_eq!(
         lit,

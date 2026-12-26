@@ -63,7 +63,7 @@ name show on moved files.
 
 ## The sidecar folder
 
-Everything the Library knows about your files (tags, favourites, previews, and when you last
+Everything the Library knows about your files (tags, favorites, previews, and when you last
 used each one) is kept in a hidden `.powerwhittle-library` folder inside each library folder,
 not in PowerWhittle's settings. So it comes back by itself after a reinstall, and after you
 move the whole library folder somewhere else and add it again. Your own files are never
@@ -108,11 +108,11 @@ the zip itself is never changed.
    just that one model out into its cache folder and opens it from there. The first time can
    take a moment on a network share; the next time it opens straight away.
 
-Tags, favourites, **My Folders**, search, **Properties**, **Turn Preview** and **Check This
+Tags, favorites, **My Folders**, search, **Properties**, **Turn Preview** and **Check This
 File** work on a set's tiles as on any other. They are kept by what is in the zip and where
 each model sits in it, so they stay when you rename or move the zip.
 
-Because the zip is never written to, **Delete from Disk** is greyed out for its tiles: rest
+Because the zip is never written to, **Delete from Disk** is grayed out for its tiles: rest
 the pointer on it to see why. To change what is in a set, change the zip itself outside
 PowerWhittle. **Locate** shows the zip in its folder.
 
@@ -124,7 +124,7 @@ still shows in the tree, marked **(can't be read)**.
 ### What a set's zip can hold
 
 Any zip of models works. Without anything else in it, each STL, OBJ or 3MF model is a tile,
-in name order, labelled by its file name. The same model saved as both STL and 3MF is one
+in name order, labeled by its file name. The same model saved as both STL and 3MF is one
 tile, opened as the 3MF when PowerWhittle can import it, otherwise as the STL. Pictures and
 other files in the zip are left out.
 
@@ -156,7 +156,7 @@ that is bigger than 1 GB, is left out.
 ## Missing and damaged files
 
 When a file the Library knew is gone from a library folder, its tile stays where it was,
-greyed and marked **Missing**, with its tags kept. If the file turns up in any library folder,
+grayed and marked **Missing**, with its tags kept. If the file turns up in any library folder,
 even renamed, the Library finds it by what is in it and the tile comes back by itself.
 Right-click a missing tile for:
 
@@ -177,11 +177,11 @@ model has: a relief with no back has many, and is fine.
 
 Pick **Missing** or **Damaged** in the Show list above the tiles to see only those.
 
-## Favourites
+## Favorites
 
-Rest the pointer on a tile and click the **☆** in its top corner to make it a favourite; the
-star stays lit on favourites. To star many at once, pick them, right-click, and choose **Add
-to Favourites**. Pick **Favourites** in the Show list to see only those. Favourites follow
+Rest the pointer on a tile and click the **☆** in its top corner to make it a favorite; the
+star stays lit on favorites. To star many at once, pick them, right-click, and choose **Add
+to Favorites**. Pick **Favorites** in the Show list to see only those. Favorites follow
 your files like tags do, and are shared between computers the same way.
 
 ## My Folders

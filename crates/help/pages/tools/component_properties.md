@@ -32,7 +32,7 @@ component in **Components** ▸ **Properties**, or **Model ▸ Component Propert
 - **Base Height**: raises it on a flat base this thick.
 - **Fade** and **Tilt**: fade it down towards one side, or tilt it.
 - **Bake**: makes the height, base, fade and tilt permanent and resets them.
-- **Appearance**: its colour in the 3D view, its own or its group's.
+- **Appearance**: its color in the 3D view, its own or its group's.
 
 ## In the 3D view
 

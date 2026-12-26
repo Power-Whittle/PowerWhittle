@@ -1,4 +1,4 @@
-//! Formulas written before units came in: I meant inches (÷ 25.4) and M millimetres
+//! Formulas written before units came in: I meant inches (÷ 25.4) and M millimeters
 //! (× 25.4), `'` after something twelve of it whatever the box's units, and spaces were
 //! ignored (so `3-1/2` was three take away a half). [`upgraded`] writes one in today's
 //! language so it still comes to the same number.
@@ -6,7 +6,7 @@
 use super::{Values, variable, work_out};
 
 /// `formula`, as written before units, rewritten so it comes to the same number now with
-/// `values`: `2*M` in a millimetre box becomes `2"`, `3-1/2` becomes `3 - 1/2`. `None` when it
+/// `values`: `2*M` in a millimeter box becomes `2"`, `3-1/2` becomes `3 - 1/2`. `None` when it
 /// needs no change, or never came to a number. A rewrite that cannot be checked equal
 /// becomes the number it came to.
 pub fn upgraded(formula: &str, values: &Values) -> Option<String> {
@@ -84,13 +84,13 @@ fn tokens(formula: &str) -> Vec<Tok> {
     out
 }
 
-/// Whether `word` was the old inch (`i`) or millimetre (`m`) letter here: not a variable.
+/// Whether `word` was the old inch (`i`) or millimeter (`m`) letter here: not a variable.
 fn old_letter(word: &str, letter: &str, values: &Values) -> bool {
     word.eq_ignore_ascii_case(letter) && variable(word, values).is_none()
 }
 
 /// `tokens` with a number converted by I or M written with its unit instead, where the box
-/// is in the units it converted to: `2*M` in a millimetre box is `2"`.
+/// is in the units it converted to: `2*M` in a millimeter box is `2"`.
 fn in_units(tokens: &[Tok], values: &Values) -> Vec<Tok> {
     let (to, from, unit) = match values.units {
         Some(mm) if (mm - 1.0).abs() < 1e-12 => ("m", "i", "\""),
@@ -135,7 +135,7 @@ fn written(tokens: &[Tok], values: &Values) -> String {
             Tok::Word(w) if old_letter(w, "i", values) => parts.push(("(1/25.4)".into(), true)),
             Tok::Word(w) if old_letter(w, "m", values) => parts.push(("25.4".into(), true)),
             Tok::Word(w) => {
-                // a variable as it is named: `m` alone would be metres now
+                // a variable as it is named: `m` alone would be meters now
                 let named = values
                     .variables
                     .keys()
@@ -332,7 +332,7 @@ mod tests {
     #[test]
     fn what_has_no_unit_form_keeps_its_number() {
         let mm = box_in(1.0);
-        // in an inch box, M made millimetres of inches: no unit says that, so the number does
+        // in an inch box, M made millimeters of inches: no unit says that, so the number does
         let inch = box_in(25.4);
         let now = upgraded("W*M", &inch).unwrap();
         assert_eq!(work_out(&now, &inch).unwrap(), 600.0 * 25.4, "{now}");

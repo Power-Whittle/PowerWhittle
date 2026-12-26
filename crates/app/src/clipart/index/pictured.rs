@@ -15,7 +15,7 @@ impl Index {
     }
 
     /// Keeps the tags suggested from the picture of the file `fingerprint` stands for (seen
-    /// at `file`); saved with what is learnt, not at once, as many come in a row.
+    /// at `file`); saved with what is learned, not at once, as many come in a row.
     pub fn set_pictured(&mut self, fingerprint: &Fingerprint, file: &Path, tags: BTreeSet<String>) {
         let record = self.saved.records.entry(fingerprint.clone()).or_default();
         record.pictured = Some(tags);

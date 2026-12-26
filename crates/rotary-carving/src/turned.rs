@@ -146,7 +146,7 @@ impl Turned {
                     continue;
                 }
                 let here = if ball {
-                    // the ball's centre, rb out from the tip, stays rb from the point
+                    // the ball's center, rb out from the tip, stays rb from the point
                     r * phi.cos() + gap.sqrt() - rb
                 } else {
                     // a flat bottom rests on the point

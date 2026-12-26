@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::SystemTime;
 
-/// Millimetres in an inch.
+/// Millimeters in an inch.
 const MM_PER_INCH: f64 = 25.4;
 
 /// What a model or picture measures, read from the file itself.

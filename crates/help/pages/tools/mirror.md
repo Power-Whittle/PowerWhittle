@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: rotate, copy_to_other_side, transform, reference_shapes
 ---
 

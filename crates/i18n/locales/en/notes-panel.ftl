@@ -18,7 +18,7 @@ notes-panel-the-notes-open-by-themselves = The notes open by themselves each tim
 notes-panel-tick-or-untick-it = Tick or untick it
 notes-panel-variable-explorer = Variable Explorer
 notes-panel-write = Write
-notes-panel-write-hint = Write the notes; {"{{"}variables{"}}"} show as coloured chips
+notes-panel-write-hint = Write the notes; {"{{"}variables{"}}"} show as colored chips
 
 # The Notes toolbar: each button's label, and its hint.
 notes-panel-bold = B

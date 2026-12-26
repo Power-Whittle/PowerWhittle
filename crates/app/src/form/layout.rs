@@ -16,14 +16,14 @@ pub(super) fn show_within(
     let shown: Vec<&Field> = fields
         .iter()
         .copied()
-        // a section's own settings decide first, as for greying ([`super::When::judged`]):
-        // a setting shown while its neighbour is ticked follows that neighbour
+        // a section's own settings decide first, as for graying ([`super::When::judged`]):
+        // a setting shown while its neighbor is ticked follows that neighbor
         .filter(|f| f.when.as_ref().is_none_or(|w| w.judged(params, top)))
         // a padlock is drawn in its section's title
         .filter(|f| !super::columns::is_padlock(f))
         .collect();
     let mut changed = false;
-    // neighbours in one tab strip, or one group, make a block; the rest stand as they are
+    // neighbors in one tab strip, or one group, make a block; the rest stand as they are
     let mut rest = shown.as_slice();
     while let Some(first) = rest.first() {
         let together = |f: &&&Field| match (&first.tab, &f.tab) {
@@ -597,7 +597,7 @@ pub fn pointed_at_help(ctx: &egui::Context) -> Option<String> {
     ctx.data(|d| d.get_temp::<String>(help_id()))
 }
 
-/// A number box for a length kept in millimetres, shown and typed in `units` (`15 mm` reads
+/// A number box for a length kept in millimeters, shown and typed in `units` (`15 mm` reads
 /// `0.5906 in` in an inch job, never `15 in`), at least `min`. Written back only when typed or
 /// dragged, so switching units and back never changes it. `name` is what a screen reader
 /// calls it: its label's words.
@@ -635,7 +635,7 @@ pub fn shown_in(unit: &str, units: Units) -> Option<(f64, &'static str)> {
 
 /// One arrow click's step and how much a one-point drag changes a number shown in `unit`
 /// (`integer`: a whole number), kept to `range`: the unit's own step, but small enough that a
-/// short range (a few micrometres shown in inches) takes several clicks, and a drag a tenth of
+/// short range (a few micrometers shown in inches) takes several clicks, and a drag a tenth of
 /// a step a point (a whole number at least one), so an inch job never moves inches for a nudge of the mouse.
 pub(super) fn feel(
     unit: Option<&str>,

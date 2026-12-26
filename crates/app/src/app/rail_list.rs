@@ -1,5 +1,5 @@
 //! The Rail layout's list beside its column: which one is open (a group's tools, the
-//! favourites or the gadgets; at most one at a time), and whether its pin keeps it open
+//! favorites or the gadgets; at most one at a time), and whether its pin keeps it open
 //! after a tool is picked. A toolbar of your own opens in the same place, but is kept with
 //! the toolbars.
 

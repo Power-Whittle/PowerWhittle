@@ -37,7 +37,7 @@ pub(super) fn drawn(bytes: &[u8], pixels: u32) -> Option<(RgbaImage, [f64; 3])> 
     let side = f64::from(pixels);
     let margin = side * 0.08;
     let scale = (side - 2.0 * margin) / wide.max(high).max(1e-9);
-    // centred, and y up as in the drawing (down on the screen)
+    // centered, and y up as in the drawing (down on the screen)
     let (left, top) = ((side - wide * scale) / 2.0, (side - high * scale) / 2.0);
     let at = |p: powerwhittle_core::geometry::Point| {
         (

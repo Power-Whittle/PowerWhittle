@@ -1,4 +1,4 @@
--- Hole Pattern: holes spaced evenly round a circle, centred on the job.
+-- Hole Pattern: holes spaced evenly round a circle, centered on the job.
 -- Handy for bolt circles, clock faces and lazy-susan bearings.
 
 gadget = {
@@ -10,7 +10,7 @@ settings = {
   { key = "count", label = "Number of holes", type = "integer", default = 6, min = 1, max = 360,
     help = "How many holes, spaced evenly round the circle." },
   { key = "pattern_diameter", label = "Pattern diameter", type = "length", default = 100, min = 0,
-    help = "The size of the circle the holes' centres sit on." },
+    help = "The size of the circle the holes' centers sit on." },
   { key = "hole_diameter", label = "Hole diameter", type = "length", default = 8, min = 0.1,
     help = "How wide each hole is drawn." },
   { key = "start_angle", label = "First hole at (degrees)", type = "number", default = 90,

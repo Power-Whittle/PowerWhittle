@@ -15,7 +15,7 @@
 
 use powerwhittle_core::geometry::{Point, inside};
 
-/// A design's depth map: `w` by `h` greys, rows from the top, 0 lowest to 1 highest.
+/// A design's depth map: `w` by `h` grays, rows from the top, 0 lowest to 1 highest.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tile {
     pub w: usize,
@@ -29,7 +29,7 @@ impl Tile {
         self.w as f64 / self.h.max(1) as f64
     }
 
-    /// The grey at `u` along (0 to 1, repeating) and `v` across (0 top to 1 bottom, held at
+    /// The gray at `u` along (0 to 1, repeating) and `v` across (0 top to 1 bottom, held at
     /// the edges), blended between the four pixels around it.
     pub fn at(&self, u: f64, v: f64, wrap_v: bool) -> f64 {
         let x = u.rem_euclid(1.0) * self.w as f64 - 0.5;
@@ -142,7 +142,7 @@ impl<'a> Layout<'a> {
             .fold(0.0, f64::max)
     }
 
-    /// The design's grey (0 to 1) at `p`, or `None` where it leaves the material alone.
+    /// The design's gray (0 to 1) at `p`, or `None` where it leaves the material alone.
     pub fn grey(&self, p: Point) -> Option<f64> {
         let mut p = p;
         if self.mirror.left_right && p.x > self.middle.x {
@@ -209,7 +209,7 @@ fn repeats(length: f64, natural: f64) -> usize {
 mod tests {
     use super::*;
 
-    /// A 4:1 tile whose grey climbs left to right, 0 to nearly 1.
+    /// A 4:1 tile whose gray climbs left to right, 0 to nearly 1.
     fn ramp() -> Tile {
         let (w, h) = (40, 10);
         Tile {
@@ -268,7 +268,7 @@ mod tests {
     fn the_band_repeats_along_the_edge() {
         let (tile, rings) = (ramp(), square(400.0));
         let lay = Layout::new(&tile, &rings, 40.0, Placement::Around, Mirror::default());
-        // one repeat (160 mm) further along the bottom edge is the same grey
+        // one repeat (160 mm) further along the bottom edge is the same gray
         let a = lay.grey(Point::new(100.0, 10.0)).unwrap();
         let b = lay.grey(Point::new(260.0, 10.0)).unwrap();
         assert!((a - b).abs() < 1e-6, "{a} {b}");

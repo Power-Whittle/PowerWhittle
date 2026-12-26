@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: trace_bitmap, import_vectors_bitmap, fit_curves_to_vectors
 ---
 

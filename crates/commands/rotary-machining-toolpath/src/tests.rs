@@ -191,7 +191,7 @@ fn the_ball_rests_on_the_part_round_the_axis_and_never_cuts_into_it() {
         let tip = round.drop(&tool, 30.0, w, 0.0, 0.0);
         let theta = w / 20.0;
         let centre = DVec3::new(30.0, (tip + rb) * theta.cos(), (tip + rb) * theta.sin());
-        // the nearest the ball's centre comes to any cell of the part
+        // the nearest the ball's center comes to any cell of the part
         let mut nearest = f64::INFINITY;
         for j in 0..round.round {
             for i in 0..round.along {
@@ -352,7 +352,7 @@ fn held_off_centre_the_ball_still_rests_on_the_part_all_the_way_round() {
     assert_eq!(toolpath.across.len(), toolpath.moves.len());
     let cuts = held(&toolpath);
     assert!(cuts.iter().all(|c| c.3 == 5.0));
-    // the part is 12 from the axis: the ball's centre 15 from it, wherever A is
+    // the part is 12 from the axis: the ball's center 15 from it, wherever A is
     for (a, _, z, d) in cuts.into_iter().filter(|c| c.0 > 6.0) {
         let centre = d.hypot(20.0 + z + 3.0);
         assert!((centre - 15.0).abs() < 0.05, "{a}: {centre}");
@@ -397,7 +397,7 @@ fn held_off_centre_the_ball_never_cuts_into_a_narrow_ridge() {
         for w in [0.0, 1.0, 3.0, 6.0, 10.0, circumference - 2.0] {
             let tip = turned.drop(&tool, 30.0, w, across, 0.0);
             let theta = w / 20.0;
-            // the ball's centre, across and up, with A turned to theta
+            // the ball's center, across and up, with A turned to theta
             let centre = DVec3::new(30.0, across, tip + rb);
             let mut nearest = f64::INFINITY;
             for j in 0..turned.round {
@@ -900,7 +900,7 @@ fn supported(joined: powerwhittle_core::document::Joined, beam: f64) -> Document
     doc
 }
 
-/// How far the ball's centre is from the turning axis at each cut, and where along.
+/// How far the ball's center is from the turning axis at each cut, and where along.
 fn centres(toolpath: &Toolpath, ball: f64) -> Vec<(f64, f64)> {
     poses(toolpath)
         .into_iter()
@@ -928,7 +928,7 @@ fn centre_stock_is_left_standing_along_the_axis_through_the_model_and_past_it() 
             tilts: 2,
             ..Params::default()
         };
-        // a beam 10 across: the ball's centre never comes within its radius and the ball's
+        // a beam 10 across: the ball's center never comes within its radius and the ball's
         let beamed = machine(&supported(Joined::Neither, 10.0), &p).unwrap();
         let near = centres(&beamed, 6.0);
         assert!(
@@ -974,7 +974,7 @@ fn past_the_model_at_an_end_it_is_kept_joined_at_the_material_is_left_whole() {
         tilts: 0,
         ..Params::default()
     };
-    // the box runs from 10 to 50 along: the ball's side reaches 3 past its centre
+    // the box runs from 10 to 50 along: the ball's side reaches 3 past its center
     let cut_at = |joined| -> Vec<f64> {
         let toolpath = machine(&supported(joined, 0.0), &p).unwrap();
         poses(&toolpath).into_iter().map(|(a, ..)| a).collect()

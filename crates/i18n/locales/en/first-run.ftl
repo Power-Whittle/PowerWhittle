@@ -1,6 +1,6 @@
 # src/app/first_run.rs
 first-run-1-which-machine-do-you = 1. Which machine do you have?
-first-run-2-millimetres-or-inches = 2. Millimetres or inches?
+first-run-2-millimetres-or-inches = 2. Millimeters or inches?
 first-run-3-what-size-material-do = 3. What size material do you usually cut?
 first-run-4-if-cut-craft-crashes = 4. If PowerWhittle crashes, may it send a crash report to help fix it?
 first-run-a-few-quick-questions-so = A few quick questions so your first job matches your machine. You can change any of this later.
@@ -9,7 +9,7 @@ first-run-controller = Controller
 first-run-inches = Inches
 first-run-length-y = Length (Y)
 first-run-maker = Maker
-first-run-millimetres = Millimetres
+first-run-millimetres = Millimeters
 first-run-mine-is-not-listed = Mine is not listed
 first-run-model = Model
 first-run-new-jobs-start-this-size = New jobs start this size. Each job can be changed in Job Setup.
@@ -40,7 +40,7 @@ welcome-tour-model = Shape it in 3D
 welcome-tour-toolpaths = Preview the cut, then send it
 welcome-machine-title = Which machine do you have?
 welcome-machine-lead = Pick yours and PowerWhittle knows its size and speaks its G-code. Not listed? Tell it the working area instead.
-welcome-units-title = Millimetres or inches?
+welcome-units-title = Millimeters or inches?
 welcome-units-lead = Lengths are shown and typed in these. Any job can still use the other.
 welcome-units-mm-about = Metric rulers and bits: 6 mm end mill, 18 mm plywood.
 welcome-units-inch-about = Imperial rulers and bits: 1/4 inch end mill, 3/4 inch plywood.

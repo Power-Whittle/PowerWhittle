@@ -12,7 +12,7 @@ use powerwhittle_core::document::Units;
 pub(super) enum Step {
     /// The clearing (roughing) stepover: pockets, flat bottoms, 3D roughing.
     Clearing,
-    /// The finishing stepover: 3D finishing, V-carved edges, chamfers, mouldings.
+    /// The finishing stepover: 3D finishing, V-carved edges, chamfers, moldings.
     Finishing,
 }
 
@@ -145,7 +145,7 @@ pub(super) fn stepover_rows(
         });
     }
     if changed {
-        params["tool"] = serde_json::to_value(&tool).expect("a tool serialises");
+        params["tool"] = serde_json::to_value(&tool).expect("a tool serializes");
     }
     changed
 }

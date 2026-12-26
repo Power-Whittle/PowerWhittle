@@ -1,7 +1,7 @@
 //! The 3D view drawn by the GPU: the material's height grid (and a model being imported)
 //! go to the card once per change, the vertex shader builds the surface from the grid, and
 //! a frame costs only a camera uniform and a draw, the depth buffer putting the near faces
-//! in front. Lighting and colour are the shader's, so a light that follows the view costs
+//! in front. Lighting and color are the shader's, so a light that follows the view costs
 //! nothing either.
 //!
 //! The app owns the GPU state ([`Gpu`]) and the grid is a storage buffer, so a compute
@@ -93,7 +93,7 @@ impl Geometry {
     }
 }
 
-/// The material's surface: its heights, and a quad over each four neighbouring cells that
+/// The material's surface: its heights, and a quad over each four neighboring cells that
 /// have a model; with `sides` the block's sides and bottom; round the axis when `wrap`, the
 /// way round closed on itself. The shader places and lights the vertices.
 pub fn surface(m: &Material, wrap: Option<super::Wrap>, sides: bool) -> Geometry {
@@ -183,7 +183,7 @@ pub fn surface(m: &Material, wrap: Option<super::Wrap>, sides: bool) -> Geometry
 /// A surface's heights (and paint, and underside) and its grid, ready for the card, with no
 /// triangles: [`surface`] adds them, or a tiled preview draws them a tile at a time
 /// ([`tile`]).
-#[expect(clippy::cast_possible_truncation, reason = "millimetres fit f32")]
+#[expect(clippy::cast_possible_truncation, reason = "millimeters fit f32")]
 pub fn heights(m: &Material, wrap: Option<super::Wrap>, sides: bool) -> Geometry {
     let mut g = Geometry {
         grid: Some(Grid {
@@ -223,7 +223,7 @@ pub struct Tiles {
 }
 
 /// An imported model's faces: three corners and whether the face is marked, each.
-#[expect(clippy::cast_possible_truncation, reason = "millimetres fit f32")]
+#[expect(clippy::cast_possible_truncation, reason = "millimeters fit f32")]
 pub fn model(faces: &[cmd_orientate_3d_model::Seen]) -> Geometry {
     let mut g = Geometry::default();
     g.data.reserve(faces.len() * FACE_WORDS * 4);
@@ -238,7 +238,7 @@ pub fn model(faces: &[cmd_orientate_3d_model::Seen]) -> Geometry {
     g
 }
 
-/// One frame's drawing of a geometry: how the camera sees and colours it.
+/// One frame's drawing of a geometry: how the camera sees and colors it.
 pub struct Draw {
     geometry: Arc<Geometry>,
     uniform: Vec<u8>,
@@ -246,7 +246,7 @@ pub struct Draw {
 
 impl Draw {
     /// `geometry` seen by `camera` over `area` (the callback's rect), moved by `offset` in
-    /// the material's coordinates, coloured and lit as `look` says; a model's marked faces
+    /// the material's coordinates, colored and lit as `look` says; a model's marked faces
     /// in `mark`, and its backs left out.
     #[expect(clippy::cast_possible_truncation, reason = "the GPU takes f32")]
     pub fn new(
@@ -270,7 +270,7 @@ impl Draw {
                 uniform.extend_from_slice(&v.to_ne_bytes());
             }
         };
-        // linear, and not premultiplied: the shader lights the colour, then blends by its
+        // linear, and not premultiplied: the shader lights the color, then blends by its
         // alpha (see-through only for a ghost)
         let linear = |c: Color32| {
             let [r, g, b, a] = c.to_srgba_unmultiplied();
@@ -1281,7 +1281,7 @@ mod tests {
             "a fifth solid: {}",
             floats[27]
         );
-        // an opaque colour is wholly solid, as it always was
+        // an opaque color is wholly solid, as it always was
         assert_eq!(packed(&look())[27], 1.0);
     }
 

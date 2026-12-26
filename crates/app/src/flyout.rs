@@ -6,7 +6,7 @@
 //!
 //! Rather than a row of loose icons, PowerWhittle names each group so a beginner
 //! sees what the choices are (`re/SPEC.md`, Toolbox tool groups). Find Tool, the Rail layout's
-//! lists and Favourites name every tool on its own either way.
+//! lists and Favorites name every tool on its own either way.
 
 use eframe::egui;
 use powerwhittle_core::Drag;
@@ -20,7 +20,7 @@ pub const HOLD_SECONDS: f64 = 0.4;
 pub const ARROW_SHARE: f32 = 0.35;
 
 /// Tools that do one job different ways: one button when tool groups are folded, else a
-/// small labelled box with every one of them showing.
+/// small labeled box with every one of them showing.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Flyout {
     /// What the tools are for, in a beginner's words: the box's caption.
@@ -284,7 +284,7 @@ pub enum DragWay {
     AsIs,
     /// From the middle out, as Alt does.
     FromCenter,
-    /// From one side straight across to the other: the middle of the drag is the centre.
+    /// From one side straight across to the other: the middle of the drag is the center.
     AcrossEdge,
 }
 
@@ -402,7 +402,7 @@ pub fn ways_of(command: &str) -> &'static [Way] {
 /// Whether tool `id` has a button of its own on the tool pages and the Ribbon: every tool
 /// but another way to draw a shape, which is picked in the shape's form unless `ways`
 /// (Options ▸ General) gives each its own button too. Find Tool, menus
-/// and favourites name every tool either way.
+/// and favorites name every tool either way.
 pub fn has_button(id: &str, ways: crate::options::OtherWays) -> bool {
     ways == crate::options::OtherWays::AsButtons || variant(id).is_none()
 }

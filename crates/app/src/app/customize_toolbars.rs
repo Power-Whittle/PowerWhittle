@@ -1,6 +1,6 @@
 //! View ▸ Customize Toolbars…, also on every bar's grip menu: every tool on the left (by
-//! group, with a search box), your bars on the right (Favourites first, the main bar shown
-//! but greyed, as it cannot change), and buttons between to add, take off, move, make,
+//! group, with a search box), your bars on the right (Favorites first, the main bar shown
+//! but grayed, as it cannot change), and buttons between to add, take off, move, make,
 //! rename and delete. Every change goes through the same actions as the right-click menus,
 //! so a bar changes the same way from either.
 
@@ -24,7 +24,7 @@ pub(super) struct Customize {
 }
 
 impl Customize {
-    /// Open, with Favourites picked on the right.
+    /// Open, with Favorites picked on the right.
     pub fn opened() -> Self {
         Self {
             open: true,
@@ -55,7 +55,7 @@ impl CutCraftApp {
         text.clone_into(&mut self.customize.search);
     }
 
-    /// The items of bar `bar` (Favourites or one of yours), in order.
+    /// The items of bar `bar` (Favorites or one of yours), in order.
     fn bar_items(&self, bar: usize) -> Vec<Item> {
         if bar == FAVOURITES_BAR {
             self.favourite_items()
@@ -88,7 +88,7 @@ impl CutCraftApp {
         }
     }
 
-    /// The page a favourite of `item` is kept with.
+    /// The page a favorite of `item` is kept with.
     fn item_page(&self, item: &Item) -> Option<Page> {
         let first = match item {
             Item::Tool(id) => self
@@ -102,7 +102,7 @@ impl CutCraftApp {
         Some(self.tool_model().kind_of(first))
     }
 
-    /// Favourites' action `what` (`add`, `remove`, `earlier`, `later`) for `item`.
+    /// Favorites' action `what` (`add`, `remove`, `earlier`, `later`) for `item`.
     fn favourite_action(&self, what: &str, item: &Item) -> Option<String> {
         let page = self.item_page(item)?;
         let key = match item {
@@ -154,7 +154,7 @@ impl CutCraftApp {
                     (at + 1 < items.len()).then_some(at + 1)?
                 };
                 if favourites {
-                    // Favourites move along within their page
+                    // Favorites move along within their page
                     let page = self.item_page(item);
                     if items.get(to).and_then(|other| self.item_page(other)) != page {
                         return None;
@@ -184,7 +184,7 @@ impl CutCraftApp {
         let bar = self.customize.bar;
         let added = self.customize.left.clone();
         self.invoke(ctx, &action);
-        // where the item added went: Favourites keep Create/Edit ones ahead of toolpath ones
+        // where the item added went: Favorites keep Create/Edit ones ahead of toolpath ones
         let at = added.and_then(|item| self.bar_items(bar).iter().position(|i| *i == item));
         let c = &mut self.customize;
         match button {
@@ -293,7 +293,7 @@ impl CutCraftApp {
             });
     }
 
-    /// The buttons between: which was pressed. Each is greyed while it can do nothing.
+    /// The buttons between: which was pressed. Each is grayed while it can do nothing.
     /// `width` wide each, so they line up.
     fn customize_buttons(&self, ui: &mut egui::Ui, width: f32) -> Option<&'static str> {
         ui.add_space(3.0 * ui.spacing().interact_size.y);

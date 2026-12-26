@@ -47,8 +47,8 @@ pub struct Layer {
     /// embellishments): `{"command": .., "params": .., "paths": ..}`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub made: Option<serde_json::Value>,
-    /// The colour its vectors are drawn in, red, green, blue; none draws them in the
-    /// usual vector colour (added with keeping an imported drawing's layers)
+    /// The color its vectors are drawn in, red, green, blue; none draws them in the
+    /// usual vector color (added with keeping an imported drawing's layers)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub colour: Option<[u8; 3]>,
 }
@@ -253,7 +253,7 @@ pub struct Document {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keep_out: Vec<crate::keep_out::KeepOutZone>,
     /// The active machine's own keep-out zones (clamps fixed to its bed), in job
-    /// millimetres: set by the app from Machine Configuration, never saved with the job.
+    /// millimeters: set by the app from Machine Configuration, never saved with the job.
     #[serde(skip)]
     pub machine_keep_out: Vec<crate::keep_out::KeepOutZone>,
     /// Toolpaths are clipped by the keep-out zones, what is under a zone left uncut, instead
@@ -749,7 +749,7 @@ impl Document {
             .unwrap_or_else(|| self.layers[0].id)
     }
 
-    /// The colour vector `id` is drawn in: its layer's own, or none for the usual one.
+    /// The color vector `id` is drawn in: its layer's own, or none for the usual one.
     pub fn colour_of(&self, id: EntityId) -> Option<[u8; 3]> {
         self.layer(self.layer_of(id)).and_then(|l| l.colour)
     }

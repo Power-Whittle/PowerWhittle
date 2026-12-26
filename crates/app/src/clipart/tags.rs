@@ -6,10 +6,10 @@ use super::index::Index;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-/// The tag that makes a picture a depth map, whatever its colours.
+/// The tag that makes a picture a depth map, whatever its colors.
 pub const DEPTH_MAP: &str = "depth map";
 
-/// The tag that makes a file a favourite: kept with its tags (so it follows the file and is
+/// The tag that makes a file a favorite: kept with its tags (so it follows the file and is
 /// shared like them), but never shown as one, and not one anybody can type.
 const FAVOURITE: &str = "\u{1}favourite";
 
@@ -27,7 +27,7 @@ impl Index {
     fn own_tags_of(&self, file: &Path) -> impl Iterator<Item = &str> {
         (self.tags(file).into_iter().flatten())
             .map(String::as_str)
-            // favourites and My Folders are kept as tags too, never shown as one
+            // favorites and My Folders are kept as tags too, never shown as one
             .filter(|t| !t.starts_with('\u{1}'))
     }
 
@@ -39,12 +39,12 @@ impl Index {
             .collect();
     }
 
-    /// Whether `file` is a favourite.
+    /// Whether `file` is a favorite.
     pub fn is_favourite(&self, file: &Path) -> bool {
         self.tags(file).is_some_and(|t| t.contains(FAVOURITE))
     }
 
-    /// Makes each of `files` a favourite (`yes`) or not.
+    /// Makes each of `files` a favorite (`yes`) or not.
     pub fn set_favourite(&mut self, files: &[PathBuf], yes: bool) -> Result<(), String> {
         for file in files {
             if self.is_favourite(file) != yes {
@@ -148,8 +148,8 @@ mod tests {
         std::fs::remove_file(at).unwrap();
     }
 
-    /// A favourite is kept between runs like a tag, but isn't listed or searched as one,
-    /// and a tag typed "favourite" doesn't make one.
+    /// A favorite is kept between runs like a tag, but isn't listed or searched as one,
+    /// and a tag typed "favorite" doesn't make one.
     #[test]
     fn favourites() {
         let at = store("favourites");

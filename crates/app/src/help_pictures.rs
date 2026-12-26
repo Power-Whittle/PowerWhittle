@@ -19,14 +19,14 @@ use std::path::PathBuf;
 const HOLD_SECONDS: f64 = 0.8;
 /// How long a step in the 3D view is left: the preview cuts and the view settles.
 const HOLD_3D_SECONDS: f64 = 4.0;
-/// The part of the window a step picture shows, points: centred on what is ringed, and small
+/// The part of the window a step picture shows, points: centered on what is ringed, and small
 /// enough that its words, saved [`STEP_WIDTH`] wide, stay near their size on screen (0.9×).
 const CROP: [f32; 2] = [880.0, 550.0];
 /// A step picture's width as saved, pixels: the crop made smaller.
 const STEP_WIDTH: u32 = 800;
-/// Colours in a saved step picture: enough for the app's flat colours and its wood.
+/// Colors in a saved step picture: enough for the app's flat colors and its wood.
 const STEP_COLOURS: usize = 64;
-/// The ring's colour: the icons' orange accent.
+/// The ring's color: the icons' orange accent.
 const RING: egui::Color32 = egui::Color32::from_rgb(242, 120, 32);
 
 /// What a step rings.
@@ -183,8 +183,8 @@ pub fn steps_markdown(tour: &Tour) -> String {
     md
 }
 
-/// `picture` made [`STEP_WIDTH`] wide and saved as a PNG of [`STEP_COLOURS`] colours: about a
-/// quarter the size of a full-colour one, and as sharp to read.
+/// `picture` made [`STEP_WIDTH`] wide and saved as a PNG of [`STEP_COLOURS`] colors: about a
+/// quarter the size of a full-color one, and as sharp to read.
 fn small_png(picture: &image::RgbaImage) -> Result<Vec<u8>, String> {
     let height = (STEP_WIDTH * picture.height() / picture.width().max(1)).max(1);
     let small = image::imageops::resize(
@@ -283,8 +283,8 @@ fn ring(ctx: &egui::Context, rect: egui::Rect, number: usize) {
     );
 }
 
-/// The [`CROP`]-sized part of the window's `image` centred on `place` (kept inside the
-/// window), or the whole window when there is nothing to centre on.
+/// The [`CROP`]-sized part of the window's `image` centered on `place` (kept inside the
+/// window), or the whole window when there is nothing to center on.
 fn crop(
     image: &egui::ColorImage,
     place: Option<egui::Rect>,
@@ -354,7 +354,7 @@ fn crop_size(w: u32, h: u32, pixels_per_point: f32) -> (u32, u32) {
     (cw, ch)
 }
 
-/// The top-left corner of a `size` crop centred on `centre`, slid to stay inside `window`.
+/// The top-left corner of a `size` crop centered on `centre`, slid to stay inside `window`.
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -395,14 +395,14 @@ mod tests {
 
     #[test]
     fn a_crop_takes_in_a_long_ring_that_fits() {
-        // a form row from x 1000 to 1500 centred at 1250: an 880 crop there would end at 1690,
+        // a form row from x 1000 to 1500 centered at 1250: an 880 crop there would end at 1690,
         // past the window, so it slides back to 720 and holds the whole row
         assert_eq!(take_in(720, 880, (1000.0, 1500.0), 1.0, 1600), 720);
         // a row off the crop's right is taken in by sliding right, no further than needed
         assert_eq!(take_in(0, 880, (500.0, 1000.0), 1.0, 1600), 120);
         // and one off its left by sliding left
         assert_eq!(take_in(600, 880, (400.0, 700.0), 1.0, 1600), 400);
-        // one longer than the crop stays centred
+        // one longer than the crop stays centered
         assert_eq!(take_in(300, 880, (100.0, 1500.0), 1.0, 1600), 300);
     }
 
@@ -466,7 +466,7 @@ mod tests {
         let mut full = std::io::Cursor::new(vec![]);
         picture
             .write_to(&mut full, image::ImageFormat::Png)
-            .expect("full colour");
+            .expect("full color");
         assert!(
             png.len() * 2 < full.get_ref().len(),
             "{} vs {}",

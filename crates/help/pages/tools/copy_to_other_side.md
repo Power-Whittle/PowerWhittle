@@ -19,5 +19,5 @@ out that is cut half from each side, or holes that meet in the middle.
 
 ## Good to know
 
-- It is greyed out unless the job is double-sided: set that in [Job Setup](help:job_setup).
+- It is grayed out unless the job is double-sided: set that in [Job Setup](help:job_setup).
 - See [Swap Sides](help:swap_sides) to work on the other side.

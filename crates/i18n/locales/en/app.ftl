@@ -32,7 +32,7 @@ format-bullets = Bullets
 format-indent-less = Indent less
 format-indent-more = Indent more
 format-align-left = Line up on the left
-format-align-center = Centre each line
+format-align-center = Center each line
 format-align-right = Line up on the right
 format-top = Against the top of the box
 format-middle = In the middle of the box
@@ -62,7 +62,7 @@ form-tab-own-inlay-toolpath = Inlay
 form-tab-own-keyhole-toolpath = Keyhole
 form-tab-own-laser-cut-fill-toolpath = Laser
 form-tab-own-laser-picture-toolpath = Laser Picture
-form-tab-own-moulding-toolpath = Moulding
+form-tab-own-moulding-toolpath = Molding
 form-tab-own-photo-vcarve-toolpath = Photo V-Carve
 form-tab-own-pocket-toolpath = Pocket
 form-tab-own-prism-toolpath = Prism
@@ -250,10 +250,10 @@ shortcuts-change = Change Shortcuts…
     .tooltip = Set your own keys, or the mouse's thumb buttons and wheel click, in Options ▸ Mouse and Shortcuts
 
 # Help ▸ Credits.
-credits-intro = PowerWhittle is built with free libraries, pictures and icons made by other people. Thank you to all of them. Each keeps its own licence, shown here in full: click a line to read it.
-credits-search = Search by library or licence name
+credits-intro = PowerWhittle is built with free libraries, pictures and icons made by other people. Thank you to all of them. Each keeps its own license, shown here in full: click a line to read it.
+credits-search = Search by library or license name
 credits-showing = Showing { $shown } of { $total }
-credits-none = Nothing matches "{ $search }". Try part of a library's name, such as serde, or a licence, such as MIT.
+credits-none = Nothing matches "{ $search }". Try part of a library's name, such as serde, or a license, such as MIT.
 credits-more = { $names } and { $count } more
 
 # Help ▸ About.
@@ -262,9 +262,9 @@ about-commit = Built from commit { $commit }
 about-what = 2D and 3D design and CNC toolpaths.
 about-license = License
 about-read-license = Read the full license
-about-acknowledgements = Acknowledgements
+about-acknowledgements = Acknowledgments
 about-credits = Credits…
-    .tooltip = The libraries, pictures and icons PowerWhittle is built with, and their licences
+    .tooltip = The libraries, pictures and icons PowerWhittle is built with, and their licenses
 about-contributors = Contributors on GitHub
 about-commits = { $count ->
     [one] { $count } commit

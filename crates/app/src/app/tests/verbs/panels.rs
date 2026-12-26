@@ -107,7 +107,7 @@ impl Harness {
         self.app.row_menu(id)
     }
 
-    /// Whether the Rail's favourites list (its star) is open.
+    /// Whether the Rail's favorites list (its star) is open.
     pub(in super::super) fn rail_favourites_open(&self) -> bool {
         self.app.rail.open == crate::app::rail_list::List::Favourites
     }

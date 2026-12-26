@@ -2,7 +2,7 @@
 backup-window-title = Back Up Settings
 backup-window-intro = Saves what you have set up in PowerWhittle in one backup file, to keep somewhere safe or take to another computer. Tick the parts to put in.
 backup-part-settings = Settings and window layout
-    .tooltip = Everything in Edit ▸ Options, the window layout, your favourite tools and Job Defaults
+    .tooltip = Everything in Edit ▸ Options, the window layout, your favorite tools and Job Defaults
 backup-part-machines = Machines and post processors
     .tooltip = Your machines from Machine Configuration, and the post processors you added
 backup-part-bit-library = Bit Library

@@ -10,6 +10,11 @@ trial or the docs before relying on it · **[unk]** not established. A section m
 it comes from. Older sections tagged [obs] whose only source is the help should be read as [inf] until checked in
 the trial.
 
+**PowerWhittle, a deliberate difference: American English.** The reference program and this file use British
+spelling (Centre, Colour, Moulding, Favourites); this file keeps the names as observed. PowerWhittle's own words
+are American (Center, Color, Molding, Favorites), and Find Tool and the help search still find a tool by its
+British spelling (2026-12-26, Matthew: "go with american english").
+
 ## Sources
 
 Only two kinds of source are allowed:

@@ -277,7 +277,7 @@ mod tests {
     use super::*;
     use powerwhittle_core::toolpath::Toolpath;
 
-    /// A 10 x 2 mm picture: black, then 25 % grey, then white, left to right.
+    /// A 10 x 2 mm picture: black, then 25 % gray, then white, left to right.
     fn with_picture() -> Document {
         let mut doc = powerwhittle_core::testing::sample_document();
         let mut c = Change::builder(&doc);

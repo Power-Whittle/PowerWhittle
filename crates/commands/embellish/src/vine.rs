@@ -138,7 +138,7 @@ fn bounds(items: &[Item]) -> Option<(Point, Point)> {
     })
 }
 
-/// `make(size)` made as big as fits in `slot` (no bigger than `most`), its box centred in
+/// `make(size)` made as big as fits in `slot` (no bigger than `most`), its box centered in
 /// it; nothing when even a small one does not fit.
 fn fitted(slot: Slot, most: f64, make: impl Fn(f64) -> Vec<Item>) -> Vec<Item> {
     fitted_at(slot, most, make).0

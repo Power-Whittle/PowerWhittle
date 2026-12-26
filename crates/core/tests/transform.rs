@@ -253,7 +253,7 @@ fn centring_moves_a_group_as_one_piece() {
         (b.min.x - a.min.x - 10.0).abs() < 1e-9,
         "letters kept apart: {a:?} {b:?}"
     );
-    assert!((a.min.x - 44.0).abs() < 1e-9, "the word is centred: {a:?}");
+    assert!((a.min.x - 44.0).abs() < 1e-9, "the word is centered: {a:?}");
 }
 
 #[test]

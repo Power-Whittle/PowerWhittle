@@ -13,7 +13,7 @@ const FEWEST: usize = 3;
 pub struct Arc {
     pub to: DVec3,
     pub centre: DVec2,
-    /// The angle it turns through, in radians, anticlockwise positive.
+    /// The angle it turns through, in radians, counterclockwise positive.
     pub sweep: f64,
 }
 
@@ -167,7 +167,7 @@ fn evenly(points: &[DVec3], values: &[f64], centre: DVec2) -> bool {
     })
 }
 
-/// The centre of the circle through `a`, `b` and `c`; `None` when they are in a line.
+/// The center of the circle through `a`, `b` and `c`; `None` when they are in a line.
 fn circumcentre(a: DVec2, b: DVec2, c: DVec2) -> Option<DVec2> {
     let (ab, ac) = (b - a, c - a);
     let d = 2.0 * ab.perp_dot(ac);
@@ -178,7 +178,7 @@ fn circumcentre(a: DVec2, b: DVec2, c: DVec2) -> Option<DVec2> {
 }
 
 /// How far the line from `a` to `b` strays from the circle: the farthest is at an end or
-/// at the point nearest the centre.
+/// at the point nearest the center.
 fn stray(a: DVec2, b: DVec2, centre: DVec2, radius: f64) -> f64 {
     let d = b - a;
     let t = ((centre - a).dot(d) / d.length_squared()).clamp(0.0, 1.0);

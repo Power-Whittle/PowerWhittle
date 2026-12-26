@@ -1,5 +1,5 @@
 //! Draw Curve: a smooth curve through a list of points, as Béziers whose tangent at each
-//! point runs parallel to its neighbours (a Catmull-Rom spline).
+//! point runs parallel to its neighbors (a Catmull-Rom spline).
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Point, Segment};
@@ -18,7 +18,7 @@ pub struct Params {
     /// Join the last point back to the first, smoothly
     pub closed: bool,
     /// Handles pulled out of points while drawing (a drag in the 2D view); a point without
-    /// any leaves and arrives as smoothly as its neighbours lead it
+    /// any leaves and arrives as smoothly as its neighbors lead it
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[schemars(skip)]
     pub handles: Vec<Handles>,

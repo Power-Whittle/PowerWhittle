@@ -16,7 +16,7 @@ const GUESS_FLUTES: f64 = 3.0;
 /// A drawn shank when its length is not set, over the flutes and neck below it.
 const GUESS_SHANK: f64 = 1.5;
 
-/// The tool's outline, millimetres up from its tip, what is drawn from a guess marked.
+/// The tool's outline, millimeters up from its tip, what is drawn from a guess marked.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outline {
     /// The right half's edge: (out from the axis, up from the tip), from the tip on the axis
@@ -152,7 +152,7 @@ fn box_size(ui: &egui::Ui) -> egui::Vec2 {
     )
 }
 
-/// Where the drawing is: millimetres from the tool's tip to points.
+/// Where the drawing is: millimeters from the tool's tip to points.
 struct View {
     rect: egui::Rect,
     axis: f32,
@@ -192,7 +192,7 @@ impl View {
         }
     }
 
-    #[expect(clippy::cast_possible_truncation, reason = "millimetres to points")]
+    #[expect(clippy::cast_possible_truncation, reason = "millimeters to points")]
     fn at(&self, r: f64, z: f64) -> egui::Pos2 {
         egui::pos2(
             self.axis + r as f32 * self.scale,
@@ -237,7 +237,7 @@ pub const PICTURE_ASPECT: f32 = 0.6;
 const WHOLE_PICTURE: f32 = 120.0;
 
 /// The tool `height` points tall, to scale and with no sizes, as a toolpath form shows the
-/// bit it picked: the cutting part shaded, the shank grey, guessed sizes dashed; small, only
+/// bit it picked: the cutting part shaded, the shank gray, guessed sizes dashed; small, only
 /// its cutting end ([`WHOLE_PICTURE`]). `None` for
 /// a tool with no diameter, or a laser, which has no shape to draw.
 pub fn picture(ui: &mut egui::Ui, tool: &Tool, height: f32) -> Option<egui::Response> {

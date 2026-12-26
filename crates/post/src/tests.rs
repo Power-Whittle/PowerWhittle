@@ -131,7 +131,7 @@ fn render_for(
     toolpaths: Vec<Toolpath>,
 ) -> Vec<String> {
     let post = Post::parse(post).unwrap();
-    assert_eq!(post.line_ending, "\r\n", "LINE_ENDING is honoured");
+    assert_eq!(post.line_ending, "\r\n", "LINE_ENDING is honored");
     render_with(&post, job, toolpaths)
 }
 

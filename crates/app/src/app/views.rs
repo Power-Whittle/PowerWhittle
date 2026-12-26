@@ -155,7 +155,7 @@ impl CutCraftApp {
     }
 
     /// Edit ▸ Units: what every length reads in from now on. Lengths are kept in
-    /// millimetres, so the part stays the same size; tools read in their own units.
+    /// millimeters, so the part stays the same size; tools read in their own units.
     pub(super) fn set_units(&mut self, id: &str) {
         let Some(&(_, units, name)) = UNITS.iter().find(|(item, ..)| *item == id) else {
             return;
@@ -747,7 +747,7 @@ impl CutCraftApp {
     }
 
     /// The top bar over the views: 2D / 3D and the split, the sheet, layer and level
-    /// drop-downs, the snap bar and the geometry, smart and grid snapping toggles. The middle is centred
+    /// drop-downs, the snap bar and the geometry, smart and grid snapping toggles. The middle is centered
     /// on the bar but never runs over either end: on a narrow bar it sits just after the
     /// left end, and while the bar is too narrow for all of it drawn in full, the 2D and 3D
     /// names are short and the drop-downs have no icons; narrower still, long names are cut
@@ -1023,7 +1023,7 @@ pub(super) fn immediate_output(
     save
 }
 
-/// Why Save Toolpaths and Send to Machine are greyed while a warning is not ticked.
+/// Why Save Toolpaths and Send to Machine are grayed while a warning is not ticked.
 pub(super) const TICK_TO_SAVE: &str =
     "Tick each ✖ and ⚠ under Checks before cutting to say you have read it, then save";
 
@@ -1221,7 +1221,7 @@ impl TopBarWidths {
     }
 }
 
-/// Where the top bar's middle starts: centred on `centre`, `width` wide, but kept between
+/// Where the top bar's middle starts: centered on `centre`, `width` wide, but kept between
 /// `room`'s ends; when it is wider than the room it starts at the room's left end.
 pub(super) fn middle_left(centre: f32, width: f32, room: (f32, f32)) -> f32 {
     let (from, to) = room;
@@ -1251,7 +1251,7 @@ mod middle_tests {
 
     #[test]
     fn the_middle_never_runs_over_the_left_end() {
-        // centred it would start at 150, inside the left end's 300
+        // centered it would start at 150, inside the left end's 300
         assert!((middle_left(400.0, 500.0, (300.0, 1000.0)) - 300.0).abs() < 1e-3);
     }
 

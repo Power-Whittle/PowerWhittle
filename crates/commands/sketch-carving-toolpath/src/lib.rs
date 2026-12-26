@@ -176,7 +176,7 @@ impl Params {
             Source::Model => {
                 if doc.components.is_empty() {
                     return Err(CommandError::Failed(
-                        "there is no 3D model to sketch. Create one with a modelling tool first"
+                        "there is no 3D model to sketch. Create one with a modeling tool first"
                             .into(),
                     ));
                 }

@@ -359,7 +359,7 @@ fn a_generated_border_is_one_model_with_its_own_picture() {
     tidy(&dir);
 }
 
-/// Each file is a kind the Show filter picks: a greyscale picture, or one tagged so, is
+/// Each file is a kind the Show filter picks: a grayscale picture, or one tagged so, is
 /// a depth map.
 #[test]
 fn kinds_of_file() {
@@ -875,7 +875,7 @@ fn missing_and_damaged_tiles() {
     tidy(&dir);
 }
 
-/// Show ▸ Favourites shows the starred; Show ▸ Duplicates shows copies side by side once
+/// Show ▸ Favorites shows the starred; Show ▸ Duplicates shows copies side by side once
 /// read whole, and Show Its Copies only one file's; variants fold into one tile otherwise.
 #[test]
 fn favourites_duplicates_and_variants() {

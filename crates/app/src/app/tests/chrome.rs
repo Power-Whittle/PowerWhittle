@@ -37,7 +37,7 @@ fn window_buttons(h: &mut Harness) -> Vec<(String, Rect)> {
     widgets(h, egui::accesskit::Role::Button)
         .into_iter()
         .filter(|(n, r)| {
-            ["Minimise", "Maximise", "Close"].contains(&n.as_str()) && r.y_range().contains(row)
+            ["Minimize", "Maximize", "Close"].contains(&n.as_str()) && r.y_range().contains(row)
         })
         .collect()
 }

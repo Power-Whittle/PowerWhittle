@@ -4,7 +4,7 @@ use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::simulation::Material;
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, ToolShape, Toolpath};
 
-/// A 100 x 100 x 20 mm job in half-millimetre cells.
+/// A 100 x 100 x 20 mm job in half-millimeter cells.
 fn material() -> Material {
     let job = Job {
         width: 100.0,
@@ -129,7 +129,7 @@ fn a_ball_nose_plunge_leaves_a_round_dimple() {
     let plunge = [(50.0, 50.0, 5.0), (50.0, 50.0, -3.0), (50.0, 50.0, 5.0)];
     m.cut(&with_tool(shaped(ToolShape::BallNose), &plunge));
     assert!((depth_at(&m, 50.0, 50.0) + 3.0).abs() < 0.05);
-    // the cell centred 2.25 mm out (and 0.25 up): 3 - sqrt(9 - r^2) above the tip
+    // the cell centered 2.25 mm out (and 0.25 up): 3 - sqrt(9 - r^2) above the tip
     let r = (2.25f64.powi(2) + 0.25f64.powi(2)).sqrt();
     let expected = -3.0 + 3.0 - (9.0 - r * r).sqrt();
     assert!((depth_at(&m, 52.0, 50.0) - expected).abs() < 1e-9);
@@ -143,7 +143,7 @@ fn a_v_bit_groove_is_as_wide_as_it_is_deep_at_90_degrees() {
         shaped(ToolShape::VBit),
         &[(10.0, 50.0, -2.0), (90.0, 50.0, -2.0)],
     ));
-    // cell centres 0.25 mm above y: the 90 degree cone rises 1 mm per mm out
+    // cell centers 0.25 mm above y: the 90 degree cone rises 1 mm per mm out
     assert!((depth_at(&m, 50.0, 50.0) + 1.75).abs() < 1e-9);
     assert!((depth_at(&m, 50.0, 51.0) + 0.75).abs() < 1e-9);
     assert_eq!(
@@ -155,7 +155,7 @@ fn a_v_bit_groove_is_as_wide_as_it_is_deep_at_90_degrees() {
 
 #[test]
 fn a_tapered_tool_is_held_off_a_peak_by_its_taper() {
-    let mut m = material(); // half-millimetre cells
+    let mut m = material(); // half-millimeter cells
     let peak = Point::new(50.25, 50.25);
     let i = 100 * m.columns + 100;
     m.heights[i] = 5.0;
@@ -193,8 +193,8 @@ fn a_tapered_tool_is_held_off_a_peak_by_its_taper() {
 
 #[test]
 fn a_dropped_tool_rests_on_the_highest_thing_under_it() {
-    let mut m = material(); // half-millimetre cells
-    let peak = Point::new(50.25, 50.25); // a cell centre
+    let mut m = material(); // half-millimeter cells
+    let peak = Point::new(50.25, 50.25); // a cell center
     let i = 100 * m.columns + 100;
     m.heights[i] = 5.0;
     let ball = shaped(ToolShape::BallNose); // 6 mm
@@ -262,7 +262,7 @@ fn zigzag_lines_alternate_merge_level_runs_and_never_overcut() {
 
 #[test]
 fn a_ramping_radiused_end_mill_cuts_where_its_edge_reaches_lowest() {
-    let mut m = material(); // half-millimetre cells
+    let mut m = material(); // half-millimeter cells
     let tool = Tool {
         shape: ToolShape::RadiusedEndMill,
         diameter: 6.0,
@@ -331,7 +331,7 @@ fn a_tool_leaves_what_its_cutting_edge_cannot_reach() {
 #[test]
 fn rest_areas_ignore_small_spots_and_grow_by_the_boundary_offset() {
     use powerwhittle_core::simulation::rest_areas;
-    let model = material(); // half-millimetre cells
+    let model = material(); // half-millimeter cells
     let mut left = material();
     // material left over a 10 mm square and a 1.5 mm spot
     for row in 0..left.rows {
@@ -586,7 +586,7 @@ fn the_other_side_s_cuts_show_on_the_underside_and_cut_through_leaves_nothing() 
     other.cut(&toolpath(&[(50.0, 10.0, -20.0), (50.0, 90.0, -20.0)]));
     top.other_side = Some(std::sync::Arc::new(other));
     let shown = top.with_underside(|p| Point::new(100.0 - p.x, p.y));
-    // half-millimetre cells: x mm is column 2x
+    // half-millimeter cells: x mm is column 2x
     let cell = |x: usize, y: usize| 2 * y * shown.columns + 2 * x;
     assert!(
         (shown.under[cell(80, 50)] - -15.0).abs() < 1e-9,
@@ -669,7 +669,7 @@ fn a_form_tool_cuts_the_shape_of_its_vector() {
         &[(50.0, 50.0, 5.0), (50.0, 50.0, -5.0), (50.0, 50.0, 5.0)],
     ));
     assert!((depth_at(&m, 50.0, 50.0) + 5.0).abs() < 1e-9);
-    // half-millimetre cells: the cell at 55 is measured at its centre, 5.25 out
+    // half-millimeter cells: the cell at 55 is measured at its center, 5.25 out
     assert!(
         (depth_at(&m, 55.0, 50.0) + 3.125).abs() < 0.05,
         "{}",
@@ -806,8 +806,8 @@ fn after_one_piece_is_removed_a_part_left_joined_by_uncut_material_still_is_not(
 
 #[test]
 fn a_bit_narrower_than_a_cell_still_cuts_every_cell_its_tip_passes_through() {
-    // 2 mm cells, centres at odd millimetres; a 0.8 mm bit along y = x + 1 passes
-    // 0.71 mm from every centre, so it covers none of them
+    // 2 mm cells, centers at odd millimeters; a 0.8 mm bit along y = x + 1 passes
+    // 0.71 mm from every center, so it covers none of them
     let job = Job {
         width: 100.0,
         height: 100.0,
@@ -850,7 +850,7 @@ fn a_part_of_the_sheet_cuts_the_same_as_the_whole_sheet_where_they_overlap() {
         (o.x + 70.0, o.y + 55.0, -3.0),
         (o.x + 45.0, o.y + 75.0, -4.0),
     ]);
-    let mut whole = Material::new(&job, 1200); // half-millimetre cells
+    let mut whole = Material::new(&job, 1200); // half-millimeter cells
     let mut part = Material::over(&job, part_of(&job, (20.0, 20.0), (100.0, 100.0)), 0.5);
     assert_eq!((part.columns, part.rows), (160, 160));
     whole.cut(&path);
@@ -883,7 +883,7 @@ fn a_part_lies_on_its_block_until_the_block_moves_or_thins() {
         ..job
     };
     assert!(!part.lies_on(&thinner));
-    // a part shifted off the half-millimetre steps from the corner is not this block's
+    // a part shifted off the half-millimeter steps from the corner is not this block's
     let mut shifted = part.clone();
     shifted.origin.x += 0.2;
     assert!(!shifted.lies_on(&job));
@@ -964,7 +964,7 @@ fn a_cut_through_a_board_the_card_rounds_is_still_through() {
 
 #[test]
 fn the_nearest_cell_answers_for_points_on_or_past_the_far_edges() {
-    // 100 mm in half-millimetre cells: the far edges (x or y = 100) are off the grid for
+    // 100 mm in half-millimeter cells: the far edges (x or y = 100) are off the grid for
     // `at`, which counts a cell from its lower edge; `nearest` takes the last cell's height
     let mut m = material();
     let last = m.heights.len() - 1;

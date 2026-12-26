@@ -43,7 +43,7 @@ pub enum Part {
 }
 
 /// A raised piece of a relief: its outline, the line down its middle from its foot to its
-/// tip (the centre, for a round one), what it is, and how high its top stands as a share of
+/// tip (the center, for a round one), what it is, and how high its top stands as a share of
 /// the relief's height.
 #[derive(Clone, Debug)]
 pub struct Piece {
@@ -89,7 +89,7 @@ enum Kind {
 struct Bud {
     at: Point,
     heading: f64,
-    /// Which way it curls: 1 anticlockwise, -1 clockwise.
+    /// Which way it curls: 1 counterclockwise, -1 clockwise.
     curl: f64,
     /// How long it may grow (each way, for a main stem).
     length: f64,
@@ -109,7 +109,7 @@ struct Spot {
     side: f64,
 }
 
-/// A grown stem: its centre line, the heading and curvature at each point, and which
+/// A grown stem: its center line, the heading and curvature at each point, and which
 /// stroke each point belongs to (a main stem is two, one each way).
 struct Stem {
     points: Vec<Point>,
@@ -450,7 +450,7 @@ fn sprout(
     }
 }
 
-/// A broad scroll's outline: the stem's centre line widened to `reach` either side, widest
+/// A broad scroll's outline: the stem's center line widened to `reach` either side, widest
 /// where it starts (in the middle, for a main stem) and tapering to a point at the volutes,
 /// never wider than the curve's radius allows.
 #[expect(clippy::cast_precision_loss, reason = "points along a stem")]
@@ -555,7 +555,7 @@ fn leaf_at(
     None
 }
 
-/// Points along a leaf's centre line from `from` to `to` of its length.
+/// Points along a leaf's center line from `from` to `to` of its length.
 #[expect(clippy::cast_precision_loss, reason = "a few dozen samples")]
 pub(crate) fn centre_line(
     base: Point,
@@ -579,7 +579,7 @@ pub(crate) fn centre_line(
     out
 }
 
-/// A leaf outline along a bending centre line, its half-width either side given by `left`
+/// A leaf outline along a bending center line, its half-width either side given by `left`
 /// and `right` of the distance along it (0 to 1).
 #[expect(clippy::cast_precision_loss, reason = "a few dozen samples")]
 fn shaped_leaf(
@@ -672,7 +672,7 @@ pub(crate) fn circle(centre: Point, radius: f64) -> Vec<Point> {
         .collect()
 }
 
-/// A scalloped flower with a round centre at `centre`, shrinking to fit; on western leaf a
+/// A scalloped flower with a round center at `centre`, shrinking to fit; on western leaf a
 /// second ring of petals inside, when there is room for it.
 fn flower_at(g: &mut Grower, spot: &Spot, centre: Point, look: Look) -> Vec<Stroke> {
     let gap = g.gap();

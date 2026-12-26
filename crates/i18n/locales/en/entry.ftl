@@ -1,6 +1,6 @@
 # src/app/entry.rs
 entry-as-set-before-entry-modes = (as set before entry modes)
-entry-across-the-circle-the-bit = Across the circle the bit's centre goes round, as a share of the bit
+entry-across-the-circle-the-bit = Across the circle the bit's center goes round, as a share of the bit
 entry-angle = Angle
 entry-diameter = Diameter
 entry-distance = Distance
@@ -15,7 +15,7 @@ entry-how-steeply-each-leg-goes = How steeply each leg goes down, from level
 entry-how-steeply-it-goes-down = How steeply it goes down, from level
 entry-how-the-bit-goes-down = How the bit goes down into the material each time a cut starts:
 entry-how-the-bit-goes-down-2 = How the bit goes down into the material: in a helix, a zig-zag, a ramp or straight down
-entry-it-slides-in-along-the = It slides in along the groove's own centre line, never deeper than the groove's width sets. Where a groove is too short for it, it goes straight down there, as a V-carve usually does.
+entry-it-slides-in-along-the = It slides in along the groove's own center line, never deeper than the groove's width sets. Where a groove is too short for it, it goes straight down there, as a V-carve usually does.
 entry-passes = Passes
 entry-ramp-angle = about { $angle }° for a full pass
 
@@ -32,6 +32,6 @@ entry-way-zigzag = Zig-zag
 entry-way-ramp = Ramp
     .tooltip = Down along the cut in one straight slope
 entry-way-plunge = Straight down
-    .tooltip = Like a drill: quickest, but hardest on the bit, and only for bits that cut at their centre
+    .tooltip = Like a drill: quickest, but hardest on the bit, and only for bits that cut at their center
 # What a screen reader calls the ramp's distance box.
 entry-ramp-distance-name = Ramp distance

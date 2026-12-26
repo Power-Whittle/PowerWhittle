@@ -102,7 +102,7 @@ impl Default for Params {
                     .find(|t| t.shape == ToolShape::BallNose)
                     .expect("the starter bits include a ball nose"),
             ],
-            // ponytail: our own defaults; a millimetre each
+            // ponytail: our own defaults; a millimeter each
             minimum_detail: 1.0,
             boundary_offset: 1.0,
             machining_boundary: MachiningBoundary::Material,

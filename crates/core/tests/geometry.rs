@@ -28,7 +28,7 @@ fn circle_bounds_include_arc_extremes_not_just_endpoints() {
 
 #[test]
 fn quarter_arc_bounds_are_its_endpoints_only() {
-    // centre (0,0), from (5,0) counter-clockwise to (0,5): no axis extreme inside the sweep
+    // center (0,0), from (5,0) counter-clockwise to (0,5): no axis extreme inside the sweep
     let arc = Path {
         start: p(5.0, 0.0),
         segments: vec![Segment::Arc {

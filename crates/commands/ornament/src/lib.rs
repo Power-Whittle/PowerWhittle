@@ -209,7 +209,7 @@ mod tests {
         assert_eq!(doc, original, "undo puts the job back");
     }
 
-    /// A saved 4:1 design whose greys climb left to right, in a file of its own for each
+    /// A saved 4:1 design whose grays climb left to right, in a file of its own for each
     /// test (tests run side by side, and one must never read another's half-written file).
     fn design() -> String {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);

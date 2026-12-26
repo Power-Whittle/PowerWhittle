@@ -112,7 +112,7 @@ fn farthest(d: &[f64]) -> usize {
     best.0
 }
 
-/// The vine kept so far: its area, its band, its centre line and widths, and its end curls.
+/// The vine kept so far: its area, its band, its center line and widths, and its end curls.
 type Vine = (f64, Item, Track, Vec<f64>, Vec<End>);
 
 /// A curl rolled at a vine's end.

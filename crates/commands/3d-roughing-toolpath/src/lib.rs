@@ -781,7 +781,7 @@ mod tests {
             ..Params::default()
         });
         let top_level = levels(&tp)[0];
-        // the allowance meets the top level about 6.2 mm out; the tool's centre 3 mm further
+        // the allowance meets the top level about 6.2 mm out; the tool's center 3 mm further
         let ring: Vec<Point> = tp
             .moves
             .iter()

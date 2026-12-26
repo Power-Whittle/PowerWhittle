@@ -14,11 +14,11 @@ Use one when you want something to follow a path you don't want carved, for exam
 
 - [Embellish](help:embellish) a border along a curve that isn't part of the sign.
 - Bend lettering along an arch with [Import Along This Line](help:import_into_shape).
-- Snap shapes to a centre line or a circle you only need as a guide.
+- Snap shapes to a center line or a circle you only need as a guide.
 
 ## Making one
 
-![A centre line made into a construction line: drawn dashed, never cut](pictures/make_construction_line/step-2.png)
+![A center line made into a construction line: drawn dashed, never cut](pictures/make_construction_line/step-2.png)
 
 1. Draw the line or shape with any drawing tool, and select it.
 2. Press **X**, or right-click it and pick **Make Construction Line**

@@ -5,12 +5,12 @@ see-also: save_toolpaths, check_tool_changer, job_setup, rotary_firmware
 
 A **post-processor** (post for short) turns your toolpaths into G-code written the way your
 machine's controller reads it. PowerWhittle comes with many: one for each controller, in
-millimetres or inches, with arcs, straight lines only, or a 4th axis (rotary). The filters at
+millimeters or inches, with arcs, straight lines only, or a 4th axis (rotary). The filters at
 the top of **Machine ▸ Post-Processor Management** narrow the list to the ones that suit you.
 
 ## Finding your post
 
-![Post-Processor Management, filtered to millimetre posts with arcs or straight lines](pictures/post_processor_management/filters.png)
+![Post-Processor Management, filtered to millimeter posts with arcs or straight lines](pictures/post_processor_management/filters.png)
 
 1. Open **Machine ▸ Post-Processor Management**. The list shows only the posts that fit your
    machine: those for its controller (its **Firmware** in Machine Configuration) and its
@@ -80,10 +80,10 @@ in `capabilities.json` in your custom posts' folder.
 PowerWhittle refuses a post, and says why, if its G-code could move the machine somewhere the
 preview does not show. Its **HEADER** block must do three things before the first cut:
 
-- **Set the units its `UNITS` line names:** `G21` for millimetres, `G20` for inches. A
-  millimetre post with `G20` anywhere in it would make every move 25.4 times too long.
+- **Set the units its `UNITS` line names:** `G21` for millimeters, `G20` for inches. A
+  millimeter post with `G20` anywhere in it would make every move 25.4 times too long.
 - **Set absolute positions:** `G90`. A block that switches to `G91` (incremental) must switch
-  back to `G90` before it ends. `G91.1`, for arc centres, is fine.
+  back to `G90` before it ends. `G91.1`, for arc centers, is fine.
 - **Start the spindle:** `M3` or `M4`, with its speed. A **TOOLCHANGE** that stops the
   spindle (`M5`) must start it again, or leave that to a **SPINDLE_ON** block. A laser post may
   start in its **JET_TOOL_ON** block instead.

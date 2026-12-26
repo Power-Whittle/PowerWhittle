@@ -179,7 +179,7 @@ fn finished(strategy: Strategy, clockwise: bool, board: Option<(f64, f64)>) -> f
                     kept += 1;
                 } else if away > 1.5
                     && (2.0..58.0).contains(&p.x)
-                    // held off centre, the bit can't reach right in to the axis
+                    // held off center, the bit can't reach right in to the axis
                     && (strategy != Strategy::OffCentre || p.y.hypot(p.z) > 4.0)
                     // cut from above and below, the sides each come down to the axis and
                     // no further: where they meet, the ridges between their lines are left

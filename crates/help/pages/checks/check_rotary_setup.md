@@ -12,8 +12,8 @@ see-also: checks_before_cutting, rotary_firmware, job_setup, rotary_machining_to
 For a **rotary job** (a cylinder turned by the 4th axis), whether the machine's rotary is set
 up in **Machine ▸ Machine Configuration ▸ Rotary (4th axis)**:
 
-- **Centre line found** is ticked, so the app knows where the turning axis is. It matters most
-  for [Off centre and Indexed](help:rotary_machining_toolpath) toolpaths, which hold the bit a
+- **Center line found** is ticked, so the app knows where the turning axis is. It matters most
+  for [Off center and Indexed](help:rotary_machining_toolpath) toolpaths, which hold the bit a
   measured distance from the axis.
 - The rotary **lies along** the same direction (X or Y) as the job's cylinder in Job Setup.
 - When **A can turn** is **Freely**, the toolpaths don't wind A more than 500 turns one way.
@@ -43,10 +43,10 @@ lost. A registration mark lets you line the part up again after a stop.
 
 ## How to fix it
 
-1. Find the centre line on your machine, as shown in
+1. Find the center line on your machine, as shown in
    [The 4th Axis and Your Firmware](help:rotary_firmware).
-2. In Machine Configuration, open **Rotary (4th axis)**, type the two **Centre line** values
-   and tick **Centre line found**.
+2. In Machine Configuration, open **Rotary (4th axis)**, type the two **Center line** values
+   and tick **Center line found**.
 3. If the job lies the other way, change the cylinder's direction in
    [Job Setup](help:job_setup), or **Lies along** in Machine Configuration.
 4. If A winds too far, set **A can turn** to **Up to** a few turns each way (Machine

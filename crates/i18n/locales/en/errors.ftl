@@ -14,7 +14,7 @@ error-set-the-bit-s-clearing-13c7c3 = set the bit's clearing stepover to more th
 error-set-the-allowance-to-0-dcc459 = set the allowance to 0 or more
 
 ## commands/add-draft/src/lib.rs
-error-there-is-no-visible-model-48ad9f = there is no visible model to add draft to. Show a component, or create one with a modelling tool
+error-there-is-no-visible-model-55c57d = there is no visible model to add draft to. Show a component, or create one with a modeling tool
 error-set-the-draft-angle-above-cbb20b = set the draft angle above 0° and at most 45°
 
 ## commands/array-copy-toolpath/src/lib.rs
@@ -86,7 +86,7 @@ error-pick-another-sheet-to-copy-467757 = pick another sheet to copy the toolpat
 error-import-the-picture-first-555987 = import the picture first
 
 ## commands/create-component-from-visible-model/src/lib.rs
-error-there-is-no-visible-model-e61039 = there is no visible model. Show a component, or create one with a modelling tool
+error-there-is-no-visible-model-a870bb = there is no visible model. Show a component, or create one with a modeling tool
 
 ## commands/create-fillets/src/lib.rs
 error-select-vectors-whose-corners-to-f332bc = select vectors whose corners to fillet
@@ -108,7 +108,7 @@ error-select-closed-vectors-to-crop-a83e9c = select closed vectors to crop the p
 error-the-vectors-do-not-cover-f77de5 = the vectors do not cover the picture. Move a closed vector over the part to keep
 
 ## commands/cross-section/src/lib.rs
-error-there-is-no-visible-model-d7d297 = there is no visible model to cut a section through. Show a component, or create one with a modelling tool
+error-there-is-no-visible-model-d0f6b5 = there is no visible model to cut a section through. Show a component, or create one with a modeling tool
 error-drag-a-line-across-the-6714ed = drag a line across the model
 
 ## commands/cut-vector/src/lib.rs
@@ -179,11 +179,11 @@ error-set-the-border-from-0-9636b9 = set the border from 0 to under 50 %
 error-enter-some-text-the-font-ef7b92 = enter some text the font can draw
 
 ## commands/drill-bank-toolpath/src/lib.rs
-error-select-the-circles-to-drill-aef85e = select the circles to drill: each is drilled at its centre by a drill its size
+error-select-the-circles-to-drill-4d0e20 = select the circles to drill: each is drilled at its center by a drill its size
 error-set-the-dwell-and-retract-f8e99b = set the dwell and retract gap to 0 or more
 
 ## commands/drilling-toolpath/src/lib.rs
-error-select-closed-vectors-to-drill-0aaa3a = select closed vectors to drill at their centres
+error-select-closed-vectors-to-drill-340a18 = select closed vectors to drill at their centers
 
 ## commands/edit-picture/src/lib.rs
 error-set-gamma-above-0-7b48e3 = set gamma above 0
@@ -243,7 +243,7 @@ error-nothing-crosses-that-vector-click-372aea = nothing crosses that vector. Cl
 
 ## commands/job-setup/src/lib.rs
 error-set-plunge-z2-between-0-b43db3 = set Plunge (Z2) between 0 and the clearance (Z1)
-error-set-centre-stock-diameter-less-11121b = set Centre Stock Diameter less than the material's diameter, or 0 to leave no centre stock
+error-set-center-stock-diameter-less-4a89db = set Center Stock Diameter less than the material's diameter, or 0 to leave no center stock
 
 ## commands/join-close-vectors/src/lib.rs
 error-select-one-open-vector-to-5934a3 = select one open vector to close, or two to join
@@ -308,7 +308,7 @@ error-select-a-closed-shape-to-31d51f = Select a closed shape to name. Open line
 error-no-part-fits-on-the-ce1f55 = No part fits on the material. Make the material bigger in Job Setup, or make the parts or the border gap smaller.
 
 ## commands/offset-model/src/lib.rs
-error-there-is-no-visible-model-cb169d = there is no visible model to offset. Show a component, or create one with a modelling tool
+error-there-is-no-visible-model-20549f = there is no visible model to offset. Show a component, or create one with a modeling tool
 error-set-distance-to-something-other-3dba34 = set distance to something other than 0
 
 ## commands/offset-vectors/src/lib.rs
@@ -409,7 +409,7 @@ error-the-blank-is-no-bigger-86dd90 = the blank is no bigger than the finished c
 error-the-optimized-raster-is-for-42e540 = the optimized raster is for square blanks. Pick another strategy
 
 ## commands/scale-model-z-height/src/lib.rs
-error-the-model-is-flat-so-cc4772 = the model is flat, so there is no height to scale. Give it height with a modelling tool first
+error-the-model-is-flat-so-d1918a = the model is flat, so there is no height to scale. Give it height with a modeling tool first
 
 ## commands/sculpt/src/lib.rs
 error-there-is-no-component-to-a07711 = there is no component to sculpt: create one first
@@ -428,16 +428,16 @@ error-the-vectors-are-on-that-3cb610 = the vectors are on that sheet already. Pi
 
 ## commands/set-size/src/lib.rs
 error-the-selection-has-no-area-5845c1 = the selection has no area to resize. Select objects that are not flat lines
-error-the-selected-components-have-no-4891b2 = the selected components have no height to set. Give them height with a modelling tool first
+error-the-selected-components-have-no-73f8ca = the selected components have no height to set. Give them height with a modeling tool first
 
 ## commands/sketch-carving-toolpath/src/lib.rs
 error-import-the-picture-to-sketch-d3e3ec = import the picture to sketch first
-error-there-is-no-3d-model-a9e397 = there is no 3D model to sketch. Create one with a modelling tool first
+error-there-is-no-3d-model-bd1f9d = there is no 3D model to sketch. Create one with a modeling tool first
 error-the-sketch-has-no-lines-7d6256 = the sketch has no lines. Use a thicker line
 error-select-the-closed-boundary-vectors-024190 = select the closed boundary vectors
 
 ## commands/slice/src/lib.rs
-error-there-is-no-visible-model-15fb46 = there is no visible model to slice. Show a component, or create one with a modelling tool
+error-there-is-no-visible-model-61d4a2 = there is no visible model to slice. Show a component, or create one with a modeling tool
 error-the-model-has-no-thickness-7e455e = the model has no thickness above the zero plane. Show a component with some height
 error-make-at-least-one-slice-39eb5b = make at least one slice
 
@@ -445,7 +445,7 @@ error-make-at-least-one-slice-39eb5b = make at least one slice
 error-the-end-of-an-open-b80809 = the end of an open vector has nothing to smooth against
 
 ## commands/smooth-selected-components/src/lib.rs
-error-there-are-no-components-to-4f721b = there are no components to smooth. Create one with a modelling tool first
+error-there-are-no-components-to-66b841 = there are no components to smooth. Create one with a modeling tool first
 
 ## commands/split/src/lib.rs
 error-select-a-component-and-one-e5c734 = select a component and one vector to split it along
@@ -476,15 +476,15 @@ error-the-boundary-offset-leaves-nothing-c8cf1e = the boundary offset leaves not
 error-not-a-texture-settings-file-ddc043 = not a texture settings file
 
 ## commands/thread-milling-toolpath/src/lib.rs
-error-select-the-vectors-to-thread-d37c59 = select the vectors to thread round their centres
+error-select-the-vectors-to-thread-f0f3ff = select the vectors to thread round their centers
 error-set-the-thread-mill-s-42c34f = set the thread mill's tooth offset to at least half the tooth size
 error-set-the-max-depth-at-5d8a17 = set the max depth at least a pitch below the tooth offset
 error-the-thread-mill-is-too-9e0153 = the thread mill is too big for this thread. Pick a smaller thread mill
 
 ## commands/trace-bitmap/src/lib.rs
-error-nothing-to-trace-tick-more-427fe0 = nothing to trace. Tick more colours, or lower the noise filter
-error-nothing-to-trace-set-another-f93ed0 = nothing to trace. Set another threshold or trace colour
-error-this-picture-has-no-colours-fd9e95 = this picture has no colours. Set the trace to black and white
+error-nothing-to-trace-tick-more-01ba67 = nothing to trace. Tick more colors, or lower the noise filter
+error-nothing-to-trace-set-another-583fa3 = nothing to trace. Set another threshold or trace color
+error-this-picture-has-no-colors-2fbe6c = this picture has no colors. Set the trace to black and white
 
 ## commands/trim-objects/src/lib.rs
 error-the-boundary-the-shape-picked-c73145 = the boundary (the shape picked last, or the one chosen with Choose) must be closed. Press Choose and click a closed vector
@@ -540,7 +540,7 @@ error-set-flutes-to-1-or-f57712 = set flutes to 1 or more
 error-set-strands-to-1-or-712767 = set strands to 1 or more, and the pitch or spacing above 0
 
 ## core/src/change.rs
-error-pick-the-shapes-to-move-a68417 = pick the shapes to move, then last the shape to line them up on. To centre one shape on the sheet, use Center in Material
+error-pick-the-shapes-to-move-46ba49 = pick the shapes to move, then last the shape to line them up on. To center one shape on the sheet, use Center in Material
 error-select-the-objects-to-space-5fd609 = select the objects to space, then the vector to space them inside
 error-select-at-least-three-objects-9a936a = select at least three objects to space
 

@@ -18,6 +18,6 @@ each line. Each line can then be moved, sized or edited on its own, and stays ed
 
 ## Good to know
 
-- It is on the right-click menu under **Text**, greyed out unless the selected text has more
+- It is on the right-click menu under **Text**, grayed out unless the selected text has more
   than one line.
 - Change the words of a line afterwards with [Edit Text](help:edit_text).

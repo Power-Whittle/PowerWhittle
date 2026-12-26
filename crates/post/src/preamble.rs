@@ -87,7 +87,7 @@ pub(crate) fn check(
     let (unit, other, unit_name) = if inches {
         ("G20", "G21", "inches")
     } else {
-        ("G21", "G20", "millimetres")
+        ("G21", "G20", "millimeters")
     };
     let header = block_codes(blocks, "HEADER");
 
@@ -110,7 +110,7 @@ pub(crate) fn check(
     }
 
     // absolute positions: set in the header, and any switch to incremental switched back
-    // (G91.1, incremental arc centres, is a different code and is fine)
+    // (G91.1, incremental arc centers, is a different code and is fine)
     let absolute_after = |codes: &[String], before: bool| {
         codes.iter().fold(before, |abs, code| match code.as_str() {
             "G90" => true,
@@ -236,7 +236,7 @@ mod tests {
                 .unwrap_err()
                 .contains("TOOLCHANGE")
         );
-        // incremental arc centres are a different code
+        // incremental arc centers are a different code
         let arcs = [("HEADER", &["G21 G90 G91.1", "[S] M3"][..])];
         assert_eq!(checked(&arcs, false), Ok(()));
     }

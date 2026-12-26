@@ -134,6 +134,16 @@ keep their names (a "Vectric tool database"). The test `cutters_are_called_bits_
 (`crates/app/src/tool_names/bit_words.rs`) fails on the old cutter words in the English text,
 the help pages and the text the code shows.
 
+### American English
+
+The English is American: center, color, gray, millimeter, catalog, molding, canceled,
+labeled, modeling, organize, counterclockwise. The test `the_english_words_are_american`
+(`crates/app/src/tool_names/american_words.rs`) fails on British spellings in the English
+text, the help pages, the gadgets and the text the code shows. Names saved in people's files
+keep their spelling (a setting's key, a tool's id such as `moulding_toolpath`, the Bit
+Library's `Catalogues` group, the Materials Library's material names): renaming one needs a
+migration. Find Tool and the help search still find a tool by its British spelling.
+
 Languages have their own test suite, run by the **Languages** workflow:
 
     cargo nextest run -p powerwhittle -p powerwhittle-i18n --profile languages
@@ -154,7 +164,7 @@ write_settings_words -- --ignored` (a test fails until you do).
 
 The Lint workflow (`.github/workflows/lint.yml`) runs four more checks on every pull request:
 
-- **cargo-deny** (`deny.toml`): every library's licence must suit PolyForm Noncommercial and a
+- **cargo-deny** (`deny.toml`): every library's license must suit PolyForm Noncommercial and a
   later MIT or Apache-2.0, every crate must come from crates.io, and no crate may have a RustSec
   security advisory. It also runs daily, since advisories appear without any change here. A
   new crate of ours needs `publish.workspace = true` and `license-file.workspace = true`. An
@@ -166,7 +176,7 @@ The Lint workflow (`.github/workflows/lint.yml`) runs four more checks on every 
 ## Test suites by area
 
 Every test belongs to exactly one suite, by area of the app: Core geometry, Toolpath
-generation, 3D modelling, Drawing and editing, Display and preview, Files, Help, How-to tours,
+generation, 3D modeling, Drawing and editing, Display and preview, Files, Help, How-to tours,
 App, and Whole-app workflows. `.config/test-suites.toml` says which packages and app modules
 each owns, and which other suites a change to it can break ("affects"). On a pull request the
 **check** jobs run only the suites the changed files reach, plus the suites those affect;
@@ -206,7 +216,7 @@ that changes the workflow runs it once, without publishing. To measure on your o
 
 ## Keep Power-Whittle up to date
 
-PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organisation, with its
+PowerWhittle lives in the [Power-Whittle](https://github.com/Power-Whittle) organization, with its
 add-ons beside it. Every pull request keeps that side current too (the pull request template has the
 boxes to tick):
 
@@ -231,7 +241,7 @@ boxes to tick):
   Power-Whittle/PowerWhittle-old-mirror.
 - **The add-ons and the org.** When a change touches where add-ons, updates or links point
   (the updater's homes, add-on repositories, links shown in the app), check the matching
-  Power-Whittle repository and the organisation settings still agree.
+  Power-Whittle repository and the organization settings still agree.
 
 ## Auto-merge
 
@@ -263,7 +273,7 @@ because the release notes are sorted by it:
 |---|---|---|
 | `feat:` | a new feature, tool or option | New |
 | `fix:` | a bug fix, big or small | Fixed |
-| `perf:` `refactor:` `revert:` | faster, reorganised or undone code users still run | Fixed |
+| `perf:` `refactor:` `revert:` | faster, reorganized or undone code users still run | Fixed |
 | any kind with `!`, e.g. `refactor!:` `feat!:` | a rewrite, or a change that breaks old project files or habits | New |
 | `docs:` `chore:` `ci:` `test:` `style:` `build:` | nothing users run changes | left out |
 

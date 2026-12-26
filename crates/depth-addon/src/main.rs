@@ -1,4 +1,4 @@
-//! `powerwhittle-depth WEIGHTS PHOTO OUT.png`: the photo's estimated depth as a 16-bit grey
+//! `powerwhittle-depth WEIGHTS PHOTO OUT.png`: the photo's estimated depth as a 16-bit gray
 //! picture the photo's size, white nearest. PowerWhittle runs it; it can be run by hand too.
 //! `powerwhittle-depth convert depth_anything_v2_vits.pth OUT.safetensors` (or `_vitl.pth`) makes
 //! the shipped weights from the official file. Small and Large both run; the weights say

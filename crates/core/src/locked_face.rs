@@ -104,7 +104,7 @@ pub fn apply(
     }
     toolpath.across = across;
     toolpath.params[KEY] =
-        serde_json::to_value(LockedFace { angle: face.angle }).expect("a locked face serialises");
+        serde_json::to_value(LockedFace { angle: face.angle }).expect("a locked face serializes");
     Ok(())
 }
 

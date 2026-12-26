@@ -118,7 +118,7 @@ as it was and the window says what happened. Most of the time the fix is one of 
 
 ## Where updates come from
 
-PowerWhittle's releases are on GitHub, on the Power-Whittle organisation's page,
+PowerWhittle's releases are on GitHub, on the Power-Whittle organization's page,
 `github.com/Power-Whittle/PowerWhittle`. It was `github.com/NoobyNull/Cut-Craft` before the move,
 and that address still leads there, so older copies keep finding updates with nothing to change
 on your side. Every download is checked against PowerWhittle's own signature before anything is

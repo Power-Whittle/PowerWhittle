@@ -11,13 +11,13 @@ focus: Hand test the 2026-11-01 batch, then docs/feature-status-2026-11-01.md se
   left. Push `main` to both remotes only when Matthew asks.
 - **Landed:** text on an arc (green handles), Text in a Box stretch options, Sketch
   Carving's green areas, Create Shape's mitred corners / blend to inner vectors / E to edit
-  (`Component::shape` keeps its settings and outlines), Trace Bitmap's area box and colour
+  (`Component::shape` keeps its settings and outlines), Trace Bitmap's area box and color
   clicks, Segment 3D Model's tree and face-up list, generated forms adding the first row of
   an empty object list (`form::blank`), the 3D model drawn solid down to the modeling plane
   (`view3d::solid`, GPU only), imported models without spikes under steep sides
   (`fmt_import_stl::top_down`), Draw Material Block hiding the import outline.
 - **Fixed after the release (pushed, untagged):** six Model menu items named ids no command
-  has, so they were greyed; they now run Texture Area, Add Draft, Offset Model, Slice,
+  has, so they were grayed; they now run Texture Area, Add Draft, Offset Model, Slice,
   Split and Emboss. Found by a probe: run every menu item and list those that say "not
   implemented yet".
 - **Read first:** `docs/feature-status-2026-11-01.md` (state, fixes pending, missing, decisions),
@@ -85,7 +85,7 @@ The sections below this heading are from 2026-10-24 and kept for their working n
     the right-click "families" plan. **The main to-do list.**
   - `docs/superpowers/specs/2026-10-23-command-architecture-design.md` — architecture,
     contract, backlog (items 1–18 done; 19 open).
-  - `re/SPEC.md` — clean-room behaviour spec of the reference program, including the startup sequence,
+  - `re/SPEC.md` — clean-room behavior spec of the reference program, including the startup sequence,
     the no-job menu (MENU 128) and every right-click popup menu.
   - `git log --oneline` — 43 commits; this session's run from `edde973` to `00de557`.
 
@@ -111,9 +111,9 @@ The sections below this heading are from 2026-10-24 and kept for their working n
   `assets/cut-craft.svg`), app id `cut-craft`.
 - Startup and Job Setup:
   - `045885e`: startup sequence (start page, recent files, Close).
-  - `777e8d9`: form improvements (titles, radios, sections, colour, inch display).
+  - `777e8d9`: form improvements (titles, radios, sections, color, inch display).
   - `0bb4778`, `c8c33fa`: Job Setup in sections: Z zero, XY datum + offset (moves the
-    job's origin), model resolution, material colour, datum corner picker, pinned OK/Cancel.
+    job's origin), model resolution, material color, datum corner picker, pinned OK/Cancel.
 - `7160202`: 2D viewport controls (wheel zoom, pan, Zoom Box / to Job / to Selection, F6,
   rulers).
 - `fa3f2e8`: side tabs and pinnable Design / Toolpaths pages. One page out at a time; F11/F12
@@ -173,7 +173,7 @@ The sections below this heading are from 2026-10-24 and kept for their working n
 - **Tooling quirks:**
   - The shell is zsh: unquoted variables don't word-split; use `xargs -0` or arrays.
   - `cargo fmt` reflows code, so text patches must match the formatted source.
-  - The dev profile builds at `opt-level = 1`, because the geometry is slow unoptimised.
+  - The dev profile builds at `opt-level = 1`, because the geometry is slow unoptimized.
 - **Screenshots** (local only): follow the project memory `clean-room-constraints`. Capture with
   spectacle; check the window by size, or ask KWin when the size is unexpected; never `pkill -f`.
 

@@ -149,7 +149,7 @@ fn power(toolpath: &Toolpath, allowed: &Allowed, found: &mut Vec<Finding>) {
     }
 }
 
-/// Whether each bit is from a maker's catalogue, and its feeds and speeds near the maker's
+/// Whether each bit is from a maker's catalog, and its feeds and speeds near the maker's
 /// figures, as the Bit Library has them ([`Limits::library`]).
 pub(super) fn library(
     toolpath: &Toolpath,
@@ -183,10 +183,10 @@ pub(super) fn library(
         found.push(Finding::warning(
             Check::GenericTool,
             format!(
-                "{name}: {} is a generic bit, not one from a maker's catalogue, so its feeds \
+                "{name}: {} is a generic bit, not one from a maker's catalog, so its feeds \
                  and speeds are starting values, not figures made for your bit. Watch the \
                  first cut with a hand near the stop button, or pick your own bit from a \
-                 maker's catalogue in the Bit Library",
+                 maker's catalog in the Bit Library",
                 tool.name
             ),
         ));

@@ -305,7 +305,7 @@ pub(super) fn toolpath_groups() -> Vec<ToolGroup> {
                 "save_all_visible_toolpaths_as_template",
             ],
         ),
-        // Analyse
+        // Analyze
         group("Reports", &["toolpath_summary"]),
         // Output: the Output tab draws this one as its big button
         group(

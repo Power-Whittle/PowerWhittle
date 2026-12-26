@@ -253,7 +253,7 @@ impl CutCraftApp {
                 return Some(Err(ApiError {
                     status: 503,
                     message: "PowerWhittle's window did not draw the picture. It must be open on \
-                              screen, not minimised: show it, then try again."
+                              screen, not minimized: show it, then try again."
                         .into(),
                 }));
             }
@@ -365,7 +365,7 @@ impl CutCraftApp {
         let what = busy.what().to_owned();
         busy.cancel();
         self.status
-            .set_message(&format!("{what} cancelled: nothing changed"));
+            .set_message(&format!("{what} canceled: nothing changed"));
         Ok(json!({ "cancelled": what, "message": self.status.message }))
     }
 
@@ -466,7 +466,7 @@ impl CutCraftApp {
         })))
     }
 
-    /// `POST preview/reset`: Reset Preview, greyed out (refused) when there is none.
+    /// `POST preview/reset`: Reset Preview, grayed out (refused) when there is none.
     fn web_reset_preview(&mut self, ctx: &egui::Context) -> Answer {
         self.job_needed()?;
         if !self.available("reset_preview") {

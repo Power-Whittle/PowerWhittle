@@ -9,7 +9,7 @@ see-also: center_vertically, align_left, space_horizontally
 
    ![Step 1](pictures/center_horizontally/step-1.png)
 
-2. On the Design page, press **Centre Horizontally** (under Align Objects).
+2. On the Design page, press **Center Horizontally** (under Align Objects).
 
    ![Step 2](pictures/center_horizontally/step-2.png)
 
@@ -22,7 +22,7 @@ see-also: center_vertically, align_left, space_horizontally
 - The shape you pick last stays put and the others move to it. After a window select or
   **Ctrl+A**, the last may not be the one you want: Shift-click the one to line up on twice (off,
   then on again) to make it the last.
-- With only one shape selected there is nothing to line up on. To centre shapes on the
+- With only one shape selected there is nothing to line up on. To center shapes on the
   sheet, use [Center in Material](help:center_in_material).
 - A group moves as one piece. To move several shapes together and keep how they sit, group
   them first.

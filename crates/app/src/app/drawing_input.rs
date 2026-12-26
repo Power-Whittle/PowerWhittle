@@ -132,7 +132,7 @@ impl CutCraftApp {
             _ if modifiers.shift => return self.shift_click_shape("draw_text", at, reach),
             _ => p.anchor = powerwhittle_core::params::Xy::new(at.x, at.y),
         }
-        let value = serde_json::to_value(&p).expect("text settings serialise");
+        let value = serde_json::to_value(&p).expect("text settings serialize");
         if let Some(form) = self.form.as_mut() {
             form.params = value.clone();
         }
@@ -171,7 +171,7 @@ impl CutCraftApp {
 
     /// The vectors the text settings `p` make, without making them.
     pub(super) fn text_preview(&self, p: &cmd_draw_text::Params) -> Vec<Path> {
-        let value = serde_json::to_value(p).expect("text settings serialise");
+        let value = serde_json::to_value(p).expect("text settings serialize");
         self.registry
             .get("draw_text")
             .and_then(|cmd| cmd.run_json(&self.doc, &value).ok())
@@ -180,7 +180,7 @@ impl CutCraftApp {
 
     /// The text settings `p` into Draw Text's form, and the text made again with them.
     fn set_text_params(&mut self, p: &cmd_draw_text::Params) {
-        let value = serde_json::to_value(p).expect("text settings serialise");
+        let value = serde_json::to_value(p).expect("text settings serialize");
         self.reapply_form("draw_text", &value);
     }
 
@@ -206,7 +206,7 @@ impl CutCraftApp {
     pub(super) fn dimension_text_drag(&self, drag: Drag, reach: f64) -> Option<Value> {
         let p = self.edited_dimension()?;
         let moved = cmd_dimensions::text_drag(&self.doc, &p, drag, reach)?;
-        Some(serde_json::to_value(moved).expect("dimension settings serialise"))
+        Some(serde_json::to_value(moved).expect("dimension settings serialize"))
     }
 
     /// What a drag with drawing tool `id` shows as it goes: the edited text bent, the edited

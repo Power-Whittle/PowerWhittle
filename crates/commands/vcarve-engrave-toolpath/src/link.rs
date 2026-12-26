@@ -1,7 +1,7 @@
 //! Staying down between the cuts of one shape: the bit goes from where one cut ends to
 //! where the next starts without lifting, raised only as far as keeps its sides off the
 //! shape's edges, straight across where that stays inside the shape and otherwise along its
-//! centre lines.
+//! center lines.
 
 use powerwhittle_core::geometry::{Path, Point};
 use powerwhittle_core::glam::DVec3;
@@ -20,7 +20,7 @@ const STEP: f64 = 0.1;
 const TOUCH: f64 = 1e-3;
 /// How near its start or end a link may touch an edge, mm: a cut runs into a corner there.
 const NEAR_END: f64 = 0.05;
-/// Centre lines whose ends are this close, mm, meet there.
+/// Center lines whose ends are this close, mm, meet there.
 const MEET: f64 = 0.1;
 
 type Cell = (i64, i64);
@@ -110,7 +110,7 @@ pub(crate) struct Links<'a, F: Fn(f64) -> f64> {
     graph: OnceLock<Graph>,
 }
 
-/// The centre lines' points, joined along each line and where lines meet.
+/// The center lines' points, joined along each line and where lines meet.
 pub(crate) struct Graph {
     /// Each point and how far it is from the edges.
     pub(crate) points: Vec<(Point, f64)>,
@@ -182,7 +182,7 @@ impl<'a, F: Fn(f64) -> f64> Links<'a, F> {
         Some(straightened(a, &inner, b))
     }
 
-    /// Across to the nearest centre line, along the centre lines, and across to `b`, the tip
+    /// Across to the nearest center line, along the center lines, and across to `b`, the tip
     /// no deeper than the shallower of `a` and `b`.
     fn along_centre_lines(&self, a: DVec3, b: DVec3) -> Option<Vec<DVec3>> {
         let graph = self.graph.get_or_init(|| Graph::new(self.lines));
@@ -210,7 +210,7 @@ impl<'a, F: Fn(f64) -> f64> Links<'a, F> {
             let narrowest = r.min(graph.points[pair[0]].1);
             points.push(DVec3::new(p.x, p.y, top.max((self.deepest)(narrowest))));
         }
-        // back from b to its centre line point, turned round
+        // back from b to its center line point, turned round
         back.pop();
         back.reverse();
         points.extend(back);
@@ -320,7 +320,7 @@ impl Ord for Ordered {
 }
 
 /// `inner` (between `a` and `b`) without the points that a straight cut past them misses by
-/// under a ten-thousandth of a millimetre, and never by going deeper.
+/// under a ten-thousandth of a millimeter, and never by going deeper.
 fn straightened(a: DVec3, inner: &[DVec3], b: DVec3) -> Vec<DVec3> {
     let off = |from: DVec3, to: DVec3, q: DVec3| {
         let d = to - from;

@@ -1,5 +1,5 @@
 //! A drawing that doesn't say what units it was made in (an R12 DXF): before it comes in, a
-//! pop-up asks whether it is in inches or millimetres, both sizes shown and the importer's
+//! pop-up asks whether it is in inches or millimeters, both sizes shown and the importer's
 //! guess picked. Either answer zooms to it; Zoom and Set Size also opens Set Size on it,
 //! ready to type the size wanted. Cancel brings nothing in.
 
@@ -81,7 +81,7 @@ impl CutCraftApp {
                 // no hover hint: it would cover the other choice, and the text says it all
                 let name = match units {
                     Units::Inch => "Inches",
-                    Units::Mm => "Millimetres",
+                    Units::Mm => "Millimeters",
                 };
                 let how = match fit(size, units, &job) {
                     Fit::Fits => "fits the material",

@@ -1,4 +1,4 @@
-//! Generate Border: one repeating length of picture-frame moulding in a style you pick,
+//! Generate Border: one repeating length of picture-frame molding in a style you pick,
 //! made by the Borders add-on with your own Google key and saved to your Library under
 //! Generated ▸ Borders as a depth map with its photo, ready to place like any 3D model.
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 pub struct GenerateBorder;
 
-/// The look of the moulding. Each is a description the add-on sends with your details.
+/// The look of the molding. Each is a description the add-on sends with your details.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Style {
@@ -72,14 +72,14 @@ impl Style {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Shape {
-    /// 21 long to 9 high: a narrow moulding
+    /// 21 long to 9 high: a narrow molding
     #[schemars(title = "Narrow (21:9)")]
     Narrow,
     /// 16 long to 9 high
     #[default]
     #[schemars(title = "Medium (16:9)")]
     Medium,
-    /// 4 long to 3 high: a wide moulding
+    /// 4 long to 3 high: a wide molding
     #[schemars(title = "Wide (4:3)")]
     Wide,
 }
@@ -132,7 +132,7 @@ impl DepthFrom {
 pub struct Params {
     /// What the border is called in the Library (a number is added if the name is taken)
     pub name: String,
-    /// The look of the moulding
+    /// The look of the molding
     pub style: Style,
     /// Anything to add to the style in your own words, such as "laurel leaves" or "a
     /// twisted rope". With Your Own Description, the whole description. Sent to Google
@@ -153,7 +153,7 @@ pub struct Params {
     /// tops. 1 leaves them as they came
     #[schemars(extend("x-group" = "Depth"), range(min = 0.2, max = 5))]
     pub depth_curve: f64,
-    /// Smooths the steps between greys so the carving isn't terraced, as a share of the
+    /// Smooths the steps between grays so the carving isn't terraced, as a share of the
     /// border's height. 0 for none
     #[schemars(extend("x-group" = "Depth", "x-unit" = "%"), range(min = 0, max = 5))]
     pub smoothing: f64,

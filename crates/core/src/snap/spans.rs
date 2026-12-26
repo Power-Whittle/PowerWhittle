@@ -128,7 +128,7 @@ fn line_arc([l0, l1]: [Point; 2], start: Point, span: Segment) -> Vec<Point> {
     let Segment::Arc { center, .. } = span else {
         return vec![];
     };
-    // where |l0 + run·t − centre| = radius: a quadratic in t
+    // where |l0 + run·t − center| = radius: a quadratic in t
     let (run, off, radius) = (l1 - l0, l0 - center, start.distance(center));
     let (qa, qb, qc) = (
         run.dot(run),
@@ -237,7 +237,7 @@ pub(super) fn chords_cross([a0, a1]: [Point; 2], [b0, b1]: [Point; 2]) -> Option
     ((0.0..=1.0).contains(&t) && (0.0..=1.0).contains(&u)).then(|| a0 + da * t)
 }
 
-/// An arc span's points at 0°, 90°, 180° and 270° round its centre that lie on it,
+/// An arc span's points at 0°, 90°, 180° and 270° round its center that lie on it,
 /// numbered by quarter turn (0 right, 1 top, 2 left, 3 bottom); none for other spans.
 pub(crate) fn quadrants(from: Point, span: Segment) -> Vec<(u8, Point)> {
     use crate::geometry::{angle, in_sweep};
@@ -253,7 +253,7 @@ pub(crate) fn quadrants(from: Point, span: Segment) -> Vec<(u8, Point)> {
         .collect()
 }
 
-/// The material's corners and centre, in the order [`Anchor::Material`] numbers them.
+/// The material's corners and center, in the order [`Anchor::Material`] numbers them.
 pub(crate) fn material_points(a: crate::geometry::Rect) -> [Point; 5] {
     [
         a.min,

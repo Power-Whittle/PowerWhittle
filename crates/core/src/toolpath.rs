@@ -25,7 +25,7 @@ pub enum MoveKind {
     Cut,
 }
 
-/// A straight move to `to` (x, y in job millimetres; z relative to the material surface).
+/// A straight move to `to` (x, y in job millimeters; z relative to the material surface).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Move {
     pub kind: MoveKind,
@@ -72,7 +72,7 @@ pub struct Toolpath {
     /// Its moves are still where the tip cuts on the unrolled material, so the preview shows
     /// them true; the post works out A, the across axis and Z from both
     /// ([`crate::rotary_axis::held_at`]). Empty when the bit stays over the axis (added with
-    /// off-centre and indexed rotary cutting).
+    /// off-center and indexed rotary cutting).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub across: Vec<f64>,
     /// The feed rate of each move, mm/min, 0 where it is the tool's own: air removal speeds
@@ -80,8 +80,8 @@ pub struct Toolpath {
     /// move is at the tool's rates (added with air removal).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub feeds: Vec<f64>,
-    /// A knife turned by the machine's knife axis (C) instead of swivelling by itself: which
-    /// way the blade faces at the end of each move, in degrees anticlockwise from +X, counted
+    /// A knife turned by the machine's knife axis (C) instead of swiveling by itself: which
+    /// way the blade faces at the end of each move, in degrees counterclockwise from +X, counted
     /// on past a whole turn so it never snaps back. The controller turns the blade evenly
     /// along each move from where the last one left it; the post adds the machine's blade
     /// zero and direction. Empty for any other toolpath (added with the knife axis).
@@ -111,8 +111,8 @@ const CARRIED_STRATEGIES: [&str; 4] = [
     "rotary_details_toolpath",
 ];
 
-/// The key a toolpath's own preview colour is kept under in its params: `[r, g, b]`, or
-/// null for no fill (the material's colour).
+/// The key a toolpath's own preview color is kept under in its params: `[r, g, b]`, or
+/// null for no fill (the material's color).
 pub const PREVIEW_COLOUR: &str = "preview_colour";
 
 /// The key a toolpath's notes for the Toolpath Summary are kept under in its params.
@@ -127,7 +127,7 @@ pub const MADE_NOTES: &str = "made_notes";
 /// it is recalculated.
 pub const OWN_PARAMS: [&str; 2] = [PREVIEW_COLOUR, SUMMARY_NOTES];
 
-/// The colours toolpaths take in a Toolpath Color preview until given their own, in list
+/// The colors toolpaths take in a Toolpath Color preview until given their own, in list
 /// order.
 const PREVIEW_PALETTE: [[u8; 3]; 8] = [
     [220, 60, 60],
@@ -168,7 +168,7 @@ impl Toolpath {
             .unwrap_or_default()
     }
 
-    /// Its colour in a Toolpath Color preview, `place` being where it is in the list: the
+    /// Its color in a Toolpath Color preview, `place` being where it is in the list: the
     /// one it was given, none if it was given no fill, else the palette's for its place.
     pub fn preview_colour(&self, place: usize) -> Option<[u8; 3]> {
         match self.params.get(PREVIEW_COLOUR) {
@@ -501,7 +501,7 @@ pub fn cut_points(path: &Path) -> Vec<Point> {
 /// Most times a move between two zigzag samples is halved to stay within the tolerance.
 const HALVINGS: u32 = 6;
 
-/// A zigzag of `tool` over `grid`: lines along x `step` apart, sampled at each cell centre,
+/// A zigzag of `tool` over `grid`: lines along x `step` apart, sampled at each cell center,
 /// each point as low as the tool goes there without touching `grid`, and never below `floor`.
 /// Every move is checked: one that would cut more than `tolerance` into `grid` is halved, and
 /// one too short to halve is lifted over. Points in the middle of level runs are dropped.

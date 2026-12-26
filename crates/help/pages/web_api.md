@@ -127,7 +127,7 @@ unless it says
   the picked vectors as they are.
 - **POST run** `{"command": "draw_circle", "params": {"radius": 10}}`: runs a tool with
   these settings straight away, with no form. Settings left out are what its form starts
-  with; a misspelt setting is refused with the names there are. The answer lists the
+  with; a misspelled setting is refused with the names there are. The answer lists the
   vectors and toolpaths it added and the vectors it removed (`removed_vectors`). As in the
   window, **draw_text** with text selected edits that text, and the answer says so: send
   **POST select** `{"by": "none"}` first to add new text instead.
@@ -135,7 +135,7 @@ unless it says
   `"params": {"component": 4, "visible": false}`, picks that component first, as
   right-clicking it in the window does: settings left out stay as they are on that
   component.
-- **POST invoke** `{"action": "undo"}`: presses a button or menu item. A greyed-out one is
+- **POST invoke** `{"action": "undo"}`: presses a button or menu item. A grayed-out one is
   refused. Exit cannot be pressed from the Web API. An item that opens a file window waits
   for you to pick a file in PowerWhittle.
 
@@ -158,7 +158,7 @@ Toolpaths page's buttons, each with its progress window as usual.
 
   The window shows that view for a moment while the picture is taken, then goes back to how
   you left it. Windows and menus open over the view are left out of the picture. PowerWhittle's
-  window must be open on screen (not minimised) to take it.
+  window must be open on screen (not minimized) to take it.
 - **GET state**: the material (size, thickness, where Z zero and the datum are), where the
   3D model sits in it, each part of the model with its heights, and what is picked:
   vectors, model parts and the toolpath picked in the toolpath list.

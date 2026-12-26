@@ -111,7 +111,7 @@ fn held_to_one_side_the_ball_rests_on_the_round_part_lower_down() {
     let ball = ball(2.0 * rb);
     for across in [-8.0, -4.0, 0.0, 2.5, 6.0, 12.0] {
         let tip = mesh.drop(&ball, 20.0, across, 0.3).unwrap();
-        // the ball's centre stays rho + rb from the axis
+        // the ball's center stays rho + rb from the axis
         let want = ((rho + rb) * (rho + rb) - across * across).sqrt() - rb;
         assert!((tip - want).abs() < 2e-3, "{across}: {tip} vs {want}");
     }

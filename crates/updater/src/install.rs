@@ -126,7 +126,7 @@ impl Install {
     pub fn flatpak_steps(bundle: &str) -> String {
         format!(
             "This copy of PowerWhittle is a Flatpak, which cannot replace itself. Download \
-             {bundle} from the release page, then open it in your software centre, or run \
+             {bundle} from the release page, then open it in your software center, or run \
              `flatpak install --user {bundle}` in the folder you saved it to. Your jobs and \
              settings are kept."
         )

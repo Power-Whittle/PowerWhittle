@@ -1,5 +1,5 @@
 //! Jobs saved before formulas took units open with their formulas in today's language, each
-//! still coming to the same number: I and M no longer convert inches and millimetres, `'` is
+//! still coming to the same number: I and M no longer convert inches and millimeters, `'` is
 //! feet in any box, and `3-1/2` is a mixed number ([`crate::calc::upgraded`]). A document
 //! variable whose name is now kept for the material, a constant or a unit (T, in, m…) is
 //! renamed, `T` becoming `T_1`, in every formula that uses it.

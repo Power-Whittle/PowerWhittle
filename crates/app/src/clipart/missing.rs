@@ -1,4 +1,4 @@
-//! Missing and damaged files in the Library tab: the greyed tile of a file that is gone,
+//! Missing and damaged files in the Library tab: the grayed tile of a file that is gone,
 //! with Find It Again, Locate Last Folder and Forget; the red mark on a damaged one; and
 //! Check This File, which reads files through in the background.
 
@@ -200,7 +200,7 @@ pub(super) fn mark(ui: &egui::Ui, tile: egui::Rect) {
     );
 }
 
-/// The greyed tile of a missing file: pick it, or right-click it to find it again, show
+/// The grayed tile of a missing file: pick it, or right-click it to find it again, show
 /// the folder it was in, or forget it. It can't be dragged or added to the job.
 pub(super) fn tile(ui: &mut egui::Ui, clipart: &mut Clipart, tile: &super::Tile) -> Option<Picked> {
     let file = &tile.entry.file;

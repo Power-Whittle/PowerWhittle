@@ -52,10 +52,10 @@ short.
 
 ## Your tools at hand
 
-Right-click any tool and pick **Add to Favourites**. Your favourites float over the drawing
+Right-click any tool and pick **Add to Favorites**. Your favorites float over the drawing
 as a bar of their own; right-click its dots and pick **Attach to Header** to make them the
-**Favourites** tab instead (see [Toolbars of Your Own](help:toolbars)). Once
+**Favorites** tab instead (see [Toolbars of Your Own](help:toolbars)). Once
 you install a gadget or add-on, a **Gadgets** tab appears at the end. See
-[Favourites](help:favourites).
+[Favorites](help:favourites).
 
 To pick another layout, press [Window Layout](help:interface_layout).

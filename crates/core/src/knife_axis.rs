@@ -1,7 +1,7 @@
 //! A machine's knife axis (C): a motor on the head that turns a knife blade to face the way
-//! it cuts (a tangential knife), instead of the blade swivelling behind its pivot as a drag
+//! it cuts (a tangential knife), instead of the blade swiveling behind its pivot as a drag
 //! knife does. Toolpaths keep which way the blade faces at each move
-//! ([`Toolpath::knife`](crate::toolpath::Toolpath::knife), degrees anticlockwise from +X); the
+//! ([`Toolpath::knife`](crate::toolpath::Toolpath::knife), degrees counterclockwise from +X); the
 //! machine says where C counts from and which way it turns, and how far it may wind up.
 
 use serde::{Deserialize, Serialize};
@@ -13,11 +13,11 @@ pub const LETTER: &str = "C";
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct KnifeAxis {
-    /// Which way the blade's edge points at C=0, in degrees anticlockwise from +X seen from
+    /// Which way the blade's edge points at C=0, in degrees counterclockwise from +X seen from
     /// above: 0 towards +X (right), 90 towards +Y (away from you), 180 towards -X, 270
     /// towards -Y. Chosen from four arrows when the knife axis is set.
     pub blade_zero: f64,
-    /// +C turns the blade clockwise seen from above (most turn it anticlockwise).
+    /// +C turns the blade clockwise seen from above (most turn it counterclockwise).
     pub reverse: bool,
     /// Whole turns C may wind up either way before it is turned back while the knife is
     /// lifted out (a cable to the knife can only twist so far); 0 never turns it back.
@@ -25,7 +25,7 @@ pub struct KnifeAxis {
 }
 
 impl KnifeAxis {
-    /// C for a blade facing `heading` (degrees anticlockwise from +X), counted on past a
+    /// C for a blade facing `heading` (degrees counterclockwise from +X), counted on past a
     /// whole turn as the heading is.
     pub fn c_for(&self, heading: f64) -> f64 {
         let c = heading - self.blade_zero;

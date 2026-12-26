@@ -18,8 +18,8 @@ work:
 These show as **⛔ Could damage the machine** in [Checks before cutting](help:checks_before_cutting).
 Unlike a ✖ Must fix, they have **no tick box** and there is no Save Anyway:
 
-- **Save Toolpaths** and **Send to Machine** stay greyed;
-- **View G-code** shows the code so you can see the problem, but **Copy All** is greyed;
+- **Save Toolpaths** and **Send to Machine** stay grayed;
+- **View G-code** shows the code so you can see the problem, but **Copy All** is grayed;
 - the [Web API](help:web_api) refuses to make the G-code, whatever the script sends.
 
 Put it right (move the part or the zone, make the job smaller, tile it, cut less deep) and

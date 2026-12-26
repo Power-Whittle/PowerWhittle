@@ -79,7 +79,7 @@ const FILE_FIELDS: [&str; 4] = ["version", "base", "updated", "videos"];
 #[cfg(test)]
 const ENTRY_FIELDS: [&str; 4] = ["available", "video", "start", "minutes"];
 
-/// The fields in a `videos.json` this version does not know, such as a misspelt
+/// The fields in a `videos.json` this version does not know, such as a misspelled
 /// field name: the repository's file must have none, though the app passes them over.
 #[cfg(test)]
 pub fn unknown_fields(text: &str) -> Vec<String> {
@@ -343,7 +343,11 @@ mod tests {
             v.video("tip:hover_note").is_some(),
             "read in an older version"
         );
-        assert_eq!(v.video("tip:undo"), None, "a misspelt field: not available");
+        assert_eq!(
+            v.video("tip:undo"),
+            None,
+            "a misspelled field: not available"
+        );
         assert_eq!(problems.len(), 1, "one line that won't read: {problems:?}");
         assert_eq!(
             unknown_fields(&text),
@@ -384,6 +388,6 @@ mod tests {
         let (v, problems) = parse(BUNDLED).expect("videos.json");
         assert!(problems.is_empty(), "videos.json: {problems:?}");
         assert!(v.updated.is_some(), "videos.json needs its updated date");
-        assert_eq!(unknown_fields(BUNDLED), Vec::<String>::new(), "misspelt?");
+        assert_eq!(unknown_fields(BUNDLED), Vec::<String>::new(), "misspelled?");
     }
 }

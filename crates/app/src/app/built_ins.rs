@@ -1,9 +1,9 @@
 //! Every built-in action, the ones with no command crate (New, Save, Undo, Zoom to Job, Load
 //! Toolpath Template…), each described once: its id, its name, what it does, its default
 //! shortcut, whether it opens a window (its menu item ends in "…"), its icon where the file
-//! is not named for its id, when it can run (and why not, when it is greyed out) and what it
+//! is not named for its id, when it can run (and why not, when it is grayed out) and what it
 //! runs. The menus, the tool pages, the tooltips, the status line, Find Tool, the shortcuts,
-//! the help and [`CutCraftApp::invoke`] all read it, so an action is named, greyed and run the
+//! the help and [`CutCraftApp::invoke`] all read it, so an action is named, grayed and run the
 //! same way everywhere. The English here is what `locales/en/tools.ftl` and `tooltips.ftl` say
 //! (a test checks): what is shown comes from there, in the language in use.
 
@@ -29,9 +29,9 @@ pub(crate) struct BuiltIn {
     pub window: bool,
     /// Its icon, where the file is not named for its id.
     pub icon: Option<&'static str>,
-    /// Whether it can run now; greyed out when not.
+    /// Whether it can run now; grayed out when not.
     pub when: When,
-    /// Why it is greyed out (a key in `locales/en/actions.ftl`), when [`Self::when`] says no.
+    /// Why it is grayed out (a key in `locales/en/actions.ftl`), when [`Self::when`] says no.
     pub why: &'static str,
     /// What it does.
     pub run: Run,
@@ -216,7 +216,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.lock_guides(true)),
     act("unlock_all_existing_guides", "Unlock All Existing Guides", "Unlock All Existing Guides: lets the guide lines be dragged again")
         .run(|a, _| a.lock_guides(false)),
-    act("options", "Options", "Options: PowerWhittle's settings, such as units, colours and where files are kept").window()
+    act("options", "Options", "Options: PowerWhittle's settings, such as units, colors and where files are kept").window()
         .run(CutCraftApp::open_options),
     act("segment_3d_model_file", "Segment 3D Model", "Segment 3D Model File: splits a 3D model file into pieces thin enough for your material, to carve in layers").window()
         .run(|a, _| a.segment_model_file()),
@@ -232,13 +232,13 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
          The note after importing names the units used for each, so a heading missing its \
          unit shows up").window()
         .run(|a, _| a.import_cut_list_picked()),
-    act("snap_options", "Snap Options", "Snap Options: chooses what the pointer snaps to as you draw: the grid, guides, ends, middles and centres").window().keys("F4")
+    act("snap_options", "Snap Options", "Snap Options: chooses what the pointer snaps to as you draw: the grid, guides, ends, middles and centers").window().keys("F4")
         .run(|a, _| a.snap.open = true),
     act("node_edit", "Node Edit", "Node Edit: shows the points (nodes) a vector is made of, to drag them, or right-click to add, delete or change them. Del deletes the nodes picked with a box; picked nodes are let go when you pick another vector, undo or leave Node Edit").keys("N")
         .run(|a, _| a.toggle_node_edit()),
     act("transform", "Transform", "Transform: click an object to move, size or rotate it with handles you drag; click it again to switch between sizing and rotating")
         .run(|a, _| a.toggle_transform()),
-    act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centres as drawing does; hold Ctrl to place them freely), or click an object to see its size")
+    act("measure_inspect", "Measure Inspect", "Measure: drag between two points to read the distance and angle between them (both ends snap to ends, middles and centers as drawing does; hold Ctrl to place them freely), or click an object to see its size")
         .run(|a, _| a.pick_view_tool(ViewTool::Measure)),
     act("print", "Print to PDF", "Print to PDF: opens the 2D view as a PDF in your PDF viewer, to check and print from there").window()
         .run(|a, _| a.print_drawing()),
@@ -287,9 +287,9 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
     act("announcements", "Announcements", "Announcements: news and notes from the team, such as a new name or a holiday message")
         .window()
         .run(CutCraftApp::open_announcements),
-    act("credits", "Credits", "Credits: the libraries, pictures and icons PowerWhittle is built with, and their licences")
+    act("credits", "Credits", "Credits: the libraries, pictures and icons PowerWhittle is built with, and their licenses")
         .run(|a, _| a.info = Some(Info::Credits)),
-    act("about_cut_craft", "About PowerWhittle", "About PowerWhittle: its version, its licence and the people who made it")
+    act("about_cut_craft", "About PowerWhittle", "About PowerWhittle: its version, its license and the people who made it")
         .run(|a, _| a.info = Some(Info::About)),
     act("back_up_settings", "Back Up Settings", "Back Up Settings: saves your settings, machines, bits and own files in one backup file, to keep safe or take to another computer").window()
         .run(|a, _| a.open_back_up_window()),
@@ -358,7 +358,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.pages = Pages::design_layout()),
     act("machining_layout", "Machining Layout", "Machining Layout: keeps the Toolpaths page open and puts the Design page away, for making toolpaths").keys("F12")
         .run(|a, _| a.pages = Pages::machining_layout()),
-    act("customize_toolbars", "Customize Toolbars", "Customize Toolbars: every tool on one side, your toolbars and Favourites on the other; add, take off, move, make, rename and delete").window()
+    act("customize_toolbars", "Customize Toolbars", "Customize Toolbars: every tool on one side, your toolbars and Favorites on the other; add, take off, move, make, rename and delete").window()
         .run(|a, _| a.open_customize()),
     act("interface_layout", "Window Layout", "Window Layout: pick how the window is arranged: Ribbon, Rail, Canvas or Classic").window()
         .run(|a, _| a.open_layout_picker()),
@@ -458,7 +458,7 @@ pub(crate) const BUILT_INS: &[BuiltIn] = &[
         .run(|a, _| a.toggle_snapping(|s| &mut s.snap_to_grid)),
     act("toggle_smart_snapping", "Smart Snapping", "Smart Snapping: turns snapping to lines through points already drawn on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.smart_snapping)),
-    act("toggle_geometry_snapping", "Geometry Snapping", "Geometry Snapping: turns snapping to the ends, middles and centres of vectors on or off")
+    act("toggle_geometry_snapping", "Geometry Snapping", "Geometry Snapping: turns snapping to the ends, middles and centers of vectors on or off")
         .run(|a, _| a.toggle_snapping(|s| &mut s.geometry_snapping)),
     act("keep_bezier_tangency", "Keep Bezier Tangency", "Keep Bezier Tangency: in Node Edit, dragging a curve's handle or span at a smooth node turns the handle across the node to stay in line. Off, that handle stays put and the node becomes a corner")
         .run(|a, _| a.toggle_keep_tangency()),

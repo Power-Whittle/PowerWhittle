@@ -89,7 +89,7 @@ fn visible(doc: &Document, strategy: &str) -> Vec<EntityId> {
 }
 
 /// What to say when copies of `bounds`, `step` apart, run off the material: how many rows
-/// and columns fit. A cut's centre may go `slack` past the edge (a bit radius, as a part
+/// and columns fit. A cut's center may go `slack` past the edge (a bit radius, as a part
 /// cut out right at the edge does).
 fn past_edge(
     doc: &Document,

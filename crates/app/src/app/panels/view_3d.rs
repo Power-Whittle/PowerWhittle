@@ -110,7 +110,7 @@ impl CutCraftApp {
     }
 
     /// The rotary job's full 3D models as they really are round its axis, in the view's
-    /// millimetres (along the job's axis, across and up from it), but for `skip` (the one
+    /// millimeters (along the job's axis, across and up from it), but for `skip` (the one
     /// being imported, shown from the form's own faces). Nothing is marked out of reach: a
     /// rotary job is cut all the way round.
     pub(in super::super) fn rotary_models(
@@ -155,7 +155,7 @@ impl CutCraftApp {
     }
 
     /// The preview's `material` painted as the job's Machined Area Color has it: in the
-    /// material's colour, one fill colour, or each toolpath's own.
+    /// material's color, one fill color, or each toolpath's own.
     pub(super) fn painted(&self, material: Material) -> Material {
         let job = &self.doc.job;
         // a double-sided preview's other side, on the underside
@@ -223,7 +223,7 @@ impl CutCraftApp {
         })
     }
 
-    /// Each toolpath's colour in a Toolpath Color preview (none: no fill), by the mark its
+    /// Each toolpath's color in a Toolpath Color preview (none: no fill), by the mark its
     /// cells take in the preview.
     pub(in super::super) fn preview_fills(
         &self,
@@ -239,7 +239,7 @@ impl CutCraftApp {
     /// The model's shape, `cells` across; while Orientate 3D Model shows its model whole,
     /// without the component the form made of it.
     pub(in super::super) fn model_shape(&mut self, cells: usize) -> Material {
-        // nothing modelled yet: the material as it goes on the machine, uncut
+        // nothing modeled yet: the material as it goes on the machine, uncut
         if self.doc.components.is_empty() {
             return Material::new(&self.doc.job, cells);
         }
@@ -803,8 +803,8 @@ impl CutCraftApp {
         self.fine_model()
     }
 
-    /// `surface` (the model alone) painted in the components' own colours (Solid Color),
-    /// where the model is theirs: as a preview paints the toolpaths' colours.
+    /// `surface` (the model alone) painted in the components' own colors (Solid Color),
+    /// where the model is theirs: as a preview paints the toolpaths' colors.
     pub(in super::super) fn components_painted(&self, surface: &mut Material) {
         let doc = &self.doc;
         let paint: Vec<u32> = (0..surface.rows)
@@ -904,8 +904,8 @@ impl CutCraftApp {
             (true, false) => self.model_shape(cells),
             (false, _) => self.fine_surface(),
         };
-        // the components' own colours (Solid Color), where the model is theirs: painted as a
-        // preview paints the toolpaths' colours
+        // the components' own colors (Solid Color), where the model is theirs: painted as a
+        // preview paints the toolpaths' colors
         if solid {
             self.components_painted(&mut surface);
         }

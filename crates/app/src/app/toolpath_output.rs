@@ -8,7 +8,7 @@ use super::{
 use powerwhittle_i18n::tr;
 
 impl CutCraftApp {
-    /// The active machine's keep-out zones put on the job, as job millimetres (the G-code's,
+    /// The active machine's keep-out zones put on the job, as job millimeters (the G-code's,
     /// which they are given in), and whether Options allow clipping toolpaths at them; true
     /// when either changed.
     pub(super) fn sync_machine_keep_out(&mut self) -> bool {
@@ -537,11 +537,11 @@ impl CutCraftApp {
         self.output().plan(form, post)
     }
 
-    /// The checks before cutting for `plan` (Save Toolpaths', or the Analyse tab's), worked
+    /// The checks before cutting for `plan` (Save Toolpaths', or the Analyze tab's), worked
     /// out again only when the plan, the job or the machine changed. They run off the
     /// window's thread, with their progress and Cancel over the window: a 3D finish of
     /// millions of moves takes a while to check, and the window must keep drawing. `None`
-    /// while they run, or once they were cancelled ([`Self::check_again`] runs them again).
+    /// while they run, or once they were canceled ([`Self::check_again`] runs them again).
     pub(super) fn save_checks(
         &mut self,
         plan: &[Vec<EntityId>],
@@ -555,13 +555,13 @@ impl CutCraftApp {
             found: None,
         };
         if !self.save_checks.iter().any(|c| c.same(&key)) {
-            // one job at a time: other work (or the other place's checks, as the Analyse
+            // one job at a time: other work (or the other place's checks, as the Analyze
             // tab's and Save Toolpaths' can both ask in one frame) is not waited on here,
             // on the window's thread; these start when asked again once it is done
             if self.busy.is_some() {
                 return None;
             }
-            // the Analyse tab's and Save Toolpaths' can both be showing: keep one for each
+            // the Analyze tab's and Save Toolpaths' can both be showing: keep one for each
             if self.save_checks.len() >= super::KEPT_CHECKS {
                 self.save_checks.remove(0);
             }
@@ -603,7 +603,7 @@ impl CutCraftApp {
     }
 
     /// Whether the checks before cutting are running now (else, when [`Self::save_checks`]
-    /// has none, they were cancelled).
+    /// has none, they were canceled).
     pub(super) fn checking(&self) -> bool {
         self.busy
             .as_ref()
@@ -621,7 +621,7 @@ impl CutCraftApp {
         self.save_checks.clear();
     }
 
-    /// Runs the cancelled checks before cutting again, next time they are asked for.
+    /// Runs the canceled checks before cutting again, next time they are asked for.
     pub(super) fn check_again(&mut self) {
         self.save_checks.retain(|c| c.found.is_some());
     }
@@ -751,8 +751,8 @@ impl CutCraftApp {
         if changes != files::ToolChanges::ToolChanger {
             limits.slots.clear();
         }
-        // each toolpath for the material it cuts: a bit copied in from a maker's catalogue is
-        // compared with the catalogue's, with the feeds picking it gives for that material
+        // each toolpath for the material it cuts: a bit copied in from a maker's catalog is
+        // compared with the catalog's, with the feeds picking it gives for that material
         let feeds = self.feeds();
         limits.feeds = (ids.iter())
             .filter_map(|id| self.doc.toolpaths.get(id))

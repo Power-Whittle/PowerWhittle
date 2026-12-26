@@ -90,7 +90,7 @@ Same rules: tick each line or note what went wrong.
 ## Bitmaps and toolpaths
 - [ ] Trace Bitmap open: drag a box over the picture (dashed), Preview traces only that
       part; a click on the picture clears it.
-- [ ] Trace Bitmap in Colors mode: click a colour on the picture, it is added to Colors to
+- [ ] Trace Bitmap in Colors mode: click a color on the picture, it is added to Colors to
       trace; click again, it goes.
 - [ ] Sketch Carving open on a picture: the areas it will carve show green; Line thickness
       changes them.

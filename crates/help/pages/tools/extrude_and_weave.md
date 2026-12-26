@@ -5,7 +5,7 @@ see-also: two_rail_sweep, celtic_weave, cross_section, reference_shapes
 
 ## Steps
 
-1. Extrude sweeps a cross-section along a path, like a moulding round a frame. Select the path (rail) first, then the open cross-section.
+1. Extrude sweeps a cross-section along a path, like a molding round a frame. Select the path (rail) first, then the open cross-section.
 
    ![Step 1](pictures/extrude_and_weave/step-1.png)
 
@@ -17,7 +17,7 @@ see-also: two_rail_sweep, celtic_weave, cross_section, reference_shapes
 
    ![Step 3](pictures/extrude_and_weave/step-3.png)
 
-4. The quarter-round runs all the way round the rectangle: a picture frame moulding.
+4. The quarter-round runs all the way round the rectangle: a picture frame molding.
 
    ![Step 4](pictures/extrude_and_weave/step-4.png)
 

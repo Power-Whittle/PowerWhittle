@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: interactive_vector_trim, cut_vector, weld_vectors, reference_shapes
 ---
 

@@ -5,7 +5,7 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover, reference_shapes
 
 ## Steps
 
-1. A moulding sweeps a shape (the profile) along a path (the rail), like a picture frame's edge. Draw the rail, then the profile as an open line: across is its width, up is its height.
+1. A molding sweeps a shape (the profile) along a path (the rail), like a picture frame's edge. Draw the rail, then the profile as an open line: across is its width, up is its height.
 
    ![Step 1](pictures/moulding_toolpath/step-1.png)
 
@@ -13,7 +13,7 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover, reference_shapes
 
    ![Step 2](pictures/moulding_toolpath/step-2.png)
 
-3. On the Toolpaths page, press **Moulding** (under Edges and Inlays).
+3. On the Toolpaths page, press **Molding** (under Edges and Inlays).
 
    ![Step 3](pictures/moulding_toolpath/step-3.png)
 
@@ -25,7 +25,7 @@ see-also: chamfer_toolpath, 3d_finishing_toolpath, stepover, reference_shapes
 
    ![Step 5](pictures/moulding_toolpath/step-5.png)
 
-6. Press **Preview All Toolpaths** to see the moulding.
+6. Press **Preview All Toolpaths** to see the molding.
 
    ![Step 6](pictures/moulding_toolpath/step-6.png)
 

@@ -39,7 +39,7 @@ pub(super) fn blade_marks(
             continue;
         }
         since = 0.0;
-        // screen y runs down, so the blade's anticlockwise angle turns the other way there
+        // screen y runs down, so the blade's counterclockwise angle turns the other way there
         let angle = super::to_f32(toolpath.knife[i + 1].to_radians());
         let along = Vec2::new(angle.cos(), -angle.sin());
         shapes.push(blade(point, along, size, colour));

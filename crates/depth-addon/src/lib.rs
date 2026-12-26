@@ -15,12 +15,12 @@ use std::sync::Arc;
 
 /// The network sees the photo stretched to this many pixels square.
 pub const SIDE: usize = 518;
-/// The `ImageNet` mean and spread of each colour, which the network was trained on.
+/// The `ImageNet` mean and spread of each color, which the network was trained on.
 const MEAN: [f32; 3] = [0.485, 0.456, 0.406];
 const SPREAD: [f32; 3] = [0.229, 0.224, 0.225];
 
 /// The network's input: the photo (`rgb`, three bytes a pixel, rows from the top) stretched
-/// to [`SIDE`] square, each colour normalised, colour by colour (red plane first).
+/// to [`SIDE`] square, each color normalized, color by color (red plane first).
 pub fn network_input(rgb: &[u8], columns: u32, rows: u32) -> Vec<f32> {
     let photo = RgbImage::from_raw(columns, rows, rgb.to_vec()).expect("three bytes a pixel");
     #[expect(clippy::cast_possible_truncation, reason = "518")]
@@ -36,7 +36,7 @@ pub fn network_input(rgb: &[u8], columns: u32, rows: u32) -> Vec<f32> {
     planes
 }
 
-/// `values` (`from` columns by rows) resampled to `to`, blending between pixel centres.
+/// `values` (`from` columns by rows) resampled to `to`, blending between pixel centers.
 #[expect(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -46,7 +46,7 @@ pub fn network_input(rgb: &[u8], columns: u32, rows: u32) -> Vec<f32> {
 pub fn resample(values: &[f32], from: (usize, usize), to: (usize, usize)) -> Vec<f32> {
     let ((fc, fr), (tc, tr)) = (from, to);
     let at = |c: usize, r: usize| values[r * fc + c];
-    // a destination pixel centre in source pixels, and its two neighbours with the blend
+    // a destination pixel center in source pixels, and its two neighbors with the blend
     let place = |i: usize, t: usize, f: usize| {
         let x = ((i as f32 + 0.5) * f as f32 / t as f32 - 0.5).clamp(0.0, (f - 1) as f32);
         let low = x.floor() as usize;

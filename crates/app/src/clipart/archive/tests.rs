@@ -101,7 +101,7 @@ fn a_manifest_names_orders_and_labels_the_tiles() {
 }
 
 /// Without a manifest, the set is named after the archive and its tiles are its models by
-/// name, each labelled by its file's name; pictures and other files aren't tiles.
+/// name, each labeled by its file's name; pictures and other files aren't tiles.
 #[test]
 fn without_a_manifest_the_models_are_listed_by_name() {
     let dir = folder("no-manifest");

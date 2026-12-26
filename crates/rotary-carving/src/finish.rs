@@ -1,6 +1,6 @@
 //! Rotary Finishing's passes: the bit kept on the model all the way round, as low as it goes
 //! without touching it, round the part ring by ring or along it line by line; over the
-//! turning axis, or held to one side of it (Off centre), one side or both. Only where some of
+//! turning axis, or held to one side of it (Off center), one side or both. Only where some of
 //! the material is still left is cut, and where the collet nut and spindle can't get down
 //! beside what is left the bit is kept off, and that is said.
 

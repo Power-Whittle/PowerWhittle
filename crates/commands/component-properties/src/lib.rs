@@ -41,26 +41,29 @@ pub struct Params {
     /// Make the shape and base height, fade and tilt permanent, then reset them: after
     /// Apply the form goes back to 100 % with this unticked, so it bakes only once
     pub bake: bool,
-    /// How the 3D view colours it
+    /// How the 3D view colors it
     #[schemars(extend("x-widget" = "drop-down"))]
     #[serde(default)]
     pub appearance: Appearance,
-    /// Its colour, with Solid Color (greyed with Same as Parent)
-    #[schemars(extend("x-kind" = "colour", "x-enable-when" = {"appearance": "solid_color"}))]
+    /// Its color, with Solid Color (grayed with Same as Parent)
+    #[schemars(
+        title = "Color",
+        extend("x-kind" = "colour", "x-enable-when" = {"appearance": "solid_color"})
+    )]
     #[serde(default = "solid")]
     pub colour: [u8; 3],
 }
 
-/// The parent's colour, or the component's own.
+/// The parent's color, or the component's own.
 // ponytail: Use Material and Color from Children are not offered
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Appearance {
-    /// Takes the colour of the group or level it is in
+    /// Takes the color of the group or level it is in
     #[default]
     #[schemars(title = "Same as Parent")]
     SameAsParent,
-    /// Shown in its own colour, picked below
+    /// Shown in its own color, picked below
     #[schemars(title = "Solid Color")]
     SolidColor,
 }
@@ -76,7 +79,7 @@ impl Appearance {
     }
 }
 
-/// The colour Solid Color starts on: a mid grey, before one is picked.
+/// The color Solid Color starts on: a mid gray, before one is picked.
 fn solid() -> [u8; 3] {
     [160, 160, 160]
 }

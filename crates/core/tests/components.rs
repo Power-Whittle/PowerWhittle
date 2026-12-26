@@ -34,7 +34,7 @@ fn components_sample_their_function_at_cell_centres() {
     assert_eq!(
         c.height_at(Point::new(2.5, 3.0)),
         Some(3.0),
-        "the cell centred on x = 3"
+        "the cell centered on x = 3"
     );
     assert_eq!(c.height_at(Point::new(9.0, 1.0)), None, "outside the shape");
     assert_eq!(c.height_at(Point::new(11.0, 1.0)), None, "outside the grid");

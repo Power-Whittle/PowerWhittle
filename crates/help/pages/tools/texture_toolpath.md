@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: pocket_toolpath, fluting_toolpath, stepover
 ---
 

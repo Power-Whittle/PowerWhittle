@@ -39,7 +39,7 @@ fn every_tool() -> Vec<&'static str> {
 }
 
 /// Every name shown over a group of tools: the groups, the tool boxes, and the lists the
-/// layouts show as a group (Favourites, Gadgets).
+/// layouts show as a group (Favorites, Gadgets).
 fn every_group() -> Vec<&'static str> {
     let toolbar = Toolbar::new();
     let mut names: Vec<&'static str> = Vec::new();
@@ -65,10 +65,10 @@ fn every_group() -> Vec<&'static str> {
         .chain(parts)
         .chain(crate::flyout::FLYOUTS.iter().map(|f| f.name))
         .chain([
-            "Favourites",
+            "Favorites",
             "Gadgets",
-            "Design Favourites",
-            "Toolpath Favourites",
+            "Design Favorites",
+            "Toolpath Favorites",
         ])
     {
         if !names.contains(&name) {

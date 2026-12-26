@@ -5,7 +5,7 @@ see-also: create_shape, sculpt, offset_model
 
 ## Steps
 
-1. Add Draft makes the model's steep walls slope, so it lifts out of a mould.
+1. Add Draft makes the model's steep walls slope, so it lifts out of a mold.
 
    ![Step 1](pictures/add_draft/step-1.png)
 
@@ -17,6 +17,6 @@ see-also: create_shape, sculpt, offset_model
 
    ![Step 3](pictures/add_draft/step-3.png)
 
-4. The steep walls now slope outwards, so the part lifts out of a mould.
+4. The steep walls now slope outwards, so the part lifts out of a mold.
 
    ![Step 4](pictures/add_draft/step-4.png)

@@ -59,9 +59,9 @@ fn pictures(ctx: &egui::Context) -> crate::options::FormPictures {
 fn pictures_id() -> egui::Id {
     egui::Id::unique("form_pictures")
 }
-/// The callout letters' colour: the pictures' magenta (`assets/icons/diagrams`) in the light
+/// The callout letters' color: the pictures' magenta (`assets/icons/diagrams`) in the light
 /// theme, a lighter magenta on the dark theme's panel, where the pictures' own would be faint.
-/// Magenta stays apart from the wood and the blue bit with any kind of colour blindness.
+/// Magenta stays apart from the wood and the blue bit with any kind of color blindness.
 fn dim_colour(dark: bool) -> egui::Color32 {
     if dark {
         egui::Color32::from_rgb(0xe8, 0x6b, 0xb8)
@@ -93,13 +93,13 @@ pub struct Field {
     pub icon: Option<String>,
     /// Only shown while another choice says so.
     pub when: Option<When>,
-    /// Greyed out unless another choice says so (`x-enable-when`, written as `x-show-when`),
-    /// so a section's settings stay greyed until it is ticked.
+    /// Grayed out unless another choice says so (`x-enable-when`, written as `x-show-when`),
+    /// so a section's settings stay grayed until it is ticked.
     pub enabled: Option<When>,
-    /// `x-group`: neighbouring fields with the same group share a framed block under it as a
+    /// `x-group`: neighboring fields with the same group share a framed block under it as a
     /// heading (Cutting Depths, Machine Vectors…).
     pub group: Option<String>,
-    /// `x-tab`: neighbouring fields with a tab show as a strip of tabs, a tab's fields under
+    /// `x-tab`: neighboring fields with a tab show as a strip of tabs, a tab's fields under
     /// it (Ramp, Leads, Order, Start At, Corners).
     pub tab: Option<String>,
     /// `x-dim`: the measurement's callout letter (`D`, `D2`, `W`, `Dia`), drawn on the picture
@@ -108,7 +108,7 @@ pub struct Field {
     /// `x-diagram`: a picture of the measurements, shown once at the top of the field's group
     /// (or above the field when it has none), each one marked with its [`Field::dim`] letter.
     pub diagram: Option<String>,
-    /// The axis a number is about, its name then drawn in that axis's colour as everywhere
+    /// The axis a number is about, its name then drawn in that axis's color as everywhere
     /// else: a number keyed `x`, `y` or `z`, or one marked `x-axis`.
     pub axis: Option<crate::axes::Axis>,
     /// `x-titles`: other names it takes while another choice says so (`{ "key": { "value":
@@ -204,7 +204,7 @@ impl When {
     }
 
     /// Whether the rule holds for a field inside a section: on the section's own settings
-    /// (`local`) when its key is one of them (Job Setup's datum offset greyed by the datum's
+    /// (`local`) when its key is one of them (Job Setup's datum offset grayed by the datum's
     /// own tick), else on the form's top-level ones.
     pub fn judged(&self, local: &Value, top: &Value) -> bool {
         if local.get(&self.key).is_some() {
@@ -326,7 +326,7 @@ fn no_picture(_: &str) -> Option<egui::Image<'static>> {
     None
 }
 
-/// Millimetres in one of `units`.
+/// Millimeters in one of `units`.
 pub fn unit_mm(units: Units) -> f64 {
     match units {
         Units::Inch => 25.4,
@@ -409,7 +409,7 @@ pub enum Widget {
     Row,
     /// A drop-down with the chosen option's description under it (`drop-down`).
     DropDown,
-    /// A square with a spot at each corner and the centre, as the XY datum picker (`corners`).
+    /// A square with a spot at each corner and the center, as the XY datum picker (`corners`).
     Corners,
     /// A radio button for each face of a model round its picture (`faces`, with `x-icon`),
     /// as the Initial Orientation.
@@ -577,7 +577,7 @@ type Outlines = std::sync::Arc<SampleRings>;
 /// A button with a picture of the pattern drawn as `entry`, its digit under it.
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "millimetres scaled to a picture a few dozen points across"
+    reason = "millimeters scaled to a picture a few dozen points across"
 )]
 fn sample_button(
     ui: &mut egui::Ui,
@@ -659,7 +659,7 @@ fn slide(
     unit: Option<&str>,
     value: &mut Value,
 ) -> bool {
-    // a length slides in the units shown, `factor` millimetres each; its value is the
+    // a length slides in the units shown, `factor` millimeters each; its value is the
     // number box beside it, with its up and down buttons
     let mut n = value.as_f64().unwrap_or_default() / factor;
     let shown = range.start() / factor..=range.end() / factor;
@@ -1252,7 +1252,7 @@ fn every_way_of_cutting_has_a_picture_for_each_choice() {
             }
         }
     }
-    // a profile's climb turns clockwise round a part and anticlockwise in a hole
+    // a profile's climb turns clockwise round a part and counterclockwise in a hole
     let path = |side: &str| {
         named(
             "toolpaths/cut_{}_{side}.png",

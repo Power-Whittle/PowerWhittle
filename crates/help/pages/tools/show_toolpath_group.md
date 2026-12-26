@@ -23,4 +23,4 @@ preview and out of saving the visible toolpaths.
   dash shows them all.
 - One **Undo** takes the whole group's tick back.
 - Each toolpath still has its own tick: see [Toolpath Properties](help:toolpath_properties).
-- An empty group has no toolpaths to show, so its tick is greyed out.
+- An empty group has no toolpaths to show, so its tick is grayed out.

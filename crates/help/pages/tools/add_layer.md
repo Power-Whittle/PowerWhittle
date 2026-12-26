@@ -25,5 +25,5 @@ the cut-out on another, and show, hide or select each on its own.
 
 - Name a layer for what it holds (Engraving, Pocket, Cut Out). The name shows in the Layers
   list and in the layer box at the top of the view.
-- Change a layer's name, colour or material later in [Layer Properties](help:layer_properties).
+- Change a layer's name, color or material later in [Layer Properties](help:layer_properties).
 - Click a layer's name to make it current: see [Set Current Layer](help:set_current_layer).

@@ -8,19 +8,19 @@
 use serde::{Deserialize, Serialize};
 
 /// A place on a sheet to work around: a rectangle or an ellipse, turned by `angle`. Sheet
-/// millimetres from its corner, X along its length (as the add-on reads them).
+/// millimeters from its corner, X along its length (as the add-on reads them).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Area {
     pub kind: AreaKind,
     pub shape: AreaShape,
-    /// Its centre.
+    /// Its center.
     pub x: f64,
     pub y: f64,
     /// Its size before it is turned: along X, along Y.
     pub length: f64,
     pub width: f64,
-    /// Turned anticlockwise, degrees.
+    /// Turned counterclockwise, degrees.
     pub angle: f64,
     /// What it is ("knot"), for the person; the add-on ignores it.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -47,7 +47,7 @@ pub enum AreaShape {
 }
 
 impl Area {
-    /// `(x, y)` in the area's own frame: from its centre, along its turned length and width.
+    /// `(x, y)` in the area's own frame: from its center, along its turned length and width.
     pub fn local(&self, x: f64, y: f64) -> (f64, f64) {
         let (sin, cos) = self.angle.to_radians().sin_cos();
         let (dx, dy) = (x - self.x, y - self.y);
@@ -139,7 +139,7 @@ pub struct SheetPhoto {
     pub corners: [[f64; 2]; 4],
     /// Moved, mm, after the corners are fitted.
     pub shift: [f64; 2],
-    /// Grown (1 for none) and turned (degrees, anticlockwise) about the sheet's middle.
+    /// Grown (1 for none) and turned (degrees, counterclockwise) about the sheet's middle.
     pub scale: f64,
     pub angle: f64,
     /// How solid it is drawn, 0 to 1.

@@ -14,7 +14,7 @@ pub struct ArrayCopy;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Spacing {
-    /// X and Y are the space between neighbouring copies
+    /// X and Y are the space between neighboring copies
     #[default]
     Gap,
     /// X and Y are from one copy's start to the next one's
@@ -22,7 +22,7 @@ pub enum Spacing {
 }
 
 /// How the copies in each 2 × 2 block of the grid are turned: the original's corner as it
-/// is, the others mirrored or turned about their own centres.
+/// is, the others mirrored or turned about their own centers.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Symmetry {
@@ -35,7 +35,7 @@ pub enum Symmetry {
     MirrorRows,
     /// Both: a four-way mirrored block
     MirrorBoth,
-    /// Every other copy, chequered, turned half round
+    /// Every other copy, checkered, turned half round
     Rotate,
 }
 

@@ -264,13 +264,13 @@ pub(super) fn number_box(
         .trim_zeros()
         .name(name);
     if step < 0.001 {
-        // a few micrometres in inches: enough places to see them
+        // a few micrometers in inches: enough places to see them
         drag = drag.max_decimals(decimals(step) + 1);
     }
     if let Some(unit) = unit {
         drag = drag.suffix(format!(" {unit}"));
     }
-    // a whole number of micrometres shows as a fraction of an inch
+    // a whole number of micrometers shows as a fraction of an inch
     if *integer && factor == 1.0 {
         drag = drag.fixed_decimals(0);
     }
@@ -343,7 +343,7 @@ pub(super) fn icon_row(
                     // the name has a fixed place under its picture: a longer one never
                     // makes its row taller and moves what is below
                     fixed_text(ui, width, NAMED_LABEL_ROWS, |ui| {
-                        // a choice of one axis is named in that axis's colour
+                        // a choice of one axis is named in that axis's color
                         match crate::axes::Axis::named(&o.value) {
                             Some(axis) => {
                                 ui.label(crate::axes::label(&o.label, axis).small());
@@ -449,7 +449,7 @@ pub(super) fn drop_down(ui: &mut egui::Ui, options: &[Choice], current: &str) ->
     picked
 }
 
-/// The XY datum picker: the material as a square, a spot at each corner and the centre.
+/// The XY datum picker: the material as a square, a spot at each corner and the center.
 pub(super) fn corners(ui: &mut egui::Ui, options: &[Choice], current: &str) -> Option<String> {
     let row = ui.spacing().interact_size.y;
     let (rect, response) = ui.allocate_exact_size(
@@ -736,7 +736,7 @@ fn parts_fit(ui: &egui::Ui, parts: &[super::Field], count: usize) -> bool {
 /// How many of egui's standard widths a number box with its unit and arrows takes.
 const NUMBER_BOX_WIDTHS: f32 = 2.2;
 
-/// An entry's parts, each named (an axis in its colour): side by side, or stacked as a
+/// An entry's parts, each named (an axis in its color): side by side, or stacked as a
 /// little table with no split inside it, the entry being one setting.
 fn edit_parts(
     ui: &mut egui::Ui,

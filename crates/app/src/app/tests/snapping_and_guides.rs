@@ -78,7 +78,7 @@ fn a_star_drawn_from_a_snapped_circle_centre_follows_the_circle() {
     h.frame(vec![]);
     assert_eq!(h.doc().vectors.len(), 2, "a star is drawn");
     let star = *h.doc().vectors.keys().last().unwrap();
-    assert_eq!(h.doc().constraints.len(), 1, "tied to the circle's centre");
+    assert_eq!(h.doc().constraints.len(), 1, "tied to the circle's center");
     let middle = |h: &Harness| {
         let points = powerwhittle_core::nodes::nodes(&h.doc().vectors[&star]);
         let sum = points.iter().fold(Point::new(0.0, 0.0), |a, &b| a + b);

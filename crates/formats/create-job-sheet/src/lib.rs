@@ -1,6 +1,6 @@
 //! Create Job Sheet: an HTML page for the machine operator, in the five sections: the
 //! job layout, the job notes, the material setup, the toolpaths summary and each toolpath.
-//! The Job Setup Sheet Editor's [`Style`] sets its title, logo, header and footer colours and
+//! The Job Setup Sheet Editor's [`Style`] sets its title, logo, header and footer colors and
 //! which sections it has. A job of several sheets gets a page for each sheet with toolpaths,
 //! and a double-sided job's page names its side.
 
@@ -258,7 +258,7 @@ pub fn sheets(
     Ok(out)
 }
 
-/// A page of `list`'s plan alone, in `style`'s title and colours: for the Cut List
+/// A page of `list`'s plan alone, in `style`'s title and colors: for the Cut List
 /// Optimizer's Print Plan, before the plan is sent to the job.
 pub fn cut_list_page(
     list: &powerwhittle_core::cut_list::CutList,
@@ -490,7 +490,7 @@ fn material(h: &mut String, doc: &Document, len: &dyn Fn(f64) -> String) {
     let z = match (job.z_zero, job.rotary) {
         (ZZero::MaterialSurface, None) => "Material surface",
         (ZZero::MachineBed, None) => "Machine bed",
-        // a rotary job is zeroed on the top of the cylinder or on its centre line
+        // a rotary job is zeroed on the top of the cylinder or on its center line
         (ZZero::MaterialSurface, Some(_)) => "Cylinder surface",
         (ZZero::MachineBed, Some(_)) => "Cylinder axis",
     };
@@ -499,7 +499,7 @@ fn material(h: &mut String, doc: &Document, len: &dyn Fn(f64) -> String) {
         Datum::TopLeft => "Top left",
         Datum::TopRight => "Top right",
         Datum::BottomRight => "Bottom right",
-        Datum::Centre => "Centre",
+        Datum::Centre => "Center",
     };
     let _ = write!(
         h,

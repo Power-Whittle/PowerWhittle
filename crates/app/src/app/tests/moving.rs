@@ -146,7 +146,7 @@ fn the_import_form_lifts_aligns_and_follows_a_drag_as_it_goes() {
     h.import(&file);
     h.frame(vec![]);
     h.frame(vec![]);
-    // centred, the corner it gives is shown, for the numbers to move it from there
+    // centered, the corner it gives is shown, for the numbers to move it from there
     let (area, thickness) = (h.doc().job.area(), h.doc().job.thickness);
     let placing = |h: &Harness| h.form_value("placing").clone();
     let p = placing(&h);
@@ -437,7 +437,7 @@ fn the_other_units_can_be_chosen_and_set_size_opened() {
     h.frame(vec![]);
     h.frame(vec![]);
     h.click(
-        h.text_at("Millimetres: 6.0 mm by 6.0 mm (too small to see)")
+        h.text_at("Millimeters: 6.0 mm by 6.0 mm (too small to see)")
             .unwrap(),
         Modifiers::NONE,
     );

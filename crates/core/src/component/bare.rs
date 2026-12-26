@@ -44,7 +44,7 @@ fn nearest_covered(shape: &Material) -> Option<Vec<f64>> {
             height[at] = height[from];
         }
     };
-    // down the grid from the first cell: the neighbours already passed
+    // down the grid from the first cell: the neighbors already passed
     for row in 0..rows {
         for column in 0..columns {
             let at = row * columns + column;

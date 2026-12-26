@@ -54,7 +54,7 @@ fn shown(clipart: &mut Clipart, search: &str) -> Vec<String> {
 
 /// A set archive is a category of the folder tree, named by its manifest and counted with
 /// the folder it is in; its tiles follow the manifest, one for each model (not its
-/// heightmaps), labelled as it says and tagged with its tags; looking in it shows only them.
+/// heightmaps), labeled as it says and tagged with its tags; looking in it shows only them.
 #[test]
 fn a_set_archive_is_a_category_of_its_own() {
     let (dir, zip) = library("set-category");
@@ -93,7 +93,7 @@ fn listing_of(clipart: &Clipart) -> &Listing {
     &clipart.listing.as_ref().unwrap().2
 }
 
-/// Tags and favourites given to a set archive's model by hand are kept by the archive's
+/// Tags and favorites given to a set archive's model by hand are kept by the archive's
 /// contents and the model's place in it, so they stay when the archive is renamed or moved;
 /// the set's own tags can't be taken off.
 #[test]
@@ -168,7 +168,7 @@ fn a_check_reads_the_whole_archive() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-/// Delete from Disk is greyed out for a set archive's model, and for a mixed pick with one.
+/// Delete from Disk is grayed out for a set archive's model, and for a mixed pick with one.
 #[test]
 fn files_in_an_archive_are_not_deleted() {
     let zip = PathBuf::from("lib").join("set.zip");

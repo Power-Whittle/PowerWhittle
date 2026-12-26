@@ -535,7 +535,7 @@ fn a_screen_point_goes_to_the_surface_it_shows_not_the_plane_behind_it() {
         };
         let camera = Camera::new(&m, Orbit::default(), framing, area, None);
         // the slot's floor, 5 mm down, seen at a slant: the top plane under the same
-        // pixel is millimetres off it
+        // pixel is millimeters off it
         for p in [
             DVec3::new(50.0, 50.0, -5.0),
             DVec3::new(20.0, 30.0, 0.0),
@@ -706,7 +706,7 @@ fn a_part_of_the_sheet_is_drawn_on_the_whole_sheet_uncut_round_it() {
     let (job, m) = part_of_sheet();
     let o = job.area().min;
     let s = on_sheet(&m, job.area(), 1200);
-    assert_eq!((s.columns, s.rows), (1200, 800), "half a millimetre each");
+    assert_eq!((s.columns, s.rows), (1200, 800), "half a millimeter each");
     assert!((s.origin - o).length() < 1e-9);
     // the hole is 2 mm across: four sheet cells, each the deepest under it
     let at = |x: f64, y: f64| s.index_at(o + Point::new(x, y)).unwrap();
@@ -840,7 +840,7 @@ fn turning_never_changes_where_the_block_is_or_its_size() {
     let top = width(Orbit::TOP);
     assert!(
         (f32::midpoint(top.start, top.end) - 200.0).abs() < 1.0,
-        "centred: {top:?}"
+        "centered: {top:?}"
     );
 }
 
@@ -849,7 +849,7 @@ fn zooming_keeps_the_point_under_the_cursor_still() {
     let at = Vec2::new(50.0, -20.0);
     let f = Framing::default().panned(Vec2::new(10.0, 5.0));
     let z = f.zoomed_about(at, 2.0);
-    // a block point at offset o from its centre shows at pan + zoom * o
+    // a block point at offset o from its center shows at pan + zoom * o
     let o = (at - f.pan) / f.zoom;
     assert!((z.pan + o * z.zoom - at).length() < 1e-4);
     assert!((z.zoom - 2.0).abs() < 1e-6);

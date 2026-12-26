@@ -125,7 +125,7 @@ fn modifiers_of(held: &[&str]) -> Option<Modifiers> {
     Some(modifiers)
 }
 
-/// A key or mouse shortcut; `None` for an empty or unrecognised one.
+/// A key or mouse shortcut; `None` for an empty or unrecognized one.
 pub fn parse_trigger(text: &str) -> Option<Trigger> {
     let parts: Vec<&str> = text.split('+').map(str::trim).collect();
     let (last, held) = parts.split_last()?;
@@ -288,7 +288,7 @@ pub fn clash<'a>(
         .map(|(id, _)| id.as_str())
 }
 
-/// `None` for an empty or unrecognised shortcut.
+/// `None` for an empty or unrecognized shortcut.
 pub fn parse(text: &str) -> Option<KeyboardShortcut> {
     let parts: Vec<&str> = text.split('+').map(str::trim).collect();
     let (key, held) = parts.split_last()?;

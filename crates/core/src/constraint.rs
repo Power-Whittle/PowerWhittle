@@ -1,6 +1,6 @@
 //! Constraints: snaps that stay, and rules between shapes that hold until freed.
 //!
-//! A point placed on a snap (the end or middle of a line, the centre of a circle, where a
+//! A point placed on a snap (the end or middle of a line, the center of a circle, where a
 //! line touches a curve or meets it square on, where two cross, a point along one, a
 //! corner of the material) is kept there. When the thing it snapped to moves or changes, the point follows; when the
 //! shape it is part of is reshaped on its own, the point is put back on its snap. A shape
@@ -45,12 +45,12 @@ pub enum Anchor {
     End { vector: EntityId, node: usize },
     /// Halfway along a span
     Mid { vector: EntityId, span: usize },
-    /// The centre of an arc span
+    /// The center of an arc span
     Center { vector: EntityId, span: usize },
-    /// The centre of a vector's outline box
+    /// The center of a vector's outline box
     ShapeCenter { vector: EntityId },
     /// A corner of the material (0 bottom left, 1 top right, 2 top left, 3 bottom right) or
-    /// its centre (4)
+    /// its center (4)
     Material { corner: u8 },
     /// Where the line to the point, from the node before it, just touches a span
     Tangent { vector: EntityId, span: usize },
@@ -94,7 +94,7 @@ pub enum Anchor {
     EqualLength { vector: EntityId, span: usize },
     /// The arc the point is on is as big round as an arc span (with [`Pin::Radius`])
     EqualRadius { vector: EntityId, span: usize },
-    /// The arc's centre is on an arc span's centre (with [`Pin::Center`])
+    /// The arc's center is on an arc span's center (with [`Pin::Center`])
     Concentric { vector: EntityId, span: usize },
     /// Held where it is
     Fixed { at: Point },
@@ -190,13 +190,13 @@ impl Anchor {
 pub enum Pin {
     /// One node: kept by moving that node, so the shape stretches (a line's end)
     Node { node: usize },
-    /// A point `offset` from the centre of the vector's outline box: kept by moving the
-    /// whole shape, which keeps its size (a circle drawn from a snapped centre)
+    /// A point `offset` from the center of the vector's outline box: kept by moving the
+    /// whole shape, which keeps its size (a circle drawn from a snapped center)
     Whole { offset: Point },
-    /// The centre of the vector's arc span `span`: kept by moving the whole shape
+    /// The center of the vector's arc span `span`: kept by moving the whole shape
     Center { span: usize },
     /// The start of the vector's arc span `span`: kept by growing or shrinking the whole
-    /// shape about that arc's centre, so the arc's size changes and its centre stays
+    /// shape about that arc's center, so the arc's size changes and its center stays
     Radius { span: usize },
 }
 
@@ -613,7 +613,7 @@ impl After {
     }
 }
 
-/// Whether `path` is a circle: closed, all arcs round one centre.
+/// Whether `path` is a circle: closed, all arcs round one center.
 fn is_circle(path: Option<&Path>) -> bool {
     let Some(path) = path.filter(|p| p.closed && !p.segments.is_empty()) else {
         return false;
@@ -756,8 +756,8 @@ pub fn pins(
 }
 
 /// Whether `at` is a point of `path`'s: on its outline or at its middle (a circle drawn
-/// from a snapped centre). The middle is the middle of its box or of its nodes, as a
-/// five-point star or a pentagon drawn from its centre is not centred in its box. A snap
+/// from a snapped center). The middle is the middle of its box or of its nodes, as a
+/// five-point star or a pentagon drawn from its center is not centered in its box. A snap
 /// from a click that drew nothing lies elsewhere.
 fn lies_on(path: &Path, at: Point) -> bool {
     const NEAR: f64 = 1e-3;

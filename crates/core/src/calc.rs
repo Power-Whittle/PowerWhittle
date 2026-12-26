@@ -23,7 +23,7 @@ pub struct Values {
     pub height: f64,
     pub thickness: f64,
     pub variables: std::collections::BTreeMap<String, f64>,
-    /// Millimetres in one of the box's units; `None` for a box that is no length (a count,
+    /// Millimeters in one of the box's units; `None` for a box that is no length (a count,
     /// an angle), which takes no units.
     pub units: Option<f64>,
 }
@@ -95,7 +95,7 @@ pub fn work_out(text: &str, values: &Values) -> Result<f64, Problem> {
     read::Reader::new(text, tokens, values).formula()
 }
 
-/// Millimetres in one of the unit `word` names: `in`, `ft`, `mm`, `cm` in any case, and `m`
+/// Millimeters in one of the unit `word` names: `in`, `ft`, `mm`, `cm` in any case, and `m`
 /// (only small: `M` is free for a variable).
 fn unit_mm(word: &str) -> Option<f64> {
     if word == "m" {

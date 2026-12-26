@@ -157,8 +157,8 @@ impl CutCraftApp {
         }
     }
 
-    /// A ☆ beside a tool found by name, to add it to Favourites (★: on them, to take it off):
-    /// the favourites action, when clicked.
+    /// A ☆ beside a tool found by name, to add it to Favorites (★: on them, to take it off):
+    /// the favorites action, when clicked.
     pub(super) fn favourite_star(&self, ui: &mut egui::Ui, id: &str) -> Option<String> {
         let menu = self.tool_model().menu(
             id,
@@ -173,7 +173,7 @@ impl CutCraftApp {
         let response = ui
             .add(egui::Button::new(star).frame(false))
             .on_hover_text(words);
-        crate::marks::note(ui, &format!("favourite:{id}"), response.rect);
+        crate::marks::note(ui, &format!("favorite:{id}"), response.rect);
         response.clicked().then_some(item.action)
     }
 
@@ -212,7 +212,7 @@ impl CutCraftApp {
                     "Sheets" => self.sheets_panel(ui),
                     "Layers" => self.layers_panel(ui),
                     "Components" => self.component_list(ui),
-                    // the Classic Toolpaths page's Analyse tab: what would stop or spoil
+                    // the Classic Toolpaths page's Analyze tab: what would stop or spoil
                     // the cut, before Save is pressed
                     "Checks" => self.analyse(ui),
                     _ => {}
@@ -344,7 +344,7 @@ impl CutCraftApp {
                             }
                         }
                         // after the groups, so none of their buttons moves for it; only
-                        // while Favourites is attached to the Rail, not a bar of its own
+                        // while Favorites is attached to the Rail, not a bar of its own
                         if self.favourites_in_layout() {
                             let star = egui::Button::new(egui::RichText::new("★").size(0.8 * edge))
                                 .min_size(egui::vec2(edge, edge))
@@ -371,7 +371,7 @@ impl CutCraftApp {
             Some(("", vec![]))
         } else if self.rail.open == List::Favourites {
             Some((
-                "Favourites",
+                "Favorites",
                 self.tool_model().every_favourite(&self.options.favourites),
             ))
         } else if self.rail.open == List::Gadgets {
@@ -390,7 +390,7 @@ impl CutCraftApp {
         });
     }
 
-    /// The Rail's list beside its column: a group's tools, the favourites, the gadgets or a
+    /// The Rail's list beside its column: a group's tools, the favorites, the gadgets or a
     /// toolbar of your own, under its name and a pin to keep it open.
     fn rail_flyout(
         &mut self,
@@ -442,7 +442,7 @@ impl CutCraftApp {
         });
     }
 
-    /// The Rail's last button, after Favourites, once something is installed: opens the
+    /// The Rail's last button, after Favorites, once something is installed: opens the
     /// list of the installed gadgets and add-ons' tools.
     fn rail_gadgets_button(&mut self, ui: &mut egui::Ui, gadgets: &[&'static str], edge: f32) {
         if gadgets.is_empty() {
@@ -502,7 +502,7 @@ impl CutCraftApp {
                 return;
             }
             match RIBBON_TABS[self.ribbon_tab] {
-                "Favourites" => {
+                "Favorites" => {
                     self.ribbon_favourites(ui, edge);
                     return;
                 }
@@ -792,12 +792,12 @@ impl CutCraftApp {
         }
     }
 
-    /// The Ribbon's Favourites tab: each page's favourites as a group of icons, in the order
+    /// The Ribbon's Favorites tab: each page's favorites as a group of icons, in the order
     /// picked; a right-click moves one along them or takes it off.
     fn ribbon_favourites(&mut self, ui: &mut egui::Ui, edge: f32) {
         let pages = [
-            (Page::Design, "Design Favourites"),
-            (Page::Toolpaths, "Toolpath Favourites"),
+            (Page::Design, "Design Favorites"),
+            (Page::Toolpaths, "Toolpath Favorites"),
         ];
         let lists: Vec<_> = pages
             .into_iter()
@@ -817,7 +817,7 @@ impl CutCraftApp {
         let spacing = ui.spacing().clone();
         let cell = edge + 2.0 * spacing.button_padding.x + spacing.item_spacing.x;
         egui::ScrollArea::horizontal()
-            .id_salt("ribbon favourites")
+            .id_salt("ribbon favorites")
             .show(ui, |ui| {
                 ui.horizontal_top(|ui| {
                     for (page, name, tools) in lists {
@@ -912,7 +912,7 @@ pub(super) fn on_ribbon(
 }
 
 /// A divider between two parts of a list or bar of tools: a hairline in the setting rows'
-/// colour across a list running `down` (or down a bar running across), a click doing nothing.
+/// color across a list running `down` (or down a bar running across), a click doing nothing.
 /// Its response, for a right-click menu or a drag along a toolbar of your own.
 pub(super) fn divider(ui: &mut egui::Ui, down: bool, edge: f32) -> egui::Response {
     let gap = ui.spacing().item_spacing;

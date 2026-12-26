@@ -181,18 +181,64 @@ const ALSO_FOUND_BY: &[(&str, &[&str])] = &[(
     ],
 )];
 
+/// British spellings and their American ones: the app's English is American, but someone
+/// typing "colour" or "moulding" into Find Tool still finds Color and Molding.
+const BRITISH_TO_AMERICAN: &[(&str, &str)] = &[
+    ("anticlockwise", "counterclockwise"),
+    ("centred", "centered"),
+    ("centre", "center"),
+    ("colour", "color"),
+    ("favourite", "favorite"),
+    ("behaviour", "behavior"),
+    ("neighbour", "neighbor"),
+    ("grey", "gray"),
+    ("metre", "meter"),
+    ("fibre", "fiber"),
+    ("catalogue", "catalog"),
+    ("mould", "mold"),
+    ("aluminium", "aluminum"),
+    ("licence", "license"),
+    ("modelling", "modeling"),
+    ("labelled", "labeled"),
+    ("cancelled", "canceled"),
+    ("analyse", "analyze"),
+    ("analysed", "analyzed"),
+    ("analysing", "analyzing"),
+    ("customis", "customiz"),
+    ("optimis", "optimiz"),
+    ("organis", "organiz"),
+    ("normalis", "normaliz"),
+    ("minimis", "minimiz"),
+    ("maximis", "maximiz"),
+    ("visualis", "visualiz"),
+    ("recognis", "recogniz"),
+];
+
+/// `typed` (lower case) in American spelling.
+fn american(typed: &str) -> String {
+    BRITISH_TO_AMERICAN
+        .iter()
+        .fold(typed.to_owned(), |text, (british, american)| {
+            text.replace(british, american)
+        })
+}
+
 /// Whether Find Tool lists tool `id`, shown as `name`, for `typed`: its name or one of its
-/// other words holds what was typed, in any case.
+/// other words holds what was typed, in any case and in British or American spelling.
 pub fn found_by(id: &str, name: &str, typed: &str) -> bool {
     let typed = typed.trim().to_lowercase();
-    name.to_lowercase().contains(&typed)
+    let folded = american(&typed);
+    let holds = |text: &str| text.contains(&typed) || american(text).contains(&folded);
+    holds(&name.to_lowercase())
         || ALSO_FOUND_BY
             .iter()
             .filter(|(tool, _)| *tool == id)
             .flat_map(|(_, words)| words.iter())
-            .any(|word| word.contains(&typed))
+            .any(|word| holds(word))
 }
 
+#[cfg(test)]
+mod american_words;
 #[cfg(test)]
 mod bit_words;
 #[cfg(test)]

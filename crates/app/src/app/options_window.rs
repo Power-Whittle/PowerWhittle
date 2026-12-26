@@ -17,7 +17,7 @@ impl CutCraftApp {
     pub(super) fn options_window(&mut self, ctx: &egui::Context) {
         let mut open = self.options_editor.window.open;
         let fields = self.options_categories();
-        let mut values = serde_json::to_value(self.edited_options()).expect("options serialise");
+        let mut values = serde_json::to_value(self.edited_options()).expect("options serialize");
         let dirty = self.options_dirty();
         let closing = self.options_editor.window.closing;
         let mut button = None;
@@ -480,7 +480,7 @@ impl CutCraftApp {
     /// for, and its Wayland choice only on Wayland.
     fn options_categories(&self) -> Vec<crate::form::Field> {
         let schema = serde_json::to_value(schemars::schema_for!(crate::options::Options))
-            .expect("a schema serialises");
+            .expect("a schema serializes");
         let mut fields = crate::form::fields(&schema);
         for f in &mut fields {
             if let crate::form::Kind::Group(inner) = &mut f.kind
@@ -594,7 +594,7 @@ impl CutCraftApp {
             (options.language != self.options.language).then(|| options.language.pack.clone());
         let icons = (options.icons != self.options.icons).then(|| options.icons.set.clone());
         options.apply();
-        // the window never changes the toolbars of your own or Favourites: changes made
+        // the window never changes the toolbars of your own or Favorites: changes made
         // while it was open (menus, Customize Toolbars) stay
         options.toolbars.clone_from(&self.options.toolbars);
         options.favourites.clone_from(&self.options.favourites);

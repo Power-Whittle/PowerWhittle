@@ -142,7 +142,7 @@ impl MenuSystem {
                         b("job_size_and_position"),
                         sub(
                             "Units",
-                            vec![a("Millimetres", "units_mm"), a("Inches", "units_inch")],
+                            vec![a("Millimeters", "units_mm"), a("Inches", "units_inch")],
                         ),
                         i("Swap Sides"),
                         sep(),
@@ -422,7 +422,7 @@ impl MenuSystem {
                 ),
                 menu("Edit", vec![b("options")]),
                 same("Machine"),
-                // Materials colours a job, so it is in the job's Toolpaths menu only
+                // Materials colors a job, so it is in the job's Toolpaths menu only
                 menu("Toolpaths", vec![b("tool_database")]),
                 same("Gadgets"),
                 same("Help"),

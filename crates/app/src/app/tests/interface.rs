@@ -56,17 +56,17 @@ fn find_tool_lists_the_tools_whose_names_match() {
 fn the_ribbons_favourites_tab_shows_each_pages_favourites() {
     let mut h = Harness::new();
     h.given_options(|o| o.general.layout = crate::options::WindowLayout::Ribbon);
-    h.show_ribbon_tab("Favourites");
+    h.show_ribbon_tab("Favorites");
     h.frame(vec![]);
     assert!(
-        h.text_at("No favourites yet: right-click a tool or a group ▸ Add to Favourites.")
+        h.text_at("No favorites yet: right-click a tool or a group ▸ Add to Favorites.")
             .is_some()
     );
     h.given_options(|o| o.favourites.design = vec!["draw_circle".into()]);
     h.given_options(|o| o.favourites.toolpaths = vec!["pocket_toolpath".into(), "gone".into()]);
     h.frame(vec![]);
-    assert!(h.text_at("Design Favourites").is_some());
-    assert!(h.text_at("Toolpath Favourites").is_some());
+    assert!(h.text_at("Design Favorites").is_some());
+    assert!(h.text_at("Toolpath Favorites").is_some());
     assert_eq!(h.favourite_tools(Page::Toolpaths), ["pocket_toolpath"]);
 }
 
@@ -139,7 +139,7 @@ fn trace_bitmap_takes_its_area_and_colours_from_the_2d_view() {
         (area.min.x - 10.0).abs() < 1.0 && (area.max.y - 40.0).abs() < 1.0,
         "{area:?}"
     );
-    // a click lets the area go; in colour mode the next one picks the colour clicked
+    // a click lets the area go; in color mode the next one picks the color clicked
     h.click(h.at(70.0, 25.0), Modifiers::NONE);
     assert!(h.form_value("area").is_null());
     h.set_form_value("/mode", "colors".into());
@@ -202,7 +202,7 @@ fn the_status_bar_says_what_the_tool_in_hand_does_next() {
     h.invoke("draw_circle");
     let circle = hint(&mut h, somewhere);
     assert!(
-        circle.starts_with("Draw Circle: drag from the centre"),
+        circle.starts_with("Draw Circle: drag from the center"),
         "{circle}"
     );
     assert!(
@@ -670,7 +670,7 @@ fn the_design_tab_shows_its_favourites_or_all_its_tools() {
     );
     // the tab's menu: all tools ticked
     let menu = gui::favourites_menu(Page::Design, false);
-    assert_eq!(menu[0].name, "Show Favourites");
+    assert_eq!(menu[0].name, "Show Favorites");
     assert!(menu[1].is_checked);
     // right-clicked tools added, then one moved earlier
     let tool = |id: &str, what: &str| format!("{}design:{what}:{id}", gui::FAVOURITE);
@@ -695,8 +695,8 @@ fn the_design_tab_shows_its_favourites_or_all_its_tools() {
         !h.texts_at("Design ★").is_empty(),
         "the tab says it is filtered"
     );
-    assert!(h.text_at("Favourites").is_some());
-    assert!(h.text_at(first_group).is_none(), "only the favourites");
+    assert!(h.text_at("Favorites").is_some());
+    assert!(h.text_at(first_group).is_none(), "only the favorites");
     // taken off them all, the way back is offered
     h.invoke(&tool("draw_circle", "remove"));
     h.invoke(&tool("draw_rectangle", "remove"));
@@ -1459,7 +1459,7 @@ fn after_updating_the_question_offers_ribbon_and_keep_leaves_the_layout() {
     assert!(h.options().layout_asked);
 }
 
-/// A tool found in Find Tool has its ☆ beside it: click it to add the tool to Favourites
+/// A tool found in Find Tool has its ☆ beside it: click it to add the tool to Favorites
 /// without hunting for its button, and the ★ to take it off again.
 #[test]
 fn find_tool_adds_a_tool_to_favourites() {
@@ -1473,7 +1473,7 @@ fn find_tool_adds_a_tool_to_favourites() {
     h.click(star, Modifiers::NONE);
     assert_eq!(h.design_favourites(), ["clipart_library"]);
     h.frame(vec![]);
-    let star = h.text_at("★").expect("★ once a favourite");
+    let star = h.text_at("★").expect("★ once a favorite");
     h.click(star, Modifiers::NONE);
     assert_eq!(h.design_favourites(), [] as [&str; 0]);
 }

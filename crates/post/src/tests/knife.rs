@@ -73,7 +73,7 @@ fn the_blade_zero_and_direction_set_what_c_reads() {
         unwind_after: 0,
     };
     let lines = knife_lines(axis, vec![knife_toolpath()]);
-    // facing +Y is C=0; a quarter turn anticlockwise is -90 when +C turns clockwise
+    // facing +Y is C=0; a quarter turn counterclockwise is -90 when +C turns clockwise
     assert_eq!(c_words(&lines), [0.0, -90.0], "{lines:#?}");
 }
 
@@ -131,7 +131,7 @@ fn a_knife_post_refuses_a_rotary_job_and_a_rotary_post_with_a_knife() {
 
 #[test]
 fn arcs_carry_c_evenly_round_them() {
-    // a quarter circle about (0, 0), radius 10, anticlockwise from (10, 0) to (0, 10): the
+    // a quarter circle about (0, 0), radius 10, counterclockwise from (10, 0) to (0, 10): the
     // blade faces along the tangent, 90° at the start to 180° at the end
     let post = knife_post().replace(
         "begin FOOTER",
