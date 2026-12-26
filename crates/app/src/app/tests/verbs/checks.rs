@@ -1,5 +1,5 @@
 //! The checks on toolpaths: keep-out zones, the tool changer, collisions found by a preview,
-//! and the checks before cutting that Analyse and Save Toolpaths run.
+//! and the checks before cutting that Analyze and Save Toolpaths run.
 
 use super::super::*;
 
@@ -203,7 +203,7 @@ impl Harness {
         edit(window.draft.active_mut().expect("a machine"));
     }
 
-    // ---- the preview's collisions and colours ----
+    // ---- the preview's collisions and colors ----
 
     /// What the preview found toolpath `id`'s holder or collet hitting, as its sentence.
     pub(in super::super) fn collision(&self, id: EntityId) -> Option<&str> {
@@ -224,14 +224,14 @@ impl Harness {
         self.app.preview_mark(id)
     }
 
-    /// The colour each preview mark is shown in.
+    /// The color each preview mark is shown in.
     pub(in super::super) fn preview_fills(
         &self,
     ) -> std::collections::HashMap<u32, Option<[u8; 3]>> {
         self.app.preview_fills()
     }
 
-    // ---- the Analyse tab ----
+    // ---- the Analyze tab ----
 
     /// The tab shown in the browser beside the view (Checks, ...).
     pub(in super::super) fn inspector_tab(&self) -> &'static str {

@@ -245,14 +245,14 @@ pub trait Command: 'static {
 pub struct Drag {
     pub start: Point,
     pub end: Point,
-    /// Alt held: the start point is the centre.
+    /// Alt held: the start point is the center.
     pub from_center: bool,
     /// Ctrl held: keep it square.
     pub constrain: bool,
 }
 
 impl Drag {
-    /// The box the drag describes, honouring both modifiers.
+    /// The box the drag describes, honoring both modifiers.
     pub fn rect(&self) -> Rect {
         let mut d = self.end - self.start;
         if self.constrain {
@@ -606,7 +606,7 @@ impl Registry {
         if let Some(sums) = settings.get(crate::formulas::KEY) {
             fresh.params[crate::formulas::KEY] = sums.clone();
         }
-        // its preview colour and notes are the toolpath's own, not its settings
+        // its preview color and notes are the toolpath's own, not its settings
         for key in crate::toolpath::OWN_PARAMS {
             if let Some(kept) = toolpath.params.get(key) {
                 fresh.params[key] = kept.clone();

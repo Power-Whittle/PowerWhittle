@@ -24,7 +24,7 @@ fn kept(page: &str, key: &str) -> String {
 /// The Options window's pages, with their settings, in the language in use.
 fn pages() -> Vec<Field> {
     let schema = serde_json::to_value(schemars::schema_for!(crate::options::Options))
-        .expect("a schema serialises");
+        .expect("a schema serializes");
     crate::form::fields(&schema)
 }
 
@@ -124,7 +124,7 @@ impl CutCraftApp {
             ui.heading(tr!("new-settings-title"));
             ui.label(tr!("new-settings-intro", count = offer.new.len()));
             ui.separator();
-            let mut values = serde_json::to_value(&offer.edited).expect("options serialise");
+            let mut values = serde_json::to_value(&offer.edited).expect("options serialize");
             let mut changed = false;
             let tall = 0.6 * ui.ctx().content_rect().height();
             egui::ScrollArea::vertical()

@@ -10,12 +10,12 @@ A pack's release zip carries `addon.toml` (kind `content`, the pack's id) beside
 add-on, into `<config>/addons/<id>/`. The Library then adds each installed content add-on
 whose `pack.json` passes `Pack::parse` and `Pack::verify`.
 
-## Licences
+## Licenses
 
 Packs may only hold items under **CC0**, **public domain** or **CC BY** (3.0 or 4.0), so a
-pack's own licence never stops anyone selling what they make with it. (Whether someone may
+pack's own license never stops anyone selling what they make with it. (Whether someone may
 use PowerWhittle itself to make things for sale is set by PowerWhittle's LICENSE, not by the pack.) Non-commercial (NC) and no-derivatives (ND)
-licences are refused when a pack is read (`powerwhittle-content-pack`). CC BY items need
+licenses are refused when a pack is read (`powerwhittle-content-pack`). CC BY items need
 their author and source in the manifest, and they are listed by `Pack::credits` for the
 Credits page.
 
@@ -50,12 +50,12 @@ At the top of the pack, listing every file in it:
 - `file`: a path inside the pack with `/` between folders on every system. Absolute
   paths, `..`, `\` and `:` are refused.
 - `licence`, `author`, `source` may be set per item, overriding the pack's.
-  Licence names: `CC0-1.0`, `public-domain`, `CC-BY-4.0`, `CC-BY-3.0`.
+  License names: `CC0-1.0`, `public-domain`, `CC-BY-4.0`, `CC-BY-3.0`.
 - `sha256`: `Pack::verify` checks every unpacked file against it.
 
 ## Staunton chess set (`crates/packs/staunton-chess`)
 
-A full set modelled from scratch on the 1849 Staunton pattern and released as CC0.
+A full set modeled from scratch on the 1849 Staunton pattern and released as CC0.
 `cargo run --release -p pack-staunton-chess -- <folder>` writes the pack:
 
 - `Pieces/<Piece> half.stl` for all six pieces: half a piece lying flat, at most 18 mm

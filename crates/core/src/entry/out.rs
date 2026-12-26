@@ -293,7 +293,7 @@ impl Out<'_> {
             s if s < 0.0 => &[-1.0],
             _ => &[1.0, -1.0],
         };
-        // the centre of a helix `r` round that fits, out from the track on a side
+        // the center of a helix `r` round that fits, out from the track on a side
         let place = |r: f64| {
             sides.iter().find_map(|&side| {
                 [1.0, 1.1, 1.25, 1.5, 2.0, 3.0].iter().find_map(|&k| {
@@ -510,7 +510,7 @@ impl Out<'_> {
     }
 }
 
-/// A lead onto the path at `at`, travelling along `tangent` (or off it, `out`), from the
+/// A lead onto the path at `at`, traveling along `tangent` (or off it, `out`), from the
 /// `side` of it, as points in the order cut.
 pub(super) fn lead(entry: &Entry, at: Point, tangent: Point, side: f64, out: bool) -> Vec<Point> {
     let leads = entry.leads;
@@ -520,7 +520,7 @@ pub(super) fn lead(entry: &Entry, at: Point, tangent: Point, side: f64, out: boo
         Lead::Circular if leads.radius > 0.0 => {
             let sweep = (leads.length / leads.radius).min(std::f64::consts::FRAC_PI_2);
             let centre = at + normal * leads.radius;
-            // the arc runs anticlockwise round its centre when it is on the left
+            // the arc runs counterclockwise round its center when it is on the left
             let turn = side * away;
             let steps = 16;
             (0..=steps)
@@ -546,7 +546,7 @@ pub(super) fn lead(entry: &Entry, at: Point, tangent: Point, side: f64, out: boo
 /// How a pass lifts over a tab.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct TabLift {
-    /// Half the stretch the bit's centre stays at the tab's top: half its length and the bit.
+    /// Half the stretch the bit's center stays at the tab's top: half its length and the bit.
     pub half: f64,
     /// How far along the path each end's slope runs (0: straight up, a 2D tab).
     pub run: f64,

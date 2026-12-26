@@ -847,7 +847,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "layer_properties",
         steps: &[
             Step {
-                caption: "Open **Layers** and double-click a layer's name (or click its coloured \
+                caption: "Open **Layers** and double-click a layer's name (or click its colored \
                           square).",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
@@ -867,7 +867,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:material"),
             },
             Step {
-                caption: "Tick **Own Colour** and pick a **Colour** to tell this layer's \
+                caption: "Tick **Own Color** and pick a **Color** to tell this layer's \
                           vectors apart, then press **Apply** to keep the changes.",
                 setup: |app, _| set(app, "own_colour", true.into()),
                 mark: Mark::At("field:own_colour"),
@@ -946,7 +946,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "make_construction_line",
         steps: &[
             Step {
-                caption: "Select the vectors that only place things, such as a centre line or \
+                caption: "Select the vectors that only place things, such as a center line or \
                           a curve to bend along.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);

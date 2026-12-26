@@ -16,7 +16,7 @@ use crate::work::each;
 use glam::DVec3;
 
 /// How deep a rapid move may seem to go into the material before it is a crash, mm: the
-/// simulation samples cell centres, so a rapid skimming a wall it has just cut can seem to
+/// simulation samples cell centers, so a rapid skimming a wall it has just cut can seem to
 /// touch it.
 const CRASH: f64 = 0.5;
 
@@ -42,7 +42,7 @@ const SPOILBOARD: f64 = 1.0;
 const DEPTH_SLACK: f64 = 0.001;
 
 /// How far from a toolpath's own moves the simulation's may stray, mm: a 3D finish's steps
-/// of a fiftieth of a millimetre come to a tenth as many moves, well within [`CUTS`].
+/// of a fiftieth of a millimeter come to a tenth as many moves, well within [`CUTS`].
 const SIMPLIFIED: f64 = 0.01;
 
 /// Cutting moves the simulation measures at once, across the cores: each sees the material
@@ -228,7 +228,7 @@ pub struct Limits {
     /// Confirmation Choices); `None` for the usual [`crate::checks::LEFT`].
     pub left: Option<f64>,
     /// The Bit Library's copy of each bit the toolpaths use, by name, with the cutting
-    /// data for the active material: a maker's catalogue copy where there is one. A bit
+    /// data for the active material: a maker's catalog copy where there is one. A bit
     /// not in it is not in the Bit Library. `None` when the bits are not compared with
     /// the Bit Library at all.
     pub library: Option<std::collections::BTreeMap<String, Tool>>,
@@ -649,13 +649,13 @@ fn tool_numbers(toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
     }
 }
 
-/// A rotary job on a machine whose rotary is not set up for it: its centre line not found
+/// A rotary job on a machine whose rotary is not set up for it: its center line not found
 /// yet, or lying the other way from the job's cylinder.
 /// Past this many turns one way, a controller keeping A as a single-precision number places
 /// it no finer than about a hundredth of a degree, and it gets coarser from there.
 pub const MOST_FREE_TURNS: f64 = 500.0;
 
-/// On a rotary job, a toolpath cutting after one that cuts away the centre stock (Cut Away
+/// On a rotary job, a toolpath cutting after one that cuts away the center stock (Cut Away
 /// the Support): by then the part is held at its joined end alone, or not at all.
 fn support_last(doc: &Document, toolpaths: &[&Toolpath], found: &mut Vec<Finding>) {
     if doc.job.rotary.is_none() {
@@ -773,8 +773,8 @@ fn rotary_setup(
         found.push(Finding::warning(
             Check::RotarySetup,
             format!(
-                "The rotary's centre line is not set in Machine Configuration. {why}: find the \
-                 centre line (see the help), then tick Centre line found"
+                "The rotary's center line is not set in Machine Configuration. {why}: find the \
+                 center line (see the help), then tick Center line found"
             ),
         ));
     }
@@ -1312,7 +1312,7 @@ struct Cut {
 
 /// Cuts `toolpath`, the `n`th, into `material`, finding rapid moves that hit it and cutting
 /// moves that take nothing off; the progress bar runs over `share` (where it starts and
-/// how much of the bar this toolpath takes). `None` once the person cancelled.
+/// how much of the bar this toolpath takes). `None` once the person canceled.
 #[expect(clippy::cast_precision_loss, reason = "a fraction for a progress bar")]
 fn cut_in_order(
     material: &mut Material,
@@ -1398,8 +1398,8 @@ fn cut_in_order(
 }
 
 /// How far clear of the material `tool`'s cut must seem, on cells `cell` wide, to be
-/// cutting air: [`CLEAR`], or more for a V-bit, whose sloping side can pass a cell's centre
-/// by half a cell's diagonal while its tip cuts a groove between the centres.
+/// cutting air: [`CLEAR`], or more for a V-bit, whose sloping side can pass a cell's center
+/// by half a cell's diagonal while its tip cuts a groove between the centers.
 pub(crate) fn clear_of(tool: &Tool, cell: f64) -> f64 {
     let half = (tool.angle / 2.0).to_radians();
     if tool.shape != ToolShape::VBit || half <= 0.0 || half >= std::f64::consts::FRAC_PI_2 {

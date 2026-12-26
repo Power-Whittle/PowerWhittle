@@ -13,7 +13,7 @@ see-also: draw_ellipse, draw_rectangle, pocket_toolpath
 
    ![Step 2](pictures/draw_circle/step-2.png)
 
-3. To make it an exact size, type the **Radius** (or the centre's X and Y) in the form. The circle on the sheet follows what you type.
+3. To make it an exact size, type the **Radius** (or the center's X and Y) in the form. The circle on the sheet follows what you type.
 
    ![Step 3](pictures/draw_circle/step-3.png)
 

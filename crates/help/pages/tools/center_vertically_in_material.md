@@ -5,11 +5,11 @@ see-also: center_horizontally_in_material, center_in_material, job_setup
 
 ## Steps
 
-1. Centre the selection front to back on the board.
+1. Center the selection front to back on the board.
 
    ![Step 1](pictures/center_vertically_in_material/step-1.png)
 
-2. On the Design page, press **Centre Vertically in Material** (under Align Objects).
+2. On the Design page, press **Center Vertically in Material** (under Align Objects).
 
    ![Step 2](pictures/center_vertically_in_material/step-2.png)
 

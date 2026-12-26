@@ -4,7 +4,7 @@ Every framed block in a form (section, group, tab, tool block) that shows no pic
 
 | Block | Kind | Forms | Vendor reference bitmaps |
 |---|---|---|---|
-| Tool | tool | 3D Roughing Toolpath, Chamfer Toolpath, Drag Knife Toolpath, Drilling Toolpath, Fluting Toolpath, Inlay Toolpath, Keyhole Toolpath, Laser Cut / Fill, Laser Picture, Moulding Toolpath, Photo V-Carve Toolpath, Pocket Toolpath, Prism Carving Toolpath, Profile Toolpath, Quick Engrave, Rounding Toolpath, Sculpting, Sketch Carving Toolpath, Texture Toolpath, Thread Milling Toolpath, V-Carve / Engrave Toolpath, V-Carve Inlay Toolpath | 34597 |
+| Tool | tool | 3D Roughing Toolpath, Chamfer Toolpath, Drag Knife Toolpath, Drilling Toolpath, Fluting Toolpath, Inlay Toolpath, Keyhole Toolpath, Laser Cut / Fill, Laser Picture, Molding Toolpath, Photo V-Carve Toolpath, Pocket Toolpath, Prism Carving Toolpath, Profile Toolpath, Quick Engrave, Rounding Toolpath, Sculpting, Sketch Carving Toolpath, Texture Toolpath, Thread Milling Toolpath, V-Carve / Engrave Toolpath, V-Carve Inlay Toolpath | 34597 |
 | Cutting Depths | group | Chamfer Toolpath, Drag Knife Toolpath, Drilling Toolpath, Fluting Toolpath, Inlay Toolpath, Keyhole Toolpath, Photo V-Carve Toolpath, Pocket Toolpath, Prism Carving Toolpath, Profile Toolpath, Quick Engrave, Sketch Carving Toolpath, Texture Toolpath, Thread Milling Toolpath, V-Carve / Engrave Toolpath, V-Carve Inlay Toolpath | 34601 34593 34591 34595 2928 |
 | Boundary | group | Sketch Carving Toolpath, Texture Toolpath, V-Carve Inlay Toolpath | 34927 34928 34924 34925 34926 34798 33962 |
 | Strategy | group | 3D Finishing Toolpath, 3D Roughing Toolpath, Photo V-Carve Toolpath | 34604 34602 34706 34707 34708 34709 34710 2845 |
@@ -30,7 +30,7 @@ Every framed block in a form (section, group, tab, tool block) that shows no pic
 | Inlay Type | group | Inlay Toolpath | none: draw new |
 | Keyhole | group | Keyhole Toolpath | none: draw new |
 | Knife | group | Drag Knife Toolpath | none: draw new |
-| Larger Area Clearance Tool | group | Moulding Toolpath | 34791 34663 34747 |
+| Larger Area Clearance Tool | group | Molding Toolpath | 34791 34663 34747 |
 | Layout | section | Plate Production | 34515 34516 |
 | Leads | tab | Profile Toolpath | none: draw new |
 | Leads | section | Profile Toolpath | none: draw new |
@@ -40,7 +40,7 @@ Every framed block in a form (section, group, tab, tool block) that shows no pic
 | Material Thickness | section | Material Setup | 2229 |
 | Model Position in Material | section | Material Setup | none: draw new |
 | Modeling Resolution | section | Job Setup | none: draw new |
-| Moulding | group | Moulding Toolpath | none: draw new |
+| Molding | group | Molding Toolpath | none: draw new |
 | Number Format | section | Plate Production | none: draw new |
 | Order ways to try | section | Profile Toolpath | none: draw new |
 | Ordering | group | Merged Toolpath | none: draw new |

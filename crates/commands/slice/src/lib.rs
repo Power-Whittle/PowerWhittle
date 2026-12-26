@@ -94,7 +94,7 @@ impl Command for Slice {
         let shown = shown_components(doc);
         if shown.is_empty() {
             return Err(CommandError::Failed(
-                "there is no visible model to slice. Show a component, or create one with a modelling tool".into(),
+                "there is no visible model to slice. Show a component, or create one with a modeling tool".into(),
             ));
         }
         let model = model_at_resolution(doc);

@@ -22,10 +22,10 @@ const OUTSIDE_GROUP_FADE: f32 = 0.35;
 /// Ruler labels stay at least this many rows of the theme's interactive height apart.
 // ponytail: fixed spacing until a preferences dialog exists
 const RULER_LABEL_ROWS: f32 = 3.0;
-/// Minor ruler ticks per labelled step.
+/// Minor ruler ticks per labeled step.
 const RULER_MINOR_TICKS: f64 = 5.0;
 /// The most ticks a ruler draws: far more than any screen holds, so a view scaled past sense
-/// (a minimised window) draws none instead of asking for billions (#938).
+/// (a minimized window) draws none instead of asking for billions (#938).
 pub const MAX_RULER_TICKS: usize = 10_000;
 /// The most decimals a ruler label shows.
 pub const MAX_RULER_DECIMALS: usize = 9;
@@ -34,12 +34,12 @@ pub const MAX_RULER_DECIMALS: usize = 9;
 pub struct ViewTransform {
     /// Screen position of the job origin (X0, Y0).
     pub origin: Pos2,
-    /// Pixels per millimetre.
+    /// Pixels per millimeter.
     pub scale: f32,
 }
 
 impl ViewTransform {
-    /// Fits a `width` × `height` job inside `area` with `margin` pixels to spare, centred.
+    /// Fits a `width` × `height` job inside `area` with `margin` pixels to spare, centered.
     /// Fits the material, wherever the datum puts it, into the middle of `area`. An area
     /// too small for the margin spares less, so the job is never drawn turned inside out.
     pub fn fit(area: Rect, margin: f32, job: JobRect) -> Self {
@@ -98,7 +98,7 @@ impl ViewTransform {
 const GRID_GAP: f32 = 4.0;
 
 /// The distance between grid points drawn: the spacing, or the least multiple of it at
-/// least `min_gap` screen points apart at `scale` points a millimetre; none for no spacing.
+/// least `min_gap` screen points apart at `scale` points a millimeter; none for no spacing.
 pub fn grid_step(spacing: f64, scale: f64, min_gap: f64) -> Option<f64> {
     if spacing <= 0.0 || scale <= 0.0 {
         return None;
@@ -112,7 +112,7 @@ pub fn grid_step(spacing: f64, scale: f64, min_gap: f64) -> Option<f64> {
 pub const MAX_GRID_POINTS: usize = 1_000_000;
 
 /// The whole multiples of `step` from `lo` to `hi`, or none when there would be more than
-/// `most` or the numbers are not finite: a view scaled past sense (a minimised window makes
+/// `most` or the numbers are not finite: a view scaled past sense (a minimized window makes
 /// its scale almost 0) must draw nothing rather than ask for billions (#938).
 #[expect(
     clippy::cast_possible_truncation,
@@ -330,7 +330,7 @@ impl Canvas {
         self.response.hover_pos().map(|p| self.transform.to_job(p))
     }
 
-    /// Pick radius in millimetres: half the theme's interactive height, on screen.
+    /// Pick radius in millimeters: half the theme's interactive height, on screen.
     pub fn pick_tolerance(&self, ui: &egui::Ui) -> f64 {
         f64::from(ui.spacing().interact_size.y / 2.0 / self.transform.scale)
     }
@@ -341,7 +341,7 @@ impl Canvas {
     }
 
     /// Draws the job, its datum, the vectors (selection dashed), toolpaths (`highlighted` in the
-    /// selection colour) and `overlay`.
+    /// selection color) and `overlay`.
     /// Where a guide's line crosses the view, on screen: from edge to edge for one along an
     /// axis, far past the view either way for an angled one.
     pub fn guide_ends(&self, g: &powerwhittle_core::document::Guide) -> [Pos2; 2] {
@@ -497,7 +497,7 @@ impl Canvas {
         );
     }
 
-    /// Every visible component as a greyscale depth map; one being dragged (in `moving`)
+    /// Every visible component as a grayscale depth map; one being dragged (in `moving`)
     /// faint where it is and drawn as the drag will leave it.
     fn paint_components(
         &self,
@@ -690,7 +690,7 @@ impl Canvas {
         }
     }
 
-    /// Guide lines (dashed, while shown) and keep-out zones (in the warning colour, heavier
+    /// Guide lines (dashed, while shown) and keep-out zones (in the warning color, heavier
     /// than vectors).
     fn paint_guides_and_zones(
         &self,
@@ -755,7 +755,7 @@ impl Canvas {
                 painter.add(Shape::line(screen(&v.path.transformed(&turn)), faint));
             }
         }
-        // keep-out zones in the warning colour, heavier than vectors, each named at its
+        // keep-out zones in the warning color, heavier than vectors, each named at its
         // top-left corner while labels are shown
         let zone = Stroke::new(2.0 * datum.width, visuals.error_fg_color);
         for z in doc.named_keep_out() {
@@ -778,7 +778,7 @@ impl Canvas {
         }
     }
 
-    /// The snap grid's points over the job, `spacing` apart, coloured and sized as asked;
+    /// The snap grid's points over the job, `spacing` apart, colored and sized as asked;
     /// when they would crowd closer than a few of their own size, only every so many.
     pub fn paint_grid(&self, ui: &egui::Ui, spacing: f64, colour: [u8; 3], size: f32) {
         let t = self.transform;
@@ -826,7 +826,7 @@ impl Canvas {
         }
     }
 
-    /// A circle on each open end, in the warning colour: where a shape has a gap.
+    /// A circle on each open end, in the warning color: where a shape has a gap.
     fn paint_open_ends(&self, painter: &egui::Painter, ui: &egui::Ui, doc: &Document) {
         let visuals = ui.visuals();
         let datum = visuals.widgets.noninteractive.fg_stroke;
@@ -1027,7 +1027,7 @@ impl Canvas {
     }
 }
 
-/// An `[r, g, b]` colour from the options, as egui draws it.
+/// An `[r, g, b]` color from the options, as egui draws it.
 pub fn colour32([r, g, b]: [u8; 3]) -> egui::Color32 {
     egui::Color32::from_rgb(r, g, b)
 }
@@ -1061,7 +1061,7 @@ fn rounded(degrees: f64) -> i64 {
     d
 }
 
-/// The shown vectors, each in its layer's colour if it has one, else `colour`: selected ones
+/// The shown vectors, each in its layer's color if it has one, else `colour`: selected ones
 /// dashed (selected groups solid), then their common lines
 /// (spans lying on another span of the same layer) over them in red, for attention.
 /// Stepped inside a group, vectors outside it are drawn faded. Only the paths `keep` says.
@@ -1109,7 +1109,7 @@ fn paint_vectors(
                 0.0,
             ));
         } else {
-            // in its layer's own colour, if it has one
+            // in its layer's own color, if it has one
             let own = doc
                 .colour_of(*id)
                 .map_or(normal, |c| Stroke::new(width, colour32(c)));
@@ -1235,7 +1235,7 @@ fn bitmap_texture(
     texture
 }
 
-/// `bitmap`'s pixels as shown: its colours when it has them, else its greys.
+/// `bitmap`'s pixels as shown: its colors when it has them, else its grays.
 fn bitmap_image(bitmap: &powerwhittle_core::bitmap::Bitmap) -> egui::ColorImage {
     let size = [bitmap.columns, bitmap.rows];
     if bitmap.rgb.len() == 3 * bitmap.grey.len() {
@@ -1246,7 +1246,7 @@ fn bitmap_image(bitmap: &powerwhittle_core::bitmap::Bitmap) -> egui::ColorImage 
 }
 
 /// What tells one picture's pixels from another's, cheaply enough for every frame: its size,
-/// where its grey levels are held (an edit makes new ones) and a sample of them.
+/// where its gray levels are held (an edit makes new ones) and a sample of them.
 fn pixels_stamp(bitmap: &powerwhittle_core::bitmap::Bitmap) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -1406,7 +1406,7 @@ impl Runs {
     }
 }
 
-/// Job coordinates are f64 millimetres; the screen is f32 pixels.
+/// Job coordinates are f64 millimeters; the screen is f32 pixels.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "screen precision is all that is needed here"
@@ -1418,12 +1418,12 @@ fn to_f32(v: f64) -> f32 {
 /// How strongly the active toolpath tile is shaded in the 2D view.
 const ACTIVE_TILE_SHADE: f32 = 0.15;
 
-/// The wider line under a lit keep-out zone's `outline`, in the colour settings are ringed in.
+/// The wider line under a lit keep-out zone's `outline`, in the color settings are ringed in.
 pub fn zone_halo(ui: &egui::Ui, outline: Stroke) -> Stroke {
     Stroke::new(4.0 * outline.width, ui.visuals().selection.stroke.color)
 }
 
-/// A keep-out zone's label ("Keep-out: Clamp 1"), small, in the warning colour on the
+/// A keep-out zone's label ("Keep-out: Clamp 1"), small, in the warning color on the
 /// panel's background so it reads over whatever is under it, its top-left corner just in
 /// from `corner`.
 pub fn zone_label(painter: &egui::Painter, ui: &egui::Ui, corner: Pos2, text: &str) {
@@ -1438,8 +1438,8 @@ pub fn zone_label(painter: &egui::Painter, ui: &egui::Ui, corner: Pos2, text: &s
 }
 
 /// A triangle where each of `toolpath`'s entries went down another way than asked, `size`
-/// across: filled in the error colour where it went straight down, outlined in the warning
-/// colour where it zig-zagged instead. Always drawn: they are warnings.
+/// across: filled in the error color where it went straight down, outlined in the warning
+/// color where it zig-zagged instead. Always drawn: they are warnings.
 fn fallback_marks(
     toolpath: &powerwhittle_core::toolpath::Toolpath,
     to_screen: impl Fn(Point) -> Pos2,

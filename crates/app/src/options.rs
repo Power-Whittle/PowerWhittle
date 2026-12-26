@@ -165,7 +165,7 @@ pub struct Options {
     #[serde(default, skip_serializing_if = "crate::announcements::Seen::is_empty")]
     #[schemars(skip)]
     pub announcements: crate::announcements::Seen,
-    /// The favourite tools of the Design and Toolpaths tabs, and whether each shows only
+    /// The favorite tools of the Design and Toolpaths tabs, and whether each shows only
     /// them (right-click the tab).
     #[serde(default)]
     #[schemars(skip)]
@@ -221,15 +221,15 @@ pub struct Options {
     pub keep_bezier_tangency: bool,
 }
 
-/// Each tool page's favourite tools (and whole groups, as `group:<name>`), in the order
-/// shown, and whether it shows only those; and the Favourites bar: its name, if renamed, and
+/// Each tool page's favorite tools (and whole groups, as `group:<name>`), in the order
+/// shown, and whether it shows only those; and the Favorites bar: its name, if renamed, and
 /// where it sits.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Favourites {
-    /// What it was renamed to; Favourites (in the language in use) until then.
+    /// What it was renamed to; Favorites (in the language in use) until then.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Where the Favourites bar sits: floating over the drawing at first.
+    /// Where the Favorites bar sits: floating over the drawing at first.
     #[serde(default)]
     pub bar: crate::bars::Place,
     #[serde(default)]
@@ -243,7 +243,7 @@ pub struct Favourites {
 }
 
 impl Favourites {
-    /// `page`'s favourites and whether it shows only them.
+    /// `page`'s favorites and whether it shows only them.
     pub fn of(&self, page: crate::pages::Page) -> (&[String], bool) {
         match page {
             crate::pages::Page::Design => (&self.design, self.design_only),
@@ -441,13 +441,13 @@ impl Options {
             .as_object_mut()
             .and_then(|o| o.remove(SEAL))
             .and_then(|s| s.as_str().map(String::from));
-        // the one grid colour of older versions: kept for the light theme if it was chosen
+        // the one grid color of older versions: kept for the light theme if it was chosen
         let old_grid = file
             .get_mut("appearance")
             .and_then(serde_json::Value::as_object_mut)
             .and_then(|a| a.remove("grid_color"))
             .and_then(|g| serde_json::from_value::<[u8; 3]>(g).ok());
-        // each theme's colours from before line colours: the theme's own filled in
+        // each theme's colors from before line colors: the theme's own filled in
         if let Some(appearance) = file
             .get_mut("appearance")
             .and_then(serde_json::Value::as_object_mut)
@@ -463,7 +463,7 @@ impl Options {
                     continue;
                 };
                 if let serde_json::Value::Object(defaults) =
-                    serde_json::to_value(theme).expect("colours serialise")
+                    serde_json::to_value(theme).expect("colors serialize")
                 {
                     for (name, value) in defaults {
                         saved.entry(name).or_insert(value);
@@ -482,7 +482,7 @@ impl Options {
             .and_then(serde_json::Value::as_object_mut)
         {
             general.entry("layout").or_insert_with(|| {
-                serde_json::to_value(WindowLayout::before_the_setting()).expect("layout serialises")
+                serde_json::to_value(WindowLayout::before_the_setting()).expect("layout serializes")
             });
         }
         // options saved before the menu bar held the tabs, and before the 3D view's buttons
@@ -518,7 +518,7 @@ impl Options {
     /// section kept if it reads, else each of its settings that does; and what was left out.
     fn read_each(file: serde_json::Value) -> (Self, Vec<String>) {
         let reads = |v: &serde_json::Value| serde_json::from_value::<Self>(v.clone()).is_ok();
-        let mut kept = serde_json::to_value(Self::default()).expect("options serialise");
+        let mut kept = serde_json::to_value(Self::default()).expect("options serialize");
         let mut unread = vec![];
         let serde_json::Value::Object(sections) = file else {
             return (Self::default(), vec!["everything".to_owned()]);
@@ -552,8 +552,8 @@ impl Options {
     /// Reset to defaults button does; anything else kept.
     #[must_use]
     pub fn reset(&self, page: &str) -> Self {
-        let mut values = serde_json::to_value(self).expect("options serialise");
-        let defaults = serde_json::to_value(Self::default()).expect("options serialise");
+        let mut values = serde_json::to_value(self).expect("options serialize");
+        let defaults = serde_json::to_value(Self::default()).expect("options serialize");
         if let Some(default) = defaults.get(page) {
             values[page] = default.clone();
         }
@@ -573,9 +573,9 @@ impl Options {
 
     /// Saves the options, with the check that keeps the advanced ones from hand edits.
     pub fn save_to(&self, path: &std::path::Path) -> Result<(), String> {
-        let mut file = serde_json::to_value(self).expect("options serialise");
+        let mut file = serde_json::to_value(self).expect("options serialize");
         file[SEAL] = self.advanced.seal().into();
-        let json = serde_json::to_vec_pretty(&file).expect("options serialise");
+        let json = serde_json::to_vec_pretty(&file).expect("options serialize");
         powerwhittle_core::file::write_atomic(path, &json)
             .map_err(|e| format!("{}: {e}", path.display()))
     }

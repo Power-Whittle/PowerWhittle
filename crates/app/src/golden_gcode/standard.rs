@@ -366,7 +366,7 @@ fn draw_the_standard_parts() {
     clippy::many_single_char_names,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "a picture's pixels: x, y, z and r, g, b read best short, and each colour is clamped to 0–255 first"
+    reason = "a picture's pixels: x, y, z and r, g, b read best short, and each color is clamped to 0–255 first"
 )]
 fn draw(doc: &Document) -> image::RgbImage {
     use powerwhittle_core::simulation::Material;

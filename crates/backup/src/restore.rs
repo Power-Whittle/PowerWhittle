@@ -268,7 +268,7 @@ fn merged(path: &str, here: &[u8], backup: &[u8]) -> Option<Vec<u8>> {
             if mine == before {
                 Some(here.to_vec())
             } else {
-                Some(serde_json::to_vec_pretty(&mine).expect("JSON serialises"))
+                Some(serde_json::to_vec_pretty(&mine).expect("JSON serializes"))
             }
         }
     }
@@ -336,7 +336,7 @@ fn with_secrets(path: &str, backup: &[u8], here: Option<&[u8]>, secrets: bool) -
     if json == before {
         backup.to_vec()
     } else {
-        serde_json::to_vec_pretty(&json).expect("JSON serialises")
+        serde_json::to_vec_pretty(&json).expect("JSON serializes")
     }
 }
 

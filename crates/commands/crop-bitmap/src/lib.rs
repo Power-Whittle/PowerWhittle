@@ -1,6 +1,6 @@
 //! Crop Bitmap: trims the selected picture to the selected closed vectors, everything outside
-//! them cleared to white. A colour picture keeps its colours, so it can still be traced in
-//! colour. With several vectors, what is inside any of them is kept, and a
+//! them cleared to white. A color picture keeps its colors, so it can still be traced in
+//! color. With several vectors, what is inside any of them is kept, and a
 //! vector inside another makes a hole.
 
 use powerwhittle_core::document::Document;
@@ -9,7 +9,7 @@ use powerwhittle_core::{Change, Command, CommandError, Form, Meta, NoParams};
 
 pub struct CropBitmap;
 
-/// The grey level outside the vectors.
+/// The gray level outside the vectors.
 const CLEARED: u8 = 255;
 
 impl Command for CropBitmap {
@@ -87,7 +87,7 @@ impl Command for CropBitmap {
         // a depth map is cut with the picture
         let deep = bitmap.depth.len() == bitmap.grey.len();
         let mut depth = Vec::new();
-        // and so are its colours, cleared to white outside like the grey
+        // and so are its colors, cleared to white outside like the gray
         let coloured = bitmap.rgb.len() == bitmap.grey.len() * 3;
         let mut rgb = Vec::new();
         for row in rows.clone() {
@@ -226,7 +226,7 @@ mod tests {
         doc.apply(&c.finish()).unwrap();
         run_on::<CropBitmap>(&mut doc, &NoParams {});
         let b = &doc.bitmaps[&EntityId(1)];
-        assert_eq!(b.rgb.len(), b.columns * b.rows * 3, "one colour a pixel");
+        assert_eq!(b.rgb.len(), b.columns * b.rows * 3, "one color a pixel");
         assert_eq!(b.rgb[..3], [255, 255, 255], "a corner is cleared to white");
         // the middle (row 2, column 2 of the crop) is row 4, column 4 of the picture
         let middle = (2 * 6 + 2) * 3;

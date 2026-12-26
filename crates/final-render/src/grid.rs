@@ -6,7 +6,7 @@
 //! level, each cell keeping the highest top and the lowest underside of the four under it, so
 //! a ray crossing empty air steps over a whole level's cell at a time.
 //!
-//! Heights in the pyramid are in cells, not millimetres, so the march works in one unit.
+//! Heights in the pyramid are in cells, not millimeters, so the march works in one unit.
 
 /// A top meaning no material in the cell (the grid's NaN, which shaders cannot be trusted
 /// with): lower than anything a ray reaches.
@@ -17,7 +17,7 @@ pub const NO_UNDER: f32 = 1.0e30;
 /// grid 32,768 cells across.
 pub const MOST_LEVELS: usize = 16;
 
-/// The material to draw: its grid, in millimetres.
+/// The material to draw: its grid, in millimeters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Grid {
     pub columns: u32,
@@ -31,7 +31,7 @@ pub struct Grid {
     /// Each cell's underside, row by row, for a double-sided job cut from below (NaN where
     /// nothing is left); empty for a flat underside at `bottom`.
     pub under: Vec<f64>,
-    /// Each cell's painted colour, `0x01RRGGBB` in sRGB (0: the material's own); empty when
+    /// Each cell's painted color, `0x01RRGGBB` in sRGB (0: the material's own); empty when
     /// nothing is painted.
     pub paint: Vec<u32>,
 }

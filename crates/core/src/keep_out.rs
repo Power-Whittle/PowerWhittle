@@ -3,7 +3,7 @@
 //! kept when those are deleted, each with a name shown as its label ("Keep-out: Clamp 1").
 //!
 //! A cutting move counts as entering a zone when the cutter's edge (its radius out from the
-//! tool's centre) reaches it: clamps stand above the material, so the edge is what hits them.
+//! tool's center) reaches it: clamps stand above the material, so the edge is what hits them.
 //! Rapids run at the safe height and only go round the zones' own outlines. With clipping
 //! allowed ([`clip`]) the parts of a toolpath that would enter a zone are left out, the tool
 //! lifting over the zone and coming back down past it: whatever was under the zone stays
@@ -153,7 +153,7 @@ pub fn names(base: &str, count: usize, first: usize) -> Vec<String> {
         .collect()
 }
 
-/// The zones grown by `by`, as rings: the area the tool's centre must keep out of when the
+/// The zones grown by `by`, as rings: the area the tool's center must keep out of when the
 /// cutter's edge is to keep out of the zones.
 fn grown_rings(zones: &[Path], by: f64) -> Vec<Vec<Point>> {
     if by <= 0.0 {
@@ -415,7 +415,7 @@ fn way_round(rings: &[Vec<Point>], a: Point, b: Point) -> Option<Vec<Point>> {
     None
 }
 
-/// The ring's convex hull, each corner moved [`PASS_BY`] out from its middle, anticlockwise.
+/// The ring's convex hull, each corner moved [`PASS_BY`] out from its middle, counterclockwise.
 fn hull(ring: &[Point]) -> Vec<Point> {
     let mut points = ring.to_vec();
     points.sort_by(|p, q| p.x.total_cmp(&q.x).then(p.y.total_cmp(&q.y)));
@@ -657,7 +657,7 @@ mod tests {
             enters(&zone, &[plunge(15.0, 7.0)], 3.0),
             "a plunge just touching it"
         );
-        // a rapid over it only counts by the tool's centre: it goes round at the safe height
+        // a rapid over it only counts by the tool's center: it goes round at the safe height
         assert!(!enters(&zone, &[rapid(0.0, 8.0), rapid(30.0, 8.0)], 3.0));
         assert!(enters(&zone, &[rapid(0.0, 15.0), rapid(30.0, 15.0)], 3.0));
         assert!(!enters(&[], &beside, 3.0), "no zones");

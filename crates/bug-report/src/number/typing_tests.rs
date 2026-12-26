@@ -4,7 +4,7 @@
 use super::*;
 
 /// One frame of a box showing `mm` in inches, as the Bit Library and Machine Configuration
-/// do: the value worked out again from millimetres every frame. The box's rectangle and the
+/// do: the value worked out again from millimeters every frame. The box's rectangle and the
 /// texts drawn.
 fn frame(
     ctx: &egui::Context,
@@ -69,7 +69,7 @@ fn key(key: egui::Key) -> egui::Event {
 }
 
 /// Clicks into the box over `mm`, types `text` one key a frame, presses Enter: the value
-/// in millimetres after.
+/// in millimeters after.
 fn type_in(mm: f64, text: &str) -> f64 {
     type_and_see(mm, text).0
 }

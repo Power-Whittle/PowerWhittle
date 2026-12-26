@@ -338,7 +338,7 @@ fn picture(app: &mut CutCraftApp) {
     app.doc.selected_bitmaps = [id].into();
 }
 
-/// The made-up picture's grey at `(x, y)` across and down it (0 to 1): 0 black, 255 white.
+/// The made-up picture's gray at `(x, y)` across and down it (0 to 1): 0 black, 255 white.
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn landscape(x: f64, y: f64) -> u8 {
     let far = 0.55 + 0.08 * (x * 9.0).sin() + 0.05 * (x * 23.0).cos();

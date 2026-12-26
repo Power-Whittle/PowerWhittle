@@ -13,7 +13,7 @@ see-also: pocket_toolpath, drag_knife_toolpath, stepover
 
    ![Step 2](pictures/surfacing_toolpath/step-2.png)
 
-3. Set the **Depth to Take Off** the top. A light skim of a millimetre or so is usually enough to make it flat.
+3. Set the **Depth to Take Off** the top. A light skim of a millimeter or so is usually enough to make it flat.
 
    ![Step 3](pictures/surfacing_toolpath/step-3.png)
 

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2026-12-26
 see-also: generate_border, decorative_relief, clipart_library
 ---
 

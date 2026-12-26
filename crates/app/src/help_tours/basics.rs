@@ -25,7 +25,7 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "It goes at the end of the toolbar picked on the right, here \
-                          **Favourites**. Pick it there to **Move Up**, **Move Down** or \
+                          **Favorites**. Pick it there to **Move Up**, **Move Down** or \
                           **← Remove** it.",
                 setup: |app, ctx| app.customize_press(ctx, "add"),
                 mark: Mark::At("button:customize-remove"),

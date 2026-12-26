@@ -1,8 +1,8 @@
-//! Import a bitmap picture: kept in grey levels, placed at the job's lower left at the
+//! Import a bitmap picture: kept in gray levels, placed at the job's lower left at the
 //! pixels per inch Options ▸ Importing and Exporting sets (96 unless changed), shrunk to fit the job if it
 //! is bigger. A 16-bit or floating point picture (a
-//! depth map) keeps its tones at full precision too, for reliefs made from it, and a colour
-//! picture its colours, for tracing by colour.
+//! depth map) keeps its tones at full precision too, for reliefs made from it, and a color
+//! picture its colors, for tracing by color.
 
 use powerwhittle_core::bitmap::Bitmap;
 use powerwhittle_core::document::Document;
@@ -55,8 +55,8 @@ pub fn import_at(doc: &Document, bytes: &[u8], ppi: f64) -> Result<Change, Comma
     Ok(c.finish())
 }
 
-/// A colour picture's pixels, three bytes each, if it has `pixels` of them and any is not
-/// grey; empty otherwise.
+/// A color picture's pixels, three bytes each, if it has `pixels` of them and any is not
+/// gray; empty otherwise.
 fn colours(bytes: &[u8], pixels: usize) -> Vec<u8> {
     let Ok(picture) = image::load_from_memory(bytes) else {
         return vec![];
@@ -74,7 +74,7 @@ fn colours(bytes: &[u8], pixels: usize) -> Vec<u8> {
 
 type Pixels = (usize, usize, Vec<u8>, Vec<f32>);
 
-/// Any picture the image library reads: its grey levels, and for a 16-bit or floating
+/// Any picture the image library reads: its gray levels, and for a 16-bit or floating
 /// point one its tones at full precision (0 black to 1 white).
 fn decoded(bytes: &[u8]) -> Result<Pixels, CommandError> {
     use image::ColorType::{L8, La8, Rgb8, Rgb32F, Rgba8, Rgba32F};
@@ -117,7 +117,7 @@ fn float_tiff(bytes: &[u8]) -> Option<(usize, usize, Vec<f32>)> {
     };
     let pixels = columns * rows;
     let channels = values.len().checked_div(pixels).filter(|&c| c > 0)?;
-    // the first channel: a depth map's grey, or red of a colour one
+    // the first channel: a depth map's gray, or red of a color one
     let heights = values.chunks(channels).map(|p| p[0]).take(pixels).collect();
     Some((columns, rows, heights))
 }
@@ -140,7 +140,7 @@ fn stretched(heights: Vec<f32>) -> Vec<f32> {
         .collect()
 }
 
-/// Tones as the grey levels the picture is shown in.
+/// Tones as the gray levels the picture is shown in.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn a_16_bit_depth_map_keeps_its_full_precision() {
-        // neighbouring 16-bit levels, which 8 bits would make one grey
+        // neighboring 16-bit levels, which 8 bits would make one gray
         let levels = [0_u16, 32_768, 32_769, 65_535];
         let picture = image::ImageBuffer::<image::Luma<u16>, _>::from_fn(4, 1, |x, _| {
             image::Luma([levels[x as usize]])
@@ -270,9 +270,9 @@ mod tests {
         let b = imported(bytes.get_ref());
         assert_eq!(b.depth.len(), 4, "kept at full precision");
         assert!(b.depth[2] > b.depth[1], "{:?}", b.depth);
-        assert_eq!(b.grey[1], b.grey[2], "one grey level on screen");
+        assert_eq!(b.grey[1], b.grey[2], "one gray level on screen");
         assert_eq!((b.depth[0], b.depth[3]), (0.0, 1.0));
-        // an 8-bit picture needs no depth beside its grey
+        // an 8-bit picture needs no depth beside its gray
         assert_eq!(imported(&png(4, 1)).depth, Vec::<f32>::new());
     }
 
@@ -293,7 +293,7 @@ mod tests {
             b.depth
         );
         assert!((b.depth[1] - 0.5).abs() < 1e-6);
-        assert!(b.depth[3] > b.depth[1], "finer than a grey level");
+        assert!(b.depth[3] > b.depth[1], "finer than a gray level");
     }
 
     /// A real 16-bit depth map, `depth.png` in the folder `POWERWHITTLE_VENDOR_FILES` names (not

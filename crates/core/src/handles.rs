@@ -1,7 +1,7 @@
 //! Transform mode's handles on a selection's bounds (help: Interactive Selection
 //! Mode): the middle moves it; white corners scale it (Alt: each axis on its own, Shift:
-//! about the centre); edges scale one axis (Shift: both); with rotation on (a second click
-//! on the middle) the corners rotate it about the centre (Alt: in 15° steps).
+//! about the center); edges scale one axis (Shift: both); with rotation on (a second click
+//! on the middle) the corners rotate it about the center (Alt: in 15° steps).
 
 use crate::geometry::{Point, Rect};
 use glam::DAffine2;
@@ -17,7 +17,7 @@ pub enum Handle {
 
 /// The keys held while dragging. Shift or Ctrl constrains any handle (scale in proportion,
 /// rotate in the [`Steps`] chosen in Snapping Options, move along one axis); without them a
-/// handle goes freely. Alt scales about the centre.
+/// handle goes freely. Alt scales about the center.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Keys {
     pub alt: bool,
@@ -89,10 +89,10 @@ impl Handle {
         match self {
             Self::Move => "Move: drag. Hold Shift or Ctrl to keep to one axis".to_owned(),
             Self::Scale { x, y } if x != 0 && y != 0 => {
-                "Scale: drag. Hold Shift or Ctrl to keep the proportions, Alt to scale about the centre".to_owned()
+                "Scale: drag. Hold Shift or Ctrl to keep the proportions, Alt to scale about the center".to_owned()
             }
             Self::Scale { .. } => {
-                "Scale one way: drag. Hold Shift or Ctrl to scale both ways in proportion, Alt to scale about the centre".to_owned()
+                "Scale one way: drag. Hold Shift or Ctrl to scale both ways in proportion, Alt to scale about the center".to_owned()
             }
             Self::Rotate { .. } => format!(
                 "Rotate: drag. Hold Shift to snap to {}, or Ctrl to {}",
@@ -186,7 +186,7 @@ pub fn transform(bounds: Rect, handle: Handle, start: Point, end: Point, keys: K
         }
         Handle::Scale { x, y } => {
             let (x, y) = (f64::from(x), f64::from(y));
-            // about the opposite corner or edge, or with Alt the centre
+            // about the opposite corner or edge, or with Alt the center
             let anchor = if keys.alt {
                 centre
             } else {
@@ -319,7 +319,7 @@ mod tests {
         assert_eq!(
             (lo, hi),
             (Point::new(-10.0, -5.0), Point::new(30.0, 15.0)),
-            "about the centre"
+            "about the center"
         );
     }
 

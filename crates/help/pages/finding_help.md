@@ -15,7 +15,7 @@ from a quick note under the pointer to a full page with pictures.
 
 - **A setting**: point at its name in a form, and a short note says what it does.
 - **A tool's button**: point at it to see what it does and the next step.
-- **A greyed-out menu item or tool**: point at it to see what it is waiting for, such as a
+- **A grayed-out menu item or tool**: point at it to see what it is waiting for, such as a
   shape picked, a toolpath picked in the list, or a job open. Do that, and it is ready.
 
 ## The tool's own page: F1
@@ -93,15 +93,15 @@ watch.
   on some school or work networks.
 - The videos are in English, with English captions.
 
-## Credits and the licence
+## Credits and the license
 
 PowerWhittle is built with free libraries, pictures and icons made by other people.
 **Help ▸ Credits** (or **Credits…** in **Help ▸ About PowerWhittle**) thanks them and shows each
-one's licence in full. Type part of a name, such as *serde*, or a licence, such as *MIT*, in
-the search box to find one, and click a line to read its licence. The same credits are in the
+one's license in full. Type part of a name, such as *serde*, or a license, such as *MIT*, in
+the search box to find one, and click a line to read its license. The same credits are in the
 `credits` folder that comes with every download.
 
-**Help ▸ About PowerWhittle** sums up PowerWhittle's own licence: people and one-person businesses
+**Help ▸ About PowerWhittle** sums up PowerWhittle's own license: people and one-person businesses
 may use it for anything, including making and selling things with it, but nobody may share,
 sell or change PowerWhittle itself. **Read the full license** there opens the exact terms.
 

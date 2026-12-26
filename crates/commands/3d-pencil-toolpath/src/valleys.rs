@@ -4,7 +4,7 @@
 
 use powerwhittle_core::geometry::Point;
 
-/// A grid of values, row by row from the bottom, cells `cell` across, the first one's centre
+/// A grid of values, row by row from the bottom, cells `cell` across, the first one's center
 /// half a cell in from `origin`.
 #[derive(Clone, Copy, Debug)]
 pub struct Grid<'a> {
@@ -22,7 +22,7 @@ impl Grid<'_> {
             .then(|| self.values[r.cast_unsigned() * self.columns + c.cast_unsigned()])
     }
 
-    /// The centre of cell `i`.
+    /// The center of cell `i`.
     #[expect(clippy::cast_precision_loss, reason = "small cell counts")]
     pub fn centre(&self, i: usize) -> Point {
         let (c, r) = (i % self.columns, i / self.columns);
@@ -37,7 +37,7 @@ const ACROSS: [(isize, isize); 4] = [(1, 0), (0, 1), (1, 1), (1, -1)];
 /// How sharply the tip surface bends up through cell (`c`, `r`) going `d`, in radians, and
 /// how much it dips there (the second difference, mm). The bend is the larger of the slopes
 /// either side of the cell against each other, and the slopes a cell further out (so a
-/// crease between two cell centres counts in full). `None` near the edge.
+/// crease between two cell centers counts in full). `None` near the edge.
 fn bend(tips: &Grid, c: isize, r: isize, d: (isize, isize)) -> Option<(f64, f64)> {
     let step = |k: isize| tips.at(c + k * d.0, r + k * d.1);
     let (b2, b1, here, a1, a2) = (step(-2)?, step(-1)?, step(0)?, step(1)?, step(2)?);
@@ -51,7 +51,7 @@ fn bend(tips: &Grid, c: isize, r: isize, d: (isize, isize)) -> Option<(f64, f64)
 
 /// The cells a valley runs through: where the tip surface bends up on both sides by at least
 /// `sharpest` radians, at the bottom of the bend (the cell that dips most across it). Cells
-/// `keep` says no to are left out. Two cells wide where a valley runs between cell centres;
+/// `keep` says no to are left out. Two cells wide where a valley runs between cell centers;
 /// [`thin`] makes that one.
 pub fn creases(tips: &Grid, sharpest: f64, keep: &dyn Fn(usize) -> bool) -> Vec<bool> {
     let mut found = vec![false; tips.values.len()];
@@ -79,7 +79,7 @@ pub fn creases(tips: &Grid, sharpest: f64, keep: &dyn Fn(usize) -> bool) -> Vec<
         if angle < sharpest || dip <= 0.0 {
             continue;
         }
-        // the bottom of the bend: no neighbour across it dips more
+        // the bottom of the bend: no neighbor across it dips more
         let neighbour = |k: isize| {
             bend(tips, c + k * d.0, r + k * d.1, d).map_or(f64::NEG_INFINITY, |(_, dip)| {
                 let scale = (d.0 * d.0 + d.1 * d.1).cast_unsigned();
@@ -94,7 +94,7 @@ pub fn creases(tips: &Grid, sharpest: f64, keep: &dyn Fn(usize) -> bool) -> Vec<
 }
 
 /// The eight cells round cell `i` that are in `mask`, as indices, with diagonals left out
-/// where a side neighbour already joins them (so a staircase is a line, not a tangle).
+/// where a side neighbor already joins them (so a staircase is a line, not a tangle).
 fn joined(mask: &[bool], columns: usize, rows: usize, i: usize) -> Vec<usize> {
     let (c, r) = ((i % columns).cast_signed(), (i / columns).cast_signed());
     let set = |dc: isize, dr: isize| {
@@ -227,7 +227,7 @@ pub fn chains(mask: &[bool], columns: usize, rows: usize) -> Vec<Chain> {
     out
 }
 
-/// `points` smoothed: each moved towards the middle of its neighbours a few times, so a line
+/// `points` smoothed: each moved towards the middle of its neighbors a few times, so a line
 /// traced along cells loses its staircase. The ends of an open line stay put.
 pub fn smoothed(points: &[Point], closed: bool) -> Vec<Point> {
     let mut points = points.to_vec();
@@ -292,7 +292,7 @@ mod tests {
         }
     }
 
-    /// A surface over `columns` × `rows` cells, its height `f` of each centre.
+    /// A surface over `columns` × `rows` cells, its height `f` of each center.
     #[expect(clippy::cast_precision_loss, reason = "small grids")]
     fn surface(columns: usize, rows: usize, f: impl Fn(f64, f64) -> f64) -> Vec<f64> {
         (0..columns * rows)
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn a_v_groove_is_a_valley_down_its_middle() {
-        // a 90° groove along y, its bottom at x = 10.25 (the centre of column 20)
+        // a 90° groove along y, its bottom at x = 10.25 (the center of column 20)
         let values = surface(41, 20, |x, _| (x - 10.25).abs());
         let tips = grid(&values, 41);
         let found = creases(&tips, 20f64.to_radians(), &|_| true);

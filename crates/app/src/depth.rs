@@ -23,7 +23,7 @@ pub const WEIGHTS: &str = "depth_anything_v2_vits.safetensors";
 pub const WEIGHTS_DETAILED: &str = "depth_anything_v2_vitl.safetensors";
 /// What the High detail model costs, said wherever it is offered or used.
 pub const DETAILED_NOTE: &str = "Sees finer detail, but takes several times longer and \
-    needs about 4 GB of free memory. Its licence allows personal, non-commercial use only: \
+    needs about 4 GB of free memory. Its license allows personal, non-commercial use only: \
     not for work you sell.";
 
 /// The add-on's program file name on this system.
@@ -142,7 +142,7 @@ impl FetchingDetail {
     }
 }
 
-/// The picture as a PNG for the add-on: its colours when it has them, else its greys.
+/// The picture as a PNG for the add-on: its colors when it has them, else its grays.
 pub fn photo_png(bitmap: &Bitmap) -> Result<Vec<u8>, String> {
     let (w, h) = dims(bitmap)?;
     let rgb = if bitmap.rgb.len() == 3 * bitmap.grey.len() {
@@ -158,8 +158,8 @@ pub fn photo_png(bitmap: &Bitmap) -> Result<Vec<u8>, String> {
     Ok(png)
 }
 
-/// The add-on's answer (a grey PNG, white nearest) as depth for `bitmap`: 0 to 1 a pixel,
-/// laid out as its greys.
+/// The add-on's answer (a gray PNG, white nearest) as depth for `bitmap`: 0 to 1 a pixel,
+/// laid out as its grays.
 pub fn read_depth(png: &[u8], bitmap: &Bitmap) -> Result<Vec<f32>, String> {
     let (w, h) = dims(bitmap)?;
     let depth = image::load_from_memory(png)

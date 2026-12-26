@@ -112,7 +112,7 @@ fn the_modeling_resolution_spreads_its_points_over_the_job() {
         height: 1000.0,
         ..Job::default()
     };
-    // standard is a million points: here one per square millimetre
+    // standard is a million points: here one per square millimeter
     assert!((job.model_cell() - 1.0).abs() < 1e-12);
     for (resolution, slower) in [(Resolution::High, 3.0), (Resolution::Highest, 7.0)] {
         let finer = Job { resolution, ..job };

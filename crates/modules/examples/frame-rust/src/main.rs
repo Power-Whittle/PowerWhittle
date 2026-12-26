@@ -20,7 +20,7 @@ fn main() -> ExitCode {
     })
 }
 
-/// A rectangle around `selection`, `gap` millimetres out from it all round.
+/// A rectangle around `selection`, `gap` millimeters out from it all round.
 fn frame(selection: &[Path], gap: f64) -> Result<Vec<Path>, String> {
     let all = selection
         .iter()

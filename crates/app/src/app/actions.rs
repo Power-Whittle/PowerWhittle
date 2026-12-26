@@ -333,7 +333,7 @@ impl CutCraftApp {
         }
     }
 
-    /// Why `id` is greyed out, shown on hover: what it waits for (a selection, a toolpath
+    /// Why `id` is grayed out, shown on hover: what it waits for (a selection, a toolpath
     /// picked, something to undo, a job open). "Not implemented yet" only for an action
     /// nothing runs.
     pub(super) fn unavailable_why(&self, id: &str) -> String {

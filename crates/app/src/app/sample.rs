@@ -143,7 +143,7 @@ fn make_sample_sign() {
         params["anchor"] = json!({ "x": at[0], "y": at[1] });
         params
     };
-    // drawn once to measure, then again centred
+    // drawn once to measure, then again centered
     let mut trial = CutCraftApp::new();
     trial.apply("draw_text", &text([0.0, 0.0])).unwrap();
     let drawn = trial.doc.vectors.values().map(Path::bounds);

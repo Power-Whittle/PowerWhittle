@@ -584,7 +584,7 @@ mod tests {
         assert_eq!(p.segments.len(), 4);
         match p.segments[1] {
             Segment::Arc { center, ccw, .. } => {
-                // bulge 1 is a half circle, counter-clockwise: centre on the chord
+                // bulge 1 is a half circle, counter-clockwise: center on the chord
                 assert!((center - Point::new(600.0, 500.0)).length() < 1e-9);
                 assert!(ccw);
             }

@@ -1,9 +1,9 @@
 //! Arcs: lines that are parts of circles posted as G2/G3, helices, and GRBL's check of their
-//! centres.
+//! centers.
 
 use super::*;
 
-/// `BASIC` with arc blocks, centres relative to the start.
+/// `BASIC` with arc blocks, centers relative to the start.
 fn arc_post(helical: bool) -> String {
     let mut blocks = String::from(
         "VAR ARC_CENTRE_I_INC_POSITION = [I|A|I|1.3]\nVAR ARC_CENTRE_J_INC_POSITION = [J|A|J|1.3]\n\
@@ -213,7 +213,7 @@ fn a_helix_entry_goes_down_in_helical_arcs_at_the_plunge_rate() {
     assert_eq!(fed, format!("F{plunge:.1}"), "{lines:#?}");
 }
 
-/// How far, in mm, the end of each arc in `lines` (in `post`'s units) is from its centre
+/// How far, in mm, the end of each arc in `lines` (in `post`'s units) is from its center
 /// further than its start is, with the arc's radius: what GRBL compares (error 33).
 fn arc_mismatches(lines: &[String], inches: bool) -> Vec<(f64, f64)> {
     let unit = if inches { MM_PER_INCH } else { 1.0 };

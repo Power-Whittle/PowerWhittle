@@ -286,14 +286,14 @@ fn a_long_favourites_list_in_a_short_window_stays_inside_it() {
         o.favourites.design = every;
         o.favourites.bar = crate::bars::Place::Layout;
     });
-    h.show_ribbon_tab("Favourites");
+    h.show_ribbon_tab("Favorites");
     h.window = egui::vec2(900.0, 420.0);
     h.frame(vec![]);
     h.frame(vec![]);
     let list = h
         .ctx
         .memory(|m| m.area_rect(egui::Id::unique("canvas_flyout")))
-        .expect("the favourites are listed");
+        .expect("the favorites are listed");
     assert!(
         list.right() <= 900.0 && list.bottom() <= 420.0,
         "the extra columns scroll sideways: {list:?}"

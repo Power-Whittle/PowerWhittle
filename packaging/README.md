@@ -8,7 +8,7 @@ Every release (`.github/workflows/builds-linux.yml`) attaches, besides the AppIm
 | `/usr/bin/powerwhittle` | the program |
 | `/usr/share/applications/family.yax.CutCraft.desktop` | the menu entry |
 | `/usr/share/icons/hicolor/*/apps/family.yax.CutCraft.*` | the icon (SVG, and PNGs at 48, 128 and 256) |
-| `/usr/share/doc/powerwhittle/copyright` (.deb), `/usr/share/licenses/powerwhittle/LICENSE` (.rpm) | the licence |
+| `/usr/share/doc/powerwhittle/copyright` (.deb), `/usr/share/licenses/powerwhittle/LICENSE` (.rpm) | the license |
 | `/usr/lib/powerwhittle/packaged-by` | one sentence on how this package is updated |
 
 `packaged-by` tells PowerWhittle that a package manager owns it: the updater
@@ -36,8 +36,8 @@ its front page.
 
 ### Not published, and why
 
-- **Debian, Ubuntu and Fedora's own archives, Copr, Launchpad PPAs:** free-software licences
-  only; PowerWhittle's licence (PolyForm Strict with an extra permission) is not one.
+- **Debian, Ubuntu and Fedora's own archives, Copr, Launchpad PPAs:** free-software licenses
+  only; PowerWhittle's license (PolyForm Strict with an extra permission) is not one.
 - **Cloudsmith's free plan:** open-source projects only. **packagecloud:** from US$89 a month.
 - **Flathub:** builds everything from source on its own servers, and its rules for
   AI-assisted code and submissions would need a careful look first. The `.flatpak` on each

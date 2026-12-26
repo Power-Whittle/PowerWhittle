@@ -59,11 +59,11 @@ fn holds(text: &str, words: &str) -> bool {
     })
 }
 
-fn root() -> PathBuf {
+pub(super) fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn files(dir: &Path, ext: &str, out: &mut Vec<PathBuf>) {
+pub(super) fn files(dir: &Path, ext: &str, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
@@ -77,7 +77,7 @@ fn files(dir: &Path, ext: &str, out: &mut Vec<PathBuf>) {
 /// The text a Rust file shows, up to its own tests: its string literals' lines, and its doc
 /// comments where they are shown (a command's `//!` is its tooltip, and the `///` of anything
 /// a form or settings window draws is its help).
-fn shown_lines(source: &str, docs_shown: bool) -> String {
+pub(super) fn shown_lines(source: &str, docs_shown: bool) -> String {
     let source = source.split("#[cfg(test)]").next().unwrap_or_default();
     source
         .lines()

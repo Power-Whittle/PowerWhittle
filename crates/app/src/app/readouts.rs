@@ -53,7 +53,7 @@ pub(super) fn measured(
     )
 }
 
-/// The clicked span's type, length, ends (and an arc's centre and radius), and its vector's
+/// The clicked span's type, length, ends (and an arc's center and radius), and its vector's
 /// perimeter, area and span count, as rows of the Measure / Inspect form.
 pub(super) fn inspected_rows(
     path: &Path,
@@ -94,7 +94,7 @@ pub(super) fn inspected_rows(
         rows.push(("Start".into(), point(one.start)));
         rows.push(("End".into(), point(path.segments[k].end())));
         if let Segment::Arc { center, .. } = path.segments[k] {
-            rows.push(("Centre".into(), point(center)));
+            rows.push(("Center".into(), point(center)));
             rows.push(("Radius".into(), length(center.distance(one.start), units)));
         }
     }

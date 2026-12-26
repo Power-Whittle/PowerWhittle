@@ -84,9 +84,9 @@ const TREE_ROWS: f32 = 10.0;
 
 /// The extensions of files something imports, in lower case.
 pub type Importable = HashSet<String>;
-/// Whether each picture is greyscale (a depth map), by the [`preview::stamp`] it had.
+/// Whether each picture is grayscale (a depth map), by the [`preview::stamp`] it had.
 type Greys = HashMap<PathBuf, (u64, bool)>;
-/// Folders read in the background: which, what is in them, the greys learnt, each folder
+/// Folders read in the background: which, what is in them, the grays learned, each folder
 /// that wasn't there looked for again (a network share): where it is now, if found; the
 /// folders reached, and the shared index files in them read.
 type Read = (
@@ -162,7 +162,7 @@ pub struct Clipart {
     checking: Option<mpsc::Receiver<missing::Checks>>,
     /// Add Tag: the files being tagged, and the tag as typed so far.
     tagging: Option<(Vec<PathBuf>, String)>,
-    /// Kept between readings, so each picture's colours are read once.
+    /// Kept between readings, so each picture's colors are read once.
     greys: Greys,
     /// The last thing that went wrong, until the next action.
     trouble: Option<String>,
@@ -185,7 +185,7 @@ pub enum Kind {
     /// SVG, DXF and other vector files
     Drawing,
     Picture,
-    /// A greyscale picture, or one tagged "depth map": heights as shades
+    /// A grayscale picture, or one tagged "depth map": heights as shades
     DepthMap,
 }
 
@@ -258,7 +258,7 @@ struct Entry {
     /// Its preview's [`preview::stamp`] as the folder was read: when it changes, the
     /// preview is made again.
     stamp: u64,
-    /// What it is, by its extension and (a picture) its colours; a tag can make a picture a
+    /// What it is, by its extension and (a picture) its colors; a tag can make a picture a
     /// depth map too.
     kind: Kind,
     /// Its size and when it was changed, for the index; `None` if they can't be read.
@@ -555,7 +555,7 @@ impl Clipart {
     }
 
     /// Takes in the files fingerprinted since, and the index's place if it was changed in
-    /// Options, saving what was learnt now and then.
+    /// Options, saving what was learned now and then.
     fn learn(&mut self) -> Result<(), String> {
         let done = self.fingerprints.done();
         let mut new = vec![];

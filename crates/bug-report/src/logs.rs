@@ -796,8 +796,8 @@ mod tests {
         assert_eq!(levels.of("wgpu_core::device"), LevelFilter::Warn);
         assert_eq!(levels.finest(), LevelFilter::Debug, "Debug kept in memory");
 
-        let (levels, ignored) = Levels::parse("debug, toolpaths=trace,colours=debug,gcode=loud");
-        assert_eq!(ignored, ["colours=debug", "gcode=loud"]);
+        let (levels, ignored) = Levels::parse("debug, toolpaths=trace,colors=debug,gcode=loud");
+        assert_eq!(ignored, ["colors=debug", "gcode=loud"]);
         assert_eq!(levels.of("cmd_pocket_toolpath"), LevelFilter::Trace);
         assert_eq!(levels.of("powerwhittle_post::grbl"), LevelFilter::Debug);
         assert_eq!(levels.of("powerwhittle::view3d"), LevelFilter::Debug);

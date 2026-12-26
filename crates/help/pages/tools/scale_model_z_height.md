@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: component_properties, offset_model, material_setup, view_3d
 ---
 

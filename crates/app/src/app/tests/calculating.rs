@@ -123,7 +123,7 @@ fn a_slow_job_shows_a_progress_window_that_cancels_with_nothing_changed() {
     h.frame(vec![]);
     assert!(!h.busy(), "the window is gone at once");
     assert!(
-        h.status_message().contains("cancelled"),
+        h.status_message().contains("canceled"),
         "{}",
         h.status_message()
     );

@@ -62,13 +62,13 @@ you can type sizes as they are written on a plan or a tape:
 |---|---|---|
 | inches | `"` or `in` | `1.25"`, `3/4 in` |
 | feet | `'` or `ft` | `2'`, `6ft` |
-| millimetres | `mm` | `12mm` |
-| centimetres | `cm` | `2.5cm` |
-| metres | `m` | `1m + 250mm` |
+| millimeters | `mm` | `12mm` |
+| centimeters | `cm` | `2.5cm` |
+| meters | `m` | `1m + 250mm` |
 
 Curly quotes (″ ′ ” ’), as phones and word processors type them, count the same.
 
-1. Each size is converted to the field's units first: in a millimetre field, `1" + 2` is
+1. Each size is converted to the field's units first: in a millimeter field, `1" + 2` is
    25.4 + 2 = 27.4 mm.
 2. Then the formula is worked out in the usual order.
 3. A plain number in a `+` or `-` is in the field's units. A plain number next to `*` or `/`
@@ -87,7 +87,7 @@ nine and three quarters, it shows 10.25 before anything is changed.
 
 **Working in other units.** Start a formula with `in|`, `ft|`, `mm|`, `cm|` or `m|` to work
 in those units, whatever the field shows. The answer is converted back to the field's units:
-`in|1 + 1/2` in a millimetre field is 1.5 in, so 38.1 mm.
+`in|1 + 1/2` in a millimeter field is 1.5 in, so 38.1 mm.
 
 Multiplying two sizes together (`1.25" * W`) needs that prefix, because the answer would
 otherwise change when the job's units change. The field says *Start with in| or mm| to say
@@ -141,7 +141,7 @@ Every field also takes a fraction, as bit sizes and rulers are written: `1/4` is
 Some settings boxes, such as the Bit Library's and Machine Configuration's, take numbers
 and fractions only, not formulas. They also take `1 1/2`, with a space, for one and a half.
 
-## Millimetres or inches
+## Millimeters or inches
 
 A number field shows the job's units: **mm** or **in** beside the value. Change the units
 for the whole job with **Edit ▸ Units**, or in [Set Up Material](help:setup_material).

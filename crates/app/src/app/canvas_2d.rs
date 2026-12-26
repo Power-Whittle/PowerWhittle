@@ -570,7 +570,7 @@ impl CutCraftApp {
                 });
                 ui.horizontal(|ui| {
                     ui.label(tr!("views-angle"));
-                    let hint = "Degrees anticlockwise from the X axis";
+                    let hint = "Degrees counterclockwise from the X axis";
                     ui.add(egui::Slider::new(&mut props.angle, -180.0..=180.0).show_value(false))
                         .accessible_name(tr!("views-angle"))
                         .on_hover_hint(hint);
@@ -709,7 +709,7 @@ impl CutCraftApp {
 
 impl CutCraftApp {
     /// While a toolpath form with a Vector Selector is open: the vectors that pass it now, lit
-    /// in the selection colour, so what the toolpath will take shows in the drawing.
+    /// in the selection color, so what the toolpath will take shows in the drawing.
     pub(super) fn selector_overlay(&self) -> Overlay {
         let Some(form) = &self.form else {
             return Overlay::None;

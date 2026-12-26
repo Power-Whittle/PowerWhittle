@@ -26,7 +26,7 @@ fn pocket(params: serde_json::Value) -> Toolpath {
     }
 }
 
-/// A millimetre job as saved before formulas took units: I and M converting, a variable
+/// A millimeter job as saved before formulas took units: I and M converting, a variable
 /// named T, and a mixed-looking `3-1/2` that meant three take away a half.
 fn old_job() -> Vec<u8> {
     let mut doc = Document::default();

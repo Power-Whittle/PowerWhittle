@@ -302,7 +302,7 @@ fn a_circle_drawn_from_a_variable_opens_again_with_its_sum() {
 }
 
 /// Constraints on a circle drawn from a variable, when the variable changes: one held equal
-/// to it and centred on it follows; one it is held equal to wins, and says so.
+/// to it and centered on it follows; one it is held equal to wins, and says so.
 #[test]
 fn a_circle_redrawn_from_a_variable_keeps_its_constraints() {
     use powerwhittle_core::constraint::Constraint;

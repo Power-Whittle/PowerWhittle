@@ -377,7 +377,7 @@ mod tests {
             tooltip_gaps(
                 "draw_circle",
                 "Draw Circle",
-                Some("Draw Circle: drag from the centre out to its edge")
+                Some("Draw Circle: drag from the center out to its edge")
             ),
             vec![]
         );

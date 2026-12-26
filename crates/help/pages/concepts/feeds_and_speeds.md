@@ -56,7 +56,7 @@ cutting a toolpath, open it and press what you saw under **How did it cut?**:
 - **Clean cut**: the numbers stay, marked as proven for this bit and material.
 
 Then press **Calculate** to use the new feed, and cut a test piece. The bit remembers the result
-for that material only, in every job. **Undo Last Result** takes it back. The buttons are greyed
+for that material only, in every job. **Undo Last Result** takes it back. The buttons are grayed
 until you calculate with the new numbers, so one cut is never counted twice. The feed never
 goes past what the bit and the machine allow; if it can't move, the status bar says what to
 try instead.
@@ -64,7 +64,7 @@ try instead.
 ## What it works out, step by step
 
 1. **Surface speed.** Each material has a surface speed: how fast the bit's edge may rush
-   through it, in metres per minute (feet per minute in an inch job). A material that gives
+   through it, in meters per minute (feet per minute in an inch job). A material that gives
    none takes one from its class, placed between the class's softest and hardest by its
    hardness (halfway when its hardness is not known).
 2. **Spindle speed** = 1000 × surface speed ÷ (π × the bit's diameter in mm), or in inches
@@ -96,12 +96,12 @@ The **Materials Library** (Bit Library ▸ **Materials Library…**) holds four 
 listed softest first:
 
 - **Wood**, by Janka hardness (newtons, or pounds in an inch job): from balsa to ironwood.
-- **Metals**: only the soft ones a router can cut, aluminium, brass and copper (Brinell).
+- **Metals**: only the soft ones a router can cut, aluminum, brass and copper (Brinell).
 - **Plastics**, by Shore D: HDPE, PETG, ABS, nylon, PLA, polycarbonate, acrylic.
-- **Composites**: HDU foam, MDF, phenolic, fibreglass (G10), carbon fibre.
+- **Composites**: HDU foam, MDF, phenolic, fiberglass (G10), carbon fiber.
 
 Click a material to set its **Hardness**, **Surface speed**, **Chip factor** and **Cutting
-energy**. A greyed number comes from its class: type over it to give the material its own,
+energy**. A grayed number comes from its class: type over it to give the material its own,
 and press ↺ to hand it back. Click a class to set its **Class defaults**: the surface speed
 and cutting energy at its softest and hardest. **New Material** adds your own material to
 the class picked; it needs only a name.

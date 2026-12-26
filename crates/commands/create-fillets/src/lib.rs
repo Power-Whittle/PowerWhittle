@@ -533,7 +533,7 @@ mod tests {
         let mut centers = arcs(&path);
         centers.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
         let p = Point::new;
-        // within EPS: the centres come from trigonometry, whose last bits differ by platform
+        // within EPS: the centers come from trigonometry, whose last bits differ by platform
         let expected = [p(3.0, 3.0), p(3.0, 7.0), p(7.0, 3.0), p(7.0, 7.0)];
         assert_eq!(centers.len(), expected.len());
         for (c, e) in centers.iter().zip(expected) {
@@ -601,7 +601,7 @@ mod tests {
             let corner = Point::new(corner.0, corner.1);
             assert!(polyline_distance(&points, corner) < 1e-3, "{corner}");
         }
-        // the circles sit inside the corners, centre r from the corner along the bisector
+        // the circles sit inside the corners, center r from the corner along the bisector
         let reach = r * (1.0 - std::f64::consts::FRAC_1_SQRT_2);
         let b = path.bounds();
         assert!((b.max.x - (10.0 + reach)).abs() < 1e-6, "{}", b.max.x);
@@ -732,7 +732,7 @@ mod tests {
         .try_into()
         .unwrap();
         // every corner is still on the path, and each loop sits diagonally outside its
-        // corner: centre (11, -1) for the corner at (10, 0)
+        // corner: center (11, -1) for the corner at (10, 0)
         let points = path.flatten(1e-4);
         for corner in [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)] {
             let corner = Point::new(corner.0, corner.1);

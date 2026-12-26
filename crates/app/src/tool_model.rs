@@ -1,6 +1,6 @@
 //! The tools every window layout shows, defined once: which groups there are and in what
 //! order, which kind of tool each group is, the sub-tabs that gather them, each tool's
-//! right-click menu, and the favourites picked from them. A layout only decides where these
+//! right-click menu, and the favorites picked from them. A layout only decides where these
 //! sit on screen; what they are and what a right-click offers is the same in every layout
 //! (`docs/superpowers/specs/2026-11-24-shared-tool-model-design.md`).
 //!
@@ -13,14 +13,14 @@ use crate::options::Favourites;
 use crate::pages::Page;
 
 /// Where a tool's button is shown, which decides what its right-click menu offers after
-/// Add to (or Remove from) Favourites.
+/// Add to (or Remove from) Favorites.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
     /// An icon in a grid of its group's tools: the menu can fold tool groups.
     Grid,
     /// A row in a list of tools by name (a rail's list, a folded group's list).
     Row,
-    /// Among the favourites: the menu moves it along them.
+    /// Among the favorites: the menu moves it along them.
     Favourites,
 }
 
@@ -74,7 +74,7 @@ impl<'a> ToolModel<'a> {
         }
     }
 
-    /// `kind`'s favourites in the order picked, leaving out any no longer one of its tools.
+    /// `kind`'s favorites in the order picked, leaving out any no longer one of its tools.
     pub fn favourites(self, kind: Page, favourites: &Favourites) -> Vec<&'static str> {
         let groups = self.groups(kind);
         favourites
@@ -90,20 +90,20 @@ impl<'a> ToolModel<'a> {
             .collect()
     }
 
-    /// Both kinds' favourites, the Create/Edit ones first.
+    /// Both kinds' favorites, the Create/Edit ones first.
     pub fn every_favourite(self, favourites: &Favourites) -> Vec<&'static str> {
         let mut tools = self.favourites(Page::Design, favourites);
         tools.extend(self.favourites(Page::Toolpaths, favourites));
         tools
     }
 
-    /// Whether `id` is on its own kind's favourites.
+    /// Whether `id` is on its own kind's favorites.
     pub fn is_favourite(self, id: &str, favourites: &Favourites) -> bool {
         favourites.of(self.kind_of(id)).0.iter().any(|f| f == id)
     }
 
-    /// A tool's right-click menu shown at `place`: Add to Favourites or Remove from
-    /// Favourites first in every layout, then what that place can do with it, and last Help
+    /// A tool's right-click menu shown at `place`: Add to Favorites or Remove from
+    /// Favorites first in every layout, then what that place can do with it, and last Help
     /// on This Tool. `folded` says
     /// whether tool groups are folded into one button (Options ▸ General).
     pub fn menu(
@@ -120,7 +120,7 @@ impl<'a> ToolModel<'a> {
             Place::Grid => gui::tool_menu(kind, id, favourite, false, folded),
             Place::Favourites => gui::tool_menu(kind, id, favourite, true, folded),
         };
-        // Favourites renamed: the menu says so
+        // Favorites renamed: the menu says so
         if let (Some(name), Some(first)) = (&favourites.name, menu.first_mut()) {
             *first = gui::favourite_named(first.clone(), favourite, name);
         }

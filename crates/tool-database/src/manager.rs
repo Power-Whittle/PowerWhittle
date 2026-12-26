@@ -51,7 +51,7 @@ const QUESTION_ROWS: f32 = 5.0;
 const PICTURE_ASPECT: f32 = 90.0 / 130.0;
 /// Lines of the notes boxes.
 const NOTES_ROWS: usize = 4;
-/// Millimetres to an inch.
+/// Millimeters to an inch.
 const INCH: f64 = 25.4;
 
 /// What is picked in the tree.
@@ -81,7 +81,7 @@ pub enum Outcome {
     Select(String),
 }
 
-/// How the window draws: lengths in inches or millimetres, and its pictures.
+/// How the window draws: lengths in inches or millimeters, and its pictures.
 pub struct Look<'a> {
     /// The picture at an icon path (`tool_database/end_mill.png`), if there is one.
     pub picture: &'a dyn Fn(&str) -> Option<egui::Image<'static>>,
@@ -104,7 +104,7 @@ pub struct Manager {
     /// Duplicate Material copies every bit's cutting data for the material too.
     pub copy_cutting_data: bool,
     /// The tree leaves out the tools with no cutting data for the active material (else
-    /// they are greyed); the tree's right-click Hide Unset Bits.
+    /// they are grayed); the tree's right-click Hide Unset Bits.
     pub hide_unset: bool,
     /// What is typed in the search box over the tree: tools are found by name.
     pub search: String,
@@ -146,7 +146,7 @@ pub struct Manager {
     tree_rect: egui::Rect,
 }
 
-/// Apply at the right, greyed out until something changes, with whether changes wait
+/// Apply at the right, grayed out until something changes, with whether changes wait
 /// beside it. Whether Apply was pressed.
 fn apply_row(ui: &mut egui::Ui, dirty: bool) -> bool {
     use powerwhittle_bug_report::unapplied;
@@ -410,7 +410,7 @@ impl Manager {
         }
     }
 
-    /// Whether the tool shown is a read-only catalogue's.
+    /// Whether the tool shown is a read-only catalog's.
     fn shown_is_catalogue(&self) -> bool {
         match self.pick {
             Some(Pick::Tool(i)) => self
@@ -422,7 +422,7 @@ impl Manager {
         }
     }
 
-    /// Copies the catalogue tool shown into My Bits and shows the copy.
+    /// Copies the catalog tool shown into My Bits and shows the copy.
     fn copy_shown_to_mine(&mut self) {
         if let Some(Pick::Tool(i)) = self.pick
             && self.shown_is_catalogue()
@@ -431,7 +431,7 @@ impl Manager {
         }
     }
 
-    /// Select: what the window asks for, when a tool is shown. A catalogue's tool is
+    /// Select: what the window asks for, when a tool is shown. A catalog's tool is
     /// copied into My Bits first, toolpaths cutting with My Bits.
     pub fn select(&mut self) -> Option<Outcome> {
         self.copy_shown_to_mine();
@@ -567,7 +567,7 @@ impl Manager {
                             .add_enabled(self.shown_tool().is_some(), egui::Button::new(text))
                             .on_hover_hint(powerwhittle_i18n::t!(
                                 "Cut with the tool shown, with its saved feeds, speeds and \
-                                 pass depth (any edits made here are kept); a catalogue's \
+                                 pass depth (any edits made here are kept); a catalog's \
                                  tool is copied into My Bits first"
                             ))
                             .on_disabled_hover_text(powerwhittle_i18n::t!(
@@ -824,7 +824,7 @@ impl Manager {
                 }
                 let picked = self.pick == Some(Pick::Group(sub.to_owned()));
                 let text = if sub == CATALOGUES {
-                    "Catalogues (read only)"
+                    "Catalogs (read only)"
                 } else {
                     tree::leaf(sub)
                 };
@@ -939,8 +939,8 @@ impl Manager {
         action
     }
 
-    /// Whether the pick can be deleted: anything in My Bits, or a whole catalogue (not
-    /// a catalogue's tools or groups one by one).
+    /// Whether the pick can be deleted: anything in My Bits, or a whole catalog (not
+    /// a catalog's tools or groups one by one).
     fn deletable(&self) -> bool {
         match &self.pick {
             Some(Pick::Tool(_)) => !self.shown_is_catalogue(),
@@ -951,14 +951,14 @@ impl Manager {
         }
     }
 
-    /// Whether `group` is the catalogues' top group or inside it.
+    /// Whether `group` is the catalogs' top group or inside it.
     fn in_catalogues(&self, group: &str) -> bool {
         tree::within(group, CATALOGUES) || self.draft.is_catalogue_group(group)
     }
 
     fn act(&mut self, action: TreeAction) -> Option<Outcome> {
         // new things go in the picked group, or the picked tool's; in My Bits, a new
-        // tool picked in a catalogue going in its maker ▸ type group
+        // tool picked in a catalog going in its maker ▸ type group
         let group = match &self.pick {
             Some(Pick::Group(g)) => g.clone(),
             Some(Pick::Tool(i)) => self.draft.tools[*i].group.clone(),
@@ -1357,13 +1357,13 @@ impl Manager {
         });
     }
 
-    /// A catalogue's tool, read only, with Copy to My Bits.
+    /// A catalog's tool, read only, with Copy to My Bits.
     fn catalogue_tool(&mut self, ui: &mut egui::Ui, look: &Look, i: usize) {
         let mut copy = false;
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(powerwhittle_i18n::t!(
-                    "This tool is in a maker's catalogue, which stays as it came. Copy it into \
+                    "This tool is in a maker's catalog, which stays as it came. Copy it into \
                      My Bits to change it, cut with it or load it in the tool changer."
                 ));
                 copy = ui
@@ -1373,7 +1373,7 @@ impl Manager {
         });
         let groups = tree::groups(&self.draft);
         let material = self.draft.material.clone();
-        // drawn from a copy: nothing typed here reaches the catalogue
+        // drawn from a copy: nothing typed here reaches the catalog
         let mut shown = self.draft.tools[i].clone();
         let mut formats = self.draft.name_formats.clone();
         ui.add_enabled_ui(false, |ui| {
@@ -1391,7 +1391,7 @@ impl Manager {
         }
     }
 
-    /// Copies every catalogue tool in `group` into My Bits (each once).
+    /// Copies every catalog tool in `group` into My Bits (each once).
     pub fn copy_group_to_mine(&mut self, group: &str) {
         let inside: Vec<usize> = (0..self.draft.tools.len())
             .filter(|&i| tree::within(&self.draft.tools[i].group, group))
@@ -1419,8 +1419,8 @@ impl Manager {
         if self.in_catalogues(group) {
             ui.label(egui::RichText::new(tree::leaf(group)).strong());
             ui.weak(powerwhittle_i18n::t!(
-                "A maker's catalogue, kept as it came: copy its tools into My Bits to edit \
-                 them. Delete takes a whole catalogue out (copies in My Bits stay)."
+                "A maker's catalog, kept as it came: copy its tools into My Bits to edit \
+                 them. Delete takes a whole catalog out (copies in My Bits stay)."
             ));
             if let Some(notes) = self.draft.groups.iter().find(|g| g.path == group)
                 && !notes.notes.is_empty()

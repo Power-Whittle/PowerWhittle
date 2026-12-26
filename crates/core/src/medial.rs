@@ -1,10 +1,10 @@
-//! The centre lines of shapes (their medial axis): every point inside a shape that is as far
+//! The center lines of shapes (their medial axis): every point inside a shape that is as far
 //! from two or more of its edges, with how far that is. A V-bit whose tip follows them, as
 //! deep as that distance takes its cone, touches both edges at once: V-carving's crease.
 //!
 //! Worked out from the Voronoi diagram of points close together along the edges: its edges
 //! inside the shape that lie between points far apart (seen from the edge, at a wide angle)
-//! are the centre line; the rest are short spurs to points on the same straight or gently
+//! are the center line; the rest are short spurs to points on the same straight or gently
 //! curved edge, which are dropped.
 
 use crate::geometry::{Path, Point};
@@ -15,7 +15,7 @@ use spade::{
     Triangulation,
 };
 
-/// A stretch of centre line: its points in order, each with the distance from it to the
+/// A stretch of center line: its points in order, each with the distance from it to the
 /// nearest edge (never more than the true distance, so a cone sized by it never cuts past
 /// an edge).
 #[derive(Clone, Debug, PartialEq)]
@@ -24,12 +24,12 @@ pub struct CentreLine {
     pub radii: Vec<f64>,
 }
 
-/// Corners sharper than 180° less this keep the stretch of centre line into them; flatter
+/// Corners sharper than 180° less this keep the stretch of center line into them; flatter
 /// ones (the points of a curve drawn as short lines) do not.
 const CORNER: f64 = 15.0;
 
-/// The centre lines of `regions` (closed paths, holes inside outlines: [`crate::polygon::regions`]),
-/// the edges looked at every `spacing` or closer: the centre lines are within about that of
+/// The center lines of `regions` (closed paths, holes inside outlines: [`crate::polygon::regions`]),
+/// the edges looked at every `spacing` or closer: the center lines are within about that of
 /// the true ones, and run to within about that of each sharp corner.
 pub fn centre_lines(regions: &[Path], spacing: f64) -> Vec<CentreLine> {
     let mut samples: Vec<Point2<f64>> = vec![];
@@ -73,7 +73,7 @@ pub fn centre_lines(regions: &[Path], spacing: f64) -> Vec<CentreLine> {
     };
     let inside = Inside::new(&outlines);
 
-    // each triangle's circumcentre (a Voronoi corner), when it is inside the shapes
+    // each triangle's circumcenter (a Voronoi corner), when it is inside the shapes
     let mut corners: Vec<Option<Point>> = vec![None; delaunay.num_all_faces()];
     for face in delaunay.inner_faces() {
         let c = face.circumcenter();
@@ -98,7 +98,7 @@ pub fn centre_lines(regions: &[Path], spacing: f64) -> Vec<CentreLine> {
             continue;
         };
         let [site, other] = directed.positions().map(|q| Point::new(q.x, q.y));
-        // seen from the centre line, the two points must be far enough apart
+        // seen from the center line, the two points must be far enough apart
         let radius = from.distance(site).max(to.distance(site));
         if site.distance(other) < wide * radius {
             continue;
@@ -204,7 +204,7 @@ impl<'a> Inside<'a> {
     }
 }
 
-/// The kept Voronoi edges joined end to end into centre lines, each edge split into pieces
+/// The kept Voronoi edges joined end to end into center lines, each edge split into pieces
 /// no longer than `spacing` with the distance at each point.
 fn chains(
     kept: &[(usize, usize, Point)],

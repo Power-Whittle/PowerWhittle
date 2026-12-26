@@ -6,7 +6,7 @@
 //! of it. Rings each start at A=0, and the machine's rotary settings say how A gets from one
 //! to the next (carrying on round, cutting back the other way, or spinning back).
 //!
-//! The bit can also be held to one side of the axis (Off centre), so the side of the ball
+//! The bit can also be held to one side of the axis (Off center), so the side of the ball
 //! cuts rather than its tip; or A can stop at a few angles in turn (Indexed), each side cut
 //! like a flat 3D finish with A held still. Either way the moves are kept where the tip cuts
 //! on the unrolled material, with how far across the bit is held beside them, so the preview
@@ -45,6 +45,7 @@ pub enum Strategy {
     /// The bit is held a set distance to one side of the turning axis while A turns: the side
     /// of the ball cuts, not its slow-turning tip, for a cleaner finish, and walls that face
     /// sideways are reached
+    #[schemars(title = "Off center")]
     OffCentre,
     /// A turns to a few angles in turn and stays still at each, while the bit cuts that side
     /// back and forth along the part like a flat 3D finish: for flats, faces and machines
@@ -112,7 +113,7 @@ pub struct Params {
     /// A small notch at A=0, just past the last ring, so the part can be put back exactly as
     /// it was if a job has to be started again
     pub registration_mark: bool,
-    /// Cut away the centre stock Job Setup leaves along the axis (Holding the Part), down to
+    /// Cut away the center stock Job Setup leaves along the axis (Holding the Part), down to
     /// the model: for the last toolpath, once everything else is cut. The ends the part is
     /// kept joined at stay as they are
     pub cut_support: bool,

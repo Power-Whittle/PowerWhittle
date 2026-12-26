@@ -3,8 +3,8 @@ use powerwhittle_core::document::Job;
 use powerwhittle_core::glam::DVec3;
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, Toolpath};
 
-/// A preview of an 80 mm cut across a 100 × 100 job at a millimetre a second, rapids too, so
-/// seconds along read as millimetres: 87 + 7 + 80 + 7 long.
+/// A preview of an 80 mm cut across a 100 × 100 job at a millimeter a second, rapids too, so
+/// seconds along read as millimeters: 87 + 7 + 80 + 7 long.
 fn preview() -> Playback {
     let job = Job {
         width: 100.0,

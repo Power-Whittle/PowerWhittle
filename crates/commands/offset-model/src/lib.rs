@@ -62,7 +62,7 @@ impl Command for OffsetModel {
             .collect();
         if visible.is_empty() {
             return Err(CommandError::Failed(
-                "there is no visible model to offset. Show a component, or create one with a modelling tool".into(),
+                "there is no visible model to offset. Show a component, or create one with a modeling tool".into(),
             ));
         }
         // NaN where nothing is: growing spreads only the shape, not the empty job round it
@@ -70,7 +70,7 @@ impl Command for OffsetModel {
         let (cols, rows, cell) = (model.columns as i64, model.rows as i64, model.cell);
         let r = p.distance.abs();
         let reach = (r / cell).floor() as i64;
-        // the ball's height over its centre at each offset within reach
+        // the ball's height over its center at each offset within reach
         let ball: Vec<(i64, i64, f64)> = (-reach..=reach)
             .flat_map(|dy| (-reach..=reach).map(move |dx| (dx, dy)))
             .filter_map(|(dx, dy)| {

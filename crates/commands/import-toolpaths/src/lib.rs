@@ -2,7 +2,7 @@
 //! program) read back as toolpaths, one for each bit it uses, to preview, check and save
 //! again through another post.
 //!
-//! Read: G0 / G1 / G2 / G3 (arcs by centre or R radius, in the plane G17 / G18 / G19 picks:
+//! Read: G0 / G1 / G2 / G3 (arcs by center or R radius, in the plane G17 / G18 / G19 picks:
 //! XY by I J, XZ by I K, YZ by J K), G20 / G21, G90 / G91, F, S and T with M6. Comments in brackets or after `;` and line numbers are
 //! passed over. Drilling cycles (G81 to G89) are refused with a message, as reading them
 //! wrongly would show holes where none are cut. Rotary axis words (A, B, C) are left out
@@ -255,7 +255,7 @@ fn add_once(values: &mut Vec<f64>, v: f64) {
 const ARC_TOLERANCE: f64 = 0.01;
 const MM_PER_INCH: f64 = 25.4;
 
-/// `text`'s moves, a part for each bit, in job millimetres with z from the material
+/// `text`'s moves, a part for each bit, in job millimeters with z from the material
 /// surface (the job's Z zero undone).
 #[expect(
     clippy::cast_possible_truncation,
@@ -396,7 +396,7 @@ impl Plane {
         }
     }
 
-    /// The letters giving an arc's centre, in `flat`'s order.
+    /// The letters giving an arc's center, in `flat`'s order.
     fn centre_letters(self) -> (char, char) {
         match self {
             Self::Xy => ('I', 'J'),
@@ -555,7 +555,7 @@ fn words(line: &str) -> Result<Vec<(char, f64)>, String> {
     Ok(out)
 }
 
-/// The centre of the arc from `a` to `b` of radius `r` (negative: the longer way round).
+/// The center of the arc from `a` to `b` of radius `r` (negative: the longer way round).
 fn centre_from_radius(a: DVec3, b: DVec3, r: f64, clockwise: bool) -> Option<DVec3> {
     let chord = (b - a).truncate();
     let half = chord.length() / 2.0;
@@ -565,7 +565,7 @@ fn centre_from_radius(a: DVec3, b: DVec3, r: f64, clockwise: bool) -> Option<DVe
     let off = (r * r - half * half).max(0.0).sqrt();
     let mid = (a + b).truncate() / 2.0;
     let left = chord.perp().normalize();
-    // the centre is on the right of the chord for a clockwise arc under 180°
+    // the center is on the right of the chord for a clockwise arc under 180°
     let side = if clockwise == (r > 0.0) { -1.0 } else { 1.0 };
     let c = mid + left * off * side;
     Some(DVec3::new(c.x, c.y, 0.0))
@@ -694,7 +694,7 @@ mod tests {
             for m in &moves[1..] {
                 let r = m.to.truncate().length();
                 assert!((r - 10.0).abs() < 0.02, "{text}: {r}");
-                // anticlockwise from +x to -x goes over the top
+                // counterclockwise from +x to -x goes over the top
                 assert!(m.to.y >= -1e-9, "{text}: {}", m.to);
             }
             assert_eq!(moves.last().unwrap().to, DVec3::new(-10.0, 0.0, 0.0));

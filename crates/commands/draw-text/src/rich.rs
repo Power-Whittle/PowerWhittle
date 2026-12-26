@@ -101,7 +101,7 @@ pub fn looks(runs: &[Run], count: usize) -> Vec<Look> {
     out
 }
 
-/// The runs that give each character `looks`: neighbours that look alike joined, plain
+/// The runs that give each character `looks`: neighbors that look alike joined, plain
 /// ones left out.
 #[must_use]
 pub fn runs(looks: &[Look]) -> Vec<Run> {
@@ -231,7 +231,7 @@ pub struct Base<'a> {
 }
 
 /// The text laid out with its looks, bullets and indents: `anchor` is where the block's
-/// left, centre or right edge (by `align`) meets its last baseline, its middle or its top
+/// left, center or right edge (by `align`) meets its last baseline, its middle or its top
 /// (by `upright`). A font that cannot be had is an error.
 pub fn laid_out(
     text: &str,

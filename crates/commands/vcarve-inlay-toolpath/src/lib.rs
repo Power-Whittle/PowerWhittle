@@ -125,7 +125,7 @@ impl Command for VcarveInlayToolpath {
         // turned over, the plug's top sits the glue gap above the pocket floor and its
         // material the surface clearance above the pocket's surface
         let plug = carving("Plug", p.pocket_depth - p.glue_gap, p.surface_clearance);
-        // mirrored across the job's centre line, so that turned over it lies over the pocket
+        // mirrored across the job's center line, so that turned over it lies over the pocket
         let mirror = DAffine2::from_translation(DVec2::new(doc.job.width, 0.0))
             * DAffine2::from_scale(DVec2::new(-1.0, 1.0));
         let mirrored: Vec<Path> = shapes.iter().map(|s| s.transformed(&mirror)).collect();

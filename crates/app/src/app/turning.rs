@@ -12,7 +12,7 @@ use powerwhittle_rotary::{Cutter, Replay, Speeds, Stock, Voxels};
 /// About how many cells of material the turning preview cuts at the Detail slider's
 /// `percent`: eight times the points a flat preview takes there, the material being solid
 /// rather than a surface. Fine enough at the middle to show a finish's passes (a third of a
-/// millimetre on a 300 mm by 80 mm blank), few enough to cut and draw as it plays.
+/// millimeter on a 300 mm by 80 mm blank), few enough to cut and draw as it plays.
 fn cells(percent: u8) -> usize {
     8 * crate::preview_detail::most_points(percent)
 }
@@ -122,7 +122,7 @@ impl Making {
     }
 }
 
-/// How many times the drawn surface's corners are drawn in towards their neighbours, so
+/// How many times the drawn surface's corners are drawn in towards their neighbors, so
 /// its cells' steps read as the smooth surface they cut (only as drawn: what is cut stays
 /// exactly as the file cuts it).
 const SMOOTHING: usize = 2;

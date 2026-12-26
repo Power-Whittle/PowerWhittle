@@ -72,13 +72,13 @@ impl Harness {
         self.ctx.memory(|m| m.area_rect(id))
     }
 
-    /// Where the Favourites bar was drawn last, while it floats or lies over the drawing.
+    /// Where the Favorites bar was drawn last, while it floats or lies over the drawing.
     pub(in super::super) fn favourites_bar_rect(&self) -> Option<egui::Rect> {
         let id = crate::app::favourites_bar::favourites_bar_id();
         self.ctx.memory(|m| m.area_rect(id))
     }
 
-    /// The Favourites bar's tools and groups, in order.
+    /// The Favorites bar's tools and groups, in order.
     pub(in super::super) fn favourite_items(&self) -> Vec<crate::custom_toolbars::Item> {
         self.app.favourite_items()
     }
@@ -88,7 +88,7 @@ impl Harness {
         self.app.group_menu(name)
     }
 
-    /// The Favourites bar's grip menu.
+    /// The Favorites bar's grip menu.
     pub(in super::super) fn favourites_menu(&self) -> Vec<gui::MenuItem> {
         self.app.favourites_menu()
     }
@@ -98,7 +98,7 @@ impl Harness {
         self.app.customize.left = Some(item);
     }
 
-    /// Picks bar `bar` (an index of yours, or Favourites') on the window's right, and its
+    /// Picks bar `bar` (an index of yours, or Favorites') on the window's right, and its
     /// item `at`.
     pub(in super::super) fn customize_pick_bar(&mut self, bar: usize, at: Option<usize>) {
         self.app.customize.bar = bar;

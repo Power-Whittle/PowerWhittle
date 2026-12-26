@@ -1,4 +1,4 @@
-//! The window's own parts: layouts, the tool pages and their buttons, favourites, Options and
+//! The window's own parts: layouts, the tool pages and their buttons, favorites, Options and
 //! the language.
 
 use super::super::*;
@@ -42,7 +42,7 @@ impl Harness {
         self.app.search = Some(text.to_owned());
     }
 
-    /// The Design page's favourites, in order.
+    /// The Design page's favorites, in order.
     pub(in super::super) fn design_favourites(&self) -> &[String] {
         &self.app.options.favourites.design
     }
@@ -65,7 +65,7 @@ impl Harness {
             .unwrap_or_else(|| panic!("no Design sub-tab {name}"));
     }
 
-    /// The tools on `page`'s favourites, as the page lists them.
+    /// The tools on `page`'s favorites, as the page lists them.
     pub(in super::super) fn favourite_tools(&self, page: Page) -> Vec<&'static str> {
         (self.app.tool_model()).favourites(page, &self.app.options.favourites)
     }
@@ -118,7 +118,7 @@ impl Harness {
             .is_some()
     }
 
-    /// Why the greyed item `id` cannot be picked now, as its tooltip says.
+    /// Why the grayed item `id` cannot be picked now, as its tooltip says.
     pub(in super::super) fn unavailable_why(&self, id: &str) -> String {
         self.app.unavailable_why(id)
     }
@@ -170,7 +170,7 @@ impl Harness {
         self.app.form.take().map(|f| (f.id, f.params))
     }
 
-    /// The way the open form's shape is dragged (from its centre, across an edge, ...).
+    /// The way the open form's shape is dragged (from its center, across an edge, ...).
     pub(in super::super) fn form_way(&self) -> Option<crate::flyout::DragWay> {
         self.app.form.as_ref().map(|f| f.way)
     }

@@ -283,7 +283,7 @@ pub(super) fn count(n: u32) -> usize {
     usize::try_from(n).unwrap_or(usize::MAX)
 }
 
-/// `mm` in whole micrometres, as the accuracy settings show it.
+/// `mm` in whole micrometers, as the accuracy settings show it.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -370,7 +370,7 @@ impl Advanced {
     /// PowerWhittle shows. The key ships in the app, so it stops a hand edit, not a determined
     /// one; that is all it is for.
     pub(super) fn seal(&self) -> String {
-        seal_of(&serde_json::to_vec(self).expect("settings serialise"))
+        seal_of(&serde_json::to_vec(self).expect("settings serialize"))
     }
 
     /// Whether `seal` is these settings' own. Options saved before the check have none: they

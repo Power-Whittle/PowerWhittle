@@ -309,7 +309,7 @@ impl CutCraftApp {
         }
         if modes.tracing {
             return Some(t!(
-                "Trace Bitmap: drag a box over the picture to trace that part, or click a colour \
+                "Trace Bitmap: drag a box over the picture to trace that part, or click a color \
                  to trace it"
             ));
         }
@@ -383,7 +383,7 @@ impl CutCraftApp {
                  or type the next one (20, x,y or 90A 20L) and press Enter"
             )),
             "draw_arc" => drag(&t!(
-                "Draw Arc: click its start, its end, then a point it passes through (C: its centre, \
+                "Draw Arc: click its start, its end, then a point it passes through (C: its center, \
                  its start, then where it stops); or drag for half a circle"
             )),
             "draw_curve" => Some(t!(
@@ -393,10 +393,10 @@ impl CutCraftApp {
             "draw_rectangle" => drag(&t!(
                 "Draw Rectangle: drag from one corner to the opposite one"
             )),
-            "draw_circle" => drag(&t!("Draw Circle: drag from the centre out to the radius")),
+            "draw_circle" => drag(&t!("Draw Circle: drag from the center out to the radius")),
             "draw_ellipse" => drag(&t!("Draw Ellipse: drag a box for it to fit")),
-            "draw_polygon" => drag(&t!("Draw Polygon: drag from the centre out to a corner")),
-            "draw_star" => drag(&t!("Draw Star: drag from the centre out to a point")),
+            "draw_polygon" => drag(&t!("Draw Polygon: drag from the center out to a corner")),
+            "draw_star" => drag(&t!("Draw Star: drag from the center out to a point")),
             "dimensions" => drag(&t!(
                 "Dimensions: drag from the first point to the second, or drag the text of the \
                  one being edited to move it"

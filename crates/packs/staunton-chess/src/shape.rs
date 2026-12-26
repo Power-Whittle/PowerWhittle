@@ -34,7 +34,7 @@ struct Plate {
     /// How much higher its middle stands than its edges (a rounded cheek), and how far in
     /// that takes.
     dome: (f64, f64),
-    /// Small hollows (an eye): centre, radius, depth.
+    /// Small hollows (an eye): center, radius, depth.
     dimples: Vec<((f64, f64), f64, f64)>,
 }
 

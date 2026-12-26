@@ -1,4 +1,4 @@
-//! Export the 3D model as a binary STL in millimetres: the model's surface, its detail set
+//! Export the 3D model as a binary STL in millimeters: the model's surface, its detail set
 //! by a tolerance or a triangle limit, and its back left open or closed by the material's
 //! flat bottom, the front mirrored, or a double-sided job's other side.
 
@@ -155,7 +155,7 @@ fn triangles_for(m: &Material, back: Back) -> usize {
     }
 }
 
-/// The furthest the surface through `coarse`'s cell centres is from `fine`'s heights.
+/// The furthest the surface through `coarse`'s cell centers is from `fine`'s heights.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -167,7 +167,7 @@ fn error(coarse: &Material, fine: &Material) -> f64 {
     let mut worst: f64 = 0.0;
     for row in 0..fine.rows {
         for column in 0..fine.columns {
-            // where the fine cell's centre falls among the coarse cell centres
+            // where the fine cell's center falls among the coarse cell centers
             let at = (fine.centre(column, row) - coarse.origin) / coarse.cell - 0.5;
             let across = at.x.clamp(0.0, (coarse.columns - 1) as f64);
             let up = at.y.clamp(0.0, (coarse.rows - 1) as f64);
@@ -206,7 +206,7 @@ fn back_heights(doc: &Document, m: &Material, back: Back) -> Option<Vec<f64>> {
     Some(relief.iter().map(|h| m.bottom - h).collect())
 }
 
-/// The surface through `m`'s cell centres, closed by `back` (heights under each cell)
+/// The surface through `m`'s cell centers, closed by `back` (heights under each cell)
 /// with sides round the edge cells: a flat back as a fan, any other as a second surface.
 fn mesh(m: &Material, back: Option<&[f64]>) -> Vec<[DVec3; 3]> {
     let top = |(column, row): (usize, usize)| {
@@ -214,7 +214,7 @@ fn mesh(m: &Material, back: Option<&[f64]>) -> Vec<[DVec3; 3]> {
             .extend(m.heights[row * m.columns + column])
     };
     let mut triangles = vec![];
-    // the surface, joining cell centres; anticlockwise from above faces up
+    // the surface, joining cell centers; counterclockwise from above faces up
     for row in 1..m.rows {
         for column in 1..m.columns {
             let [corner, right, opposite, up] = [
@@ -233,7 +233,7 @@ fn mesh(m: &Material, back: Option<&[f64]>) -> Vec<[DVec3; 3]> {
     let low = |(column, row): (usize, usize)| {
         m.centre(column, row).extend(back[row * m.columns + column])
     };
-    // the edge cells, anticlockwise from above: outside is to the right going round
+    // the edge cells, counterclockwise from above: outside is to the right going round
     let (last_column, last_row) = (m.columns - 1, m.rows - 1);
     let ring: Vec<(usize, usize)> = (0..last_column)
         .map(|c| (c, 0))
@@ -463,7 +463,7 @@ mod tests {
                     / 6.0
             })
             .sum();
-        // the surface joins cell centres, so the block is half a cell short on each side
+        // the surface joins cell centers, so the block is half a cell short on each side
         let block = 10.0 * 40.0 * 30.0;
         let model = 5.0 * 10.0 * 10.0;
         assert!(

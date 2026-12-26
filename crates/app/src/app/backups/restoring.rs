@@ -199,7 +199,7 @@ impl CutCraftApp {
     }
 
     /// The options and job times restored, used as Options' Apply uses them (theme, title
-    /// bar, language, icons, checks...), with the restored toolbars and Favourites, which
+    /// bar, language, icons, checks...), with the restored toolbars and Favorites, which
     /// Apply would otherwise keep as they were. The Options window's changes not applied are
     /// dropped, so its Apply cannot put back what was there.
     fn read_restored_settings(&mut self, ctx: &egui::Context, config: &Path) {
@@ -277,7 +277,7 @@ fn preview_ui(ui: &mut egui::Ui, restoring: &mut Restoring) -> Option<bool> {
 }
 
 /// One part's row: its name, what it holds in the backup and here, and a choice of each way
-/// it offers (the others greyed). A part that only shows says why.
+/// it offers (the others grayed). A part that only shows says why.
 fn part_row(ui: &mut egui::Ui, look: &Look, plan: &mut Plan) {
     let part = look.part;
     let about =

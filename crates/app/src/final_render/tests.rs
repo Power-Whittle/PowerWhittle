@@ -155,7 +155,7 @@ fn a_picture_warms_up_and_is_see_through_off_the_material() {
         seen.lock().unwrap().push(done);
     })
     .expect("made")
-    .expect("not cancelled");
+    .expect("not canceled");
     assert_eq!((picture.width, picture.height), (24, 16));
     assert!(!picture.unfinished, "Draft is reached on a tiny picture");
     let alpha: Vec<u8> = picture.rgba.iter().skip(3).step_by(4).copied().collect();

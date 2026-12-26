@@ -1,14 +1,14 @@
 //! Content packs: optional sets of models, pictures and drawings installed into the Library.
 //!
 //! A pack is a folder with a `pack.json` at its top listing every file in it: a title for
-//! the Library, tags, where it came from, its licence and a SHA-256 checksum. The installer
+//! the Library, tags, where it came from, its license and a SHA-256 checksum. The installer
 //! unpacks a pack's release into a folder of its own and adds that folder to the Library,
-//! so its files appear there like any others; the licences feed Help ▸ Credits.
+//! so its files appear there like any others; the licenses feed Help ▸ Credits.
 //!
-//! Only licences that let people sell what they make are allowed (CC0, public domain,
+//! Only licenses that let people sell what they make are allowed (CC0, public domain,
 //! CC BY), so nothing in a pack can stop a user selling a carving (PowerWhittle's own LICENSE
 //! still decides who may use the program commercially). Non-commercial and
-//! no-derivatives licences are refused when the pack is read.
+//! no-derivatives licenses are refused when the pack is read.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
@@ -36,7 +36,7 @@ pub struct Pack {
     pub description: String,
     /// The pack's own version (`1.0.0`), apart from the app's.
     pub pack_version: String,
-    /// The licence of every item that doesn't name its own.
+    /// The license of every item that doesn't name its own.
     pub licence: Licence,
     /// Who made the pack; items can name their own authors.
     pub author: String,
@@ -56,7 +56,7 @@ pub struct Item {
     /// Library tags, so a search finds it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
-    /// Its own licence, when not the pack's.
+    /// Its own license, when not the pack's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub licence: Option<Licence>,
     /// Who made it, when not the pack's author.
@@ -69,7 +69,7 @@ pub struct Item {
     pub sha256: String,
 }
 
-/// The licences a pack's items may have: each lets people sell what they make with them.
+/// The licenses a pack's items may have: each lets people sell what they make with them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Licence {
     #[serde(rename = "CC0-1.0")]
@@ -103,7 +103,7 @@ impl Licence {
 pub enum PackError {
     NotAPack(String),
     NewerVersion(u32),
-    /// A licence that isn't one of [`Licence`]'s, such as a non-commercial one.
+    /// A license that isn't one of [`Licence`]'s, such as a non-commercial one.
     Licence(String),
     BadId(String),
     /// A file path that is empty, absolute, goes up out of the pack or uses `\`.
@@ -126,7 +126,7 @@ impl fmt::Display for PackError {
             ),
             Self::Licence(l) => write!(
                 f,
-                "the licence \"{l}\" isn't allowed in a pack: packs may only hold CC0, public \
+                "the license \"{l}\" isn't allowed in a pack: packs may only hold CC0, public \
                  domain or CC BY items, so everyone can sell what they make with them"
             ),
             Self::BadId(id) => write!(
@@ -144,7 +144,7 @@ impl fmt::Display for PackError {
             ),
             Self::NoSource(p) => write!(
                 f,
-                "\"{p}\" is under a CC BY licence, so its source (where it came from) must be \
+                "\"{p}\" is under a CC BY license, so its source (where it came from) must be \
                  listed for its credit"
             ),
             Self::Empty => f.write_str("the pack lists no files"),
@@ -241,7 +241,7 @@ impl Pack {
         }
         let value: serde_json::Value =
             serde_json::from_slice(bytes).map_err(|e| PackError::NotAPack(e.to_string()))?;
-        // a licence we don't allow is named in the error, not lost in serde's
+        // a license we don't allow is named in the error, not lost in serde's
         let licences = std::iter::once(value.get("licence"))
             .chain(
                 (value
@@ -319,7 +319,7 @@ impl Pack {
         out
     }
 
-    /// The licence `item` is under.
+    /// The license `item` is under.
     pub fn licence_of(&self, item: &Item) -> Licence {
         item.licence.unwrap_or(self.licence)
     }
@@ -337,7 +337,7 @@ impl Pack {
             .collect()
     }
 
-    /// A line for each item whose licence asks for credit: "Title by Author (licence), source".
+    /// A line for each item whose license asks for credit: "Title by Author (license), source".
     pub fn credits(&self) -> Vec<String> {
         (self.items.iter())
             .filter(|item| self.licence_of(item).needs_credit())

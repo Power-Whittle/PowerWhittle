@@ -36,7 +36,7 @@ fn a_picture_edited_or_swapped_at_the_same_size_is_drawn_afresh() {
     assert_ne!(bitmap_texture(&ctx, EntityId(1), &dark).id(), edited.id());
 }
 
-/// A colour photo is shown in colour, not as its greys (Matthew, 2026-11-22: "it shows the
+/// A color photo is shown in color, not as its grays (Matthew, 2026-11-22: "it shows the
 /// photo, but in black and white").
 #[test]
 fn a_colour_picture_is_drawn_in_colour() {
@@ -61,7 +61,7 @@ fn a_colour_picture_is_drawn_in_colour() {
     assert_eq!(
         bitmap_image(&picture).pixels,
         [egui::Color32::from_gray(76), egui::Color32::from_gray(150)],
-        "a grey picture stays grey"
+        "a gray picture stays gray"
     );
 }
 
@@ -299,7 +299,7 @@ fn fit_keeps_the_aspect_ratio_and_centres_the_job() {
     );
     assert!(
         (f32::midpoint(bl.x, tr.x) - 250.0).abs() < 1e-3,
-        "centred horizontally"
+        "centered horizontally"
     );
 }
 
@@ -390,7 +390,7 @@ fn cuts_of_two_widths_draw_as_two_lines_each_its_own_width() {
 
 #[test]
 fn a_view_with_no_height_draws_no_ruler_ticks_instead_of_crashing() {
-    // #938: a minimised window leaves the view wide but 0 high; the fit's tiny scale put the
+    // #938: a minimized window leaves the view wide but 0 high; the fit's tiny scale put the
     // ruler's ends at minus infinity and asked for 2^63 ticks ("capacity overflow")
     let area = Rect::from_min_size(pos2(0.0, 0.0), vec2(1000.0, 0.0));
     let t = ViewTransform::fit(area, 18.0, Job::default().area());

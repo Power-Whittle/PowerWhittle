@@ -387,7 +387,7 @@ impl CutCraftApp {
             .active()
             .and_then(|m| m.drill_bank.clone())
             .unwrap_or_default();
-        params["bank"] = serde_json::to_value(bank).expect("a drill bank serialises");
+        params["bank"] = serde_json::to_value(bank).expect("a drill bank serializes");
     }
 
     /// A new V-Carve toolpath carves as Options ▸ Toolpath Settings says (a toolpath being
@@ -397,7 +397,7 @@ impl CutCraftApp {
             return;
         }
         let t = &self.options.toolpaths;
-        let text = |v: serde_json::Result<Value>| v.expect("a choice serialises");
+        let text = |v: serde_json::Result<Value>| v.expect("a choice serializes");
         params["style"] = text(serde_json::to_value(t.vcarve_style));
         params["order"] = text(serde_json::to_value(t.vcarve_order));
         params["direction"] = text(serde_json::to_value(t.vcarve_direction));
@@ -601,7 +601,7 @@ impl CutCraftApp {
         let wrapped = self.doc.job.rotary.is_some() && params["model_type"] != "flat";
         let result = self.apply_form(id, &params);
         // the component the settings just made judges what a cutter cannot reach, so the
-        // model is rasterised once per change, not twice
+        // model is rasterized once per change, not twice
         let top = self
             .form
             .as_ref()
@@ -654,7 +654,7 @@ impl CutCraftApp {
             form.model_whole = whole;
             form.beyond = beyond;
             if let (true, Some(made)) = (sized, made) {
-                // to the hundredth of a millimetre shown, not the cell's float noise
+                // to the hundredth of a millimeter shown, not the cell's float noise
                 let round = |v: f64| (v * 100.0).round() / 100.0;
                 let shown = std::array::from_fn(|i| form.typed_size[i].unwrap_or(round(made[i])));
                 for (key, value) in SIZES.iter().zip(shown) {
@@ -896,7 +896,7 @@ pub(super) fn forget_typed_alignment(form: &mut OpenForm) {
 
 /// Import 3D Model's position and Depth Below Top shown where the kept alignment puts a
 /// model `shown` big, measured from the material's corner, so the numbers say where it is
-/// (a centred model kept centred from now on).
+/// (a centered model kept centered from now on).
 pub(super) fn show_alignment(
     form: &mut OpenForm,
     area: powerwhittle_core::geometry::Rect,
@@ -904,7 +904,7 @@ pub(super) fn show_alignment(
     shown: [f64; 3],
 ) {
     let round = |v: f64| (v * 100.0).round() / 100.0;
-    // centred, it is kept centred as Align in Material's centre would, its bottom on the
+    // centered, it is kept centered as Align in Material's center would, its bottom on the
     // zero plane however it is sized after, and the corner it gives is shown, for the
     // numbers to move it from there
     let placing = &mut form.params["placing"];

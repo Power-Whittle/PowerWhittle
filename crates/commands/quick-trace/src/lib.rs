@@ -1,6 +1,6 @@
 //! Quick Trace: traces the chosen picture into vectors in one click, with settings picked to
-//! suit it. A colour picture is traced by its colours, each on a layer of its own; a black
-//! and white or grey one is split into dark and light at the level that best tells them
+//! suit it. A color picture is traced by its colors, each on a layer of its own; a black
+//! and white or gray one is split into dark and light at the level that best tells them
 //! apart. Trace Bitmap's window shows and changes the same settings, with a preview.
 
 use powerwhittle_core::document::Document;
@@ -9,7 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// Quick Trace has no settings: it looks at the chosen picture and picks them itself, so a
-/// colour picture comes out in its colours and a black and white or grey one as dark shapes.
+/// color picture comes out in its colors and a black and white or gray one as dark shapes.
 /// Open Trace Bitmap to see a preview and change any of them.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
 pub struct Params {}
@@ -46,7 +46,7 @@ mod tests {
     use powerwhittle_core::geometry::{Point, Rect};
     use powerwhittle_core::testing::{rejection, run_on};
 
-    /// A grey picture: a dark grey disc (90) on light grey (210), no black or white in it.
+    /// A gray picture: a dark gray disc (90) on light gray (210), no black or white in it.
     fn picture() -> Document {
         let (w, h) = (40usize, 40usize);
         let grey: Vec<u8> = (0..w * h)
@@ -81,7 +81,7 @@ mod tests {
     fn a_grey_picture_is_split_where_its_greys_part() {
         let mut doc = picture();
         run_on::<QuickTrace>(&mut doc, &Params {});
-        // the disc, the dark side of the picture's own split; the light grey round it is not
+        // the disc, the dark side of the picture's own split; the light gray round it is not
         assert_eq!(doc.vectors.len(), 1);
         let disc = doc.vectors.values().next().unwrap().bounds();
         assert!((disc.size().x - 20.0).abs() < 1.5, "{disc:?}");

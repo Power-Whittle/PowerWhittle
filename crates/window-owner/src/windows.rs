@@ -1,5 +1,5 @@
 //! Windows: the main window becomes a dialog window's owner. An owned window always stays above
-//! its owner, is minimised with it, and does not cover other programs.
+//! its owner, is minimized with it, and does not cover other programs.
 
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::WindowsAndMessaging::{

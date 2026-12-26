@@ -19,12 +19,12 @@ sets how many passes a depth takes and a V-bit's angle sets how deep it carves. 
 bits (Pocket, V-Carve) and 3D Finishing's bits come right under it, then the Cutting Depths
 and which side to cut. Rest Machining and the vector selector stay under the depths.
 
-A very long bit name, such as a whole catalogue listing brought in with the bit, is cut
+A very long bit name, such as a whole catalog listing brought in with the bit, is cut
 short with **…** so the form never gets wider; point at it to read it whole. Rename the bit
 in the Bit Library to give it a short name everywhere.
 
 Beside the bit's name is a small drawing of it, to scale: the orange part is what cuts, the
-grey part is the shank the collet holds. An end mill shows a flat bottom, a ball nose a round
+gray part is the shank the collet holds. An end mill shows a flat bottom, a ball nose a round
 one, a V-bit its point. Point at the drawing to see it bigger with its flute length and
 shank. Dashed lines are sizes the Bit Library has not been given yet; **Edit…** sets them.
 
@@ -42,9 +42,9 @@ Library keeps them. Change the job's units in [Job Setup](help:job_setup).
 Reordering the toolpath list (a drag, Move Up or Down, Group), or undoing or redoing that,
 leaves each toolpath what it was: a toolpath open in its form stays the one its Calculate
 makes again, notes being written in the Toolpath Summary stay with their toolpath, and
-what the preview has cut keeps each toolpath's colour. A change made in the list (a
+what the preview has cut keeps each toolpath's color. A change made in the list (a
 reorder, group, delete, or a tick showing or hiding a toolpath) while a tool's form is open
-beside it is kept when that form is cancelled: Cancel takes back only what the form did.
+beside it is kept when that form is canceled: Cancel takes back only what the form did.
 
 
 ## The pictures beside the settings
@@ -78,7 +78,7 @@ settings are a few short pages instead of one long list:
 - **Defaults**: the toolpath's name, its saved settings and its default (see below).
 
 A tab with nothing on it for this toolpath is left out, and a tab that would hold only one
-setting is folded into its neighbour, under its own heading, so you never open a tab for one
+setting is folded into its neighbor, under its own heading, so you never open a tab for one
 thing: **Where** goes onto the toolpath's own tab (Drill Bank's Vector Selector is on its
 **Drill Bank** tab), **Finishing** onto **Movement**, **Movement** onto the toolpath's own tab,
 and an own tab of one setting onto **Bit & Depth**. A **Bit & Depth** holding only the bit goes
@@ -247,9 +247,9 @@ stays with the piece it is on.
 
 When you save toolpaths, the post processor writes them as G-code for your machine. A post
 with arcs (the PowerWhittle GRBL Arcs, Mach3 Arcs and FluidNC ATC Arcs posts) turns runs of
-short lines that follow a curve into single G2 (clockwise) and G3 (anticlockwise) arc
+short lines that follow a curve into single G2 (clockwise) and G3 (counterclockwise) arc
 moves, so the file is smaller and the machine keeps its speed round curves. Each arc's two
-ends are kept the same distance from its centre to well within 0.005 mm, once rounded to
+ends are kept the same distance from its center to well within 0.005 mm, once rounded to
 the places the post prints, inch posts included: controllers such as GRBL stop the job
 (error 33, invalid arc target) when they are not. Pick a post without arcs (GRBL Straight,
 say) only if your controller cannot cut arcs.
@@ -296,7 +296,7 @@ feeds edited in the Materials Library live in tools.json, so they are still save
 materials.json could not be read.
 The Materials Library can stay open while you use the Bit Library: its OK adds only its
 own feeds and materials, so bits added, deleted, changed or renamed there meanwhile stay as
-they are. In its Add Bit picker, Select keeps the picker's changes at once (a catalogue bit
+they are. In its Add Bit picker, Select keeps the picker's changes at once (a catalog bit
 copied into My Bits, say); the library's own feeds still wait for its OK.
 Deleting a whole group in the Bit Library asks first, under the tree, counting its bits,
 those Hide Unset Bits hides, those loaded in the tool changer and the job's toolpaths that
@@ -355,7 +355,7 @@ edge cutting at a time). So you can have rings of loops or rows of loops:
    Rows of loops go back and forth, looping on along the wall from one row to the next
    without lifting, so the bit never cuts straight across uncut wood.
 
-The loops' turn sets climb or conventional, whichever way a row runs: anticlockwise loops
+The loops' turn sets climb or conventional, whichever way a row runs: counterclockwise loops
 cut climb with a spindle turning clockwise. Set it, and the loops' width and step, in
 **Clearing Settings…**. Adaptive needs no Motion choice: it is loops already, following
 the pocket's shape by itself.
@@ -451,7 +451,7 @@ Each move takes as long as the file's feed says (most rotary posts write feeds i
 time, G93), and the turning material keeps to the same point through the job as the
 Progress slider. Previewing one toolpath after others carries on from what those cut. The
 material is cut as small cells and drawn smoothed. How small follows the Performance ◀ ▶
-Detail slider on the Preview tab: in the middle, about a third of a millimetre on a 300 mm by
+Detail slider on the Preview tab: in the middle, about a third of a millimeter on a 300 mm by
 80 mm blank, fine enough to show a finish's passes. If the preview looks striped or stepped,
 move the slider towards Detail and preview again; towards Performance it plays faster. If the job can't be saved for the active machine (a machine
 on standard GRBL has no A axis, say), the preview plays unrolled as before, and Save
@@ -459,7 +459,7 @@ Toolpaths says why.
 
 ## Checks before cutting (the Checks tab)
 
-The **Checks** tab (the **Analyse** tab in the Classic layout), and Save Toolpaths before it
+The **Checks** tab (the **Analyze** tab in the Classic layout), and Save Toolpaths before it
 writes a file, checks the shown toolpaths
 before you cut. Every check is listed by name, with how it came out: passed, ⚠ to read
 and tick, ✖ must fix, or not checked (and why). Press a check's **?** for its own page.
@@ -473,7 +473,7 @@ one. They run in the background with a progress window that says which step they
 and PowerWhittle keeps drawing while they work. Cancel (or Esc) stops them; the tab then says
 nothing has been checked yet, with a Check Again button, and Save Toolpaths and Send to
 Machine wait until the checks have run. Each ⚠ the checks find is ticked to say you have
-read it; Save Toolpaths and Send to Machine wait, greyed, until every one is ticked, and the
+read it; Save Toolpaths and Send to Machine wait, grayed, until every one is ticked, and the
 save then goes on without asking again. While the save asks
 its questions and you name the file, the Save Toolpaths window steps aside so nothing hides
 behind it, and comes back afterwards. They run again only when a toolpath, the job or

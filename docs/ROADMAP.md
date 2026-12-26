@@ -12,7 +12,7 @@ until then, work that does not serve a goal waits.
 2. **A beginner can go from blank sheet to saved G-code** with no known bugs and help on every step.
 3. **The architecture work is finished**, ending with the app struct broken up.
 4. **Every open issue and PR is decided**: fixed, merged, deferred or closed.
-5. **Licence and credits are settled.**
+5. **License and credits are settled.**
 
 ## Timeline to 1 January 2027
 
@@ -50,8 +50,8 @@ Items run in the order listed. The state column is as of the date above.
 | # | Item | State |
 | --- | --- | --- |
 | 1.1 | Turn on "Require merge queue" in the main ruleset | Waiting on Matthew; target 27 Nov |
-| 1.2 | Fix the flaky test: the Russian-options and languages tests race on the shared text catalogue | Not started; 2 to 4 Dec |
-| 1.3 | Add cargo-deny (security advisories and licences) to CI; bump zip and rusqlite | Waiting on Matthew (linter survey); 2 to 5 Dec |
+| 1.2 | Fix the flaky test: the Russian-options and languages tests race on the shared text catalog | Not started; 2 to 4 Dec |
+| 1.3 | Add cargo-deny (security advisories and licenses) to CI; bump zip and rusqlite | Waiting on Matthew (linter survey); 2 to 5 Dec |
 | 1.4 | Decide whether the Mac build must pass before merging | Waiting on Matthew; target 27 Nov |
 
 ### 2. Blank sheet to G-code, for a beginner
@@ -70,10 +70,10 @@ pictures.
 | 2.3c | Tools and bits: a button is a tool, a cutter is a bit (Bit Library, the Bit section on every toolpath form, Bit Number, bit changes, Tool Changer (ATC)); Find Tool still finds the Bit Library by "tool database", "cutter" or "end mill". Lands before 2.4 so the walk-through and help pictures say bit | Done (#707) |
 | 2.3d | Both views at once: a split with a divider to drag (past the edge to show one view) and ⇄ to swap places, plus picture in picture (the other view small in a corner, dragged to any corner, ⇄ to make it the big one) | Done (#705) |
 | 2.3e | Did You Know tips get weights and come up unseen first (which were seen is kept on each computer only); a Canvas tip with Try Canvas comes up more often, not for those already in Canvas | Done (#711) |
-| 2.3f | Toolbars of your own: right-click any tool or group ▸ Add to Toolbar (New Toolbar makes "My Tools"); each shows in every layout (a Ribbon and Canvas tab, a Rail button, a Classic section) or floats over the drawing where you leave it; drag or right-click to reorder, rename, delete. Favourites stay as they are | Done (#720) |
+| 2.3f | Toolbars of your own: right-click any tool or group ▸ Add to Toolbar (New Toolbar makes "My Tools"); each shows in every layout (a Ribbon and Canvas tab, a Rail button, a Classic section) or floats over the drawing where you leave it; drag or right-click to reorder, rename, delete. Favorites stay as they are | Done (#720) |
 | 2.3g | Settings backup before the layout switch: Help ▸ Back Up Settings saves one `.ccbackup` file, and PowerWhittle backs up by itself before updates, layout changes, first-time setup again and library rewrites, plus weekly (keeps 10). Stage 2: Help ▸ Restore Settings and Restore… on Options ▸ Backups open a preview of each part (in the backup against here now) with Skip, Merge or Replace, after a backup of how things were | Done: stage 1 (#721), stage 2 restore with preview |
 | 2.3h | One button per shape: Draw Rectangle (Corner or Center) and Draw Circle (Center or Edge) each have one button, with **Draw from** at the top of the form picking the way and the button opening the way picked last. A setting gives each way its own button again | PR open |
-| 2.3i | Bars you can move: every bar (your toolbars, the Canvas palette) gets a grip of dots, no words. Drag it to move a floating bar; right-click for Snap to Top/Bottom/Left/Right, Float, Lock Position, Turn, Detach/Attach to Header. Snapped bars push the drawing over or lie over it (a setting); new toolbars float (a setting). Then Favourites becomes the first toolbar (renamable, never deleted) with Add to each bar on every right-click, and a Customize Toolbars window. An empty Favourites bar is not shown until its first tool | Done (#784, #786, #787, #788; empty bar hidden: this PR) |
+| 2.3i | Bars you can move: every bar (your toolbars, the Canvas palette) gets a grip of dots, no words. Drag it to move a floating bar; right-click for Snap to Top/Bottom/Left/Right, Float, Lock Position, Turn, Detach/Attach to Header. Snapped bars push the drawing over or lie over it (a setting); new toolbars float (a setting). Then Favorites becomes the first toolbar (renamable, never deleted) with Add to each bar on every right-click, and a Customize Toolbars window. An empty Favorites bar is not shown until its first tool | Done (#784, #786, #787, #788; empty bar hidden: this PR) |
 | 2.3j | Announcements: a window at the first start of each day an announcement is meant for (in place of that start's tip), with Don't show this again per note and a switch in Settings; Help ▸ Announcements rereads them. Bundled ones ship in Fluent with a release (first: the PowerWhittle heads-up); hand-written notes with a date or range go in `announcements.md` on main and are read from GitHub at start | In review |
 | 2.3k | Choose what rotary toolpaths cut: Material, Model, Selected Vector(s) or Selected Level on every rotary toolpath (Lathe by its span along the part), the vectors remembered so changing them marks it out of date; renaming a level keeps its toolpaths on it; nothing to cut in the limit makes an empty toolpath with a red note, never a refusal. Matthew brought it into 1.0 on 2026-11-26 | Picker done (#731); the rest PR open |
 | 2.3l | Canvas gets two bars at once: a Modeling bar (Design then Model groups) on the left and a Toolpaths bar on the right, each movable like any bar and hideable in Options; the header's Design, Model and Toolpaths tabs go. Bars grow to fit what they hold (the palette had stayed squeezed after the Model tab). View G-code and Machine Files join Save for the Machine in every layout | PR open, for 0.7.8 |
@@ -114,7 +114,7 @@ is merged or closed.
 | 4.7 | Pig Latin test pack (Igpay Atinlay), made from English by the Language packs workflow, so text still in the code shows in plain English | Done (PR #709) |
 | 4.8 | All on-screen text into Fluent (~3,000 strings: tool forms, app, other parts, help tours), with a CI check that warns on new hard-coded text | Building: tool forms and the warn-only check (PR #710); tooltips, status line and the job's right-click menus (PR #713); window hints and buttons (PR #715); machine, tool database and bug report windows (PR #732); tools' messages when they cannot run; help tours next; target 10 Dec |
 
-### 5. Licence and credits settled
+### 5. License and credits settled
 
 **Done when** LICENSE, About, README and the landing page all say the same thing, and the
 credits list is generated and checked by CI.
@@ -122,7 +122,7 @@ credits list is generated and checked by CI.
 | # | Item | State |
 | --- | --- | --- |
 | 5.1 | PolyForm Strict plus the any-use grant, generated credits folder, Help ▸ Credits window | Done (#684) |
-| 5.2 | Move off the one MPL dependency (usvg 0.37 to 0.45); add missing licence fields on two rotary crates | Not started (with 1.3); 2 to 5 Dec |
+| 5.2 | Move off the one MPL dependency (usvg 0.37 to 0.45); add missing license fields on two rotary crates | Not started (with 1.3); 2 to 5 Dec |
 | 5.3 | Update README, About text and landing page to the new terms and name | Not started; 12 to 16 Dec, after 5.4 |
 | 5.4 | Rename the app to PowerWhittle: Matthew decided on 2026-11-26 that 1.0 launches under that name. App, settings folder, `.pwjob`, updater and repo done in 0.7.10; docs, `POWERWHITTLE_` variables (old names still read) and help this PR; crate names next (own PR); LICENSE heading waiting on Matthew | In progress; 1 to 3 Dec |
 | 5.5 | PowerWhittle logo on the start page: an orange P and a teal W with the router bit between them, in the PowerWhittle logo's hexagon (the app icon has no letters and stays) | In review |
@@ -131,11 +131,11 @@ credits list is generated and checked by CI.
 
 - **Clean repo** for PowerWhittle. When it happens is still open; the name itself changes at 1.0 (row 5.4).
 - **Paid subscription add-ons** with online activation and a grace period.
-- **Online catalogue** (#597 to #603) and gadget network access (#587).
+- **Online catalog** (#597 to #603) and gadget network access (#587).
 - **Auto Toolpath** (#595).
 - **Rotary:** the true XYZA speed work.
 - **Rotary:** a rotary toolpath that follows an open vector wrapped round the part (drive curve).
 - **Cut list optimizer** stays a separate program.
 
-Moving add-ons to the Power-Whittle organisation can happen any time, because it changes no
+Moving add-ons to the Power-Whittle organization can happen any time, because it changes no
 app code.

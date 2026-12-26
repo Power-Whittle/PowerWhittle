@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-26
 see-also: drilling_toolpath, keyhole_toolpath
 ---
 

@@ -1,5 +1,5 @@
 //! The layers an imported drawing brings: each of the file's layers made in the job with its
-//! name, colour and whether it is shown, so the job's layer list matches the program that
+//! name, color and whether it is shown, so the job's layer list matches the program that
 //! made the file. Shared by the importers that read layers (DXF, SVG).
 
 use crate::ChangeBuilder;
@@ -9,14 +9,14 @@ use crate::document::LayerId;
 #[derive(Clone, Debug, PartialEq)]
 pub struct FileLayer {
     pub name: String,
-    /// The colour its vectors are drawn in; none for the usual vector colour.
+    /// The color its vectors are drawn in; none for the usual vector color.
     pub colour: Option<[u8; 3]>,
     /// Shown; a layer the file hides comes in hidden.
     pub visible: bool,
 }
 
 impl FileLayer {
-    /// A shown layer in the usual colour.
+    /// A shown layer in the usual color.
     pub fn named(name: &str) -> Self {
         Self {
             name: name.to_owned(),
@@ -84,7 +84,7 @@ impl ImportLayers {
     }
 
     /// The job layer the file's layer `name` became, and whether it is shown; made, shown
-    /// and in the usual colour, if the file's own list of layers lacked it.
+    /// and in the usual color, if the file's own list of layers lacked it.
     pub fn of(&mut self, c: &mut ChangeBuilder, name: &str) -> (LayerId, bool) {
         self.find(name)
             .unwrap_or_else(|| self.add(c, &FileLayer::named(name)))

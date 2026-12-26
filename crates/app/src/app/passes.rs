@@ -46,7 +46,7 @@ pub(super) fn edit_passes(ui: &mut egui::Ui, params: &mut Value, units: Units, e
     if changed {
         // so a deeper cut later goes on below them at the pass depth
         tool.passes_for = if tool.passes.is_empty() { 0.0 } else { depth };
-        params["tool"] = serde_json::to_value(&tool).expect("a tool serialises");
+        params["tool"] = serde_json::to_value(&tool).expect("a tool serializes");
     }
     changed
 }
@@ -93,7 +93,7 @@ fn neighbours(above: &[f64], i: usize, depth: f64) -> (f64, f64) {
     (over, under)
 }
 
-/// Where pass `i` of `above`, dragged to `to`, stops: between its neighbours, leaving no gap
+/// Where pass `i` of `above`, dragged to `to`, stops: between its neighbors, leaving no gap
 /// deeper than `most`.
 pub(super) fn dragged_to(above: &[f64], i: usize, to: f64, depth: f64, most: f64) -> f64 {
     let (over, under) = neighbours(above, i, depth);

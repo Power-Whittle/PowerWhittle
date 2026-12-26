@@ -56,7 +56,7 @@ is official, and:
 A **module** brings tools of its own that work just like PowerWhittle's. Once it's
 installed, close PowerWhittle and open it again: each of its tools is then in its tool group
 with the others, in every layout, with its own icon, tooltip, settings form, measurement
-pictures and help page. **Find Tool** finds it, you can add it to your favourites, and its tips
+pictures and help page. **Find Tool** finds it, you can add it to your favorites, and its tips
 join the others in **Help ▸ Did You Know?**. Nothing about it says it came from a module.
 
 A module may draw its icons for an [icon theme](help:icons) too, such as the 3D icons; one
@@ -112,9 +112,9 @@ pack doesn't appear in My Gadgets. Pick it in **Edit ▸ Options ▸ Language** 
   in My Gadgets, where clicking it opens Add-ons.
   It always comes after every other group, so no button you know moves for it.
   - **Classic**: on the Design page, under the sub-tabs. If the page shows only your
-    favourites, right-click the **Design** side tab and pick **Show All Tools** first.
-  - **Rail**: the last button in the column of group icons, after **★** Favourites.
-  - **Ribbon**: a **Gadgets** tab, after Favourites.
+    favorites, right-click the **Design** side tab and pick **Show All Tools** first.
+  - **Rail**: the last button in the column of group icons, after **★** Favorites.
+  - **Ribbon**: a **Gadgets** tab, after Favorites.
 
   A gadget that comes without a picture of its own shows the first letters of its name on
   its button instead (**CL** for Cut List Optimizer). Rest the pointer on it to see the
@@ -170,7 +170,7 @@ Open **Add-ons…** again: an add-on with a newer release shows an **Update** bu
 add-on leaves My Gadgets at once; a removed gadget leaves the menu when PowerWhittle restarts.
 
 When one of PowerWhittle's own add-ons moves to a new home on GitHub (they moved to the
-Power-Whittle organisation, then took PowerWhittle names), you don't need to do anything.
+Power-Whittle organization, then took PowerWhittle names), you don't need to do anything.
 PowerWhittle knows every address and looks at the newest first, falling back to an old
 address while the new one is still empty. Your copy keeps updating, and its next update
 quietly records the new address. You never need to remove it and install it again.

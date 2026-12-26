@@ -51,12 +51,12 @@ pub enum Style {
     /// moves, for hard woods and light machines
     #[schemars(title = "Light passes")]
     LightPasses,
-    /// One ring round the floor each pass on the way down, the centre lines once in the last
+    /// One ring round the floor each pass on the way down, the center lines once in the last
     /// pass; the bit stays down in each shape
     #[default]
     #[schemars(title = "Stay down")]
     StayDown,
-    /// As Stay down, but each stretch of centre line is cut once, lifting between them: the
+    /// As Stay down, but each stretch of center line is cut once, lifting between them: the
     /// fewest moves
     #[schemars(title = "Lift between cuts")]
     Lift,
@@ -67,7 +67,7 @@ fn light_passes() -> Style {
     Style::LightPasses
 }
 
-/// The order Stay down carves the centre lines in.
+/// The order Stay down carves the center lines in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Order {
@@ -81,7 +81,7 @@ pub enum Order {
     ShortestPath,
 }
 
-/// Which end of each stretch of centre line Lift between cuts starts at.
+/// Which end of each stretch of center line Lift between cuts starts at.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Direction {
@@ -146,7 +146,7 @@ pub struct Params {
         )
     )]
     pub style: Style,
-    /// The order the centre lines are carved in
+    /// The order the center lines are carved in
     #[serde(default)]
     #[schemars(extend(
         "x-group" = "Carving Style",
@@ -155,7 +155,7 @@ pub struct Params {
         "x-show-when" = {"style": "stay_down", "place": ["fill", "inside", "outside"]}
     ))]
     pub order: Order,
-    /// Which end of each stretch of centre line the bit starts at
+    /// Which end of each stretch of center line the bit starts at
     #[serde(default)]
     #[schemars(extend(
         "x-group" = "Carving Style",
@@ -193,7 +193,7 @@ pub struct Params {
     #[serde(default)]
     pub use_vector_selection_order: bool,
     /// How the bit goes down into each shape (straight down, a zig-zag or a ramp along the
-    /// groove's own centre line, never below the depth its width sets; no helix), set in
+    /// groove's own center line, never below the depth its width sets; no helix), set in
     /// the Entry window. Unset on toolpaths made before entry modes: straight down
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(skip)]
@@ -294,7 +294,7 @@ impl Command for VcarveEngraveToolpath {
                         ..Default::default()
                     };
                     toolpath.params["rest"] =
-                        serde_json::to_value(&rest).expect("rest settings serialise");
+                        serde_json::to_value(&rest).expect("rest settings serialize");
                     let params = toolpath.params.clone();
                     powerwhittle_core::rest::apply(&doc.job, &mut toolpath, &params)?;
                 }
@@ -603,12 +603,12 @@ fn shapes(paths: &[Path]) -> Vec<Vec<Path>> {
         .collect()
 }
 
-/// How closely the shapes' edges are followed to find their centre lines, mm: the crease
+/// How closely the shapes' edges are followed to find their center lines, mm: the crease
 /// is within about this of the true middle, and runs to within about this of each corner.
 const CENTRE_SPACING: f64 = 0.05;
 
 /// The carving of all `paths` together, a pass depth at a time. In each pass the tip runs
-/// along the shapes' centre lines, as deep as puts its cone's sides on both edges (no deeper
+/// along the shapes' center lines, as deep as puts its cone's sides on both edges (no deeper
 /// than the pass), so a stroke narrower than the bit is carved in one run down its middle,
 /// to a crease, right into its corners. Where the shape is wider than the cone reaches (or
 /// than the flat depth allows), the pass's flat floor is cut with rings a stepover apart.
@@ -627,7 +627,7 @@ fn carve_together(
         vec![]
     };
     let tool = &p.tool;
-    // how far the cone reaches sideways for each millimetre down
+    // how far the cone reaches sideways for each millimeter down
     let spread = (tool.angle.to_radians() / 2.0).tan();
     // further in than this the cone cannot reach the edges, so the bottom is cut flat
     let mut reach = match p.flat_depth {
@@ -665,7 +665,7 @@ fn carve_together(
         .unwrap_or(Point::ZERO);
     let mut moves = vec![];
     // the progress bar moves on as each piece is carved, by how many points it has: the
-    // centre lines of a big piece take longer to find than a small one's
+    // center lines of a big piece take longer to find than a small one's
     let size = |piece: &[Path]| {
         piece
             .iter()
@@ -704,13 +704,13 @@ fn carve_together(
         moves.extend(run_moves(&runs, safe, link, enter));
         powerwhittle_core::progress::report_steps(carved, total);
     }
-    // the centre lines are found from points along the edges, so they wobble by a few
-    // thousandths of a millimetre: cut straight past what is that close to the line
+    // the center lines are found from points along the edges, so they wobble by a few
+    // thousandths of a millimeter: cut straight past what is that close to the line
     powerwhittle_core::simplify::simplify(&moves, SMOOTH)
 }
 
 /// How far, mm, a cut may pass a point of the carving rather than going through it: the
-/// centre lines' wobble, far below what a router cuts to.
+/// center lines' wobble, far below what a router cuts to.
 const SMOOTH: f64 = 0.01;
 
 /// A few points round `piece`'s outlines, to find which piece is nearest quickly.
@@ -724,7 +724,7 @@ fn marks(piece: &[Path]) -> Vec<Point> {
 /// How one toolpath carves each piece of its shapes.
 struct Carving<'a> {
     p: &'a Params,
-    /// How far the cone reaches sideways for each millimetre down.
+    /// How far the cone reaches sideways for each millimeter down.
     spread: f64,
     /// Further in from the edges than this the bottom is cut flat.
     reach: f64,
@@ -739,9 +739,9 @@ impl Carving<'_> {
         -(self.p.start_depth + r.min(self.reach) / self.spread)
     }
 
-    /// The cuts carving `piece` (whose centre lines are `lines`), pass after pass, starting
-    /// nearest `from`. Light passes carve the centre lines and clear the floor in every pass;
-    /// the other styles cut one ring round each floor on the way down and carve the centre
+    /// The cuts carving `piece` (whose center lines are `lines`), pass after pass, starting
+    /// nearest `from`. Light passes carve the center lines and clear the floor in every pass;
+    /// the other styles cut one ring round each floor on the way down and carve the center
     /// lines once, in the last pass, in the style's order.
     fn runs(&self, piece: &[Path], lines: &[medial::CentreLine], mut from: Point) -> Vec<Run> {
         let (p, tool, spread) = (self.p, &self.p.tool, self.spread);
@@ -772,7 +772,7 @@ impl Carving<'_> {
             let finishing = (level - last_level).abs() < 1e-9;
             let wanted = |r: f64| r <= self.cleared;
             let mut runs = if light {
-                // the centre lines, where they are deeper than the last pass, down to this one
+                // the center lines, where they are deeper than the last pass, down to this one
                 nearest_first(
                     centre_runs(
                         lines,
@@ -784,7 +784,7 @@ impl Carving<'_> {
                     from,
                 )
             } else if finishing {
-                // the centre lines all the way from the surface, once
+                // the center lines all the way from the surface, once
                 let depth = |r: f64| self.depth_at(r).max(level);
                 match (p.style, p.order) {
                     (Style::Lift, _) => tour::stretches(
@@ -814,7 +814,7 @@ impl Carving<'_> {
             }
             // the floor: where this pass is too deep for the cone to reach the edges
             let floor_reach = ((-level - p.start_depth) * spread).min(self.reach);
-            // (none where only the centre line itself is that far from the edges)
+            // (none where only the center line itself is that far from the edges)
             if floor_reach > 1e-6 && floor_reach < widest_shape - CENTRE_SPACING {
                 let floor = polygon::offset_regions(piece, -floor_reach, Corners::Round);
                 // a pass on the way down only has to leave ridges low enough for the next
@@ -842,7 +842,7 @@ impl Carving<'_> {
                     nearest_first(rings, from)
                 };
                 if !light && !finishing {
-                    // the ring first, then the last pass's centre lines from where it ends
+                    // the ring first, then the last pass's center lines from where it ends
                     runs.splice(0..0, rings);
                 } else {
                     runs.extend(rings);
@@ -939,7 +939,7 @@ fn flattened(points: &[DVec3], level: f64) -> Vec<DVec3> {
 /// more than `within` in, each started nearest `starts`.
 fn floor_rings(floor: &[Path], step: f64, within: f64, level: f64, starts: &[Point]) -> Vec<Run> {
     let mut sets = vec![(0.0, floor.to_vec())];
-    // the centre line runs down the middle of each: no ring where one vanishes
+    // the center line runs down the middle of each: no ring where one vanishes
     if !floor.is_empty() && step > 0.0 {
         sets.extend(stepped_in(floor, step));
     }
@@ -958,7 +958,7 @@ fn floor_rings(floor: &[Path], step: f64, within: f64, level: f64, starts: &[Poi
 
 /// Where `p` carves `paths` at the surface: the areas a beginner should see shaded before
 /// calculating. Fill carves the closed shapes (every other band of loops nested one in
-/// another, a loop there twice cancelling out); Inside and Outside the band the groove's
+/// another, a loop there twice canceling out); Inside and Outside the band the groove's
 /// width beside the edge; On the Line the groove along the lines, open ones too.
 pub fn carved_area(paths: &[Path], p: &Params) -> Vec<Path> {
     let half_width = p.depth * (p.tool.angle.to_radians() / 2.0).tan();
@@ -1210,7 +1210,7 @@ fn entered(
 
 /// Down into a closed ring (`line`, its start repeated at the end, `at` how far along each
 /// point is) from `top`, going round it backwards from where the slope reaches `top` so
-/// as to arrive at its start as deep as the ring is there, `slope` down for each millimetre
+/// as to arrive at its start as deep as the ring is there, `slope` down for each millimeter
 /// along, never below the ring.
 fn round_down(line: &[DVec3], at: &[f64], top: f64, slope: f64) -> Vec<Move> {
     let start = line[0];

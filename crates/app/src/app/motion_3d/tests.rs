@@ -42,7 +42,7 @@ fn each_pass_is_judged_once() {
     motion.judge(&frame(1, 10.1, 0.016));
     // the same pass again, though the view has settled by now
     motion.judge(&frame(1, 20.0, 0.016));
-    assert!(motion.detail().1, "the first judgement stands");
+    assert!(motion.detail().1, "the first judgment stands");
 }
 
 #[test]

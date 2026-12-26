@@ -30,7 +30,7 @@
 use crate::material_class::MaterialClass;
 use serde::{Deserialize, Serialize};
 
-/// Millimetres in a foot, for surface speeds in feet per minute.
+/// Millimeters in a foot, for surface speeds in feet per minute.
 const MM_PER_FOOT: f64 = 304.8;
 
 /// The smallest stepover share chip thinning is worked out for: below it the feed would

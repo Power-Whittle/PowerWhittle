@@ -5,7 +5,7 @@ Kept for reference. This was the roadmap at version 0.4.2. The current plan is `
 Where Cut Craft stands against the reference program, what is still to do, and what is causing trouble.
 Updated **2026-11-01**, at version **0.4.2** (tag `v0.4.2`, commit `ec83b2b`).
 
-Behaviour comes from the clean-room spec (`re/SPEC.md`: the maker's public documentation and
+Behavior comes from the clean-room spec (`re/SPEC.md`: the maker's public documentation and
 hands-on use of the trial). The tool-by-tool list is
 `docs/tool-inventory.md`. How commands are built is
 `docs/superpowers/specs/2026-10-23-command-architecture-design.md`. The training-course
@@ -22,7 +22,7 @@ Sizes: **S** a day or less, **M** a few days, **L** a week or more.
 | Course capabilities (`docs/courses.md`) | 139: 135 yes, 0 partly, 0 no, 4 out of scope |
 | Menu items that say "not implemented yet" | 10 (section 4) |
 | `ponytail:` stand-ins in the code | 171 (`grep -rn "ponytail:" crates`) |
-| Guessed behaviour in `re/SPEC.md` | 58 `[inf]`, 14 `[unk]` |
+| Guessed behavior in `re/SPEC.md` | 58 `[inf]`, 14 `[unk]` |
 | Pushes | `main` pushed to GitHub and Gitea when Matthew asks (the 2026-11-04 pause was lifted on 2026-11-01). |
 
 ## 2. Done
@@ -32,7 +32,7 @@ Phases A to F of the 2026-10-24 plan are done, and most of G. In short:
 | Area | What works |
 |---|---|
 | Foundation | Command crates (params in, change out), generated forms, undo, layers, sheets, double-sided and rotary jobs, levels, groups, document variables, packed job files, atomic saves and crash recovery, Options kept between runs, mm / inch switch. |
-| Design (2D) | Every drawing tool, text (TrueType and single-line, text in a box with stretch, text on a curve, text on an arc, spelling, kerning and line spacing by clicking), node editing, transform handles, trim, fillets, join / close, offsets, booleans, copies, nesting (true shape), trace bitmap (black and white, colour, area), guides, snapping, dimensions, measure, validator, keep-out zones. |
+| Design (2D) | Every drawing tool, text (TrueType and single-line, text in a box with stretch, text on a curve, text on an arc, spelling, kerning and line spacing by clicking), node editing, transform handles, trim, fillets, join / close, offsets, booleans, copies, nesting (true shape), trace bitmap (black and white, color, area), guides, snapping, dimensions, measure, validator, keep-out zones. |
 | Models (3D) | Create Shape (all profiles, custom, limit, scale, total height, mitred corners, blend to inner vectors, E to edit), extrude and weave, two-rail sweep, turn and spin, sculpting, distort, texture areas, offset, emboss, slice, split, draft, replace below, bake, levels with clipping and mirroring, STL / OBJ import with orientation and re-import, segment 3D model (tree, face up), 3D clipart, the 3D view editing with handles, a solid model view. |
 | Toolpaths | Every strategy in `re/SPEC.md`, rest machining, tabs / ramps / leads, clearance tools, project onto 3D model, animated preview, tiling, templates, groups, merging, plate production. Grid kernels run across the cores and on the GPU. |
 | Machines and output | Tool database (`.vtdb` and Fusion 360 import, cutting data per material, tool changer slots), machine configuration, post-processor management, Cut Craft's own GRBL / FluidNC / Mach3 posts, machine limits, toolpath summary, job sheets. |
@@ -55,7 +55,7 @@ Things that exist but do not behave as they should.
 
 ## 4. Missing: still to build
 
-### Menu items greyed in Cut Craft
+### Menu items grayed in Cut Craft
 
 | Item | Note | Size |
 |---|---|---|
@@ -74,7 +74,7 @@ Things that exist but do not behave as they should.
 |---|---|---|
 | Draw Text, text on an arc | the red (rotate), blue (radius) and white (move) handles; kerning clicks on arched text | M |
 | Draw Text | TrueType kerning (`kern` / `GPOS` tables); line spacing is a guess | M |
-| Trace Bitmap | colour swatches with tick boxes in the form (colours are picked on the picture or by number) | S |
+| Trace Bitmap | color swatches with tick boxes in the form (colors are picked on the picture or by number) | S |
 | Segment 3D Model | the plane placed with handles in the 3D view; merging segments by drag and drop; undercuts painted pink (they are listed); Import Options (backface caps, resize material, boundary vectors) | L |
 | Sketch Carving | the Selected Level boundary | S |
 | Create Shape | its own live 3D handles (the 3D view's height handles work on it) | M |
@@ -91,11 +91,11 @@ has the checklists.
 
 - 2026-11-01: text on an arc and its green handles; Text in a Box stretch; Sketch Carving's
   green areas; Create Shape's mitred corners, blend to inner vectors and E to edit; Trace
-  Bitmap's area box and colour clicks; the segment tree and face-up list; the solid model
+  Bitmap's area box and color clicks; the segment tree and face-up list; the solid model
   view and the steep-side spike fix (on a real relief); Draw Material Block in 3D.
 - Earlier batches are in `docs/hand-test-3d.md` and `docs/tool-inventory.md`.
 
-## 6. Guessed behaviour
+## 6. Guessed behavior
 
 Marked `[inf]` / `[unk]` in `re/SPEC.md`; each needs a black-box comparison with the reference program
 under Wine before it can be called exact.

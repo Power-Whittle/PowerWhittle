@@ -36,7 +36,7 @@ down; **Climb** and **Conventional** cut every pass the same way, lifting back t
 ## Bit held
 
 - **Over the axis** (the usual): the bit points straight at the turning axis, and its tip cuts.
-- **Off centre**: the bit is held **Offset** to one side of the axis, so the side of the ball
+- **Off center**: the bit is held **Offset** to one side of the axis, so the side of the ball
   cuts rather than its slow-turning tip. That is a cleaner finish, and walls that face sideways
   are reached. **One side** holds it there for the whole finish; **Both sides** goes over the
   whole part from one side, then again from the other, for walls facing either way, in twice
@@ -48,7 +48,7 @@ down; **Climb** and **Conventional** cut every pass the same way, lifting back t
   machine can't tilt the bit, so the part is turned to face it instead, never more than 60°
   from straight under the bit, so the collet nut stays clear of the part.
 
-An off-centre or surface-following finish needs a post that moves the bit across the axis:
+An off-center or surface-following finish needs a post that moves the bit across the axis:
 the Rotary A posts do.
 
 ## It cuts only what is left
@@ -79,7 +79,7 @@ goes over the whole blank, as if nothing were above it.
   it.
 - **Registration mark**: a small notch at A=0 just past End, so the part can be put back
   exactly as it was if a job has to be started again.
-- **Cut support**: cut away the centre stock Job Setup leaves along the axis, down to the
+- **Cut support**: cut away the center stock Job Setup leaves along the axis, down to the
   model: for the last toolpath, once everything else is cut.
 
 ## What it keeps clear of

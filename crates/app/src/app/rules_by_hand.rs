@@ -1,6 +1,6 @@
 //! Constraints put on by hand: the 2D view's right-click Constraints submenu and its
 //! Constraints drop-down. Both list the rules for the selected shapes; one that would clash
-//! is greyed with the reason (first come, first stay: it is never added). With two shapes,
+//! is grayed with the reason (first come, first stay: it is never added). With two shapes,
 //! the one picked last stays still (drawn magenta) and the other moves; Choose in the
 //! drop-down picks another to stay still, as in a tool's form.
 
@@ -121,7 +121,7 @@ impl CutCraftApp {
         rule_of(id).is_some_and(|c| can_add(&self.doc, &c).is_ok())
     }
 
-    /// Why a rule's menu item is greyed: its clash, or what to select first.
+    /// Why a rule's menu item is grayed: its clash, or what to select first.
     pub(super) fn rule_why(&self, id: &str) -> String {
         if id == gui::CHOOSE_RULE_REFERENCE {
             return tr!("rules-select-two");
@@ -242,7 +242,7 @@ pub(crate) fn rule_menu_names() -> Vec<MenuItem> {
 }
 
 fn rule_action(c: &Constraint) -> String {
-    let json = serde_json::to_string(c).expect("a constraint serialises");
+    let json = serde_json::to_string(c).expect("a constraint serializes");
     format!("{}{json}", gui::CONSTRAIN)
 }
 

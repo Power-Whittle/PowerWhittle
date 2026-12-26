@@ -11,7 +11,7 @@ see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath,
 
 2. The window opens wide enough to show the bit list beside the whole bit drawing, and the list runs down to the material row. A question (before deleting a group, say) shows under the list while it waits for your answer.
 
-   **My Bits** are the bits you own; a maker's catalogue you bring in from their bit library file with **Import Bits** shows below them under **Catalogues**, for copying from. A new Bit Library has none yet. Click a bit to see its drawing and settings, or add your own. Every toolpath's **Select…** picks from My Bits, and brings that bit's feeds, speeds and depth per pass with it. A laser toolpath's **Select…** lists only lasers, and every other toolpath's lists only bits.
+   **My Bits** are the bits you own; a maker's catalog you bring in from their bit library file with **Import Bits** shows below them under **Catalogs**, for copying from. A new Bit Library has none yet. Click a bit to see its drawing and settings, or add your own. Every toolpath's **Select…** picks from My Bits, and brings that bit's feeds, speeds and depth per pass with it. A laser toolpath's **Select…** lists only lasers, and every other toolpath's lists only bits.
 
    ![Step 2](pictures/tool_database/step-2.png)
 
@@ -20,8 +20,8 @@ see-also: feeds_and_speeds, first_time_setup, pocket_toolpath, profile_toolpath,
 Each bit's stepover and depth per pass decide how fast it cuts: see [what stepover is](help:stepover). They are the most the bit can take: a toolpath's form can step over less and cut shallower passes in **Edit Passes…**, never more.
 
 Each bit reads in its own **Units**, whatever the job's: inch bits such as the **1/4 in End
-Mill** in inches, metric bits in millimetres. A bit you add in an inch job starts as a 1/4 in
-bit in inches; in a millimetre job, a 6 mm bit. Change **Units** to read a bit the other way:
+Mill** in inches, metric bits in millimeters. A bit you add in an inch job starts as a 1/4 in
+bit in inches; in a millimeter job, a 6 mm bit. Change **Units** to read a bit the other way:
 the bit stays the same size.
 
 ## Chip Load
@@ -56,7 +56,7 @@ out again when you save
 
 ## A maker's feeds and speeds
 
-A bit copied from a maker's catalogue keeps the maker's feeds and speeds. When a toolpath's
+A bit copied from a maker's catalog keeps the maker's feeds and speeds. When a toolpath's
 feed rate, plunge rate or spindle speed ends up more than a tenth away from them, the checks
 before cutting ask you to tick it, so a typing slip is not cut
 ([Feeds and speeds as the maker gives](help:check_makers_figures)).

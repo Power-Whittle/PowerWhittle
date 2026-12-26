@@ -13,6 +13,6 @@ see-also: draw_star, draw_circle, draw_rectangle
 
    ![Step 2](pictures/draw_polygon/step-2.png)
 
-3. Set the number of **Sides**, then drag from the middle out, or type the centre and radius.
+3. Set the number of **Sides**, then drag from the middle out, or type the center and radius.
 
    ![Step 3](pictures/draw_polygon/step-3.png)

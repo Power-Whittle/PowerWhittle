@@ -1,10 +1,10 @@
-//! A minimised window keeps running with no room at all (Windows reports 0 x 0), and a window
+//! A minimized window keeps running with no room at all (Windows reports 0 x 0), and a window
 //! dragged very short or narrow leaves a view a sliver: every view draws nothing there
 //! instead of crashing (#938, #1134).
 
 use super::*;
 
-/// The sizes a window can be left at: minimised (Windows), dragged flat, dragged thin.
+/// The sizes a window can be left at: minimized (Windows), dragged flat, dragged thin.
 const NO_ROOM: [egui::Vec2; 3] = [vec2(0.0, 0.0), vec2(1280.0, 0.0), vec2(0.0, 800.0)];
 
 /// The job from #1134: 600 x 400 x 20 mm with Smart Snapping on, so the snap grid is drawn.

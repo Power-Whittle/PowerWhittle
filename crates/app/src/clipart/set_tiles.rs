@@ -1,6 +1,6 @@
 //! How set archives look in the Library tab: a category in the folder tree named after its
-//! set, tiles labelled as its manifest says, and the menu items that would change a file
-//! (Delete from Disk) greyed out with the reason, since the archive is never written to.
+//! set, tiles labeled as its manifest says, and the menu items that would change a file
+//! (Delete from Disk) grayed out with the reason, since the archive is never written to.
 
 use super::{Entry, Listing, Picked, archive, name};
 use eframe::egui;
@@ -29,7 +29,7 @@ pub(super) fn folder_name(listing: &Listing, folder: &Path) -> (String, String) 
     }
 }
 
-/// What a tile is labelled: a set archive's model by its label, any other file by its name.
+/// What a tile is labeled: a set archive's model by its label, any other file by its name.
 pub(super) fn label(entry: &Entry) -> String {
     entry
         .set
@@ -59,7 +59,7 @@ pub(super) fn archive_of(files: &[PathBuf]) -> Option<PathBuf> {
         .find_map(|f| archive::split(f).map(|(zip, _)| zip))
 }
 
-/// Delete from Disk, in a tile's menu: red, or greyed out with the reason when any of the
+/// Delete from Disk, in a tile's menu: red, or grayed out with the reason when any of the
 /// files picked is in a set archive. Whether it was clicked.
 pub(super) fn delete_button(ui: &mut egui::Ui, files: &[PathBuf], words: String) -> bool {
     if let Some(zip) = archive_of(files) {

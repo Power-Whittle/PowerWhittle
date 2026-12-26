@@ -102,7 +102,7 @@ fn a_helix_goes_down_in_circles_of_the_size_asked_at_the_angle_asked() {
 
 #[test]
 fn a_helix_shrinks_to_fit_a_small_pocket_and_never_gets_steeper() {
-    // the room a 1/4" bit's centre has in a 10 mm square pocket
+    // the room a 1/4" bit's center has in a 10 mm square pocket
     let half = 5.0 - BIT / 2.0;
     let edge = rect(-half, -half, half, half);
     let entry = entering(
@@ -124,7 +124,7 @@ fn a_helix_shrinks_to_fit_a_small_pocket_and_never_gets_steeper() {
 
 #[test]
 fn a_helix_with_no_room_falls_back_to_a_zig_zag_along_the_path_and_says_so() {
-    // a slot 7 mm wide for a 1/4" bit: the centre has 0.65 mm side to side
+    // a slot 7 mm wide for a 1/4" bit: the center has 0.65 mm side to side
     let slot = [Point::new(0.0, 0.0), Point::new(40.0, 0.0)];
     let room = Room::inside(vec![rect(0.0, -0.325, 40.0, 0.325)]);
     let entry = entering(mode(EntryMode::Helix), Some(room));
@@ -236,7 +236,7 @@ fn a_ramp_too_long_for_its_path_zig_zags_at_the_same_slope_instead() {
 
 #[test]
 fn with_no_room_at_all_it_plunges_straight_down_and_says_so() {
-    // a hole only just wider than the bit: its centre goes round a 0.2 mm circle
+    // a hole only just wider than the bit: its center goes round a 0.2 mm circle
     let ring: Vec<Point> = (0..24)
         .map(|i| {
             let a = std::f64::consts::TAU * f64::from(i) / 24.0;
@@ -268,7 +268,7 @@ fn each_pass_of_a_profile_enters_again_from_the_depth_above() {
     // an inside profile round a 40 mm square: a helix inside it at each pass
     let square = rect(0.0, 0.0, 40.0, 40.0);
     let entry = Entry {
-        side: 1.0, // the waste is left of an anticlockwise path: inside
+        side: 1.0, // the waste is left of an counterclockwise path: inside
         ..entering(
             mode(EntryMode::Helix),
             Some(Room::inside(vec![square.clone()])),
@@ -290,7 +290,7 @@ fn each_pass_of_a_profile_enters_again_from_the_depth_above() {
 #[test]
 fn an_outside_profile_helixes_outside_the_part() {
     let square = rect(0.0, 0.0, 40.0, 40.0);
-    // anticlockwise round a part: the waste is on the right
+    // counterclockwise round a part: the waste is on the right
     let entry = Entry {
         side: -1.0,
         ..entering(

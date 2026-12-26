@@ -7,14 +7,14 @@ icon: snapping/geometry_snapping_on.png
 # Constraints: shapes that stay joined
 
 A **constraint** is a rule PowerWhittle keeps for you: this line stays level, these two
-circles share a centre, this corner stays where it is. Move or reshape a shape and every
+circles share a center, this corner stays where it is. Move or reshape a shape and every
 rule on it is put right again straight away. Your drawing is still ordinary lines and arcs,
 and nothing is worked out again from a history of steps.
 
 ## Where constraints come from
 
 - **Snaps.** With **Auto Constrain** on (it starts on), a point you draw onto a
-  [snap](help:snapping) is kept there: on an end, a middle, a centre, a quadrant, a
+  [snap](help:snapping) is kept there: on an end, a middle, a center, a quadrant, a
   crossing, a point along a line, or on past a line's end.
 - **Rules you put on.** Horizontal, Vertical, Parallel, Equal, Concentric and Fixed
   (below), from the right-click menu or the **Constraints** ▾ drop-down.
@@ -33,7 +33,7 @@ The rule is put on straight away, and the shape moves to obey it. **Undo** takes
 again in one step.
 
 The **Constraints** ▾ drop-down at the top right of the 2D view, next to **Snaps** ▾, lists
-all six rules for the selection. A greyed one says why when you point at it: what to select
+all six rules for the selection. A grayed one says why when you point at it: what to select
 first, or the rule already there that it would clash with. Its **Choose Which Stays Still…**
 item lets you click the shape that should stay still instead of the one you picked last.
 
@@ -44,15 +44,15 @@ item lets you click the shape that should stay still instead of the one you pick
 
 ## The rules
 
-![Each rule: the shape as it was in grey, as it is kept in blue](pictures/constraint-kinds.svg)
+![Each rule: the shape as it was in gray, as it is kept in blue](pictures/constraint-kinds.svg)
 
 | Rule | What it keeps |
 |---|---|
 | **Horizontal** | A straight line level: one end keeps the other end's height. |
 | **Vertical** | A straight line straight up and down. |
 | **Parallel** | A straight line running the same way as another. It keeps its own length. |
-| **Equal** | Two straight lines the same length, or two circles or arcs the same size. A circle grows or shrinks about its own centre. |
-| **Concentric** | A circle or arc on another's centre. It moves whole to stay there. |
+| **Equal** | Two straight lines the same length, or two circles or arcs the same size. A circle grows or shrinks about its own center. |
+| **Concentric** | A circle or arc on another's center. It moves whole to stay there. |
 | **Fixed** | A point, or a whole shape, held where it is. Drag it and it goes back. |
 
 Each one shows a small mark on the shape: a dash for Horizontal, an upright stroke for

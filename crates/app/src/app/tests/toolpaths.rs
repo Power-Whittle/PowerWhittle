@@ -655,7 +655,7 @@ fn the_cutting_window_sets_how_a_pocket_cuts_and_draws_it() {
         h.frame(vec![]);
     }
     assert!(
-        h.text_at("Pass 1: climb, anticlockwise round the pocket")
+        h.text_at("Pass 1: climb, counterclockwise round the pocket")
             .is_some(),
         "the form says what the choices make"
     );
@@ -1294,7 +1294,7 @@ fn a_laser_reads_as_its_kerf_and_speed_in_the_jobs_units() {
 
 #[test]
 fn the_2d_view_draws_vectors_and_toolpaths_in_the_colours_picked() {
-    // a colour-blind user could not tell vectors from toolpaths: Options ▸ Appearance
+    // a color-blind user could not tell vectors from toolpaths: Options ▸ Appearance
     let mut h = Harness::new();
     h.rectangle(10.0, 10.0, 50.0, 50.0);
     let params = h.opening_settings("profile_toolpath");
@@ -1321,11 +1321,11 @@ fn the_2d_view_draws_vectors_and_toolpaths_in_the_colours_picked() {
     };
     assert!(
         drawn_in(&h, vector) > 0,
-        "the rectangle in the vector colour"
+        "the rectangle in the vector color"
     );
     assert!(
         drawn_in(&h, toolpath) > 0,
-        "its profile in the toolpath colour"
+        "its profile in the toolpath color"
     );
 }
 

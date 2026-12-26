@@ -47,7 +47,7 @@ pub struct Params {
     /// ends
     #[schemars(extend("x-show-when" = {"spacing": "distance"}))]
     pub force_even_spacing: bool,
-    /// Turn each copy to follow the vector, as if the object travelled along it facing +X
+    /// Turn each copy to follow the vector, as if the object traveled along it facing +X
     pub align_to_vector: bool,
     /// Run along each vector from its end instead of its start
     pub reverse_direction: bool,
@@ -304,7 +304,7 @@ mod tests {
         Path::polyline(&[p(0.0, 0.0), p(4.0, 0.0), p(4.0, 2.0), p(0.0, 2.0)], true)
     }
 
-    /// (centre, size) of each copy, rounded to µm; the object and the guide are left out.
+    /// (center, size) of each copy, rounded to µm; the object and the guide are left out.
     fn copies(object: Path, along: Path, params: &Params) -> Vec<((f64, f64), (f64, f64))> {
         let mut doc = document_with(vec![object, along]);
         doc.apply(&CopyAlongVectors::run(&doc, params).unwrap())

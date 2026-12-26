@@ -311,7 +311,7 @@ impl CutCraftApp {
         if !open {
             self.gcode_view = None;
         } else if refresh {
-            // cancelled checks run again with it
+            // canceled checks run again with it
             self.check_again();
             self.view_gcode(form);
         } else if save {

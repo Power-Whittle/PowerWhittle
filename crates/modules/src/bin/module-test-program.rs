@@ -1,7 +1,7 @@
 //! A module's program, as small as one can be: what the module tests run, and an example for
 //! anyone writing a module. It answers `run` with the request on standard input.
 //!
-//! - `frame`: a rectangle around the selected vectors, `gap` millimetres out (5 by default).
+//! - `frame`: a rectangle around the selected vectors, `gap` millimeters out (5 by default).
 //! - `no_key`: refuses unless the module's `api_key` setting is set, as a module that reaches
 //!   a web service would.
 //! - `crash`: fails, saying why on standard error.

@@ -248,7 +248,7 @@ fn scaled_to_fit_the_material_it_stays_where_the_alignment_put_it() {
         (hi - thickness).abs() < 1e-6,
         "top at the material's top: {hi}"
     );
-    // centred across, on the front edge, half way up
+    // centered across, on the front edge, half way up
     let middle = Align {
         across: Some(0.5),
         up: Some(0.0),

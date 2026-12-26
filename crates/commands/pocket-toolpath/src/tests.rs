@@ -471,7 +471,7 @@ fn trochoidal_loops_clear_the_whole_pocket_and_stay_inside_it() {
 
 #[test]
 fn keep_climb_loops_still_turn_anticlockwise_on_the_pass_back() {
-    // how the path bends, move to move, at `z`: positive where it turns anticlockwise
+    // how the path bends, move to move, at `z`: positive where it turns counterclockwise
     let bending = |tp: &Toolpath, z: f64| -> f64 {
         let at: Vec<Point> = tp
             .moves
@@ -509,7 +509,7 @@ fn keep_climb_loops_still_turn_anticlockwise_on_the_pass_back() {
 
 #[test]
 fn both_directions_take_turns_climb_then_conventional() {
-    // twice the area the cuts at `z` go round: positive anticlockwise (climb in a pocket)
+    // twice the area the cuts at `z` go round: positive counterclockwise (climb in a pocket)
     let turning = |tp: &Toolpath, z: f64| -> f64 {
         tp.moves
             .windows(2)
@@ -543,7 +543,7 @@ fn both_directions_take_turns_climb_then_conventional() {
 #[test]
 fn the_loops_turn_their_own_way_whichever_the_cut_direction() {
     use powerwhittle_core::entry::Turn;
-    // twice the area the first pass's loops go round: positive anticlockwise
+    // twice the area the first pass's loops go round: positive counterclockwise
     let turning = |direction, turn| -> f64 {
         let p = Params {
             motion: Motion::Trochoidal,

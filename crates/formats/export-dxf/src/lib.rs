@@ -1,4 +1,4 @@
-//! Export vectors as DXF (R2000, millimetres): line-and-arc paths as polylines with exact
+//! Export vectors as DXF (R2000, millimeters): line-and-arc paths as polylines with exact
 //! bulges, paths with curves as LINE / ARC / SPLINE entities.
 
 use dxf::entities::{Arc, Entity, EntityType, Line, LwPolyline, Spline};

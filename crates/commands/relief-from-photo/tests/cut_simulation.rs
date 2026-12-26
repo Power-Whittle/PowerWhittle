@@ -66,7 +66,7 @@ fn relief(depth: impl Fn(f64, f64) -> f64) -> Document {
         name: "depth map".into(),
         columns: PIXELS,
         rows: PIXELS,
-        // the 8-bit greys an import keeps beside the full-precision tones
+        // the 8-bit grays an import keeps beside the full-precision tones
         grey: tones.iter().map(|t| (t * 255.0).round() as u8).collect(),
         rect: Rect::new(
             Point::new(CORNER, CORNER),
@@ -107,7 +107,7 @@ fn heights(doc: &Document) -> Vec<f64> {
     samples().iter().map(|&p| shape.at(p).unwrap()).collect()
 }
 
-/// The steepest slope (rise over run) between neighbouring samples of `heights`.
+/// The steepest slope (rise over run) between neighboring samples of `heights`.
 fn steepest(heights: &[f64]) -> f64 {
     let at = |x: usize, y: usize| heights[x * SAMPLES + y];
     (0..SAMPLES - 1)
@@ -124,7 +124,7 @@ fn errors(a: &[f64], b: &[f64]) -> (f64, f64) {
     (largest, gaps.iter().sum::<f64>() / gaps.len() as f64)
 }
 
-/// How many different heights `values` hold, to the micrometre.
+/// How many different heights `values` hold, to the micrometer.
 #[expect(clippy::cast_possible_truncation, reason = "heights of a few mm")]
 fn levels(values: &[f64]) -> usize {
     let mut microns: Vec<i64> = values.iter().map(|v| (v * 1000.0).round() as i64).collect();

@@ -173,7 +173,7 @@ pub const TOOLPATH_SUBTABS: &[SubTab] = &[
         groups: &[],
     },
     SubTab {
-        name: "Analyse",
+        name: "Analyze",
         hint: "Check the toolpaths before cutting: what would stop or spoil the cut, what is \
                out of date, and how long each takes",
         groups: &["Reports"],
@@ -609,7 +609,7 @@ impl MenuSystem {
     /// The 3D view's right-click menu: the 2D/3D view menu (help: Right Mouse Click
     /// Menu) headed by the components `under` the click, topmost first and the selected
     /// ticked (a click picks that one, so a buried component can be picked); its vector
-    /// items greyed while no vector is selected, and Component ▸ the chosen component's own
+    /// items grayed while no vector is selected, and Component ▸ the chosen component's own
     /// menu.
     pub fn view_3d_menu(&self, doc: &Document, under: &[EntityId]) -> Vec<MenuItem> {
         let edit = |name: &str| self.edit(name);
@@ -682,7 +682,7 @@ impl MenuSystem {
             .enabled(vectors),
             MenuItem::with_action("Node Edit", "node_edit").enabled(vectors),
             MenuItem::separator(),
-            // Appearance fades a picture's greyscale in the 2D view: Bitmap Properties
+            // Appearance fades a picture's grayscale in the 2D view: Bitmap Properties
             MenuItem::with_action("Appearance", "bitmap_properties")
                 .enabled(!doc.selected_bitmaps.is_empty()),
             component,
@@ -981,7 +981,7 @@ impl MenuItem {
         self.name.is_empty()
     }
 
-    /// Greyed out unless `on`.
+    /// Grayed out unless `on`.
     #[must_use]
     pub fn enabled(self, on: bool) -> Self {
         Self {

@@ -20,8 +20,8 @@ type PlayingTool = (
 
 impl CutCraftApp {
     /// The rotation handles while Orientate 3D Model shows the model in a flat job: red,
-    /// green and blue rings round it turn it about X, Y and Z (the axis colours used
-    /// everywhere), and the grey sphere in its middle about all three. Each ring has arrows
+    /// green and blue rings round it turn it about X, Y and Z (the axis colors used
+    /// everywhere), and the gray sphere in its middle about all three. Each ring has arrows
     /// both ways round where it stands out most, the + way marked (X+ and X−): dragging
     /// along the ring that way turns the model by a positive angle in that ring's box alone.
     /// Before any turn each ring is square to the job's own axis; turned, the Y ring tilts
@@ -218,7 +218,7 @@ impl CutCraftApp {
             .collect()
     }
 
-    /// Behind the 3D view: Options' solid colour, gradient or picture (the gradient when the
+    /// Behind the 3D view: Options' solid color, gradient or picture (the gradient when the
     /// picture cannot be read).
     pub(super) fn paint_background(
         &self,
@@ -270,7 +270,7 @@ impl CutCraftApp {
         };
         let painter = ui.painter_at(area);
         let screen = |p| camera.screen(p);
-        // from the job's millimetres (the axis at y = z = 0 for an X axis) to the wrapped
+        // from the job's millimeters (the axis at y = z = 0 for an X axis) to the wrapped
         // view's: along from the material's start; across and up as they are, the model at
         // its true size inside the stock
         let start = if wrap.along_x {
@@ -636,7 +636,7 @@ impl CutCraftApp {
     }
 
     /// The picked components' outlines over the 3D view's (unwrapped) `surface`, thick and
-    /// in the selection colour, lying on the model, so a picked model looks picked in any
+    /// in the selection color, lying on the model, so a picked model looks picked in any
     /// mode. Traced once per pick and change, then kept.
     pub(super) fn picked_outline_3d(
         &mut self,
@@ -732,7 +732,7 @@ impl CutCraftApp {
                 vec![]
             };
         let stroke = ui.visuals().widgets.noninteractive.fg_stroke;
-        // the vectors in the colour the 2D view draws them in (Options ▸ Appearance, or
+        // the vectors in the color the 2D view draws them in (Options ▸ Appearance, or
         // their layer's own)
         let vector = egui::Stroke::new(
             stroke.width,
@@ -749,7 +749,7 @@ impl CutCraftApp {
                 .map(|run| run.into_iter().map(&screen).collect::<Vec<_>>())
                 .collect::<Vec<_>>()
         };
-        // each vector flat, in one plane, on top of what it outlines, in its layer's colour
+        // each vector flat, in one plane, on top of what it outlines, in its layer's color
         for (points, own) in &vectors {
             let z = view3d::vector_plane(surface, points);
             let line: Vec<_> = points.iter().map(|&p| local(p, z)).collect();
@@ -806,7 +806,7 @@ impl CutCraftApp {
             }
         }
         if shown.origin {
-            // X, Y and Z from the job's origin, a tenth of the job long, in the axis colours
+            // X, Y and Z from the job's origin, a tenth of the job long, in the axis colors
             // used everywhere, each with an arrow head and its letter at the + end, at the
             // height Z zero is: the material's top or the bed under it
             let o = local(

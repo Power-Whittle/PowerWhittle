@@ -8,7 +8,7 @@ fn temp(name: &str) -> PathBuf {
     dir
 }
 
-/// A square pyramid 10 wide and 5 high, its peak at the centre, closed underneath.
+/// A square pyramid 10 wide and 5 high, its peak at the center, closed underneath.
 fn pyramid() -> Vec<[DVec3; 3]> {
     let peak = DVec3::new(5.0, 5.0, 5.0);
     let c = [

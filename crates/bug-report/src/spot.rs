@@ -1,5 +1,5 @@
 //! The exact widget under a right-click, from egui's accessibility tree: its kind and label
-//! and the labelled parts it sits in, innermost first (`Button "Apply" in Window "Job Setup"`).
+//! and the labeled parts it sits in, innermost first (`Button "Apply" in Window "Job Setup"`).
 
 use eframe::egui::{self, accesskit};
 use std::collections::HashMap;
@@ -42,7 +42,7 @@ impl egui::Plugin for Spotter {
     }
 }
 
-/// The smallest labelled widget holding `at`, then each labelled part it is in.
+/// The smallest labeled widget holding `at`, then each labeled part it is in.
 pub fn widget_at(tree: &accesskit::TreeUpdate, at: egui::Pos2) -> Option<String> {
     let (x, y) = (f64::from(at.x), f64::from(at.y));
     // strictly inside: a menu opened by the click has its corner exactly at the pointer

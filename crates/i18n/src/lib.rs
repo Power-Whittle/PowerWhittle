@@ -52,7 +52,7 @@ pub struct Catalogue {
 
 impl std::fmt::Debug for Catalogue {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Catalogue")
+        f.debug_struct("Catalog")
             .field("id", &self.id)
             .field("keys", &self.keys.len())
             .finish_non_exhaustive()
@@ -140,7 +140,7 @@ impl Catalogue {
     }
 
     /// Its words for `key`, or `None` when it has none or they will not write (a `{ $value }`
-    /// not given, or misspelt in a pack), so the caller can use English instead.
+    /// not given, or misspelled in a pack), so the caller can use English instead.
     pub fn format(&self, key: &str, args: Option<&FluentArgs>) -> Option<String> {
         let (text, wrote) = self.write(key, args)?;
         wrote.then_some(text)
@@ -490,7 +490,7 @@ start-whats-new = Neu in v{ $version }
     #[test]
     fn no_english_words_trail_off_in_three_dots() {
         // a label that opens a window, and a line that says work is going on, end in the
-        // one character "…", so neighbouring windows and menus write it the same way; a run
+        // one character "…", so neighboring windows and menus write it the same way; a run
         // of numbers ("1, 2, 4, 8...") may go on in dots
         let mut dotted = Vec::new();
         for (file, text) in ENGLISH {
@@ -784,7 +784,7 @@ start-whats-new = Neu in v{ $version }
             tr!("start-whats-new", version = "Release 1"),
             "What's new in Release 1"
         );
-        // German's words will not write (a misspelt value): English
+        // German's words will not write (a misspelled value): English
         use_language(Some(
             Catalogue::parse(
                 "de",

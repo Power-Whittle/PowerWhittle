@@ -25,7 +25,7 @@ A tool with a long form splits it into tabs across its top, the same on every to
 **Shape** (what it makes: its style, text, pattern and counts), **Size & Place** (how big it
 is and where), **Options** (layers, groups, combining, its switches and its name) and
 **Defaults**. A tab with nothing on it is left out, and a tab that would hold only one
-setting is folded into its neighbour (**Options** onto **Size & Place**). A short form, such
+setting is folded into its neighbor (**Options** onto **Size & Place**). A short form, such
 as Draw Rectangle, stands on one page.
 
 ### Keeping a drawing tool's settings for next time

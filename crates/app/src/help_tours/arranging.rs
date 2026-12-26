@@ -354,7 +354,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre in Material** (under Align Objects).",
+                caption: "On the Design page, press **Center in Material** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_in_material"),
             },
@@ -371,7 +371,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "center_horizontally_in_material",
         steps: &[
             Step {
-                caption: "Centre the selection left to right on the board.",
+                caption: "Center the selection left to right on the board.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     shapes_star(app);
@@ -379,7 +379,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre Horizontally in Material** (under \
+                caption: "On the Design page, press **Center Horizontally in Material** (under \
                           Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_horizontally_in_material"),
@@ -397,7 +397,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "center_vertically_in_material",
         steps: &[
             Step {
-                caption: "Centre the selection front to back on the board.",
+                caption: "Center the selection front to back on the board.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     shapes_star(app);
@@ -405,7 +405,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre Vertically in Material** (under \
+                caption: "On the Design page, press **Center Vertically in Material** (under \
                           Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_vertically_in_material"),
@@ -423,7 +423,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "center",
         steps: &[
             Step {
-                caption: "Centre the selected shapes on each other.",
+                caption: "Center the selected shapes on each other.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     shapes_pair(app);
@@ -431,7 +431,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre** (under Align Objects).",
+                caption: "On the Design page, press **Center** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center"),
             },
@@ -556,7 +556,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre Horizontally** (under Align \
+                caption: "On the Design page, press **Center Horizontally** (under Align \
                           Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_horizontally"),
@@ -582,7 +582,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Design page, press **Centre Vertically** (under Align Objects).",
+                caption: "On the Design page, press **Center Vertically** (under Align Objects).",
                 setup: |app, _| on_design_tab(app, 2),
                 mark: Mark::At("tool:center_vertically"),
             },
@@ -980,7 +980,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "circular_copy",
         steps: &[
             Step {
-                caption: "Make copies spaced round a centre, like the spokes of a wheel. Select the shape.",
+                caption: "Make copies spaced round a center, like the spokes of a wheel. Select the shape.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     shapes_star(app);
@@ -993,7 +993,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:circular_copy"),
             },
             Step {
-                caption: "Set how many copies and the centre, and whether they turn as they go round.",
+                caption: "Set how many copies and the center, and whether they turn as they go round.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "circular_copy");
                 },

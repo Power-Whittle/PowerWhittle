@@ -7,8 +7,8 @@ see-also: rotary_roughing_toolpath, rotary_finishing_toolpath, rotary_locked_ang
 moves along the part and up and down while A turns the material under it: X, Z and A move
 together.
 
-Its Radial, Off centre and Indexed strategies now have toolpaths of their own:
-[Rotary Finishing](help:rotary_finishing_toolpath) (over the axis or off centre) and
+Its Radial, Off center and Indexed strategies now have toolpaths of their own:
+[Rotary Finishing](help:rotary_finishing_toolpath) (over the axis or off center) and
 [Rotary Locked Angles](help:rotary_locked_angles_toolpath). A job saved with one of them opens
 as the new toolpath, with the moves it had, so it cuts the same until you recalculate it.
 Recalculated, it cuts only what the toolpaths above it in the list leave. Sides then details
@@ -58,11 +58,11 @@ When it looks right, [save it for your machine](help:save_toolpaths) through a *
   from one ring to the next.
 - **Strategy**: how the bit goes round the part (see Four ways round, below):
   - **Radial** keeps the bit straight over the turning axis while A turns.
-  - **Off centre** holds the bit to one side of the axis while A turns.
+  - **Off center** holds the bit to one side of the axis while A turns.
   - **Indexed** turns A to each side in turn and holds it still while the bit cuts across.
   - **Sides, then details** clears the bulk from each side with A held still, finishes each
     side, then locks A at a few more angles for the detail the sides could not reach.
-- **Offset** (Off centre): how far to one side of the axis the bit is held. A third to a half
+- **Offset** (Off center): how far to one side of the axis the bit is held. A third to a half
   of the bit's width suits most parts. Positive is the way the part comes up towards the bit
   as A turns back; a negative offset holds it the other side.
 - **Faces** (Indexed, Sides then details): how many sides the part is cut from, evenly round it
@@ -88,10 +88,10 @@ When it looks right, [save it for your machine](help:save_toolpaths) through a *
   renamed level. With nothing to cut in the limit (no closed vectors selected, or no level of
   that name) it is made empty and says in red what to pick: put it right and press Calculate.
 - **Allowance**: material left all the way round for a later pass.
-- **Cut Away the Support**: cuts away the centre stock [Job Setup](help:job_setup) leaves
+- **Cut Away the Support**: cuts away the center stock [Job Setup](help:job_setup) leaves
   along the axis (Holding the Part), down to the model. Tick it only on the last toolpath:
   the ends the part is kept joined at still hold it. Left unticked, every way round cuts round
-  the centre stock and leaves the material whole past the model at a joined end.
+  the center stock and leaves the material whole past the model at a joined end.
 - **Registration mark**: a notch 0.5 mm deep at A=0, a bit's width past the last ring. If a
   job stops part way, turn A until the notch is under the bit and zero A there before starting
   again. It is only cut where there is waste past **End** to cut it in: when the part runs
@@ -102,11 +102,11 @@ When it looks right, [save it for your machine](help:save_toolpaths) through a *
 
 ## Four ways round
 
-![Radial, Off centre and Indexed, seen down the turning axis](pictures/rotary_machining_toolpath/strategies.svg)
+![Radial, Off center and Indexed, seen down the turning axis](pictures/rotary_machining_toolpath/strategies.svg)
 
 - **Radial** is the one to start with: the bit points straight at the axis, so it reaches
   everything a round part shows from outside.
-- **Off centre**: right on the axis, the very tip of a ball nose barely turns, so it rubs more
+- **Off center**: right on the axis, the very tip of a ball nose barely turns, so it rubs more
   than it cuts. Held to one side, the faster side of the ball does the cutting for a cleaner
   finish, and walls that face sideways are reached square on.
 - **Indexed**: A stops at each side and holds still while the bit goes back and forth across
@@ -137,8 +137,8 @@ When it looks right, [save it for your machine](help:save_toolpaths) through a *
 Every way round leaves out the air: a pass that would only cut air beyond the blank (past a
 round blank's edge, or where the model is the blank's own surface) is skipped.
 
-Off centre and Indexed hold the bit away from the axis, so the rotary's
-[centre line](help:rotary_firmware) must be found first: [Rotary set up](help:check_rotary_setup)
+Off center and Indexed hold the bit away from the axis, so the rotary's
+[center line](help:rotary_firmware) must be found first: [Rotary set up](help:check_rotary_setup)
 warns until it is. The preview shows where the tip really cuts, and the file moves your
 machine's own axis across the rotary (Y beside a rotary along X) as well as A. PowerWhittle's
 **Rotary A** posts write it; a post of your own needs `[ACROSS]` in its move lines.
@@ -186,7 +186,7 @@ is cut round as it really is, triangle by triangle, exactly where it sits in spa
 model the 3D view shows. Material Setup's **Model Position in Material** is for flat jobs and
 does not move it; where the material reaches further out than the model, it is cut down to the
 model. With
-**Off centre** the side of the ball can reach under a ledge or into a hollow that a bit pointing
+**Off center** the side of the ball can reach under a ledge or into a hollow that a bit pointing
 at the axis would miss, and it is never let into the model. A model drawn or sculpted in PowerWhittle,
 or one sunk into another, is cut from its heights as before.
 

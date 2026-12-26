@@ -62,7 +62,7 @@ tool-use-library = Use the Bit Library's
     .tooltip = Put the Bit Library's bit of this name in this toolpath, then press Calculate so it is worked out for that bit
 tool-picture-flutes = Flutes { $length } long
 tool-picture-shank = Shank { $diameter } across
-tool-picture-key = Orange is the part that cuts; the shank is grey. Dashed lines are sizes not set yet: Edit… sets them in the Bit Library
+tool-picture-key = Orange is the part that cuts; the shank is gray. Dashed lines are sizes not set yet: Edit… sets them in the Bit Library
 # A toolpath form's bit of the wrong kind, said in red as it is picked; $bit is its name.
 form-not-a-laser = { $bit } is not a laser: this toolpath takes its diameter as the kerf and its feed as the laser's speed. Select… a Laser from the Bit Library
 form-laser-cannot-cut = { $bit } is a laser, which cannot cut this toolpath: Select… a bit

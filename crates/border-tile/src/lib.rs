@@ -1,7 +1,7 @@
-//! Border tiles: a generated length of moulding, kept in the Library as three files with
-//! one name. `Name.png` is its depth map (16-bit greys: black the lowest, white the
+//! Border tiles: a generated length of molding, kept in the Library as three files with
+//! one name. `Name.png` is its depth map (16-bit grays: black the lowest, white the
 //! highest), `Name.jpg` its picture (the Library tile's preview), and `Name.border.json` its
-//! recipe: what made it and its size in millimetres, so it comes into a job at that size,
+//! recipe: what made it and its size in millimeters, so it comes into a job at that size,
 //! the way a 3D model from the Library does. A tile repeats left to right, so its two ends
 //! are made to meet.
 
@@ -73,11 +73,11 @@ impl Recipe {
 }
 
 /// How a depth map is shaped after it comes back: its depth curve, how much it is smoothed
-/// (so the 256 greys of a picture don't carve as stairs) and how far in from each end the
+/// (so the 256 grays of a picture don't carve as stairs) and how far in from each end the
 /// two ends are blended to meet.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Shaping {
-    /// Below 1 the middle greys rise (a fuller relief); above 1 they fall (crisp tops). 1
+    /// Below 1 the middle grays rise (a fuller relief); above 1 they fall (crisp tops). 1
     /// leaves it as it is.
     pub curve: f64,
     /// How far it is smoothed, as a share of the tile's height (0: not at all).
@@ -280,7 +280,7 @@ fn box_blur(d: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     out
 }
 
-/// The greys of the picture `bytes` (any format the app reads), 0 to 1, with its size.
+/// The grays of the picture `bytes` (any format the app reads), 0 to 1, with its size.
 pub fn greys(bytes: &[u8]) -> Result<(Vec<f32>, usize, usize), String> {
     let img = image::load_from_memory(bytes).map_err(|e| format!("not a picture: {e}"))?;
     let g = img.to_luma16();
@@ -294,7 +294,7 @@ pub fn greys(bytes: &[u8]) -> Result<(Vec<f32>, usize, usize), String> {
 }
 
 /// Saves the tile `name` in `folder` (made if missing): the depth map `depth` (`w` by `h`,
-/// 0 to 1) as 16-bit greys, the picture `picture` (any format the app reads) as a JPEG, and
+/// 0 to 1) as 16-bit grays, the picture `picture` (any format the app reads) as a JPEG, and
 /// `recipe`. Its files, once all three are written.
 pub fn save(
     folder: &Path,
@@ -311,7 +311,7 @@ pub fn save(
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "a share as 16-bit grey"
+        reason = "a share as 16-bit gray"
     )]
     let raw: Vec<u16> = depth
         .iter()
@@ -386,7 +386,7 @@ pub fn surface(d: &[f32], w: usize, h: usize, recipe: &Recipe) -> Vec<[DVec3; 3]
     let mut out = Vec::with_capacity(2 * cols * rows);
     for j in 0..rows - 1 {
         for i in 0..cols - 1 {
-            // rows run down the picture, so each cell's corners go round anticlockwise
+            // rows run down the picture, so each cell's corners go round counterclockwise
             // seen from above as (i, j+1), (i+1, j+1), (i+1, j), (i, j)
             let (a, b, c, e) = (
                 point(i, j + 1),
@@ -451,7 +451,7 @@ mod tests {
     #[test]
     fn smoothing_takes_the_steps_out_and_wraps_round_the_ends() {
         let (w, h) = (64, 64);
-        // 8 steps of grey, as a coarse picture would carve
+        // 8 steps of gray, as a coarse picture would carve
         let stairs: Vec<f32> = (0..w * h)
             .map(|k| {
                 #[expect(clippy::cast_precision_loss, reason = "a test")]

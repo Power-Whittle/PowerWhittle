@@ -88,7 +88,7 @@ impl CutCraftApp {
                 {
                     clicked = Some((layer.id, "toggle_locked"));
                 }
-                // the colour its vectors are drawn in; a click opens Layer Properties to change it
+                // the color its vectors are drawn in; a click opens Layer Properties to change it
                 let usual = self.options.appearance.lines(ui.visuals().dark_mode).vector;
                 let (swatch, chip) =
                     ui.allocate_exact_size(egui::vec2(edge, edge), egui::Sense::click());
@@ -101,9 +101,9 @@ impl CutCraftApp {
                     egui::StrokeKind::Inside,
                 );
                 let tip = if layer.colour.is_some() {
-                    t!("The layer's own colour: click to change it")
+                    t!("The layer's own color: click to change it")
                 } else {
-                    t!("The usual vector colour: click to give the layer its own")
+                    t!("The usual vector color: click to give the layer its own")
                 };
                 if chip.on_hover_hint(tip).clicked() {
                     clicked = Some((layer.id, "layer_properties"));
@@ -219,7 +219,7 @@ impl CutCraftApp {
     }
 
     /// Adds `files` from the Library to the project, one after another: each model through
-    /// Orientate 3D Model, the next once its form is closed (applied or cancelled).
+    /// Orientate 3D Model, the next once its form is closed (applied or canceled).
     pub(in super::super) fn add_from_library(
         &mut self,
         files: Vec<std::path::PathBuf>,
@@ -268,9 +268,9 @@ impl CutCraftApp {
     }
 
     /// Brings clipart `path` into the job as a double-click does, then (dropped on a view)
-    /// centred on `at`, and (Import to Level) on `level`: one of the job's, or a new level
+    /// centered on `at`, and (Import to Level) on `level`: one of the job's, or a new level
     /// named after the file. A model goes through Orientate 3D Model, placed and
-    /// levelled as it is made.
+    /// leveled as it is made.
     pub(in super::super) fn import_clipart(
         &mut self,
         path: &std::path::Path,
@@ -381,7 +381,7 @@ impl CutCraftApp {
         let (mut activate, mut chosen) = (None, None);
         egui::Grid::new("sheets_list").striped(true).show(ui, |ui| {
             for heading in ["Name", "X", "Y", "Z"] {
-                // each axis's size in its colour, as everywhere
+                // each axis's size in its color, as everywhere
                 match crate::axes::Axis::named(heading) {
                     Some(axis) => ui.label(crate::axes::label(heading, axis)),
                     None => ui.strong(heading),

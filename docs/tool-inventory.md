@@ -5,7 +5,7 @@ Date: 2026-10-24, updated 2026-11-01 (version 0.4.3). What every tool is built f
 overlapping squares, a toolpath, a 3D shape) and runs every enabled menu item, tool button and
 right-click menu item through the app as a click would, failing on a panic or a dead end
 (92 controls today). Each command crate also
-runs the shared contract tests and its own behaviour tests.
+runs the shared contract tests and its own behavior tests.
 
 ## How the tools stack
 
@@ -44,7 +44,7 @@ Position and the start page's Create a new file are Job Setup.
 |---|---|
 | Center | Center Horizontally + Center Vertically |
 | Center in Material (F9) | Center Horizontally in Material + Center Vertically in Material |
-| Align Left / Right / Top / Bottom / Centre H / V | one align-selection block |
+| Align Left / Right / Top / Bottom / Center H / V | one align-selection block |
 | Move, Rotate, Mirror, Set Size | one transform-selection block |
 | Weld, Subtract, Overlap, Offset | polygon union / difference / intersection / offset |
 | Profile, Pocket, V-Carve | polygon offsets (V-Carve: regions with holes) + contour moves + pass depths |
@@ -97,7 +97,7 @@ item either runs a tool by id or is `run:<command>:<json>` (apply it with those 
   stays), Rename Level, Properties (Level Properties: name, combine mode, visible, base
   height, mirror mode, wrapping). Export as 3D Clipart is on the Model menu. Select
   Components for a level is not built, because a click and Shift-click in the tree pick the same.
-- **2D view (318, plus ours):** Undo, Redo, Cut / Copy / Paste (greyed), Delete, Move to
+- **2D view (318, plus ours):** Undo, Redo, Cut / Copy / Paste (grayed), Delete, Move to
   Layer ▸ each layer, Weld, Subtract, Overlap, Join, Align ▸. Object Properties opens the selection's own form (its drawing tool, Bitmap or Component
   Properties, else Set Size).
 
@@ -107,11 +107,11 @@ order, Re-Import, Copy, Move to Front / Back; the no-item menus (layers 982, com
 ## Status, top down
 
 What works and what does not, by menu and tab; menu items with no tool behind them
-are greyed and say so.
+are grayed and say so.
 
 **Working.**
 - File: New, Open, Close, Save, Save As, Increment and Save, Recent Files, Import Vectors /
-  Bitmap (bitmaps: PNG, JPEG, GIF, BMP, TIFF in grey, shown in the 2D view), Export DXF /
+  Bitmap (bitmaps: PNG, JPEG, GIF, BMP, TIFF in gray, shown in the 2D view), Export DXF /
   SVG, Open Application Data Folder, Exit.
 - Edit: Undo, Redo, Cut, Copy, Paste, Delete; Select All Vectors / Open Vectors / Duplicate
   Vectors / On Current Layer, Select Vectors Inside, Unselect All; the ten Align commands and the four spacing ones
@@ -125,7 +125,7 @@ are greyed and say so.
   the selected closed shapes. Not yet in the 3D view.
 - Model: Add Zero Plane, Create Component from Bitmap / Visible Model / Toolpath Preview, Relief
   from Photo (PowerWhittle's own: Estimate Depth runs the optional Depth add-on on the chosen
-  photo, or a depth map made elsewhere is used as it is; background cut by colour and by
+  photo, or a depth map made elsewhere is used as it is; background cut by color and by
   depth, invert, fine detail, sharpen, smoothing, lift, soft edge and base shape it into a relief
   that follows its settings live; Only What the Bit Can Carve leaves what the bit picked from the
   Tool Database can reach, and says when the job's model is coarser than the bit), Bake
@@ -149,7 +149,7 @@ are greyed and say so.
   (A) tick adds the G93 Rotary A twins of its PowerWhittle posts; a rotary job saves through
   the machine's post wrapping its side (Y for a cylinder along X), and is refused on a
   machine without the 4th axis, on standard GRBL, or without such a post. Flat jobs
-  skip rotary posts. Its Rotary (4th axis) section sets where the axis lies, its centre
+  skip rotary posts. Its Rotary (4th axis) section sets where the axis lies, its center
   line, which way +A turns, A's top speed, chuck and tailstock, and how A winds: Freely
   (each pass on the whole turn nearest where A is) or Up to N turns each way, then Cut both
   ways (the next pass cut backwards when it goes straight down) or Lift and spin back
@@ -176,13 +176,13 @@ are greyed and say so.
   machine's default first, else PowerWhittle's own FluidNC posts: tool changer, rotary jobs
   wrapped onto A in inverse time); the selected toolpath, the shown ones to one file, or each
   shown one to a file of its own (`name_N_Toolpath`), Group Where Possible putting toolpaths
-  in a row with one tool together (labelled Merge Toolpaths in a Row That Use the Same Tool;
+  in a row with one tool together (labeled Merge Toolpaths in a Row That Use the Same Tool;
   the order never changes); Add Side to Toolpath Name on double-sided jobs. Tool Changes:
   Separate File for Each Tool (`name_N_Tool`; the default without a tool changer, and the
   only way with a post that cannot change tools), Tool Changer (ATC; the default with one,
-  greyed without), or One File, the Sender Changes the Bit (the post's own tool change, M6,
+  grayed without), or One File, the Sender Changes the Bit (the post's own tool change, M6,
   carried out by the sender or controller; PowerWhittle adds no stop, wait or change position). The checks before cutting are listed in the form;
-  Save is greyed while any must be fixed.
+  Save is grayed while any must be fixed.
 - Checks before saving (PowerWhittle's own, `core/preflight`): the toolpaths are simulated in
   cutting order. Errors stop the save: a rapid move into material still there (crash), a
   toolpath with no moves, no feed or plunge rate, toolpaths wider than the machine's bed or
@@ -204,7 +204,7 @@ are greyed and say so.
   A right-click picks the component under it and opens the 2D/3D view menu headed by its
   name (Cut, Copy, Paste, Duplicate, Delete, Group, Ungroup, Select ▸, Activate Layer of
   Selection, Text ▸ (Convert to Vectors), Join / Close Vectors..., Node Edit Mode, Appearance,
-  Component ▸ with Create Vector Boundary, Copy To ▸, Move To ▸; the vector items greyed for a
+  Component ▸ with Create Vector Boundary, Copy To ▸, Move To ▸; the vector items grayed for a
   component; the components under the click are listed first, the selected ticked, a click
   picking one). In Transform mode (one click on a component, or the
   Transform icon) Aspire 12's component editing icons sit along the near edge of the
@@ -215,7 +215,7 @@ are greyed and say so.
   Component Properties form), Fade and Tilt (Set, then two clicks on the model in the 3D
   view: the point that keeps its height or stays put, then the point faded toward or tilted
   up, as the help says the 3D view does), Appearance (Same as Parent or Solid Color) and its
-  colour, all applied through Component Properties. A component's Solid Color
+  color, all applied through Component Properties. A component's Solid Color
   shows on the GPU-drawn surface [inf: the CPU path of the headless tests leaves it out].
   The 3D Transform Handles sit over the selection's box (vectors or components), level
   with the highest surface inside it: a cross in
@@ -223,7 +223,7 @@ are greyed and say so.
   above the far edge turns it, with the 2D view's keys; the drag shows the box as it will
   be and is applied when let go (one undo). Escape cancels a drag; let go off the material
   (over the horizon in perspective) it changes nothing. [inf: the manual's edit box for an exact value and
-  moving the rotation centre are not offered; Move, Scale and Rotate take exact values.]
+  moving the rotation center are not offered; Move, Scale and Rotate take exact values.]
 - Drawing in the 3D view (Aspire 12 [inf: "the drawing tools are now available in the 3D
   view", What's New in V12.0]): with a drawing tool's form open, the left button draws in the
   3D view as it does in the 2D view (drags, clicks, Shift-click to edit, the polyline's
@@ -236,7 +236,7 @@ are greyed and say so.
 - Import 3D Model is one page (Aspire 12 has two; Matthew asked for one): Initial
   Orientation, Model Size, the model type and Scale to fit, Position relative to Modeling
   Plane (Position, Depth Below Top, Create both sides, Discard data below zero plane), Align
-  in Material (sides, centre, and Bottom / Middle / Top in the material), Highlight undercuts
+  in Material (sides, center, and Bottom / Middle / Top in the material), Highlight undercuts
   with Update Undercuts, Import and Cancel. Center model is shown as the position it gives.
   Depth Below Top reads the model's height until a depth is typed; past the height it lifts
   the model off the plane, up to the material's top. Every dragged value moves the model as
@@ -282,8 +282,8 @@ are greyed and say so.
   and again every 5 s; only the rows of tiles on screen are drawn, so thousands of files
   open at once (at most 100 000 listed). A missing folder is marked "not found" and says
   how to fix it). Double-click a tile to add it to the project
-  centred on the job, or drag it onto the 2D or 3D view to add it centred where it is
-  dropped; a model goes through Orientate 3D Model already placed and levelled. Click picks
+  centered on the job, or drag it onto the 2D or 3D view to add it centered where it is
+  dropped; a model goes through Orientate 3D Model already placed and leveled. Click picks
   a tile, Ctrl+click adds or removes one, Shift+click picks a range. Right-click (on what is
   picked): Add to Project (several are added one after another, each model's form in
   turn), Add to Level (3D clipart only; one of the job's levels, or a New Level each,
@@ -291,7 +291,7 @@ are greyed and say so.
   answering `org.freedesktop.FileManager1`, else its folder opened), Add Tag / Remove Tag
   (kept in the config folder's `library-tags.json`, never in the files), Delete from Disk
   (asks first, naming the files; a model's picture goes with it; not to the bin). A Show
-  filter picks Everything, 3D models, 2D drawings, Pictures or Depth maps (greyscale
+  filter picks Everything, 3D models, 2D drawings, Pictures or Depth maps (grayscale
   pictures, by their header, or tagged "depth map"); Search finds names and tags. A 3D
   model's tile shows a preview: `mydesign.png` beside `mydesign.stl` if there is one (and
   that picture gets no tile of its own), else the model rendered from its largest side
@@ -312,9 +312,9 @@ are greyed and say so.
   sheet of its size; a toolpath's Copy to Sheet copies it there with the vectors it was made from.
 - Edit ▸ Options (3D view, toolpath and general settings, in options.json) and Edit ▸
   Document Variables (used in sums as {name}). Options also has the 3D view's background
-  (solid, gradient or picture, with its colours) and anti-aliasing (4x, from the next start);
+  (solid, gradient or picture, with its colors) and anti-aliasing (4x, from the next start);
   the 2D, 3D and V-carve toolpath tolerances (saved toolpaths drop cutting points within them,
-  Douglas–Peucker); the 2D solid preview colour; the file dialogs' folder (the desktop's or the
+  Douglas–Peucker); the 2D solid preview color; the file dialogs' folder (the desktop's or the
   job's); and Confirmation Choices: crossing vectors for pocket and V-carve toolpaths and for
   radiused and sharp offsets (ask, open the Vector Validator, or don't check), and whether the
   checks before cutting ask before saving.
@@ -385,8 +385,8 @@ are greyed and say so.
   taper, read from .vtdb and Fusion .tools files). The editor draws the tool to scale from
   its sizes, each typed on its dimension line, with neck and shank lengths and a
   Manufacturer (`{Manufacturer}` in name formats). My Tools (the bits toolpaths, the tool
-  changer and suggestions use) apart from read-only maker Catalogues: imports become
-  catalogues, bits are copied into My Tools (Maker / Type group) to edit, select or load.
+  changer and suggestions use) apart from read-only maker Catalogs: imports become
+  catalogs, bits are copied into My Tools (Maker / Type group) to edit, select or load.
   Tool types show both names ("Radiused End Mill (bowl / bull nose)").
   Import of Vectric `.vtdb` tool databases (the vendor libraries for Aspire / VCarve 12.5):
   ball nose, end mill, radiused end mill, V-bit, engraving (as a V-bit), tapered ball nose
@@ -397,19 +397,19 @@ are greyed and say so.
   an STL's undercuts; shown when made, and Save Toolpaths asks before writing them.
 - Every toolpath strategy in `re/SPEC.md` (backlog item 19): Profile, Pocket, Drilling,
   V-Carve (with Start Depth), V-Carve Inlay, Inlay (pocket / plug), Quick Engrave (Ctrl+Q),
-  Chamfer, Fluting, Prism, Thread Milling, Keyhole, Drag Knife, Moulding, Texture, Photo V-Carve,
+  Chamfer, Fluting, Prism, Thread Milling, Keyhole, Drag Knife, Molding, Texture, Photo V-Carve,
   Sketch Carving, 3D Roughing, 3D Finishing (with rest machining), Rounding (rotary), Laser
   Cut / Fill and Laser Picture (need a post with LASER_SUPPORT), Array Copy, Merged. What
   each leaves out is in its `re/SPEC.md` section.
 - 4-Axis Rotary Machining (PowerWhittle's own, `rotary_machining_toolpath`): on a rotary job,
   rings round the model from A=0, each point dropped round the true turning axis (ball or
   flat bottom, allowance), Start/End along the axis, optional registration-mark notch at A=0.
-  Strategies: Radial (over the axis), Off centre (bit held Offset mm to one side while A
+  Strategies: Radial (over the axis), Off center (bit held Offset mm to one side while A
   turns: the side of the ball cuts, sideways walls reached) and Indexed (A held still at
   Faces evenly-spaced angles from A=0, each side cut back and forth along the part, a bit's
   width past its share). Off-axis moves are kept where the tip cuts on the unrolled material
   with `Toolpath.across` beside them (preview true); the post turns them back into A, the
-  across axis (`[ACROSS]`, centre line + side from "+A turns") and Z. Posts without
+  across axis (`[ACROSS]`, center line + side from "+A turns") and Z. Posts without
   `[ACROSS]` refuse such toolpaths. A spiral pattern (needs a preview that wraps at the
   seam) is still to come; the model is radii round the axis, so true undercuts are not.
 - Rotary Roughing (PowerWhittle's own, `rotary_roughing_toolpath`): on a rotary job, the bulk
@@ -426,10 +426,10 @@ are greyed and say so.
   kept on the model all the way round, as low as it goes without touching it. Direction: Round
   the part (rings a finishing stepover apart, the usual) or Along the part (lines along the
   axis, A stepping round); Cut direction Climb / Conventional / Both; Bit held Over the axis or
-  Off centre (Offset mm to one side; One side, or Both sides one after the other). Like Rotary
+  Off center (Offset mm to one side; One side, or Both sides one after the other). Like Rotary
   Roughing it cuts only what the toolpaths above it leave (unless Advanced rotary mode), and
   where the holder can't get down beside what is left it stays up and says so in red.
-  Registration mark and Cut away centre support as in 4-Axis Rotary Machining. Bit held
+  Registration mark and Cut away center support as in 4-Axis Rotary Machining. Bit held
   Follows the surface (`Work::following`, crates/rotary-carving/src/follow.rs): each point of
   a line is turned so the model faces straight up at it (its slope round the part, evened out
   over the ball's width, at most 60°), the bit held across to stay over it, so flat faces are
@@ -494,14 +494,14 @@ are greyed and say so.
   150 mm by default (by distance, kept between a minimum and maximum number); they can
   start at the start point, keep off corners, or be placed by clicking the vectors (a click
   on a tab takes it off, a drag moves it along); climb or conventional and an allowance on Profile and Pocket; Z Level
-  profile pass, reverse step and (3D Raster) avoid machined areas; neighbouring 3D lines are
+  profile pass, reverse step and (3D Raster) avoid machined areas; neighboring 3D lines are
   joined without lifting, offset finishing rings lifted by a stepover retract.
 - Profile: nested shapes cut on the right side, inner before outer; cut order (selection
   order, left to right, bottom to top, grid, shortest path; the shortest of those ticked wins);
-  start points (keep, optimise, nearest a point of the bounding box); sharp external corners.
+  start points (keep, optimize, nearest a point of the bounding box); sharp external corners.
 - V-Carve: Use Vector Start Points (each pass begins nearest its vector's start) and Use
   Vector Selection Order (each shape, with its holes, carved before the next selected).
-- Moulding: Vary Stepover (passes a stepover apart along the profile's surface); a Larger
+- Molding: Vary Stepover (passes a stepover apart along the profile's surface); a Larger
   Area Clearance Tool roughing first in levels as its own [Clear] toolpath, with Machining
   Allowance, Machine Flat Regions and the finish's Skip Flat Regions.
 - Tool picking in toolpath forms: on a machine with a tool changer, the magazine row comes
@@ -509,7 +509,7 @@ are greyed and say so.
   holder with its tool. Every tool in a list (clearance tools, finishing tool sets, rest
   machining) has the same picker, Edit... and summary.
 - Snap grid: while Snap to Grid is on, the 2D view draws its points over the job (thinned
-  when zoomed out so they never crowd); Options ▸ Appearance sets the sheet and grid colours for each theme (light and dark, defaults chosen so the grid stands out from the sheet) and the point size.
+  when zoomed out so they never crowd); Options ▸ Appearance sets the sheet and grid colors for each theme (light and dark, defaults chosen so the grid stands out from the sheet) and the point size.
 - Project toolpath onto 3D Model: Profile, Pocket, Fluting, Texture, Photo V-Carve, V-Carve.
 - Clearing bits on Pocket and V-Carve ("Clear with bigger bits first" / "Clear the flat
   bottom with end mills first", each bit picked with Select… in the Tool Database, kept
@@ -541,10 +541,10 @@ are greyed and say so.
   Not done: custom variables, Update Existing Tools, machine variables.
 - Tool Database: cutting data per material (imported from `.vtdb` and Fusion presets), an
   active material, rate units per tool, thread mills as a tool type. Tools with no data for
-  the active material are greyed; the tree's right-click Hide Unset Tools leaves them out.
+  the active material are grayed; the tree's right-click Hide Unset Tools leaves them out.
   A search box over the tree finds tools by name (indexed by word: each word typed matches
   the start of a word in the name, in any order and case).
-- 3D view: ViewCube (bevelled dice: faces, edges, corners; Home, quarter turns, nudges), perspective, tilting underneath, overlays hidden
+- 3D view: ViewCube (beveled dice: faces, edges, corners; Home, quarter turns, nudges), perspective, tilting underneath, overlays hidden
   behind the model.
 - Drawing tab:
   - Select, Job Setup, Pan, Zoom Box, Zoom to Job, Zoom to Selection, Switch Layout.
@@ -564,7 +564,7 @@ are greyed and say so.
     Objects into Select and Edit, and Join, Combine and Trim.
   - Next-step guidance (PowerWhittle's own): a box in the room under a page's icons names the
     hovered tool, what it does and what to do next ("Select the closed vectors to pocket",
-    "Drag from the centre out to the radius"); with nothing hovered, the tool in hand's. The
+    "Drag from the center out to the radius"); with nothing hovered, the tool in hand's. The
     status bar carries the same line, each tooltip ends with it, and a form opens with it
     at the top while its tool has nothing selected. The step is the tool's own: run on an
     empty job, a command says what to select (`crates/app/src/app/guide.rs`).
@@ -603,7 +603,7 @@ are greyed and say so.
     out of a pattern, read from each shape's distance to its edge: a border band and bead
     row follow the outline; a shape with n-fold mirror symmetry (a regular polygon, a star,
     hanging-chain sides) is designed one wedge at a time and mirrored into the rest (corner
-    stems and leaf fans, side sunbursts, a centre rosette, the biggest scrolls that fit);
+    stems and leaf fans, side sunbursts, a center rosette, the biggest scrolls that fit);
     any other shape gets a vine down its middle with curls at its ends and scrolls
     branching off it, leaf fans in its points and flowers where it is roomiest. Where (Fill
     / Border / Both), Refinement, Number of objects, Scroll size and Tightness (smallest gap
@@ -629,7 +629,7 @@ are greyed and say so.
     depth, an incised carving) or Mixed (the border and bigger pieces raised, the small
     fillers hollowed in), each distance set on its own.
     On an open vector the embellishment runs along the line instead: a patterned border
-    style is laid from one end to the other (whole repeats, centred, the line's sharp bends
+    style is laid from one end to the other (whole repeats, centered, the line's sharp bends
     rounded so the band never folds), its Width set as for a border; Folk mix, Scrolls,
     Flowers and Band and beads fill a band Width on a line wide round it (Folk mix as a
     vine along the line with scrolls off it, no band round the edge). Closed shapes and open
@@ -657,7 +657,7 @@ are greyed and say so.
   - Measure / Inspect: drag between two points for distance, angle and X / Y distances;
     click a vector for the span's type and length and the vector's perimeter and area, on
     the status bar and in the Measure / Inspect form (also the two points, the span's ends,
-    an arc's centre and radius, and the vector's span count).
+    an arc's center and radius, and the vector's span count).
   - Node Edit (N): handles on the selected vectors' nodes; drag a node to move it (arcs
     keep their bulge, Bézier handles follow); right-click a node or span for Insert Point,
     Delete Point, Convert Span to Line / Bezier / Arc, Cut Vector, Make Start Point, Reverse Direction,
@@ -673,7 +673,7 @@ are greyed and say so.
     in line, keeping its length; off (or Alt held) that handle stays put and the node becomes
     a corner. Each drag is one undo step.
   - Text in a Box (Draw Text's other mode): the text scaled to fit a box at the anchor,
-    inside a None / Normal / Wide margin, centred (dialog 279). Vertical Stretch (line space
+    inside a None / Normal / Wide margin, centered (dialog 279). Vertical Stretch (line space
     or characters to the box height) when the text fits the width, Horizontal Stretch (word
     spaces, kerning or character size to the box width) when it fits the height.
   - Text on a Curve: one line of text laid along a selected curve, kept or scaled to fill
@@ -684,7 +684,7 @@ are greyed and say so.
     tolerance, sharp corners kept past a max angle, replacing or beside the originals.
   - Array Copy (rows × columns by gap or offset; symmetry block of mirrors or half turns,
     row / column displacement, Group Copies) and Circular Copy (round the selection's
-    middle, the job centre or a point; total or step angle, clockwise positive; Group Copies; turning the
+    middle, the job center or a point; total or step angle, clockwise positive; Group Copies; turning the
     copies or not). Copies stay on their originals' layers; each copy of a group is a group
     of its own (still text when only moved), as are Mirror copies and pasted vectors.
   - Nest Parts (Edit ▸ Nest Selected Objects too): parts (grouped or overlapping vectors)
@@ -715,28 +715,28 @@ are greyed and say so.
   - Create Fillets (Normal, Dog-Bone, T-Bone, Plasma / Drag Knife; all, outer or inner
     corners of the selection at once, in turn as if clicked; an oversize radius gets the
     largest that fits).
-  - Trace Bitmap: black / white tracing of the chosen bitmap with threshold, trace colour,
-    corner fit, noise filter and grouping (dialog 347); or in Colors mode, a colour picture
-    (imported pictures keep their colours) shown as up to 48 swatches, grouped by colour
+  - Trace Bitmap: black / white tracing of the chosen bitmap with threshold, trace color,
+    corner fit, noise filter and grouping (dialog 347); or in Colors mode, a color picture
+    (imported pictures keep their colors) shown as up to 48 swatches, grouped by color
     similarity and by hand (Merge / Separate), each group ticked to trace (to start: all but
     the background and edge blends) onto a layer named after it. The settings sit in a trace
     window beside a live preview (Before and after, Result only, Outlines over picture; zoom
     and pan; Live updates or Update preview; Picture type presets; Reset). With the form
     open, a box dragged over the picture is the part traced (drawn dashed) and a click on the
-    picture lets it go; in Colors mode a click ticks the colour under it (again to let go).
+    picture lets it go; in Colors mode a click ticks the color under it (again to let go).
     Trace type Outline or Centerline (one line down the middle of each stroke).
   - Quick Trace: the chosen picture traced in one click with settings picked to suit it; the trace window has a Quick Trace button that fills in the same settings to preview and adjust
-    (its colours, or black and white split at Otsu's threshold).
+    (its colors, or black and white split at Otsu's threshold).
 - Model ▸ Create Vector Boundary Around Selected Components: the silhouette as closed
   vectors (grouped when several), from the tracing core.
   - Join, Weld, Subtract, Overlap, Move, Rotate, Set Size, Mirror, Offset. Mirror flips about
-    the selection's centre or the job's, or beside the selection (about its left, right, top
+    the selection's center or the job's, or beside the selection (about its left, right, top
     or bottom edge), or about the line between the ends of the vector picked last; Create
     Mirrored Copy keeps the originals and adds the flipped copies. Move goes to a point
     (an anchor of the selection's box there) or by an offset, which Relative Rotated turns
     by an angle. Set Size scales the
     selection as one, or each item on its own (Scale Items Individually), to a width and
-    height in millimetres or as percentages, Link XY keeping proportions. Selected
+    height in millimeters or as percentages, Link XY keeping proportions. Selected
     components' heights are kept, scaled with them (Auto Scale Z: the XY share with Link XY,
     else the smaller one) or set to a typed Z Height (rotated bounds are not done).
 - Toolpaths ▸ Toolpath Summary: each toolpath's estimated time and the visible ones' total
@@ -759,7 +759,7 @@ are greyed and say so.
   with this toolpath: it is then made from the vectors that pass, and takes them again each
   time it is recalculated, so a template's toolpaths find new vectors on their layers.
 - Edit ▸ Snap Options (F4): drawing and node drags snap to span ends and middles, arc and
-  object centres, the job's centre and corners, and a grid, within a snapping radius in
+  object centers, the job's center and corners, and a grid, within a snapping radius in
   pixels; Shift holds snapping off. Guides and smart snapping (see the top bar) snap too.
   While drawing, a line's far end (and a polyline's next point) also snaps Tangent to a
   circle, arc or curve and Perpendicular onto a line or curve, from where it starts
@@ -793,7 +793,7 @@ are greyed and say so.
   come, first stay); Auto Constrain's snaps go through the same check. Every snap on a
   shape can be kept, Intersection, Nearest and Extension included. Help: constraints.md.
   Added by hand from the 2D view's right-click ▸ Constraints (only the rules that fit the
-  selection) or the Constraints ▾ drop-down beside Snaps ▾ (all six, greyed with what to
+  selection) or the Constraints ▾ drop-down beside Snaps ▾ (all six, grayed with what to
   select or the clash reason); with two shapes the one picked last stays still (magenta,
   Choose Which Stays Still… to change it). Not done: a rotation hold for Fixed shapes.
 - Toolpaths ▸ Create Job Sheet: an HTML page with the job layout, notes, material setup,
@@ -810,7 +810,7 @@ are greyed and say so.
   sheet gives that path.
   A job of several sheets gets a page for each sheet with toolpaths (`name_Sheet.html`); a
   double-sided job's page ends `_Top` or `_Bottom`. Gadgets ▸ Job Setup Sheet Editor sets
-  the title, a logo (PNG, JPEG or GIF), the header and footer colours and which of the
+  the title, a logo (PNG, JPEG or GIF), the header and footer colors and which of the
   five sections show, kept with the options.
 - Cut lists and part labels (the Advanced Machining Module's cabinet tools, made plain; see
   `re/SPEC.md`, Cut lists and part labels). A part is a group or a closed vector with what
@@ -853,8 +853,8 @@ are greyed and say so.
   STL, and Wavefront OBJ (polygon faces fanned into triangles), through Aspire's Orientate 3D Model form (dialogs 524 and 4104), in its sections and
   pictures on one page (Aspire's has two): initial orientation (a radio per face round the
   model's picture), rotation about Z (-180 … +180 in quarter turns), file units, model size with locked
-  ratio, centre or position, depth below top, discard below the zero plane. Show
-  Undercuts colours the faces a cutter from above cannot reach while the form is open; in
+  ratio, center or position, depth below top, discard below the zero plane. Show
+  Undercuts colors the faces a cutter from above cannot reach while the form is open; in
   a double-sided job a full model's underside goes to the other side (Aspire's Create
   Both Sides). No perspective, segmenting or on-screen rotation handles.
   In a rotary job (help: Orientate 3D Model Rotary) the Imported model type picks Full 3D
@@ -868,7 +868,7 @@ are greyed and say so.
   material block.
 - Model ▸ Export as 3D Clipart: the selected components (baked into one, shaping and all)
   saved as PowerWhittle's own `.ccclip` (JSON); Import Component / 3D Model reads them back,
-  centred on the job, on the first level. Aspire's `.3dclip` is encrypted (`re/SPEC.md`),
+  centered on the job, on the first level. Aspire's `.3dclip` is encrypted (`re/SPEC.md`),
   so it is neither read nor written; the Clipart tab lists folders of your own files instead
   (and says how many locked Vectric files a folder has, and why they aren't shown).
 - Model ▸ Segment 3D Model (help: Segment 3D Model): an STL picked first, split by planes
@@ -952,9 +952,9 @@ are greyed and say so.
     deposit rate are our own [inf]. Not done: custom brushes, dynamic rotation, merge,
     presets, the bitmap overlay, the V / H constraints, Keep / Discard (undo does that),
     and growing the grid past the component's own.
-  - Vector Unwrapper (rotary jobs; help: Vector Unwrapper, Modelling 3D Rotary Projects):
+  - Vector Unwrapper (rotary jobs; help: Vector Unwrapper, Modeling 3D Rotary Projects):
     a closed cross-section becomes the open profile Two Rail Sweep takes: the distance
-    out to it round the centre of the contour, of the job or a typed point, laid along
+    out to it round the center of the contour, of the job or a typed point, laid along
     the circumference with legs to the baseline at each end, refined to Béziers if asked.
     Two drive rails along the job's sides go on the "Unwrapped Vectors Drive Rails" layer
     and the rails and profile are left selected, so Two Rail Sweep makes the turned shape
@@ -997,16 +997,16 @@ are greyed and say so.
   and finishing and the wrapped 3D view place the model by it, refusing a model it pushes
   out of the material. Toolpath forms do not show Aspire's summary of these settings.
 - Toolpaths ▸ Preview Colors (also beside Material Setup): a library of woods, sheet goods,
-  plastics and metals that sets the material's colour in the 3D view (Job Setup's colour);
+  plastics and metals that sets the material's color in the 3D view (Job Setup's color);
   Custom keeps Job Setup's. Only the look: feeds and speeds follow Job Setup's Material, and
-  picking that Material picks the matching colour here (Hard Maple shows as Maple). Woods show grain on the 3D view's top (lines along X that drift,
+  picking that Material picks the matching color here (Hard Maple shows as Maple). Woods show grain on the 3D view's top (lines along X that drift,
   bunch, and move across as the surface goes down, so carvings show rings); the wrapped
-  rotary view and the block's sides are plain. Custom is a solid colour of one's own.
+  rotary view and the block's sides are plain. Custom is a solid color of one's own.
   As Aspire's Material Appearance it also sets Machined Area Color: Material Color (cuts
-  show the material), Global Fill Color (every cut area in one colour) or Toolpath Color
-  (each toolpath's areas in its own colour: a swatch beside it in the toolpath list, a
-  palette colour until set; right-click ▸ Preview Color: No Fill leaves its areas the
-  material's). Previews mark which toolpath cut each cell last, so changing the colours
+  show the material), Global Fill Color (every cut area in one color) or Toolpath Color
+  (each toolpath's areas in its own color: a swatch beside it in the toolpath list, a
+  palette color until set; right-click ▸ Preview Color: No Fill leaves its areas the
+  material's). Previews mark which toolpath cut each cell last, so changing the colors
   repaints the preview without previewing again.
 - Toolpaths tab: every strategy above; the list's Recalculate, Recalculate All, Delete,
   Preview, Preview Visible (the shown toolpaths), Preview All (every toolpath, shown or not),
@@ -1035,7 +1035,7 @@ implemented yet" listed.)
   Emboss's split into shape and detail is our own [inf].
 - Trace Bitmap's Corner Fit scale is our own.
 - TrueType text has no kerning; line spacing is a guess (`re/SPEC.md`, Fonts).
-- Components show in the 2D view as greyscale depth maps (black lowest, white highest, per
+- Components show in the 2D view as grayscale depth maps (black lowest, white highest, per
   component) and a click on one selects it, as in Aspire; in the 3D view a double-click picks
   the topmost shown component under it (Shift adds or takes away; off the model it fits).
 - Vector groups nest: grouping groups (or text) keeps each inside the new group, and Ungroup
@@ -1053,7 +1053,7 @@ implemented yet" listed.)
   it (up to 4 cells in), so steep sides leave no spikes; a wider steep band keeps its slope.
 - Lasers are a tool type in the database (Laser: a kerf and a speed, no pass depth or
   spindle); the laser toolpath forms pick one with Select… like any other tool.
-- Guessed behaviour, marked [inf] / [unk] in `re/SPEC.md`: Fluting's Smooth curve (not described in the help), prism and photo V-carve
+- Guessed behavior, marked [inf] / [unk] in `re/SPEC.md`: Fluting's Smooth curve (not described in the help), prism and photo V-carve
   geometry, texture scallop shape, sketch-line contrast rule, and the 2026-11-01 batch
   (`docs/feature-status-2026-11-01.md`, section 6).
 - Not tried by hand: the 2026-11-01 batch (`docs/feature-status-2026-11-01.md`, section 5) and earlier work

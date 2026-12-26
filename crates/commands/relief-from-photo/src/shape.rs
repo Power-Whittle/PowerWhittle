@@ -175,7 +175,7 @@ fn differs(light: &Grid, cut_off: f32) -> Vec<bool> {
         .collect()
 }
 
-/// Only the largest connected patch of `mask` (4 neighbours), found by flood fill.
+/// Only the largest connected patch of `mask` (4 neighbors), found by flood fill.
 fn largest_patch(mask: &[bool], columns: usize, rows: usize) -> Vec<bool> {
     let mut patch = vec![usize::MAX; mask.len()];
     let (mut best, mut best_size) = (usize::MAX, 0);
@@ -230,7 +230,7 @@ fn normalised(values: &[f32]) -> Vec<f32> {
         .collect()
 }
 
-/// `mask` grown by one pixel (8 neighbours).
+/// `mask` grown by one pixel (8 neighbors).
 fn dilate(mask: &[bool], columns: usize, rows: usize) -> Vec<bool> {
     (0..mask.len())
         .map(|at| {
@@ -258,7 +258,7 @@ fn percentile(values: &mut [f32], fraction: f32) -> f32 {
     values[at.min(values.len() - 1)]
 }
 
-/// `mask` shrunk by one pixel (4 neighbours), off the grid counting as outside.
+/// `mask` shrunk by one pixel (4 neighbors), off the grid counting as outside.
 fn erode(mask: &[bool], columns: usize, rows: usize) -> Vec<bool> {
     (0..mask.len())
         .map(|at| {
@@ -617,7 +617,7 @@ mod tests {
         (a - b).abs() < 1e-4
     }
 
-    /// `size` x `size`, `back` everywhere but a centred square of `fill`, `width` wide.
+    /// `size` x `size`, `back` everywhere but a centered square of `fill`, `width` wide.
     fn square(size: usize, width: usize, back: f32, fill: f32) -> Grid {
         let first = (size - width) / 2;
         let hit = |i: usize| (first..first + width).contains(&i);
@@ -718,7 +718,7 @@ mod tests {
         assert!(close(detail.at(4, 10), 0.0), "the outline gets none");
     }
 
-    /// A busy backdrop (tones all over) round a centred square that is near; the
+    /// A busy backdrop (tones all over) round a centered square that is near; the
     /// backdrop's depth wanders but stays far.
     fn busy_photo() -> (Grid, Grid) {
         let light = Grid::new(

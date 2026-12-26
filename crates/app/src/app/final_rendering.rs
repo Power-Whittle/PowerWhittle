@@ -137,7 +137,7 @@ impl FinalRendering {
 }
 
 /// `stock`'s stand-in among Final Rendering's materials: the job's material picked in Job
-/// Setup (found by its colour), or its own colour.
+/// Setup (found by its color), or its own color.
 pub(super) fn stock_of(colour: [u8; 3]) -> Stock {
     use cmd_materials::Material as M;
     match M::of(colour) {

@@ -32,7 +32,7 @@ pub struct Report {
     pub at: (f32, f32),
     /// The named parts of the window there, outermost first, each with its source line.
     pub regions: Vec<(String, String)>,
-    /// The widget clicked: its kind and label, then the labelled parts it is in.
+    /// The widget clicked: its kind and label, then the labeled parts it is in.
     pub widget: Option<String>,
     pub state: String,
     /// The log, or a crash log; empty when not sent.

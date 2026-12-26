@@ -231,7 +231,7 @@ impl Work<'_> {
         let rough = Check::new(tool, depth + cell, 0.0, 1, cell);
         let fine = Check::new(tool, d, cell, 1, cell);
         let detail = Check::new(tool, d, 0.0, DETAIL, cell);
-        // the holder's room, worked out a cell or a millimetre at a time, whichever is coarser
+        // the holder's room, worked out a cell or a millimeter at a time, whichever is coarser
         let room = cell.max(1.0);
         let swing = stock.swing();
         let mut passes = vec![];

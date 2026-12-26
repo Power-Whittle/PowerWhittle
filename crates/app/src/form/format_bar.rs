@@ -116,7 +116,7 @@ fn draw(ui: &egui::Ui, icon: Icon, room: egui::Rect, ink: egui::Color32) {
         painter.galley(at, galley, ink);
     };
     let lines = |lengths: [f32; 4], align: f32| {
-        // four lines down the room, each its share of the width, set left, centre or right
+        // four lines down the room, each its share of the width, set left, center or right
         for (i, share) in lengths.iter().enumerate() {
             #[expect(clippy::cast_precision_loss, reason = "four lines")]
             let y = room.top() + room.height() * (i as f32 + 0.5) / 4.0;
@@ -238,7 +238,7 @@ fn upright(
 }
 
 /// Whether `f` is one of the text style settings shown on the Style row: a `bold` or
-/// `italic` tick box, an `align` choice of left, centre and right, a `line_spacing` number.
+/// `italic` tick box, an `align` choice of left, center and right, a `line_spacing` number.
 pub fn is_format(f: &Field) -> bool {
     match (f.key.as_str(), &f.kind) {
         ("bold" | "italic", Kind::Bool) | ("line_spacing", Kind::Number { .. }) => true,

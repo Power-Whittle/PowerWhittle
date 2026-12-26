@@ -13,7 +13,7 @@ use std::sync::{Arc, RwLock};
 pub trait Compute: Send + Sync {
     /// Where `tool`'s tip rests over each of `points` on `grid` ([`Material::drop_tool_on`]).
     fn drop_at(&self, grid: &Material, tool: &Tool, points: &[Point]) -> Vec<f64>;
-    /// [`Material::drop_tool_on`] at every cell centre of `grid`, row by row from y = 0.
+    /// [`Material::drop_tool_on`] at every cell center of `grid`, row by row from y = 0.
     fn drop_everywhere(&self, grid: &Material, tool: &Tool) -> Vec<f64>;
     /// [`Material::overcut_on`] of each straight move, from `.0` to `.1`.
     fn overcut_along(&self, grid: &Material, tool: &Tool, moves: &[(DVec3, DVec3)]) -> Vec<f64>;

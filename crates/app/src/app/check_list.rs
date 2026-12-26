@@ -1,4 +1,4 @@
-//! The checks before cutting as Save Toolpaths and the Analyse tab show them: every check
+//! The checks before cutting as Save Toolpaths and the Analyze tab show them: every check
 //! by name, waiting, running or checked while they run, then passed, to read and tick,
 //! must fix or not checked (with why), each with a ? that opens its help. A warning is
 //! ticked as read before the toolpaths are saved or sent, one at a time or all at once with
@@ -99,7 +99,7 @@ const STATUS_WIDTH: f32 = 22.0;
 impl CutCraftApp {
     /// The checks before cutting: the heading with its ?, then every check while they run
     /// or once they have, with what each found; the warnings are ticked as read here.
-    /// `found` is `None` while they run or once they were cancelled. With `fill` the list
+    /// `found` is `None` while they run or once they were canceled. With `fill` the list
     /// takes all the height left under it (Save Toolpaths, its buttons pinned below), else
     /// a box of [`ROWS_SHOWN`] lines. What was pressed that the caller sees to, once it has
     /// drawn the list: Check Again, or a Go to under what a check found.
@@ -183,7 +183,7 @@ impl CutCraftApp {
     }
 
     /// Tick all ⚠ at the head of the list, or Untick all once every ⚠ is ticked: in the
-    /// list's own box, so the Analyse tab grows no taller. Nothing without a ⚠.
+    /// list's own box, so the Analyze tab grows no taller. Nothing without a ⚠.
     fn tick_all_button(&mut self, ui: &mut egui::Ui, found: &[Finding]) {
         let warnings = super::output::to_tick(found);
         if warnings.is_empty() {
@@ -251,7 +251,7 @@ impl CutCraftApp {
         (pressed, going)
     }
 
-    /// What a check found, in its colour, with its tick box.
+    /// What a check found, in its color, with its tick box.
     fn finding_line(&mut self, ui: &mut egui::Ui, f: &Finding) {
         let visuals = ui.visuals().clone();
         // a risk of damage to the machine has no tick: only its switch lets it past

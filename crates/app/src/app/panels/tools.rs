@@ -79,7 +79,7 @@ impl CutCraftApp {
         };
         match (outcome, self.picking) {
             (Outcome::Select(name), Some(super::super::PickFor::Material)) => {
-                // the picker's own edits (a catalogue bit copied into My Bits, a tool
+                // the picker's own edits (a catalog bit copied into My Bits, a tool
                 // added or edited) kept as the Bit Library's Select keeps them
                 self.tools = manager.draft.clone();
                 let renamed = manager.take_renamed();
@@ -277,7 +277,7 @@ impl CutCraftApp {
         }
     }
 
-    /// A tool page's tools: all its groups, or only its favourites when it shows those.
+    /// A tool page's tools: all its groups, or only its favorites when it shows those.
     pub(in super::super) fn tools_or_favourites(
         &mut self,
         ui: &mut egui::Ui,
@@ -298,10 +298,10 @@ impl CutCraftApp {
             }
             return;
         }
-        self.tool_sections(ui, &[("Favourites", tools)], page, true);
+        self.tool_sections(ui, &[("Favorites", tools)], page, true);
     }
 
-    /// Icon buttons for groups of command ids: implemented ones run, the rest are greyed out.
+    /// Icon buttons for groups of command ids: implemented ones run, the rest are grayed out.
     pub(in super::super) fn tool_groups(
         &mut self,
         ui: &mut egui::Ui,
@@ -315,9 +315,9 @@ impl CutCraftApp {
         self.tool_sections(ui, &sections, page, false);
     }
 
-    /// Headed sections of tool buttons; a right-click on one adds it to `page`'s favourites
+    /// Headed sections of tool buttons; a right-click on one adds it to `page`'s favorites
     /// or takes it off (`among` them, it moves along them too). Tools that do one job
-    /// different ways show together in a labelled box, or share a flyout button when
+    /// different ways show together in a labeled box, or share a flyout button when
     /// Options ▸ General folds tool groups (see [`crate::flyout`]).
     pub(in super::super) fn tool_sections(
         &mut self,
@@ -334,7 +334,7 @@ impl CutCraftApp {
                 let tools = tools
                     .iter()
                     .copied()
-                    // favourites keep the other ways to draw a shape picked for them
+                    // favorites keep the other ways to draw a shape picked for them
                     .filter(|&id| {
                         if gui::is_divider(id) {
                             true
@@ -417,7 +417,7 @@ impl CutCraftApp {
     }
 
     /// One part of a section's tools: spread out, or in a row of buttons and flyouts
-    /// (`among` the favourites, or with groups `folded`), each `edge` high.
+    /// (`among` the favorites, or with groups `folded`), each `edge` high.
     fn section_part(
         &self,
         ui: &mut egui::Ui,
@@ -432,7 +432,7 @@ impl CutCraftApp {
         }
         {
             ui.horizontal_wrapped(|ui| {
-                // favourites name each tool on its own, flyout or not
+                // favorites name each tool on its own, flyout or not
                 let buttons = if among {
                     tools
                         .iter()
@@ -468,7 +468,7 @@ impl CutCraftApp {
     }
 
     /// A tool button's right-click menu, and the action picked from it: a grid's, or the
-    /// favourites' when shown `among` them.
+    /// favorites' when shown `among` them.
     pub(in super::super) fn tool_menu_on(
         &self,
         response: &egui::Response,

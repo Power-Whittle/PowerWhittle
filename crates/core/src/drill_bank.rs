@@ -47,7 +47,7 @@ pub struct DrillBank {
     /// Where the arms cross: the central drill's place on the horizontal arm, then on the
     /// vertical one.
     pub central: [usize; 2],
-    /// The distance between neighbouring drills, mm.
+    /// The distance between neighboring drills, mm.
     pub pitch: f64,
     /// The drill the head is positioned by: the G-code's X and Y are where it is.
     pub reference: DrillId,
@@ -66,7 +66,7 @@ impl Default for DrillBank {
     }
 }
 
-/// A hole to drill: its centre and diameter.
+/// A hole to drill: its center and diameter.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Hole {
     pub at: Point,
@@ -76,7 +76,7 @@ pub struct Hole {
 /// How near a hole must be to a drill to be drilled by it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tolerances {
-    /// How far a hole's centre may be from a drill's, mm.
+    /// How far a hole's center may be from a drill's, mm.
     pub pitch: f64,
     /// How much its diameter may differ from the drill's, mm.
     pub diameter: f64,
@@ -655,7 +655,7 @@ mod tests {
         assert_eq!(
             bank.reference,
             h(1),
-            "a reference taken away moves to the centre"
+            "a reference taken away moves to the center"
         );
         assert!(bank.is_crossing(v(0)) && bank.same(v(0), h(1)));
         bank.set_counts(0, 2);

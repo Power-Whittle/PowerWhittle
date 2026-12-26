@@ -3,7 +3,7 @@
 //! PowerWhittle starts the program in the module's folder with one argument, `run`, writes
 //! one [`Request`] as JSON to its standard input and closes it. The program writes one
 //! [`Reply`] as JSON to its standard output and exits. Anything it writes to standard
-//! error is kept for when it fails. Lengths are in millimetres, whatever units the job is
+//! error is kept for when it fails. Lengths are in millimeters, whatever units the job is
 //! shown in; vectors are PowerWhittle's own paths, as its job files keep them.
 //!
 //! The program runs on its own: a crash in it never closes PowerWhittle, and it is stopped
@@ -32,7 +32,7 @@ pub struct Request {
     pub params: Value,
     /// The module's own settings (Options ▸ Add-ons), keys included.
     pub settings: Map<String, Value>,
-    /// The job's material: width, height and thickness, in millimetres.
+    /// The job's material: width, height and thickness, in millimeters.
     pub material: Material,
     /// The units the job is shown in (`"mm"` or `"inch"`), for any words the program writes.
     pub units: String,
@@ -40,7 +40,7 @@ pub struct Request {
     pub selection: Vec<Path>,
 }
 
-/// The material's size, in millimetres.
+/// The material's size, in millimeters.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Material {
     pub width: f64,

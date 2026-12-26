@@ -166,7 +166,7 @@ impl Harness {
         self.app.import_queue.len()
     }
 
-    /// The 2D view's zoom, pixels a millimetre, once it is laid out.
+    /// The 2D view's zoom, pixels a millimeter, once it is laid out.
     pub(in super::super) fn zoom_2d_scale(&self) -> Option<f32> {
         self.app.camera.map(|c| c.scale)
     }

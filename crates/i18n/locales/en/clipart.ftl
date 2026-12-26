@@ -19,7 +19,7 @@ clipart-properties = Properties
 clipart-reading-your-folders = Reading your folders…
 clipart-remove-folder = Remove Folder
 clipart-remove-tag = Remove Tag
-clipart-show-one-kind-of-file = Show one kind of file. Depth maps are greyscale pictures, or pictures you've tagged "depth map".
+clipart-show-one-kind-of-file = Show one kind of file. Depth maps are grayscale pictures, or pictures you've tagged "depth map".
 clipart-shows-the-file-in-its = Shows the file in its folder.
 clipart-shows-the-folder-in-your = Shows the folder in your file manager.
 clipart-shows-what-s-in-every = Shows what's in every folder at once.
@@ -102,14 +102,14 @@ clipart-damage-unreadable = Can't be read: check the file's permissions, or whet
 clipart-damage-bad-picture = The picture won't open: download or copy it again.
 clipart-damage-bad-numbers = Broken points: some points aren't numbers. Export it again from where it was made.
 
-## Favourites, duplicates and variants
+## Favorites, duplicates and variants
 
-clipart-show-favourites = Favourites
+clipart-show-favourites = Favorites
 clipart-show-duplicates = Duplicates
-clipart-menu-favourite = Add to Favourites
-clipart-menu-unfavourite = Remove from Favourites
-clipart-favourite-add-hint = Add to Favourites: show it with Show ▸ Favourites.
-clipart-favourite-remove-hint = A favourite: click to take it out of Favourites.
+clipart-menu-favourite = Add to Favorites
+clipart-menu-unfavourite = Remove from Favorites
+clipart-favourite-add-hint = Add to Favorites: show it with Show ▸ Favorites.
+clipart-favourite-remove-hint = A favorite: click to take it out of Favorites.
 clipart-tag-strip-tags = Tags:
 clipart-tag-strip-none = none yet
 clipart-tag-strip-pick = pick files to see and change their tags
@@ -160,7 +160,7 @@ clipart-square-hint = Only files close to square.
 clipart-fits = Fits my material
 clipart-fits-hint = Only models that, scaled to fill the job's material across, are no deeper than the material is thick. Pictures and drawings always fit.
 clipart-fits-no-job = Needs a job open, to know the material's size.
-clipart-first-tip = Tip: type in the search box (Ctrl+F) to find files by name, folder or tag; click a tile's ☆ to make it a favourite; right-click for Add Tag.
+clipart-first-tip = Tip: type in the search box (Ctrl+F) to find files by name, folder or tag; click a tile's ☆ to make it a favorite; right-click for Add Tag.
 clipart-got-it = Got It
 
 ## Open Large

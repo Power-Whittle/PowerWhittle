@@ -111,7 +111,7 @@ mod tests {
                 .push(egui::Event::PointerMoved(egui::pos2(1.0, 1.0)));
             // no renderer takes a headless frame's texture changes
             ctx.run_ui(input, |ui| {
-                offer_held(ui.ctx(), egui::Modifiers::ALT, "Alt+drag: from the centre");
+                offer_held(ui.ctx(), egui::Modifiers::ALT, "Alt+drag: from the center");
                 offer_held(ui.ctx(), egui::Modifiers::COMMAND, "Ctrl+drag: square");
                 offer_held(ui.ctx(), egui::Modifiers::ALT, "Alt+click: every pair");
             })
@@ -123,7 +123,7 @@ mod tests {
         frame(&ctx, egui::Modifiers::ALT);
         assert_eq!(
             held(&ctx).as_deref(),
-            Some("Alt+drag: from the centre   ·   Alt+click: every pair"),
+            Some("Alt+drag: from the center   ·   Alt+click: every pair"),
             "each Alt offer once, none of Ctrl's"
         );
         // Ctrl on Linux comes with both ctrl and command

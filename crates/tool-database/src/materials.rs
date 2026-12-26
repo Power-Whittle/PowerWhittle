@@ -75,7 +75,7 @@ impl MaterialsWindow {
     /// elsewhere meanwhile stay as they are.
     #[must_use]
     pub fn tools_onto(&self, now: &ToolDatabase) -> ToolDatabase {
-        // the same tool here: by its name, and a catalogue's entry only by a catalogue's
+        // the same tool here: by its name, and a catalog's entry only by a catalog's
         // (a copy in My Bits shares its name)
         fn find<'a>(db: &'a ToolDatabase, name: &str, catalogue: bool) -> Option<&'a Tool> {
             db.tools
@@ -642,7 +642,7 @@ mod tests {
         assert!(has_maple(mine), "the copy has the feeds");
         assert!(
             !has_maple(&merged.tools[catalogue]),
-            "the read-only catalogue entry is left as it was"
+            "the read-only catalog entry is left as it was"
         );
     }
 

@@ -20,7 +20,7 @@ pub enum ToolShape {
     /// for the Thread Milling toolpath
     #[schemars(title = "Thread Mill")]
     ThreadMill,
-    /// Cuts the profile it was given: half its section, drawn as a vector (a moulding or
+    /// Cuts the profile it was given: half its section, drawn as a vector (a molding or
     /// router bit's shape)
     #[schemars(title = "Form Tool")]
     FormTool,
@@ -146,7 +146,7 @@ pub struct Tool {
     #[schemars(range(min = 0, max = 1))]
     pub stepover: f64,
     /// Sideways step between finishing passes, as a fraction of the diameter: 3D
-    /// finishing, V-carved edges, chamfers, roundings and moulding profiles step over by
+    /// finishing, V-carved edges, chamfers, roundings and molding profiles step over by
     /// this, smaller for a smoother surface. 0 for the clearing stepover (tools saved before
     /// there were two); read it with [`Tool::finishing_stepover`]
     #[serde(default, skip_serializing_if = "is_nothing")]
@@ -394,7 +394,7 @@ impl Tool {
         self.known_flute_length()
     }
 
-    /// The My Bits group a tool copied in from a catalogue (or added) goes in: its maker,
+    /// The My Bits group a tool copied in from a catalog (or added) goes in: its maker,
     /// then its type, as `Amana/V-Bits` (`Generic/...` with no maker).
     pub fn own_group(&self) -> String {
         let maker = self.manufacturer.trim().replace('/', "-");
@@ -494,7 +494,7 @@ impl Tool {
     }
 
     /// Whether it keeps cutting data for `material` (always, for the default): the
-    /// Bit Library greys the tools that do not.
+    /// Bit Library grays the tools that do not.
     pub fn has_data_for(&self, material: &str) -> bool {
         // its own: data a material only borrows from its class is not set for it
         material.is_empty()
@@ -522,7 +522,7 @@ impl Tool {
     #[must_use]
     pub fn shape_differences(&self, other: &Tool, units: crate::document::Units) -> Vec<String> {
         /// Sizes closer than this, mm or degrees, are the same: a size typed in inches and
-        /// kept in millimetres comes back the same
+        /// kept in millimeters comes back the same
         const SAME: f64 = 1e-3;
         let kind = |t: &Tool| crate::tool_names::expand("{Bit Type}", t, "", "");
         if self.shape != other.shape {

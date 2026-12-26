@@ -1,6 +1,6 @@
 # src/app/gcode_view.rs
 gcode-view-check-before-cutting = Check before cutting
-gcode-view-checks-cancelled = The checks before cutting were cancelled: press Refresh to run them again.
+gcode-view-checks-cancelled = The checks before cutting were canceled: press Refresh to run them again.
 gcode-view-checks-found = What the checks before cutting found. It is your call what to change: viewing saves nothing.
 gcode-view-checks-passed = ✔ The checks before cutting found nothing to put right.
 gcode-view-checks-running = Checking the toolpaths before cutting…

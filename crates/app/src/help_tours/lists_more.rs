@@ -750,8 +750,8 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:name"),
             },
             Step {
-                caption: "The tick before a toolpath shows or hides it. Its coloured square, \
-                          shown when the material's Machined Area Color is Toolpath Color, sets its colour.",
+                caption: "The tick before a toolpath shows or hides it. Its colored square, \
+                          shown when the material's Machined Area Color is Toolpath Color, sets its color.",
                 setup: |app, _| {
                     set(app, "name", "Cut out".into());
                     apply_form(app);

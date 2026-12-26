@@ -81,8 +81,8 @@ pub fn edit(ui: &mut egui::Ui, params: &mut Value, units: Units) -> bool {
         }
     });
     if changed {
-        params["styles"] = serde_json::to_value(&runs).expect("styles serialise");
-        params["lines"] = serde_json::to_value(&lines).expect("lines serialise");
+        params["styles"] = serde_json::to_value(&runs).expect("styles serialize");
+        params["lines"] = serde_json::to_value(&lines).expect("lines serialize");
     }
     changed
 }
@@ -279,7 +279,7 @@ fn size_box(
     true
 }
 
-/// Left, centre and right, then top, middle and bottom.
+/// Left, center and right, then top, middle and bottom.
 fn align_buttons(ui: &mut egui::Ui, params: &mut Value) -> bool {
     let mut changed = false;
     let now = params["align"].as_str().unwrap_or("left").to_owned();

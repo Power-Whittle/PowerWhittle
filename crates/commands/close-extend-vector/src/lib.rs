@@ -163,7 +163,7 @@ fn smoothed(path: &Path) -> Option<Path> {
         .len()
         .checked_sub(2)
         .map_or(path.start, |i| path.segments[i].end());
-    // the direction travelled on leaving the start, and on arriving at the end
+    // the direction traveled on leaving the start, and on arriving at the end
     let leaving = match first {
         Segment::Line { to } => to - start,
         Segment::Cubic { c1, .. } => c1 - start,
@@ -186,7 +186,7 @@ fn smoothed(path: &Path) -> Option<Path> {
     Some(closed)
 }
 
-/// The direction of travel round an arc at the point `radius` from its centre.
+/// The direction of travel round an arc at the point `radius` from its center.
 fn turn(radius: Point, ccw: bool) -> Point {
     if ccw { radius.perp() } else { -radius.perp() }
 }

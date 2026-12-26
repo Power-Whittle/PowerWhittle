@@ -293,7 +293,7 @@ fn a_square_icon_in_a_wide_room_stays_square_and_centred() {
         (at.height() - 200.0).abs() < 1.0,
         "not as tall as the room: {at:?}"
     );
-    assert!((at.center().x - 200.0).abs() < 1.0, "not centred: {at:?}");
+    assert!((at.center().x - 200.0).abs() < 1.0, "not centered: {at:?}");
 }
 
 #[test]

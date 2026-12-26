@@ -115,7 +115,7 @@ impl CutCraftApp {
 
     /// The snap marker where the pointer snapped: a shape for each kind (a square on an end,
     /// a triangle on a middle, a circle where a line touches a curve, a right angle where it
-    /// meets one square on, a plus on a centre, a diamond on a quarter point, a circled X
+    /// meets one square on, a plus on a center, a diamond on a quarter point, a circled X
     /// where spans cross, an hourglass on the nearest point, three dots running on past an
     /// end, a cross elsewhere) and its name beside it, with what a lined-up point lines up with
     /// ([`Self::paint_lined_up`]);
@@ -439,7 +439,7 @@ impl CutCraftApp {
 
     /// The snap bar: a drop-down with a tick for each snap and one for Auto Constrain. They
     /// are the Snapping Options' own settings (their words and tooltips too), used at once.
-    /// The snaps on shapes are greyed while Geometry Snapping is off.
+    /// The snaps on shapes are grayed while Geometry Snapping is off.
     pub(super) fn snap_bar(&mut self, ui: &mut egui::Ui) {
         const TICKS: [&str; 11] = [
             "span_end_points",
@@ -458,9 +458,9 @@ impl CutCraftApp {
         use powerwhittle_bug_report::hint::HoverHint;
         let schema =
             serde_json::to_value(schemars::schema_for!(powerwhittle_core::snap::SnapOptions))
-                .expect("a schema serialises");
+                .expect("a schema serializes");
         let fields = crate::form::fields(&schema);
-        let mut values = serde_json::to_value(&self.options.snapping).expect("options serialise");
+        let mut values = serde_json::to_value(&self.options.snapping).expect("options serialize");
         let geometry = self.options.snapping.geometry_snapping;
         let mut changed = false;
         let bar = egui::ComboBox::from_id_salt("snap_bar")
@@ -503,10 +503,10 @@ impl CutCraftApp {
         let mut open = self.snap.open;
         let schema =
             serde_json::to_value(schemars::schema_for!(powerwhittle_core::snap::SnapOptions))
-                .expect("a schema serialises");
+                .expect("a schema serializes");
         let fields = crate::form::fields(&schema);
         let shown = self.snap.shown(&self.options.snapping);
-        let mut values = serde_json::to_value(shown).expect("options serialise");
+        let mut values = serde_json::to_value(shown).expect("options serialize");
         let dirty = self.snap.dirty();
         let closing = self.snap.closing;
         let (mut edited, mut button, mut answer) = (None, None, None);

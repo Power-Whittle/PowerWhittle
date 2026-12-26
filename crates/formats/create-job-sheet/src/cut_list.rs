@@ -1,7 +1,7 @@
 //! The Cut List section: the plan Send to Job last put into the job, for the shop. A table of
 //! the pieces, then each stock sheet drawn with its saw pieces, CNC blanks, offcuts, grain and
 //! numbered saw cuts, and each blank drawn with its CNC parts. Sizes read as a shop tape does:
-//! inches to the nearest 1/16, millimetres to the tenth.
+//! inches to the nearest 1/16, millimeters to the tenth.
 
 use super::escape;
 use powerwhittle_core::cut_list::plan::{Grain, Placement, Plan, Reason, Rect, Route};
@@ -176,7 +176,7 @@ fn why(reason: Reason) -> &'static str {
     }
 }
 
-/// An SVG drawing in sheet millimetres, Y up as the job is.
+/// An SVG drawing in sheet millimeters, Y up as the job is.
 struct Svg {
     out: String,
     height: f64,

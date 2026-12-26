@@ -119,7 +119,7 @@ fn trimmed(value: f64) -> String {
     }
 }
 
-/// A length in millimetres as the job shows it: `18 mm`, `0.75 in`.
+/// A length in millimeters as the job shows it: `18 mm`, `0.75 in`.
 fn length(mm: f64, units: Units) -> String {
     format!("{} {}", trimmed(mm / units.per()), units.suffix())
 }
@@ -292,7 +292,7 @@ pub fn variables(doc: &Document, ctx: &Context) -> Vec<Variable> {
         "",
         "job.units".into(),
         "Units",
-        "Whether the job is in millimetres or inches",
+        "Whether the job is in millimeters or inches",
         match units {
             Units::Mm => "mm".into(),
             Units::Inch => "inches".into(),

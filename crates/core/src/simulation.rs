@@ -16,7 +16,7 @@ pub const LOOKED: f64 = 5.0;
 
 /// How near its underside a cell counts as cut right through, mm. The graphics card cuts in
 /// f32, which can't hold most thicknesses exactly (3/4" is 19.049999 there), so a cut right
-/// through can stop a millionth of a millimetre short; a tenth of a micron covers that with
+/// through can stop a millionth of a millimeter short; a tenth of a micron covers that with
 /// room to spare and is far below anything a bit leaves (#859).
 pub const THROUGH: f64 = 1e-4;
 
@@ -37,8 +37,8 @@ pub struct Material {
     pub cut_by: Vec<u32>,
     /// The id `sweep` marks the cells it cuts with: the toolpath being previewed.
     pub cutting: u32,
-    /// Each cell's preview colour, `0x01RRGGBB` (0: the material's own); the 3D view
-    /// paints it from `cut_by` just before drawing, empty when it is all material colour.
+    /// Each cell's preview color, `0x01RRGGBB` (0: the material's own); the 3D view
+    /// paints it from `cut_by` just before drawing, empty when it is all material color.
     pub paint: Vec<u32>,
     /// A double-sided job's other side as its toolpaths cut it, seen from that side (its
     /// own top at 0); none until they are previewed.
@@ -247,7 +247,7 @@ impl Material {
     }
 
     /// How low the tool's tip can go over `at` before its cutting edge touches the surface
-    /// at any cell centre it covers ("drop cutter").
+    /// at any cell center it covers ("drop cutter").
     pub fn drop_tool(&self, tool: &Tool, at: Point) -> f64 {
         self.drop_tool_on(tool, at, &self.peaks())
     }
@@ -281,7 +281,7 @@ impl Material {
                 }
             });
         }
-        // a tool narrower than a cell may cover no centre: rest on the cell under it
+        // a tool narrower than a cell may cover no center: rest on the cell under it
         if tip.is_finite() {
             tip
         } else {
@@ -336,7 +336,7 @@ impl Material {
     }
 
     /// The surface `tool` leaves after finishing everywhere over this one, from every cell
-    /// centre as low as it goes: what its cutting edge cannot reach stays.
+    /// center as low as it goes: what its cutting edge cannot reach stays.
     #[must_use]
     pub fn left_by(&self, tool: &Tool) -> Self {
         let tips = crate::compute::compute().drop_everywhere(self, tool);
@@ -434,7 +434,7 @@ impl Material {
     }
 
     /// Lowers each cell the tool passes over from `a` to `b` to the lowest its cutting edge
-    /// reaches there, at the cell centre.
+    /// reaches there, at the cell center.
     pub fn sweep(&mut self, a: DVec3, b: DVec3, tool: &Tool) {
         let mut heights = std::mem::take(&mut self.heights);
         let mut cut_by = std::mem::take(&mut self.cut_by);
@@ -508,7 +508,7 @@ impl Material {
         // the material is nowhere above its top, 0
         let reach = tool.reach_below(-a.z.min(b.z));
         let (columns, rows) = self.swept(a, b, reach);
-        // a bit narrower than a cell can pass between centres: then it also cuts each cell
+        // a bit narrower than a cell can pass between centers: then it also cuts each cell
         // its tip passes through, as deep as the tip goes there
         let thin = reach < self.cell * std::f64::consts::FRAC_1_SQRT_2;
         let last = first + band.len() / self.columns;
@@ -537,7 +537,7 @@ impl Material {
     }
 
     /// How far below the surface the tool would cut going straight from `a` to `b`, at the
-    /// deepest cell centre it passes over; zero or less when it clears everything (how much
+    /// deepest cell center it passes over; zero or less when it clears everything (how much
     /// less only down to [`LOOKED`] below zero: past that, minus infinity).
     pub fn overcut(&self, tool: &Tool, a: DVec3, b: DVec3) -> f64 {
         self.overcut_on(tool, a, b, &self.peaks())
@@ -597,8 +597,8 @@ impl Material {
 
     /// How far the material stands above a round part of the head (a shank, collet nut or
     /// spindle `radius` across from the axis, its bottom `rise` above the tip) while the tip
-    /// moves straight from `a` to `b`: the most any cell centre under the part is above the
-    /// part's bottom there, and that cell's centre. `None` when the part clears everything
+    /// moves straight from `a` to `b`: the most any cell center under the part is above the
+    /// part's bottom there, and that cell's center. `None` when the part clears everything
     /// (it is above the top, 0, or off the material, or every cell under it is lower).
     pub fn above_part(
         &self,
@@ -821,7 +821,7 @@ pub fn rest_areas(
     let (columns, rows) = (model.columns, model.rows);
     let rest = crate::accuracy::get().rest;
     let height = |c: usize, r: usize| model.heights[r * columns + c];
-    // how steep the model is: tool positions only at cell centres make `left` up to about
+    // how steep the model is: tool positions only at cell centers make `left` up to about
     // slope x cell too high there, which is not material left behind
     let slope = |c: usize, r: usize| {
         let along = |lo: usize, hi: usize, h: &dyn Fn(usize) -> f64| {

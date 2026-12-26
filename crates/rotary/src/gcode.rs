@@ -15,9 +15,9 @@ pub struct Reading {
     pub across: char,
     /// The letter A is written as.
     pub turn: char,
-    /// Where the turning axis is on the across axis, mm (Machine Configuration's centre line).
+    /// Where the turning axis is on the across axis, mm (Machine Configuration's center line).
     pub centre_across: f64,
-    /// +1, or -1 when +A turns the other way from the part's frame (anticlockwise), which
+    /// +1, or -1 when +A turns the other way from the part's frame (counterclockwise), which
     /// mirrors the across axis to match.
     pub across_sign: f64,
     /// How far above the turning axis Z0 is, mm: 0 with Z zeroed on the axis, the
@@ -30,7 +30,7 @@ pub struct Reading {
 
 impl Reading {
     /// How the file a rotary `job` is saved as reads on a machine whose rotary is `axis`:
-    /// the axis along the cylinder and the one across it, A, the turning axis's centre
+    /// the axis along the cylinder and the one across it, A, the turning axis's center
     /// line, and where Z0 and the material's start are. `None` for a flat job.
     #[must_use]
     pub fn of(job: &Job, axis: &RotaryAxis) -> Option<Self> {
@@ -67,7 +67,7 @@ pub struct Motion {
 
 /// The straight moves (G0, G1) of `text`, read as `reading` says, from the first that sets
 /// the bit's height: until then where the bit is is not known. Lengths in inches (G20) are
-/// read in millimetres; A in degrees. Comments, `( … )` and after `;`, are skipped.
+/// read in millimeters; A in degrees. Comments, `( … )` and after `;`, are skipped.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -243,7 +243,7 @@ mod tests {
                 (g, w) => assert_eq!(*g, w, "{minutes:?}"),
             }
         }
-        // feed in inches a minute is read in millimetres
+        // feed in inches a minute is read in millimeters
         let inch = read("G20 G0 X0 Y0 Z0\nG94 G1 X1 F10", &ALONG_X);
         assert!((inch[1].minutes.unwrap() - 0.1).abs() < 1e-12);
     }

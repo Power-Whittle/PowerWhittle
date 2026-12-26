@@ -14,7 +14,7 @@ error-set-the-bit-s-clearing-13c7c3 = задайте шаг выборки фр�
 error-set-the-allowance-to-0-dcc459 = задайте припуск 0 или больше
 
 ## commands/add-draft/src/lib.rs
-error-there-is-no-visible-model-48ad9f = нет видимой модели, к которой можно добавить уклон. Покажите компонент или создайте его инструментом моделирования
+error-there-is-no-visible-model-55c57d = нет видимой модели, к которой можно добавить уклон. Покажите компонент или создайте его инструментом моделирования
 error-set-the-draft-angle-above-cbb20b = задайте угол уклона больше 0° и не больше 45°
 
 ## commands/array-copy-toolpath/src/lib.rs
@@ -90,7 +90,7 @@ error-pick-another-sheet-to-copy-467757 = выберите другой лист
 error-import-the-picture-first-555987 = сначала импортируйте изображение
 
 ## commands/create-component-from-visible-model/src/lib.rs
-error-there-is-no-visible-model-e61039 = нет видимой модели. Покажите компонент или создайте его инструментом моделирования
+error-there-is-no-visible-model-a870bb = нет видимой модели. Покажите компонент или создайте его инструментом моделирования
 
 ## commands/create-fillets/src/lib.rs
 error-select-vectors-whose-corners-to-f332bc = выделите векторы, углы которых нужно скруглить
@@ -112,7 +112,7 @@ error-select-closed-vectors-to-crop-a83e9c = выделите замкнутые
 error-the-vectors-do-not-cover-f77de5 = векторы не перекрывают изображение. Переместите замкнутый вектор на ту часть, которую нужно оставить
 
 ## commands/cross-section/src/lib.rs
-error-there-is-no-visible-model-d7d297 = нет видимой модели, через которую можно провести сечение. Покажите компонент или создайте его инструментом моделирования
+error-there-is-no-visible-model-d0f6b5 = нет видимой модели, через которую можно провести сечение. Покажите компонент или создайте его инструментом моделирования
 error-drag-a-line-across-the-6714ed = протяните линию через модель
 
 ## commands/cut-vector/src/lib.rs
@@ -179,11 +179,11 @@ error-text-in-a-box-is-b28b90 = инструмент «Текст в рамке�
 error-the-text-is-one-line-7d07f0 = текст уже в одну строку. Выделите текст из нескольких строк
 
 ## commands/drill-bank-toolpath/src/lib.rs
-error-select-the-circles-to-drill-aef85e = выделите окружности для сверления: каждая сверлится в центре сверлом своего размера
+error-select-the-circles-to-drill-4d0e20 = выделите окружности для сверления: каждая сверлится в центре сверлом своего размера
 error-set-the-dwell-and-retract-f8e99b = задайте выдержку и зазор отвода 0 или больше
 
 ## commands/drilling-toolpath/src/lib.rs
-error-select-closed-vectors-to-drill-0aaa3a = выделите замкнутые векторы, которые нужно просверлить в центрах
+error-select-closed-vectors-to-drill-340a18 = выделите замкнутые векторы, которые нужно просверлить в центрах
 
 ## commands/edit-picture/src/lib.rs
 error-set-gamma-above-0-7b48e3 = задайте гамму больше 0
@@ -243,7 +243,7 @@ error-nothing-crosses-that-vector-click-372aea = этот вектор ничт�
 
 ## commands/job-setup/src/lib.rs
 error-set-plunge-z2-between-0-b43db3 = задайте врезание (Z2) от 0 до безопасного зазора (Z1)
-error-set-centre-stock-diameter-less-11121b = задайте диаметр центральной части меньше диаметра материала или 0, чтобы не оставлять центральную часть
+error-set-center-stock-diameter-less-4a89db = задайте диаметр центральной части меньше диаметра материала или 0, чтобы не оставлять центральную часть
 
 ## commands/join-close-vectors/src/lib.rs
 error-select-one-open-vector-to-5934a3 = выделите один открытый вектор, чтобы замкнуть его, или два, чтобы соединить
@@ -307,7 +307,7 @@ error-select-a-closed-shape-to-31d51f = выделите замкнутую фи
 error-no-part-fits-on-the-ce1f55 = ни одна деталь не помещается на материале. Увеличьте материал в Настройке задания или уменьшите детали или отступ от края
 
 ## commands/offset-model/src/lib.rs
-error-there-is-no-visible-model-cb169d = нет видимой модели для смещения. Покажите компонент или создайте его инструментом моделирования
+error-there-is-no-visible-model-20549f = нет видимой модели для смещения. Покажите компонент или создайте его инструментом моделирования
 error-set-distance-to-something-other-3dba34 = задайте расстояние, отличное от 0
 
 ## commands/offset-vectors/src/lib.rs
@@ -404,7 +404,7 @@ error-the-blank-is-no-bigger-86dd90 = заготовка не больше го�
 error-the-optimized-raster-is-for-42e540 = оптимизированный растр предназначен для квадратных заготовок. Выберите другую стратегию
 
 ## commands/scale-model-z-height/src/lib.rs
-error-the-model-is-flat-so-cc4772 = модель плоская, поэтому масштабировать нечего. Сначала придайте ей высоту инструментом моделирования
+error-the-model-is-flat-so-d1918a = модель плоская, поэтому масштабировать нечего. Сначала придайте ей высоту инструментом моделирования
 
 ## commands/sculpt/src/lib.rs
 error-there-is-no-component-to-a07711 = нет компонента для лепки: сначала создайте его
@@ -426,12 +426,12 @@ error-the-selection-has-no-area-5845c1 = у выделения нет площа
 
 ## commands/sketch-carving-toolpath/src/lib.rs
 error-import-the-picture-to-sketch-d3e3ec = сначала импортируйте изображение для эскиза
-error-there-is-no-3d-model-a9e397 = нет 3D-модели для эскиза. Сначала создайте её инструментом моделирования
+error-there-is-no-3d-model-bd1f9d = нет 3D-модели для эскиза. Сначала создайте её инструментом моделирования
 error-the-sketch-has-no-lines-7d6256 = в эскизе нет линий. Используйте линию потолще
 error-select-the-closed-boundary-vectors-024190 = выделите замкнутые векторы границы
 
 ## commands/slice/src/lib.rs
-error-there-is-no-visible-model-15fb46 = нет видимой модели для нарезки. Покажите компонент или создайте его инструментом моделирования
+error-there-is-no-visible-model-61d4a2 = нет видимой модели для нарезки. Покажите компонент или создайте его инструментом моделирования
 error-the-model-has-no-thickness-7e455e = у модели нет толщины выше нулевой плоскости. Покажите компонент, у которого есть высота
 error-make-at-least-one-slice-39eb5b = сделайте хотя бы один срез
 
@@ -439,7 +439,7 @@ error-make-at-least-one-slice-39eb5b = сделайте хотя бы один �
 error-the-end-of-an-open-b80809 = конец открытого вектора не с чем сгладить
 
 ## commands/smooth-selected-components/src/lib.rs
-error-there-are-no-components-to-4f721b = нет компонентов для сглаживания. Сначала создайте компонент инструментом моделирования
+error-there-are-no-components-to-66b841 = нет компонентов для сглаживания. Сначала создайте компонент инструментом моделирования
 
 ## commands/split/src/lib.rs
 error-select-a-component-and-one-e5c734 = выделите компонент и один вектор, по которому его разделить
@@ -470,15 +470,15 @@ error-the-boundary-offset-leaves-nothing-c8cf1e = при таком смещен
 error-not-a-texture-settings-file-ddc043 = это не файл настроек текстуры
 
 ## commands/thread-milling-toolpath/src/lib.rs
-error-select-the-vectors-to-thread-d37c59 = выделите векторы, вокруг центров которых нужно фрезеровать резьбу
+error-select-the-vectors-to-thread-f0f3ff = выделите векторы, вокруг центров которых нужно фрезеровать резьбу
 error-set-the-thread-mill-s-42c34f = задайте смещение зуба резьбовой фрезы не меньше половины размера зуба
 error-set-the-max-depth-at-5d8a17 = задайте максимальную глубину хотя бы на один шаг резьбы ниже смещения зуба
 error-the-thread-mill-is-too-9e0153 = резьбовая фреза слишком большая для этой резьбы. Выберите резьбовую фрезу поменьше
 
 ## commands/trace-bitmap/src/lib.rs
-error-nothing-to-trace-tick-more-427fe0 = нечего трассировать. Отметьте больше цветов или ослабьте фильтр шума
-error-nothing-to-trace-set-another-f93ed0 = нечего трассировать. Задайте другой порог или цвет трассировки
-error-this-picture-has-no-colours-fd9e95 = в этом изображении нет цветов. Переключите трассировку на чёрно-белую
+error-nothing-to-trace-tick-more-01ba67 = нечего трассировать. Отметьте больше цветов или ослабьте фильтр шума
+error-nothing-to-trace-set-another-583fa3 = нечего трассировать. Задайте другой порог или цвет трассировки
+error-this-picture-has-no-colors-2fbe6c = в этом изображении нет цветов. Переключите трассировку на чёрно-белую
 
 ## commands/trim-objects/src/lib.rs
 error-the-boundary-the-shape-picked-c73145 = граница (последняя выбранная фигура или выбранная кнопкой «Выбрать») должна быть замкнутой. Нажмите «Выбрать» и щёлкните замкнутый вектор

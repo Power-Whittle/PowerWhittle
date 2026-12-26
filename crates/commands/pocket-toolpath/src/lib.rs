@@ -300,7 +300,7 @@ impl Command for PocketToolpath {
                         ..Default::default()
                     };
                     toolpath.params["rest"] =
-                        serde_json::to_value(&rest).expect("rest settings serialise");
+                        serde_json::to_value(&rest).expect("rest settings serialize");
                     let params = toolpath.params.clone();
                     powerwhittle_core::rest::apply(&doc.job, &mut toolpath, &params)?;
                 }
@@ -326,7 +326,7 @@ fn check(p: &Params) -> Result<(), CommandError> {
     Ok(())
 }
 
-/// The selected closed vectors `p` pockets, and where its bit's centre keeps inside them.
+/// The selected closed vectors `p` pockets, and where its bit's center keeps inside them.
 fn pocket_edge(
     doc: &Document,
     p: &Params,
@@ -403,7 +403,7 @@ fn nearest_next(mut pockets: Vec<Vec<Move>>) -> Vec<Move> {
     moves
 }
 
-/// The moves that clear the pocket whose bit centre keeps inside `edge`, every pass, going
+/// The moves that clear the pocket whose bit center keeps inside `edge`, every pass, going
 /// in the way `entry` says.
 fn clear(
     doc: &Document,
@@ -543,7 +543,7 @@ fn edge_at_full_depth(
 
 /// Where a pocket's clearing stops and when its pass round the edge comes.
 struct EdgePass {
-    /// Where the clearing's bit centre keeps inside: the edge, or less the skim left for
+    /// Where the clearing's bit center keeps inside: the edge, or less the skim left for
     /// the edge pass.
     inner: Vec<Path>,
     /// Whether `inner` stops short of the edge.
@@ -555,7 +555,7 @@ struct EdgePass {
 }
 
 impl EdgePass {
-    /// For `p`, whose bit centre keeps inside `edge`: offset rings always end on the edge,
+    /// For `p`, whose bit center keeps inside `edge`: offset rings always end on the edge,
     /// raster and adaptive clearing go round it unless their edge pass is None. Full depth
     /// only where the bit's flutes reach (or their length is not known); else each pass.
     fn of(p: &Params, edge: &[Path]) -> Self {
@@ -590,7 +590,7 @@ impl EdgePass {
     }
 }
 
-/// How `p` goes down into the pocket whose bit centre keeps inside `edge`.
+/// How `p` goes down into the pocket whose bit center keeps inside `edge`.
 fn entry_for(p: &Params, edge: &[Path]) -> Entry {
     Entry {
         ramp: if p.ramp_plunge_moves && p.entry.is_none() {
@@ -684,7 +684,7 @@ fn nearest_vertex(points: &[Point], at: Point) -> Option<(usize, f64)> {
         .min_by(|a, b| a.1.total_cmp(&b.1))
 }
 
-/// The adaptive clearing of the pocket whose bit centre keeps inside `edge`, the same at
+/// The adaptive clearing of the pocket whose bit center keeps inside `edge`, the same at
 /// every depth; empty unless `p` clears adaptively.
 fn adaptive_plan(
     p: &Params,
@@ -874,7 +874,7 @@ fn rings_in(mut ring: Vec<Path>, step: f64) -> Vec<Path> {
     rings
 }
 
-/// A ring of the pocket's regions turned to cut `direction`: an outline (anticlockwise) has
+/// A ring of the pocket's regions turned to cut `direction`: an outline (counterclockwise) has
 /// the waste inside it, an island's (clockwise) outside it.
 fn oriented(direction: Direction, ring: &Path) -> Vec<Point> {
     let points = cut_points(ring);

@@ -9,7 +9,7 @@ generated forms, local pre-commit hook).
 - Every command has the **same contract** (typed params in, invertible change out), so
   new commands drop in as plugins and all share undo/redo, forms, scripting and tests.
 - Composite commands **call the smaller command** (cascade), never copy it (DRY).
-- Test-first: every command gets the shared contract tests plus its own behaviour tests.
+- Test-first: every command gets the shared contract tests plus its own behavior tests.
 - rustfmt + clippy (warnings are errors) + tests run on every commit (pre-commit hook).
 
 ## Layout
@@ -97,11 +97,11 @@ Done:
 Next:
 19. ✅ Fluting; V-carve inlay (and V-Carve Start Depth); prism; texture; 3D toolpaths use the
     job model resolution; quick engrave; keyhole; drag knife; chamfer; thread milling;
-    moulding; rounding; bitmaps; photo V-carve; sketch carving; lasers (cut / fill, picture,
+    molding; rounding; bitmaps; photo V-carve; sketch carving; lasers (cut / fill, picture,
     post blocks); array copy; merged; inlay (pocket / plug). Every strategy in `re/SPEC.md`
     now exists; what each leaves out is in its spec section and `docs/tool-inventory.md`.
 20. Menus, part 1 ✅: Edit (cut / copy / paste, spacing, open and duplicate selections),
-    File (increment and save, application data folder), Help (about, shortcuts, licences),
+    File (increment and save, application data folder), Help (about, shortcuts, licenses),
     Toolpath Drawing and Preview Quality, the View toggles, 3D view pan / zoom / rotate and
     standard views, and the Model items the height-grid components already support (zero
     plane, scale Z, from bitmap / visible model / toolpath preview, bake, smooth, reset

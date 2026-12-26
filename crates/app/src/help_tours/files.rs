@@ -396,8 +396,8 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "Each layer of a DXF comes in as a layer of your job, with its name and \
-                          colour. Open **Layers** to see them, show or hide them, or change \
-                          their colour.",
+                          color. Open **Layers** to see them, show or hide them, or change \
+                          their color.",
                 setup: |app, ctx| {
                     use powerwhittle_core::Importer as _;
                     const SHEET: &[u8] = include_bytes!(
@@ -409,7 +409,7 @@ pub(super) const TOURS: &[Tour] = &[
                         .iter()
                         .position(|&t| t == "Layers")
                         .unwrap_or(0);
-                    // the whole drawing in view, then nothing selected, so its colours show
+                    // the whole drawing in view, then nothing selected, so its colors show
                     app.invoke(ctx, "zoom_selected");
                     app.doc.selection.clear();
                 },

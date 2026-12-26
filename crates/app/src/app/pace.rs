@@ -1,5 +1,5 @@
 //! The status bar's word for how briskly a calculation is going, while one runs: Crawl, Walk,
-//! Run or Sprint ([`powerwhittle_core::work::Pace`]), each with its own picture and colour, so
+//! Run or Sprint ([`powerwhittle_core::work::Pace`]), each with its own picture and color, so
 //! the reason a calculation is slow is never a mystery. Click it for Options ▸ Performance.
 
 use super::CutCraftApp;
@@ -18,7 +18,7 @@ fn look(pace: Pace) -> (&'static str, &'static str) {
     }
 }
 
-/// A pace's colour: orange, amber, green, blue; darker on a light theme, to read on it.
+/// A pace's color: orange, amber, green, blue; darker on a light theme, to read on it.
 pub(super) fn colour(pace: Pace, dark: bool) -> egui::Color32 {
     let (light, on_dark) = match pace {
         Pace::Crawl => ([0xc2, 0x41, 0x0c], [0xf0, 0x91, 0x3a]),

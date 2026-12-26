@@ -4,7 +4,7 @@ see-also: import_vectors_bitmap, crop_bitmap, trace_bitmap
 ---
 
 **Bitmap Properties** sets a picture's name and exactly where it sits on the job and how big it
-is. Use it to line a traced or modelled picture up with your drawing.
+is. Use it to line a traced or modeled picture up with your drawing.
 
 ## Steps
 

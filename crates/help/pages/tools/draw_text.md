@@ -26,7 +26,7 @@ The buttons over the **Text** box work like a word processor's. Pick some words 
 - **B**, **I**, **U** or **S** for bold, italic, underline or strike-through (or Ctrl+B, Ctrl+I, Ctrl+U while typing in the box). With no words picked they change the whole text.
 - The bullet and indent buttons for the lines the picked words are on.
 - The size box to make just those words taller or shorter.
-- Left, centre or right to line the lines up, and top, middle or bottom to set where the block sits on its anchor point or in its box.
+- Left, center or right to line the lines up, and top, middle or bottom to set where the block sits on its anchor point or in its box.
 - The line spacing box to move the lines apart or together.
 
 The box shows each word styled as it will be cut. Underlines and strike-throughs are drawn as a single line for a V bit or pen, or as a thin closed bar for a pocket or a laser fill: pick which under **Underline and strike-through**. Single-line fonts get a slanted italic and a doubled bold. Text bent into an arc, and text In a Shape, use the whole text's own style.

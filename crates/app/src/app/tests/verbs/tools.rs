@@ -71,7 +71,7 @@ impl Harness {
             .items
     }
 
-    /// Whether `id`'s button or menu item can be picked now (not greyed out).
+    /// Whether `id`'s button or menu item can be picked now (not grayed out).
     pub(in super::super) fn available(&self, id: &str) -> bool {
         self.app.available(id)
     }

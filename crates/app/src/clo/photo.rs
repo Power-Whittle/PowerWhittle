@@ -128,7 +128,7 @@ pub fn colour(kind: AreaKind) -> egui::Color32 {
     }
 }
 
-/// A slab's edge colour: a dark brown.
+/// A slab's edge color: a dark brown.
 pub const EDGE: egui::Color32 = egui::Color32::from_rgb(107, 63, 29);
 
 /// Draws a slab's edge (sheet mm) as a heavy brown line; nothing for a sheet.

@@ -35,7 +35,7 @@ pub fn family(toolpath: &Toolpath) -> Family {
     }
 }
 
-/// `moves` with every cut point within `tolerance` of the line through its neighbours left
+/// `moves` with every cut point within `tolerance` of the line through its neighbors left
 /// out (Douglas–Peucker over each run of cuts); other moves are kept as they are.
 pub fn simplify(moves: &[Move], tolerance: f64) -> Vec<Move> {
     if tolerance <= 0.0 {

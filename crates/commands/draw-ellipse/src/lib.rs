@@ -1,5 +1,5 @@
-//! Draw Ellipse: an oval, dragged from its centre out to a corner of the box it fits, or typed
-//! as a centre, width and height. It is a closed vector.
+//! Draw Ellipse: an oval, dragged from its center out to a corner of the box it fits, or typed
+//! as a center, width and height. It is a closed vector.
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::Path;

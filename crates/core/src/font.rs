@@ -37,7 +37,7 @@ pub enum Align {
     /// Lines line up on their left ends
     #[default]
     Left,
-    /// Each line centred on the others
+    /// Each line centered on the others
     Center,
     /// Lines line up on their right ends
     Right,
@@ -115,7 +115,7 @@ pub struct Placed {
 
 impl Font {
     /// The text as paths, `height` tall per capital letter. The anchor is where the last line's
-    /// baseline meets the block's left edge, centre or right edge, following `align`.
+    /// baseline meets the block's left edge, center or right edge, following `align`.
     // ponytail: anchor on the last baseline [inf]
     pub fn layout(&self, text: &str, height: f64, align: Align, anchor: Point) -> Vec<Path> {
         self.layout_spaced(text, height, align, anchor, &Spacing::default())

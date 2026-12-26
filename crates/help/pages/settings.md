@@ -13,14 +13,14 @@ the mouse and shortcuts, toolpath previews, the [language](help:language), the
 ## Finding your way round
 
 The pages are listed under five headings: **How it looks**, **How you work**, **Files and
-add-ons**, **Internet and privacy** and **Under the hood**. Each page has its own coloured
+add-ons**, **Internet and privacy** and **Under the hood**. Each page has its own colored
 picture, the same in the list and over the page, with a line saying what the page is for
 and **Tell me more**, which opens its help.
 
 Every setting says what it does in small words under its name, so nothing needs hovering
 to understand. Settings that belong together sit in a box with a heading, such as **View
 cube** or **Background**, and a setting that only matters with another one (a gradient's
-second colour, say) shows only while that one is picked.
+second color, say) shows only while that one is picked.
 
 ![Options ▸ 3D View: the page's picture and what it is for, then each setting explained under its name](pictures/options-3d-view.png)
 
@@ -30,7 +30,7 @@ Type in **Find a setting** over the list. Every setting on any page whose name o
 explanation holds the words is listed, with its page. Click one and the page opens with
 the setting brought into sight and lit up for a moment.
 
-![Find a setting: dark turns up the theme, the 2D view's colours and more](pictures/options-find.png)
+![Find a setting: dark turns up the theme, the 2D view's colors and more](pictures/options-find.png)
 
 ### New settings after an update
 
@@ -55,7 +55,7 @@ A change you make there does **not** take effect straight away. It waits until y
 
 ## The buttons along the foot
 
-- **Apply** uses your changes now and keeps the window open. It is greyed out until you
+- **Apply** uses your changes now and keeps the window open. It is grayed out until you
   change something.
 - **Cancel** throws away every change you have not applied and closes the window. The
   settings stay as they were.
@@ -97,8 +97,8 @@ never the toolpaths or the G-code. See [Toolpaths](help:toolpaths), Taking away 
 ## Job Defaults: what every new job starts with
 
 The **Job Defaults** page holds the settings every new job starts with: the material's kind
-and size, the units, where Z zero and X0 Y0 are, the modelling resolution, the material and
-its colour, the rapid heights and home. These are [Job Setup](help:job_setup)'s settings,
+and size, the units, where Z zero and X0 Y0 are, the modeling resolution, the material and
+its color, the rapid heights and home. These are [Job Setup](help:job_setup)'s settings,
 kept for every new job. Set them once for your machine.
 
 ![Options at Job Defaults: Classic Startup Flow, then the settings every new job starts with](pictures/options-job-defaults.png)
@@ -215,7 +215,7 @@ The other windows that hold settings work the same way:
 
 - **Machine Configuration**, the **Bit Library** and the **Materials Library** keep their
   **OK**, **Cancel** and **Apply** along the window's foot, always in sight: in Machine
-  Configuration the settings scroll above them on a short screen. **Apply** is greyed out until
+  Configuration the settings scroll above them on a short screen. **Apply** is grayed out until
   you change something, the same **● Changes not applied yet** note shows beside it while
   changes wait, and **OK** keeps them and closes.
 - In **Machine Configuration**, tick **Laser fitted** if your machine has a laser on its head,
@@ -275,7 +275,7 @@ setting it starts with, splits a long one into a few short pages across its top:
 toolpath's into **Bit & Depth**, the toolpath's own, **Where**, **Movement**, **Finishing**
 and **Defaults** (see [Toolpaths](help:toolpaths)); a design tool's into **Shape**, **Size &
 Place**, **Options** and **Defaults** (see [Design](help:design)). A tab that would hold only
-one setting is folded into its neighbour. **One page** shows every
+one setting is folded into its neighbor. **One page** shows every
 setting in one long list, as before.
 
 **Options ▸ Appearance ▸ Calculate button** sets where a tabbed form's **Calculate** is.
@@ -315,7 +315,7 @@ and everything changes at once.
 
 **[Ribbon](help:layout_ribbon)**: Design, Model and Toolpaths tabs across the top, each a row
 of tool groups, the sheets, layers and toolpath list on the left, and the open form on the
-right. A **Favourites** tab holds the tools you keep at hand.
+right. A **Favorites** tab holds the tools you keep at hand.
 
 Each Ribbon group shows the tools that fit under its name as icons. Click a group's name,
 such as **Create Vectors ▾**, to list every tool in it; the pin beside each one puts it on
@@ -338,7 +338,7 @@ tool instead). **General ▸ Canvas modeling bar** and **Canvas toolpaths bar**
 
 A tool's form in the Canvas layout floats beside the bar or list you picked the tool from:
 a drawing tool from the Modeling bar stays with the Modeling bar, a toolpath with the
-Toolpaths bar, a tool from Favourites or a toolbar of your own beside that list. A tool
+Toolpaths bar, a tool from Favorites or a toolbar of your own beside that list. A tool
 opened another way (its shortcut key, Find a Tool) goes beside the bar its kind is on.
 Set **General ▸ Canvas forms open beside** to **The toolpaths bar** to keep every form
 beside the Toolpaths bar.
@@ -385,11 +385,11 @@ right.
 In Rail and Ribbon, the panel that lists sheets, layers, components, the library and the
 toolpaths has a **Checks** tab too. It runs the same
 [checks before cutting](help:checks_before_cutting) as the Classic Toolpaths page's
-**Analyse** tab, so you can see what would spoil the cut before you press Save.
+**Analyze** tab, so you can see what would spoil the cut before you press Save.
 
 Once you install a gadget, or an add-on that brings a tool, each layout gains a **Gadgets**
 section holding it, always after everything else so no button moves: at the bottom of
-Classic's Design page (when it shows all tools, not only favourites),
+Classic's Design page (when it shows all tools, not only favorites),
 as the last button of the Rail (after ★), and as a **Gadgets** tab at the end of the Ribbon.
 See [Add-ons](help:addons).
 
@@ -397,11 +397,11 @@ Each layout shows the tool you point at with what it does and the next step: und
 icons in Classic, under the open list in Rail, and at the foot of the left-hand panel in
 Ribbon.
 
-## Favourites: the tools you keep at hand
+## Favorites: the tools you keep at hand
 
-Right-click any tool button and pick **Add to Favourites**, then show just your favourites:
-in Ribbon on the **Favourites** tab, in Rail with **★**, and in Classic from the Design or
-Toolpaths side tab's right-click menu. See [Favourites](help:favourites) for every step.
+Right-click any tool button and pick **Add to Favorites**, then show just your favorites:
+in Ribbon on the **Favorites** tab, in Rail with **★**, and in Classic from the Design or
+Toolpaths side tab's right-click menu. See [Favorites](help:favourites) for every step.
 
 To pick another layout, use [Window Layout](help:interface_layout).
 

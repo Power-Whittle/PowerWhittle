@@ -52,7 +52,7 @@ moves them again.
 | `BRUSH_STEP` 0.1, `BRUSH_FINE_STEP` 0.02 | `app/src/app.rs:384` | How much one wheel notch grows the sculpting brush. | Sculpting ▸ **Wheel step** 10% (fine 2%). Low priority |
 | `KERN_STEP` 0.05, `LINE_STEP` 0.1 | `app/src/app/views.rs:710` | How much one wheel notch changes text letter and line spacing. | Leave as constants unless asked (very niche) |
 | `checks::LEFT` = 0.1 mm | `core/src/checks.rs:13` | Material left behind that the *Checks before cutting* warn about. Marked "a setting if it proves too fussy". | Confirmation Choices ▸ **Warn when material left is over** 0.1 mm |
-| `import-bitmap::MM_PER_PX` = 96 DPI | `formats/import-bitmap/src/lib.rs:11` | Size given to an imported picture. Phone photos at 96 DPI come in metres wide. | Importing ▸ **Picture size when the file doesn't say** 96 px per inch |
+| `import-bitmap::MM_PER_PX` = 96 DPI | `formats/import-bitmap/src/lib.rs:11` | Size given to an imported picture. Phone photos at 96 DPI come in meters wide. | Importing ▸ **Picture size when the file doesn't say** 96 px per inch |
 | `create-job-sheet::RAPID` = 5000 mm/min | `formats/create-job-sheet/src/lib.rs:18` | Rapid speed used for the job sheet time estimate. **This is really a bug**: it should use the machine's rapid rate (as Toolpath Summary does), not a new setting. | Fix: read the active machine's rapid rate; fall back to 5000 |
 | `export-pdf::LINE` = 0.7 pt | `formats/export-pdf/src/lib.rs:11` | Line width in exported PDF/AI/EPS. | Better as a field on the export form. Low priority |
 | sculpt `DAB_SPACING`, `DEPOSIT_RATE`, `BRUSH_DEPTH` | `commands/sculpt/src/lib.rs:111-276` | Feel of the sculpting brush. All guesses (`[inf]`). | Better as fields in the Sculpt form than global settings |
@@ -73,7 +73,7 @@ moves them again.
 | clipart `MOST` = 100,000 files, `RELIST` 5 s | `app/src/clipart.rs:29-31` | Clipart folders are rescanned every 5 s, and listing stops at 100k files. | **Advanced ▸ Clipart library**. A huge limit or fast rescan on a network drive hammers the disk |
 | clipart preview cache: `UNUSED` 60 days, `KEEP` 400 on the card | `app/src/clipart/preview.rs:95,408` | How long cached previews last; how many stay in video memory. | **Advanced**. More = more GPU memory |
 | nesting `MOST_SHEETS` 50, `MOST_FILLERS` 2000 | `commands/nest-parts/src/lib.rs:129-131` | Ceiling on sheets and filler parts one nesting makes. | **Advanced**. Raising risks very long nest runs. Could be (a) for shops cutting big batches |
-| `machines::MOST_SLOTS` = 99 | `machines/src/manager.rs:341` | Most tool changer slots. Comment says raise for big machining centres. | **Advanced**. Mostly harmless; listed so pro users can lift it |
+| `machines::MOST_SLOTS` = 99 | `machines/src/manager.rs:341` | Most tool changer slots. Comment says raise for big machining centers. | **Advanced**. Mostly harmless; listed so pro users can lift it |
 | `orientate-3d-model::SETTLED` 3 s | `commands/orientate-3d-model/src/lib.rs:34` | A model file must be untouched this long before a cached read is reused. | (c) keep constant |
 
 ## (c) Constants: stay in code
@@ -150,7 +150,7 @@ Grouped, with the reason.
    *3D roughing accuracy* 10 µm, *3D finishing accuracy* 2 µm (warned: raising it can gouge),
    *Rest machining threshold* 50 µm, *Nesting: most sheets added* 50 and *most filler parts*
    2000, handed to the toolpath code through `powerwhittle_core::accuracy`. Shown in whole
-   micrometres so inch users don't see 0.0000787 in. `toolpath::HALVINGS` stays a constant.
+   micrometers so inch users don't see 0.0000787 in. `toolpath::HALVINGS` stays a constant.
    Drawing on screen keeps `polygon::TOLERANCE`. Toolpaths already made keep the accuracy
    they were made with until recalculated.)
 9. Gadgets (Advanced): Lua limits.

@@ -1,11 +1,11 @@
 //! Help ▸ Credits: the libraries, pictures and icons PowerWhittle is built with, and their
-//! licences. The texts are the committed `credits` folder at the top of the repository:
+//! licenses. The texts are the committed `credits` folder at the top of the repository:
 //! `libraries.md` is made by cargo-about from Cargo.lock (CI fails when it is stale) and
 //! `other.md`, for what Cargo.lock does not list, is kept by hand.
 
 use powerwhittle_i18n::tr;
 
-/// Every library's licence, made from Cargo.lock by `cargo about generate`.
+/// Every library's license, made from Cargo.lock by `cargo about generate`.
 pub const LIBRARIES: &str = include_str!("../../../credits/libraries.md");
 /// What Cargo.lock does not list (bundled pictures, icons and the Rust standard library),
 /// credited by hand.
@@ -15,13 +15,13 @@ pub const OTHER: &str = include_str!("../../../credits/other.md");
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Credit<'a> {
     pub title: &'a str,
-    /// Markdown: who and what it covers, then the licence text in a fenced block.
+    /// Markdown: who and what it covers, then the license text in a fenced block.
     pub body: &'a str,
 }
 
 impl Credit<'_> {
-    /// The part a search looks in: the title and everything but the licence text itself, so
-    /// "MIT" finds the MIT licences and not every licence that mentions it.
+    /// The part a search looks in: the title and everything but the license text itself, so
+    /// "MIT" finds the MIT licenses and not every license that mentions it.
     fn searchable(&self) -> String {
         let outside_fences = self
             .body
@@ -52,7 +52,7 @@ impl Credit<'_> {
             .collect()
     }
 
-    /// The line a collapsed credit shows: its licence and the first few names it covers.
+    /// The line a collapsed credit shows: its license and the first few names it covers.
     pub fn heading(&self) -> String {
         const NAMED: usize = 3;
         let names = self.used_by();
@@ -83,7 +83,7 @@ impl Credit<'_> {
 }
 
 /// The credits in a credits file, in order. The text before the first `## ` is its
-/// introduction and is not a credit. A `## ` inside a fenced licence text (some licences are
+/// introduction and is not a credit. A `## ` inside a fenced license text (some licenses are
 /// Markdown) stays part of that text.
 pub fn credits(markdown: &str) -> Vec<Credit<'_>> {
     // (where the heading line starts, where it ends, the title)
@@ -229,7 +229,7 @@ mod tests {
     #[test]
     fn the_shipped_credits_name_the_main_libraries_with_their_licence_texts() {
         let libraries = credits(LIBRARIES);
-        assert!(libraries.len() > 5, "{} licences", libraries.len());
+        assert!(libraries.len() > 5, "{} licenses", libraries.len());
         for name in ["egui", "serde", "wgpu", "usvg"] {
             assert!(
                 libraries.iter().any(|c| c.matches(name)),

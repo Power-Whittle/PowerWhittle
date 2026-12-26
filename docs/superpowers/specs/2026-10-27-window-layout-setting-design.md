@@ -8,7 +8,7 @@ the default, so nothing changes for anyone who does not pick another.
 ## The setting
 
 - `Options ▸ General ▸ Window layout`: Classic, Rail, or Ribbon. Kept in `options.json`
-  with the rest of the options (`General.layout`, serialised `classic` / `rail` / `ribbon`,
+  with the rest of the options (`General.layout`, serialized `classic` / `rail` / `ribbon`,
   missing means Classic so old files still load).
 - `View ▸ Window Layout` submenu with the same three choices as radio items
   (`layout_classic`, `layout_rail`, `layout_ribbon`). Picking one saves the options at once.

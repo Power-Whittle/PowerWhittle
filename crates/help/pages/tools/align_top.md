@@ -22,7 +22,7 @@ see-also: align_bottom, center_vertically, space_vertically
 - The shape you pick last stays put and the others move to it. After a window select or
   **Ctrl+A**, the last may not be the one you want: Shift-click the one to line up on twice (off,
   then on again) to make it the last.
-- With only one shape selected there is nothing to line up on. To centre shapes on the
+- With only one shape selected there is nothing to line up on. To center shapes on the
   sheet, use [Center in Material](help:center_in_material).
 - A group moves as one piece. To move several shapes together and keep how they sit, group
   them first.

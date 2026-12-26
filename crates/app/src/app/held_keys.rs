@@ -1,6 +1,6 @@
 //! What holding Ctrl, Alt or Shift does where the pointer is on the drawing, said in the status
 //! bar while they are held ([`powerwhittle_bug_report::hint::offer_held`]): drawing a box from its
-//! centre or square, spacing letters, and the selection's handles. A tool form's Close says
+//! center or square, spacing letters, and the selection's handles. A tool form's Close says
 //! its own ([`super::form_panel`]).
 
 use super::{CutCraftApp, Handle, Point, ViewTool, egui};
@@ -9,7 +9,7 @@ use egui::Modifiers;
 use powerwhittle_bug_report::hint::offer_held;
 use powerwhittle_i18n::tr;
 
-/// The drawing tools whose drag Alt starts from the centre and Shift keeps square.
+/// The drawing tools whose drag Alt starts from the center and Shift keeps square.
 const BOX_DRAWN: [&str; 2] = ["draw_rectangle", "draw_ellipse"];
 
 /// Offers `key` (a Fluent message taking `$keys`) for holding `keys`.

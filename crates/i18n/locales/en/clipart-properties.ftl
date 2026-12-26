@@ -16,7 +16,7 @@ clipart-properties-size-and-bytes = { $size } ({ $bytes } bytes)
 clipart-properties-kind-model = 3D model
 clipart-properties-kind-drawing = 2D drawing
 clipart-properties-kind-picture = Picture
-clipart-properties-kind-depth-map = Depth map (heights as shades of grey)
+clipart-properties-kind-depth-map = Depth map (heights as shades of gray)
 clipart-properties-kind-file = { $kind } ({ $extension } file)
 # The rows of the Properties window.
 clipart-properties-row-kind = Kind

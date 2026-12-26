@@ -53,11 +53,11 @@ differently, but the two steps are the same.
 6. **Save the job** too, so you can change it later: see
    [Saving and opening jobs](help:saving_jobs).
 
-## Millimetres or inches
+## Millimeters or inches
 
 ![Switching units converts every measurement, so nothing changes size](pictures/basics/units.svg)
 
-Work in whichever your rulers and bits use. **Edit ▸ Units ▸ Millimetres** or **Inches**
+Work in whichever your rulers and bits use. **Edit ▸ Units ▸ Millimeters** or **Inches**
 switches the open job, and converts every measurement in it exactly, so nothing changes
 size. New jobs start in the units set in **Edit ▸ Options ▸ Job Defaults**. Number fields
 also take the other units as you type: see [Number fields](help:number_fields).

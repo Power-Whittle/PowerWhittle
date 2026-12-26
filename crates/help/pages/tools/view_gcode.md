@@ -23,4 +23,4 @@ see-also: save_toolpaths, machine_files, checks_before_cutting
 - **Copy All** copies the G-code, **Save Toolpaths…** goes on to save it, and **Refresh**
   makes it again after you change a toolpath. See
   [Looking at the G-code](help:toolpaths) for more.
-- Greyed out until the job has a toolpath.
+- Grayed out until the job has a toolpath.

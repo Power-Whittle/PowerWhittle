@@ -50,7 +50,7 @@ pub fn offset(paths: &[Path], distance: f64, corners: Corners) -> Vec<Path> {
 }
 
 /// The closed paths as regions where a path inside another is a hole (even-odd), as outlines
-/// running anticlockwise and holes clockwise, for [`offset_regions`].
+/// running counterclockwise and holes clockwise, for [`offset_regions`].
 pub fn regions(paths: &[Path]) -> Vec<Path> {
     overlay(paths, &[], OverlayRule::Union, FillRule::EvenOdd)
 }
@@ -233,7 +233,7 @@ fn contour(path: &Path) -> Contour {
         .map(|p| [p.x, p.y])
         .collect();
     // points a hair apart (a doubled node from an imported drawing) make a corner that
-    // turns almost all the way back, and a sharp offset there came millimetres too close
+    // turns almost all the way back, and a sharp offset there came millimeters too close
     // to the edge: closer than a tenth of the chord tolerance they are one point
     let near = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) < TOLERANCE / 10.0;
     points.dedup_by(|b, a| near(*a, *b));

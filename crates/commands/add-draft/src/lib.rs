@@ -1,5 +1,5 @@
 //! Add Draft to Model: a new component holding the visible model with no wall steeper than
-//! the draft angle allows (material is added at the foot of steep walls), for moulds. Its
+//! the draft angle allows (material is added at the foot of steep walls), for molds. Its
 //! shape ends where the skirt does.
 //! The components it came from are hidden, so the model keeps its height (the drafted copy
 //! takes their place; show them again to compare).
@@ -51,7 +51,7 @@ impl Command for AddDraft {
         let shown = shown_components(doc);
         if shown.is_empty() {
             return Err(CommandError::Failed(
-                "there is no visible model to add draft to. Show a component, or create one with a modelling tool".into(),
+                "there is no visible model to add draft to. Show a component, or create one with a modeling tool".into(),
             ));
         }
         let mut model = model_at_resolution(doc);
@@ -64,7 +64,7 @@ impl Command for AddDraft {
             fall * model.cell,
             fall * model.cell * std::f64::consts::SQRT_2,
         );
-        // ponytail: two chamfer passes (8 neighbours) give walls within 8 % of the true cone
+        // ponytail: two chamfer passes (8 neighbors) give walls within 8 % of the true cone
         let mut lift = |i: usize, j: usize, by: f64| {
             if heights[j] - by > heights[i] {
                 heights[i] = heights[j] - by;

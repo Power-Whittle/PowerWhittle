@@ -1,4 +1,4 @@
-//! First-time setup: five questions asked on the first run (which machine, millimetres or
+//! First-time setup: five questions asked on the first run (which machine, millimeters or
 //! inches, the material usually cut, whether crash logs may be sent, and the window layout)
 //! that add the machine, set the job new files start with, put the starter tools in those
 //! units first, keep the crash-log answer in Options ▸ Bug Reports and arrange the window. PowerWhittle's own (see
@@ -50,7 +50,7 @@ pub(super) struct Setup {
     /// The built-in machines to pick from.
     pub catalogue: Vec<Machine>,
     pub maker: Maker,
-    /// The machine picked from the catalogue, by index.
+    /// The machine picked from the catalog, by index.
     pub model: Option<usize>,
     /// A machine not listed: its working area, mm, and controller.
     pub bed: [f64; 2],
@@ -115,7 +115,7 @@ impl Setup {
         setup
     }
 
-    /// The models of the maker picked, by catalogue index.
+    /// The models of the maker picked, by catalog index.
     pub fn models(&self) -> Vec<usize> {
         match &self.maker {
             Maker::Named(maker) => (0..self.catalogue.len())
@@ -139,7 +139,7 @@ impl Setup {
         }
     }
 
-    /// Picks a machine from the catalogue: its units, and material the size of its bed.
+    /// Picks a machine from the catalog: its units, and material the size of its bed.
     pub fn pick_model(&mut self, index: usize) {
         let Some(machine) = self.catalogue.get(index) else {
             return;
@@ -150,7 +150,7 @@ impl Setup {
         self.fit_sheet(bed);
     }
 
-    /// Millimetres or inches; a thickness still the one offered becomes the one offered in
+    /// Millimeters or inches; a thickness still the one offered becomes the one offered in
     /// these units.
     pub fn set_inches(&mut self, inches: bool) {
         self.inches = inches;

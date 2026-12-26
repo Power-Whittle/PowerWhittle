@@ -149,7 +149,7 @@ impl Orbit {
 
     /// Turned about the screen's axes (x right, y up, z towards the viewer) by these angles,
     /// radians: the job's front moves right for a positive turn about y, down for one about
-    /// x, and the picture turns anticlockwise for one about z.
+    /// x, and the picture turns counterclockwise for one about z.
     #[must_use]
     pub fn turned(self, by: DVec3) -> Self {
         let screen = powerwhittle_core::glam::DQuat::from_rotation_x(by.x)
@@ -245,7 +245,7 @@ impl Orbit {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Framing {
     pub zoom: f32,
-    /// Of the block's centre from the view's, in points.
+    /// Of the block's center from the view's, in points.
     pub pan: Vec2,
     /// Seen in perspective (nearer is larger) rather than orthographic.
     pub perspective: bool,
@@ -276,7 +276,7 @@ impl Framing {
         }
     }
 
-    /// Zoomed by `factor` keeping the point `at` (from the view's centre) still.
+    /// Zoomed by `factor` keeping the point `at` (from the view's center) still.
     #[must_use]
     pub fn zoomed_about(self, at: Vec2, factor: f32) -> Self {
         // ponytail: limits keep the block findable; a "zoom to selection" can widen them
@@ -322,7 +322,7 @@ pub fn drag_mode(held: [bool; 3], ctrl: bool) -> Option<DragMode> {
 pub fn brightness(material: &Material, column: usize, row: usize, light: DVec3) -> f64 {
     let m = material;
     let own = m.heights[row * m.columns + column];
-    // an empty neighbour (NaN: no model there) counts as level with this cell
+    // an empty neighbor (NaN: no model there) counts as level with this cell
     let height = |column: usize, row: usize| {
         let h = m.heights[row * m.columns + column];
         if h.is_nan() { own } else { h }
@@ -432,7 +432,7 @@ fn lit(normal: DVec3, light: DVec3) -> f64 {
 /// `colour` at `brightness` (0 to 1), shaded in linear light.
 #[expect(clippy::cast_possible_truncation, reason = "brightness fits f32")]
 fn shaded(colour: Color32, brightness: f64) -> Color32 {
-    // premultiplied: a see-through colour stays as see-through
+    // premultiplied: a see-through color stays as see-through
     let (base, b) = (Rgba::from(colour), brightness as f32);
     Color32::from(Rgba::from_rgba_premultiplied(
         base.r() * b,
@@ -494,7 +494,7 @@ pub fn coarse(material: &Material, most: usize) -> Material {
 
 /// `material` (a whole block, or the part of it a preview works out) over all of `area`, at
 /// most `most` cells along the longer side: each the deepest of the material's cells whose
-/// centres it holds (so narrow cuts stay visible), marked and painted as that one is; uncut
+/// centers it holds (so narrow cuts stay visible), marked and painted as that one is; uncut
 /// where the material has none. A whole block is [`coarse`].
 #[expect(
     clippy::cast_possible_truncation,
@@ -521,7 +521,7 @@ pub fn on_sheet(
     let cell = (width.max(height) / most.max(1) as f64).max(m.cell);
     let count = |length: f64| ((length / cell).round() as usize).max(1);
     let (columns, rows) = (count(width), count(height));
-    // the material's cells whose centres fall in [from, from + cell) along one side
+    // the material's cells whose centers fall in [from, from + cell) along one side
     let span = |from: f64, origin: f64, count: usize| {
         let at = |x: f64| {
             ((x - origin) / m.cell - 0.5)
@@ -536,7 +536,7 @@ pub fn on_sheet(
             let (x, y) = (area.min.x + c as f64 * cell, area.min.y + r as f64 * cell);
             let (xs, ys) = (span(x, m.origin.x, m.columns), span(y, m.origin.y, m.rows));
             if xs.is_empty() || ys.is_empty() {
-                // finer than none of its cells: the one under its centre, if any
+                // finer than none of its cells: the one under its center, if any
                 let at = m.index_at(DVec2::new(x + cell / 2.0, y + cell / 2.0))?;
                 return Some(at);
             }
@@ -619,7 +619,7 @@ pub fn holed(mut sheet: Material, hole: powerwhittle_core::geometry::Rect) -> Ma
     sheet
 }
 
-/// `material` painted for the preview: each cell cut by a toolpath in the colour `fill`
+/// `material` painted for the preview: each cell cut by a toolpath in the color `fill`
 /// gives that toolpath's id, if it gives one.
 pub fn painted(mut material: Material, fill: impl Fn(u32) -> Option<Color32>) -> Material {
     let paint: Vec<u32> = material
@@ -642,7 +642,7 @@ pub fn painted(mut material: Material, fill: impl Fn(u32) -> Option<Color32>) ->
 
 /// `material` painted as a lithophane lit from behind: white where nothing is left, `colour`
 /// (the material's) at full thickness, and between by the share left, raised to a power the
-/// `light` sets: 0 is high contrast (the colour soon), 1 light (white long) [inf].
+/// `light` sets: 0 is high contrast (the color soon), 1 light (white long) [inf].
 #[expect(clippy::cast_possible_truncation, reason = "a share of the thickness")]
 pub fn lit_through(mut material: Material, colour: Color32, light: f64) -> Material {
     let power = 4f64.powf(2.0 * light.clamp(0.0, 1.0) - 1.0);
@@ -665,7 +665,7 @@ pub fn lit_through(mut material: Material, colour: Color32, light: f64) -> Mater
     material
 }
 
-/// A cell's preview colour, if it is painted.
+/// A cell's preview color, if it is painted.
 fn paint_of(material: &Material, cell: usize) -> Option<Color32> {
     let [flag, red, green, blue] = material.paint.get(cell)?.to_be_bytes();
     (flag != 0).then(|| Color32::from_rgb(red, green, blue))
@@ -1137,14 +1137,14 @@ pub const BLADE_THICKNESS: f64 = 0.5;
 /// blade's point), mm, for [`turned_outline`].
 pub const BLADE_HOLDER: [[f64; 2]; 2] = [[4.0, 16.0], [4.0, 40.0]];
 
-/// The way a blade facing `heading` (degrees anticlockwise from +X) goes ahead, and across it.
+/// The way a blade facing `heading` (degrees counterclockwise from +X) goes ahead, and across it.
 fn blade_axes(heading: f64) -> (DVec3, DVec3) {
     let (sin, cos) = heading.to_radians().sin_cos();
     (DVec3::new(cos, sin, 0.0), DVec3::new(-sin, cos, 0.0))
 }
 
 /// The corners of a knife's blade standing on its point at the origin, facing `heading`
-/// (degrees anticlockwise from +X): [`BLADE`] on both of its faces.
+/// (degrees counterclockwise from +X): [`BLADE`] on both of its faces.
 pub fn blade_corners(heading: f64) -> Vec<DVec3> {
     let (ahead, across) = blade_axes(heading);
     [-0.5, 0.5]
@@ -1166,7 +1166,7 @@ pub fn blade_edge(heading: f64) -> [DVec3; 2] {
 }
 
 /// The outline on screen of a knife's blade standing on its point at `tip`, facing
-/// `heading` (degrees anticlockwise from +X), `screen` placing points: the hull of its
+/// `heading` (degrees counterclockwise from +X), `screen` placing points: the hull of its
 /// corners. A playing preview's knife, in place of a bit.
 pub fn blade_outline(screen: impl Fn(DVec3) -> Pos2, tip: DVec3, heading: f64) -> Vec<Pos2> {
     let mut points: Vec<Pos2> = (blade_corners(heading).into_iter())

@@ -1,6 +1,6 @@
 //! A slab from a photo: its edge found on the photo (a guide to check, not the truth), sized by
 //! a line drawn over something measured or by its typed overall size, and trimmed of bark. The
-//! edge, in sheet millimetres, goes to the Cut List Optimizer as the stock's outline.
+//! edge, in sheet millimeters, goes to the Cut List Optimizer as the stock's outline.
 
 // the geometry reads best in its own letters: x, y on the sheet, u, v on the photo
 #![allow(clippy::many_single_char_names)]
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 pub struct Slab {
     /// The slab's edge on the photo, pixels from its top left, before the bark is trimmed.
     pub edge: Vec<[f64; 2]>,
-    /// How different from the background a colour must be to count as slab, 1 to 100.
+    /// How different from the background a color must be to count as slab, 1 to 100.
     pub tolerance: f64,
     /// The person has checked the edge and said to use it.
     pub accepted: bool,
@@ -83,7 +83,7 @@ impl Slab {
         self.bounds().is_some_and(|[l, t, r, b]| b - t > r - l)
     }
 
-    /// Millimetres per pixel along the slab's length and across its width, once there is a
+    /// Millimeters per pixel along the slab's length and across its width, once there is a
     /// size to go by.
     pub fn scale(&self) -> Option<(f64, f64)> {
         let [l, t, r, b] = self.bounds()?;
@@ -107,7 +107,7 @@ impl Slab {
     }
 
     /// A point on the photo on the sheet, and back: sheet X along the slab's length, Y up
-    /// (anticlockwise, as the sheet is drawn).
+    /// (counterclockwise, as the sheet is drawn).
     pub fn to_sheet(&self, [u, v]: [f64; 2]) -> Option<[f64; 2]> {
         let [l, t, _, b] = self.bounds()?;
         let (sx, sy) = self.scale()?;
@@ -169,7 +169,7 @@ impl Slab {
     }
 }
 
-/// Twice the signed area: above 0 when the points go anticlockwise (Y up).
+/// Twice the signed area: above 0 when the points go counterclockwise (Y up).
 fn twice_area(p: &[[f64; 2]]) -> f64 {
     let n = p.len();
     (0..n)
@@ -190,7 +190,7 @@ pub fn inset(outline: &[[f64; 2]], by: f64) -> Vec<[f64; 2]> {
     if by <= 0.0 {
         return outline.to_vec();
     }
-    // inward is to the left going anticlockwise
+    // inward is to the left going counterclockwise
     let turn = twice_area(outline).signum();
     let normal = |a: [f64; 2], b: [f64; 2]| {
         let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
@@ -227,7 +227,7 @@ pub fn inset(outline: &[[f64; 2]], by: f64) -> Vec<[f64; 2]> {
     out
 }
 
-/// Pixel colour distance to count as background at a tolerance of 100.
+/// Pixel color distance to count as background at a tolerance of 100.
 const FULL: f64 = 200.0;
 /// The side the photo is worked at, pixels: plenty for an edge, quick to search.
 const WORK: usize = 400;
@@ -294,7 +294,7 @@ fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
     ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
-/// The border's few main colours (a floor and a wall, say), by a short k-means.
+/// The border's few main colors (a floor and a wall, say), by a short k-means.
 fn border_colours(px: &[[f64; 3]], w: usize, h: usize) -> Vec<[f64; 3]> {
     let border: Vec<[f64; 3]> = (0..w)
         .flat_map(|x| [px[x], px[(h - 1) * w + x]])
@@ -323,7 +323,7 @@ fn border_colours(px: &[[f64; 3]], w: usize, h: usize) -> Vec<[f64; 3]> {
     centres
 }
 
-/// Which pixels are background: like one of the border's colours and joined to the border.
+/// Which pixels are background: like one of the border's colors and joined to the border.
 fn background(px: &[[f64; 3]], w: usize, h: usize, within: f64) -> Vec<bool> {
     let colours = border_colours(px, w, h);
     let like = |i: usize| colours.iter().any(|&c| distance(px[i], c) <= within);
@@ -445,7 +445,7 @@ const AROUND: [(i64, i64); 8] = [
     (-1, 1),
 ];
 
-/// The patch's edge, going round it pixel by pixel (Moore neighbours): pixel middles.
+/// The patch's edge, going round it pixel by pixel (Moore neighbors): pixel middles.
 fn trace(inside: &[bool], w: usize, h: usize) -> Vec<[f64; 2]> {
     let at = |x: i64, y: i64| match (usize::try_from(x), usize::try_from(y)) {
         (Ok(x), Ok(y)) => x < w && y < h && inside[y * w + x],

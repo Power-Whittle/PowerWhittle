@@ -627,12 +627,12 @@ fn a_tool_that_works_on_a_selection_says_what_to_select_first() {
     let tip = h.tool_tip("draw_circle", &gui::about("draw_circle").unwrap());
     assert_eq!(
         tip.next.as_deref(),
-        Some("Drag from the centre out to the radius; Shift-click one this tool drew to edit it"),
+        Some("Drag from the center out to the radius; Shift-click one this tool drew to edit it"),
         "a drawing tool says how to draw with it"
     );
     assert_eq!(
         tip.status(),
-        "Draw Circle: Drag from the centre out to the radius; Shift-click one this tool drew to \
+        "Draw Circle: Drag from the center out to the radius; Shift-click one this tool drew to \
          edit it",
         "the status bar's line"
     );
@@ -668,7 +668,7 @@ fn a_form_opens_saying_what_to_select_until_something_is() {
     h.invoke("draw_circle");
     assert_eq!(
         h.form_guidance().as_deref(),
-        Some("Drag from the centre out to the radius; Shift-click one this tool drew to edit it"),
+        Some("Drag from the center out to the radius; Shift-click one this tool drew to edit it"),
         "a drawing tool's form says how to draw"
     );
     h.invoke("job_setup");
@@ -765,7 +765,7 @@ fn the_library_window_shows_a_library_folder_and_imports_what_is_double_clicked(
     let dropped = h.doc().bitmaps.values().last().unwrap().rect;
     assert!(
         dropped.center().distance(h.view_2d_transform().to_job(to)) < 1e-6,
-        "centred where dropped: {dropped:?}"
+        "centered where dropped: {dropped:?}"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

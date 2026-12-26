@@ -398,7 +398,7 @@ pub fn stones(g: &mut Grower, size: f64) -> Option<Vec<Path>> {
     let round = spacing * 0.15;
     let shrunk = polygon::offset(&cells, -(gap / 2.0 + round), Corners::Round);
     let stones = polygon::offset(&shrunk, round, Corners::Round);
-    // the area pulled in by the gap: its outlines run anticlockwise, its holes clockwise,
+    // the area pulled in by the gap: its outlines run counterclockwise, its holes clockwise,
     // and a boolean counts every closed path as filled, so holes are taken away after
     let inside = polygon::offset_regions(&polygon::regions(&g.area.paths()), -gap, Corners::Round);
     let (outlines, holes): (Vec<Path>, Vec<Path>) = inside

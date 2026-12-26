@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: photo_vcarve_toolpath, quick_engrave_toolpath
 ---
 

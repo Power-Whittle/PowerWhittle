@@ -407,7 +407,7 @@ pub(super) fn tool_info(
     });
 }
 
-/// The other tools in `tools` (catalogues aside: they are not loaded) with the same tool
+/// The other tools in `tools` (catalogs aside: they are not loaded) with the same tool
 /// number as the `i`th, by name; none for 0, which means the bit is changed by hand.
 pub fn sharing_number(tools: &[Tool], i: usize) -> Vec<String> {
     let Some(tool) = tools.get(i).filter(|t| t.number != 0) else {
@@ -606,7 +606,7 @@ pub(super) fn cutting(ui: &mut egui::Ui, tool: &mut Tool) {
             ui.label(powerwhittle_i18n::t!("Finishing Stepover"))
                 .on_hover_hint(powerwhittle_i18n::t!(
                     "How far the tool moves sideways between finishing passes, which leave the \
-                 surface you see: 3D finishing, V-carved edges, chamfers and mouldings. A \
+                 surface you see: 3D finishing, V-carved edges, chamfers and moldings. A \
                  smaller step leaves finer ridges but takes longer; 8-10% suits a ball nose"
                 ));
             ui.horizontal(|ui| {

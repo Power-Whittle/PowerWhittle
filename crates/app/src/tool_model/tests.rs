@@ -87,12 +87,12 @@ fn every_layout_gives_a_tool_the_same_favourites_item() {
     let mut favourites = Favourites::default();
     for place in [Place::Grid, Place::Row, Place::Favourites] {
         let menu = model.menu("draw_circle", place, &favourites, false);
-        assert_eq!(menu[0].name, "Add to Favourites", "{place:?}");
+        assert_eq!(menu[0].name, "Add to Favorites", "{place:?}");
         assert_eq!(menu[0].action, "favourite:design:add:draw_circle");
     }
     favourites.toolpaths.push("pocket_toolpath".into());
     let menu = model.menu("pocket_toolpath", Place::Row, &favourites, false);
-    assert_eq!(menu[0].name, "Remove from Favourites");
+    assert_eq!(menu[0].name, "Remove from Favorites");
     assert_eq!(menu[0].action, "favourite:toolpaths:remove:pocket_toolpath");
 }
 
@@ -113,13 +113,13 @@ fn what_follows_the_favourites_item_depends_on_where_the_tool_is_shown() {
     // a row in a list: nothing to fold, nowhere to move it
     assert_eq!(
         names(Place::Row, false),
-        [&["Add to Favourites"][..], &help].concat()
+        [&["Add to Favorites"][..], &help].concat()
     );
-    // among the favourites it moves along them
+    // among the favorites it moves along them
     assert_eq!(
         names(Place::Favourites, false),
         [
-            &["Add to Favourites", "Move Earlier", "Move Later"][..],
+            &["Add to Favorites", "Move Earlier", "Move Later"][..],
             &help
         ]
         .concat()

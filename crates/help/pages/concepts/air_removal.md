@@ -48,7 +48,7 @@ Set in **Edit ▸ Options ▸ Toolpath Settings**:
 
 - **Lift and rapid** (the usual): the bit lifts to the clearance height, moves across at the
   rapid rate, comes down quickly to just above where the cut goes on, and plunges the last
-  millimetre. It only does this where it is quicker than cutting the air.
+  millimeter. It only does this where it is quicker than cutting the air.
 - **Stay down at a fast feed**: the bit follows the same path at the machine's fastest feed
   (from **Machine Configuration**), with no extra lifts or plunges. It slows back to the
   cutting feed a bit's radius before it meets wood again. Plunges keep their plunge rate.

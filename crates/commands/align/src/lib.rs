@@ -1,6 +1,6 @@
-//! Align Objects: the selected vectors lined up on an edge or the centre of the shape marked 1
+//! Align Objects: the selected vectors lined up on an edge or the center of the shape marked 1
 //! (else the one picked last), which stays put; or
-//! centred in the material. Ten commands that differ only in where each item moves to; a
+//! centered in the material. Ten commands that differ only in where each item moves to; a
 //! group (a word of text, say) moves as one piece.
 
 use powerwhittle_core::document::Document;
@@ -130,7 +130,7 @@ impl Command for Center {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        // cascade: centring is centring horizontally, then vertically
+        // cascade: centering is centering horizontally, then vertically
         Change::chain(
             doc,
             &[&|d| CenterHorizontally::run(d, &NoParams {}), &|d| {
@@ -199,7 +199,7 @@ impl Command for CenterInMaterial {
     }
 
     fn run(doc: &Document, _: &NoParams) -> Result<Change, CommandError> {
-        // cascade: centre horizontally in the material, then vertically
+        // cascade: center horizontally in the material, then vertically
         Change::chain(
             doc,
             &[
@@ -306,7 +306,7 @@ mod tests {
 
         #[test]
         fn the_last_picked_stays_put() {
-            // #1018: centring an arc on a circle moved the circle
+            // #1018: centering an arc on a circle moved the circle
             let before = sample_document();
             let last = before.selection.last().unwrap();
             let done = after::<Center>(&NoParams {});

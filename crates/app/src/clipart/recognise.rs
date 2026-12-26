@@ -10,7 +10,7 @@
 //! answers each with one JSON line; this module's one thread does nothing but wait on it.
 //! Tagging follows the whole Library once a frame whether the Library is shown or not
 //! ([`Clipart::follow_tagging`]): every picture still to look at is handed over at once, and
-//! the thread works through them with no frames needed (a minimised window draws none),
+//! the thread works through them with no frames needed (a minimized window draws none),
 //! answering a search first.
 
 mod vectors;
