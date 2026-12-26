@@ -380,6 +380,13 @@ In open areas the loops grow out evenly round from where the bit went down, each
 Step out from the last, so the bite stays the same all the way round and the loops stay
 smooth instead of picking up waves.
 
+Round an island (a shape inside the pocket that is left standing), the bit first clears a
+band about one and a half bits wide all the way round it, in the same D-shaped loops as a
+channel. Then the loops go round the island and grow out from it to the walls, each taking
+on a little less of the island's shape and a little more of the wall's. Started anywhere
+else, the cleared space would reach the island and the wall and leave the uncut part as a
+strip across the gap between them, which takes many short slices and moves back to sweep.
+
 Adaptive works out every step the bit takes, so a big pocket can take a little while to
 calculate. The progress window says which step it is on (finding the narrow channels,
 sweeping each one, clearing the wider areas), how far it has got and about how long is

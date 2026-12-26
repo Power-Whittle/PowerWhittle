@@ -134,10 +134,22 @@ impl Sweep {
             .map(|&(c, r)| Path::circle(c, r + grow))
             .into_iter()
             .collect();
-        swept.extend(crate::polygon::stroke(
-            &[Path::polyline(&self.points, false)],
-            grow,
-        ));
+        // a loop at a time: one path looping over itself hundreds of times took the
+        // stroking over a second for a long channel (round an island), pieces a few ms
+        let pieces: Vec<Path> = self
+            .points
+            .chunks(LOOP_POINTS)
+            .enumerate()
+            .map(|(n, chunk)| {
+                let mut part: Vec<Point> = (n > 0)
+                    .then(|| self.points[n * LOOP_POINTS - 1])
+                    .into_iter()
+                    .collect();
+                part.extend_from_slice(chunk);
+                Path::polyline(&part, false)
+            })
+            .collect();
+        swept.extend(crate::polygon::stroke(&pieces, grow));
         swept
     }
 }

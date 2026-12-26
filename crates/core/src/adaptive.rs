@@ -61,8 +61,80 @@ pub fn engagement_for(bite: f64, radius: f64) -> f64 {
 /// The pieces that clear `c`: empty when there is nothing to clear.
 ///
 /// Narrow channels are swept first, in loops wall to wall along them ([`channels`]); the
-/// rest is cleared with the bit steering to hold its bite.
+/// rest is cleared with the bit steering to hold its bite. Round islands a band is cleared
+/// first, so the loops go round each island and grow out from it to the walls.
 pub fn clear(c: &Clearing) -> Vec<Piece> {
+    let islands: Vec<Path> = c
+        .region
+        .iter()
+        .filter(|p| p.closed && turns_clockwise(p))
+        .cloned()
+        .collect();
+    if islands.is_empty() {
+        return clear_from(c, None);
+    }
+    // A band round the islands first, then the rest out from it: once the cut space closes
+    // round an island the loops go round it and grow out to the walls. Started anywhere
+    // else, the cut space met the island and the wall and left the uncut edge across the
+    // gap between them, which took many short slices to sweep.
+    let band = polygon::offset(&islands, ISLAND_BAND * c.radius, Corners::Round);
+    // (each path filled whichever way it runs, so the islands are taken out again)
+    let outlines: Vec<Path> = c
+        .region
+        .iter()
+        .filter(|p| p.closed && !turns_clockwise(p))
+        .cloned()
+        .collect();
+    let ring = polygon::regions(&polygon::difference(
+        &polygon::intersection(&outlines, &band),
+        &islands,
+    ));
+    let mut pieces = clear_from(
+        &Clearing {
+            region: &ring,
+            ..*c
+        },
+        None,
+    );
+    let reach = polygon::offset(&islands, (ISLAND_BAND + 1.0) * c.radius, Corners::Round);
+    let cleared: Vec<Path> = c.cleared.iter().cloned().chain(reach).collect();
+    let at = last_cut(&pieces);
+    pieces.extend(clear_from(
+        &Clearing {
+            cleared: &cleared,
+            ..*c
+        },
+        at,
+    ));
+    pieces
+}
+
+/// How wide the band cleared round the islands first is, in bit radii of the bit's centre
+/// (so the cut is three radii wide): wide enough that the bit sweeps it in loops rather than
+/// slicing a slot, no wider, as the loops out from it do the rest better.
+const ISLAND_BAND: f64 = 1.0;
+
+/// Whether a closed path runs clockwise: in [`polygon::regions`], a hole (an island).
+fn turns_clockwise(path: &Path) -> bool {
+    let points = cut_points(path);
+    let twice_area: f64 = points
+        .iter()
+        .zip(points.iter().cycle().skip(1))
+        .map(|(a, b)| a.x * b.y - b.x * a.y)
+        .sum();
+    twice_area < 0.0
+}
+
+/// Where the last cut ended.
+fn last_cut(pieces: &[Piece]) -> Option<Point> {
+    pieces.iter().rev().find_map(|p| match p {
+        Piece::Cut(points) => points.last().copied(),
+        _ => None,
+    })
+}
+
+/// [`clear`] without the islands' band: on from `from` (or where the sweeps end).
+fn clear_from(c: &Clearing, from: Option<Point>) -> Vec<Piece> {
     crate::progress::stage("Adaptive: finding the narrow channels");
     crate::progress::note(LONGER);
     let (mut pieces, swept) = crate::progress::part(0, 4, || channels::sweeps(c));
@@ -74,11 +146,7 @@ pub fn clear(c: &Clearing) -> Vec<Piece> {
         ..*c
     }) {
         // on from where the sweeps ended, through what they cleared
-        let at = pieces.iter().rev().find_map(|p| match p {
-            Piece::Cut(points) => points.last().copied(),
-            _ => None,
-        });
-        work.run(at);
+        work.run(last_cut(&pieces).or(from));
         pieces.extend(work.pieces);
     }
     pieces

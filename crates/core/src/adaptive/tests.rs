@@ -585,3 +585,35 @@ fn the_engagement_for_a_bite() {
     assert!((engagement_for(0.0, R)).abs() < 1e-9);
     assert!((engagement_for(2.0 * R, R) - 180.0).abs() < 1e-9);
 }
+
+#[test]
+fn the_loops_go_round_an_island_and_grow_out_from_it() {
+    // issue 1121's star job: a five-point star the pocket goes round, inside a circle,
+    // a 6 mm bit at a 0.6 mm bite. Started at the widest spot, the cut space met the star
+    // and the wall and left the uncut edge across the gap, swept in nearly 500 short cuts
+    // and links; cleared round the star first, the loops go round it and out.
+    let p = Point::new;
+    let middle = p(189.0, 136.0);
+    let star: Vec<Point> = (0..10)
+        .map(|n| {
+            let r = if n % 2 == 0 { 16.645 } else { 6.658 };
+            middle + r * Point::from_angle(FRAC_PI_2 + PI * f64::from(n) / 5.0)
+        })
+        .collect();
+    let circle = Path::circle(middle, 43.024);
+    let region = centre_region(&[circle, Path::polyline(&star, true)]);
+    let bite = 0.6;
+    let pieces = clear(&Clearing {
+        bite,
+        ..clearing(&region)
+    });
+    check_bite("star in a circle", &region, &pieces, bite);
+    let cuts = pieces.iter().filter(|q| matches!(q, Piece::Cut(_))).count();
+    let links: f64 = runs(&pieces)
+        .iter()
+        .filter(|(_, is_cut)| !is_cut)
+        .map(|(run, _)| run.windows(2).map(|w| w[0].distance(w[1])).sum::<f64>())
+        .sum();
+    assert!(cuts <= 100, "{cuts} cuts");
+    assert!(links <= 1000.0, "{links:.0} mm of links");
+}
