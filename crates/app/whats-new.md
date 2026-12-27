@@ -1,4 +1,4 @@
-- Call the Depth add-on's program powerwhittle-depth
-- Monogram gadget
-- Library opens set archives (.zip) as categories
-- Import Model Pack for the Library
+- ▶ Watch buttons for YouTube help videos on help pages and tips
+- Choose a pocket's path and motion apart: rows of trochoidal loops
+- Auto clearing for pockets: adaptive with thin-bite feeds
+- Drop Final Rendering turntable, stills only
