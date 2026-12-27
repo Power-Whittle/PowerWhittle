@@ -51,7 +51,7 @@ fn circle() -> Path {
     Path::polyline(&points, true)
 }
 
-/// Two 45° bends a few ten-thousandths of a millimetre apart, as traced and imported vectors
+/// Two 45° bends a few ten-thousandths of a millimeter apart, as traced and imported vectors
 /// often have: together a sharp corner, though neither bend is sharp alone.
 fn tiny_kink() -> Path {
     Path::polyline(

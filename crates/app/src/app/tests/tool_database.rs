@@ -494,7 +494,7 @@ fn suggest_takes_bits_from_my_tools_only() {
     assert!(names.iter().any(|n| n == "12 mm End Mill"), "{names:?}");
     assert!(
         !names.iter().any(|n| n.starts_with("Vendor")),
-        "a read-only catalogue's bit is not suggested: {names:?}"
+        "a read-only catalog's bit is not suggested: {names:?}"
     );
     assert!(
         !names.iter().any(|n| *n == Tool::laser().name),
@@ -699,7 +699,7 @@ fn the_materials_library_s_add_tool_keeps_a_catalogue_bit_copied_into_my_tools()
         .unwrap();
     window.pick = Some(MaterialPick::Material(maple));
     h.given_materials_window(window);
-    // Add Tool, then Copy to My Bits and Select on the catalogue bit
+    // Add Tool, then Copy to My Bits and Select on the catalog bit
     let mut picker = powerwhittle_tool_database::Manager::selecting(h.tool_database(), "Maker Bit");
     powerwhittle_tool_database::tree::copy_to_mine(&mut picker.draft, catalogue);
     h.given_bit_picker_for_material(picker);
@@ -720,7 +720,7 @@ fn the_materials_library_s_add_tool_keeps_a_catalogue_bit_copied_into_my_tools()
     assert!(has_maple(mine), "with the material's feeds");
     assert!(
         !has_maple(&h.tool_database().tools[catalogue]),
-        "the read-only catalogue entry is left as it was"
+        "the read-only catalog entry is left as it was"
     );
 }
 

@@ -5,7 +5,7 @@ see-also: create_shape, smooth_selected_components, offset_model
 
 ## Steps
 
-1. Sculpting changes a 3D part with a brush, like modelling clay. Select the part in the Components list.
+1. Sculpting changes a 3D part with a brush, like modeling clay. Select the part in the Components list.
 
    ![Step 1](pictures/sculpt/step-1.png)
 

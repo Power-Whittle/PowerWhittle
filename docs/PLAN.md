@@ -9,11 +9,11 @@ tracing core (`crates/core/src/trace.rs`).
 
 The same cycle for each item, one at a time, nothing pushed until asked.
 
-1. **Find the reference program's behaviour.** Only from its maker's public documentation (the help, extracted
+1. **Find the reference program's behavior.** Only from its maker's public documentation (the help, extracted
    with `re/help2txt.py`; guides; tutorial videos) and hands-on use of its trial. Write
    what is found into `re/SPEC.md`, tagged [obs] (seen in the trial), [inf] (from the docs),
    [check] or [unk].
-   - Never decompile, disassemble or otherwise analyse the reference program's files or resource
+   - Never decompile, disassemble or otherwise analyze the reference program's files or resource
      DLLs, and never extract artwork or strings from them.
 2. **Calibrate where exactness matters** (tracing, curve fitting, offsets, nesting, fonts):
    run the same input through the reference program under Wine and through Cut Craft, compare the

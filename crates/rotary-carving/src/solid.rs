@@ -67,7 +67,7 @@ pub fn takes_solid(k: &powerwhittle_core::component::Component) -> bool {
 }
 
 /// Segments round each round part of the support: fine enough that the bit stays within
-/// a few thousandths of a millimetre of it, and never inside it.
+/// a few thousandths of a millimeter of it, and never inside it.
 pub const SUPPORT_SEGMENTS: usize = 96;
 
 /// A round bar on the turning axis, `radius` out, from `from` to `to` along it (the job's X
@@ -97,7 +97,7 @@ pub fn bar(radius: f64, from: f64, to: f64) -> Vec<[DVec3; 3]> {
 }
 
 /// What Job Setup's Holding the Part leaves of the material, as a model the bit is kept
-/// off: the centre stock along the whole axis (unless it is being cut away), and the
+/// off: the center stock along the whole axis (unless it is being cut away), and the
 /// material whole past the model (from `model`, along the material) at an end it stays
 /// joined at. `None` when it leaves nothing.
 pub fn supporting(

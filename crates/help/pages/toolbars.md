@@ -7,7 +7,7 @@ see-also: favourites, customize_toolbars, interface_layout, settings
 
 Put the tools you reach for together on a **toolbar of your own**: single tools, whole
 tool groups, or both, in the order you like. Make as many as you want, say one for signs
-and one for boxes, and name each. [Favourites](help:favourites) is the first of them,
+and one for boxes, and name each. [Favorites](help:favourites) is the first of them,
 there from the start: it can be renamed, moved and snapped like the rest, but never
 deleted.
 

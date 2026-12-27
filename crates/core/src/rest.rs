@@ -110,7 +110,7 @@ pub fn apply(
             toolpath.name
         )));
     }
-    toolpath.params["rest"] = serde_json::to_value(&rest).expect("rest settings serialise");
+    toolpath.params["rest"] = serde_json::to_value(&rest).expect("rest settings serialize");
     Ok(())
 }
 
@@ -156,7 +156,7 @@ pub fn rest_moves(job: &Job, tool: &Tool, moves: &[Move], rest: &Rest) -> Vec<Mo
             *h = h.min(*a);
         }
     }
-    // the tool cuts there while its edge is over it, not only its centre: grown by its radius
+    // the tool cuts there while its edge is over it, not only its center: grown by its radius
     let area = rest_areas(
         &target,
         &left,
@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn a_middle_bit_cuts_the_corners_its_edge_reaches_though_its_centre_does_not() {
         // an 8 mm bit after a 16 mm one in the 20 mm square: the corners the big bit left are
-        // under the 4 mm bit's edge, never under its centre, which the 12 mm bit cleared
+        // under the 4 mm bit's edge, never under its center, which the 12 mm bit cleared
         let (job, _, _) = pocket();
         let o = job.area().min;
         let at = |x: f64, y: f64, z: f64| DVec3::new(o.x + x, o.y + y, z);

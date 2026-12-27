@@ -17,7 +17,7 @@ pub fn units_name(units: Units) -> &'static str {
     }
 }
 
-/// Millimetres per unit for a call's `units` ("mm" or "in"); the job's when `None`.
+/// Millimeters per unit for a call's `units` ("mm" or "in"); the job's when `None`.
 fn scale(units: Option<&str>, job: Units) -> Result<f64, ApiError> {
     match units.map(str::to_ascii_lowercase).as_deref() {
         Some("mm") => Ok(1.0),
@@ -29,7 +29,7 @@ fn scale(units: Option<&str>, job: Units) -> Result<f64, ApiError> {
     }
 }
 
-/// `value` in millimetres, read in the job's units, rounded to a thousandth of them.
+/// `value` in millimeters, read in the job's units, rounded to a thousandth of them.
 fn shown(mm: f64, job: Units) -> f64 {
     let unit = if job == Units::Inch { MM_PER_INCH } else { 1.0 };
     (mm / unit * 1000.0).round() / 1000.0
@@ -277,7 +277,7 @@ pub fn run_params(
 ) -> Result<Value, ApiError> {
     let c = registry.get(id).ok_or_else(|| unknown_command(id))?;
     let mut params = c.initial_params(doc);
-    // a misspelt setting would be dropped without a word, and the tool run as it starts
+    // a misspelled setting would be dropped without a word, and the tool run as it starts
     let schema = c.schema();
     let named = |key: &str| schema.get("properties").and_then(|p| p.get(key)).is_some();
     unknown_settings(&params, given, "", &named)?;
@@ -335,7 +335,7 @@ fn overlay(base: &mut Value, top: &Value) {
     }
 }
 
-/// A name as calls write it: the setting's own serialised name (`material_surface`).
+/// A name as calls write it: the setting's own serialized name (`material_surface`).
 fn named(value: impl serde::Serialize) -> Value {
     let v = serde_json::to_value(value).unwrap_or(Value::Null);
     match v {

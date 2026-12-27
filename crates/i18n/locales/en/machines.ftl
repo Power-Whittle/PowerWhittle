@@ -9,7 +9,7 @@ machines-fit-any-axis = Every controller's posts, { $axis }
 machines-delete-post = Delete { $name }? Its file is removed, which cannot be undone.
 machines-post-renamed = Renamed { $name }: machines using { $old } need it chosen again
 machines-post-will-not-load = Will not load: { $why }
-machines-centre-line = Centre line { $across }
+machines-centre-line = Center line { $across }
 machines-centre-line-hint = From work zero across to the turning axis, in { $across }. 0 when you zero { $across } on the axis, as is usual. (Its height comes from Job Setup: Z zero on the turning axis or on the material's top)
 machines-bit-changes = { $grouped ->
     [yes] Bit Changes: { $how }, grouped by bit

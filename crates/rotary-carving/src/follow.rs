@@ -38,7 +38,7 @@ impl Work<'_> {
         let n = line.len();
         // how steeply the surface rises round the part at each point, from either side of it
         let rises: Vec<f64> = match way {
-            // a ring's last point is its first again: its neighbours wrap round
+            // a ring's last point is its first again: its neighbors wrap round
             Way::RoundThePart if n > 2 => (0..n)
                 .map(|j| {
                     let before = if j == 0 { n - 2 } else { j - 1 };

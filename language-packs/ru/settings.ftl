@@ -63,7 +63,7 @@ setting-how-the-view-cube-in-bcfb92 =
     Как рисуется куб вида в углу 3D-вида: плоский и светлый лучше читается в малом
     размере, с тенями похож на объёмный брусок
 setting-flat-170fba = Плоский
-setting-light-grey-with-crisp-bevels-991662 = Светло-серый с чёткими фасками: легче всего читается в малом размере
+setting-light-gray-with-crisp-bevels-a32dbe = Светло-серый с чёткими фасками: легче всего читается в малом размере
 setting-shaded-eb28ca = С тенями
 setting-shaded-as-a-solid-block-f36d2a = Объёмный брусок, освещённый сверху слева
 setting-view-cube-size-97243e = Размер куба вида
@@ -91,7 +91,7 @@ setting-saved-toolpaths-leave-out-cutting-2d5ca7 =
     соседними точками, чтобы файлы были короче; 0 сохраняет все точки, максимум 0,1 мм.
     Запретные зоны проверяются по сохранённому. Профиль, карман и другие 2D-траектории
 setting-3d-toolpath-tolerance-3728e8 = Допуск 3D-траекторий
-setting-the-same-for-3d-roughing-7b50bc =
+setting-the-same-for-3d-roughing-b446b3 =
     То же для 3D черновой и чистовой обработки, текстур, багетов, резьбы и точения на
     поворотной оси и подобного. Движения траектории на поворотной оси сохраняют положение
     фрезы поперёк оси вращения
@@ -142,15 +142,15 @@ setting-every-pass-clears-its-whole-e64530 =
     Каждый проход выбирает всё своё дно, не снимая больше глубины за проход: больше всего
     движений, для твёрдых пород и лёгких станков
 setting-stay-down-1b43cc = Не поднимать
-setting-one-ring-round-the-floor-ada16a =
+setting-one-ring-round-the-floor-7ca5a8 =
     На каждом проходе вниз — один круг по дну, центральные линии — один раз на последнем
     проходе; внутри каждой фигуры фреза не поднимается
 setting-lift-between-cuts-e085bd = Поднимать между резами
-setting-as-stay-down-but-each-bc7538 =
+setting-as-stay-down-but-each-b6f82a =
     Как «Не поднимать», но каждый отрезок центральной линии режется один раз, с подъёмом
     между ними: меньше всего движений
 setting-v-carve-order-9fc763 = Порядок V-гравировки
-setting-the-order-a-new-v-04c538 = В каком порядке новая траектория V-гравировки без подъёма режет центральные линии
+setting-the-order-a-new-v-60411e = В каком порядке новая траектория V-гравировки без подъёма режет центральные линии
 setting-round-the-shape-3b16b5 = По контуру фигуры
 setting-the-same-way-round-every-cfb748 =
     В одном направлении вокруг каждой фигуры, туда и обратно по каждой ветви, чтобы все
@@ -211,7 +211,7 @@ setting-with-tool-groups-folded-how-4b9962 =
     стрелкой, чтобы открылась её группа; быстрый щелчок запускает показанный инструмент.
     Увеличьте, если группы открываются случайно
 setting-fold-tool-groups-into-one-a32392 = Сворачивать группы инструментов в одну кнопку
-setting-show-each-group-of-tools-fcef99 =
+setting-show-each-group-of-tools-13633d =
     Показывать каждую группу инструментов, делающих одно и то же разными способами
     (окружности, текстовые инструменты, соединения…), одной кнопкой с маленькой стрелкой,
     открывающей остальные. Если выключено, все инструменты видны в подписанной рамке
@@ -242,7 +242,7 @@ setting-as-soon-as-the-pointer-a3646c = Как только указатель �
 setting-on-click-9d4b08 = По щелчку
 setting-when-the-group-is-clicked-3b431a = При щелчке по группе
 setting-canvas-modeling-bar-5b0e7d = Панель моделирования на холсте
-setting-show-the-canvas-layout-s-f8564b =
+setting-show-the-canvas-layout-s-86ba50 =
     Показывать панель моделирования компоновки «Холст»: группы инструментов рисования
     и моделирования слева. Если выключено, остаются «Поиск инструмента», избранное
     и ваши панели инструментов
@@ -701,7 +701,7 @@ setting-where-each-line-or-curve-de9e2c = Начало и конец каждо�
 setting-middle-points-7aca57 = Середины
 setting-halfway-along-each-line-or-84218b = Середина каждой линии или кривой (треугольный маркер)
 setting-arc-centers-1d3579 = Центры дуг
-setting-the-centre-of-each-circle-7a0562 = Центр каждой окружности и дуги (маркер-плюс)
+setting-the-center-of-each-circle-c7e5c8 = Центр каждой окружности и дуги (маркер-плюс)
 setting-smart-snapping-a7d91a = Умная привязка
 setting-line-the-pointer-up-with-d8ff4c = Выравнивать указатель по точкам привязки по горизонтали или вертикали, когда рядом нет ни одной
 setting-snapping-radius-adaaa1 = Радиус привязки
@@ -779,13 +779,13 @@ setting-a-double-sided-job-s-1ee3d5 = Другая сторона двустор
 
 ## Draw Arc (draw_arc)
 setting-center-9fbea4 = Центр
-setting-a-position-in-millimetres-72d1ab = Положение в миллиметрах.
+setting-a-position-in-millimeters-a35bb9 = Положение в миллиметрах.
 setting-x-0c1e27 = X
 setting-left-to-right-along-the-cae1c3 = Слева направо, по оси X задания
 setting-y-0c1c94 = Y
 setting-bottom-to-top-along-the-88af5d = Снизу вверх, по оси Y задания
 setting-radius-8111d3 = Радиус
-setting-from-the-centre-to-the-9a603e = От центра до кривой
+setting-from-the-center-to-the-90f158 = От центра до кривой
 setting-start-angle-e86330 = Начальный угол
 setting-measured-counter-clockwise-from-x-e93a91 = Отсчитывается против часовой стрелки от +X
 setting-end-angle-af4685 = Конечный угол
@@ -795,7 +795,7 @@ setting-where-the-arc-stops-measured-fd0f81 =
 
 ## Draw Circle (draw_circle)
 setting-center-point-475ac2 = Центральная точка
-setting-from-the-centre-to-the-ff9a6f = От центра до края: половина ширины
+setting-from-the-center-to-the-b09271 = От центра до края: половина ширины
 
 ## Draw Ellipse (draw_ellipse)
 setting-width-42dfbf = Ширина
@@ -818,10 +818,10 @@ setting-rounded-26825a = Скруглённые
 setting-each-corner-rounded-off-outwards-cfedd8 = Каждый угол скруглён наружу на радиус
 setting-notched-4ee010 = Вырезанные
 setting-each-corner-cut-inwards-in-21ee05 = Каждый угол вырезан внутрь четвертью окружности на радиус
-setting-how-big-each-rounded-or-be84a7 = Размер каждого скруглённого или вырезанного угла, от центра угла до его края
+setting-how-big-each-rounded-or-6117c9 = Размер каждого скруглённого или вырезанного угла, от центра угла до его края
 
 ## Draw Polygon (draw_polygon)
-setting-centre-to-vertex-21d427 = От центра до вершины
+setting-center-to-vertex-ee18c1 = От центра до вершины
 setting-sides-d0fd77 = Стороны
 setting-how-many-straight-sides-it-8dc210 = Сколько у фигуры прямых сторон: 3 — треугольник, 6 — шестиугольник
 setting-turns-the-shape-counter-clockwise-5a73c8 = Поворачивает фигуру против часовой стрелки на этот угол; при 0 вершина направлена прямо вверх
@@ -836,9 +836,9 @@ setting-join-the-last-point-back-02f8f1 = Соединить последнюю 
 
 ## Draw Star (draw_star)
 setting-outer-radius-274142 = Внешний радиус
-setting-centre-to-point-tip-186aec = От центра до кончика луча
+setting-center-to-point-tip-16ce7a = От центра до кончика луча
 setting-inner-radius-df3a93 = Внутренний радиус
-setting-centre-to-the-notch-between-fe5671 = От центра до впадины между лучами
+setting-center-to-the-notch-between-9ae58f = От центра до впадины между лучами
 setting-how-many-points-the-star-d8768c = Сколько лучей у звезды
 setting-turns-the-star-counter-clockwise-656ce9 = Поворачивает звезду против часовой стрелки на этот угол; при 0 луч направлен прямо вверх
 
@@ -854,9 +854,9 @@ setting-left-to-right-and-top-377b23 = Слева направо и сверху
 setting-about-e096de = Относительно
 setting-what-the-selection-is-mirrored-eef649 = Относительно чего отражается выделение.
 setting-selection-ea34b5 = Выделения
-setting-flipped-in-place-about-the-482d4c = На месте, относительно собственного центра выделения
-setting-job-centre-a1e897 = Центра задания
-setting-about-the-job-s-centre-880c14 = Относительно центральных линий задания
+setting-flipped-in-place-about-the-237d82 = На месте, относительно собственного центра выделения
+setting-job-center-8ab37d = Центра задания
+setting-about-the-job-s-center-e9715a = Относительно центральных линий задания
 setting-left-773890 = Слева
 setting-beside-the-selection-to-the-7e1de4 = Рядом с выделением слева: относительно его левого края
 setting-right-9e9f85 = Справа
@@ -897,7 +897,7 @@ setting-the-bottom-right-corner-of-23e5c1 = Правый нижний угол �
 setting-relative-rotated-251840 = С поворотом
 setting-relative-moves-the-x-y-8438db = Относительный сдвиг: смещение X/Y повёрнуто на угол ниже, так что X идёт вдоль него
 setting-angle-c493b8 = Угол
-setting-the-angle-the-offset-is-618e18 =
+setting-the-angle-the-offset-is-99283c =
     Угол поворота смещения против часовой стрелки от оси X; показывается, если отмечены
     «Относительно» и «С поворотом»
 
@@ -919,7 +919,7 @@ setting-the-height-or-with-percent-4edea0 =
     при вводе ширина рассчитывается под неё; при масштабировании по отдельности каждый
     объект получает эту высоту
 setting-percent-1537fa = Проценты
-setting-width-and-height-are-percentages-a0885c = Ширина и высота задаются в процентах от текущего размера, а не в миллиметрах
+setting-width-and-height-are-percentages-3e11fa = Ширина и высота задаются в процентах от текущего размера, а не в миллиметрах
 setting-link-xy-b950d0 = Связать XY
 setting-type-the-width-or-the-4cb99c =
     Введите ширину или высоту, и второе значение рассчитается, чтобы фигура не растянулась.
@@ -966,9 +966,9 @@ setting-thickness-d-c6f6ae = Толщина (D)
 setting-board-width-w-a8e2e7 = Ширина доски (W)
 setting-rotary-jobs-on-a-board-4f69bc = Задания на поворотной оси с доской: ширина доски поперёк оси, лежащей плашмя при A=0
 setting-units-d4163c = Единицы измерения
-setting-lengths-are-shown-in-these-c787b2 = В них показываются длины; задание всегда хранится в миллиметрах
+setting-lengths-are-shown-in-these-664ff0 = В них показываются длины; задание всегда хранится в миллиметрах
 setting-mm-2e1e0f = мм
-setting-lengths-shown-in-millimetres-f12c0f = Длины в миллиметрах
+setting-lengths-shown-in-millimeters-b275f5 = Длины в миллиметрах
 setting-inches-e53ee1 = дюймы
 setting-lengths-shown-in-inches-873dde = Длины в дюймах
 setting-z-zero-position-8cbfb8 = Положение нуля Z
@@ -990,7 +990,7 @@ setting-the-bit-is-zeroed-on-eda2c9 =
     ниже нуля, так что рез глубиной 3 мм — это Z -3. Проще всего, когда заготовка ровная;
     для каждой новой заготовки ноль задаётся заново
 setting-turning-axis-0e5937 = Ось вращения
-setting-the-bit-is-zeroed-on-5c7ed2 =
+setting-the-bit-is-zeroed-on-8a02f8 =
     Фреза обнуляется на оси вращения — центральной линии, вокруг которой поворотная ось
     вращает материал (касайтесь по оси, а не по столу станка или основанию поворотной оси).
     Каждая Z — расстояние от оси, так что на заготовке 50 мм рез глубиной 3 мм — это Z 22.
@@ -1007,7 +1007,6 @@ setting-the-material-s-bottom-left-935074 = Левый нижний угол м�
 setting-the-material-s-top-left-59b826 = Левый верхний угол материала
 setting-the-material-s-top-right-273ceb = Правый верхний угол материала
 setting-the-material-s-bottom-right-cfa421 = Правый нижний угол материала
-setting-centre-cee8e6 = Центр
 setting-the-middle-of-the-material-9cec9a = Середина материала
 setting-use-offset-10c527 = Использовать смещение
 setting-give-that-point-coordinates-other-dde2d3 = Задать этой точке координаты, отличные от 0, 0
@@ -1037,8 +1036,8 @@ setting-the-tailstock-end-the-job-d05163 = Конец у задней бабки
 setting-both-ends-the-material-is-0c2140 =
     С обоих концов: материал за моделью остаётся целым у патрона и у задней бабки,
     и деталь отпиливается с обеих сторон
-setting-centre-stock-diameter-7a63ef = Диаметр центрального стержня
-setting-leave-a-round-beam-of-500659 =
+setting-center-stock-diameter-c6a62d = Диаметр центрального стержня
+setting-leave-a-round-beam-of-ba39ec =
     Оставить круглый стержень материала такого диаметра вдоль оси вращения, от патрона
     до задней бабки, через модель и за ней: траектории на поворотной оси обходят его,
     так что длинная или тонкая деталь удерживается с обоих концов. 0 — не оставлять.
@@ -1060,13 +1059,13 @@ setting-3-million-points-5604d5 = 3 миллиона точек
 setting-highest-7x-slower-33c47d = Наивысшее (в 7 раз медленнее)
 setting-7-million-points-1bb111 = 7 миллионов точек
 setting-material-d54f80 = Материал
-setting-what-the-material-is-from-fa609c =
+setting-what-the-material-is-from-9bf54d =
     Какой это материал, из библиотеки материалов: траектории подбирают для него подачи
     и обороты фрез (слой, у которого указан свой материал, имеет приоритет), а 3D-вид
     показывает его соответствующим цветом из «Траектории ▸ Цвета предпросмотра». Если не
     указан — собственные подачи каждой фрезы
 setting-material-settings-a6656d = Настройки материала
-setting-the-material-s-colour-in-3ac8c2 =
+setting-the-material-s-color-in-efd6e4 =
     Цвет материала в 3D-виде. Как предпросмотр окрашивает то, что вырезают траектории,
     задаётся в «Траектории ▸ Цвета предпросмотра»; эта настройка его не меняет
 setting-rapid-z-gaps-above-material-0298c2 = Зазоры Z для холостых ходов над материалом
@@ -1124,7 +1123,7 @@ setting-a-single-point-thread-mill-4591a0 =
     Однозубая резьбовая фреза: треугольный зуб, выступающий за более узкий хвостовик,
     для траектории «Фрезерование резьбы»
 setting-form-tool-12c5e7 = Фасонная фреза
-setting-cuts-the-profile-it-was-ae6248 =
+setting-cuts-the-profile-it-was-775aa7 =
     Режет заданный ей профиль: половину её сечения, нарисованную вектором (форма
     фрезы для багета или кромки)
 setting-surfacing-bit-a58de8 = Фреза для выравнивания
@@ -1311,7 +1310,7 @@ setting-drill-in-pecks-of-the-b20688 =
     стружки; если выключено, сверлит сразу вниз
 setting-how-far-above-the-start-e0b022 = Насколько выше начальной глубины или последнего погружения поднимаются свёрла между погружениями
 setting-pitch-tolerance-97dc1a = Допуск шага
-setting-how-far-a-hole-s-d217a7 =
+setting-how-far-a-hole-s-38a9e9 =
     Насколько центр отверстия может отстоять от точки, куда опускается сверло, чтобы оно
     всё же его просверлило: немного — для отверстий, нарисованных чуть не по шагу
 setting-matching-holes-to-drills-03a364 = Подбор свёрл к отверстиям
@@ -1340,13 +1339,13 @@ setting-locked-vectors-are-drawn-but-c5b9a9 = Заблокированные в�
 setting-what-this-layer-s-vectors-29f34d =
     Из какого материала вырезаются векторы этого слоя, из библиотеки материалов; траектория
     по нескольким слоям режет с расчётом на самый твёрдый. Если пусто — материал задания
-setting-own-colour-4b02b5 = Свой цвет
-setting-draw-this-layer-s-vectors-02a6f1 =
+setting-own-color-6eace0 = Свой цвет
+setting-draw-this-layer-s-vectors-406288 =
     Рисовать векторы этого слоя собственным цветом, чтобы их различать; если флажок снят,
     они рисуются обычным цветом векторов. Чертёж, импортированный из DXF, сохраняет
     цвета своих слоёв
-setting-colour-cca61d = Цвет
-setting-the-colour-this-layer-s-2a0e97 =
+setting-color-b43cf8 = Цвет
+setting-the-color-this-layer-s-b0bf29 =
     Цвет, которым рисуются векторы этого слоя (неактивен, пока не отмечен «Свой цвет»);
     он меняет только их вид, но не то, как они режутся
 
@@ -1376,7 +1375,7 @@ setting-smooth-shapes-how-pronounced-the-e1f54e = Плавные фигуры: �
 setting-base-bc2bf8 = Основание
 setting-added-everywhere-inside-the-shape-61f4fd = Добавляется по всей площади внутри фигуры
 setting-scale-528e11 = Масштаб
-setting-the-profile-scaled-up-or-f0bf47 =
+setting-the-profile-scaled-up-or-a97343 =
     Профиль, увеличенный или уменьшенный до этой высоты с сохранением формы (0 — как поднимается).
     Неактивно, пока задана «Общая высота», которая тогда определяет размер фигуры
 setting-total-height-6a6958 = Общая высота
@@ -1432,9 +1431,9 @@ setting-a-v-bit-its-stepover-dc5060 = V-образная фреза; её шаг
 setting-carving-style-b631f2 = Стиль резьбы
 setting-how-the-passes-are-cut-512afc = Как режутся проходы и как фреза переходит от одного реза к другому
 setting-carving-style-268192 = Стиль резьбы
-setting-the-order-the-centre-lines-e62a57 = Порядок, в котором вырезаются осевые линии
+setting-the-order-the-center-lines-c3c2a1 = Порядок, в котором вырезаются осевые линии
 setting-direction-fefc0a = Направление
-setting-which-end-of-each-stretch-829d04 = С какого конца каждого участка осевой линии начинает фреза
+setting-which-end-of-each-stretch-9fc882 = С какого конца каждого участка осевой линии начинает фреза
 setting-end-mills-that-clear-the-5ae6fe =
     Концевые фрезы, которые сначала выбирают плоское дно, начиная с самой большой (нужна
     глубина плоского дна): каждая создаёт свою траекторию, а каждая следующая, и V-образная
@@ -1589,12 +1588,12 @@ setting-bake-817ba0 = Запечь
 setting-make-the-shape-and-base-e58484 =
     Сделать высоту фигуры и основания, затухание и наклон постоянными, затем сбросить их: после
     «Применить» форма возвращается к 100 % со снятым флажком, так что запекание происходит один раз
-setting-how-the-3d-view-colours-5e1b78 = Как 3D-вид окрашивает компонент
+setting-how-the-3d-view-colors-ab5cfb = Как 3D-вид окрашивает компонент
 setting-same-as-parent-afc803 = Как у родителя
-setting-takes-the-colour-of-the-125e62 = Берёт цвет группы или уровня, в котором находится
+setting-takes-the-color-of-the-6da463 = Берёт цвет группы или уровня, в котором находится
 setting-solid-color-930303 = Сплошной цвет
-setting-shown-in-its-own-colour-b899a8 = Показывается собственным цветом, выбранным ниже
-setting-its-colour-with-solid-color-eca446 = Его цвет при «Сплошной цвет» (неактивно при «Как у родителя»)
+setting-shown-in-its-own-color-10e8dd = Показывается собственным цветом, выбранным ниже
+setting-its-color-with-solid-color-b587a9 = Его цвет при «Сплошной цвет» (неактивно при «Как у родителя»)
 
 ## Delete Toolpath (delete_toolpath)
 setting-toolpath-036110 = Траектория
@@ -1709,7 +1708,7 @@ setting-cut-direction-cdb05e = Направление резания
 setting-climb-2c7b2a = Попутное
 setting-clockwise-round-the-shapes-993e00 = По часовой стрелке вокруг фигур
 setting-conventional-0ef65f = Встречное
-setting-anticlockwise-round-the-shapes-05d3a8 = Против часовой стрелки вокруг фигур
+setting-counterclockwise-round-the-shapes-f6cd92 = Против часовой стрелки вокруг фигур
 setting-passes-4b5a7c = Проходы
 setting-every-pass-the-same-way-e656ab = Все проходы в одну сторону или каждый обратно относительно предыдущего
 setting-single-direction-d52f44 = В одном направлении
@@ -1740,7 +1739,7 @@ setting-how-far-a-scallop-may-b7a32b = Насколько выемка може�
 setting-overlap-variation-percent-9e6c5c = Разброс перекрытия, %
 setting-how-much-the-overlap-varies-ea4bf3 = Насколько меняется перекрытие, в процентах от его наибольшего значения
 setting-between-rows-of-scallops-f7f7ec = Между рядами выемок
-setting-direction-of-the-rows-anticlockwise-38c519 = Направление рядов, против часовой стрелки от оси X
+setting-direction-of-the-rows-counterclockwise-298cbb = Направление рядов, против часовой стрелки от оси X
 setting-keeps-the-texture-this-far-868788 = Держит текстуру на таком расстоянии внутрь от границы (в углублении — до радиуса фрезы)
 setting-seed-7208cc = Начальное число
 setting-another-number-gives-another-random-071b6d = Другое число даёт другой случайный узор
@@ -1992,12 +1991,12 @@ setting-which-way-the-thread-turns-27814c = В какую сторону рез�
 setting-right-handed-e0a437 = Правая
 setting-tightens-turning-clockwise-as-most-7c1ca1 = Закручивается по часовой стрелке, как большинство резьб
 setting-left-handed-4b1438 = Левая
-setting-tightens-turning-anticlockwise-5de546 = Закручивается против часовой стрелки
+setting-tightens-turning-counterclockwise-9467e2 = Закручивается против часовой стрелки
 setting-which-way-the-bit-spirals-3b1ce7 = В какую сторону фреза идёт по спирали вдоль резьбы
-setting-spiralling-down-from-the-top-67f376 = По спирали вниз от верха резьбы
-setting-spiralling-up-from-the-bottom-4c232f = По спирали вверх от низа
+setting-spiraling-down-from-the-top-4d02da = По спирали вниз от верха резьбы
+setting-spiraling-up-from-the-bottom-a91a03 = По спирали вверх от низа
 setting-create-circles-for-internal-threads-77db3d = Создать окружности для внутренней резьбы
-setting-internal-threads-also-draws-a-abaffd =
+setting-internal-threads-also-draws-a-13cfe3 =
     Внутренняя резьба: также рисует в каждом центре окружность внутреннего диаметра резьбы
     на текущем слое, чтобы траектория «Карман» сначала выбрала отверстие
 setting-use-vector-selection-order-1da86d = Порядок выделения векторов
@@ -2013,16 +2012,16 @@ setting-a-single-point-thread-mill-af41ec = Однозубая резьбова�
 ## Moulding Toolpath (moulding_toolpath)
 setting-create-sharp-corners-7833c7 = Острые углы
 setting-mitred-corners-where-the-rails-c6511f = Углы «на ус» там, где у направляющих острые углы, вместо скругления вокруг них
-setting-moulding-a44808 = Молдинг
+setting-molding-07c853 = Молдинг
 setting-carries-the-passes-this-far-20f20f = На сколько проходы выходят за оба конца профиля
 setting-usually-a-ball-nose-its-03fc69 = Обычно сферическая фреза; её шаг задаёт расстояние между проходами
-setting-which-way-the-passes-go-70a014 =
+setting-which-way-the-passes-go-4cacd0 =
     В какую сторону проходы идут вокруг направляющих: попутное (по часовой) или встречное
     (против часовой) фрезерование, для любой фрезы, в том числе фасонной
 setting-climb-clockwise-d1633f = Попутное (по часовой)
 setting-clockwise-round-a-closed-rail-3a091d = По часовой вокруг замкнутой направляющей: обычно чище поверхность, привычный выбор на ЧПУ
-setting-conventional-anticlockwise-0fb3ca = Встречное (против часовой)
-setting-anticlockwise-round-a-closed-rail-17883a =
+setting-conventional-counterclockwise-bc1990 = Встречное (против часовой)
+setting-counterclockwise-round-a-closed-rail-2bc0b8 =
     Против часовой вокруг замкнутой направляющей, как ведут ручной фрезер: мягче для
     лёгкого станка или крупной фасонной фрезы, но поверхность иногда грубее
 setting-every-pass-the-cut-direction-4f6f7e =
@@ -2033,7 +2032,7 @@ setting-space-the-passes-by-the-dace7a =
     Располагать проходы с шагом вдоль поверхности профиля, чтобы на крутых участках они
     шли чаще
 setting-larger-area-clearance-bit-983b2e = Фреза для черновой выборки
-setting-use-larger-area-clearance-bit-735c64 =
+setting-use-larger-area-clearance-bit-e0f655 =
     Фреза для черновой выборки: первая из них сначала выбирает молдинг начерно, уровнями
     по её глубине за проход, отдельной траекторией с именем [Clear]
 setting-machining-allowance-e31d67 = Припуск на обработку
@@ -2108,7 +2107,7 @@ setting-outside-the-shapes-by-half-0ba1f4 = Снаружи фигур на по�
 setting-cut-inside-ea6f79 = Рез внутри
 setting-inside-the-shapes-by-half-a4e424 = Внутри фигур на половину ширины реза, чтобы отверстие было нарисованного размера
 setting-cut-on-43a024 = Рез по линии
-setting-the-beam-s-centre-on-7a80a4 = Центр луча на линии
+setting-the-beam-s-center-on-ba1976 = Центр луча на линии
 setting-hatch-fill-9263a2 = Штриховка
 setting-stripes-across-the-shapes-a42739 = Полосы поперёк фигур
 setting-extra-offset-for-cutting-outside-c26852 = Дополнительное смещение при резе снаружи или внутри, чтобы ослабить или уплотнить посадку
@@ -2247,7 +2246,7 @@ setting-estimated-14d749 = Оценённая
 setting-the-depth-estimate-depth-worked-ea67ec = Глубина, которую «Оценить глубину» рассчитала для фото
 setting-the-picture-is-already-a-063e81 = Изображение уже является картой глубины (белое — ближе), сделанной в другом месте
 setting-background-cut-off-ede194 = Отсечение фона
-setting-background-by-colour-how-different-a35823 =
+setting-background-by-color-how-different-7cf04a =
     Фон по цвету: насколько часть должна отличаться от края фото, чтобы считаться
     объектом. Увеличьте, если остаются куски фона; 0 отключает
 setting-depth-cut-off-1003af = Отсечение по глубине
@@ -2283,7 +2282,7 @@ setting-the-bit-you-will-carve-c7e707 =
 ## Generate Border (generate_border)
 setting-what-the-border-is-called-4b1881 = Имя рамки в библиотеке (если имя занято, добавляется номер)
 setting-style-67ec76 = Стиль
-setting-the-look-of-the-moulding-55375c = Внешний вид молдинга
+setting-the-look-of-the-molding-73f217 = Внешний вид молдинга
 setting-classical-baroque-ae5fc9 = Классическое барокко
 setting-ornate-acanthus-leaves-scrolls-and-9ce02a = Пышные листья аканта, завитки и раковины, глубокая резьба
 setting-modern-minimalist-34ad8f = Современный минимализм
@@ -2310,11 +2309,11 @@ setting-anything-to-add-to-the-623dbc =
     канат». При варианте «Своё описание» — всё описание целиком. Отправляется в Google
 setting-the-tile-s-shape-how-89378a = Форма плитки: соотношение высоты и длины
 setting-narrow-21-9-fade1d = Узкая (21:9)
-setting-21-long-to-9-high-88e629 = 21 в длину на 9 в высоту: узкий молдинг
+setting-21-long-to-9-high-8d9a70 = 21 в длину на 9 в высоту: узкий молдинг
 setting-medium-16-9-6a3323 = Средняя (16:9)
 setting-16-long-to-9-high-df9e56 = 16 в длину на 9 в высоту
 setting-wide-4-3-4f5a78 = Широкая (4:3)
-setting-4-long-to-3-high-243c58 = 4 в длину на 3 в высоту: широкий молдинг
+setting-4-long-to-3-high-b467a3 = 4 в длину на 3 в высоту: широкий молдинг
 setting-length-5e1935 = Длина
 setting-one-repeat-end-to-end-234fc6 = Один повтор от конца до конца. Высота рамки следует из её формы
 setting-depth-70218a = Глубина
@@ -2328,7 +2327,7 @@ setting-depth-curve-1f32f1 = Кривая глубины
 setting-below-1-the-middle-heights-240270 =
     Ниже 1 средние высоты поднимаются — резьба полнее; выше 1 опускаются — вершины
     чётче. 1 оставляет их как есть
-setting-smooths-the-steps-between-greys-a438d8 =
+setting-smooths-the-steps-between-grays-35379c =
     Сглаживает ступени между оттенками серого, чтобы резьба не была террасами, в доле
     высоты рамки. 0 — без сглаживания
 setting-seam-blend-0743b4 = Сглаживание стыка
@@ -2359,7 +2358,7 @@ setting-italic-b0c08d = Курсив
 setting-text-alignment-0ac0af = Выравнивание текста
 setting-how-the-lines-of-a-18b2a5 = Как строки блока выравниваются друг относительно друга и точки привязки.
 setting-lines-line-up-on-their-7690f5 = Строки выравниваются по левому краю
-setting-each-line-centred-on-the-ae6422 = Каждая строка по центру относительно остальных
+setting-each-line-centered-on-the-9e476f = Каждая строка по центру относительно остальных
 setting-lines-line-up-on-their-94c2e4 = Строки выравниваются по правому краю
 setting-text-height-13a239 = Высота текста
 setting-height-of-a-capital-letter-61de7c = Высота заглавной буквы
@@ -2397,7 +2396,7 @@ setting-text-the-line-bent-into-a3e712 =
     Текст: строка, изогнутая дугой, — угол, на который поворачивает дуга; больше нуля —
     изгиб вверх, меньше нуля — вниз. Чтобы задать его, тяните зелёные маркеры над и под текстом
 setting-arc-rotation-29a463 = Поворот дуги
-setting-text-on-an-arc-the-40ea0f = Текст по дуге: поворот дуги вокруг её центра против часовой стрелки
+setting-text-on-an-arc-the-50490f = Текст по дуге: поворот дуги вокруг её центра против часовой стрелки
 
 ## Break Block into Lines (break_text_into_lines)
 setting-the-text-group-9a6f10 = Текстовая группа
@@ -2427,17 +2426,17 @@ setting-centerline-31d296 = Средняя линия
 setting-one-line-down-the-middle-8aa8a1 =
     Одна линия по середине каждого штриха — для гравировки или V-гравировки рисунка,
     подписи или надписи вдоль её линий
-setting-how-the-picture-is-read-9d3ea2 = Как читается изображение (чёрно-белое или по цветам).
+setting-how-the-picture-is-read-99f7f3 = Как читается изображение (чёрно-белое или по цветам).
 setting-black-and-white-222c90 = Чёрно-белое
 setting-the-picture-is-read-as-656767 = Изображение читается только как тёмное и светлое
 setting-colors-bb4ed1 = Цвета
-setting-a-colour-picture-cut-down-40c527 = Цветное изображение, сведённое к нескольким цветам
+setting-a-color-picture-cut-down-91429f = Цветное изображение, сведённое к нескольким цветам
 setting-color-similarity-287a5f = Близость цветов
-setting-colours-closer-than-this-count-8e660f =
+setting-colors-closer-than-this-count-42273f =
     Цвета ближе этого считаются одним: 0 различает все цвета, больше — объединяет
     больше цветов
 setting-threshold-897598 = Порог
-setting-grey-levels-darker-than-this-3dad28 = Оттенки серого темнее этого считаются чёрными (0 — чёрный … 255 — белый)
+setting-gray-levels-darker-than-this-726614 = Оттенки серого темнее этого считаются чёрными (0 — чёрный … 255 — белый)
 setting-trace-color-ef81bd = Цвет трассировки
 setting-which-pixels-are-traced-in-5ac79c = Какие пиксели трассируются (в чёрно-белом режиме).
 setting-black-043744 = Чёрный
@@ -2557,12 +2556,12 @@ setting-the-name-the-carving-goes-db233d = Имя резьбы в списке 3
 setting-copies-up-the-job-the-041fb3 = Копии вверх по заданию, включая ряд оригинала
 setting-copies-across-the-job-the-279037 = Копии поперёк задания, включая столбец оригинала
 setting-whether-x-and-y-below-251918 = Означают ли X и Y ниже зазоры между копиями или расстояние между их началами
-setting-x-and-y-are-the-64c980 = X и Y — промежуток между соседними копиями
+setting-x-and-y-are-the-969a2d = X и Y — промежуток между соседними копиями
 setting-x-and-y-are-from-e74621 = X и Y — от начала одной копии до начала следующей
 setting-across-the-distance-between-copies-f6cb2c = Поперёк: расстояние между соседними копиями по горизонтали
 setting-up-the-distance-between-rows-e20ff7 = Вверх: расстояние между рядами копий
 setting-symmetry-2f8433 = Симметрия
-setting-how-the-copies-in-each-e42de2 =
+setting-how-the-copies-in-each-ab7838 =
     Как повёрнуты копии в каждом блоке 2 × 2 сетки: угол оригинала как
     есть, остальные отражены или повёрнуты вокруг своих центров.
 setting-every-copy-as-the-original-ceeb8b = Все копии как оригинал
@@ -2573,7 +2572,7 @@ setting-every-other-row-mirrored-top-2b6f67 = Каждый второй ряд �
 setting-mirror-both-704e6d = Отразить всё
 setting-both-a-four-way-mirrored-0e374a = И то и другое: блок, отражённый в четыре стороны
 setting-rotate-0a0a2a = Повернуть
-setting-every-other-copy-chequered-turned-60f80a = Каждая вторая копия в шахматном порядке повёрнута на пол-оборота
+setting-every-other-copy-checkered-turned-44fa1a = Каждая вторая копия в шахматном порядке повёрнута на пол-оборота
 setting-row-displacement-79cd0a = Сдвиг рядов
 setting-every-other-row-moved-along-b2c43f = Каждый второй ряд сдвинут по X на эту величину
 setting-column-displacement-ed3e36 = Сдвиг столбцов
@@ -2586,13 +2585,13 @@ setting-the-original-and-its-copies-4836f1 =
 ## Circular Copy (circular_copy)
 setting-how-many-in-all-the-a42aea = Сколько всего, включая оригинал
 setting-around-249cac = Вокруг
-setting-the-rotation-centre-6ed80d = Центр вращения
-setting-selection-centre-cf156c = Центр выделения
-setting-the-middle-of-the-selection-a61a12 = Середина выделения: передвиньте центр, чтобы разнести копии
+setting-the-rotation-center-3adb9b = Центр вращения
+setting-selection-center-a8d2a2 = Центр выделения
+setting-the-middle-of-the-selection-fe8e30 = Середина выделения: передвиньте центр, чтобы разнести копии
 setting-point-a8ef31 = Точка
 setting-the-point-x-y-01ffd5 = Точка X, Y
-setting-of-the-centre-when-copying-a820d3 = Центра, при копировании вокруг точки
-setting-of-the-centre-when-copying-7b52c4 = Центра, при копировании вокруг точки: вверх по заданию
+setting-of-the-center-when-copying-5e9aa1 = Центра, при копировании вокруг точки
+setting-of-the-center-when-copying-3f5eaa = Центра, при копировании вокруг точки: вверх по заданию
 setting-angle-mode-3443db = Режим угла
 setting-whether-the-angle-below-is-ec9a72 = Распределяется ли угол ниже между копиями или это шаг между двумя соседними
 setting-total-066d9d = Общий
@@ -2626,7 +2625,7 @@ setting-spacing-by-distance-stretch-or-059af8 =
     Расстановка по расстоянию: немного растянуть или сжать расстояние, чтобы копии попали на оба
     конца
 setting-align-to-vector-fb8f9a = Выровнять по вектору
-setting-turn-each-copy-to-follow-1cd995 = Поворачивать каждую копию по вектору, как если бы объект двигался по нему лицом к +X
+setting-turn-each-copy-to-follow-c229eb = Поворачивать каждую копию по вектору, как если бы объект двигался по нему лицом к +X
 setting-reverse-direction-301ed8 = Обратное направление
 setting-run-along-each-vector-from-95f2a3 = Идти по каждому вектору от его конца, а не от начала
 setting-create-copies-on-new-layer-8bea00 = Создать копии на новом слое
@@ -2640,7 +2639,7 @@ setting-vectors-crossing-themselves-or-each-204ad7 = Векторы, перес�
 setting-zero-length-spans-3e11ac = Сегменты нулевой длины
 setting-spans-or-whole-vectors-shorter-cd84b8 = Сегменты или целые векторы короче допуска
 setting-open-8b10e9 = Открытые
-setting-open-vectors-they-cannot-be-797eb5 = Открытые векторы: по ним нельзя выбрать карман или построить модель
+setting-open-vectors-they-cannot-be-72d641 = Открытые векторы: по ним нельзя выбрать карман или построить модель
 setting-fix-zero-length-spans-4b693f = Исправить сегменты нулевой длины
 setting-instead-of-selecting-problems-remove-c7e6c5 = Вместо выделения проблем удалить сегменты нулевой длины из проверяемых векторов
 setting-v-carving-mode-f30687 = Режим V-гравировки
@@ -2900,7 +2899,7 @@ setting-bandanna-61b3c4 = Бандана
 setting-paisley-teardrops-with-flowers-and-267cae = Капли пейсли с цветами и точками между ними, как на бандане
 setting-the-lines-angle-from-the-e1a287 = Угол линий от оси X
 setting-max-spacing-e8545c = Макс. интервал
-setting-the-widest-gap-between-neighbouring-ef7802 = Наибольший зазор между соседними линиями
+setting-the-widest-gap-between-neighboring-a460e9 = Наибольший зазор между соседними линиями
 setting-spacing-variation-2ea2eb = Разброс интервала
 setting-0-keeps-the-lines-evenly-17b9bc = 0 — линии на равном расстоянии; 100 — зазоры от нуля до максимума
 setting-wavelength-f36718 = Длина волны
@@ -2911,7 +2910,7 @@ setting-noise-2ecf71 = Шум
 setting-randomness-in-the-waves-a04129 = Случайность в волнах
 setting-how-big-the-pattern-s-2127b9 = Размер элементов узора: завиток, снежинка, камень
 setting-smallest-gap-425130 = Наименьший зазор
-setting-the-least-room-between-two-0b14f5 =
+setting-the-least-room-between-two-43b9d4 =
     Наименьшее расстояние между двумя линиями и между линией и краем. Делайте его больше
     ширины реза фрезы, иначе соседние резы сольются: V-образная фреза 60° на глубине 1 мм режет примерно
     1,2 мм в ширину
@@ -3045,7 +3044,7 @@ setting-small-movements-this-close-to-219e49 =
     Мелкие движения так близко к концу пути его не сдвигают: чтобы потянуть путь дальше,
     указатель должен дойти до края нарисованного там круга
 setting-end-vector-at-cursor-885c6c = Заканчивать вектор у курсора
-setting-stabilized-the-path-ends-where-c334c7 = При стабилизации путь заканчивается там, где отпущен указатель, а не в центре круга
+setting-stabilized-the-path-ends-where-fb7f2d = При стабилизации путь заканчивается там, где отпущен указатель, а не в центре круга
 
 ## Draw Curve (draw_curve)
 setting-the-points-the-curve-passes-0e72ae =
@@ -3119,7 +3118,7 @@ setting-the-model-s-height-once-bb0157 =
     поворот сохраняет этот масштаб
 setting-the-numbers-in-the-file-48f6b9 = Числа в файле заданы в этих единицах
 setting-mm-dfff2f = мм
-setting-the-file-was-drawn-in-fa983f = Файл нарисован в миллиметрах
+setting-the-file-was-drawn-in-e198a5 = Файл нарисован в миллиметрах
 setting-inches-732201 = Дюймы
 setting-the-file-was-drawn-in-824f2e = Файл нарисован в дюймах
 setting-size-478e7c = Размер
@@ -3127,8 +3126,8 @@ setting-the-padlock-on-the-size-a5c854 =
     Замок на размере: открыт — его можно менять через X, Y, Z и «Вписать в материал»; закрыт —
     модель сохраняет свой размер, и ничто не изменит его случайно
 setting-position-relative-to-modeling-plane-5a6c04 = Положение относительно плоскости моделирования
-setting-where-the-model-sits-relative-eec65c = Где находится модель относительно плоскости моделирования.
-setting-where-the-model-s-lower-6f4dd4 = Куда помещается левый нижний угол модели, если она не по центру
+setting-where-the-model-sits-relative-7b47d8 = Где находится модель относительно плоскости моделирования.
+setting-where-the-model-s-lower-55611f = Куда помещается левый нижний угол модели, если она не по центру
 setting-depth-below-top-ae1ab8 = Глубина от верха
 setting-how-far-below-the-model-091f7a =
     Насколько ниже верха модели её пересекает нулевая плоскость (поверхность материала): то,
@@ -3139,7 +3138,7 @@ setting-in-a-double-sided-job-63c8f0 = В двустороннем задани�
 setting-discard-data-below-zero-plane-39cf52 = Отбросить данные ниже нулевой плоскости
 setting-throw-away-the-part-of-2de4c2 = Отбросить часть модели ниже нулевой плоскости и оставить только то, что выше
 setting-highlight-undercuts-ba7c38 = Подсвечивать поднутрения
-setting-colour-the-faces-a-cutter-9f001e =
+setting-color-the-faces-a-cutter-f64645 =
     Пока форма открыта, окрашивать в 3D-виде грани, недоступные фрезе сверху (обращённые
     вниз или под нависанием)
 setting-a-full-3d-model-is-c9c37b =
@@ -3237,7 +3236,7 @@ setting-deposit-and-remove-a-component-678926 =
     Для «Нарастить» и «Снять»: компонент, сохранённый как кисть для лепки (файл `.ccclip`,
     кнопка «Загрузить кисть…» ниже), вдавливается в поверхность, его большая сторона —
     диаметр; пусто — круглая кисть
-setting-the-custom-brush-s-turn-1e450b = Поворот своей кисти, в градусах против часовой стрелки
+setting-the-custom-brush-s-turn-b84f8d = Поворот своей кисти, в градусах против часовой стрелки
 setting-dynamic-rotation-86e0d8 = Динамический поворот
 setting-the-custom-brush-turns-to-a26296 = Своя кисть поворачивается вслед за мазком
 setting-a-custom-brush-s-stroke-0e73d0 =
@@ -3277,7 +3276,7 @@ setting-hidden-levels-are-left-out-88f322 = Скрытые уровни не в�
 setting-raises-the-whole-level-on-4e45c6 = Поднимает весь уровень на плоском основании такой толщины
 setting-mirror-mode-f9938d = Режим зеркала
 setting-a-level-s-mirror-mode-12824e = Режим зеркала уровня: какая часть задания рисуется, а остальное — её отражение.
-setting-no-mirroring-the-level-is-0a060c = Без зеркала: уровень такой, как смоделирован
+setting-no-mirroring-the-level-is-0e402a = Без зеркала: уровень такой, как смоделирован
 setting-the-left-half-is-copied-b658bc = Левая половина копируется зеркально на правую
 setting-right-to-left-de077b = Справа налево
 setting-the-right-half-is-copied-5269fc = Правая половина копируется зеркально на левую
@@ -3399,7 +3398,7 @@ setting-the-toolpath-to-make-a-2321ed = Траектория, копию кот�
 ## Edit Picture (edit_picture)
 setting-the-picture-s-tones-b9cfa5 = Тона изображения.
 setting-contrast-56b993 = Контраст
-setting-above-0-the-light-and-4c6784 = Больше 0 — светлые и тёмные части расходятся; меньше — сближаются к среднему серому
+setting-above-0-the-light-and-41cd90 = Больше 0 — светлые и тёмные части расходятся; меньше — сближаются к среднему серому
 setting-brightness-84324a = Яркость
 setting-above-0-lighter-below-darker-fd8429 = Больше 0 — светлее, меньше — темнее
 setting-gamma-e618aa = Гамма
@@ -3422,10 +3421,10 @@ setting-every-variable-one-taken-off-f98cc9 = Все переменные; уб�
 setting-value-47f96a = Значение
 
 ## Preview Colors (materials)
-setting-what-the-3d-view-shows-dce2dc =
+setting-what-the-3d-view-shows-7bed21 =
     Как задание выглядит в 3D-виде. Только внешний вид: подачи и обороты определяются
     материалом в окне Настройка задания, который выбирает здесь подходящий цвет
-setting-a-solid-colour-of-one-5ac43c = Сплошной цвет на ваш выбор
+setting-a-solid-color-of-one-985537 = Сплошной цвет на ваш выбор
 setting-pine-b7ed83 = Сосна
 setting-a-pale-softwood-with-a-dc77a4 = Светлая хвойная древесина с выраженной текстурой
 setting-maple-d92a46 = Клён
@@ -3443,34 +3442,34 @@ setting-a-deep-red-brown-hardwood-03e6a4 = Насыщенная красно-к�
 setting-walnut-7c770e = Орех
 setting-a-dark-brown-hardwood-1186c4 = Тёмно-коричневая твёрдая древесина
 setting-mdf-605ad6 = МДФ
-setting-medium-density-fibreboard-even-with-9403cd = Древесноволокнистая плита средней плотности: однородная, без текстуры
+setting-medium-density-fiberboard-even-with-210d53 = Древесноволокнистая плита средней плотности: однородная, без текстуры
 setting-hdu-foam-fc9581 = Пенопласт HDU
 setting-high-density-urethane-sign-foam-75d842 = Высокоплотный полиуретановый пенопласт для вывесок
 setting-hdpe-white-629842 = ПНД (белый)
 setting-white-high-density-polyethylene-plastic-14ab57 = Белый полиэтилен низкого давления (высокой плотности)
 setting-acrylic-black-df472e = Акрил (чёрный)
 setting-black-acrylic-perspex-sheet-8d7d78 = Чёрный лист акрила (оргстекла)
-setting-aluminium-b64966 = Алюминий
-setting-aluminium-plate-shown-in-plain-1cf38d = Алюминиевая плита, показана простым серым
+setting-aluminum-4ad2fb = Алюминий
+setting-aluminum-plate-shown-in-plain-6748d2 = Алюминиевая плита, показана простым серым
 setting-brass-14348a = Латунь
 setting-brass-plate-shown-in-gold-9dd15c = Латунная плита, показана золотым
 setting-solid-color-244663 = Сплошной цвет
-setting-custom-s-solid-colour-d1cdc5 = Сплошной цвет для варианта «Свой»
+setting-custom-s-solid-color-bbdf30 = Сплошной цвет для варианта «Свой»
 setting-machined-area-color-bf26c0 = Цвет обработанных областей
-setting-how-the-preview-colours-what-e8a434 =
+setting-how-the-preview-colors-what-e5120c =
     Как предпросмотр окрашивает то, что вырезают траектории; цвет каждой траектории — образец
     рядом с ней в списке траекторий
 setting-material-color-d9e0f7 = Цвет материала
-setting-the-material-s-own-colour-624d04 = Собственный цвет материала, как у необработанной поверхности
+setting-the-material-s-own-color-d17ecd = Собственный цвет материала, как у необработанной поверхности
 setting-global-fill-color-999b28 = Общий цвет заливки
-setting-every-machined-area-in-the-3c1fdf = Все обработанные области одним цветом заливки
-setting-each-toolpath-s-areas-in-3b17a3 = Области каждой траектории её собственным цветом (если его нет — цветом материала)
+setting-every-machined-area-in-the-c283be = Все обработанные области одним цветом заливки
+setting-each-toolpath-s-areas-in-c3aca6 = Области каждой траектории её собственным цветом (если его нет — цветом материала)
 setting-lithophane-09589b = Литофания
-setting-lit-from-behind-white-where-c3fa12 =
+setting-lit-from-behind-white-where-15fb7f =
     Подсветка сзади: белое там, где ничего не осталось, цвет материала при полной
     толщине, а между ними — по оставшейся толщине (добавлено вместе с предпросмотром литофании)
 setting-fill-color-21dfef = Цвет заливки
-setting-the-one-colour-all-cut-82c639 = Единый цвет, которым показаны все обработанные области
+setting-the-one-color-all-cut-be6af4 = Единый цвет, которым показаны все обработанные области
 setting-lithophane-light-3628cb = Подсветка литофании
 setting-how-a-lithophane-is-lit-4649db =
     Как подсвечена литофания: левее — высокий контраст, правее — светлее, как без
@@ -3564,7 +3563,7 @@ setting-tile-width-b5abed = Ширина части
 setting-tile-width-along-x-db5a79 = Ширина части (вдоль X)
 setting-tile-height-fca444 = Высота части
 setting-tile-height-along-y-232665 = Высота части (вдоль Y)
-setting-how-far-each-tile-s-e51d5a =
+setting-how-far-each-tile-s-5db648 =
     Насколько резы каждой части выходят за её края (для V-гравировки — не меньше радиуса
     фрезы). Ноль каждого файла части — в начале перекрытия, так что файл охватывает часть и
     перекрытие с обеих сторон. Часть у края материала содержит также все резы за этим
@@ -3604,7 +3603,7 @@ setting-whether-the-distance-below-is-9bc770 = Что задаёт рассто�
 setting-spiral-pitch-e26b4e = Шаг спирали
 setting-how-far-along-the-axis-f0c820 = Насколько жила продвигается вдоль оси за один оборот
 setting-spacing-between-strands-079ee3 = Промежуток между жилами
-setting-how-far-apart-neighbouring-strands-6b5b8f = Расстояние между соседними жилами вдоль оси
+setting-how-far-apart-neighboring-strands-ce1b9a = Расстояние между соседними жилами вдоль оси
 setting-the-pitch-or-the-spacing-22efcf = Шаг или промежуток между жилами, как выбрано выше
 setting-which-way-the-strands-spiral-6a2c3a = В какую сторону закручиваются жилы, как резьба винта
 setting-right-hand-726fb6 = Правая
@@ -3752,7 +3751,7 @@ setting-the-bit-the-file-cuts-a1e49d =
     между частями сохраняется
 
 ## Quick Trace (quick_trace)
-setting-quick-trace-has-no-settings-aa0d3a =
+setting-quick-trace-has-no-settings-9cd1b8 =
     У быстрой трассировки нет настроек: она сама анализирует выбранное изображение и подбирает
     их, так что цветное изображение получается в своих цветах, а чёрно-белое или серое —
     тёмными фигурами. Откройте «Трассировку растра», чтобы увидеть предпросмотр и изменить любую из них.
@@ -3809,7 +3808,7 @@ setting-where-the-bit-is-held-af1ac8 =
     Где держится фреза: над осью вращения, сбоку от неё или следуя поверхности
 setting-over-the-axis-28664d = Над осью
 setting-straight-over-the-turning-axis-8046b4 = Точно над осью вращения: режет кончик фрезы
-setting-off-centre-07cf25 = Со смещением
+setting-off-center-d27213 = Со смещением
 setting-a-set-distance-to-one-cfc04e =
     На заданном расстоянии сбоку от оси вращения: режет бок шарика, а не медленно вращающийся
     кончик, — чище поверхность, и достаются стенки, обращённые вбок
@@ -3835,7 +3834,7 @@ setting-a-small-notch-at-a-94d0fa =
     Небольшая засечка при A=0 сразу за концом чистовой обработки, чтобы деталь можно было
     установить точно как было, если задание придётся начать заново
 setting-cut-support-efe14c = Срезать опору
-setting-cut-away-the-centre-stock-3b5b5d =
+setting-cut-away-the-center-stock-a0dd83 =
     Срезать центральный стержень, который Настройка задания оставляет вдоль оси (крепление
     детали), до модели: для последней траектории, когда всё остальное вырезано. Концы,
     которыми деталь остаётся соединена, не трогаются
@@ -3946,9 +3945,9 @@ setting-how-many-holes-in-each-323285 = Сколько отверстий в к�
 setting-rows-up-eff2cc = Ряды (вверх)
 setting-how-many-rows-of-holes-fa350e = Сколько рядов отверстий, снизу вверх.
 setting-spacing-across-ff55a7 = Шаг поперёк
-setting-from-one-hole-s-centre-78ec11 = От центра одного отверстия до центра следующего, слева направо.
+setting-from-one-hole-s-center-ea134b = От центра одного отверстия до центра следующего, слева направо.
 setting-spacing-up-dce0b7 = Шаг вверх
-setting-from-one-hole-s-centre-9ed694 = От центра одного отверстия до центра следующего, снизу вверх.
+setting-from-one-hole-s-center-fa67fa = От центра одного отверстия до центра следующего, снизу вверх.
 setting-hole-diameter-c90a9e = Диаметр отверстия
 setting-how-wide-each-hole-is-8b8d3f = Какой ширины рисуется каждое отверстие.
 
@@ -3957,6 +3956,6 @@ setting-draws-circles-spaced-evenly-round-db3365 = Рисует окружнос
 setting-number-of-holes-d854d2 = Число отверстий
 setting-how-many-holes-spaced-evenly-0644bd = Сколько отверстий, равномерно по кругу.
 setting-pattern-diameter-f64ce4 = Диаметр расстановки
-setting-the-size-of-the-circle-bc8911 = Размер окружности, на которой стоят центры отверстий.
+setting-the-size-of-the-circle-e891e7 = Размер окружности, на которой стоят центры отверстий.
 setting-first-hole-at-degrees-62a986 = Первое отверстие под углом (градусы)
 setting-0-is-to-the-right-be5ad6 = 0 — вправо от середины, 90 — прямо вверх.

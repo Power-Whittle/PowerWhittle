@@ -3,7 +3,7 @@
 //! or after a spin back at the limit, backlash taken up on each change of direction, and
 //! inverse-time feeds that keep the bit's real speed at the depth it cuts.
 //!
-//! The wrapped axis is kept flat here (millimetres unrolled round the material's surface): a
+//! The wrapped axis is kept flat here (millimeters unrolled round the material's surface): a
 //! whole turn of A is one circumference, so a pass moved by whole circumferences cuts the
 //! same place on the material with A turned whole turns further.
 
@@ -20,7 +20,7 @@ pub(crate) struct Winding {
     round: usize,
     /// The material's radius, mm.
     radius: f64,
-    /// Flat millimetres a degree.
+    /// Flat millimeters a degree.
     per_degree: f64,
     /// The bit's height clear of the material as it swings round (the job's turning gap, from its
     /// top).

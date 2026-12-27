@@ -743,7 +743,7 @@ impl CutCraftApp {
         let Some(form) = &mut self.form else { return };
         // made on an empty document, so only the job's own settings count; it starts from
         // the default kept now, so what is not on the form (Clearing Settings' Use as My
-        // Default, the preview colours, where the model sits) is kept as it was
+        // Default, the preview colors, where the model sits) is kept as it was
         let mut empty = Document::default();
         if let Some(job) = self.options.default_job {
             empty.job = job;
@@ -828,7 +828,7 @@ impl CutCraftApp {
     }
 
     /// True when it is fine to throw the current job away: no unsaved work, or the user chose
-    /// to save it or not to. False if they cancelled.
+    /// to save it or not to. False if they canceled.
     pub(super) fn confirm_discard(&mut self) -> bool {
         if !self.session.is_dirty(&self.history) {
             return true;
@@ -894,7 +894,7 @@ impl CutCraftApp {
 
     /// What the answer at "Save changes?" means: true when the job may be replaced. No only
     /// lets the work go: the job stays marked unsaved until something actually replaces it,
-    /// so backing out afterwards (a cancelled file picker, a file that will not open) loses
+    /// so backing out afterwards (a canceled file picker, a file that will not open) loses
     /// nothing and is asked about again.
     pub(super) fn discard_answered(&mut self, answer: &rfd::MessageDialogResult) -> bool {
         let answer = match answer {

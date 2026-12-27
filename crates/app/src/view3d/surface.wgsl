@@ -1,5 +1,5 @@
 // The 3D view: the material's surface built from its height grid, or an imported model's
-// faces; each vertex is placed, lit and coloured here from the camera uniform, so a frame
+// faces; each vertex is placed, lit and colored here from the camera uniform, so a frame
 // uploads nothing but that.
 
 struct Camera {
@@ -13,7 +13,7 @@ struct Camera {
     towards: vec3<f32>,
     // leave out faces turned away from the viewer (a model's backs)
     cull: u32,
-    // the material's or model's colour (its alpha how solid it is drawn: under 1 only
+    // the material's or model's color (its alpha how solid it is drawn: under 1 only
     // for a see-through ghost), and a model's marked faces', linear and not premultiplied
     colour: vec4<f32>,
     mark: vec4<f32>,
@@ -103,7 +103,7 @@ fn model_vertex(i: u32) -> Placed {
     return out;
 }
 
-// a cell's centre at height z, flat
+// a cell's center at height z, flat
 fn flat(c: u32, r: u32, z: f32) -> vec3<f32> {
     return vec3<f32>((f32(c) + 0.5) * camera.cell, (f32(r) + 0.5) * camera.cell, z);
 }
@@ -145,7 +145,7 @@ fn step(i: u32, by: i32, count: u32, wraps: bool) -> u32 {
     return u32(clamp(j, 0, n - 1));
 }
 
-// where a neighbouring cell's surface is; an empty one counts as level with this cell
+// where a neighboring cell's surface is; an empty one counts as level with this cell
 fn at(c: u32, r: u32, own: f32) -> vec3<f32> {
     let h = data[r * camera.columns + c];
     return place(flat(c, r, select(h, own, h <= EMPTY)));
@@ -161,7 +161,7 @@ fn surface_vertex(i: u32) -> Placed {
     let own = data[i];
     let wrap_c = camera.wrap == 2u;
     let wrap_r = camera.wrap == 1u;
-    // the slope, from the neighbours either side
+    // the slope, from the neighbors either side
     let across = at(step(c, 1, camera.columns, wrap_c), r, own)
         - at(step(c, -1, camera.columns, wrap_c), r, own);
     let along = at(c, step(r, 1, camera.rows, wrap_r), own)
@@ -252,7 +252,7 @@ fn floor_at(c: u32, r: u32) -> f32 {
     return data[first + r * camera.columns + c];
 }
 
-// a cell's underside, shaded down from its neighbours as the top is
+// a cell's underside, shaded down from its neighbors as the top is
 fn underside_vertex(k: u32) -> Placed {
     let c = k % camera.columns;
     let r = k / camera.columns;
@@ -274,7 +274,7 @@ fn underside_vertex(k: u32) -> Placed {
     return out;
 }
 
-// a neighbour's underside, or `own` where it has none
+// a neighbor's underside, or `own` where it has none
 fn floor_or(c: u32, r: u32, own: f32) -> f32 {
     let h = floor_at(c, r);
     return select(h, own, h <= EMPTY);
@@ -346,13 +346,13 @@ fn turned_away(normal: vec3<f32>) -> bool {
     return camera.cull != 0u && dot(normal, camera.towards) <= 0.0;
 }
 
-// the fragment's colour, linear
+// the fragment's color, linear
 fn lit(f: Fragment, normal: vec3<f32>) -> vec3<f32> {
     let facing = max(dot(normal, camera.light), 0.0) * (1.0 - f.shadow);
     return f.colour * (camera.ambient + (1.0 - camera.ambient) * facing);
 }
 
-// a framebuffer that takes linear colours (sRGB aware)
+// a framebuffer that takes linear colors (sRGB aware)
 @fragment
 fn fs_linear(f: Fragment) -> @location(0) vec4<f32> {
     let normal = normalize(f.normal);

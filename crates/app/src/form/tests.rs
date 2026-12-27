@@ -221,7 +221,7 @@ fn set_sizes_z_settings_show_only_for_components() {
         "z_height",
         json!({ "components": false, "scale_z": "set_z_height" })
     ));
-    // the Z height is always millimetres, Percent or not
+    // the Z height is always millimeters, Percent or not
     let Kind::Number {
         unit, percent_when, ..
     } = &field(&f, "z_height").kind
@@ -317,7 +317,7 @@ fn fields_used_only_with_a_tick_are_greyed_without_it() {
         field(f, key)
             .enabled
             .as_ref()
-            .expect("greyed by a rule")
+            .expect("grayed by a rule")
             .judged(&local, &top)
     };
     let job = fields(&schema("job_setup"));
@@ -405,7 +405,7 @@ fn job_setups_datum_x_and_y_follow_the_datum_sections_own_tick_when_drawn() {
     let (live, x, y) = colours(true);
     assert_eq!((x, y), (live, live), "ticked: X and Y can be edited");
     let (live, x, y) = colours(false);
-    assert!(x != live && y != live, "unticked: X and Y are greyed");
+    assert!(x != live && y != live, "unticked: X and Y are grayed");
 }
 
 #[test]
@@ -611,7 +611,7 @@ fn every_measurement_on_every_form_changes_with_the_units() {
             };
             let last = path.rsplit('.').next().unwrap_or(&path);
             match unit.as_deref() {
-                // a length or a feed: shown converted in an inch job, not relabelled
+                // a length or a feed: shown converted in an inch job, not relabeled
                 Some(unit) if !NOT_LENGTHS.contains(&unit) => {
                     if shown_in(unit, Units::Inch).is_none() {
                         found.push(format!("{form}: {path} in {unit} is not converted"));

@@ -21,7 +21,7 @@ answer it, with which question you are on beside them. **Next** (or Enter) moves
    Pick **Mine is not listed** and type its **Working area width (X)** and **length
    (Y)**, and pick its **Controller**: the board or program that runs the machine. Not
    sure? Most hobby routers run grbl. **Next** waits until the machine is picked.
-2. **Millimetres or inches?** Click the card. It is picked to match your machine; choose
+2. **Millimeters or inches?** Click the card. It is picked to match your machine; choose
    whichever your rulers and bits use.
 3. **What do you usually cut?** Its **Width (X)**, **Length (Y)** and **Thickness**, or
    one click on **Full sheet**, **Half sheet** or **Small board**. The board beside them is

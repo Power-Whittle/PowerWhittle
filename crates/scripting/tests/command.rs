@@ -18,7 +18,7 @@ gadget = { name = "Hole Pattern", description = "Holes evenly round a circle." }
 settings = {
   { key = "count", label = "Number of holes", type = "integer", default = 6, min = 1 },
   { key = "radius", label = "Pattern radius", type = "length", default = 50, min = 0,
-    help = "From the middle of the job to each hole's centre." },
+    help = "From the middle of the job to each hole's center." },
   { key = "shape", label = "Hole shape", type = "choice", choices = { "round", "square" },
     default = "round" },
   { key = "label", label = "Label", type = "text", default = "" },
@@ -65,7 +65,7 @@ fn its_settings_become_a_form_in_the_order_written() {
     assert_eq!(p["radius"]["x-unit"], "mm");
     assert_eq!(
         p["radius"]["description"],
-        "From the middle of the job to each hole's centre."
+        "From the middle of the job to each hole's center."
     );
     assert_eq!(p["shape"]["enum"], json!(["round", "square"]));
     assert_eq!(p["label"]["type"], "string");

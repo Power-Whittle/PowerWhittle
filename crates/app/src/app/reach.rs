@@ -38,7 +38,7 @@ pub(super) fn depth(id: &str, params: &Value) -> Option<f64> {
         .filter(|d| *d > 0.0)
 }
 
-/// The reach line in its colour.
+/// The reach line in its color.
 pub(super) fn show(ui: &mut egui::Ui, line: &Line) {
     let colour = match line {
         Line::Reaches(_) => ui.visuals().weak_text_color(),

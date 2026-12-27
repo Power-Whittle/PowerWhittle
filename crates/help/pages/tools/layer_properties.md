@@ -15,25 +15,25 @@ hard material. If nothing in the job names one, the material picked in the Bit L
 Over layers of different materials, a toolpath's feeds are for the slowest of them. See
 [Feeds and speeds by material](help:feeds_and_speeds).
 
-**Own Colour** draws this layer's vectors in a colour of their own, picked in **Colour**
+**Own Color** draws this layer's vectors in a color of their own, picked in **Color**
 below, so you can tell the layers apart at a glance in the 2D and 3D views. Untick it and
-they go back to the usual vector colour (set in Options under Appearance). The colour only
+they go back to the usual vector color (set in Options under Appearance). The color only
 changes how the vectors look: it never changes how they are cut.
 
 To change it:
 
-1. In the **Layers** tab, click the small coloured square before the layer's name (or
+1. In the **Layers** tab, click the small colored square before the layer's name (or
    double-click the name).
-2. Tick **Own Colour**.
-3. Click **Colour** and pick one.
+2. Tick **Own Color**.
+3. Click **Color** and pick one.
 4. Press **Apply**.
 
-A drawing brought in from a DXF keeps the colours its layers had: see
+A drawing brought in from a DXF keeps the colors its layers had: see
 [Import Vectors](help:import_vectors).
 
 ## Steps
 
-1. Open **Layers** and double-click a layer's name (or click its coloured square).
+1. Open **Layers** and double-click a layer's name (or click its colored square).
 
    ![Step 1](pictures/layer_properties/step-1.png)
 
@@ -41,6 +41,6 @@ A drawing brought in from a DXF keeps the colours its layers had: see
 
    ![Step 2](pictures/layer_properties/step-2.png)
 
-3. Tick **Own Colour** and pick a **Colour** to tell this layer's vectors apart, then press **Apply** to keep the changes.
+3. Tick **Own Color** and pick a **Color** to tell this layer's vectors apart, then press **Apply** to keep the changes.
 
    ![Step 3](pictures/layer_properties/step-3.png)

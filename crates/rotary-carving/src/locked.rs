@@ -42,7 +42,7 @@ impl Work<'_> {
         // model: the cells the finish's cusps leave are not worth another angle
         let fine = Check::new(self.tool, self.tool.diameter, 0.0, 1, cell);
         let detail = Check::new(self.tool, self.tool.diameter, -cell / 2.0, DETAIL, cell);
-        // the holder's room, worked out a cell or a millimetre at a time, whichever is coarser
+        // the holder's room, worked out a cell or a millimeter at a time, whichever is coarser
         let room = cell.max(1.0);
         let radius = self.turned.radius;
         let mut passes = vec![];

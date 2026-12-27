@@ -23,7 +23,7 @@ material.
 ## Why it matters
 
 Without a material, the toolpath cuts with the bit's own feed and speed. Those may suit pine
-and be far too fast for oak or aluminium. Too fast can break the bit; too slow rubs and burns
+and be far too fast for oak or aluminum. Too fast can break the bit; too slow rubs and burns
 the work.
 
 ## How to fix it

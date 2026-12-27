@@ -42,7 +42,7 @@ pub(super) struct FitImport {
     pub(super) way: Way,
     /// Which side of an open line the drawing sits on.
     pub(super) side: Side,
-    /// Millimetres: from a shape's edge, or from each end of a line.
+    /// Millimeters: from a shape's edge, or from each end of a line.
     pub(super) margin: f64,
     /// The revision once the fitted drawing went in; `None` while it is not in the job.
     placed: Option<u64>,
@@ -156,7 +156,7 @@ fn why(e: FitError) -> String {
 
 /// `raw` bent along the open `line`, `gap` from each end, on its `side`: its width runs the
 /// line's length, proportions kept. Pictures and 3D components cannot bend, so they are
-/// scaled the same and centred where their middle lands.
+/// scaled the same and centered where their middle lands.
 fn bent(raw: &Change, line: &Path, gap: f64, side: Side) -> Result<Change, String> {
     let from = bounds(raw).ok_or_else(|| why(FitError::NoDrawing))?;
     let along = line.flatten(line.bounds().size().max_element().max(1e-6) / DETAIL);

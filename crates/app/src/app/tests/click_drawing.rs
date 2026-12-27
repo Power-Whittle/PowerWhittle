@@ -152,7 +152,7 @@ fn a_selected_arc_shows_its_own_handles_and_dragging_one_reshapes_it() {
     let Segment::Arc { center, .. } = path.segments[0] else {
         panic!("still an arc: {path:?}")
     };
-    // through (60, 50), (40, 50) and (50, 70): centre at y = 57.5, radius 12.5
+    // through (60, 50), (40, 50) and (50, 70): center at y = 57.5, radius 12.5
     assert!(center.distance(Point::new(50.0, 57.5)) < 0.5, "{center:?}");
     // the same drag on a corner of the box it once had moves nothing (no box)
     assert!(!h.on_box_handle(Point::new(40.0, 60.0)), "no box on an arc");

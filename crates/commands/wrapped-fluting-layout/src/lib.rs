@@ -135,7 +135,7 @@ impl Command for WrappedFlutingLayout {
         let mut c = Change::builder(doc);
         let mut ids = vec![];
         for i in 0..p.flutes {
-            // centred in its share of the circumference
+            // centered in its share of the circumference
             let round = job.round_lo + gap * (f64::from(i) + 0.5);
             ids.push(c.add(Path::polyline(
                 &[job.at(from, round), job.at(to, round)],
@@ -183,7 +183,7 @@ mod tests {
         assert!((flute.max.x - (a.max.x - 20.0)).abs() < 1e-9);
         assert!(
             (flute.min.y - (a.min.y + a.size().y / 8.0)).abs() < 1e-9,
-            "centred in its quarter"
+            "centered in its quarter"
         );
     }
 

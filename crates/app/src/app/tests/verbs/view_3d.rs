@@ -124,7 +124,7 @@ impl Harness {
     // ---- Orientate 3D Model's rings ----
 
     /// The turning rings drawn round an imported model (each axis and its outline) and the
-    /// sphere inside them (its centre and radius).
+    /// sphere inside them (its center and radius).
     pub(in super::super) fn turn_rings(&self) -> Rings3d {
         self.app.turn_rings.drawn()
     }

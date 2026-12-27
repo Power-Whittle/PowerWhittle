@@ -17,7 +17,7 @@ see-also: material_setup, profile_toolpath, collisions
 
    ![Step 3](pictures/keep_out_zones/step-3.png)
 
-4. Give the zones a **Name** (they are labelled Clamp 1, Clamp 2…), then press **OK**. A toolpath that would cut into a zone is not made.
+4. Give the zones a **Name** (they are labeled Clamp 1, Clamp 2…), then press **OK**. A toolpath that would cut into a zone is not made.
 
    ![Step 4](pictures/keep_out_zones/step-4.png)
 

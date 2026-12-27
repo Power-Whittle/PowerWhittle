@@ -31,7 +31,7 @@ pub enum Check {
     BitShapes,
     /// No cutting into the keep-out zones (clamps).
     KeepOut,
-    /// A rotary job's rotary set up: its centre line found, lying the job's way.
+    /// A rotary job's rotary set up: its center line found, lying the job's way.
     RotarySetup,
     /// Rapid moves clear of the material.
     Rapids,
@@ -57,7 +57,7 @@ pub enum Check {
     Material,
     /// A chip the material allows the bit, and the power to cut it.
     ChipLoad,
-    /// Bits from a maker's catalogue rather than generic ones.
+    /// Bits from a maker's catalog rather than generic ones.
     GenericTool,
     /// Feeds and speeds near the maker's figures for the bit.
     MakersFigures,
@@ -175,7 +175,7 @@ impl Check {
             Self::OnMaterial => "Stays on the material",
             Self::Material => "Material known for every toolpath",
             Self::ChipLoad => "Chip load and power right for the material",
-            Self::GenericTool => "Bits from a maker's catalogue",
+            Self::GenericTool => "Bits from a maker's catalog",
             Self::MakersFigures => "Feeds and speeds as the maker gives",
         }
     }
@@ -242,7 +242,7 @@ impl Check {
                  anything else you marked to stay clear of"
             }
             Self::RotarySetup => {
-                "For a rotary job, the rotary's centre line has been found and it lies the way \
+                "For a rotary job, the rotary's center line has been found and it lies the way \
                  the job's cylinder does, so the bit cuts round the real turning axis and a \
                  round carving does not come out lumpy or on the wrong side"
             }
@@ -300,7 +300,7 @@ impl Check {
                  too heavy a cut stalls the spindle"
             }
             Self::GenericTool => {
-                "Each bit comes from a maker's catalogue, whose feeds and speeds are made \
+                "Each bit comes from a maker's catalog, whose feeds and speeds are made \
                  for that bit. A generic bit's are only starting values"
             }
             Self::MakersFigures => {

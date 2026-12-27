@@ -135,7 +135,7 @@ fn right_clicking_a_component_in_the_3d_view_picks_it_and_opens_its_menu() {
     );
     assert!(
         !leaf(&h.view_3d_menu_here(), &["Node Edit"]).is_enabled,
-        "a vector item, greyed for a component"
+        "a vector item, grayed for a component"
     );
     assert!(
         leaf(

@@ -20,7 +20,7 @@ see-also: draw_text, copy_along_vectors
 ## Good to know
 
 - The letters keep the same gaps as on a straight line however the path bends, even lifted off it with **Offset distance**.
-- On a line or curve, the text starts centred on it (**Text alignment ▸ Middle**); **Left** starts it at the path's start, **Right** ends it at the path's end.
-- On a closed shape (a circle, an oval, an arch with sides), the text goes over its top, reading left to right, or under its bottom with **Below curve**. The top is where a line straight up from the middle of the shape meets its edge. **Text alignment** then places the text from there: **Left** starts it there, **Right** ends it there, **Middle** centres it there.
+- On a line or curve, the text starts centered on it (**Text alignment ▸ Middle**); **Left** starts it at the path's start, **Right** ends it at the path's end.
+- On a closed shape (a circle, an oval, an arch with sides), the text goes over its top, reading left to right, or under its bottom with **Below curve**. The top is where a line straight up from the middle of the shape meets its edge. **Text alignment** then places the text from there: **Left** starts it there, **Right** ends it there, **Middle** centers it there.
 - **Mirror text** flips the text as it would be on a straight line, then lays it on the path: **X** left to right (to cut on the back of clear acrylic or glass), **Y** upside down, or both.
 - To put text on part of a shape only, draw that part as a line or arc of its own and pick that.

@@ -15,7 +15,7 @@ says where, by X and Y.
 
 ## Why it matters
 
-A straight plunge is hard on the bit, and a bit that does not cut at its centre cannot do
+A straight plunge is hard on the bit, and a bit that does not cut at its center cannot do
 it at all: it burns or snaps. On a V-carve, short straight plunges are usual, and the
 message says there is nothing to fix.
 

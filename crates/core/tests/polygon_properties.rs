@@ -1,4 +1,4 @@
-//! Property tests for the booleans, offsets and centre lines: random shapes aimed at what
+//! Property tests for the booleans, offsets and center lines: random shapes aimed at what
 //! breaks geometry kernels (corners snapped onto a grid so edges line up and touch, points
 //! doubled a hair apart, outlines that cross themselves, slivers thinner than a bit, shapes
 //! sharing an edge), each result checked point by point against what it should be.
@@ -33,7 +33,7 @@ fn config() -> ProptestConfig {
 const BAND: f64 = 0.02;
 /// Round offsets are drawn with chords within the curve tolerance of the true arc.
 const OFFSET_TOLERANCE: f64 = 0.05;
-/// How closely the centre lines look along the edges.
+/// How closely the center lines look along the edges.
 const SPACING: f64 = 0.5;
 
 type Ring = Vec<Point>;
@@ -43,7 +43,7 @@ type Judged = (&'static str, Vec<Path>, fn(bool, bool) -> bool);
 
 // ----- shapes -----
 
-/// A star: corners at random angles and distances round a centre. Never crosses itself.
+/// A star: corners at random angles and distances round a center. Never crosses itself.
 fn star() -> impl Strategy<Value = Ring> {
     (
         -40.0..40.0f64,
@@ -118,7 +118,7 @@ fn shape() -> impl Strategy<Value = Ring> {
     prop_oneof![star(), snapped(), nudged(), sliver(), tangled()]
 }
 
-/// Shapes that never cross themselves, for the centre lines.
+/// Shapes that never cross themselves, for the center lines.
 fn plain_shape() -> impl Strategy<Value = Ring> {
     prop_oneof![star(), nudged(), sliver()]
 }
@@ -186,7 +186,7 @@ fn winding_number(ring: &Ring, p: Point) -> i32 {
     w
 }
 
-/// Inside the input shapes as the booleans read them: each outline turned anticlockwise,
+/// Inside the input shapes as the booleans read them: each outline turned counterclockwise,
 /// then inside wherever they wind round the point at all.
 fn in_input(shapes: &[&Ring], p: Point) -> bool {
     shapes
@@ -316,7 +316,7 @@ proptest! {
         }
     }
 
-    /// Every centre line point is inside the shape, and its distance is never more than the
+    /// Every center line point is inside the shape, and its distance is never more than the
     /// true distance to the nearest edge, so a V-bit sized by it never cuts past an edge. Where
     /// a thin spike ends, the line may run on past the edge by up to the spacing it was looked
     /// at with, but only at no depth, where the bit does not cut.

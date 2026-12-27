@@ -47,9 +47,9 @@ pub(super) const SELECTION_COUNT_HINT: &str = "A closed vector goes all the way 
 type Places = std::collections::BTreeMap<EntityId, usize>;
 
 /// A toolpath's row in the list, after its grip and place in the tree: its tick, its
-/// preview swatch (given its place and the material's colour, when the preview takes
-/// toolpath colours) and its name, marked ⚠ in red with what its collet or spindle hits (`collided`) when the last
-/// preview found that. The name's response, the tick's new state if changed, and the colour
+/// preview swatch (given its place and the material's color, when the preview takes
+/// toolpath colors) and its name, marked ⚠ in red with what its collet or spindle hits (`collided`) when the last
+/// preview found that. The name's response, the tick's new state if changed, and the color
 /// picked if any.
 fn toolpath_row(
     ui: &mut egui::Ui,
@@ -188,7 +188,7 @@ fn is_model(path: &std::path::Path) -> bool {
         || powerwhittle_border_tile::of_depth_map(path).is_some()
 }
 
-/// `change` (an import) with what it adds moved to be centred on `at`.
+/// `change` (an import) with what it adds moved to be centered on `at`.
 fn centred_on(mut change: Change, at: powerwhittle_core::geometry::Point) -> Change {
     use powerwhittle_core::Edit;
     use powerwhittle_core::geometry::Rect;
@@ -219,8 +219,8 @@ fn centred_on(mut change: Change, at: powerwhittle_core::geometry::Point) -> Cha
     change
 }
 
-/// A toolpath's colour in a Toolpath Color preview, as a swatch beside it in the toolpath
-/// list (the material's `colour` when it has no fill); the colour picked, if one was.
+/// A toolpath's color in a Toolpath Color preview, as a swatch beside it in the toolpath
+/// list (the material's `colour` when it has no fill); the color picked, if one was.
 fn preview_swatch(
     ui: &mut egui::Ui,
     toolpath: &powerwhittle_core::toolpath::Toolpath,
@@ -230,9 +230,9 @@ fn preview_swatch(
     let given = toolpath.preview_colour(place);
     let mut rgb = given.unwrap_or(colour);
     let tip = if given.is_some() {
-        "Its colour in the preview (right-click it for No Fill)"
+        "Its color in the preview (right-click it for No Fill)"
     } else {
-        "No Fill: previewed in the material's colour"
+        "No Fill: previewed in the material's color"
     };
     // ponytail: a drag in the picker is an edit a frame; coalesce them if the undo list
     // gets long
@@ -390,7 +390,7 @@ pub(super) const SAVE_NEEDS: &str = "Make a toolpath first, then save it here";
 const LIST_SHARE: f32 = 0.4;
 
 /// The stock in the way of the collet, spindle or shank, in the preview: a strong red, so it
-/// stands out on any material or toolpath colour.
+/// stands out on any material or toolpath color.
 pub(super) const COLLISION_RED: egui::Color32 = egui::Color32::from_rgb(230, 30, 30);
 
 /// The toolpath list's actions in its More… menu (Recalculate All only while none is out of
@@ -544,7 +544,7 @@ pub(super) fn origin_3d(job: &powerwhittle_core::document::Job, imported: bool) 
 }
 
 /// One of the 3D view's origin arrows, `width` wide: its `runs` in sight on screen, in its
-/// axis's colour, with an arrow head and its letter at its + end where that end is in sight.
+/// axis's color, with an arrow head and its letter at its + end where that end is in sight.
 fn origin_arrow(
     ui: &egui::Ui,
     painter: &egui::Painter,
@@ -560,7 +560,7 @@ fn origin_arrow(
         .last()
         .and_then(|run| run.last())
         .is_some_and(|end| end.distance(to) < 1.0);
-    // faint all the way where the material hides it (all of X and Y on the bed under a centre
+    // faint all the way where the material hides it (all of X and Y on the bed under a center
     // datum), bold where it is in sight
     painter.line_segment([from, to], (width / 2.0, colour.gamma_multiply(0.5)));
     for run in runs {

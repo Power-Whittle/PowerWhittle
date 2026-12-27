@@ -141,7 +141,7 @@ fn each_stock_sheet_and_blank_becomes_a_sheet_of_named_parts() {
 fn a_piece_from_a_shape_is_that_shape_turned_into_its_place() {
     let mut doc = Document::default();
     let mut c = Change::builder(&doc);
-    // a 200 × 100 shape, length along X, centred on (500, 500)
+    // a 200 × 100 shape, length along X, centered on (500, 500)
     let shape = c.add(
         Path::circle(Point::new(500.0, 500.0), 50.0)
             .transformed(&DAffine2::from_scale(DVec2::new(2.0, 1.0))),
@@ -153,7 +153,7 @@ fn a_piece_from_a_shape_is_that_shape_turned_into_its_place() {
     let blank = sheet(&doc, "Blank A");
     let cnc = on(&doc, blank, Kind::Cnc);
     let size = cnc[0].path.bounds().size();
-    // the plan turned it: its length now runs along Y, centred in its place
+    // the plan turned it: its length now runs along Y, centered in its place
     assert!(
         (size.x - 100.0).abs() < 1.0 && (size.y - 200.0).abs() < 1.0,
         "{size:?}"

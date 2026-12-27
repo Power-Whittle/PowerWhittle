@@ -19,7 +19,7 @@ impl Orbit {
         self.towards_viewer().abs().max_element() >= HEAD_ON
     }
 
-    /// Turned a quarter turn about the line of sight, clockwise on the screen or anticlockwise.
+    /// Turned a quarter turn about the line of sight, clockwise on the screen or counterclockwise.
     #[must_use]
     pub fn quarter_turned(self, clockwise: bool) -> Self {
         let quarter = std::f64::consts::FRAC_PI_2;

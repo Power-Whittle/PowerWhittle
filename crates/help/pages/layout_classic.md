@@ -29,9 +29,9 @@ toolpaths. **F11** and **F12** do the same.
 
 ## Your tools at hand
 
-Right-click a tool and pick **Add to Favourites**. Your favourites float over the drawing as
+Right-click a tool and pick **Add to Favorites**. Your favorites float over the drawing as
 a bar of their own (right-click its dots to snap it to a side). Right-click the **Design** or
-**Toolpaths** side tab and pick **Show Favourites** to see only those. See
-[Favourites](help:favourites).
+**Toolpaths** side tab and pick **Show Favorites** to see only those. See
+[Favorites](help:favourites).
 
 To pick another layout, press [Window Layout](help:interface_layout).

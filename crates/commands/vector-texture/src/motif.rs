@@ -10,7 +10,7 @@ use powerwhittle_core::geometry::Point;
 use std::f64::consts::{PI, TAU};
 
 /// One scroll in its own frame (its foot at the origin heading along +x, curling
-/// anticlockwise): the closed shapes that merge into one another, and the details apart.
+/// counterclockwise): the closed shapes that merge into one another, and the details apart.
 #[derive(Clone, Default)]
 pub(crate) struct Motif {
     pub shapes: Vec<Vec<Point>>,
@@ -106,7 +106,7 @@ impl Curve {
     }
 }
 
-/// A scroll's centre line: from the origin along +x, its curve (shaped by `curve`)
+/// A scroll's center line: from the origin along +x, its curve (shaped by `curve`)
 /// tightening until its radius is `volute`, then holding, stopping before it comes within
 /// `clear` of itself. Points, headings and curvatures.
 #[expect(clippy::cast_precision_loss, reason = "points along a spine")]

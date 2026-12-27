@@ -332,7 +332,7 @@ mod tests {
         let mirror = Flip::Horizontal.mirror(area());
         let knight = |cs: &[Component], p: Point| cs[1].height_at(p);
         let (x0, yc) = knight_at();
-        // cell centres, which turn over onto cell centres
+        // cell centers, which turn over onto cell centers
         for p in [Point::new(x0 + 37.1, yc + 13.0), Point::new(x0 + 5.1, yc)] {
             let a = knight(&top, p).unwrap();
             let b = knight(&bottom, mirror.transform_point2(p)).unwrap();

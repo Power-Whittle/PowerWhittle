@@ -180,8 +180,8 @@ impl Command for EngravePartNames {
     }
 }
 
-/// `text` centred in `room`: as tall as asked, or smaller to fit; `None` when it would be
-/// too small to read. Gives the height, the anchor (the baseline's centre) and the paths.
+/// `text` centered in `room`: as tall as asked, or smaller to fit; `None` when it would be
+/// too small to read. Gives the height, the anchor (the baseline's center) and the paths.
 fn fitted(
     font: &font::Font,
     text: &str,

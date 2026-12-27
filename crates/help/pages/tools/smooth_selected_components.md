@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: sculpt, create_shape_smooth, offset_model
 ---
 

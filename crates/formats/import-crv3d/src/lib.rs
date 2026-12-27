@@ -33,7 +33,7 @@ impl Importer for ImportCrv3d {
         let scale = if inches { 25.4 } else { 1.0 };
         let layers = layer_names(data);
         let mut c = Change::builder(doc);
-        // the job file's layer colours and hiding are not known yet (re/SPEC.md, Job files)
+        // the job file's layer colors and hiding are not known yet (re/SPEC.md, Job files)
         let mut made = ImportLayers::make(&mut c, &[]);
         let mut ids = Vec::new();
         for (at, path) in contours(data, scale) {
@@ -137,7 +137,7 @@ fn contour_tolerance(b: &[u8], mut o: usize) -> Option<f64> {
     (u32_at(b, o)? == 7).then(|| f64_at(b, o + 8)).flatten()
 }
 
-/// (offset, path) of each contour, scaled into millimetres.
+/// (offset, path) of each contour, scaled into millimeters.
 fn contours(b: &[u8], scale: f64) -> Vec<(usize, Path)> {
     let mut out = Vec::new();
     let mut i = 0;

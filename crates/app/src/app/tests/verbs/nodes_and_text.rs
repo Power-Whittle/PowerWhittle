@@ -55,7 +55,7 @@ impl Harness {
         self.app.polyline_overlay(gesture, None)
     }
 
-    /// Whether `at` is on one of the selection box's handles (in job units, a millimetre's
+    /// Whether `at` is on one of the selection box's handles (in job units, a millimeter's
     /// reach).
     pub(in super::super) fn on_box_handle(&self, at: Point) -> bool {
         self.app.handle_at(at, 1.0).is_some()
@@ -149,7 +149,7 @@ impl Harness {
         self.app.spelling.found().expect("a speller")
     }
 
-    /// Picks `to` for the misspelt `from`, as the suggestion's menu does.
+    /// Picks `to` for the misspelled `from`, as the suggestion's menu does.
     pub(in super::super) fn fix_spelling(&mut self, from: &str, to: &str) {
         self.app.fix_spelling(from, to);
     }

@@ -258,7 +258,7 @@ fn clipart_dropped_on_a_view_goes_there_and_import_to_level_puts_it_on_a_level()
         .expect("the square came in");
     assert!(
         bounds.center().distance(Point::new(100.0, 80.0)) < 1e-6,
-        "centred where dropped: {bounds:?}"
+        "centered where dropped: {bounds:?}"
     );
     h.undo();
     assert!(h.doc().vectors.is_empty(), "one undo takes the drop away");
@@ -278,7 +278,7 @@ fn clipart_dropped_on_a_view_goes_there_and_import_to_level_puts_it_on_a_level()
     assert_eq!(k.level, new, "on the new level");
     assert!(
         k.extent().center().distance(Point::new(150.0, 100.0)) < 1.0,
-        "centred where dropped: {:?}",
+        "centered where dropped: {:?}",
         k.extent()
     );
     // moving it in the form keeps it on the level

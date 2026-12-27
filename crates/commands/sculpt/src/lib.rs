@@ -71,7 +71,7 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Custom brush")]
     pub brush: String,
-    /// The custom brush's turn, degrees anticlockwise
+    /// The custom brush's turn, degrees counterclockwise
     #[serde(default)]
     #[schemars(title = "Angle", extend("x-unit" = "°"))]
     pub brush_angle: f64,
@@ -145,7 +145,7 @@ fn dab_spacing() -> f64 {
     12.5
 }
 
-/// Deposit and Remove change a dab's centre by this percent of the diameter at full
+/// Deposit and Remove change a dab's center by this percent of the diameter at full
 /// strength, unless the form says otherwise.
 // ponytail: [inf]; our own rate for the strength slider
 fn deposit_rate() -> f64 {
@@ -160,7 +160,7 @@ fn brush_depth() -> f64 {
 }
 
 impl Params {
-    /// The brush's weight at `distance` from its centre: full strength in its hard middle,
+    /// The brush's weight at `distance` from its center: full strength in its hard middle,
     /// fading smoothly to nothing at its edge.
     fn weight(&self, distance: f64) -> f64 {
         let t = distance / (self.diameter / 2.0);
@@ -177,7 +177,7 @@ impl Params {
         fade * self.strength / 100.0
     }
 
-    /// The stroke as dab centres, evenly spaced, the first point included.
+    /// The stroke as dab centers, evenly spaced, the first point included.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -339,7 +339,7 @@ impl Brush {
         Ok(Self { shape, low, high })
     }
 
-    /// 0 to 1, `offset` (the brush's own millimetres) from its middle; 0 off it.
+    /// 0 to 1, `offset` (the brush's own millimeters) from its middle; 0 off it.
     fn at(&self, offset: Point) -> f64 {
         let middle = self.shape.extent().center();
         self.shape.height_at(middle + offset).map_or(0.0, |h| {

@@ -18,5 +18,5 @@ in **Components**.
 
 ## Good to know
 
-- A job always keeps one level, so it is greyed out on the last one.
+- A job always keeps one level, so it is grayed out on the last one.
 - To keep its components, move them first with [Move to Level](help:move_to_level).

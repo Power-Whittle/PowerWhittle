@@ -18,7 +18,7 @@ const INCH: Values = Values {
     units: Some(25.4),
 };
 
-/// A length box in millimetres, on 600 × 300 × 18 mm material.
+/// A length box in millimeters, on 600 × 300 × 18 mm material.
 const MM: Values = Values {
     width: 600.0,
     height: 300.0,
@@ -147,7 +147,7 @@ fn multiplying_two_lengths_needs_a_prefix() {
 
 #[test]
 fn a_length_in_a_long_sum_comes_out_a_length() {
-    // 1.25 in × the width, take away an eighth of 3 mm × 2 ft, worked in metres
+    // 1.25 in × the width, take away an eighth of 3 mm × 2 ft, worked in meters
     let want = (0.031_75 * 0.6 - 0.003 * 0.6096 * 0.125) * 1000.0;
     near("m|(1.25\"*w) - (3mm*2')*.125", &MM, want);
 }
@@ -377,7 +377,7 @@ fn the_material_constants_and_units_are_kept_for_themselves() {
     ] {
         assert!(is_taken(name), "{name}");
     }
-    // I and M meant inches and millimetres once; x and y are free to be one's own
+    // I and M meant inches and millimeters once; x and y are free to be one's own
     for name in ["depth", "d", "x", "Y", "i", "I", "M", "width2", "inch"] {
         assert!(!is_taken(name), "{name}");
     }

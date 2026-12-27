@@ -229,7 +229,7 @@ impl Harness {
         self.app.trace_view.is_some()
     }
 
-    /// How many colours the window's preview traced, once it has.
+    /// How many colors the window's preview traced, once it has.
     pub(in super::super) fn traced_colours(&self) -> Option<usize> {
         self.app
             .trace_view

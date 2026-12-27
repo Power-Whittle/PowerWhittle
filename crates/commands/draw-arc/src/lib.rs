@@ -1,6 +1,6 @@
 //! Draw Arc: counter-clockwise from the start angle to the end angle. In the 2D view it is
 //! clicked out: its start, its end and a point it passes through ([`through`]), or with C
-//! its centre, its start and where it stops ([`from_centre`]).
+//! its center, its start and where it stops ([`from_centre`]).
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Point, Segment, polar};
@@ -16,7 +16,7 @@ pub struct DrawArc;
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     pub center: Xy,
-    /// From the centre to the curve
+    /// From the center to the curve
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-dim" = "R", "x-diagram" = "diagrams/arc_radius.svg"))]
     pub radius: f64,
@@ -144,7 +144,7 @@ pub fn through(start: Point, end: Point, on: Point) -> Option<Params> {
 }
 
 /// The arc around `centre`, as far out as `start` and beginning there, on counter-clockwise
-/// to the direction of `end`; none when `start` is the centre or `end` lies in its direction.
+/// to the direction of `end`; none when `start` is the center or `end` lies in its direction.
 pub fn from_centre(centre: Point, start: Point, end: Point) -> Option<Params> {
     let radius = centre.distance(start);
     let (from, to) = (angle(centre, start), angle(centre, end));

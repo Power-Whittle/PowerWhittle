@@ -175,7 +175,7 @@ impl Trust {
 
     fn save(&self) {
         let Some(path) = &self.path else { return };
-        let text = serde_json::to_string_pretty(&self.remembered).expect("strings serialise");
+        let text = serde_json::to_string_pretty(&self.remembered).expect("strings serialize");
         let saved = path
             .parent()
             .map_or(Ok(()), std::fs::create_dir_all)

@@ -1,5 +1,5 @@
 //! Set Size: the selection, or each selected item on its own, sized to a width and height
-//! (in millimetres, or as a percentage of the size it has), about an anchor point.
+//! (in millimeters, or as a percentage of the size it has), about an anchor point.
 
 use powerwhittle_core::component::{Combine, Component, Tilt};
 use powerwhittle_core::document::{Document, EntityId};
@@ -65,7 +65,7 @@ pub struct Params {
     )]
     #[schemars(extend("x-dim" = "H"))]
     pub height: f64,
-    /// Width and height are percentages of the present size, not millimetres
+    /// Width and height are percentages of the present size, not millimeters
     #[serde(default)]
     pub percent: bool,
     /// Type the width or the height and the other is worked out, so the shape is not
@@ -222,7 +222,7 @@ impl Command for SetSize {
                     let reach = reach_of(doc, &in_z).ok_or_else(|| {
                         CommandError::Failed(
                             "the selected components have no height to set. Give them height \
-                             with a modelling tool first"
+                             with a modeling tool first"
                                 .into(),
                         )
                     })?;
@@ -356,7 +356,7 @@ mod tests {
         assert_eq!(sizes, [5.0, 10.0], "each halved, about its own corner");
         let corners: Vec<f64> = doc.vectors.values().map(|v| v.bounds().min.x).collect();
         assert_eq!(corners, [0.0, 50.0]);
-        // as a selection, 200% doubles the whole group about its centre
+        // as a selection, 200% doubles the whole group about its center
         let p = Params {
             width: 200.0,
             height: 200.0,

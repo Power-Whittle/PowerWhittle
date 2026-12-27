@@ -31,7 +31,7 @@ pub struct Material {
     /// What a bit's target chip load is multiplied by for it (1 for wood)
     #[serde(default = "one")]
     pub chip_factor: f64,
-    /// Energy to cut a cubic millimetre, J/mm³; `None` for its class's default
+    /// Energy to cut a cubic millimeter, J/mm³; `None` for its class's default
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<f64>,
     /// Added by the user, not one of the starter materials

@@ -67,7 +67,7 @@ impl Post {
         let home = doc.job.home();
         let mut at = DVec3::new(home.x, home.y, home.z);
         // how far off the turning axis the bit is held, and where that is on the machine's
-        // across axis (Y for a rotary along X): from the axis's centre, the way A turns
+        // across axis (Y for a rotary along X): from the axis's center, the way A turns
         let mut held = 0.0;
         // only when a toolpath holds the bit off the axis: otherwise the file leaves the
         // across axis where the machine was set up, as it always has
@@ -431,14 +431,14 @@ impl Post {
         }
     }
 
-    /// How many millimetres `mm` is once printed as `label`: rounded to the places the post
+    /// How many millimeters `mm` is once printed as `label`: rounded to the places the post
     /// prints it to, in its units.
     pub(super) fn printed(&self, label: &str, mm: f64) -> f64 {
         let step = self.printed_step(label);
         (mm / step).round() * step
     }
 
-    /// The smallest step, in millimetres, `label` prints in.
+    /// The smallest step, in millimeters, `label` prints in.
     pub(super) fn printed_step(&self, label: &str) -> f64 {
         let format = self
             .formats
@@ -460,7 +460,7 @@ impl Post {
     }
 
     /// `arc` from `from` as the machine reads it: from where the last move was printed to,
-    /// with its centre moved onto the line halfway between its printed ends and to the
+    /// with its center moved onto the line halfway between its printed ends and to the
     /// printed step nearest that keeps both ends the same distance from it. Controllers
     /// check this (GRBL stops with error 33 past 0.005 mm), and rounding to the places an
     /// inch post prints could otherwise put a small arc's ends that far apart.

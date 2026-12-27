@@ -120,8 +120,8 @@ impl Harness {
         // the tests were written against the Classic window; a test of another layout
         // picks it
         h.app.options.general.layout = crate::options::WindowLayout::Classic;
-        // and with Favourites in the layout, not floating over the drawing; a test of the
-        // Favourites bar floats it
+        // and with Favorites in the layout, not floating over the drawing; a test of the
+        // Favorites bar floats it
         h.app.options.favourites.bar = crate::bars::Place::Layout;
         // previews appear cut at once unless a test plays one
         h.app.display.animate_preview = false;
@@ -395,7 +395,7 @@ impl Harness {
         let item = leaf(&items, path);
         assert!(
             item.is_enabled && self.app.available(&item.action),
-            "{path:?} is greyed"
+            "{path:?} is grayed"
         );
         self.app.invoke(&self.ctx, &item.action);
     }
@@ -424,7 +424,7 @@ fn leaf<'a>(menu: &'a [gui::MenuItem], path: &[&str]) -> &'a gui::MenuItem {
 }
 
 fn near(a: Point, b: Point) -> bool {
-    // one screen pixel is under a millimetre at this window size
+    // one screen pixel is under a millimeter at this window size
     a.distance(b) < 2.0
 }
 
@@ -897,7 +897,7 @@ fn toolpath_names(h: &Harness) -> Vec<String> {
         .collect()
 }
 
-/// The Analyse tab with a profile toolpath to check, the Toolpaths page pinned open.
+/// The Analyze tab with a profile toolpath to check, the Toolpaths page pinned open.
 fn analysing() -> Harness {
     let mut h = Harness::new();
     h.app.pages.set_pinned(Page::Toolpaths, true);
@@ -908,7 +908,7 @@ fn analysing() -> Harness {
     h.app.form = None;
     h.app.toolpath_subtab = gui::TOOLPATH_SUBTABS
         .iter()
-        .position(|t| t.name == "Analyse")
+        .position(|t| t.name == "Analyze")
         .unwrap();
     h
 }

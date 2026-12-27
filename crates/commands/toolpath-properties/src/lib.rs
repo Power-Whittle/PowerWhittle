@@ -1,5 +1,5 @@
 //! Toolpath Properties: a toolpath's name, whether it is shown and previewed, and its
-//! colour in a Toolpath Color preview.
+//! color in a Toolpath Color preview.
 
 use powerwhittle_core::document::{Document, EntityId};
 use powerwhittle_core::toolpath::{PREVIEW_COLOUR, SUMMARY_NOTES, Toolpath};
@@ -20,7 +20,7 @@ pub struct Params {
     pub name: String,
     /// Hidden toolpaths are not drawn or previewed
     pub visible: bool,
-    /// Its colour in a Toolpath Color preview (the toolpath list's swatch sets it)
+    /// Its color in a Toolpath Color preview (the toolpath list's swatch sets it)
     #[serde(default)]
     #[schemars(skip)]
     pub preview: PreviewFill,
@@ -30,14 +30,14 @@ pub struct Params {
     pub notes: Option<String>,
 }
 
-/// What Toolpath Properties does to the toolpath's preview colour.
+/// What Toolpath Properties does to the toolpath's preview color.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PreviewFill {
-    /// Keeps the colour it has
+    /// Keeps the color it has
     #[default]
     Unchanged,
-    /// The material's colour: its areas are not filled
+    /// The material's color: its areas are not filled
     NoFill,
     Colour([u8; 3]),
 }

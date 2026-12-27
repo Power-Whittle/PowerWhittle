@@ -131,7 +131,7 @@ pub fn rename_group(db: &mut ToolDatabase, group: &str, name: &str) -> String {
     renamed
 }
 
-/// Takes `group` out, with every group, tool and catalogue inside it.
+/// Takes `group` out, with every group, tool and catalog inside it.
 pub fn delete_group(db: &mut ToolDatabase, group: &str) {
     db.catalogues.retain(|c| !within(c, group));
     db.groups.retain(|g| !within(&g.path, group));
@@ -177,7 +177,7 @@ pub fn export_group(db: &ToolDatabase, group: &str) -> ToolDatabase {
     }
 }
 
-/// Adds `incoming` as a read-only catalogue: inside a new group named `name` (made unique)
+/// Adds `incoming` as a read-only catalog: inside a new group named `name` (made unique)
 /// under [`CATALOGUES`], apart from My Bits; tool names already taken get a number. Its
 /// materials join the material list. Its tools are copied into My Bits
 /// ([`copy_to_mine`]) to be edited or loaded in a tool changer.
@@ -208,8 +208,8 @@ pub fn import(db: &mut ToolDatabase, incoming: ToolDatabase, name: &str) -> Stri
     top
 }
 
-/// A catalogue's tool `i` copied into My Bits, to edit or load in a tool changer: in its
-/// maker's group by type ([`Tool::own_group`], the catalogue's name standing in for a
+/// A catalog's tool `i` copied into My Bits, to edit or load in a tool changer: in its
+/// maker's group by type ([`Tool::own_group`], the catalog's name standing in for a
 /// maker it does not give), under its own name (the copy is the one toolpaths use). One
 /// already copied under that name is the one given back. Its index.
 pub fn copy_to_mine(db: &mut ToolDatabase, i: usize) -> usize {
@@ -261,9 +261,9 @@ mod tests {
     fn renaming_a_group_moves_what_is_in_it() {
         let mut d = db();
         let before = tools_in(&d, "Metric Bits/End Mills").len();
-        let path = rename_group(&mut d, "Metric Bits", "Millimetre");
-        assert_eq!(path, "Millimetre");
-        assert_eq!(tools_in(&d, "Millimetre/End Mills").len(), before);
+        let path = rename_group(&mut d, "Metric Bits", "Millimeter");
+        assert_eq!(path, "Millimeter");
+        assert_eq!(tools_in(&d, "Millimeter/End Mills").len(), before);
         assert!(groups(&d).iter().all(|g| !g.starts_with("Metric Bits")));
     }
 
@@ -349,7 +349,7 @@ mod tests {
         );
         assert_eq!(
             copy.manufacturer, "Amana Tool",
-            "the catalogue stands in for the maker"
+            "the catalog stands in for the maker"
         );
         assert!(!d.is_catalogue(copy));
         assert_eq!(d.index_of("46171"), Some(mine), "the copy is the one used");

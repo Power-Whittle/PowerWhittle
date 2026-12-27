@@ -18,7 +18,7 @@ pub enum Section {
 
 /// The material: its shape across the axis, how long it is along it (from the job's start,
 /// the chuck end), and how far its middle is from the axis (in the part's `y`, `z`), for
-/// material not held on its centre.
+/// material not held on its center.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stock {
     pub section: Section,
@@ -37,7 +37,7 @@ impl Stock {
     }
 
     /// The material a rotary `job` is set up with (Job Setup's diameter, shape and length),
-    /// held on its centre. `None` for a flat job.
+    /// held on its center. `None` for a flat job.
     #[must_use]
     pub fn of(job: &Job) -> Option<Self> {
         let rotary = job.rotary?;
@@ -280,7 +280,7 @@ mod tests {
         // straight over the axis it rests on the top, whatever the turn
         assert!(near(round.drop(&ball, 50.0, 0.0, 0.0), 10.0));
         assert!(near(round.drop(&ball, 50.0, 0.0, 1.0), 10.0));
-        // to one side the ball's centre stays its radius from the circle
+        // to one side the ball's center stays its radius from the circle
         assert!(near(
             round.drop(&ball, 50.0, 8.0, 0.0),
             (13.0f64.powi(2) - 64.0).sqrt() - 3.0

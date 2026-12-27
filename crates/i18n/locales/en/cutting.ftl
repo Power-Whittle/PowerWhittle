@@ -1,5 +1,5 @@
 # src/app/cutting.rs
-cutting-anticlockwise = Anticlockwise
+cutting-anticlockwise = Counterclockwise
 cutting-back-and-forth-climb-then = Back and forth, climb then conventional: quicker
 cutting-clearing-settings = Clearing Settings…
 cutting-clockwise = Clockwise
@@ -25,7 +25,7 @@ cutting-alternate = Alternate
 
 # The words put into the lines below: which way round, and which kind of cut.
 cutting-word-clockwise = clockwise
-cutting-word-anticlockwise = anticlockwise
+cutting-word-anticlockwise = counterclockwise
 cutting-word-climb = climb
 cutting-word-conventional = conventional
 # What the cutting choices make, in plain words.

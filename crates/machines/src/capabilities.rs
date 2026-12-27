@@ -93,7 +93,7 @@ impl Moves {
 #[serde(default)]
 pub struct Capabilities {
     pub family: Family,
-    /// It writes inches; millimetres when not.
+    /// It writes inches; millimeters when not.
     pub inches: bool,
     pub moves: Moves,
     /// Its rotary feeds are in inverse time (G93).
@@ -267,7 +267,7 @@ pub struct Filter {
 }
 
 impl Default for Filter {
-    /// [`Filter::starting`] with no machine: millimetres, flat posts.
+    /// [`Filter::starting`] with no machine: millimeters, flat posts.
     fn default() -> Self {
         Self::starting(None)
     }
@@ -388,7 +388,7 @@ impl Filter {
         ui.horizontal_wrapped(|ui| {
             ui.label(powerwhittle_i18n::t!("Units"));
             ui.checkbox(&mut self.mm, powerwhittle_i18n::t!("mm"))
-                .on_hover_hint(powerwhittle_i18n::t!("Posts that write millimetres"));
+                .on_hover_hint(powerwhittle_i18n::t!("Posts that write millimeters"));
             ui.checkbox(&mut self.inch, powerwhittle_i18n::t!("inch"))
                 .on_hover_hint(powerwhittle_i18n::t!("Posts that write inches"));
             ui.add_space(12.0);

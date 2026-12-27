@@ -44,7 +44,7 @@ panels-show-or-hide-this-toolpath = Show or hide this toolpath; Undo takes it ba
 panels-single-step = Single Step
 panels-stop-the-preview-here-keeping = Stop the preview here, keeping what is cut so far (Esc)
 panels-stop = Stop
-panels-the-checks-were-cancelled-so = The checks were cancelled, so nothing has been checked yet
+panels-the-checks-were-cancelled-so = The checks were canceled, so nothing has been checked yet
 panels-the-checks-wait-for-the-work-running = The checks start once the work running now is done
 panels-tilt = Tilt
 panels-tilt-click-first = Click the point that does not move
@@ -79,7 +79,7 @@ panels-1-plays-at-the-machine = ×1 plays at the machine's own speed, as the Too
 panels-components-of-sheet = Components ({ $sheet })
 # The status bar's units button. $other is the units it switches to.
 panels-switch-to-inches = Switch to inches (Edit ▸ Units)
-panels-switch-to-millimetres = Switch to millimetres (Edit ▸ Units)
+panels-switch-to-millimetres = Switch to millimeters (Edit ▸ Units)
 panels-current-tool = Tool: { $tool }
 # The status bar while the ADV-Lib and Tag add-on looks at the Library's pictures.
 panels-tagging-pictures = Tagging pictures: { $done } of { $all }

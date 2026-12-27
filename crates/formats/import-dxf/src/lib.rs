@@ -1,6 +1,6 @@
 //! Import vectors from DXF: lines, arcs, circles, polylines (with bulge arcs), ellipses and
-//! splines, scaled from the drawing's units to millimetres, each on its own layer with the
-//! layer's name and colour. Everything else (text, hatches, dimensions, blocks) is skipped.
+//! splines, scaled from the drawing's units to millimeters, each on its own layer with the
+//! layer's name and color. Everything else (text, hatches, dimensions, blocks) is skipped.
 
 use dxf::entities::{Ellipse, EntityType, Spline};
 use dxf::enums::Units;
@@ -72,8 +72,8 @@ impl Importer for ImportDxf {
 }
 
 /// The drawing's layers, in the file's order, every one of them, even those with nothing on
-/// them or hidden: the reader gives the names, colour numbers and on/off; a text DXF's own
-/// LAYER table gives what the reader drops, frozen (flag 1) and true colours (code 420).
+/// them or hidden: the reader gives the names, color numbers and on/off; a text DXF's own
+/// LAYER table gives what the reader drops, frozen (flag 1) and true colors (code 420).
 fn file_layers(drawing: &dxf::Drawing, bytes: &[u8]) -> Vec<FileLayer> {
     let raw = raw_layers(bytes);
     drawing
@@ -137,8 +137,8 @@ fn raw_layers(bytes: &[u8]) -> Vec<RawLayer> {
     layers
 }
 
-/// A DXF colour number (1 to 255) as red, green, blue, from the standard 256-colour table.
-/// 7 is "white on a dark screen, black on a light one": the usual vector colour, so none.
+/// A DXF color number (1 to 255) as red, green, blue, from the standard 256-color table.
+/// 7 is "white on a dark screen, black on a light one": the usual vector color, so none.
 fn aci(index: u8) -> Option<[u8; 3]> {
     const FIRST: [[u8; 3]; 9] = [
         [255, 0, 0],
@@ -172,7 +172,7 @@ fn aci(index: u8) -> Option<[u8; 3]> {
                 reason = "between 0 and value, at most 255"
             )]
             let channel = |offset: f64| {
-                // how far round the hue circle from this channel's own colour, as a share
+                // how far round the hue circle from this channel's own color, as a share
                 let d = ((hue - offset).rem_euclid(360.0)).min((offset - hue).rem_euclid(360.0));
                 let amount = if d <= 60.0 {
                     1.0
@@ -188,10 +188,10 @@ fn aci(index: u8) -> Option<[u8; 3]> {
     }
 }
 
-/// Millimetres per drawing unit, and the guess made if the DXF does not say its units (an
+/// Millimeters per drawing unit, and the guess made if the DXF does not say its units (an
 /// R12 file never does): the job's units, unless the drawing would then be too small to see
 /// or too big for the material and the other units would fit, so a 6 inch drawing does not
-/// come into a millimetre job as a 6 mm speck (re/SPEC.md, Import). The person is asked
+/// come into a millimeter job as a 6 mm speck (re/SPEC.md, Import). The person is asked
 /// which units it is in, the guess picked.
 fn scale(units: Units, size: DVec2, job: &Job) -> (f64, Option<UnitGuess>) {
     if units != Units::Unitless {
@@ -206,7 +206,7 @@ fn scale(units: Units, size: DVec2, job: &Job) -> (f64, Option<UnitGuess>) {
     (taken.per(), Some(UnitGuess { taken, size }))
 }
 
-/// Inches for millimetres and millimetres for inches.
+/// Inches for millimeters and millimeters for inches.
 pub fn other_units(units: JobUnits) -> JobUnits {
     match units {
         JobUnits::Mm => JobUnits::Inch,
@@ -238,7 +238,7 @@ pub fn fit(size: DVec2, units: JobUnits, job: &Job) -> Fit {
     }
 }
 
-/// Millimetres per drawing unit; unitless drawings are taken to be millimetres.
+/// Millimeters per drawing unit; unitless drawings are taken to be millimeters.
 fn mm_per_unit(units: Units) -> f64 {
     match units {
         Units::Inches | Units::USSurveyInch => 25.4,
@@ -906,13 +906,13 @@ mod tests {
 
     #[test]
     fn a_drawing_without_units_too_small_to_see_in_millimetres_is_read_in_inches() {
-        // the 6 inch Aztec calendar saved as an R12 DXF, brought into a millimetre job:
+        // the 6 inch Aztec calendar saved as an R12 DXF, brought into a millimeter job:
         // 6 mm would be a speck on the material
         let bytes = unitless(AcadVersion::R12, square(6.0));
         let (size, _, guess) = imported(&job(JobUnits::Mm, 600.0, 400.0), &bytes);
         assert!((size.x - 152.4).abs() < 1e-9, "{size:?}");
         assert_eq!(guess, Some(guessed(JobUnits::Inch, 6.0)));
-        // a small part that is still a sensible size in millimetres stays in millimetres
+        // a small part that is still a sensible size in millimeters stays in millimeters
         let bytes = unitless(AcadVersion::R12, square(20.0));
         let (size, _, _) = imported(&job(JobUnits::Mm, 600.0, 400.0), &bytes);
         assert!((size.x - 20.0).abs() < 1e-9, "{size:?}");
@@ -1017,7 +1017,7 @@ mod tests {
     }
 
     /// A cabinet nesting sheet, trimmed to at most eight items a layer (79 in all): thirteen
-    /// layers with their own colours, "0" empty, every item drawn in its layer's colour.
+    /// layers with their own colors, "0" empty, every item drawn in its layer's color.
     const NESTING: &[u8] = include_bytes!("../tests/fixtures/nesting-sheet-layers.dxf");
 
     fn with_layers(bytes: &[u8]) -> Document {
@@ -1094,7 +1094,7 @@ mod tests {
         assert_eq!(colour("_ABF_CUTTING_LINES"), Some([153, 153, 0]));
         assert_eq!(colour("ABF_D8"), Some([127, 0, 255]));
         assert_eq!(colour("ABF_POCKET_Z8"), Some([255, 0, 0]));
-        assert_eq!(colour("0"), None, "7: the usual vector colour");
+        assert_eq!(colour("0"), None, "7: the usual vector color");
         assert_eq!(colour("Layer 1"), None);
     }
 
@@ -1114,7 +1114,7 @@ mod tests {
             .unwrap()
             // frozen
             .replace("2\r\nABF_D3\r\n70\r\n0\r\n", "2\r\nABF_D3\r\n70\r\n1\r\n")
-            // turned off: a negative colour number
+            // turned off: a negative color number
             .replace(
                 "2\r\nABF_D15\r\n70\r\n0\r\n62\r\n190\r\n",
                 "2\r\nABF_D15\r\n70\r\n0\r\n62\r\n-190\r\n",
@@ -1122,7 +1122,7 @@ mod tests {
         let doc = with_layers(text.as_bytes());
         let (frozen, off) = (named(&doc, "ABF_D3"), named(&doc, "ABF_D15"));
         assert!(!frozen.visible && !off.visible);
-        assert_eq!(off.colour, Some([127, 0, 255]), "keeps its colour");
+        assert_eq!(off.colour, Some([127, 0, 255]), "keeps its color");
         assert!(named(&doc, "ABF_D10").visible);
         assert_eq!(doc.vectors.len(), 79, "hidden vectors still come in");
         assert_eq!(doc.selection.len(), 79 - 16, "but are not selected");

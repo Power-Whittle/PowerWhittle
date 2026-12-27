@@ -116,7 +116,7 @@ pub fn surface(model: &Material, tool: &Tool, left: f64) -> Missed {
     let finished = model.left_by(tool);
     let (columns, rows) = (model.columns, model.rows);
     let height = |c: usize, r: usize| model.heights[r * columns + c];
-    // tool positions only at cell centres make what is left up to about slope x cell too
+    // tool positions only at cell centers make what is left up to about slope x cell too
     // high on a slope (as rest machining allows)
     let slope = |c: usize, r: usize| {
         let along = |lo: usize, hi: usize, h: &dyn Fn(usize) -> f64| {

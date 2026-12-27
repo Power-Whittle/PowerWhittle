@@ -32,7 +32,7 @@ how big the material is. A **Double Sided** job also asks how the board is turne
 **Rotary** job asks its shape, which way it lies and where its Z zero is, because getting
 those wrong spoils the part.
 
-Everything else (Z zero, X0 Y0, the rapid heights, home, the material and its colour) comes
+Everything else (Z zero, X0 Y0, the rapid heights, home, the material and its color) comes
 from **Edit ▸ Options ▸ Job Defaults**, so you set it once for your machine. The line under
 the size says what this job uses, for example *600 × 400 × 20 mm, single sided, Z zero on
 top, X0 Y0 bottom left*.
@@ -52,7 +52,7 @@ look at the thickness and where to zero the bit once more for this job. If you n
 - **Width (X)**, **Height (Y)**, **Thickness (Z)**: the board's size. Rotary jobs give the
   blank's **Length** and its **Shape** instead: Round with its **Diameter**, Square with its
   **Side**, or Board with its **Thickness** and **Board Width**. The 3D view shows that shape.
-- **Units**: millimetres or inches, for this job.
+- **Units**: millimeters or inches, for this job.
 - Double Sided: how the board is **turned over** (along X or Y).
 - Rotary: which way the **material lies**, and where **Z zero** is (**Material Top** or
   **Turning Axis**).

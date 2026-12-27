@@ -51,7 +51,7 @@ pub struct Params {
         extend("x-section" = true, "x-icon" = "drawing_forms/corner_{}.png")
     )]
     pub corners: Corners,
-    /// How big each rounded or notched corner is, from the corner's centre to its edge
+    /// How big each rounded or notched corner is, from the corner's center to its edge
     #[schemars(
         extend("x-unit" = "mm", "x-hide-when" = {"corners": "square"}),
         range(min = 0)

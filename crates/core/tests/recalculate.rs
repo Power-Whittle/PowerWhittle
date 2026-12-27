@@ -5,7 +5,7 @@ use powerwhittle_core::testing::{document_with, square, two_components, with_too
 use powerwhittle_core::toolpath::{Move, MoveKind, Tool, made_by};
 use powerwhittle_core::{Change, Command, CommandError, Form, History, Meta, NoParams, Registry};
 
-/// Test strategy: one plunge at the centre of each selected vector.
+/// Test strategy: one plunge at the center of each selected vector.
 struct Centres;
 
 impl Command for Centres {
@@ -14,7 +14,7 @@ impl Command for Centres {
 
     fn meta() -> Meta {
         Meta {
-            label: "Centres",
+            label: "Centers",
             group: "Test",
             icon: "",
             shortcut: "",
@@ -34,7 +34,7 @@ impl Command for Centres {
         let mut c = Change::builder(doc);
         c.add_toolpath(made_by::<Self>(
             p,
-            "Centres".into(),
+            "Centers".into(),
             Tool::default(),
             ids,
             moves.collect(),
@@ -118,8 +118,8 @@ fn deleted_source_vectors_and_unknown_strategies_are_explained() {
     doc.apply(&c.finish()).unwrap();
     assert_eq!(
         registry().recalculate(&doc, tp).unwrap_err().to_string(),
-        "The vectors Centres was made from have been deleted. Select new vectors, then edit \
-         Centres and press Calculate."
+        "The vectors Centers was made from have been deleted. Select new vectors, then edit \
+         Centers and press Calculate."
     );
     let (doc, tp) = job();
     assert_eq!(
@@ -127,14 +127,14 @@ fn deleted_source_vectors_and_unknown_strategies_are_explained() {
             .recalculate(&doc, tp)
             .unwrap_err()
             .to_string(),
-        "Centres was made by `centres`, which is not available. Install the add-on that made \
+        "Centers was made by `centres`, which is not available. Install the add-on that made \
          it, or delete this toolpath."
     );
 }
 
 #[test]
 fn a_toolpath_made_from_no_vectors_recalculates() {
-    // as 3D, rotary and picture toolpaths are: Centres with nothing selected makes no moves
+    // as 3D, rotary and picture toolpaths are: Centers with nothing selected makes no moves
     let mut doc = Document::default();
     doc.apply(&Centres::run(&doc, &NoParams {}).unwrap())
         .unwrap();
@@ -229,7 +229,7 @@ fn recalculating_each_says_how_far_it_has_got_and_stops_when_cancelled() {
         .track(|| registry().recalculate_each(&doc, &ids))
         .unwrap();
     assert_eq!(progress.fraction(), Some(1.0));
-    assert_eq!(progress.stage(), "Centres (2 of 2)", "named as it goes");
+    assert_eq!(progress.stage(), "Centers (2 of 2)", "named as it goes");
     doc.apply(&change).unwrap();
     assert_eq!(plunge(&doc, first), Point::new(5.0, 25.0));
     let stopped = Progress::new();
@@ -238,7 +238,7 @@ fn recalculating_each_says_how_far_it_has_got_and_stops_when_cancelled() {
         stopped
             .track(|| registry().recalculate_each(&doc, &ids))
             .is_err(),
-        "a cancelled recalculation makes nothing"
+        "a canceled recalculation makes nothing"
     );
 }
 
@@ -297,7 +297,7 @@ fn changing_the_material_or_where_the_model_sits_makes_the_toolpaths_stale() {
             true,
         ),
         ("the model's gap", &moved_model, true),
-        ("only the colour", &recoloured, false),
+        ("only the color", &recoloured, false),
     ] {
         let mut doc = doc.clone();
         let mut history = History::default();
@@ -395,7 +395,7 @@ fn a_toolpath_that_makes_nothing_again_is_explained_in_plain_words() {
     r.add::<Nothing>();
     let why = r.recalculate(&doc, tp).unwrap_err().to_string();
     assert!(!why.contains('`') && !why.contains("nothing"), "{why}");
-    assert!(why.contains("Centres"), "names the toolpath: {why}");
+    assert!(why.contains("Centers"), "names the toolpath: {why}");
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]

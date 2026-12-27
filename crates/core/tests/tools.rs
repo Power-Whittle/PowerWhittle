@@ -527,11 +527,7 @@ fn catalogue_tools_are_not_my_tools_and_old_databases_are_all_mine() {
         ],
         ..ToolDatabase::default()
     };
-    assert_eq!(
-        db.my_tools().count(),
-        3,
-        "no catalogues: every tool is mine"
-    );
+    assert_eq!(db.my_tools().count(), 3, "no catalogs: every tool is mine");
     let json = serde_json::to_value(&db).unwrap();
     assert!(json.get("catalogues").is_none(), "nothing written for none");
     db.catalogues.push("Amana".into());
@@ -539,7 +535,7 @@ fn catalogue_tools_are_not_my_tools_and_old_databases_are_all_mine() {
     assert_eq!(mine, ["mine"]);
     assert!(db.is_catalogue(&db.tools[1]) && db.is_catalogue(&db.tools[2]));
     assert!(!db.is_catalogue(&db.tools[0]));
-    // a group only starting with the catalogue's name is not in it
+    // a group only starting with the catalog's name is not in it
     let near = Tool {
         group: "Amana Copies".into(),
         ..tool("near", 1.0)
@@ -578,7 +574,7 @@ fn a_catalogue_tool_copied_into_my_tools_keeps_its_name_and_the_copy_is_used() {
         catalogues: vec!["Amana".into()],
         ..ToolDatabase::default()
     };
-    // until copied, the catalogue's is the one found
+    // until copied, the catalog's is the one found
     assert_eq!(db.index_of("46171 End Mill"), Some(0));
     db.tools.push(Tool {
         group: "Amana/End Mills".into(),
@@ -588,7 +584,7 @@ fn a_catalogue_tool_copied_into_my_tools_keeps_its_name_and_the_copy_is_used() {
     db.tools[1].feed_rate = 1500.0;
     assert_eq!(db.index_of("46171 End Mill"), Some(1), "My Bits first");
     assert_eq!(db.get("46171 End Mill").unwrap().feed_rate, 1500.0);
-    // a put changes the copy, never the catalogue
+    // a put changes the copy, never the catalog
     let mut changed = db.get("46171 End Mill").unwrap().clone();
     changed.feed_rate = 1800.0;
     db.put(changed);
@@ -615,11 +611,11 @@ fn putting_a_catalogue_tool_back_adds_it_to_my_tools() {
     edited.angle = 60.0;
     db.put(edited);
     assert_eq!(db.tools.len(), 2);
-    assert_eq!(db.tools[0].angle, 90.0, "the catalogue is unchanged");
+    assert_eq!(db.tools[0].angle, 90.0, "the catalog is unchanged");
     assert_eq!(db.tools[1].group, "Amana/V-Bits");
     assert!(
         !db.is_catalogue(&db.tools[1]),
-        "My Bits' Amana is not the catalogue"
+        "My Bits' Amana is not the catalog"
     );
 }
 
@@ -667,7 +663,7 @@ fn a_material_without_data_of_its_own_never_cuts_with_another_s() {
     assert_eq!(feed("Pine"), 2500.0, "its own");
     assert_eq!(feed("Cedar"), 1000.0, "not the old class's data");
     assert_eq!(feed("Softwoods"), 2000.0, "data under that very name");
-    assert_eq!(feed("Aluminium"), 1000.0, "the default");
+    assert_eq!(feed("Aluminum"), 1000.0, "the default");
     assert_eq!(tool.cutting("Maple").material, "Maple");
     assert_eq!(tool.cutting("Maple").feed_rate, 1000.0);
     assert!(!tool.has_data_for("Walnut"));

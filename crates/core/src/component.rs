@@ -96,7 +96,7 @@ pub struct Component {
     /// The file an imported model came from, to import it again (added with re-import).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Source>,
-    /// Its own colour in the 3D view (Component Properties' Solid Color); `None` is its
+    /// Its own color in the 3D view (Component Properties' Solid Color); `None` is its
     /// parent's, the job's (added with the 3D view's component settings).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub colour: Option<[u8; 3]>,
@@ -154,7 +154,7 @@ impl Component {
     }
 
     /// Keeps `triangles` as [`Self::solid`].
-    #[expect(clippy::cast_possible_truncation, reason = "kept to a micrometre")]
+    #[expect(clippy::cast_possible_truncation, reason = "kept to a micrometer")]
     pub fn set_solid(&mut self, triangles: &[[glam::DVec3; 3]]) {
         self.solid = triangles
             .iter()
@@ -423,7 +423,7 @@ impl Default for Level {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Mirror {
-    /// No mirroring: the level is as modelled
+    /// No mirroring: the level is as modeled
     #[default]
     Off,
     /// The left half is copied, flipped, onto the right half
@@ -489,7 +489,7 @@ pub fn default_levels() -> std::collections::BTreeMap<u64, Level> {
     reason = "cell counts and indices are small and non-negative"
 )]
 impl Component {
-    /// `height` sampled at the centres of `cell`-sized squares covering `area`.
+    /// `height` sampled at the centers of `cell`-sized squares covering `area`.
     pub fn from_fn(
         name: &str,
         combine: Combine,
@@ -661,7 +661,7 @@ impl Component {
             })
     }
 
-    /// The component as a picture, top row first: each shaped cell's height as a grey level
+    /// The component as a picture, top row first: each shaped cell's height as a gray level
     /// (0 at its lowest, 255 at its highest), `None` where it has no shape.
     #[expect(
         clippy::cast_possible_truncation,
@@ -715,7 +715,7 @@ impl Component {
         out
     }
 
-    /// The unshaped height at `p`: bilinear between the four cell centres round it where they
+    /// The unshaped height at `p`: bilinear between the four cell centers round it where they
     /// all have shape, else the height of the cell `p` is in.
     #[expect(
         clippy::cast_possible_truncation,
@@ -761,7 +761,7 @@ impl Component {
         })
     }
 
-    /// Where cell `index` is: its centre in job mm.
+    /// Where cell `index` is: its center in job mm.
     #[expect(clippy::cast_precision_loss, reason = "cell indices are small")]
     pub fn centre_of(&self, index: usize) -> Point {
         let (column, row) = (index % self.columns, index / self.columns);
@@ -910,7 +910,7 @@ fn combined(on: &[&Component], p: Point) -> Option<f64> {
     })
 }
 
-/// The colour of the topmost shown component over `p`, when it has one of its own
+/// The color of the topmost shown component over `p`, when it has one of its own
 /// (Component Properties' Solid Color); `None` leaves the job's.
 pub fn colour_at(doc: &Document, p: Point) -> Option<[u8; 3]> {
     doc.components
@@ -938,7 +938,7 @@ pub fn model_shape(doc: &Document, cells_across: usize) -> Material {
 /// Material puts it, as the 3D toolpaths working within `limit` cut it: where no component
 /// is becomes the bare board ([`fill_bare_board`]), then the whole surface moves down so its
 /// top (Gap Above Model) or its bottom (Gap Below Model) is the gap from that face, worked
-/// out with the bare board at the zero plane whatever the boundary. With nothing modelled
+/// out with the bare board at the zero plane whatever the boundary. With nothing modeled
 /// the material's uncut top stays at 0.
 pub fn seat_in_material(
     job: &crate::document::Job,
@@ -955,7 +955,7 @@ pub fn seat_in_material(
 }
 
 /// How far [`seat_in_material`] moves the model's unseated `shape` down into the material
-/// (holes count as the zero plane; nothing modelled, none): so the material's top is at
+/// (holes count as the zero plane; nothing modeled, none): so the material's top is at
 /// minus this in the unseated shape, as a model being imported is shown.
 pub fn seat_shift(job: &crate::document::Job, shape: &Material) -> f64 {
     let heights = || {
@@ -1340,11 +1340,7 @@ mod seated_tests {
         assert_eq!(seat_shift(&d.job, &shape(&d)), -10.0);
         let mut empty = shape(&d);
         empty.heights.fill(f64::NAN);
-        assert_eq!(
-            seat_shift(&d.job, &empty),
-            0.0,
-            "nothing modelled: no shift"
-        );
+        assert_eq!(seat_shift(&d.job, &empty), 0.0, "nothing modeled: no shift");
     }
 
     #[test]

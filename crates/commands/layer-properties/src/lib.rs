@@ -1,5 +1,5 @@
 //! Layer Properties: changes a layer's name, whether it is shown or locked against changes,
-//! the material its vectors are cut from, and the colour they are drawn in.
+//! the material its vectors are cut from, and the color they are drawn in.
 
 use powerwhittle_core::document::{Document, Layer, LayerId};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named, existing_layer};
@@ -26,20 +26,20 @@ pub struct Params {
     #[serde(default)]
     #[schemars(extend("x-kind" = "material", "x-empty" = "job"))]
     pub material: String,
-    /// Draw this layer's vectors in a colour of its own, to tell them apart; unticked they
-    /// are drawn in the usual vector colour. A drawing brought in from a DXF keeps the
-    /// colours its layers had
+    /// Draw this layer's vectors in a color of its own, to tell them apart; unticked they
+    /// are drawn in the usual vector color. A drawing brought in from a DXF keeps the
+    /// colors its layers had
     #[serde(default)]
-    #[schemars(title = "Own Colour")]
+    #[schemars(title = "Own Color")]
     pub own_colour: bool,
-    /// The colour this layer's vectors are drawn in (greyed unless Own Colour is ticked);
+    /// The color this layer's vectors are drawn in (grayed unless Own Color is ticked);
     /// it changes only how they look, never how they are cut
     #[serde(default = "grey")]
-    #[schemars(extend("x-kind" = "colour", "x-enable-when" = {"own_colour": "true"}))]
+    #[schemars(title = "Color", extend("x-kind" = "colour", "x-enable-when" = {"own_colour": "true"}))]
     pub colour: [u8; 3],
 }
 
-/// The colour Own Colour starts on, before one is picked: a mid grey.
+/// The color Own Color starts on, before one is picked: a mid gray.
 fn grey() -> [u8; 3] {
     [128, 128, 128]
 }

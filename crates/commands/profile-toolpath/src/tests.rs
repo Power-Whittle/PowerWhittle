@@ -181,7 +181,7 @@ fn tabs_are_left_at_the_bottom_of_the_cut() {
     assert!(tp.moves.iter().any(|m| (m.to.z + 6.0).abs() < 1e-9));
 }
 
-/// The way round the first closed pass at full depth runs: true anticlockwise.
+/// The way round the first closed pass at full depth runs: true counterclockwise.
 /// How far from the 40 mm square's edge each cutting move at `z` ends, nearest and
 /// furthest.
 fn reach_at(tp: &Toolpath, z: f64) -> (f64, f64) {
@@ -202,7 +202,7 @@ fn reach_at(tp: &Toolpath, z: f64) -> (f64, f64) {
 #[test]
 fn loops_keep_turning_anticlockwise_on_a_pass_back_unless_the_job_alternates() {
     use powerwhittle_core::geometry::Point;
-    // how the path bends, move to move, at `z`: positive where it turns anticlockwise
+    // how the path bends, move to move, at `z`: positive where it turns counterclockwise
     let bending = |tp: &Toolpath, z: f64| -> f64 {
         let at: Vec<Point> = tp
             .moves
@@ -400,7 +400,7 @@ fn clicked_tabs_sit_where_clicked_on_the_path() {
 }
 
 /// The tabs a profile round a `w` x `h` rectangle leaves, cut `depth` deep with a 1/4"
-/// bit in 1/4" passes: (how many, their thickness, lifted length on the centre line).
+/// bit in 1/4" passes: (how many, their thickness, lifted length on the center line).
 fn tabs_on(w: f64, h: f64, depth: f64) -> (usize, f64, f64) {
     tabs_with(
         w,
@@ -473,7 +473,7 @@ fn tabs_are_sized_from_the_tool_and_spread_about_every_150_mm() {
     let (count, thickness, length) = tabs_on(400.0, 800.0, 19.05);
     assert!((thickness - 6.35).abs() < 1e-6, "{thickness}");
     assert!((length - 3.0 * 6.35).abs() < 1e-6, "{length}");
-    // round 2,440 mm of centre line: about one every 150 mm
+    // round 2,440 mm of center line: about one every 150 mm
     assert_eq!(count, 16);
     // a small part still gets three, and a shallow cut thinner tabs
     let (count, thickness, _) = tabs_on(60.0, 60.0, 6.0);
@@ -549,7 +549,7 @@ fn an_o_is_cut_on_the_right_side_of_both_rings_the_inner_one_first() {
             near(b, (outer.0, outer.0), (outer.1, outer.1)),
             "{side:?} {b:?}"
         );
-        // climb: anticlockwise round the waste inside a ring, clockwise round a part
+        // climb: counterclockwise round the waste inside a ring, clockwise round a part
         let waste_inside = side == Side::Outside;
         assert_eq!(winding(&cuts[0]) > 0.0, waste_inside, "{side:?}");
         assert_eq!(winding(&cuts[1]) > 0.0, !waste_inside, "{side:?}");
@@ -809,7 +809,7 @@ fn projected_onto_the_model_it_follows_the_dome() {
     assert!(at(14.0, 14.0) < at(20.0, 14.0) - 0.5);
     assert!(
         at(20.0, 14.0) < -1.0,
-        "a millimetre below the dome's surface"
+        "a millimeter below the dome's surface"
     );
 }
 

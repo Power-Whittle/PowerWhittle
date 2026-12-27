@@ -35,7 +35,7 @@ pub struct ToolpathSettings {
     #[serde(default = "tolerance")]
     #[schemars(title = "2D toolpath tolerance", extend("x-unit" = "mm"), range(min = 0, max = 0.1))]
     pub tolerance_2d: f64,
-    /// The same for 3D roughing, finishing, texture, moulding, rotary carving and turning, and
+    /// The same for 3D roughing, finishing, texture, molding, rotary carving and turning, and
     /// the like. A rotary toolpath's moves keep where the bit is held across the turning axis
     #[serde(default = "tolerance")]
     #[schemars(title = "3D toolpath tolerance", extend("x-unit" = "mm"), range(min = 0, max = 0.1))]
@@ -100,7 +100,7 @@ pub struct ToolpathSettings {
     #[serde(default)]
     #[schemars(title = "V-Carve carving style", extend("x-widget" = "drop-down"))]
     pub vcarve_style: VcarveStyle,
-    /// The order a new V-Carve toolpath that stays down carves its centre lines in
+    /// The order a new V-Carve toolpath that stays down carves its center lines in
     #[serde(default)]
     #[schemars(
         title = "V-Carve order",
@@ -417,7 +417,7 @@ pub struct General {
     pub flyout_hold_seconds: f64,
     /// Show each group of tools that do one job different ways (the circles, the text
     /// tools, the joins…) as one button with a small arrow, to open for the rest. Off shows
-    /// every tool in a labelled box, so none is missed
+    /// every tool in a labeled box, so none is missed
     #[serde(default)]
     #[schemars(title = "Fold tool groups into one button")]
     pub fold_tool_groups: bool,
@@ -461,7 +461,7 @@ pub struct General {
     #[schemars(title = "Construction lines go on")]
     pub construction_layer: ConstructionLayer,
     /// Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
-    /// floating on the left. Off leaves Find a Tool, your favourites and your own toolbars
+    /// floating on the left. Off leaves Find a Tool, your favorites and your own toolbars
     #[serde(default = "on")]
     #[schemars(title = "Canvas modeling bar")]
     pub canvas_modeling_bar: bool,

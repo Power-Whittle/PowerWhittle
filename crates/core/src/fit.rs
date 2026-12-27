@@ -260,7 +260,7 @@ fn resample(ring: &[Point], step: f64) -> Vec<Point> {
     out
 }
 
-/// The convex hull of `points`, anticlockwise (monotone chain).
+/// The convex hull of `points`, counterclockwise (monotone chain).
 fn hull(points: &[Point]) -> Vec<Point> {
     let mut points = points.to_vec();
     points.sort_by(|p, q| p.x.total_cmp(&q.x).then(p.y.total_cmp(&q.y)));
@@ -296,7 +296,7 @@ pub struct Morph {
     from: Rect,
     centre: Point,
     /// How far the shape's edge (less the margin) is from `centre`, at each of [`RAYS`]
-    /// directions anticlockwise from +X.
+    /// directions counterclockwise from +X.
     reach: Vec<f64>,
 }
 
@@ -442,7 +442,7 @@ fn deepest(ring: &[Point]) -> Point {
         .map_or(ring[0], |(_, p)| p)
 }
 
-/// The ring's area centre (its balance point), or its first point if it has no area.
+/// The ring's area center (its balance point), or its first point if it has no area.
 fn centroid(ring: &[Point]) -> Point {
     let (mut area, mut sum) = (0.0, DVec2::ZERO);
     for (i, &a) in ring.iter().enumerate() {
@@ -522,7 +522,7 @@ mod tests {
 
     #[test]
     fn a_drawing_in_a_rectangle_fits_its_box_centred_and_keeps_its_proportions() {
-        // 20 x 10 drawing into a 100 x 80 rectangle: 100 wide, 50 tall, centred
+        // 20 x 10 drawing into a 100 x 80 rectangle: 100 wide, 50 tall, centered
         let drawing = rect(Point::new(5.0, 5.0), 20.0, 10.0);
         let shape = rect(Point::new(0.0, 0.0), 100.0, 80.0);
         let t = fit_into(&drawing, &shape, 0.0, FitMode::Fit).unwrap();

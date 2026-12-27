@@ -1,6 +1,6 @@
 // PowerWhittle's own posts: add a new one here by hand.
 
-/// PowerWhittle's own posts, as (file name, text): provided, not edited (customise a copy).
+/// PowerWhittle's own posts, as (file name, text): provided, not edited (customize a copy).
 pub const BUILT_IN: [(&str, &str); 49] = [
     (
         "fluidnc_atc_mm.pp",

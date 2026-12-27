@@ -2,14 +2,14 @@ use super::*;
 
 #[test]
 fn the_job_s_material_is_drawn_as_its_own_and_a_colour_of_its_own_plain() {
-    // Job Setup's woods and plains, found by the colour each puts on the job
+    // Job Setup's woods and plains, found by the color each puts on the job
     for (material, stock) in [
         (cmd_materials::Material::Walnut, Stock::Walnut),
         (cmd_materials::Material::Mdf, Stock::Mdf),
         (cmd_materials::Material::HdpeWhite, Stock::PlasticWhite),
         (cmd_materials::Material::Aluminium, Stock::Aluminium),
     ] {
-        let colour = material.colour().expect("a library material has a colour");
+        let colour = material.colour().expect("a library material has a color");
         assert_eq!(stock_of(colour), stock, "{material:?}");
     }
     assert_eq!(stock_of([1, 2, 3]), Stock::Custom([1, 2, 3]));

@@ -1,6 +1,6 @@
 //! Trace Bitmap: closed vectors round the dark (or light)
 //! regions of the chosen bitmap, fitted with arcs, for machining a picture's shapes. In
-//! colour mode a colour picture is cut down to a few colours and the colours asked for are
+//! color mode a color picture is cut down to a few colors and the colors asked for are
 //! traced, each on a layer of its own named after it.
 
 pub mod centerline;
@@ -28,14 +28,14 @@ pub enum TraceColor {
     White,
 }
 
-/// How the picture is read (black and white, or by colour).
+/// How the picture is read (black and white, or by color).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Mode {
     /// The picture is read as dark and light only
     #[default]
     BlackAndWhite,
-    /// A colour picture cut down to a few colours
+    /// A color picture cut down to a few colors
     Colors,
 }
 
@@ -60,7 +60,7 @@ pub struct Params {
     #[serde(default)]
     #[schemars(extend("x-widget" = "row"))]
     pub mode: Mode,
-    /// Colours closer than this count as one: 0 keeps every colour apart, higher joins more
+    /// Colors closer than this count as one: 0 keeps every color apart, higher joins more
     /// of them
     #[serde(default = "twelve")]
     #[schemars(
@@ -69,17 +69,17 @@ pub struct Params {
         extend("x-show-when" = {"mode": "colors"}, "x-widget" = "slider")
     )]
     pub similarity: u8,
-    /// The colours traced, each named by a swatch in it (`#rrggbb`); none listed: every
-    /// colour but the background's. Ticked in the trace window's colour list, or clicked on
+    /// The colors traced, each named by a swatch in it (`#rrggbb`); none listed: every
+    /// color but the background's. Ticked in the trace window's color list, or clicked on
     /// the picture.
     #[schemars(skip)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trace: Option<Vec<String>>,
-    /// Swatches merged by hand, each set traced as one colour.
+    /// Swatches merged by hand, each set traced as one color.
     #[schemars(skip)]
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub merged: Vec<Vec<String>>,
-    /// Grey levels darker than this count as black (0 black … 255 white)
+    /// Gray levels darker than this count as black (0 black … 255 white)
     #[schemars(range(min = 1, max = 255), extend("x-hide-when" = {"mode": "colors"}))]
     pub threshold: u8,
     #[schemars(
@@ -172,11 +172,11 @@ impl PictureType {
             }
             Self::LineDrawing => "Bold black lines and sketches traced as one line each",
             Self::LineArt => "Black and white drawings and sketches: thin lines kept",
-            Self::Logo => "Simple logos with few colours and little detail",
-            Self::DetailedLogo => "Logos with fine detail and more colours",
-            Self::Clipart => "Ready-made graphics: smooth shapes, a handful of colours",
+            Self::Logo => "Simple logos with few colors and little detail",
+            Self::DetailedLogo => "Logos with fine detail and more colors",
+            Self::Clipart => "Ready-made graphics: smooth shapes, a handful of colors",
             Self::RoughPhoto => "Photos traced as a few large areas, small detail left out",
-            Self::DetailedPhoto => "Sharp photos traced with more colours and detail",
+            Self::DetailedPhoto => "Sharp photos traced with more colors and detail",
         }
     }
 
@@ -275,22 +275,22 @@ impl Command for TraceBitmap {
     }
 }
 
-/// One colour's traced shapes.
+/// One color's traced shapes.
 #[derive(Clone, Debug)]
 pub struct Traced {
-    /// Black in black and white mode, else the group's colour.
+    /// Black in black and white mode, else the group's color.
     pub colour: [u8; 3],
     pub paths: Vec<Path>,
     /// Lines down the middle of strokes (Centerline), drawn as lines, not filled.
     pub strokes: bool,
 }
 
-/// What a trace makes: each colour's shapes (none left out), traced off `b` (the chosen
+/// What a trace makes: each color's shapes (none left out), traced off `b` (the chosen
 /// picture, or a smaller copy of it `scale` times as coarse, see [`smaller`]), with the
-/// colours from `swatches` (the full picture's; `None` works them out from `b`).
+/// colors from `swatches` (the full picture's; `None` works them out from `b`).
 ///
 /// # Errors
-/// When the picture has no colours in colour mode, or nothing is left to trace.
+/// When the picture has no colors in color mode, or nothing is left to trace.
 pub fn traced(
     b: &Bitmap,
     swatches: Option<&Swatches>,
@@ -331,15 +331,15 @@ pub fn traced(
     };
     if shapes.is_empty() {
         return Err(CommandError::Failed(if p.mode == Mode::Colors {
-            "nothing to trace. Tick more colours, or lower the noise filter".into()
+            "nothing to trace. Tick more colors, or lower the noise filter".into()
         } else {
-            "nothing to trace. Set another threshold or trace colour".into()
+            "nothing to trace. Set another threshold or trace color".into()
         }));
     }
     Ok(shapes)
 }
 
-/// Colour mode's view of a picture: its swatches in groups, each pixel's group, and the
+/// Color mode's view of a picture: its swatches in groups, each pixel's group, and the
 /// background's group.
 #[derive(Clone, Debug)]
 pub struct Colours {
@@ -352,13 +352,13 @@ pub struct Colours {
     pub keys: Vec<String>,
     /// Each group's swatches as `#rrggbb`, its name first.
     pub names: Vec<Vec<String>>,
-    /// Whether each group is an edge blend: in-between colours along the edges of others
-    /// (anti-aliasing), nearly all of its pixels touching another colour. Unless ticked to
-    /// trace, its pixels go to the colours beside them, so the colours meet without slivers.
+    /// Whether each group is an edge blend: in-between colors along the edges of others
+    /// (anti-aliasing), nearly all of its pixels touching another color. Unless ticked to
+    /// trace, its pixels go to the colors beside them, so the colors meet without slivers.
     pub blends: Vec<bool>,
 }
 
-/// A group is an edge blend when at least this share of its pixels touch another colour…
+/// A group is an edge blend when at least this share of its pixels touch another color…
 const BLEND_EDGE: f64 = 0.85;
 /// …and it covers less of the picture than this.
 const BLEND_SHARE: f64 = 0.05;
@@ -367,11 +367,11 @@ impl Colours {
     /// `b`'s pixels in the groups `p` makes of `swatches`.
     ///
     /// # Errors
-    /// When `b` has no colours.
+    /// When `b` has no colors.
     pub fn of(swatches: &Swatches, b: &Bitmap, p: &Params) -> Result<Self, CommandError> {
         if b.rgb.len() != b.columns * b.rows * 3 || swatches.list.is_empty() {
             return Err(CommandError::Failed(
-                "this picture has no colours. Set the trace to black and white".into(),
+                "this picture has no colors. Set the trace to black and white".into(),
             ));
         }
         let grouping = grouped(swatches, f64::from(p.similarity), &p.merged);
@@ -524,15 +524,15 @@ fn edge_blends(
                 && (count[g] as f64) < BLEND_SHARE * total
         })
         .collect();
-    // a picture of nothing but edges keeps its colours
+    // a picture of nothing but edges keeps its colors
     if blends.iter().zip(&count).all(|(&b, &n)| b || n == 0) {
         return vec![false; groups];
     }
     blends
 }
 
-/// Each pixel of an edge blend given to the colour beside it it looks most like (or, with
-/// none beside it, the nearest colour of all).
+/// Each pixel of an edge blend given to the color beside it it looks most like (or, with
+/// none beside it, the nearest color of all).
 fn give_blends_away(
     labels: &mut [usize],
     w: usize,
@@ -550,7 +550,7 @@ fn give_blends_away(
                 .total_cmp(&colours::difference(colour(b), colour(from)))
         })
     };
-    // ponytail: a few passes reach blends a few pixels wide; what is left goes by colour
+    // ponytail: a few passes reach blends a few pixels wide; what is left goes by color
     for _ in 0..4 {
         let before = labels.to_vec();
         let mut left = false;
@@ -618,7 +618,7 @@ fn traced_paths(b: &Bitmap, p: &Params, scale: f64, on: impl Fn(usize) -> bool) 
         .collect()
 }
 
-/// A copy of `b` at most `most` pixels, every so many picked (not blended, so no colours are
+/// A copy of `b` at most `most` pixels, every so many picked (not blended, so no colors are
 /// made that the picture does not have), on the same rectangle; and how many of `b`'s pixels
 /// make one of its across. `None` when `b` is small enough already.
 #[must_use]
@@ -668,8 +668,8 @@ pub fn smaller(b: &Bitmap, most: usize) -> Option<(Bitmap, f64)> {
 }
 
 /// The traced shapes drawn as a picture `width` × `height` pixels (RGBA, row by row from
-/// the top) of `rect`: white, each colour's shapes filled in turn, a shape inside another
-/// of the same colour a hole.
+/// the top) of `rect`: white, each color's shapes filled in turn, a shape inside another
+/// of the same color a hole.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -772,13 +772,13 @@ fn stroke(
     }
 }
 
-/// The grey level halfway between a picture's dark and light (Otsu's method: the level
-/// that best splits its grey levels in two), for tracing a picture without settings.
+/// The gray level halfway between a picture's dark and light (Otsu's method: the level
+/// that best splits its gray levels in two), for tracing a picture without settings.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
-    reason = "grey levels and pixel counts"
+    reason = "gray levels and pixel counts"
 )]
 pub fn auto_threshold(grey: &[u8]) -> u8 {
     let mut counts = [0usize; 256];
@@ -805,7 +805,7 @@ pub fn auto_threshold(grey: &[u8]) -> u8 {
     (at + 1).clamp(1, 255) as u8
 }
 
-/// Settings that suit `b` with no one choosing them (Quick Trace): its colours when it has
+/// Settings that suit `b` with no one choosing them (Quick Trace): its colors when it has
 /// some, else black and white split at [`auto_threshold`].
 #[must_use]
 pub fn quick_settings(b: &Bitmap) -> Params {
@@ -824,8 +824,8 @@ pub fn quick_settings(b: &Bitmap) -> Params {
     }
 }
 
-/// The group (by number in the colours' grouping) colour mode puts the chosen picture's
-/// pixel at `at` in, for picking colours by clicking them.
+/// The group (by number in the colors' grouping) color mode puts the chosen picture's
+/// pixel at `at` in, for picking colors by clicking them.
 #[must_use]
 pub fn group_at(b: &Bitmap, colours: &Colours, at: Point) -> Option<usize> {
     if !b.rect.contains(at) || b.columns == 0 || b.rows == 0 {
@@ -845,8 +845,8 @@ pub fn group_at(b: &Bitmap, colours: &Colours, at: Point) -> Option<usize> {
     colours.labels.get(r * b.columns + c).copied()
 }
 
-/// The trace list with the colour under `at` on the chosen picture ticked if it was not
-/// traced, or let go if it was; `None` off the picture or out of colour mode.
+/// The trace list with the color under `at` on the chosen picture ticked if it was not
+/// traced, or let go if it was; `None` off the picture or out of color mode.
 #[must_use]
 pub fn toggled_at(doc: &Document, p: &Params, at: Point) -> Option<Vec<String>> {
     let b = doc.chosen_bitmap()?;
@@ -910,7 +910,7 @@ mod tests {
             change.notes
         );
         doc.apply(&change).unwrap();
-        // the two darker colours, not the white: two new layers, one square on each
+        // the two darker colors, not the white: two new layers, one square on each
         let colour_layers: Vec<_> = doc
             .layers
             .iter()
@@ -940,7 +940,7 @@ mod tests {
             .filter(|e| matches!(e, powerwhittle_core::Edit::Add { .. }))
             .count();
         assert_eq!(added, 1);
-        // a grey picture has no colours to trace
+        // a gray picture has no colors to trace
         let mut grey_doc = doc.clone();
         grey_doc.bitmaps.values_mut().for_each(|b| b.rgb.clear());
         assert!(TraceBitmap::run(&grey_doc, &p).is_err());
@@ -998,7 +998,7 @@ mod tests {
             "disc {}",
             areas[1]
         );
-        // the top of the picture is the top of the job: the disc's centre lands at y = 20 mm
+        // the top of the picture is the top of the job: the disc's center lands at y = 20 mm
         let disc = doc
             .vectors
             .values()
@@ -1113,8 +1113,8 @@ mod tests {
         );
     }
 
-    /// 60 x 40 pixels on 60 x 40 mm: light grey round the edge, a white disc that is not
-    /// the background, a near-black square and a dark grey one just apart from it.
+    /// 60 x 40 pixels on 60 x 40 mm: light gray round the edge, a white disc that is not
+    /// the background, a near-black square and a dark gray one just apart from it.
     fn coloured() -> Bitmap {
         let (columns, rows) = (60u32, 40u32);
         let mut rgb = vec![];
@@ -1158,9 +1158,9 @@ mod tests {
         assert_eq!(
             shapes.len(),
             3,
-            "the white disc is traced, the grey round it not"
+            "the white disc is traced, the gray round it not"
         );
-        // the two dark squares look alike: one colour at the default similarity
+        // the two dark squares look alike: one color at the default similarity
         let alike = traced(
             &b,
             None,
@@ -1172,7 +1172,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(alike.len(), 2);
-        assert_eq!(alike[0].paths.len(), 2, "both squares in the dark colour");
+        assert_eq!(alike[0].paths.len(), 2, "both squares in the dark color");
         // merged by hand at similarity 0: the same
         let merged = traced(
             &b,
@@ -1226,7 +1226,7 @@ mod tests {
         let shapes = traced(&b, None, &p, 1.0).unwrap();
         assert_eq!(shapes.len(), 1, "only the red: no pink sliver");
         assert_eq!(shapes[0].paths.len(), 1);
-        // ticked, the pink is a colour of its own
+        // ticked, the pink is a color of its own
         let kept = Params {
             trace: Some(vec!["#e48c8c".into()]),
             ..p
@@ -1245,7 +1245,7 @@ mod tests {
         assert!((scale - 2.0).abs() < 1e-9);
         assert_eq!(small.rect, b.rect);
         assert_eq!(small.rgb.len(), 30 * 20 * 3);
-        // only colours the picture has
+        // only colors the picture has
         let full = Swatches::of(&b.rgb);
         let p = Params {
             mode: Mode::Colors,
@@ -1386,7 +1386,7 @@ mod tests {
             grey: grey.clone(),
             rect: Rect::new(Point::ZERO, Point::new(10.0, 10.0)),
             depth: Vec::new(),
-            // grey stored as colour: still grey
+            // gray stored as color: still gray
             rgb: grey.iter().flat_map(|&g| [g, g, g]).collect(),
         };
         let p = quick_settings(&grey_picture);
@@ -1410,7 +1410,7 @@ mod tests {
         assert_eq!(line_art.method, Method::Outline);
         assert_eq!(line_art.mode, Mode::BlackAndWhite);
         assert_eq!(line_art.area, area);
-        assert_eq!(line_art.trace, None, "the colours are picked again");
+        assert_eq!(line_art.trace, None, "the colors are picked again");
         let photo = PictureType::RoughPhoto.settings(&p);
         assert_eq!(photo.mode, Mode::Colors);
         assert!(photo.similarity > PictureType::DetailedPhoto.settings(&p).similarity);

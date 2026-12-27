@@ -173,7 +173,7 @@ pub fn document(tools: &[Tool<'_>], actions: &[(String, String)], token: bool) -
             "/run": { "post": {
                 "summary": "Run a tool",
                 "description": "Runs a tool straight away with these settings, with no \
-                    form. Settings left out are what its form starts with; a misspelt one is \
+                    form. Settings left out are what its form starts with; a misspelled one is \
                     refused with the names there are. The answer lists the vectors and toolpaths \
                     it added and the vectors it removed: Draw Text on selected text edits that \
                     text, as on screen. Pick a tool under Examples to start \
@@ -189,7 +189,7 @@ pub fn document(tools: &[Tool<'_>], actions: &[(String, String)], token: bool) -
             } },
             "/invoke": { "post": {
                 "summary": "Press a button or menu item",
-                "description": "Presses it as a click does. A greyed-out one is refused; Exit \
+                "description": "Presses it as a click does. A grayed-out one is refused; Exit \
                     cannot be pressed from here.",
                 "requestBody": body(json!({
                     "type": "object", "required": ["action"],
@@ -365,7 +365,7 @@ fn more_paths(
         "summary": "Cancel the slow job",
         "description": "Presses Cancel on the progress window: the job stops and nothing \
             changes.",
-        "responses": answer("What was cancelled"),
+        "responses": answer("What was canceled"),
     } }),
     );
     paths.insert(

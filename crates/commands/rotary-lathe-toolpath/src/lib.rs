@@ -272,7 +272,7 @@ fn turned(
 
     // where the material is to come down to
     let cell = (tool.diameter / 8.0).clamp(0.1, 0.5);
-    // Job Setup's centre stock is left too, but for parting off: that cuts the part free
+    // Job Setup's center stock is left too, but for parting off: that cuts the part free
     let beam = if p.operation == Operation::PartOff {
         0.0
     } else {

@@ -1,7 +1,7 @@
 // The grid kernels, each the same sums as its CPU kernel in core's simulation.rs: the tool
 // dropped onto the height grid at a point (drop_tool_on), swept along a move (sweep), and
 // checked for gouging along a move (overcut_on). A thread an item: a point, or a move.
-// Coordinates are millimetres from the grid's origin, heights from the material's top.
+// Coordinates are millimeters from the grid's origin, heights from the material's top.
 
 struct Params {
     columns: u32,
@@ -26,7 +26,7 @@ struct Params {
     tooth_core: f32,
     tooth_offset: f32,
     tooth_slope: f32,
-    // drop every cell centre, not the points given; an untapered end mill
+    // drop every cell center, not the points given; an untapered end mill
     centres: u32,
     flat_end: u32,
     // the first item this dispatch works on: a big job is dispatched a share at a time
@@ -133,7 +133,7 @@ fn covered(start: vec2<f32>, along: vec2<f32>, radius: f32) -> vec2<f32> {
     return vec2<f32>(max((-half_b - root) / a, 0.0), min((-half_b + root) / a, 1.0));
 }
 
-// The cutting edge's height over centre with the tip t of the way from a to b.
+// The cutting edge's height over center with the tip t of the way from a to b.
 fn edge(t: f32, a: vec3<f32>, b: vec3<f32>, centre: vec2<f32>) -> f32 {
     let tip = mix(a, b, t);
     return tip.z + profile(min(distance(tip.xy, centre), P.reach));
@@ -165,7 +165,7 @@ fn lowest(lo: f32, hi: f32, a: vec3<f32>, b: vec3<f32>, centre: vec2<f32>) -> f3
     return min(min(edge(lo, a, b, centre), edge(hi, a, b, centre)), min(at_left, at_right));
 }
 
-// The lowest the cutting edge reaches over centre while the tip goes from a to b; NONE if
+// The lowest the cutting edge reaches over center while the tip goes from a to b; NONE if
 // the tool never covers it.
 fn lowest_edge(a: vec3<f32>, b: vec3<f32>, centre: vec2<f32>) -> f32 {
     let start = a.xy;
@@ -186,8 +186,8 @@ fn lowest_edge(a: vec3<f32>, b: vec3<f32>, centre: vec2<f32>) -> f32 {
     return lowest(span.x, span.y, a, b, centre);
 }
 
-// How low the tool's tip can go over each point (or each cell centre) before its edge
-// touches the surface at any cell centre it covers.
+// How low the tool's tip can go over each point (or each cell center) before its edge
+// touches the surface at any cell center it covers.
 @compute @workgroup_size(64)
 fn drop_main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgroups) n: vec3<u32>) {
     let i = item(gid, n);
@@ -213,7 +213,7 @@ fn drop_main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgro
         }
     }
     if (tip <= -NONE) {
-        // a tool narrower than a cell may cover no centre: rest on the cell under it
+        // a tool narrower than a cell may cover no center: rest on the cell under it
         tip = 0.0;
         let cell = at / P.cell;
         if (cell.x >= 0.0 && cell.y >= 0.0 && u32(cell.x) < P.columns && u32(cell.y) < P.rows) {
@@ -278,7 +278,7 @@ fn sweep_main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgr
     let hi = max(m.a.xy, m.b.xy) + m.radius;
     let columns = span(lo.x, hi.x, P.columns);
     let rows = span(lo.y, hi.y, P.rows);
-    // a bit narrower than a cell can pass between centres: then it also cuts each cell
+    // a bit narrower than a cell can pass between centers: then it also cuts each cell
     // its tip passes through, as deep as the tip goes there
     let thin = m.radius < P.cell * 0.70710678;
     for (var r = rows.x; r < rows.y; r++) {
@@ -296,7 +296,7 @@ fn sweep_main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgr
 }
 
 // How far below the surface the tool would cut going straight along each move, at the
-// deepest cell centre it passes over; -NONE when it covers none.
+// deepest cell center it passes over; -NONE when it covers none.
 @compute @workgroup_size(64)
 fn overcut_main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgroups) n: vec3<u32>) {
     let i = item(gid, n);

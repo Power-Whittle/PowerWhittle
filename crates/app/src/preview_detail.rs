@@ -23,7 +23,7 @@ pub const QUICK_PICKS: [(&str, u8); 5] = [
     ("preview_quality_25", 100),
 ];
 
-/// Millimetres between points at 0%, 50% and 100%.
+/// Millimeters between points at 0%, 50% and 100%.
 const SPACING: [f64; 3] = [0.5, 0.1, 0.025];
 
 /// The most points a preview takes at 0%, 50% and 100%, before the card's own limit.
@@ -382,7 +382,7 @@ mod tests {
                 .contains("graphics card")
         );
         let fine = grid(&job, Some(job.area()), 0, Some(10_000_000));
-        assert!(close(fine.cell, 0.5), "600 x 400 at half a millimetre fits");
+        assert!(close(fine.cell, 0.5), "600 x 400 at half a millimeter fits");
         assert_eq!(
             limit_note(&fine, powerwhittle_core::document::Units::Mm),
             None

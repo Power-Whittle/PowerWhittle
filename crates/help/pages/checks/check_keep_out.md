@@ -11,7 +11,7 @@ see-also: checks_before_cutting, protect_the_machine
 
 Whether any toolpath cuts into, or passes over, a **keep-out zone**: the job's own (made
 with Keep-Out Zones) and the machine's (from Machine Configuration). The edge of the bit
-counts, not just its centre. In a tiled job, the machine's zones (fixed to the bed) are
+counts, not just its center. In a tiled job, the machine's zones (fixed to the bed) are
 checked against each tile's cuts where its file puts them.
 
 ## Why it matters

@@ -1,4 +1,4 @@
-//! The orders the last pass carves the centre lines in, other than the shortest path: round
+//! The orders the last pass carves the center lines in, other than the shortest path: round
 //! each shape (Stay down, Round the shape) or one stretch at a time from one end (Lift
 //! between cuts).
 
@@ -13,7 +13,7 @@ use std::collections::HashSet;
 const LEVEL: f64 = 1e-6;
 
 /// The graph's points with the ends of lines that meet made one point (the first of them),
-/// so a walk turning at a meeting sees every way out of it: each point's neighbours, none for
+/// so a walk turning at a meeting sees every way out of it: each point's neighbors, none for
 /// a point merged into another.
 fn merged(graph: &Graph) -> Vec<Vec<usize>> {
     let count = graph.points.len();
@@ -51,7 +51,7 @@ fn join(a: usize, b: usize) -> (usize, usize) {
     (a.min(b), a.max(b))
 }
 
-/// How far round anticlockwise, in radians, `to` is from `from`: just over 0 to a full turn
+/// How far round counterclockwise, in radians, `to` is from `from`: just over 0 to a full turn
 /// (the same way is a full turn, so going back the way it came is the last choice).
 fn turn(from: Point, to: Point) -> f64 {
     let angle = from.perp_dot(to).atan2(from.dot(to));
@@ -62,8 +62,8 @@ fn turn(from: Point, to: Point) -> f64 {
     }
 }
 
-/// The centre lines carved round each shape: from the point nearest `from`, along each join
-/// not yet cut, always taking the first way round anticlockwise from the way it came, and
+/// The center lines carved round each shape: from the point nearest `from`, along each join
+/// not yet cut, always taking the first way round counterclockwise from the way it came, and
 /// back along the way it came when a branch ends. So every shape is gone round the same way,
 /// out and back along each branch in turn. Each point at `depth` (given its distance to the
 /// edge); points not `wanted` (cleared already) are left out, the walk split there.
@@ -112,7 +112,7 @@ fn walk_round(
     let mut wanted_length = 1;
     while let Some(&here) = back_to.last() {
         let came = back_to.len().checked_sub(2).map(|i| back_to[i]);
-        // the way it came, turned round: the first way anticlockwise from it is taken
+        // the way it came, turned round: the first way counterclockwise from it is taken
         let behind = came.map_or(Point::new(-1.0, 0.0), |c| at(c) - at(here));
         let next = joined[here]
             .iter()
@@ -144,7 +144,7 @@ fn walk_round(
     walk
 }
 
-/// The centre lines in stretches, each cut once from one end to the other: from the
+/// The center lines in stretches, each cut once from one end to the other: from the
 /// shallowest end down (`shallow_in`), or from the deepest end up. Each stretch carries on
 /// down from where it starts, as straight as it can, until the way on goes up or is cut
 /// already; the next starts nearest where the last ended.

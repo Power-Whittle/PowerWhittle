@@ -5,7 +5,7 @@
 //! The one rule above all: the blade never turns standing still in the material. Gentle bends
 //! and curves turn it while it moves (starting [`BLEND`] before the bend and finishing after);
 //! sharp corners lift it out to turn in the air, loop through the waste, or are rounded, as
-//! [`SharpCorners`] says. Headings are degrees anticlockwise from +X, counted on past a whole
+//! [`SharpCorners`] says. Headings are degrees counterclockwise from +X, counted on past a whole
 //! turn, each turn the short way round.
 
 use super::{DragKnifeToolpath, Params, SharpCorners, room};
@@ -19,12 +19,12 @@ use powerwhittle_core::{Change, CommandError};
 /// so curves made of short spans turn smoothly all along).
 const BLEND: f64 = 1.0;
 
-/// The fastest the blade turns in the material, degrees per millimetre it moves: a bend that
+/// The fastest the blade turns in the material, degrees per millimeter it moves: a bend that
 /// would turn it faster is a sharp corner, however gentle its angle (90° over less than 0.9 mm
 /// is as good as turning standing still).
 pub(crate) const MOST_TURN_PER_MM: f64 = 100.0;
 
-/// Spans shorter than this, mm, are merged into their neighbours before the bends are judged:
+/// Spans shorter than this, mm, are merged into their neighbors before the bends are judged:
 /// traced and imported vectors are full of them, and a sharp corner split over several tiny
 /// spans must still count as one.
 const SHORTEST_SPAN: f64 = 0.05;
@@ -89,7 +89,7 @@ fn dir(a: Point, b: Point) -> Point {
     (b - a).normalize()
 }
 
-/// The quarter turn anticlockwise of `d`.
+/// The quarter turn counterclockwise of `d`.
 fn left(d: Point) -> Point {
     Point::new(-d.y, d.x)
 }

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-17
+reviewed: 2026-12-26
 see-also: profile_toolpath, quick_engrave_toolpath, surfacing_toolpath, rotary_firmware, save_toolpaths
 ---
 

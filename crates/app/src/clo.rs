@@ -43,11 +43,11 @@ pub fn request(
     bit: f64,
     bed: Option<(f64, f64)>,
 ) -> serde_json::Value {
-    let mut s = serde_json::to_value(settings).expect("settings serialise");
+    let mut s = serde_json::to_value(settings).expect("settings serialize");
     s["bit_diameter"] = serde_json::json!(settings.bit_diameter.unwrap_or(bit));
     // a sheet's photo (and how a slab was found on it) stays with the cut list: the add-on
     // gets its areas and outline only
-    let mut stock = serde_json::to_value(&list.stock).expect("stock serialises");
+    let mut stock = serde_json::to_value(&list.stock).expect("stock serializes");
     if let Some(rows) = stock.as_array_mut() {
         for row in rows {
             if let Some(row) = row.as_object_mut() {
@@ -95,7 +95,7 @@ pub fn run(program: &Path, request: &serde_json::Value) -> Result<plan::Plan, St
             program.display()
         )
     })?;
-    let body = serde_json::to_vec(request).expect("a request serialises");
+    let body = serde_json::to_vec(request).expect("a request serializes");
     if let Some(mut stdin) = child.stdin.take() {
         stdin
             .write_all(&body)

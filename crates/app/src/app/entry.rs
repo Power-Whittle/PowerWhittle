@@ -160,7 +160,7 @@ pub(super) fn group_end(ui: &mut egui::Ui, group: &str, params: &mut Value, unit
     }
     ui.data_mut(|d| d.insert_temp(id, open));
     if settings != before {
-        params["entry"] = serde_json::to_value(settings).expect("entry settings serialise");
+        params["entry"] = serde_json::to_value(settings).expect("entry settings serialize");
         return true;
     }
     false

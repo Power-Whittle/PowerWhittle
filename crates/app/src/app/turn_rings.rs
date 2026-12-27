@@ -1,11 +1,11 @@
 //! Orientate 3D Model's rotation handles in the 3D view: the red, green and blue rings
-//! that turn the model about X, Y and Z, and the grey sphere in their middle that turns it
+//! that turn the model about X, Y and Z, and the gray sphere in their middle that turns it
 //! about all three. Kept as last drawn, on screen, so a press can find the handle under it
 //! and a drag can turn the model the way it runs round the ring held.
 
 use egui::{Pos2, Vec2};
 
-/// The rings on screen (each ring's axis and its points), and the middle sphere's centre
+/// The rings on screen (each ring's axis and its points), and the middle sphere's center
 /// and radius.
 #[cfg(test)]
 pub(super) type Drawn = (Vec<(&'static str, Vec<Pos2>)>, Option<(Pos2, f32)>);
@@ -14,7 +14,7 @@ pub(super) type Drawn = (Vec<(&'static str, Vec<Pos2>)>, Option<(Pos2, f32)>);
 pub(super) struct TurnRings {
     /// Each ring's axis (`x`, `y`, `z`) and its points on screen, as drawn last frame.
     rings: Vec<(&'static str, Vec<Pos2>)>,
-    /// The middle sphere's centre and radius on screen, as drawn last frame.
+    /// The middle sphere's center and radius on screen, as drawn last frame.
     sphere: Option<(Pos2, f32)>,
     /// The handle a drag started on (`xyz`: the sphere, all three axes).
     held: Option<&'static str>,

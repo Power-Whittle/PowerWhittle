@@ -99,7 +99,7 @@ const TOUR: [(&str, &str); 3] = [
     ("welcome/tour-toolpaths.jpg", "welcome-tour-toolpaths"),
 ];
 
-/// Wood and chip colours: the art's birch and walnut, a muted slate and rust.
+/// Wood and chip colors: the art's birch and walnut, a muted slate and rust.
 const BIRCH: egui::Color32 = super::super::chrome::BIRCH;
 const WALNUT: egui::Color32 = super::super::chrome::WALNUT;
 const CHIPS: [egui::Color32; 5] = [
@@ -461,7 +461,7 @@ fn material(ui: &mut egui::Ui, setup: &mut Setup) {
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
-    reason = "sizes in millimetres and a few grain lines, drawn in points"
+    reason = "sizes in millimeters and a few grain lines, drawn in points"
 )]
 fn board(ui: &mut egui::Ui, sheet: [f64; 3]) {
     let room = ui

@@ -1,5 +1,5 @@
 # src/app/layouts.rs
-layouts-favourites-the-tools-you-keep = Favourites: the tools you keep at hand. Right-click any tool ▸ Add to Favourites
+layouts-favourites-the-tools-you-keep = Favorites: the tools you keep at hand. Right-click any tool ▸ Add to Favorites
 layouts-find-tool = Find Tool
 layouts-gadgets-the-gadgets-and-add = Gadgets: the gadgets and add-ons you installed
 layouts-keep-this-list-open-after = Keep this list open after picking a tool

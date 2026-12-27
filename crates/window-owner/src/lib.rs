@@ -8,7 +8,7 @@
 //! above its owner and nothing else:
 //!
 //! - Windows: the main window becomes the dialog's owner (an owned window always stays above
-//!   its owner, hides when it is minimised, and never covers other programs).
+//!   its owner, hides when it is minimized, and never covers other programs).
 //! - Linux and the BSDs on X11, which includes `XWayland`, how PowerWhittle runs on a Wayland
 //!   desktop unless Options says otherwise: the dialog is marked `WM_TRANSIENT_FOR` the main
 //!   window, which the window manager keeps above it in the same way.

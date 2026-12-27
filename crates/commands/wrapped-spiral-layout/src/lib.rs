@@ -31,7 +31,7 @@ pub enum Spacing {
     #[default]
     #[schemars(title = "Spiral Pitch")]
     Pitch,
-    /// How far apart neighbouring strands are along the axis
+    /// How far apart neighboring strands are along the axis
     #[schemars(title = "Spacing between strands")]
     BetweenStrands,
 }

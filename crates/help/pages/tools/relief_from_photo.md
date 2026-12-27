@@ -54,10 +54,10 @@ Two things to know before you get it:
 
 - It is slower: an estimate takes several times longer, and needs about 4 GB of free
   memory.
-- Its licence allows **personal, non-commercial use only**. Do not use it for pieces you
+- Its license allows **personal, non-commercial use only**. Do not use it for pieces you
   sell. The standard model has no such limit.
 
-You do not need the add-on if your picture is already a depth map (a grey picture where
+You do not need the add-on if your picture is already a depth map (a gray picture where
 white is nearest). Set **Depth from** to **Picture**, and the picture is used as the heights
 directly. Tick **Invert** if its black is nearest instead. A ready-made depth map can also
 go straight into [Create Component from Bitmap](help:create_component_from_bitmap).

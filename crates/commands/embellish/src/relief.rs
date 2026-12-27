@@ -85,7 +85,7 @@ pub fn raise(grid: &mut Grid, items: &[Item], sunk: &[bool], up: f64, down: f64)
                     continue;
                 };
                 let (bw, bh) = (i1 - i0, j1 - j0);
-                // ring points in this box's cells, a cell's centre at a whole number
+                // ring points in this box's cells, a cell's center at a whole number
                 let base = grid.origin + Point::new(i0 as f64 + 0.5, j0 as f64 + 0.5) * cell;
                 let local: Vec<Vec<Point>> = rings
                     .iter()

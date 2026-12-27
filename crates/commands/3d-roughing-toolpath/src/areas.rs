@@ -299,7 +299,7 @@ impl Cutting<'_> {
         way.extend(middle.iter().map(|p| p.extend(z)));
         way.extend([last.extend(start.z), start]);
         way.dedup_by(|a, b| a.distance(*b) < 1e-9);
-        // the cell centres are clear of the model; between them is checked here
+        // the cell centers are clear of the model; between them is checked here
         way.windows(2)
             .all(|w| (self.clear)(w[0], w[1]))
             .then(|| (j, reverse, way[1..way.len() - 1].to_vec()))
@@ -332,7 +332,7 @@ impl Cutting<'_> {
         kept
     }
 
-    /// Whether the bit's centre stays on cells of `area` all the way from `a` to `b`.
+    /// Whether the bit's center stays on cells of `area` all the way from `a` to `b`.
     fn inside(&self, a: Point, b: Point, labels: &[u32], area: u32) -> bool {
         let steps = (a.distance(b) / (self.grid.cell / 2.0)).ceil().max(1.0);
         #[expect(
@@ -456,7 +456,7 @@ fn start_nearest(run: &mut Vec<DVec3>, to: DVec3) {
 }
 
 /// Rings `spacing` apart round the edges of what a level cuts, from the edge (or one
-/// ring in, `past_edge`) to the middle of each area: where the bit's centre goes to clear
+/// ring in, `past_edge`) to the middle of each area: where the bit's center goes to clear
 /// it from the outside in. Each is a closed line (its first point again at the end).
 pub(crate) fn offset_rings(
     grid: &Material,
@@ -473,7 +473,7 @@ pub(crate) fn offset_rings(
         cell: grid.cell,
     };
     let cuts = |i: usize| tips[i] <= level + 1e-9;
-    // how far in from the area's edge each cell's centre is, mm
+    // how far in from the area's edge each cell's center is, mm
     let inset: Vec<f64> = distances(grid.columns, grid.rows, cuts)
         .into_iter()
         .map(|d| d.sqrt() * grid.cell - grid.cell)
@@ -618,10 +618,10 @@ pub(crate) fn label_areas(grid: &Material, tips: &[f64], level: f64) -> Vec<u32>
     label
 }
 
-/// Travelling through cleared floor costs this much less than slotting through stock.
+/// Traveling through cleared floor costs this much less than slotting through stock.
 const STOCK_COST: f64 = 4.0;
 
-/// And travelling along the very edge of the area this much more again.
+/// And traveling along the very edge of the area this much more again.
 const EDGE_COST: f64 = 10.0;
 
 /// Working space kept between areas, so a big grid is not allocated again for each.
@@ -716,8 +716,8 @@ impl Buffers {
                 if labels[j] != area {
                     continue;
                 }
-                // a cell on the area's edge is clear of the model only at its centre: keep
-                // a cell in, where a move between centres is clear too
+                // a cell on the area's edge is clear of the model only at its center: keep
+                // a cell in, where a move between centers is clear too
                 let edge = [
                     (-1, 0),
                     (1, 0),

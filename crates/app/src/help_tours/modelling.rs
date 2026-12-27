@@ -127,7 +127,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "extrude_and_weave",
         steps: &[
             Step {
-                caption: "Extrude sweeps a cross-section along a path, like a moulding round a frame. Select the path (rail) first, then the open cross-section.",
+                caption: "Extrude sweeps a cross-section along a path, like a molding round a frame. Select the path (rail) first, then the open cross-section.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_rails(app, ctx);
@@ -145,7 +145,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "The quarter-round runs all the way round the rectangle: a picture frame moulding.",
+                caption: "The quarter-round runs all the way round the rectangle: a picture frame molding.",
                 setup: |app, _| model_result(app, &[]),
                 mark: Mark::None,
             },
@@ -196,7 +196,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:vector_unwrapper"),
             },
             Step {
-                caption: "Pick the centre to unwrap round, then press **Apply**. Use the profile with [Two Rail Sweep](help:two_rail_sweep).",
+                caption: "Pick the center to unwrap round, then press **Apply**. Use the profile with [Two Rail Sweep](help:two_rail_sweep).",
                 setup: |app, ctx| app.invoke(ctx, "vector_unwrapper"),
                 mark: Mark::None,
             },
@@ -315,7 +315,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "create_component_from_bitmap",
         steps: &[
             Step {
-                caption: "Turn a grey picture into a 3D relief: light parts high, dark parts low. Import the picture first.",
+                caption: "Turn a gray picture into a 3D relief: light parts high, dark parts low. Import the picture first.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_picture(app, ctx);
@@ -392,7 +392,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "generate_border",
         steps: &[
             Step {
-                caption: "Generate Border makes one repeating length of picture-frame moulding in a style you pick, ready to carve. It needs the free Borders add-on and a Google key of your own.",
+                caption: "Generate Border makes one repeating length of picture-frame molding in a style you pick, ready to carve. It needs the free Borders add-on and a Google key of your own.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     borders_installed(app);
@@ -429,7 +429,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "sculpt",
         steps: &[
             Step {
-                caption: "Sculpting changes a 3D part with a brush, like modelling clay. Select the part in the Components list.",
+                caption: "Sculpting changes a 3D part with a brush, like modeling clay. Select the part in the Components list.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
@@ -560,7 +560,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "add_draft",
         steps: &[
             Step {
-                caption: "Add Draft makes the model's steep walls slope, so it lifts out of a mould.",
+                caption: "Add Draft makes the model's steep walls slope, so it lifts out of a mold.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome(app, ctx);
@@ -578,7 +578,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::None,
             },
             Step {
-                caption: "The steep walls now slope outwards, so the part lifts out of a mould.",
+                caption: "The steep walls now slope outwards, so the part lifts out of a mold.",
                 setup: |app, _| model_result(app, &[]),
                 mark: Mark::None,
             },
@@ -853,7 +853,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "export_as_grayscale_bitmap",
         steps: &[
             Step {
-                caption: "Save the 3D model as a grey picture: light is high, dark is low.",
+                caption: "Save the 3D model as a gray picture: light is high, dark is low.",
                 setup: |app, ctx| {
                     fresh_job(app, ctx);
                     model_dome(app, ctx);

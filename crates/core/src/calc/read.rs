@@ -121,7 +121,7 @@ struct Q {
 }
 
 /// A quantity as written: whether it is a number written out (not a name or a bracket),
-/// and the unit after it, if any (millimetres in one).
+/// and the unit after it, if any (millimeters in one).
 struct Written {
     q: Q,
     literal: bool,
@@ -133,7 +133,7 @@ pub(super) struct Reader<'a> {
     tokens: Vec<Token>,
     at: usize,
     values: &'a Values,
-    /// Millimetres in one of the working units; none in a box that is no length.
+    /// Millimeters in one of the working units; none in a box that is no length.
     work: Option<f64>,
     /// A prefix said the working units.
     prefixed: bool,

@@ -57,7 +57,7 @@ pub const SECRETS: [(&str, &[&str]); 2] = [
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Part {
-    /// Options, the window layout, favourites, Job Defaults and learned job times.
+    /// Options, the window layout, favorites, Job Defaults and learned job times.
     Settings,
     /// Machines and the post processors added.
     Machines,
@@ -353,7 +353,7 @@ fn zip_up(manifest: &Manifest, gathered: &[Gathered], to: &Path) -> Result<(), E
     let mut zip = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
-    let json = serde_json::to_vec_pretty(manifest).expect("a manifest serialises");
+    let json = serde_json::to_vec_pretty(manifest).expect("a manifest serializes");
     zip.start_file(MANIFEST, options).map_err(zipped)?;
     zip.write_all(&json).map_err(failed)?;
     for g in gathered {
@@ -501,7 +501,7 @@ fn without_secrets(path: &str, bytes: Vec<u8>) -> Vec<u8> {
         }
     }
     if changed {
-        serde_json::to_vec_pretty(&json).expect("JSON serialises")
+        serde_json::to_vec_pretty(&json).expect("JSON serializes")
     } else {
         bytes
     }

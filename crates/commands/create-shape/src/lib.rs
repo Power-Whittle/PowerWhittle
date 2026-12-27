@@ -49,7 +49,7 @@ pub struct Params {
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     pub base: f64,
     /// The profile scaled up or down to this height, its shape kept (0: as it rises).
-    /// Greyed while Total height is set, which sizes the shape instead
+    /// Grayed while Total height is set, which sizes the shape instead
     #[serde(default)]
     #[schemars(
         title = "Scale",

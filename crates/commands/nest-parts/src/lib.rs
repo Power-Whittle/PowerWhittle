@@ -682,8 +682,8 @@ impl Grid {
         }
     }
 
-    /// The cells a part covers (turned and centred by `spin`), grown by `grow`, as offsets
-    /// from its centre cell.
+    /// The cells a part covers (turned and centered by `spin`), grown by `grow`, as offsets
+    /// from its center cell.
     /// With `holes` off, a part's holes count as part of it, so nothing nests in them.
     fn shape(
         &self,

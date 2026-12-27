@@ -271,7 +271,7 @@ pub fn add_items(toolbars: &[Toolbar], item: &Item, folded: bool) -> Vec<MenuIte
     items
 }
 
-/// The Add to Toolbar submenu for `item`: each toolbar by name (ticked and greyed where it
+/// The Add to Toolbar submenu for `item`: each toolbar by name (ticked and grayed where it
 /// is on it already), then New Toolbar.
 pub fn add_menu(toolbars: &[Toolbar], item: &Item) -> MenuItem {
     let key = item.key();

@@ -11,7 +11,7 @@ pub struct Guide {
     #[serde(default)]
     pub locked: bool,
     /// Turned from its own direction (up for a vertical guide, across for a horizontal one)
-    /// in degrees anticlockwise, about where it crosses its axis (added with angled guides).
+    /// in degrees counterclockwise, about where it crosses its axis (added with angled guides).
     #[serde(default)]
     pub tilt: f64,
 }
@@ -35,7 +35,7 @@ impl Guide {
         }
     }
 
-    /// Its direction in degrees anticlockwise from the X axis: 0 across, 90 up, plus its
+    /// Its direction in degrees counterclockwise from the X axis: 0 across, 90 up, plus its
     /// tilt (guide angle).
     #[must_use]
     pub fn angle(&self) -> f64 {

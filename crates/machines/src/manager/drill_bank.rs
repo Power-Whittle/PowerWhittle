@@ -74,7 +74,7 @@ pub(super) fn bank_layout(
                     bank.set_counts(across, along);
                 }
                 ui.label(powerwhittle_i18n::t!("Pitch"))
-                    .on_hover_hint(powerwhittle_i18n::t!("The distance between neighbouring drills, centre to centre"));
+                    .on_hover_hint(powerwhittle_i18n::t!("The distance between neighboring drills, center to center"));
                 measure(ui, "Pitch", &mut bank.pitch, per, &format!(" {length}"));
                 ui.end_row();
                 if !bank.horizontal.is_empty() && !bank.vertical.is_empty() {

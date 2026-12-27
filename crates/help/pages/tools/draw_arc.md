@@ -17,16 +17,16 @@ see-also: draw_circle, draw_curve, span_to_arc
    through. Until that third click the arc follows the pointer, so you see it bend before you
    place it. Click a fourth time anywhere to begin the next arc.
 
-   ![Click the start, the end, then a point on the arc; with C, the centre, the start, then where it stops](pictures/draw_arc/clicks.svg)
+   ![Click the start, the end, then a point on the arc; with C, the center, the start, then where it stops](pictures/draw_arc/clicks.svg)
 
-4. To draw round a centre instead, press **C**. Then click the centre, then the start (how far
-   out it is sets the radius), then the direction it stops in. It runs anticlockwise from the
+4. To draw round a center instead, press **C**. Then click the center, then the start (how far
+   out it is sets the radius), then the direction it stops in. It runs counterclockwise from the
    start. Press **C** again to go back to three points. **Backspace** takes back the last
    click. A drag instead of clicks draws half a circle across it.
 
-5. The form shows the arc's centre, radius, and start and end angles. Change any of them to
+5. The form shows the arc's center, radius, and start and end angles. Change any of them to
    adjust the arc you just drew, or type them in without clicking at all. It runs
-   anticlockwise from the start angle to the end angle.
+   counterclockwise from the start angle to the end angle.
 
    ![Step 3](pictures/draw_arc/step-3.png)
 

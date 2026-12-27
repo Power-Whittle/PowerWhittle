@@ -9,7 +9,7 @@
 //! there: in a corner, one arc across it from wall to wall per bite. It never goes outside
 //! `region`.
 //!
-//! The material is kept on a fine grid; the toolpath is the bit's centre in the plane, the
+//! The material is kept on a fine grid; the toolpath is the bit's center in the plane, the
 //! same for every depth of a straight-walled cut. Our own code: the idea is the general one
 //! (hold the engagement near a target), no other program's code was used.
 //!
@@ -27,13 +27,13 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 /// What to clear, with which bit.
 #[derive(Clone, Copy, Debug)]
 pub struct Clearing<'a> {
-    /// Where the bit's centre may go: closed regions, a path inside another a hole (an island).
+    /// Where the bit's center may go: closed regions, a path inside another a hole (an island).
     pub region: &'a [Path],
     /// Material already gone (cleared by an earlier, bigger bit, say): closed regions.
     pub cleared: &'a [Path],
     /// The bit's cutting radius.
     pub radius: f64,
-    /// How wide a bite the bit takes, at the most, cutting along a wall: millimetres.
+    /// How wide a bite the bit takes, at the most, cutting along a wall: millimeters.
     pub bite: f64,
     /// Climb (the material on the bit's right as it goes) or conventional (on its left).
     pub climb: bool,
@@ -109,7 +109,7 @@ pub fn clear(c: &Clearing) -> Vec<Piece> {
     pieces
 }
 
-/// How wide the band cleared round the islands first is, in bit radii of the bit's centre
+/// How wide the band cleared round the islands first is, in bit radii of the bit's center
 /// (so the cut is three radii wide): wide enough that the bit sweeps it in loops rather than
 /// slicing a slot, no wider, as the loops out from it do the rest better.
 const ISLAND_BAND: f64 = 1.0;
@@ -213,7 +213,7 @@ impl Grid {
         self.origin + self.cell * Point::new((k % self.nx) as f64, (k / self.nx) as f64)
     }
 
-    /// The cells whose centres are inside `rings` (a ring inside another is a hole).
+    /// The cells whose centers are inside `rings` (a ring inside another is a hole).
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -333,13 +333,13 @@ struct Work {
     /// How far each cell is inside the cleared space (mm), from the cuts so far; less
     /// than 0 in uncut material. Only near the edge of the cut is it a true distance.
     depth: Vec<f32>,
-    /// For each cell, where the bit's centre was for the cut that went deepest past it:
+    /// For each cell, where the bit's center was for the cut that went deepest past it:
     /// so how far a place is inside the cut is worked out exactly near the edge of the
     /// cut, not read between cells, whose error has the grid's square shape.
     cut_from_here: Vec<Option<[f32; 2]>>,
-    /// Where the bit's centre may go.
+    /// Where the bit's center may go.
     allowed: Vec<bool>,
-    /// The cells within the bit's radius of its centre, as offsets.
+    /// The cells within the bit's radius of its center, as offsets.
     disk: Vec<(i64, i64)>,
     /// The cells past the bit's edge and within a bite of it, as offsets: material there
     /// is what a cut from a place can take.
@@ -398,7 +398,7 @@ impl Work {
             max + Point::splat(2.0 * cell),
             cell,
         );
-        // a cell short of the region's edge, so a centre in an allowed cell is in the region;
+        // a cell short of the region's edge, so a center in an allowed cell is in the region;
         // the material is what the bit reaches from there (the wall's own pass takes the rest)
         let allowed_region = polygon::offset_regions(c.region, -cell, Corners::Round);
         let allowed = grid.fill(&rings(&allowed_region));
@@ -407,7 +407,7 @@ impl Work {
         for (m, gone) in material.iter_mut().zip(grid.fill(&rings(c.cleared))) {
             *m &= !gone;
         }
-        // the cells that may be under the bit, wherever in its cell its centre is
+        // the cells that may be under the bit, wherever in its cell its center is
         let k = (c.radius / cell).ceil() as i64 + 1;
         let disk = (-k..=k)
             .flat_map(|j| (-k..=k).map(move |i| (i, j)))
@@ -469,7 +469,7 @@ impl Work {
     }
 
     /// Degrees of the bit's edge, on the half leading towards `heading`, in uncut material
-    /// with the bit's centre at `p`; more than any engagement when `p` is out of bounds.
+    /// with the bit's center at `p`; more than any engagement when `p` is out of bounds.
     ///
     /// Read from how far each point round the edge is inside the cleared space, between
     /// the cells, and where the edge crosses from cleared to uncut found between the
@@ -570,7 +570,7 @@ impl Work {
             .count()
     }
 
-    /// The bit's centre moves to `p`: the material under it is gone. How many cells were.
+    /// The bit's center moves to `p`: the material under it is gone. How many cells were.
     fn cut_at(&mut self, p: Point) -> usize {
         let (ci, cj) = self.grid.at(p);
         for &(i, j) in &self.disk {
@@ -655,7 +655,7 @@ impl Work {
         self.allowed[k] && self.gap(k).is_none_or(|g| g >= fits)
     }
 
-    /// The cells whose middles are under the bit with its centre at `p`.
+    /// The cells whose middles are under the bit with its center at `p`.
     fn under(&self, p: Point) -> impl Iterator<Item = usize> + '_ {
         let (ci, cj) = self.grid.at(p);
         let r2 = self.radius * self.radius;
@@ -750,7 +750,7 @@ impl Work {
         let _ = self.cut_at(centre);
         // out in a spiral, a bite further each turn, until the bit has room to steer
         let mut spiral = vec![centre];
-        let ccw = self.climb; // material outside, on the right of an anticlockwise turn
+        let ccw = self.climb; // material outside, on the right of an counterclockwise turn
         let mut angle: f64 = 0.0;
         loop {
             let reach = self.bite * angle / TAU;

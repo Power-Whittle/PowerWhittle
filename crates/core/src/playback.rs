@@ -236,7 +236,7 @@ impl Playback {
         Some((s.from.lerp(s.to, t), &self.tools[s.tool]))
     }
 
-    /// Which way the blade faces where the tool is, in degrees anticlockwise from +X, when it
+    /// Which way the blade faces where the tool is, in degrees counterclockwise from +X, when it
     /// is a knife turned by the knife axis: turned evenly along each move from where the last
     /// one left it, as the controller turns it ([`Toolpath::knife`]). `None` for a bit.
     pub fn blade(&self) -> Option<f64> {
@@ -437,7 +437,7 @@ mod tests {
             name: "line".into(),
             strategy: String::new(),
             params: serde_json::Value::Null,
-            // a millimetre a second, rapids too: seconds along read as millimetres
+            // a millimeter a second, rapids too: seconds along read as millimeters
             tool: Tool {
                 feed_rate: 60.0,
                 plunge_rate: 60.0,
@@ -544,7 +544,7 @@ mod tests {
         let (start, toolpath) = line();
         let mut p = Playback::new(start, &[&toolpath], 60.0).marked(&[7]);
         p.seek(p.length());
-        // millimetre cells: the cell at (50, 50) is cut, the one at (50, 10) is not
+        // millimeter cells: the cell at (50, 50) is cut, the one at (50, 10) is not
         let m = p.material();
         assert_eq!(
             m.cut_by[50 * m.columns + 50],

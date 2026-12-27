@@ -37,5 +37,5 @@ forgets the choice, so the next tool starts from the shape picked last again.
 ## Good to know
 
 - Each tool checks its own reference shapes. Trim Objects needs a closed boundary; Mirror needs
-  a line whose ends are apart; Moulding needs an open profile. The message says which.
+  a line whose ends are apart; Molding needs an open profile. The message says which.
 - Pictures are picked the old way: the picture tools use the picture you picked last.

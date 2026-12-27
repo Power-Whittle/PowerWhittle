@@ -3,13 +3,13 @@ reviewed: 2026-11-17
 see-also: checks_before_cutting, check_makers_figures
 ---
 
-# Bits from a maker's catalogue
+# Bits from a maker's catalog
 
 ![A generic bit, called out](pictures/checks/checks-found.png)
 
 ## What it looks for
 
-Whether each bit comes from a **maker's catalogue** in the Bit Library (it has a
+Whether each bit comes from a **maker's catalog** in the Bit Library (it has a
 manufacturer, such as Amana or Whiteside), or is a **generic** bit like the ones PowerWhittle
 starts with. It also says when a toolpath's bit is no longer in the Bit Library at all.
 

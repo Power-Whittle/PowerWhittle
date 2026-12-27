@@ -56,7 +56,7 @@ pub(super) fn recent(used: Option<u64>, now: u64, within: Duration) -> bool {
     used.is_some_and(|t| now.saturating_sub(t) <= within)
 }
 
-/// The clock in the top corner of `file`'s tile, beside the favourite star, when it was
+/// The clock in the top corner of `file`'s tile, beside the favorite star, when it was
 /// used recently; resting the pointer on it says how long ago.
 pub(super) fn clock(ui: &egui::Ui, clipart: &Clipart, file: &Path, tile: egui::Rect) {
     let used = clipart.index.used(file);

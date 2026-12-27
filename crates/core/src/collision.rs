@@ -61,7 +61,7 @@ pub const SHANK_SHOWING: f64 = 5.0;
 pub const GUESSED_STICKOUT: f64 = 25.0;
 
 /// How far into the material a part must seem to go to count as hitting it, mm: the grid
-/// samples cell centres, so a part passing a wall it has just cut beside can seem to touch.
+/// samples cell centers, so a part passing a wall it has just cut beside can seem to touch.
 const TOUCHES: f64 = 0.5;
 
 /// How far above the top of the flutes uncut material must stand to count as cut by what
@@ -180,7 +180,7 @@ pub struct Hit {
     /// The part's radius, and its bottom's height above the tip.
     pub radius: f64,
     pub rise: f64,
-    /// How far into the material it goes, mm, and where (the deepest cell's centre).
+    /// How far into the material it goes, mm, and where (the deepest cell's center).
     pub into: f64,
     pub at: Point,
 }
@@ -209,7 +209,7 @@ pub struct Found {
 /// a single pass deeper than the flutes, or a cut into a wall no earlier pass took down.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OverFlutes {
-    /// How far above the flutes' top it stands, mm, and where (the tallest cell's centre).
+    /// How far above the flutes' top it stands, mm, and where (the tallest cell's center).
     pub into: f64,
     pub at: Point,
 }

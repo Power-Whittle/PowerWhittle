@@ -9,11 +9,11 @@ see-also: material_setup, job_setup
 
    ![Step 1](pictures/materials/step-1.png)
 
-2. Pick the **Material**. Woods show their grain in the 3D view; **Custom** is a plain colour of your own.
+2. Pick the **Material**. Woods show their grain in the 3D view; **Custom** is a plain color of your own.
 
    ![Step 2](pictures/materials/step-2.png)
 
-3. Choose how the preview colours what the toolpaths cut (**Machined area**): the material's own colour, one colour, or each toolpath's colour. Then press **OK**.
+3. Choose how the preview colors what the toolpaths cut (**Machined area**): the material's own color, one color, or each toolpath's color. Then press **OK**.
 
    ![Step 3](pictures/materials/step-3.png)
 

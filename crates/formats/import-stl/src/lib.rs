@@ -1,5 +1,5 @@
 //! Import an STL model (binary or ASCII) or a Wavefront OBJ model as a component: seen from above, its top surface
-//! becomes a height grid at the job's modeling resolution, centred on the job with its lowest
+//! becomes a height grid at the job's modeling resolution, centered on the job with its lowest
 //! point on the zero plane, shrunk to fit the job if it is bigger.
 
 use powerwhittle_core::component::{Combine, Component};
@@ -29,7 +29,7 @@ impl Importer for ImportStl {
                 "the model has no area seen from above. Export it again from the program that made it".into(),
             ));
         }
-        // ponytail: native size, centred, shrunk to fit; an Orientate 3D
+        // ponytail: native size, centered, shrunk to fit; an Orientate 3D
         // Model step (size, position, depth below top) would ask, add that form when it is needed
         let area = doc.job.area();
         let room = area.size();
@@ -62,7 +62,7 @@ impl Importer for ImportStl {
 /// Undercuts, mm² seen from above: faces turned down that are higher than the model's
 /// lowest point, with air under them a cutter coming from above cannot reach.
 pub fn undercut(triangles: &[[DVec3; 3]]) -> f64 {
-    // ponytail: a tenth of a millimetre clear of the base counts; a bowed base would count too
+    // ponytail: a tenth of a millimeter clear of the base counts; a bowed base would count too
     const ABOVE: f64 = 0.1;
     let lowest = triangles
         .iter()
@@ -78,7 +78,7 @@ pub fn undercut(triangles: &[[DVec3; 3]]) -> f64 {
         .sum()
 }
 
-/// Raises each cell of `k` to the highest triangle above its centre. A cell whose highest
+/// Raises each cell of `k` to the highest triangle above its center. A cell whose highest
 /// triangle is a near-vertical side (only its thin edge seen from above) takes the height of
 /// the top beside it instead, so a model's steep sides do not leave a ring of low cells
 /// (spikes in the 3D view) round its top.

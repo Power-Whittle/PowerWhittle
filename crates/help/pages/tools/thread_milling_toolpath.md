@@ -21,7 +21,7 @@ see-also: drilling_toolpath, pocket_toolpath
 
    ![Step 4](pictures/thread_milling_toolpath/step-4.png)
 
-5. Clear the hole first with a Pocket toolpath. Then press **Calculate**: the thread mill spirals round each centre.
+5. Clear the hole first with a Pocket toolpath. Then press **Calculate**: the thread mill spirals round each center.
 
    ![Step 5](pictures/thread_milling_toolpath/step-5.png)
 

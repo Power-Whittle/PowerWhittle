@@ -1,5 +1,5 @@
 //! 2D geometry: points, rectangles and vector paths made of lines, arcs and cubic Béziers.
-//! All coordinates are millimetres.
+//! All coordinates are millimeters.
 
 use glam::{DAffine2, DVec2};
 use serde::{Deserialize, Serialize};
@@ -381,7 +381,7 @@ pub fn inside(rings: &[Vec<Point>], p: Point) -> bool {
     inside
 }
 
-/// Twice the signed area of a closed ring: positive when it runs anticlockwise.
+/// Twice the signed area of a closed ring: positive when it runs counterclockwise.
 pub fn winding(points: &[Point]) -> f64 {
     let n = points.len();
     (0..n)

@@ -270,7 +270,7 @@ impl CutCraftApp {
                 match tab {
                     "Design" => {
                         if self.options.favourites.of(Page::Design).1 {
-                            // favourites name every tool, whatever sub-tab it is on
+                            // favorites name every tool, whatever sub-tab it is on
                             let groups = self.design_groups("Design");
                             self.tools_or_favourites(ui, &groups, Page::Design);
                         } else {
@@ -649,7 +649,7 @@ impl CutCraftApp {
         }
     }
 
-    /// A favourites action from a tool's or a tab's menu, kept in the options at once.
+    /// A favorites action from a tool's or a tab's menu, kept in the options at once.
     pub(super) fn favourites_action(&mut self, action: &str) {
         if let Some(rest) = action.strip_prefix(gui::FAVOURITES_ONLY)
             && let Some((page, on)) = rest.split_once(':')

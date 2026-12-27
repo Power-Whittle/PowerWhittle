@@ -67,14 +67,14 @@ struct Mark {
 pub struct Probe {
     pub stroke: u32,
     pub index: u32,
-    /// Points of its own stroke this many places back or less are neighbours, not clashes.
+    /// Points of its own stroke this many places back or less are neighbors, not clashes.
     pub skip: u32,
     /// The stroke it grew from, and the junction: that stroke's points within the distance
     /// of the junction are ignored.
     pub junction: Option<(u32, Point, f64)>,
 }
 
-/// Every point laid so far, bucketed so a new point can be checked against its neighbours.
+/// Every point laid so far, bucketed so a new point can be checked against its neighbors.
 pub struct Space {
     pub gap: f64,
     origin: Point,
@@ -409,8 +409,8 @@ impl<'a> Grower<'a> {
     }
 }
 
-/// A leaf-like closed outline along a bending centre line from `base`: `length` long,
-/// `width` at its widest, its centre line turning by `bend` radians over its length, and
+/// A leaf-like closed outline along a bending center line from `base`: `length` long,
+/// `width` at its widest, its center line turning by `bend` radians over its length, and
 /// `lobes` scallops along each side (0 for a smooth leaf).
 #[expect(clippy::cast_precision_loss, reason = "a few dozen samples")]
 pub fn leaf(

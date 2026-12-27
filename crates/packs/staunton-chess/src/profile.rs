@@ -1,5 +1,5 @@
 //! The turned outline of each piece: its radius at each height, drawn from the classic
-//! Staunton pattern of 1849 (long out of copyright) and modelled here from scratch.
+//! Staunton pattern of 1849 (long out of copyright) and modeled here from scratch.
 #![expect(
     clippy::many_single_char_names,
     reason = "an outline's points are heights y and radii r"
@@ -8,7 +8,7 @@
 use std::f64::consts::PI;
 
 /// A piece's outline as (height up its axis, radius) points, bottom to top, heights never
-/// going down; millimetres.
+/// going down; millimeters.
 #[derive(Clone, Debug, Default)]
 pub struct Profile {
     pub points: Vec<(f64, f64)>,
@@ -42,7 +42,7 @@ impl Profile {
         self
     }
 
-    /// Part of a circle centred at height `cy`, radius `cr` out from the axis, from angle
+    /// Part of a circle centered at height `cy`, radius `cr` out from the axis, from angle
     /// `from` to `to` in degrees: 0 points straight out, 90 straight up.
     fn arc(
         &mut self,
@@ -60,7 +60,7 @@ impl Profile {
         self
     }
 
-    /// A rounded ring sticking out to radius `r`, `thick` high, centred at height `y`.
+    /// A rounded ring sticking out to radius `r`, `thick` high, centered at height `y`.
     fn ring(&mut self, y: f64, r: f64, thick: f64) -> &mut Self {
         self.arc((y, r - thick / 2.0), thick / 2.0, -90.0, 90.0, 8)
     }
@@ -157,7 +157,7 @@ impl Piece {
         }
     }
 
-    /// How many of it one colour has.
+    /// How many of it one color has.
     pub fn count(self) -> u32 {
         match self {
             Self::Pawn => 8,

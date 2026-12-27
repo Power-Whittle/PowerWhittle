@@ -9,14 +9,14 @@ see-also: toolpaths, save_toolpaths, protect_the_machine
 
 Before PowerWhittle saves your toolpaths or sends them to the machine, it checks them for the
 things that break bits, spoil the work or stop the machine half-way. It does this in
-**Save Toolpaths** and on the Toolpaths page's **Analyse** tab (the **Checks** tab in the
+**Save Toolpaths** and on the Toolpaths page's **Analyze** tab (the **Checks** tab in the
 Rail and Ribbon [window layouts](help:settings)).
 
 While the checks run, every check is listed by name:
 
 - ○ waiting its turn
 - a spinner while it runs
-- a grey ✔ once it has been checked
+- a gray ✔ once it has been checked
 
 A big 3D toolpath takes a little while, because PowerWhittle cuts the whole job in order from
 a block of material to look for crashes. **Cancel** stops it; **Check Again** runs it again.
@@ -36,7 +36,7 @@ Each check then shows how it came out, with what needs you first:
   mean it, **tick it** and save anyway (see below).
 - **⚠ To read** (amber): something you should know before cutting. Read it and **tick it**.
 - **✔ Passed** (green): nothing found.
-- **– Not checked** (grey): the check could not be made, and it says why, such as *Shop
+- **– Not checked** (gray): the check could not be made, and it says why, such as *Shop
   Router has no Z travel in Machine Configuration*. Fill in what it asks for and it is
   checked next time.
 
@@ -95,7 +95,7 @@ could be right, there is no Use button: the problem lists what you can do.
 
 ![Every warning ticked, Save Toolpaths ready](pictures/checks/checks-ticked.png)
 
-**Save Toolpaths…** and **Send to Machine** stay greyed until every ✖ and ⚠ is ticked.
+**Save Toolpaths…** and **Send to Machine** stay grayed until every ✖ and ⚠ is ticked.
 Ticking says *I have read this, and it is what I want*: you decide. Only a ⛔ Could
 damage the machine is refused, whatever is ticked.
 
@@ -125,7 +125,7 @@ A ✖ Must fix ticked in the list is not the end of it. Every time you save or s
 
 1. A red line at the top, *The job as it stands will not run on the machine*, when it would
    stop on the machine as saved (a toolpath with no feed rate or plunge rate, say).
-2. Each error in red with a tick box of its own. **Save Anyway** stays greyed until each
+2. Each error in red with a tick box of its own. **Save Anyway** stays grayed until each
    one is ticked. The ones you ticked in the list come ticked.
 3. The warnings, to read.
 
@@ -192,7 +192,7 @@ back, it stays ticked; a new or changed warning needs a new tick.
 
 - [Material known for every toolpath](help:check_material)
 - [Chip load and power right for the material](help:check_chip_load)
-- [Bits from a maker's catalogue](help:check_generic_tool)
+- [Bits from a maker's catalog](help:check_generic_tool)
 - [Feeds and speeds as the maker gives](help:check_makers_figures)
 
 ## What the checks do not do

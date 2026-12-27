@@ -299,8 +299,8 @@ impl CutCraftApp {
                 return;
             };
             let params = &mut form.params;
-            params["tabs"] = serde_json::to_value(tabs).expect("tabs serialise");
-            params["tab"] = serde_json::to_value(tab).expect("tab settings serialise");
+            params["tabs"] = serde_json::to_value(tabs).expect("tabs serialize");
+            params["tab"] = serde_json::to_value(tab).expect("tab settings serialize");
             form.dirty |= before != (params["tabs"].clone(), params["tab"].clone());
             if clear {
                 // still placed by hand, on or off as they were: say how to place more

@@ -1,6 +1,6 @@
 //! Orientate 3D Model: stand a 3D model the right way up, size it and place it in the material
 //! before it becomes a component. Which
-//! face is up, a turn about Z, the model's size and units, centring, how high above the bed
+//! face is up, a turn about Z, the model's size and units, centering, how high above the bed
 //! it sits, and whether anything below the zero plane is kept.
 
 use powerwhittle_core::component::{Combine, Component, Source};
@@ -100,7 +100,7 @@ pub enum Face {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum FileUnits {
-    /// The file was drawn in millimetres
+    /// The file was drawn in millimeters
     #[default]
     Mm,
     /// The file was drawn in inches
@@ -171,14 +171,14 @@ fn unscaled() -> [f64; 3] {
     [1.0; 3]
 }
 
-/// Where the model sits relative to the modelling plane.
+/// Where the model sits relative to the modeling plane.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Placing {
-    /// Centred on the material; the form shows it as the position it gives and clears it,
-    /// so it is not in the form (the alignment buttons centre it)
+    /// Centered on the material; the form shows it as the position it gives and clears it,
+    /// so it is not in the form (the alignment buttons center it)
     #[schemars(skip)]
     pub center: bool,
-    /// Where the model's lower-left corner goes when not centred
+    /// Where the model's lower-left corner goes when not centered
     pub position: Xy,
     /// Where Align in Material put the model; kept while it is resized (Scale model to fit
     /// material, or a new size), so it stays where the alignment put it. Not in the form:
@@ -325,7 +325,7 @@ pub struct Params {
         extend("x-icon" = "import/position_relative_to_modeling_plane.png")
     )]
     pub placing: Placing,
-    /// Colour the faces a cutter from above cannot reach (turned down, or under an
+    /// Color the faces a cutter from above cannot reach (turned down, or under an
     /// overhang) in the 3D view while the form is open
     #[schemars(title = "Highlight undercuts")]
     #[serde(default = "yes")]
@@ -564,7 +564,7 @@ impl Command for Orientate3dModel {
             }
         }
         let hidden = fmt_import_stl::undercut(&tris);
-        // ponytail: under a square millimetre is mesh noise, not an undercut
+        // ponytail: under a square millimeter is mesh noise, not an undercut
         if hidden >= 1.0 {
             c.note(format!(
                 "the model has undercuts: {:.1} cm² of it faces down, which a cutter from \
@@ -576,7 +576,7 @@ impl Command for Orientate3dModel {
     }
 }
 
-/// The file's triangles turned to the face chosen and in millimetres, and the file's MD5.
+/// The file's triangles turned to the face chosen and in millimeters, and the file's MD5.
 fn oriented(p: &Params) -> Result<(Vec<[DVec3; 3]>, String), CommandError> {
     if p.file.is_empty() {
         return Err(CommandError::InvalidParams("choose an STL file".into()));
@@ -708,7 +708,7 @@ pub fn fit_scale(doc: &Document, p: &Params) -> Result<f64, CommandError> {
 /// A triangle of the previewed model, and whether a cutter from above cannot reach it.
 pub type Seen = ([DVec3; 3], bool);
 
-/// The model as a flat job places it, as triangles in job millimetres, each with whether
+/// The model as a flat job places it, as triangles in job millimeters, each with whether
 /// a cutter from above cannot reach it (the model is over it: an overhang's underside, or
 /// what is tucked under one): what the 3D view shows while the form is open. A full 3D
 /// model in a rotary job is shown turned round the job's axis instead (x along it, y and z
@@ -718,13 +718,13 @@ pub fn preview(doc: &Document, params: &Params) -> Result<Option<Vec<Seen>>, Com
 }
 
 /// [`preview`] judging reach by `top`, the component these settings just made, rather than
-/// rasterising the model again; `None` rasterises it.
+/// rasterizing the model again; `None` rasterizes it.
 pub fn preview_over(
     doc: &Document,
     params: &Params,
     top: Option<&Component>,
 ) -> Result<Option<Vec<Seen>>, CommandError> {
-    // ponytail: a tenth of a millimetre clear of the base counts, as fmt_import_stl::undercut
+    // ponytail: a tenth of a millimeter clear of the base counts, as fmt_import_stl::undercut
     const ABOVE: f64 = 0.1;
     /// How far out from a face its reach is judged, in cells: past its own cell.
     const AWAY: f64 = 1.5;

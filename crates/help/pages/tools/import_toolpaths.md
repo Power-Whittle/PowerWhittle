@@ -32,6 +32,6 @@ Import Toolpaths (G-code)…**.
 
 ## What it reads
 
-Straight moves and arcs (G0 to G3, in any of the three planes), millimetres or inches, absolute or
+Straight moves and arcs (G0 to G3, in any of the three planes), millimeters or inches, absolute or
 relative moves, F, S and bit changes. Drilling cycles (G81 to G89) are refused with a message.
 Rotary axis words are left out with a note, so a rotary file is read flat.

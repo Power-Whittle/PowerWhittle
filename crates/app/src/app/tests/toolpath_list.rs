@@ -153,14 +153,14 @@ fn favourites_list_each_tool_on_its_own_even_from_one_flyout() {
     });
     h.frame(vec![]);
     h.frame(vec![]);
-    assert!(h.text_at("Favourites").is_some());
+    assert!(h.text_at("Favorites").is_some());
     for arrow in flyout_arrows(&h) {
         h.frame(vec![Event::PointerMoved(arrow - vec2(12.0, 12.0))]);
         h.frame(vec![]);
         let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
         assert!(
             !hint.contains("corner arrow"),
-            "a flyout among favourites: {hint}"
+            "a flyout among favorites: {hint}"
         );
     }
 }
@@ -226,7 +226,7 @@ fn the_toolpath_list_stays_under_every_toolpaths_tab() {
         "saving has its own tab"
     );
     // the tab row stays where it is whichever tab is open
-    let tabs: Vec<(&str, egui::Pos2)> = ["Preview", "Analyse", "Output", "Create"]
+    let tabs: Vec<(&str, egui::Pos2)> = ["Preview", "Analyze", "Output", "Create"]
         .into_iter()
         .map(|name| {
             // the Design page has a Create sub-tab too: the one on the right
@@ -281,8 +281,8 @@ fn the_toolpath_list_stays_under_every_toolpaths_tab() {
     h.frame(vec![]);
     assert!(h.text_at("Undo Last Preview").is_some());
     assert!(h.text_at("More…").is_none());
-    // Analyse: the checks before cutting on the shown toolpaths
-    h.show_toolpath_tab("Analyse");
+    // Analyze: the checks before cutting on the shown toolpaths
+    h.show_toolpath_tab("Analyze");
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(h.text_at("Checks before cutting").is_some());
@@ -300,9 +300,9 @@ fn showing_only_favourites_keeps_the_tabs_and_the_toolpath_list() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(
-        h.text_at("No favourites yet: right-click a tool or a group ▸ Add to Favourites.")
+        h.text_at("No favorites yet: right-click a tool or a group ▸ Add to Favorites.")
             .is_some(),
-        "favourites in place of the strategies"
+        "favorites in place of the strategies"
     );
     for text in ["Create", "Preview", "Output", "Toolpath List", "Drill"] {
         assert!(h.text_at(text).is_some(), "{text} still there");

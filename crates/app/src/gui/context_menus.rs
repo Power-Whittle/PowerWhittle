@@ -150,13 +150,13 @@ pub(super) fn other_sheets(doc: &Document, item: impl Fn(usize) -> MenuItem) -> 
 /// The level menu for level `id`: combine mode ticked, clipping, mirror mode
 /// and (rotary jobs) wrapping.
 /// A level's Combine Mode submenu, in the standard order.
-/// A favourites action: then the page (`design` or `toolpaths`), what to do (`add`,
+/// A favorites action: then the page (`design` or `toolpaths`), what to do (`add`,
 /// `remove`, `earlier`, `later`) and the tool's id.
 pub const FAVOURITE: &str = "favourite:";
-/// Showing a page's favourites or all its tools: then the page and `true` or `false`.
+/// Showing a page's favorites or all its tools: then the page and `true` or `false`.
 pub const FAVOURITES_ONLY: &str = "favourites_only:";
 
-/// A page as favourites actions name it.
+/// A page as favorites actions name it.
 pub fn page_key(page: crate::pages::Page) -> &'static str {
     match page {
         crate::pages::Page::Design => "design",
@@ -164,7 +164,7 @@ pub fn page_key(page: crate::pages::Page) -> &'static str {
     }
 }
 
-/// The page a favourites action names.
+/// The page a favorites action names.
 pub fn page_of(key: &str) -> Option<crate::pages::Page> {
     match key {
         "design" => Some(crate::pages::Page::Design),
@@ -173,8 +173,8 @@ pub fn page_of(key: &str) -> Option<crate::pages::Page> {
     }
 }
 
-/// A tool button's menu: add it to its page's favourites or take it off; shown among the
-/// favourites, move it along them too.
+/// A tool button's menu: add it to its page's favorites or take it off; shown among the
+/// favorites, move it along them too.
 pub fn tool_menu(
     page: crate::pages::Page,
     id: &str,
@@ -200,17 +200,17 @@ pub fn tool_menu(
     menu
 }
 
-/// A tool's Add to Favourites (or Remove from Favourites, when it is one) for `page`.
+/// A tool's Add to Favorites (or Remove from Favorites, when it is one) for `page`.
 pub fn favourite_item(page: crate::pages::Page, id: &str, favourite: bool) -> MenuItem {
     let action = |what: &str| format!("{FAVOURITE}{}:{what}:{id}", page_key(page));
     if favourite {
-        MenuItem::with_action("Remove from Favourites", &action("remove"))
+        MenuItem::with_action("Remove from Favorites", &action("remove"))
     } else {
-        MenuItem::with_action("Add to Favourites", &action("add"))
+        MenuItem::with_action("Add to Favorites", &action("add"))
     }
 }
 
-/// A tool's Add to Favourites (or Remove from Favourites) once Favourites is called `name`:
+/// A tool's Add to Favorites (or Remove from Favorites) once Favorites is called `name`:
 /// Add to (or Remove from) that name, in the language in use.
 pub fn favourite_named(item: MenuItem, favourite: bool, name: &str) -> MenuItem {
     let words = if favourite {
@@ -242,9 +242,9 @@ pub fn tool_help_item(id: &str) -> MenuItem {
 /// then `on:` or `off:` and the tool's id.
 pub const RIBBON_PIN: &str = "ribbon_pin:";
 
-/// A tool page's tab menu: its favourites or all its tools, the one shown ticked.
+/// A tool page's tab menu: its favorites or all its tools, the one shown ticked.
 pub fn favourites_menu(page: crate::pages::Page, only: bool) -> Vec<MenuItem> {
-    [("Show Favourites", true), ("Show All Tools", false)]
+    [("Show Favorites", true), ("Show All Tools", false)]
         .into_iter()
         .map(|(name, on)| MenuItem {
             is_checked: on == only,

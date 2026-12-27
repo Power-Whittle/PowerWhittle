@@ -4,7 +4,7 @@
 //! rest still show theirs. The job takes the variables (one undo step, through the
 //! Document Variables command) once every row works out, each time a box is left or Enter
 //! pressed, or a row is added or deleted. Renaming a variable renames it in the formulas
-//! that use it. Above them, greyed and read only, the names every formula has already: the
+//! that use it. Above them, grayed and read only, the names every formula has already: the
 //! material's thickness, width and height (from Job Setup, in the job's units) and π, each with
 //! its letters.
 
@@ -247,7 +247,7 @@ fn ui_width(ctx: &egui::Context) -> f32 {
     ctx.global_style().spacing.interact_size.x * 10.5
 }
 
-/// The grid's Material rows, greyed and read only: each built-in name, its letters and what it
+/// The grid's Material rows, grayed and read only: each built-in name, its letters and what it
 /// comes to now, its value `value_size` as the variables' values are.
 fn built_in_rows(ui: &mut egui::Ui, doc: &Document, value_size: [f32; 2]) {
     let heading = egui::RichText::new(tr!("variables-material"))

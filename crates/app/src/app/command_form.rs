@@ -255,7 +255,7 @@ impl CutCraftApp {
         }
     }
 
-    /// The bits Suggest may pick from: the user's own (not a read-only catalogue's, nor a
+    /// The bits Suggest may pick from: the user's own (not a read-only catalog's, nor a
     /// laser), each with whether the tool changer holds it.
     pub(super) fn suggest_candidates(&self) -> Vec<cmd_pocket_toolpath::Candidate> {
         let slots = self.slots();
@@ -386,7 +386,7 @@ impl CutCraftApp {
         let Some(form) = &mut self.form else {
             return Err(t!("no Texture Toolpath form is open"));
         };
-        let mut loaded = serde_json::to_value(params).expect("texture settings serialise");
+        let mut loaded = serde_json::to_value(params).expect("texture settings serialize");
         // what the form holds besides the texture's settings (its Vector Selector) stays
         if let (Some(loaded), Some(old)) = (loaded.as_object_mut(), form.params.as_object()) {
             for (key, value) in old {
@@ -413,7 +413,7 @@ impl CutCraftApp {
     /// Set Size with Link XY: the box typed in sets the other, keeping the selection's
     /// proportions (in Percent, the same share), so the form always shows the size it makes,
     /// and sizes go by it. Items one by one each keep their own proportions, so there the
-    /// other box (in millimetres) is left as it is. It also tells the form whether components
+    /// other box (in millimeters) is left as it is. It also tells the form whether components
     /// are selected, so its Z settings show only then.
     fn link_set_size(&mut self) {
         let size = self
@@ -816,7 +816,7 @@ pub(super) fn show_form(
 pub(super) const SIZE_SECTION: &str = "Model Size";
 
 /// Import 3D Model's Scale to Fit Material, at the foot of Model Size, unlocked by the Size
-/// padlock in its title. Greyed until the padlock is opened, so the size never
+/// padlock in its title. Grayed until the padlock is opened, so the size never
 /// changes unseen; true when clicked, for [`scale_to_fit`] to do once the form is drawn.
 pub(super) fn scale_to_fit_button(ui: &mut egui::Ui, section: &str, params: &Value) -> bool {
     if section != SIZE_SECTION {
@@ -863,7 +863,7 @@ pub(super) fn scale_to_fit(open: &mut OpenForm, job: &powerwhittle_core::documen
 }
 
 /// Import 3D Model's alignment, as Align Objects' in the material: the model against the
-/// material's sides or centred on it, and in height on the zero plane, in the middle of the
+/// material's sides or centered on it, and in height on the zero plane, in the middle of the
 /// material or at its top. The position numbers are set to match; true when clicked.
 pub(super) fn align_in_material(
     ui: &mut egui::Ui,
@@ -945,7 +945,7 @@ fn align_across() -> [(&'static str, String, Option<f64>, Option<f64>); 7] {
         ),
         (
             "center_horizontally_in_material",
-            t!("Centred left to right"),
+            t!("Centered left to right"),
             Some(0.5),
             None,
         ),
@@ -958,7 +958,7 @@ fn align_across() -> [(&'static str, String, Option<f64>, Option<f64>); 7] {
         ("top", t!("Top side on the material's top"), None, Some(1.0)),
         (
             "center_vertically_in_material",
-            t!("Centred top to bottom"),
+            t!("Centered top to bottom"),
             None,
             Some(0.5),
         ),
@@ -970,7 +970,7 @@ fn align_across() -> [(&'static str, String, Option<f64>, Option<f64>); 7] {
         ),
         (
             "center_in_material",
-            t!("Centred on the material"),
+            t!("Centered on the material"),
             Some(0.5),
             Some(0.5),
         ),

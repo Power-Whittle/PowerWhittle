@@ -35,23 +35,23 @@ fn a_rail_rows_menu_adds_a_favourite_and_the_star_lists_them() {
     let mut h = Harness::new();
     h.given_options(|o| o.general.layout = crate::options::WindowLayout::Rail);
     let menu = h.row_menu("draw_circle");
-    assert_eq!(menu[0].name, "Add to Favourites");
+    assert_eq!(menu[0].name, "Add to Favorites");
     h.invoke(&menu[0].action);
     let menu = h.row_menu("pocket_toolpath");
     h.invoke(&menu[0].action);
     assert_eq!(h.options().favourites.design, ["draw_circle"]);
     assert_eq!(h.options().favourites.toolpaths, ["pocket_toolpath"]);
-    assert_eq!(h.row_menu("draw_circle")[0].name, "Remove from Favourites");
+    assert_eq!(h.row_menu("draw_circle")[0].name, "Remove from Favorites");
     h.frame(vec![]);
-    let star = h.text_at("★").expect("the Rail's favourites button");
+    let star = h.text_at("★").expect("the Rail's favorites button");
     h.press(star, true, Modifiers::NONE);
     h.press(star, false, Modifiers::NONE);
     h.frame(vec![]);
     assert!(h.rail_favourites_open());
-    for name in ["Favourites", "Draw Circle", "Pocket Toolpath"] {
+    for name in ["Favorites", "Draw Circle", "Pocket Toolpath"] {
         assert!(h.text_at(name).is_some(), "{name}");
     }
-    assert!(h.text_at("Draw Rectangle").is_none(), "only the favourites");
+    assert!(h.text_at("Draw Rectangle").is_none(), "only the favorites");
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn a_drawn_shape_changes_with_its_form_until_it_is_let_go() {
     h.apply_form("draw_rectangle", &params).unwrap();
     assert_eq!(arcs(&h), 4);
     let rect = h.doc().vectors.values().next().unwrap().bounds();
-    // drawn from screen pixels: the same to a hundredth of a millimetre
+    // drawn from screen pixels: the same to a hundredth of a millimeter
     assert!((rect.size().x - 100.0).abs() < 1e-2, "same size: {rect:?}");
     h.invoke("undo");
     assert_eq!(arcs(&h), 0, "one undo puts the square back");
@@ -741,7 +741,7 @@ fn a_drawing_named_on_the_command_line_goes_through_job_setup_into_a_new_job() {
     for _ in 0..5 {
         h.frame(vec![]);
     }
-    assert!(h.doc().vectors.is_empty(), "the cancelled file stays out");
+    assert!(h.doc().vectors.is_empty(), "the canceled file stays out");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

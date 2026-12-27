@@ -123,7 +123,7 @@ pub(in super::super) struct SaveForm {
 }
 
 /// The checks before cutting for a plan of toolpaths, on the job and machine as they were;
-/// `found` is `None` while they run off the window's thread, or once they were cancelled.
+/// `found` is `None` while they run off the window's thread, or once they were canceled.
 #[derive(Clone, Debug)]
 pub(in super::super) struct SaveChecks {
     pub(super) plan: Vec<Vec<EntityId>>,
@@ -217,7 +217,7 @@ pub(super) const DIALOG_WIDTH_SHARE: f32 = 0.4;
 
 /// How big those windows open.
 /// The green of a check that passed or a service that is running: lighter on a dark theme
-/// and darker on a light one, so it reads as well as the warning and error colours beside it.
+/// and darker on a light one, so it reads as well as the warning and error colors beside it.
 pub(super) fn ok_colour(visuals: &egui::Visuals) -> egui::Color32 {
     if visuals.dark_mode {
         egui::Color32::from_rgb(0x5c, 0xc0, 0x6a)
@@ -295,7 +295,7 @@ pub(crate) const PLAYBACK_SPEED: f64 = 10.0;
 /// How many times faster than the machine a preview can play: a long finishing toolpath
 /// takes hours at the machine's speed.
 pub(super) const PLAYBACK_SPEEDS: std::ops::RangeInclusive<f64> = 0.25..=1000.0;
-/// The shank of the tool drawn in the 3D view while a preview plays: steel grey.
+/// The shank of the tool drawn in the 3D view while a preview plays: steel gray.
 pub(super) const TOOL_SHANK: egui::Color32 = egui::Color32::from_rgb(168, 172, 178);
 /// Beside each recently opened file.
 pub(super) const RECENT_FILE_ICON: &str = "file/new.png";

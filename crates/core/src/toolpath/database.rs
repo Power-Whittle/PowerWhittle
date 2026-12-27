@@ -24,9 +24,9 @@ pub struct ToolDatabase {
     /// (added with name formats)
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub name_formats: std::collections::BTreeMap<String, String>,
-    /// The groups that are read-only catalogues: bit libraries imported from a maker (a
+    /// The groups that are read-only catalogs: bit libraries imported from a maker (a
     /// `.vtdb` or Fusion library), each under [`CATALOGUES`]. Their tools are copied into My Bits to be
-    /// edited or loaded in a tool changer. Empty in databases saved before catalogues,
+    /// edited or loaded in a tool changer. Empty in databases saved before catalogs,
     /// whose tools are all the user's own (added with My Bits)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub catalogues: Vec<String>,
@@ -44,7 +44,7 @@ pub struct ToolDatabase {
     pub renamed: std::collections::BTreeMap<String, String>,
 }
 
-/// The top-level group the catalogues are imported into, apart from My Bits.
+/// The top-level group the catalogs are imported into, apart from My Bits.
 pub const CATALOGUES: &str = "Catalogues";
 
 /// A Bit Library group: `/` between levels, as [`Tool::group`].
@@ -132,7 +132,7 @@ impl ToolDatabase {
         Self {
             tools,
             groups: vec![
-                group(STARTER_METRIC, "Starter bits sized in millimetres."),
+                group(STARTER_METRIC, "Starter bits sized in millimeters."),
                 group(STARTER_IMPERIAL, "Starter bits sized in inches."),
             ],
             ..Self::default()
@@ -155,13 +155,13 @@ impl ToolDatabase {
         true
     }
 
-    /// Whether `tool` sits in a read-only catalogue (its group is in one of
+    /// Whether `tool` sits in a read-only catalog (its group is in one of
     /// [`Self::catalogues`]).
     pub fn is_catalogue(&self, tool: &Tool) -> bool {
         self.is_catalogue_group(&tool.group)
     }
 
-    /// Whether the group `path` is a catalogue or inside one.
+    /// Whether the group `path` is a catalog or inside one.
     pub fn is_catalogue_group(&self, path: &str) -> bool {
         self.catalogues.iter().any(|c| {
             path == c
@@ -172,7 +172,7 @@ impl ToolDatabase {
     }
 
     /// My Bits: the user's own tools, the ones toolpaths, tool changers and suggestions
-    /// take; every tool outside the catalogues.
+    /// take; every tool outside the catalogs.
     pub fn my_tools(&self) -> impl Iterator<Item = &Tool> {
         self.tools.iter().filter(|t| !self.is_catalogue(t))
     }
@@ -211,8 +211,8 @@ impl ToolDatabase {
         same.then_some(now.as_str())
     }
 
-    /// Where the tool `name` is: in My Bits when it is there, else in a catalogue (a tool
-    /// copied in from a catalogue keeps its name, and the copy is the one used).
+    /// Where the tool `name` is: in My Bits when it is there, else in a catalog (a tool
+    /// copied in from a catalog keeps its name, and the copy is the one used).
     pub fn index_of(&self, name: &str) -> Option<usize> {
         let named = |i: &usize| self.tools[*i].name == name;
         let all = 0..self.tools.len();
@@ -241,7 +241,7 @@ impl ToolDatabase {
                 .position(|s| s.as_deref() == Some(name))
                 .and_then(|i| u32::try_from(i + 1).ok())
         };
-        // only My Bits go in a tool changer: a catalogue's tool of the same name is not
+        // only My Bits go in a tool changer: a catalog's tool of the same name is not
         // the one loaded
         let catalogue: Vec<bool> = self.tools.iter().map(|t| self.is_catalogue(t)).collect();
         let taken: Vec<u32> = self
@@ -309,9 +309,9 @@ impl ToolDatabase {
     }
 
     /// The bit `name` as the checks before cutting compare a toolpath's bit with: the
-    /// maker's catalogue copy when there is one (else My Bits'), cutting `pick` as
+    /// maker's catalog copy when there is one (else My Bits'), cutting `pick` as
     /// [`Self::pick_in`] does. Where picking the bit works its feeds out for the material,
-    /// those are what Select… gives, so they are compared with, not the catalogue's.
+    /// those are what Select… gives, so they are compared with, not the catalog's.
     pub fn compared_with(
         &self,
         name: &str,
@@ -424,7 +424,7 @@ impl ToolDatabase {
         }
         match self.index_of(&tool.name) {
             Some(i) if !self.is_catalogue(&self.tools[i]) => self.tools[i] = tool,
-            // a catalogue stays as it came: the changed tool joins My Bits
+            // a catalog stays as it came: the changed tool joins My Bits
             Some(_) => {
                 tool.group = tool.own_group();
                 self.tools.push(tool);
@@ -448,7 +448,7 @@ impl ToolDatabase {
     /// Libraries saved before a cutter was a bit filed the starter bits under "Metric
     /// Tools" and "Imperial Tools" (form bits under "Form Tools"): those top groups take
     /// the new names, unless one of that name is already there. Groups the person made, and
-    /// catalogues, keep theirs. Whether anything was renamed.
+    /// catalogs, keep theirs. Whether anything was renamed.
     pub fn rename_old_starter_groups(&mut self) -> bool {
         let mut changed = false;
         for (old, new) in [

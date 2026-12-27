@@ -387,7 +387,7 @@ mod tests {
         doc.apply(&change).unwrap();
         let moves = doc.toolpaths.into_values().next().unwrap().moves;
         let carved = || moves.iter().filter(|m| m.kind != MoveKind::Rapid);
-        // over the dome's top: 1 mm below it, or lifted half a millimetre above it
+        // over the dome's top: 1 mm below it, or lifted half a millimeter above it
         let top = carved().filter(|m| m.to.truncate().distance(Point::new(20.0, 20.0)) < 1.5);
         assert!(top.clone().count() > 0);
         let odd = top.clone().find(|m| !(-1.3..=0.5 + 1e-9).contains(&m.to.z));

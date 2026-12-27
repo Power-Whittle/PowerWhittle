@@ -494,7 +494,7 @@ impl CutCraftApp {
         if tool.feed_rate <= 0.0 {
             return None;
         }
-        // nearest the axis it cuts: the holding stub, or Job Setup's centre stock
+        // nearest the axis it cuts: the holding stub, or Job Setup's center stock
         let stub = form.params["holding_stub"].as_f64().unwrap_or(0.0) / 2.0;
         let nearest = stub.max(rotary.support.beam / 2.0).max(0.5);
         let rate = a_rate_for(tool.feed_rate, nearest);

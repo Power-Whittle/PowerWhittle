@@ -1,5 +1,5 @@
 //! Patterned borders that follow the outline: rope, chain, a two-strand twist, a
-//! three-strand braid, bead and reel, laurel leaves, feathers and chevrons. Each runs along a centre line, the outline moved in
+//! three-strand braid, bead and reel, laurel leaves, feathers and chevrons. Each runs along a center line, the outline moved in
 //! and rounded so the band never folds over itself, with a whole number of repeats so the
 //! pattern meets itself. Pieces are drawn along the line (`s`) and across it (`v`, outward
 //! positive), then laid onto it.
@@ -82,7 +82,7 @@ impl Default for VineSpec {
 }
 
 impl Spec {
-    /// How far the band reaches either side of its centre line, its rails too, with the gap
+    /// How far the band reaches either side of its center line, its rails too, with the gap
     /// `g` between the pieces.
     pub fn half_band(&self, g: f64) -> f64 {
         let hw = self.width / 2.0;
@@ -94,7 +94,7 @@ impl Spec {
     }
 }
 
-/// A centre line round the shape, or (not `closed`) along an open line from one end to the
+/// A center line round the shape, or (not `closed`) along an open line from one end to the
 /// other.
 pub struct Loop {
     p: Vec<Point>,
@@ -172,7 +172,7 @@ impl Loop {
     }
 }
 
-/// The centre lines `d` in from the edge, rounded to at least twice `hw`.
+/// The center lines `d` in from the edge, rounded to at least twice `hw`.
 pub fn centre_loops(field: &Field, d: f64, hw: f64) -> Vec<Loop> {
     let mut out = vec![];
     // a line too short to go round a circle the pattern can bend to holds none of it
@@ -243,7 +243,7 @@ pub fn centre_loops(field: &Field, d: f64, hw: f64) -> Vec<Loop> {
     out
 }
 
-/// The centre line along the open line `line`, its bends rounded to at least twice `hw` (so
+/// The center line along the open line `line`, its bends rounded to at least twice `hw` (so
 /// the band never folds over itself) and its ends where they were. `None` for a line too
 /// short to hold any of the pattern.
 pub fn open_line(line: &[Point], hw: f64) -> Option<Loop> {
@@ -553,7 +553,7 @@ pub fn design(field: &Field, b: &Spec, g: f64) -> (Vec<Item>, f64) {
     (loops.into_iter().flatten().collect(), reach)
 }
 
-/// [`design`], each centre line's pieces apart (a shape with a hole has one round each edge).
+/// [`design`], each center line's pieces apart (a shape with a hole has one round each edge).
 pub fn design_loops(field: &Field, b: &Spec, g: f64) -> (Vec<Vec<Item>>, f64) {
     let hw = b.width / 2.0;
     let rw = (g * 1.1).max(hw * 0.16);
@@ -580,12 +580,12 @@ pub fn design_loops(field: &Field, b: &Spec, g: f64) -> (Vec<Vec<Item>>, f64) {
 }
 
 /// The pattern along the open line `line`: whole repeats, the first and last as near its ends
-/// as they fit, the band centred on it.
+/// as they fit, the band centered on it.
 pub fn along(line: &[Point], b: &Spec, g: f64) -> Vec<Item> {
     open_line(line, b.width / 2.0).map_or_else(Vec::new, |lp| lay(&lp, b, g))
 }
 
-/// One centre line's pieces.
+/// One center line's pieces.
 fn lay(lp: &Loop, b: &Spec, g: f64) -> Vec<Item> {
     if let Style::Vine(kind) = b.style {
         return lay_vine(lp, b, g, kind);
@@ -615,7 +615,7 @@ fn lay(lp: &Loop, b: &Spec, g: f64) -> Vec<Item> {
     let (mut from, mut to) = (0.0, lp.len);
     let mut shift = 0.0;
     if !lp.closed {
-        // along an open line: the whole repeats that fit between its ends, centred
+        // along an open line: the whole repeats that fit between its ends, centered
         let slack = g * 0.5;
         units.retain(|u| span(u).is_some_and(|(lo, hi)| lo.x >= -slack && hi.x <= lp.len + slack));
         if let Some((lo, hi)) = span(&units.concat()) {
@@ -806,7 +806,7 @@ fn strip(lp: &Loop, v: f64, w: f64, from: f64, to: f64, h: f64) -> Item {
 }
 
 /// Points along the straight line from `a` to `b`, no further apart than `step` (so the line
-/// bends with the centre line it is laid on).
+/// bends with the center line it is laid on).
 fn dense(a: Point, b: Point, step: f64) -> Vec<Point> {
     let n = (a.distance(b) / step).ceil().max(1.0) as usize;
     (0..n).map(|i| a.lerp(b, i as f64 / n as f64)).collect()
@@ -915,7 +915,7 @@ fn laurel(lp: &Loop, hw: f64, p: f64, g: f64) -> Units {
     let ang = 0.62_f64;
     let v0 = ws / 2.0 + g;
     let len = (hw * 0.95 - v0) / ang.sin();
-    // two neighbouring leaves lie side by side, the step times the sine apart
+    // two neighboring leaves lie side by side, the step times the sine apart
     let wide = (pp * ang.sin() - g).min(len * 0.42);
     if len < g * 3.0 || wide < g * 1.2 {
         return (vec![], vec![]);

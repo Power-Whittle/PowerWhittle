@@ -19,14 +19,14 @@ PowerWhittle also has, for GRBL, Mach3 and FluidNC (with a tool changer), in mm 
 **Arcs**, **Straight**, and rotary **Rotary A, cylinder along X** / **Rotary A, cylinder along
 Y**, each with feeds in units a minute or in inverse time (**G93**). GRBL's rotary posts are
 named grblHAL: standard GRBL 1.1 has no A axis. Add one to a machine in Machine Configuration,
-or customise and edit a copy in Post-Processor Management.
+or customize and edit a copy in Post-Processor Management.
 
 **Rotary needs a 4th axis, and firmware that can drive it.** The machines here are 3-axis as
 they come. If yours has a rotary axis (A) added, pick its **Firmware** in Machine Configuration
 (grblHAL built with 4 or more axes, FluidNC with an A axis, or Mach3/Mach4), then tick **4th
 axis**: that adds the Rotary A (G93) posts for the machine's posts, and rotary jobs are saved
 through the one for their cylinder's direction. On standard GRBL 1.1 (also what an unknown
-firmware is taken for) the tick is greyed out, and PowerWhittle won't save a rotary job.
+firmware is taken for) the tick is grayed out, and PowerWhittle won't save a rotary job.
 
 **Check the working area against your own machine before cutting.** These are the
 makers' published sizes as the packages were written; extensions, kits and revisions

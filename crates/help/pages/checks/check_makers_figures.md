@@ -9,7 +9,7 @@ see-also: checks_before_cutting, check_generic_tool, check_machine_speeds, feeds
 
 ## What it looks for
 
-For a bit from a maker's catalogue, whether the toolpath's feed rate, plunge rate or
+For a bit from a maker's catalog, whether the toolpath's feed rate, plunge rate or
 spindle speed is more than 10% away from what picking the bit gives for the material it
 cuts: the maker's figure for that material, or the feeds worked out for it from the bit's
 chip load ([Feeds and speeds by material](help:feeds_and_speeds)). It says how far, and

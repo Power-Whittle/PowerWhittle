@@ -192,7 +192,7 @@ const DESIGN_TABS: [&str; 4] = ["Design", "Sheets", "Layers", "Components"];
 const INSPECTOR_TABS: [&str; 5] = ["Sheets", "Layers", "Components", "Toolpaths", "Checks"];
 /// The ribbon's tabs: the drawing, modeling and toolpath groups.
 /// The Ribbon's tabs; Gadgets shows only once a gadget or add-on is installed.
-const RIBBON_TABS: [&str; 5] = ["Design", "Model", "Toolpaths", "Favourites", "Gadgets"];
+const RIBBON_TABS: [&str; 5] = ["Design", "Model", "Toolpaths", "Favorites", "Gadgets"];
 /// Every page tab's English name, each with its words in `locales/en/subtabs.ftl`.
 #[cfg(test)]
 pub(crate) fn page_tabs() -> impl Iterator<Item = &'static str> {
@@ -393,7 +393,7 @@ struct ModelGpu {
 }
 
 /// What the imported model's drawn triangles depend on: the model (by its allocation),
-/// the job, the view, and how it is coloured.
+/// the job, the view, and how it is colored.
 #[derive(Clone, PartialEq)]
 struct ModelKey {
     model: usize,
@@ -705,7 +705,7 @@ pub(crate) struct CutCraftApp {
     search: Option<String>,
     /// The browser's tab (`INSPECTOR_TABS`) in the Rail and Ribbon layouts.
     inspector_tab: usize,
-    /// The Rail layout's list: which is open (a group, the favourites or the gadgets), and
+    /// The Rail layout's list: which is open (a group, the favorites or the gadgets), and
     /// whether its pin keeps it open after a tool is picked.
     rail: rail_list::RailList,
     /// The Ribbon layout's tab (`RIBBON_TABS`), which the Canvas layout's header shares.
@@ -867,7 +867,7 @@ pub(crate) struct CutCraftApp {
     announcements: announcements::Announcements,
     /// The help videos list, and a video link the web browser could not open.
     videos: videos::HelpVideos,
-    /// Help ▸ Credits: its search and rendered licence texts.
+    /// Help ▸ Credits: its search and rendered license texts.
     credits: crate::credits::Window,
     /// Sketch Carving's green areas, with the form settings, revision and selection they
     /// were found for.
@@ -903,7 +903,7 @@ pub(crate) struct CutCraftApp {
     save_form: Option<SaveForm>,
     /// Machine ▸ Machine Files, while it is open.
     machine_files: Option<send::MachineFiles>,
-    /// The checks before cutting shown in Save Toolpaths' form and the Analyse tab.
+    /// The checks before cutting shown in Save Toolpaths' form and the Analyze tab.
     save_checks: Vec<SaveChecks>,
     /// Snapping Options (F4): whether it is open, and its changes not applied yet. The
     /// options themselves are kept in `options.snapping`.
@@ -1010,7 +1010,7 @@ pub(crate) struct CutCraftApp {
     recent: Vec<std::path::PathBuf>,
     /// The preview player: a preview playing, paused or kept, and how it plays.
     player: player::Player,
-    /// Where the Close up slider is centred, held while it is dragged so it stays put.
+    /// Where the Close up slider is centered, held while it is dragged so it stays put.
     close_up: Option<f64>,
     /// A rotary job's preview as the machine runs it: the file's own moves played into the
     /// material turning with A, kept in step with the playing (or kept) preview.
@@ -1072,7 +1072,7 @@ use powerwhittle_core::file::TEMPLATE_EXTENSION as TEMPLATE;
 /// What drawing the menus needs from the app.
 struct Menus<'a> {
     available: &'a dyn Fn(&str) -> bool,
-    /// Why an item is greyed out ([`CutCraftApp::unavailable_why`]).
+    /// Why an item is grayed out ([`CutCraftApp::unavailable_why`]).
     why: &'a dyn Fn(&str) -> String,
     /// Ticked state of the items that are settings; `None` keeps the item's own.
     checked: &'a dyn Fn(&str) -> Option<bool>,
@@ -1330,7 +1330,7 @@ fn wrap_for(
             let heights = surface.heights.iter().copied();
             let lowest = heights.clone().fold(f64::INFINITY, f64::min);
             let shift = -job.model_shift(lowest, heights.fold(f64::NEG_INFINITY, f64::max));
-            // nothing modelled yet (every cell a hole): the surface is the stock's
+            // nothing modeled yet (every cell a hole): the surface is the stock's
             if shift.is_finite() { shift } else { 0.0 }
         },
     })

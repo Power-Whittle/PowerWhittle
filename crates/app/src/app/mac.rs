@@ -1,5 +1,5 @@
 //! How PowerWhittle looks and behaves on a Mac, so it feels like a Mac app: the system font, the
-//! system's colours, rounded controls and soft shadows, the window's own traffic-light buttons
+//! system's colors, rounded controls and soft shadows, the window's own traffic-light buttons
 //! beside the menus, shortcuts written ⌘Z rather than Ctrl+Z, and the Mac's own keys (the
 //! delete key, ⇧⌘Z, ⌘,). Nothing here changes Windows or Linux: each use checks
 //! [`is_mac`], which is egui's idea of the system (a test can pretend to be a Mac).
@@ -26,10 +26,10 @@ pub(super) const UI_FONTS: [&str; 6] = [
     "Helvetica Neue",
 ];
 
-/// Room left of the menus for the window's close, minimise and zoom buttons, in points.
+/// Room left of the menus for the window's close, minimize and zoom buttons, in points.
 pub(super) const TRAFFIC_LIGHTS: f32 = 76.0;
 /// The height of a Mac title bar, in points: the menus' row is this tall so the traffic lights
-/// sit centred in it.
+/// sit centered in it.
 pub(super) const TITLE_BAR_HEIGHT: f32 = 28.0;
 
 /// The main window: on a Mac it keeps the system's traffic-light buttons. Without the desktop's
@@ -126,7 +126,7 @@ pub(super) fn extra_bindings(
     extra
 }
 
-/// macOS's look for both themes: its window and control colours, its blue accent, rounded
+/// macOS's look for both themes: its window and control colors, its blue accent, rounded
 /// controls, thin outlines and soft shadows.
 pub(super) fn style(ctx: &egui::Context) {
     for theme in [Theme::Light, Theme::Dark] {
@@ -139,7 +139,7 @@ pub(super) fn style(ctx: &egui::Context) {
     }
 }
 
-/// One of macOS's colours, light and dark.
+/// One of macOS's colors, light and dark.
 struct Mac {
     light: [u8; 3],
     dark: [u8; 3],

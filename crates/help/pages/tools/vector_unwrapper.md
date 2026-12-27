@@ -13,6 +13,6 @@ see-also: wrapped_fluting_layout, wrapped_spiral_layout, job_setup
 
    ![Step 2](pictures/vector_unwrapper/step-2.png)
 
-3. Pick the centre to unwrap round, then press **Apply**. Use the profile with [Two Rail Sweep](help:two_rail_sweep).
+3. Pick the center to unwrap round, then press **Apply**. Use the profile with [Two Rail Sweep](help:two_rail_sweep).
 
    ![Step 3](pictures/vector_unwrapper/step-3.png)

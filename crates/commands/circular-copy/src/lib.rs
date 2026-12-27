@@ -1,4 +1,4 @@
-//! Circular Copy: copies of the selected vectors spaced evenly round a centre.
+//! Circular Copy: copies of the selected vectors spaced evenly round a center.
 
 use glam::DAffine2;
 use powerwhittle_core::document::Document;
@@ -12,10 +12,12 @@ pub struct CircularCopy;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Around {
-    /// The middle of the selection: move the centre to spread the copies out
+    /// The middle of the selection: move the center to spread the copies out
     #[default]
+    #[schemars(title = "Selection center")]
     SelectionCentre,
     /// The middle of the material
+    #[schemars(title = "Job center")]
     JobCentre,
     /// The point X, Y
     Point,
@@ -37,12 +39,12 @@ pub struct Params {
     #[schemars(range(min = 2))]
     #[schemars(extend("x-diagram" = "diagrams/circular_angle.svg"))]
     pub items: u32,
-    /// The rotation centre
+    /// The rotation center
     pub around: Around,
-    /// Of the centre, when copying around a point
+    /// Of the center, when copying around a point
     #[schemars(extend("x-unit" = "mm"))]
     pub x: f64,
-    /// Of the centre, when copying around a point: up the job
+    /// Of the center, when copying around a point: up the job
     #[schemars(extend("x-unit" = "mm"))]
     pub y: f64,
     /// Whether the angle below is shared out among the copies or is the step between two
@@ -148,7 +150,7 @@ mod tests {
 
     powerwhittle_core::contract_tests!(CircularCopy);
 
-    /// A 20 wide, 10 high bar to the right of the origin, centred at (50, 0).
+    /// A 20 wide, 10 high bar to the right of the origin, centered at (50, 0).
     fn bar() -> Path {
         let p = Point::new;
         Path::polyline(
@@ -157,7 +159,7 @@ mod tests {
         )
     }
 
-    /// (centre, size) of every vector, rounded to µm, in creation order.
+    /// (center, size) of every vector, rounded to µm, in creation order.
     fn placed(p: &Params) -> Vec<((f64, f64), (f64, f64))> {
         let mut doc = document_with(vec![bar()]);
         doc.apply(&CircularCopy::run(&doc, p).unwrap()).unwrap();

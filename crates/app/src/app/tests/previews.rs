@@ -92,7 +92,7 @@ fn trace_bitmap_previews_in_its_window_and_follows_the_settings() {
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
         panic!(
-            "the preview never showed {want} colours: {:?}",
+            "the preview never showed {want} colors: {:?}",
             h.traced_colours()
         );
     };
@@ -107,7 +107,7 @@ fn trace_bitmap_previews_in_its_window_and_follows_the_settings() {
         h.frame(vec![]);
     }
     assert_eq!(h.traced_colours(), Some(2));
-    // Quick Trace in the window picks settings to suit the picture: colours, as it has some
+    // Quick Trace in the window picks settings to suit the picture: colors, as it has some
     h.edit_form(|p| p["mode"] = "black_and_white".into());
     h.frame(vec![]);
     let quick = h

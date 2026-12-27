@@ -34,7 +34,7 @@ impl Grid {
         }
     }
 
-    /// The centre of the cell in `column` and `row`.
+    /// The center of the cell in `column` and `row`.
     #[expect(clippy::cast_precision_loss, reason = "cell counts are small")]
     pub fn centre(&self, column: usize, row: usize) -> Point {
         self.origin + Point::new(column as f64 + 0.5, row as f64 + 0.5) * self.cell
@@ -261,7 +261,7 @@ fn smooth(a: f64, b: f64, x: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// Which of the `size` cells from `start` have their centres inside `outline`.
+/// Which of the `size` cells from `start` have their centers inside `outline`.
 #[expect(clippy::cast_precision_loss, reason = "cell indices are small")]
 fn mask(outline: &[Point], grid: &Grid, start: (usize, usize), size: (usize, usize)) -> Vec<bool> {
     let (w, h) = size;

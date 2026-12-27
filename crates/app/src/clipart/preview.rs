@@ -27,7 +27,7 @@ const MARGIN: f64 = 4.0;
 pub const MODELS: [&str; 3] = ["stl", "obj", "ccclip"];
 /// Pictures that stand in for a model with the same name.
 pub const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "bmp", "webp"];
-/// The colour of a lit model: a light wood.
+/// The color of a lit model: a light wood.
 const WOOD: [f64; 3] = [222.0, 184.0, 135.0];
 /// A model shown as at least this deep, for its slopes' shading, as a share of its width.
 const DEEPEST: f64 = 0.25;
@@ -458,7 +458,7 @@ fn fit(width: f64, depth: f64, pixels: usize) -> Option<(f64, f64, f64)> {
 }
 
 /// The ways a model can be looked at: (right, up, towards the viewer). From above first, so
-/// it wins a tie (clipart is mostly modelled lying down), then from the front.
+/// it wins a tie (clipart is mostly modeled lying down), then from the front.
 const VIEWS: [[DVec3; 3]; 6] = [
     [DVec3::X, DVec3::Y, DVec3::Z],
     [DVec3::X, DVec3::Z, DVec3::NEG_Y],
@@ -481,7 +481,7 @@ fn best_view(triangles: &[[DVec3; 3]], pixels: usize) -> Option<Heights> {
 }
 
 /// The highest of `triangles`, seen along `view` (right, up, towards the viewer), over
-/// each pixel's centre; and how many pixels a model unit is.
+/// each pixel's center; and how many pixels a model unit is.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -541,7 +541,7 @@ fn from_triangles(
     Some((Heights(heights, pixels), scale))
 }
 
-/// A clipart component's heights, each pixel taking the cell under its centre.
+/// A clipart component's heights, each pixel taking the cell under its center.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -581,7 +581,7 @@ fn from_component(k: &Component, pixels: usize) -> Heights {
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "colour channels are clamped to 0..=255"
+    reason = "color channels are clamped to 0..=255"
 )]
 fn shade(heights: &Heights) -> Option<RgbaImage> {
     let &Heights(ref z, pixels) = heights;

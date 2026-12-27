@@ -365,7 +365,7 @@ fn the_checks_compare_a_worked_out_feed_with_what_picking_the_bit_gives() {
         manufacturer: "Acme".into(),
         ..bit()
     };
-    // my copy, with the chip load the help asks for: its feeds differ from the catalogue's
+    // my copy, with the chip load the help asks for: its feeds differ from the catalog's
     let mine = Tool {
         group: String::new(),
         chip_target: 0.08,

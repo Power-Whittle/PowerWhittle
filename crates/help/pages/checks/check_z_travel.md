@@ -19,7 +19,7 @@ on the way up, or cannot reach the depth on the way down.
 
 ## How to fix it
 
-- Lower the **Clearance (Z1)** in Job Setup: a few millimetres above clamps is plenty.
+- Lower the **Clearance (Z1)** in Job Setup: a few millimeters above clamps is plenty.
 - Cut less deep, or set the bit to stick out further.
 - If it says *not checked*, give the machine its Z travel in Machine Configuration.
 

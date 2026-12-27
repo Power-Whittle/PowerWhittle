@@ -894,7 +894,7 @@ fn draw_text_lists_words_spelt_wrong_with_suggestions_and_keeps_added_words() {
     h.frame(vec![]);
     h.frame(vec![]);
     assert!(h.text_at("Spelling").is_some(), "the spelling section");
-    assert!(h.text_at("Woood").is_some(), "the word spelt wrong");
+    assert!(h.text_at("Woood").is_some(), "the word spelled wrong");
     assert!(h.text_at("Wood").is_some(), "its suggestion");
     h.fix_spelling("Woood", "Wood");
     assert_eq!(h.form_value("text"), "Wood sign Zed");

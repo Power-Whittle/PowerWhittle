@@ -45,8 +45,8 @@ status bar says so, and you press **Save** again once it finishes.
 ## Rotary toolpaths
 
 Saving makes each toolpath's file a little smaller by leaving out points that lie on a
-straight line between their neighbours. A [4-Axis Rotary Machining](help:rotary_machining_toolpath)
-toolpath that holds the bit to one side of the turning axis (**Off centre**, **Indexed** and
+straight line between their neighbors. A [4-Axis Rotary Machining](help:rotary_machining_toolpath)
+toolpath that holds the bit to one side of the turning axis (**Off center**, **Indexed** and
 **Sides, then details**) keeps a place across the axis for every point, so it is saved with
 every point it has. Its file is bigger, and it is exactly what the turning preview plays.
 

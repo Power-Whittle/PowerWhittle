@@ -47,12 +47,12 @@ can't be worked out, and **Apply** says so, as it does for a name that isn't a v
 
 A job saved before these names were kept opens with any such variable renamed: a variable
 `T` becomes `T_1`, in every formula that uses it, and the status bar says so. Formulas that
-used the old **I** and **M** letters to convert inches and millimetres are rewritten with
-units (`2*M` in a millimetre job becomes `2"`), so every one still comes to the same number.
+used the old **I** and **M** letters to convert inches and millimeters are rewritten with
+units (`2*M` in a millimeter job becomes `2"`), so every one still comes to the same number.
 
 ## The Material rows
 
-The top of the list, in grey, shows the names every formula already has: the material's
+The top of the list, in gray, shows the names every formula already has: the material's
 **thickness**, **width** and **height**, and **pi** (π). Each shows what it comes to now, in
 the job's units, and its short letters: `T` or `Z` for thickness, `W` or `X` for width, `H` or
 `Y` for height, and `P` for pi. So `Z - 2` is the same as `thickness - 2`. The same names

@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-/// A line down the middle of a stroke: pixel centres (`x` across from the left, `y` down
+/// A line down the middle of a stroke: pixel centers (`x` across from the left, `y` down
 /// from the top, in pixels), and whether it closes on itself (an O, a ring).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
@@ -20,7 +20,7 @@ pub struct Line {
 #[must_use]
 #[expect(clippy::cast_precision_loss, reason = "pixel counts")]
 pub fn lines(w: usize, h: usize, on: impl Fn(usize) -> bool, shortest: f64) -> Vec<Line> {
-    // a border of blank pixels round the picture, so no neighbour is off it
+    // a border of blank pixels round the picture, so no neighbor is off it
     let (gw, gh) = (w + 2, h + 2);
     let mut ink = vec![false; gw * gh];
     let mut inked = 0usize;
@@ -72,7 +72,7 @@ fn thin(ink: &mut [bool], gw: usize, gh: usize) {
                     if !ink[i] {
                         continue;
                     }
-                    // the neighbours clockwise from above: P2 … P9
+                    // the neighbors clockwise from above: P2 … P9
                     let p = [
                         ink[i - gw],
                         ink[i - gw + 1],
@@ -180,7 +180,7 @@ impl Graph<'_> {
                 }
             }
         }
-        // rings: every pixel of them has two neighbours
+        // rings: every pixel of them has two neighbors
         for &i in &pixels {
             if node(i) || walked.contains(&(i, around[&i][0])) {
                 continue;

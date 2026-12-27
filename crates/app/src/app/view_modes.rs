@@ -106,7 +106,7 @@ impl CutCraftApp {
     }
 
     /// Whether the open form is a profile toolpath placing its tabs by clicking.
-    /// Trace Bitmap's form is open: the 2D view picks its area and colours.
+    /// Trace Bitmap's form is open: the 2D view picks its area and colors.
     pub(super) fn tracing(&self) -> bool {
         self.form.as_ref().is_some_and(|f| f.id == "trace_bitmap")
     }
@@ -114,7 +114,7 @@ impl CutCraftApp {
     /// Trace Bitmap's area: only it is traced (`None`: the whole picture).
     pub(super) fn set_trace_area(&mut self, area: Option<Rect>) {
         if let Some(form) = self.form.as_mut() {
-            form.params["area"] = serde_json::to_value(area).expect("a box serialises");
+            form.params["area"] = serde_json::to_value(area).expect("a box serializes");
             if area.is_none() {
                 form.params.as_object_mut().map(|m| m.remove("area"));
             }
@@ -122,7 +122,7 @@ impl CutCraftApp {
     }
 
     /// A click with Trace Bitmap open: with an area picked, the whole picture again; else, in
-    /// colour mode, the colour under the click is picked to trace or let go.
+    /// color mode, the color under the click is picked to trace or let go.
     pub(super) fn trace_click(&mut self, at: Point) {
         let Some(form) = self.form.as_ref() else {
             return;
@@ -316,7 +316,7 @@ impl CutCraftApp {
         let Some(params) = self.fillet_params(at, reach) else {
             return;
         };
-        let params = serde_json::to_value(params).expect("fillet settings serialise");
+        let params = serde_json::to_value(params).expect("fillet settings serialize");
         if let Err(e) = self.apply("create_fillets", &params) {
             self.status.set_message(&e);
         }
@@ -391,7 +391,7 @@ impl CutCraftApp {
         let Some(params) = self.join_ends_params(at, reach) else {
             return;
         };
-        let params = serde_json::to_value(params).expect("join settings serialise");
+        let params = serde_json::to_value(params).expect("join settings serialize");
         match self.apply("join_open_ends", &params) {
             Ok(()) => self.join_ends_forget(),
             Err(e) => self.status.set_message(&e),

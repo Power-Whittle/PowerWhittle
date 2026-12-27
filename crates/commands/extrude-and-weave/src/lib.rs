@@ -522,7 +522,7 @@ fn weaves(rails: &[Rail], p: &Params) -> Vec<Vec<(f64, f64)>> {
         for (b, rb) in rails.iter().enumerate().skip(a) {
             for (i, sa) in ra.pts.windows(2).enumerate() {
                 for (j, sb) in rb.pts.windows(2).enumerate() {
-                    // a rail's neighbouring spans meet but do not cross
+                    // a rail's neighboring spans meet but do not cross
                     if a == b && (j <= i + 1 || (ra.closed && i == 0 && j + 2 == ra.pts.len())) {
                         continue;
                     }

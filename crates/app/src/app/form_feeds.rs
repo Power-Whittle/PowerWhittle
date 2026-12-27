@@ -360,7 +360,7 @@ impl CutCraftApp {
             for layer in self.doc.layers_cut_from(vectors.iter().copied(), name) {
                 let mut params = cmd_layer_properties::Params::from(layer.clone());
                 material.clone_into(&mut params.material);
-                let params = serde_json::to_value(params).expect("layer settings serialise");
+                let params = serde_json::to_value(params).expect("layer settings serialize");
                 steps.push(("layer_properties", params));
             }
         }

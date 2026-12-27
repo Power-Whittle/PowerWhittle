@@ -46,7 +46,7 @@ impl Turn {
         self.is_none()
     }
 
-    /// A quarter turn more clockwise (`by` 1) or anticlockwise (`by` 3).
+    /// A quarter turn more clockwise (`by` 1) or counterclockwise (`by` 3).
     #[must_use]
     pub fn turned(self, by: u8) -> Self {
         Self {

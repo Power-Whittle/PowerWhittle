@@ -25,7 +25,7 @@ The status bar says where the backup was saved.
 
 | Part | What it holds |
 |---|---|
-| Settings and window layout | Everything in **Edit ▸ Options**, the layout, your favourite tools and Job Defaults |
+| Settings and window layout | Everything in **Edit ▸ Options**, the layout, your favorite tools and Job Defaults |
 | Machines and post processors | Your machines from **Machine Configuration**, and the post processors you added |
 | Bit Library | Your bits, their groups and their cutting data |
 | Materials Library | The materials and their settings |

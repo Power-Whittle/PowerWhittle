@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-/// How long files learnt are kept unsaved, so fingerprinting a whole folder doesn't write
+/// How long files learned are kept unsaved, so fingerprinting a whole folder doesn't write
 /// the index after every file.
 const SAVE_EVERY: Duration = Duration::from_secs(5);
 
@@ -131,7 +131,7 @@ pub struct Index {
     /// Files that couldn't be fingerprinted, and what they looked like: not tried again
     /// until they change.
     unreadable: HashMap<PathBuf, Seen>,
-    /// Since when something learnt hasn't been saved.
+    /// Since when something learned hasn't been saved.
     unsaved: Option<Instant>,
     /// The library folders last read in full (as kept), where a file not found is missing.
     reached: Vec<PathBuf>,
@@ -354,7 +354,7 @@ impl Index {
         }
     }
 
-    /// Saves what was learnt, once it has waited [`SAVE_EVERY`] (or `now`).
+    /// Saves what was learned, once it has waited [`SAVE_EVERY`] (or `now`).
     pub fn save_learnt(&mut self, now: bool) -> Result<(), String> {
         match self.unsaved {
             Some(since) if now || since.elapsed() >= SAVE_EVERY => self.save(),

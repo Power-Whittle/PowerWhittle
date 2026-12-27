@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: import_component_3d_model, slice, orientate_3d_model
 ---
 

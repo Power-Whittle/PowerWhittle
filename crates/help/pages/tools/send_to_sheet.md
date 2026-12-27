@@ -19,5 +19,5 @@ this sheet; copying leaves them here too.
 
 ## Good to know
 
-- Both are greyed out on the active sheet, or with nothing selected.
+- Both are grayed out on the active sheet, or with nothing selected.
 - See [Add New Sheet](help:add_sheet).

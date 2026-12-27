@@ -237,7 +237,7 @@ fn staying_down_crosses_air_at_a_fast_feed_and_slows_before_material() {
 #[test]
 fn a_short_hop_is_not_worth_lifting_over() {
     // two pockets 4 mm deep side by side, the second's 2 mm pass over the first's floor for
-    // only a few millimetres
+    // only a few millimeters
     let first = toolpath(
         "First",
         vec![

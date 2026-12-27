@@ -13,6 +13,6 @@ see-also: quick_trace, import_vectors_bitmap, fit_curves_to_vectors
 
    ![Step 2](pictures/trace_bitmap/step-2.png)
 
-3. Choose black and white or colour, and how many colours. The preview shows the shapes; press **Apply** to keep them.
+3. Choose black and white or color, and how many colors. The preview shows the shapes; press **Apply** to keep them.
 
    ![Step 3](pictures/trace_bitmap/step-3.png)

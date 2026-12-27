@@ -73,7 +73,7 @@ impl Default for Display {
             open_ends: false,
             construction: true,
             animate_preview: true,
-            // the theme's warning colour, as the line previews are
+            // the theme's warning color, as the line previews are
             solid_colour: {
                 let c = eframe::egui::Visuals::light().warn_fg_color;
                 [c.r(), c.g(), c.b()]

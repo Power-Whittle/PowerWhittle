@@ -535,7 +535,7 @@ mod tests {
 
     powerwhittle_core::contract_tests!(DragKnifeToolpath);
 
-    /// A 3 mm cut (all of a 3 mm spring travel), swivelling 0.5 mm down.
+    /// A 3 mm cut (all of a 3 mm spring travel), swiveling 0.5 mm down.
     fn deep() -> Params {
         Params {
             spring_travel: 3.0,
@@ -644,7 +644,7 @@ mod tests {
 
     #[test]
     fn each_pass_swivels_no_deeper_than_it_cuts() {
-        // 2 mm travel at 50%: 1 mm deep in five passes of 0.2 mm; swivelling at 12.5%
+        // 2 mm travel at 50%: 1 mm deep in five passes of 0.2 mm; swiveling at 12.5%
         let p = Params {
             passes: 5,
             ..Params::default()

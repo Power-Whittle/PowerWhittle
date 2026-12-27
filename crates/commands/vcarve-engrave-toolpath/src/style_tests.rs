@@ -127,7 +127,7 @@ fn staying_down_cuts_one_ring_on_the_way_down_and_the_centre_lines_once() {
     for q in &cut[..last] {
         assert!(
             q.z < level + 0.3,
-            "{q}: the first pass carves no centre lines"
+            "{q}: the first pass carves no center lines"
         );
     }
     // each point of the star carved once, in the last pass, out and back
@@ -149,7 +149,7 @@ fn staying_down_makes_far_fewer_moves_than_light_passes() {
         "stay down {down}, light passes {light}"
     );
     assert!(lift < down, "lift {lift}, stay down {down}");
-    // a star is about ten straight stretches and the curves where they meet: the centre
+    // a star is about ten straight stretches and the curves where they meet: the center
     // lines' small wobble is not followed point by point
     assert!(down < 140, "{down} cuts");
 }
@@ -219,7 +219,7 @@ fn lifting_cuts_each_stretch_once_from_the_end_asked_for() {
 }
 
 /// How deep the cone of `toolpath`'s bit (90°) has cut at `at`: the lowest its sides come over
-/// it, from every cut and entry, followed every twentieth of a millimetre.
+/// it, from every cut and entry, followed every twentieth of a millimeter.
 fn carved_at(toolpath: &Toolpath, at: Point) -> f64 {
     let spread = (toolpath.tool.angle.to_radians() / 2.0).tan();
     let mut lowest = 0.0_f64;

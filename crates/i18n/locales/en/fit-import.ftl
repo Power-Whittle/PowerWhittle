@@ -33,7 +33,7 @@ fit-import-way-morph = Morph to shape
 # Which side of an open line the drawing sits on.
 fit-import-side-above = Above the line
     .tooltip = The drawing stands on the line, as lettering stands on a ruled line. On an arch it sits on the outside of the curve
-fit-import-side-on = Centred on the line
+fit-import-side-on = Centered on the line
     .tooltip = The line runs through the middle of the drawing
 fit-import-side-below = Below the line
     .tooltip = The drawing hangs from the line. On an arch it sits on the inside of the curve

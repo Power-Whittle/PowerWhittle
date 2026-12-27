@@ -112,13 +112,13 @@ pub(super) fn reset_rotation(params: &mut Value) {
     }
 }
 
-/// Whether Import 3D Model's model has been moved from where it first came in: centred on
+/// Whether Import 3D Model's model has been moved from where it first came in: centered on
 /// the material (or on a rotary job's axis), sitting on the zero plane.
 pub(super) fn moved(params: &Value) -> bool {
     let placing = &params["placing"];
     let off = |v: &Value| v.as_f64().is_some_and(|a| a != 0.0);
     let at = |k: &str, want: f64| placing["align"][k].as_f64() == Some(want);
-    // centred until shown, then kept as the middle of the material, on the zero plane
+    // centered until shown, then kept as the middle of the material, on the zero plane
     let height = &placing["align"]["height"];
     let low = height.is_null() || at("height", 0.0);
     let home = (placing["center"] == true && low)
@@ -126,7 +126,7 @@ pub(super) fn moved(params: &Value) -> bool {
     !home || off(&params["axis"]["across"]) || off(&params["axis"]["up"])
 }
 
-/// Import 3D Model's model put back where it first came in: centred on the material, its
+/// Import 3D Model's model put back where it first came in: centered on the material, its
 /// bottom on the zero plane, and on a rotary job's axis.
 pub(super) fn reset_position(params: &mut Value) {
     let placing = &mut params["placing"];
@@ -140,7 +140,7 @@ pub(super) fn reset_position(params: &mut Value) {
 /// The foot of Import 3D Model's Interactive Rotation section (Reset rotation) and of its
 /// position sections (Reset position): back to how the file has it, or where it first came
 /// in, before it is imported, with no Undo needed (Undo only takes back what was imported).
-/// Each is greyed while there is nothing to put back. Whether the settings changed.
+/// Each is grayed while there is nothing to put back. Whether the settings changed.
 pub(super) fn reset_end(ui: &mut egui::Ui, section: &str, params: &mut Value) -> bool {
     if params.get("turn").is_none() || params.get("placing").is_none() {
         return false;
@@ -348,8 +348,8 @@ mod tests {
     #[test]
     fn reset_position_puts_the_model_back_centred_on_the_zero_plane_and_on_the_axis() {
         let mut p = opened();
-        assert!(!moved(&p), "a new import is centred");
-        // shown as the app shows a centred model: kept in the middle, on the plane
+        assert!(!moved(&p), "a new import is centered");
+        // shown as the app shows a centered model: kept in the middle, on the plane
         p["placing"]["center"] = false.into();
         p["placing"]["align"] = serde_json::json!({ "across": 0.5, "up": 0.5, "height": 0.0 });
         assert!(!moved(&p), "still where it came in");
@@ -359,10 +359,10 @@ mod tests {
         reset_position(&mut p);
         assert!(!moved(&p), "{p}");
         assert_eq!(p["placing"]["depth_below_top"], 0.0);
-        // lifted by Align in Material's height before the centring is shown
+        // lifted by Align in Material's height before the centering is shown
         p["placing"]["align"]["height"] = 1.0.into();
         p["placing"]["depth_below_top"] = 20.0.into();
-        assert!(moved(&p), "lifted, still centred across");
+        assert!(moved(&p), "lifted, still centered across");
         reset_position(&mut p);
         p["axis"]["up"] = 4.0.into();
         assert!(moved(&p), "off a rotary job's axis");

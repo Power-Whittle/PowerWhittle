@@ -21,14 +21,14 @@ part-way through a job.
 
 ## Setting it
 
-![Machine Configuration on standard GRBL: the Fourth axis choice is greyed out, with Why greyed out? beside it](pictures/concepts/rotary_firmware.png)
+![Machine Configuration on standard GRBL: the Fourth axis choice is grayed out, with Why grayed out? beside it](pictures/concepts/rotary_firmware.png)
 
 1. Open **Machine ▸ Machine Configuration** and pick your machine.
 2. Choose its **Firmware**. Until you choose, PowerWhittle reads it from the **Controller** box
    (for example "grblHAL" or "FluidNC"). If that names none, it takes **standard GRBL**,
    which has no A axis.
 3. Set **Fourth axis** to **Rotary (A)** (or **Knife (C)**, below). On standard GRBL both are
-   greyed out: standard GRBL supports only 3 axes (X, Y and Z). Press **Why greyed out?** beside
+   grayed out: standard GRBL supports only 3 axes (X, Y and Z). Press **Why grayed out?** beside
    the choice to see why, with a link to the Firmware choice. For a 4th axis, use custom
    firmware or your controller's own firmware, and choose it under **Firmware**.
 4. Press **Apply**.
@@ -41,25 +41,25 @@ Choose posts in [Post-Processor Management](help:post_processor_management), and
 rotary job in [Job Setup](help:job_setup), then finish a model all the way round with
 [4-Axis Rotary Machining](help:rotary_machining_toolpath).
 
-## Finding the centre line
+## Finding the center line
 
 Once **Rotary (A)** is picked, Machine Configuration shows **Rotary (4th axis)**. Set it once:
 
-![Rotary (4th axis) in Machine Configuration, before the centre line is found](pictures/concepts/rotary_axis_settings.png)
+![Rotary (4th axis) in Machine Configuration, before the center line is found](pictures/concepts/rotary_axis_settings.png)
 
 1. **Lies along**: X if the rotary runs left to right on your bed (most kits), Y if front to
    back.
 2. Put a straight, round pin (a drill rod or a dowel) in the chuck.
 3. Jog the bit (or a probe) to touch one side of the pin, and note the reading across the bed
    (Y for a rotary along X). Touch the other side and note that reading too.
-4. Halfway between the two is the centre line. Jog there and set work zero across the bed
-   (Y0) there. Then **Centre line Y** is 0. If you zero somewhere else, type the distance from
-   your zero to the centre line instead.
+4. Halfway between the two is the center line. Jog there and set work zero across the bed
+   (Y0) there. Then **Center line Y** is 0. If you zero somewhere else, type the distance from
+   your zero to the center line instead.
 5. For Z, zero where Job Setup says: on the axis (touch the top of the pin, then go down by
    half its diameter) or on the top of the cylinder. Nothing to type here: the job knows which.
-6. Tick **Centre line found**.
+6. Tick **Center line found**.
 7. Jog A by +10° and watch which way the chuck turns, seen from the chuck end. Set **+A turns**
-   to match. [Off centre and Indexed](help:rotary_machining_toolpath) toolpaths hold the bit
+   to match. [Off center and Indexed](help:rotary_machining_toolpath) toolpaths hold the bit
    to one side of the axis, and this says which side.
 8. Set **A top speed** from the controller's settings, and how far the **Chuck** and
    **Tailstock** reach along the axis.
@@ -119,10 +119,10 @@ check warns when the material won't clear the spoilboard or the bit, when a tool
 with the bit too low to clear a board's edges, and when a toolpath lifts higher than Z can go.
 Set the material's shape in [Job Setup](help:job_setup).
 
-The [Rotary set up](help:check_rotary_setup) check before cutting asks until **Centre line
+The [Rotary set up](help:check_rotary_setup) check before cutting asks until **Center line
 found** is ticked.
 
-If you change the firmware back to standard GRBL, the 4th axis is greyed out and a red warning
+If you change the firmware back to standard GRBL, the 4th axis is grayed out and a red warning
 says why, with a link to the Firmware choice. [Save Toolpaths](help:save_toolpaths) won't save
 a rotary job for that machine.
 
@@ -140,7 +140,7 @@ along the cut. Set it up once:
 2. **Knife axis (C)** opens below. Send the machine to C0 (`G0 C0`), look down on the knife from
    above and click the arrow the blade's cutting edge points along. For a blade set at an angle,
    type the degrees instead: 0 is +X (right), 90 is +Y (back).
-3. Lift the knife clear, send `G0 C90` and watch which way it turns. Choose **Anticlockwise** or
+3. Lift the knife clear, send `G0 C90` and watch which way it turns. Choose **Counterclockwise** or
    **Clockwise** to match.
 4. **Unwind after**: leave it off if the knife turns freely for ever (on a slip ring). If a
    cable to the knife would wind up, tick it and give the whole turns it may make one way: once C

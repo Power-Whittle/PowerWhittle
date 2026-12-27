@@ -1,5 +1,5 @@
 //! My Folders: the Library's own folders, to sort files into without moving them on disk. A
-//! file is put in one as a hidden tag on its record (as a favourite is), so it is kept by the
+//! file is put in one as a hidden tag on its record (as a favorite is), so it is kept by the
 //! file's contents in the sidecar, follows the file when renamed, and is shared between
 //! computers like its tags; one file can be in several. A folder made and not filled yet is
 //! remembered on this computer until something is put in it.

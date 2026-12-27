@@ -46,7 +46,7 @@ pub fn mesh(shape: &Shape, cut: Cut, step: f64) -> Vec<[DVec3; 3]> {
             if samples.iter().all(|s| s.inside <= 0.0) {
                 continue;
             }
-            // the square cut to the outline, anticlockwise from above
+            // the square cut to the outline, counterclockwise from above
             let mut polygon: Vec<(f64, f64, f64)> = Vec::with_capacity(6);
             for k in 0..4 {
                 let (a, b) = (samples[k], samples[(k + 1) % 4]);

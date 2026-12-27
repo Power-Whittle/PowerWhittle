@@ -88,7 +88,7 @@ fn loops_on_raster_rows_never_cut_straight_across_uncut_stock() {
 
 #[test]
 fn loops_on_raster_rows_turn_the_climb_way() {
-    // anticlockwise loops are climb with the spindle turning clockwise
+    // counterclockwise loops are climb with the spindle turning clockwise
     let at = cuts_at(&raster_loops(30.0, 0.0), -3.0);
     let bending: f64 = at
         .windows(3)

@@ -93,7 +93,7 @@ pub fn problems_by_check(doc: &Document, toolpath: &Toolpath, left: f64) -> Vec<
 /// Made by Array Copy Toolpath.
 const ARRAY_COPY: &str = "array_copy_toolpath";
 
-/// How far past the material's edge the centre of a cut may go: a part cut out right at
+/// How far past the material's edge the center of a cut may go: a part cut out right at
 /// the edge has its profile a tool radius outside it.
 pub fn edge_allowance(toolpath: &Toolpath) -> f64 {
     toolpath.tool.diameter.max(0.0) / 2.0 + 0.1
@@ -128,7 +128,7 @@ pub fn past_material(doc: &Document, toolpath: &Toolpath) -> Option<String> {
 }
 
 /// Where `toolpath` went down another way than its entry asked, there being no room: the
-/// straight plunges first (hard on the bit, and a bit that cannot cut at its centre cannot
+/// straight plunges first (hard on the bit, and a bit that cannot cut at its center cannot
 /// do them), then the rest, each with where.
 fn fell_back(toolpath: &Toolpath, units: crate::document::Units) -> Vec<String> {
     use crate::entry::EntryMode;
@@ -181,7 +181,7 @@ fn fell_back(toolpath: &Toolpath, units: crate::document::Units) -> Vec<String> 
         found.push(format!(
             "{name} goes straight down into the material in {} {} ({}), there being no room \
              there for its {wanted} or a zig-zag. That is hard on the bit, and a bit that \
-             does not cut at its centre cannot do it: use a smaller bit, or check the shape \
+             does not cut at its center cannot do it: use a smaller bit, or check the shape \
              is meant to be that small",
             plunged.len(),
             if plunged.len() == 1 {

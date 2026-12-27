@@ -1,5 +1,5 @@
-//! Import vectors from SVG: every subpath becomes a vector, in millimetres, y up, on the
-//! layer it was on in the program that made it, with that layer's name and colour. An SVG
+//! Import vectors from SVG: every subpath becomes a vector, in millimeters, y up, on the
+//! layer it was on in the program that made it, with that layer's name and color. An SVG
 //! sized in pixels (or not sized) is read at 96 pixels per inch, and a note says the size it
 //! came in at, since programs that use 72 per inch make it come in 25% small.
 
@@ -37,7 +37,7 @@ impl Importer for ImportSvg {
         let mut ids = vec![];
         // each vector with the index of its layer in `found`, if it is on one
         let mut placed: Vec<(Path, Option<usize>)> = vec![];
-        // per layer, how many of its paths are drawn in each colour
+        // per layer, how many of its paths are drawn in each color
         let mut colours: Vec<BTreeMap<[u8; 3], usize>> = vec![BTreeMap::new(); found.len()];
         for node in tree.root.descendants() {
             let NodeKind::Path(ref path) = *node.borrow() else {
@@ -277,7 +277,7 @@ fn shown_tag(tag: &str) -> String {
     shown
 }
 
-/// The colour a path is drawn in: its stroke's, else its fill's, if a plain colour.
+/// The color a path is drawn in: its stroke's, else its fill's, if a plain color.
 fn drawn_in(path: &usvg::Path) -> Option<[u8; 3]> {
     let paint = path
         .stroke
@@ -290,8 +290,8 @@ fn drawn_in(path: &usvg::Path) -> Option<[u8; 3]> {
     }
 }
 
-/// A layer's colour: the one most of its paths are drawn in (on a tie, the lowest). Black
-/// and white draw in the usual vector colour, so they show on a light and a dark screen.
+/// A layer's color: the one most of its paths are drawn in (on a tie, the lowest). Black
+/// and white draw in the usual vector color, so they show on a light and a dark screen.
 fn most_used(counted: &BTreeMap<[u8; 3], usize>) -> Option<[u8; 3]> {
     let most = counted.values().copied().max()?;
     counted

@@ -15,7 +15,7 @@ pub struct Grid {
 }
 
 /// The outlines of the cells `inside` says are filled, along the cell edges: closed loops,
-/// each region's outside anticlockwise and its holes clockwise. Cells touching only at a
+/// each region's outside counterclockwise and its holes clockwise. Cells touching only at a
 /// corner are separate regions.
 #[expect(
     clippy::cast_possible_wrap,
@@ -102,7 +102,7 @@ fn corners_only(ring: &[(i64, i64)]) -> Vec<(i64, i64)> {
         .collect()
 }
 
-/// Twice the signed area of a closed ring: positive anticlockwise.
+/// Twice the signed area of a closed ring: positive counterclockwise.
 pub fn ring_area(ring: &[Point]) -> f64 {
     crate::geometry::winding(ring) / 2.0
 }
@@ -191,7 +191,7 @@ pub fn fit(points: &[Point], closed: bool, fit: Fit, tolerance: f64, corner: f64
         return Path::polyline(&simple, true);
     }
     // corners, judged over a few tolerances either side so pixel steps are not corners,
-    // split the ring into runs; each corner is the sharpest point of its neighbourhood
+    // split the ring into runs; each corner is the sharpest point of its neighborhood
     let n = ring.len();
     let turn = |i: usize| {
         let ahead = direction_closed(ring, i, 1, tolerance);

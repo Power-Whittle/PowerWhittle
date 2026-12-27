@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 
 /// Every schema a form is made from, each with what it is, for the file's comments.
 fn schemas() -> Vec<(String, Value)> {
-    let as_value = |s: schemars::Schema| serde_json::to_value(s).expect("a schema serialises");
+    let as_value = |s: schemars::Schema| serde_json::to_value(s).expect("a schema serializes");
     let mut all = vec![
         (
             "Edit ▸ Options".to_owned(),

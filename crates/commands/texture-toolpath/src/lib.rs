@@ -56,7 +56,7 @@ pub struct Params {
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
     #[schemars(extend("x-group" = "Texture"))]
     pub stepover: f64,
-    /// Direction of the rows, anticlockwise from the X axis
+    /// Direction of the rows, counterclockwise from the X axis
     #[schemars(extend("x-unit" = "°"))]
     #[schemars(extend("x-group" = "Texture"))]
     pub angle: f64,
@@ -194,7 +194,7 @@ impl Params {
     #[must_use]
     pub fn to_vtexture(&self) -> String {
         // ponytail: Type 1, Units 1 and the second numbers of Stepover and Angle as in every
-        // file seen (all in millimetres); what else they can hold is unknown (re/SPEC.md)
+        // file seen (all in millimeters); what else they can hold is unknown (re/SPEC.md)
         format!(
             "{TEXTURE_HEADER}\r\nVersion: 1\r\nType: 1\r\nUnits: 1\r\nToolRadius: {:.5}\r\n\
              Length: {:.5} {:.0}\r\nDepth: {:.5} {:.0}\r\nStepover: {:.5} 0\r\n\

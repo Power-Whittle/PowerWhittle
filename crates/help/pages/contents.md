@@ -11,7 +11,7 @@ a CNC machine cuts them with.
 ## Everyday basics
 
 - [Your first job](help:getting_started): the sample project, Design then Toolpaths, a
-  first sign step by step, millimetres or inches, and undo.
+  first sign step by step, millimeters or inches, and undo.
 - [Design](help:design): where you draw and edit vectors, then model in 3D (the Design and
   Model tabs in the Ribbon).
 - [Toolpaths](help:toolpaths): where you turn vectors into toolpaths, preview them and save
@@ -28,7 +28,7 @@ a CNC machine cuts them with.
 - [Window layouts](help:interface_layout): [Ribbon](help:layout_ribbon),
   [Rail](help:layout_rail), [Canvas](help:layout_canvas) or [Classic](help:layout_classic),
   and how to switch.
-- [Favourites](help:favourites): the tools you use most, kept at hand.
+- [Favorites](help:favourites): the tools you use most, kept at hand.
 - [Toolbars of your own](help:toolbars): your own named toolbars of tools and groups,
   in every layout or floating over the drawing.
 - [Saving and opening jobs](help:saving_jobs): Increment and Save, the recovery copy, and
@@ -89,7 +89,7 @@ Some tools open in a window of their own: Did You Know?, Options, the Bit Librar
 Machine Configuration, View G-code, Report a Bug and others. Each one stays in front of
 PowerWhittle's main window until you close it, so clicking the main window never hides it.
 You can still use the main window while it is open. It does not cover other programs,
-and it is minimised along with PowerWhittle.
+and it is minimized along with PowerWhittle.
 
 A file or folder window opened from one of these windows (Save, Open, Browse...) belongs
 to that window and opens in front of it.

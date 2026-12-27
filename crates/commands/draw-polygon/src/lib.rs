@@ -16,7 +16,7 @@ pub struct DrawPolygon;
 pub struct Params {
     #[schemars(title = "Center Point", extend("x-icon" = "drawing_forms/polygon_center.png"))]
     pub center: Xy,
-    /// Centre to vertex
+    /// Center to vertex
     #[schemars(extend("x-unit" = "mm", "x-icon" = "drawing_forms/polygon_radius.png"), range(min = 0))]
     pub radius: f64,
     /// How many straight sides it has: 3 for a triangle, 6 for a hexagon
@@ -102,7 +102,7 @@ fn mean(points: &[Point]) -> Point {
     sum / n
 }
 
-/// The turn, degrees counter-clockwise from straight up, of a corner `at` from the centre:
+/// The turn, degrees counter-clockwise from straight up, of a corner `at` from the center:
 /// to the millionth of a degree, so a polygon turned by 45° reads back as 45, not 44.999….
 fn turn_of(at: DVec2) -> f64 {
     let turn = at.y.atan2(at.x).to_degrees() - 90.0;

@@ -1,4 +1,4 @@
-//! The Staunton chess set content pack: a full set modelled from scratch on the classic
+//! The Staunton chess set content pack: a full set modeled from scratch on the classic
 //! 1849 Staunton pattern (long out of copyright) and given away under CC0, so anyone may
 //! carve and sell it.
 //!
@@ -37,7 +37,7 @@ fn model(piece: Piece, cut: Cut) -> File {
             format!("{name} (half)"),
             format!(
                 "Half a {h:.0} mm {lower}, lying flat. Cut two from {thick:.0} mm (3/4″) wood \
-                 and glue them face to face; {count} make one colour's {lower}s.",
+                 and glue them face to face; {count} make one color's {lower}s.",
                 lower = name.to_lowercase(),
                 thick = r.max(19.0),
                 count = 2 * piece.count(),

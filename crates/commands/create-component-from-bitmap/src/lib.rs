@@ -112,7 +112,7 @@ mod tests {
             rows: 1,
             grey: vec![128, 128],
             rect: Rect::new(Point::ZERO, Point::new(20.0, 10.0)),
-            // two 16-bit levels apart, one grey level on screen
+            // two 16-bit levels apart, one gray level on screen
             depth: vec![0.5, 0.5 + 1.0 / 65_535.0],
             rgb: Vec::new(),
         });

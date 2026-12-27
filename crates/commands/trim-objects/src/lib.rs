@@ -270,7 +270,7 @@ mod tests {
         assert!(err.contains("Set Clear to Inside boundary"), "{err}");
     }
 
-    /// The reported drawing: a rectangle with a circle centred on each edge's midpoint, the
+    /// The reported drawing: a rectangle with a circle centered on each edge's midpoint, the
     /// rectangle picked last. The top and bottom circles start (at their right-hand point)
     /// exactly on the rectangle's edge, and the side circles pass through its corners.
     fn rectangle_with_edge_circles() -> Document {

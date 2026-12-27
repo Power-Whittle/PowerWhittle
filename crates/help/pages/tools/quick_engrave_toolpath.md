@@ -17,7 +17,7 @@ see-also: vcarve_engrave_toolpath, drag_knife_toolpath, draw_text
 
    ![Step 3](pictures/quick_engrave_toolpath/step-3.png)
 
-4. Set the **Depth**: a shallow mark, often half a millimetre.
+4. Set the **Depth**: a shallow mark, often half a millimeter.
 
    ![Step 4](pictures/quick_engrave_toolpath/step-4.png)
 

@@ -1,5 +1,5 @@
 //! Keyhole Toolpath: hanging slots on the back of a sign. A keyhole cutter plunges at the
-//! centre of each selected vector and runs along the slot. Single entry comes back and lifts out
+//! center of each selected vector and runs along the slot. Single entry comes back and lifts out
 //! where it went in; double entry lifts out at the far end, leaving a hole at both ends.
 
 use powerwhittle_core::document::Document;

@@ -77,7 +77,7 @@ fn the_3d_view_tells_how_to_draw_and_turn_while_a_drawing_tool_is_open() {
     h.frame(vec![]);
     let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
-        hint.starts_with("Draw Circle: drag from the centre"),
+        hint.starts_with("Draw Circle: drag from the center"),
         "{hint}"
     );
     assert!(hint.ends_with("right-drag turns the view"), "{hint}");
@@ -91,7 +91,7 @@ fn the_3d_views_transform_handles_move_scale_and_turn_the_selection() {
     let extent = |h: &Harness| h.doc().components[&EntityId(1)].extent();
     let before = extent(&h);
     let corner = Handle::Scale { x: 1, y: 1 };
-    // the middle moves: dragged onto the top-right corner handle, the component's centre
+    // the middle moves: dragged onto the top-right corner handle, the component's center
     // lands where that corner was
     h.drag(at(&h, Handle::Move), at(&h, corner));
     let moved = extent(&h);
@@ -128,7 +128,7 @@ fn the_3d_views_transform_handles_move_scale_and_turn_the_selection() {
     );
     assert!(
         (turned.center() - before.center()).length() < 0.5,
-        "about the centre"
+        "about the center"
     );
 }
 

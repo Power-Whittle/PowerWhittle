@@ -133,7 +133,7 @@ impl CutCraftApp {
     /// black edges scale) and a rotation arrow on a stem above the far edge. Dragged as the
     /// 2D view's are, with the same keys, and applied once the pointer is let go (one
     /// undo); while dragging, the box as it will be. Escape cancels a drag.
-    // ponytail: the manual's edit box for an exact value, and moving the rotation centre,
+    // ponytail: the manual's edit box for an exact value, and moving the rotation center,
     // are not offered; the Move, Scale and Rotate forms take exact values
     pub(super) fn transform_handles_3d(
         &mut self,
@@ -375,7 +375,7 @@ impl CutCraftApp {
     }
 
     /// The Settings handle's popup: the combine mode, Fade and Tilt with
-    /// their anchors' Set, Appearance and its colour, and Close; each change applied
+    /// their anchors' Set, Appearance and its color, and Close; each change applied
     /// through Component Properties as it is made, a dragged value as it goes (the drag
     /// one undo).
     pub(in super::super) fn settings_3d_window(&mut self, ctx: &egui::Context) {

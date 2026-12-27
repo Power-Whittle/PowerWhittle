@@ -124,7 +124,7 @@ pub struct Params {
     )]
     pub side: Side,
     /// Which way round closed shapes are cut: climb is clockwise round a part (and along a
-    /// closed shape's line), anticlockwise round a hole; an open line is cut the way it was
+    /// closed shape's line), counterclockwise round a hole; an open line is cut the way it was
     /// drawn
     #[serde(default)]
     #[schemars(skip)]
@@ -308,7 +308,7 @@ impl Command for ProfileToolpath {
         }
         let entry = entry_for(p, held, tab);
         let lines = ordered(cuts(&centre_line, &paths, p), &paths, p);
-        // a helix goes in the waste: inside a hole's centre line, or outside every part's
+        // a helix goes in the waste: inside a hole's center line, or outside every part's
         let parts: Vec<Vec<Point>> = lines
             .iter()
             .filter(|c| c.closed)
@@ -332,7 +332,7 @@ impl Command for ProfileToolpath {
             .enumerate()
             .flat_map(|(i, cut)| {
                 // leads come from the waste: outside a part's outline, inside a hole; an
-                // anticlockwise path has its outside on the right
+                // counterclockwise path has its outside on the right
                 let anticlockwise = cut.closed && winding(&cut.points) > 0.0;
                 let outside = if anticlockwise { -1.0 } else { 1.0 };
                 let side = if !cut.closed {
@@ -407,7 +407,7 @@ fn entry_for(p: &Params, depth: f64, tab: TabSettings) -> Entry {
     }
 }
 
-/// The trochoidal cut of `cut`: loops whose centres ride a loop's radius out into the waste
+/// The trochoidal cut of `cut`: loops whose centers ride a loop's radius out into the waste
 /// (on the line itself for On), so each loop just reaches the line, then the line straight.
 /// The loops cut every pass down to the tabs' tops and the line the rest, so the tabs are
 /// left; with no tabs the loops go all the way and the line is cut once at the bottom.
@@ -486,7 +486,7 @@ fn trochoidal(
     moves
 }
 
-/// One path the bit's centre follows.
+/// One path the bit's center follows.
 struct Cut {
     points: Vec<Point>,
     closed: bool,
@@ -496,7 +496,7 @@ struct Cut {
     owner: usize,
 }
 
-/// The centre line's paths, each turned to run the way `p.direction` cuts and knowing which
+/// The center line's paths, each turned to run the way `p.direction` cuts and knowing which
 /// side its waste is and which of the selected `vectors` it was made from.
 fn cuts(centre_line: &[Path], vectors: &[Path], p: &Params) -> Vec<Cut> {
     let vectors: Vec<Vec<Point>> = vectors
@@ -508,7 +508,7 @@ fn cuts(centre_line: &[Path], vectors: &[Path], p: &Params) -> Vec<Cut> {
         .map(|path| {
             let points = cut_points(path);
             let offset = path.closed && p.side != Side::On;
-            // an offset ring running anticlockwise is the outline of where the tool's centre
+            // an offset ring running counterclockwise is the outline of where the tool's center
             // goes, clockwise a hole in it: outside the vectors the waste is outside outlines
             // and inside holes, inside them the other way round
             let waste_inside = offset && (winding(&points) > 0.0) == (p.side == Side::Inside);

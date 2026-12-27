@@ -17,7 +17,7 @@ see-also: laser_cut_fill_toolpath, photo_vcarve_toolpath
 
    ![Step 3](pictures/laser_picture_toolpath/step-3.png)
 
-4. On the **Laser Picture** tab, tick **Dither image** for materials that only burn or don't (such as some plastics): the laser switches fully on and off in tiny dots to give the greys.
+4. On the **Laser Picture** tab, tick **Dither image** for materials that only burn or don't (such as some plastics): the laser switches fully on and off in tiny dots to give the grays.
 
    ![Step 4](pictures/laser_picture_toolpath/step-4.png)
 

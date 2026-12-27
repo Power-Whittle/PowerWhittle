@@ -1,6 +1,6 @@
 //! Merged Toolpath: the toolpaths shown in the toolpath list when Apply is pressed (tick the
 //! ones to merge there), all using one bit, made into one, with their cuts
-//! in whichever of the orders asked for leaves the least travelling between them, each
+//! in whichever of the orders asked for leaves the least traveling between them, each
 //! part's cuts together when asked; and Ungroup, which takes a merged toolpath apart again.
 
 use powerwhittle_core::document::{Document, EntityId};
@@ -154,7 +154,7 @@ fn cuts(t: &Toolpath) -> Vec<Cut> {
     out
 }
 
-/// Distance travelled between the cuts in this order, from the first.
+/// Distance traveled between the cuts in this order, from the first.
 fn travel(order: &[Cut]) -> f64 {
     order
         .windows(2)

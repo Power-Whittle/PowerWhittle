@@ -121,7 +121,7 @@ fn a_rotary_job_asks_for_the_rotarys_centre_line_and_its_direction() {
     };
     let said = rotary_findings(&limits, &doc);
     assert_eq!(said.len(), 2, "{said:?}");
-    assert!(said[0].contains("centre line is not set"), "{said:?}");
+    assert!(said[0].contains("center line is not set"), "{said:?}");
     assert!(
         said[1].contains("lies along Y") && said[1].contains("along X"),
         "{said:?}"
@@ -713,7 +713,7 @@ fn messages(found: &[Finding], severity: Severity) -> Vec<&str> {
 }
 
 /// A 3D finish's raster as a 1/64" tapered ball nose cuts it: rows `stepover` apart
-/// in steps of a fiftieth of a millimetre over a gently waving surface.
+/// in steps of a fiftieth of a millimeter over a gently waving surface.
 #[expect(clippy::cast_precision_loss, reason = "a row number")]
 fn fine_finish(rows: usize, stepover: f64) -> Toolpath {
     let mut finish = slot("3D Finishing", 0.0, 0.0, 0.0, 0.0);
@@ -744,7 +744,7 @@ fn fine_finish(rows: usize, stepover: f64) -> Toolpath {
 
 #[test]
 fn a_3d_finish_of_millions_of_tiny_steps_is_checked_in_moments() {
-    // Matthew's lock-up (v0.6.10): Analyse on a 3D finish of 12.7 million moves ran the
+    // Matthew's lock-up (v0.6.10): Analyze on a 3D finish of 12.7 million moves ran the
     // simulation a move at a time on one core, about a minute per million moves. A
     // million here took over a minute before; simplified to the simulation's cells and
     // measured a batch at a time across the cores, a few seconds at most.
@@ -1064,7 +1064,7 @@ fn a_tiled_job_fits_the_bed_when_each_tile_does() {
 fn a_cut_well_into_the_spoilboard_is_flagged() {
     let through = slot("Cut out", 50.0, 20.0, 180.0, 18.5);
     let found = check(&job(), &[&through], &Limits::default());
-    assert_eq!(found, vec![], "half a millimetre through is on purpose");
+    assert_eq!(found, vec![], "half a millimeter through is on purpose");
     let deep = slot("Cut out", 50.0, 20.0, 180.0, 21.0);
     let found = check(&job(), &[&deep], &Limits::default());
     assert!(
@@ -1139,7 +1139,7 @@ fn a_cut_deeper_into_the_spoilboard_than_the_machine_allows_is_refused() {
         .map(|f| f.severity)
         .collect::<Vec<_>>()
     };
-    // 1 mm allowed unless set: through by a millimetre is fine, past it refused
+    // 1 mm allowed unless set: through by a millimeter is fine, past it refused
     assert_eq!(spoilboard(19.0, &limits), []);
     assert_eq!(spoilboard(19.5, &limits), [Severity::Damage]);
     // 3 mm allowed: past 1 mm a warning to tick, past 3 mm refused

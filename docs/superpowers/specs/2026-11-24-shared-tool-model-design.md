@@ -20,11 +20,11 @@ Defined once, read by every layout:
   (`gui::DESIGN`, `gui::TOOLPATHS`), through `ToolModel::sections(kind)`.
 - **A tool's kind**: `kind_of(id)`. Gadgets and add-on tools count as Create/Edit and are
   always shown last.
-- **Favourites**: `favourites(kind)` and `every_favourite()`, in the order picked, leaving out
+- **Favorites**: `favourites(kind)` and `every_favourite()`, in the order picked, leaving out
   anything that is no longer a tool of that kind.
 - **Right-click menu**: `menu(id, place)`. Every layout puts Add to (or Remove from)
-  Favourites first. What follows depends on where the button is: a grid of icons can fold
-  tool groups, a tool among the favourites moves along them, and a row in a list has
+  Favorites first. What follows depends on where the button is: a grid of icons can fold
+  tool groups, a tool among the favorites moves along them, and a row in a list has
   nothing more.
 
 ## Templates and layouts
@@ -41,9 +41,9 @@ allows it. There are no layout files from themes or add-ons before 1.0.
 
 ## PR 1: the shared model (no visible change)
 
-Rail, Ribbon and Classic read groups, kinds, favourites, menus and use counts from
+Rail, Ribbon and Classic read groups, kinds, favorites, menus and use counts from
 `ToolModel`. The parallel code they had (`all_groups`, `page_of`, `favourite_tools`,
-`rail_menu`, `group_uses`, `holds_a_favourite`, the favourites filter in
+`rail_menu`, `group_uses`, `holds_a_favourite`, the favorites filter in
 `tools_or_favourites`, the page passed to `tool_menu_on`) is gone. Tests live with the module
 (`tool_model/tests.rs`) and check what it gives, not how.
 
@@ -90,7 +90,7 @@ the default) draws:
   first. The Find Tool window is not shown in this layout.
 - a palette of the tab's groups down the left (only groups with a tool for the machine),
   one icon each; a click flies the group's tools out beside it by icon and name, with the
-  tip box under them. Favourites and Gadgets list their tools with no palette.
+  tip box under them. Favorites and Gadgets list their tools with no palette.
 - the open form floating on the right (`form_panel`, up to 80% of the view's height).
 - chips along the foot for `INSPECTOR_TABS`; a click opens that list floating above them.
 
@@ -105,6 +105,6 @@ Center) and Draw Circle (Center or Edge). **Draw from** at the top of its form p
 and the button opens the way picked last (`options.shape_ways`). Only the same shape done
 another way is folded in, so Ellipse, Polygon and Star keep their own buttons. The ways are
 left off the tool pages, the Rail's lists, the Canvas palette and the Ribbon (icons and group lists, with either
-Ribbon icons choice) through `CutCraftApp::has_button`; Find Tool, menus and favourites keep
+Ribbon icons choice) through `CutCraftApp::has_button`; Find Tool, menus and favorites keep
 them. **Options ▸ General ▸ Other ways to draw a shape** (`OtherWays`: **In the form** by
 default, or **As buttons**) puts their buttons back.

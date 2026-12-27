@@ -1,5 +1,5 @@
 //! The Materials Library's cutting fields: a material's hardness, surface speed, chip factor
-//! and cutting energy (the last three its own, or its class's shown greyed until typed), and a
+//! and cutting energy (the last three its own, or its class's shown grayed until typed), and a
 //! class's defaults at its softest and hardest. Shared by the Materials Library window and the
 //! Feeds and Speeds settings page. Everything is kept in one unit and shown in the job's.
 
@@ -91,7 +91,7 @@ pub fn hardness_field(ui: &mut egui::Ui, m: &mut Material, units: Units, name: &
 }
 
 /// A value the material may give or leave to its class: its own in the box, else the class's
-/// (`from_class`) shown in it and greyed; typing keeps it as its own, and ↺ hands it back to
+/// (`from_class`) shown in it and grayed; typing keeps it as its own, and ↺ hands it back to
 /// the class. Whether it changed.
 fn own_or_class(
     ui: &mut egui::Ui,
@@ -169,7 +169,7 @@ fn factor_field(ui: &mut egui::Ui, m: &mut Material) {
 fn energy_name(ui: &mut egui::Ui) {
     ui.label(powerwhittle_i18n::t!("Cutting energy"))
         .on_hover_hint(powerwhittle_i18n::t!(
-            "The energy to cut away a cubic millimetre, J/mm³: how much spindle power a cut \
+            "The energy to cut away a cubic millimeter, J/mm³: how much spindle power a cut \
              needs. Only matters when the spindle is small for the cut, which is rare in wood"
         ));
 }

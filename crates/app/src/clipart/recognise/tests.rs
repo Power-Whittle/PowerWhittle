@@ -104,7 +104,7 @@ fn pictures_are_tagged_and_found_by_meaning() {
 
 /// Tagging goes on with the Library closed: once a frame takes in what was answered and
 /// asks for the rest of the whole Library, the program works through it with no frames
-/// meanwhile (a minimised window draws none), and the status bar's count follows.
+/// meanwhile (a minimized window draws none), and the status bar's count follows.
 #[cfg(unix)]
 #[test]
 fn tagging_goes_on_with_the_library_closed() {

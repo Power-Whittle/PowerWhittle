@@ -73,11 +73,11 @@ impl CutCraftApp {
         self.toolpath_list_body(ui, false);
     }
 
-    /// The Analyse sub-tab: the checks Save Toolpaths makes before cutting, run on the shown
+    /// The Analyze sub-tab: the checks Save Toolpaths makes before cutting, run on the shown
     /// toolpaths in the order they cut, each with how to put it right; then any toolpath
     /// out of date, with the button that brings them all up to date.
     pub(in super::super) fn analyse(&mut self, ui: &mut egui::Ui) {
-        step_heading(ui, 3, &t!("Analyse: check before cutting"));
+        step_heading(ui, 3, &t!("Analyze: check before cutting"));
         let shown: Vec<EntityId> = self
             .doc
             .toolpaths
@@ -126,7 +126,7 @@ impl CutCraftApp {
     }
 
     /// Where the checks before cutting are not ready: that they are running, or that they
-    /// were cancelled, with Check Again; whether it was pressed.
+    /// were canceled, with Check Again; whether it was pressed.
     pub(in super::super) fn checks_waiting(&self, ui: &mut egui::Ui) -> bool {
         if self.checking() {
             ui.horizontal(|ui| {
@@ -135,7 +135,7 @@ impl CutCraftApp {
             });
             return false;
         }
-        // other work running: the checks start once it is done, nothing was cancelled
+        // other work running: the checks start once it is done, nothing was canceled
         if self.busy.is_some() {
             ui.label(tr!("panels-the-checks-wait-for-the-work-running"));
             return false;
@@ -146,7 +146,7 @@ impl CutCraftApp {
             .clicked()
     }
 
-    /// What Toolpaths sub-tab `i` shows: Make's strategies (or the favourites, when the page
+    /// What Toolpaths sub-tab `i` shows: Make's strategies (or the favorites, when the page
     /// shows only those) with the hovered one's tip, the previews, or the Save button and
     /// the paperwork.
     pub(in super::super) fn toolpath_subtab(&mut self, ui: &mut egui::Ui, i: usize) {
@@ -160,7 +160,7 @@ impl CutCraftApp {
         match tab.name {
             "Create" => {
                 step_heading(ui, 1, &t!("Create a toolpath: pick how to cut"));
-                // favourites stand in for the strategies only: the list, previews and
+                // favorites stand in for the strategies only: the list, previews and
                 // saving stay where they are
                 let all = self.toolbar.toolpath_groups.clone();
                 if self.options.favourites.of(Page::Toolpaths).1 {
@@ -176,7 +176,7 @@ impl CutCraftApp {
                 ui.add_space(ui.spacing().item_spacing.y);
                 self.tool_groups(ui, &rest, Page::Toolpaths);
             }
-            "Analyse" => {
+            "Analyze" => {
                 self.analyse(ui);
                 ui.add_space(ui.spacing().item_spacing.y);
                 self.tool_groups(ui, &rest, Page::Toolpaths);
@@ -414,14 +414,14 @@ impl CutCraftApp {
         }
     }
 
-    /// The toolpath list's tick showing or hiding a toolpath, or its swatch colouring its
+    /// The toolpath list's tick showing or hiding a toolpath, or its swatch coloring its
     /// preview, as a Toolpath Properties edit.
     pub(super) fn list_properties(
         &mut self,
         shown: Option<(EntityId, bool)>,
         coloured: Option<(EntityId, [u8; 3])>,
     ) {
-        // a tick shows or hides a toolpath, a swatch colours its preview
+        // a tick shows or hides a toolpath, a swatch colors its preview
         let properties = shown
             .and_then(|(id, visible)| Some((id, self.doc.toolpaths.get(&id)?, visible, None)))
             .or_else(|| {
@@ -563,7 +563,7 @@ impl CutCraftApp {
             self.toolpath_pick.list_clicked(false);
         }
         let dragging = egui::DragAndDrop::has_payload_of_type::<Moving>(ui.ctx());
-        // each toolpath's colour in the preview, when the machined areas take them
+        // each toolpath's color in the preview, when the machined areas take them
         let swatches = self.doc.job.machined_area == MachinedArea::ToolpathColor;
         let picked = self.picked_toolpaths();
         egui::ScrollArea::vertical()

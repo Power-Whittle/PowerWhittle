@@ -12,7 +12,7 @@ mod out;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Direction {
-    /// The cutter's edge meets the material head on: anticlockwise round a hole or pocket,
+    /// The cutter's edge meets the material head on: counterclockwise round a hole or pocket,
     /// clockwise round the outside of a part
     #[default]
     #[serde(alias = "both")]
@@ -49,7 +49,7 @@ pub enum Motion {
 }
 
 /// Which way a trochoidal toolpath's loops turn, seen from above. With the spindle turning
-/// clockwise, anticlockwise loops cut climb and clockwise ones conventional, whichever way
+/// clockwise, counterclockwise loops cut climb and clockwise ones conventional, whichever way
 /// the tool travels along its path.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -128,7 +128,7 @@ impl ClearingSettings {
 }
 
 impl Loops {
-    /// Whether the loops turn anticlockwise.
+    /// Whether the loops turn counterclockwise.
     pub fn anticlockwise(self) -> bool {
         self.turn == Turn::Anticlockwise
     }
@@ -143,7 +143,7 @@ impl Loops {
 }
 
 /// Loops `radius` round the path through `points`, each a whole turn at most `advance` on
-/// from the last, anticlockwise (climb: the loop's outside meets the material head on) or
+/// from the last, counterclockwise (climb: the loop's outside meets the material head on) or
 /// clockwise. On a closed path they end where they began. Run backwards, they turn the other
 /// way.
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -262,7 +262,7 @@ impl Default for Ramping {
 #[serde(rename_all = "snake_case")]
 pub enum EntryMode {
     /// Straight down, as a drill does: quickest, but hardest on the bit, and only for bits
-    /// that cut at their centre
+    /// that cut at their center
     #[default]
     Plunge,
     /// Down in circles, like a corkscrew: the gentlest way into a pocket or hole
@@ -294,7 +294,7 @@ impl EntryMode {
 #[serde(default)]
 pub struct EntrySettings {
     pub mode: EntryMode,
-    /// Across the circle the bit's centre goes round, as a share of the bit's diameter: 75%
+    /// Across the circle the bit's center goes round, as a share of the bit's diameter: 75%
     /// on a 1/4" bit is 4.8 mm. Smaller where the room is smaller
     #[schemars(extend("x-unit" = "%"), range(min = 10, max = 400))]
     pub helix_diameter: f64,
@@ -359,7 +359,7 @@ impl EntrySettings {
     }
 }
 
-/// Where the bit's centre may go when entering: inside the rings (a pocket's, or a hole's
+/// Where the bit's center may go when entering: inside the rings (a pocket's, or a hole's
 /// own path), or outside them (round parts cut out). A helix must keep inside it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Room {
@@ -449,7 +449,7 @@ pub struct Fallback {
 /// The fallbacks of a toolpath being made, gathered from every path it cuts.
 pub type Fallbacks = std::sync::Arc<std::sync::Mutex<Vec<Fallback>>>;
 
-/// The least a helix's centre goes round, as a share of the bit's diameter: any smaller is
+/// The least a helix's center goes round, as a share of the bit's diameter: any smaller is
 /// as good as a plunge.
 const SMALLEST_HELIX: f64 = 0.2;
 
@@ -683,7 +683,7 @@ pub struct Entry {
     pub tab: TabSettings,
     /// The tab's top, as a depth (negative below the surface).
     pub tab_top: f64,
-    /// Added to the tab length along the centre line, so the tab left is the length given.
+    /// Added to the tab length along the center line, so the tab left is the length given.
     pub tool_diameter: f64,
     /// Where this path's tabs go when they are placed by clicking: each moves onto the path.
     pub placed: Vec<Point>,

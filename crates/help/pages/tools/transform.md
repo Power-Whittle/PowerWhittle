@@ -25,7 +25,7 @@ The middle handle is a cross of arrows: the **red** arrows run along **X** (+ to
 and the **green** ones along **Y** (+ away from you, up the screen in the 2D view). In the
 [3D view](help:view_3d) the cross lies along X and Y on the material, however the view is
 turned, so you can see which way a drag will move it. The round handles turn the selection
-about **Z**, so they are **blue**, the colour Z has everywhere.
+about **Z**, so they are **blue**, the color Z has everywhere.
 
 ![The move cross with red X and green Y arrows, and the blue turn handles](pictures/transform-axis-handles.png)
 

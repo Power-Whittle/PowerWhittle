@@ -22,7 +22,7 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Stabilize", extend("x-unit" = "mm"), range(min = 0))]
     pub stabilize: f64,
-    /// Stabilized, the path ends where the pointer was let go, not at the circle's centre
+    /// Stabilized, the path ends where the pointer was let go, not at the circle's center
     #[serde(default)]
     #[schemars(title = "End vector at cursor")]
     pub end_at_cursor: bool,

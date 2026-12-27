@@ -39,7 +39,7 @@ The cube in the top right corner of the 3D view is turned with the job, so its f
 which side of the job you are looking at. Every part of it can be clicked:
 
 - **A face** (Top, Front, Right...) looks straight at that side of the job.
-- **A bevelled edge** looks from between the two faces beside it.
+- **A beveled edge** looks from between the two faces beside it.
 - **A cut-off corner** looks from that corner, between three faces.
 - **Drag** the cube to turn the view, as dragging in the view does. **Double-click** it to
   look from the opposite side.
@@ -67,7 +67,7 @@ Round the cube are buttons:
 The view turns smoothly to each new view, so you can see which way the job went. These
 choices are in Edit ▸ Options ▸ 3D View:
 
-- **View cube style**: **Flat** (light grey, easiest to read small) or **Shaded** (a solid
+- **View cube style**: **Flat** (light gray, easiest to read small) or **Shaded** (a solid
   block lit from the upper left).
 - **View cube size**: **Small**, **Medium** or **Large**.
 - **Turn smoothly to new views**: untick it to jump to each view at once.
@@ -78,8 +78,8 @@ first, then turns it.
 
 ## Which way is X, Y and Z
 
-Every axis has one colour all through PowerWhittle: **X is red, Y is green and Z is blue**.
-The same colours are on the arrows in the views, on the rings and arrows you drag to turn
+Every axis has one color all through PowerWhittle: **X is red, Y is green and Z is blue**.
+The same colors are on the arrows in the views, on the rings and arrows you drag to turn
 or move something, and on the **X**, **Y** and **Z** boxes in the forms, so a red box always
 means X.
 
@@ -108,11 +108,11 @@ Switch it and press **Apply**, and the arrows move. Your model stays where it is
 material: only the Z numbers the machine is told change.
 
 Where the material hides part of an arrow, that part is drawn thin and faint, so you can
-still see it. With Machine Bed and the XY zero in the **Centre**, the arrows start inside
+still see it. With Machine Bed and the XY zero in the **Center**, the arrows start inside
 the block, under the middle of the material: X and Y show faint, and the blue Z arrow pokes
 up through the top.
 
-![Machine Bed with the XY zero in the centre: faint arrows inside the block, under its middle](pictures/z-zero-bed-centre.png)
+![Machine Bed with the XY zero in the center: faint arrows inside the block, under its middle](pictures/z-zero-bed-centre.png)
 
 **On a [rotary job](help:rotary_firmware)**, Machine Bed is the turning axis instead: the
 middle of the blank, half its thickness under its top (20 mm under for a 40 mm blank).

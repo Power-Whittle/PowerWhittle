@@ -412,7 +412,7 @@ pub(super) fn shifted_text(text: &serde_json::Value, by: Point) -> Option<serde_
     let curve = text.get("on_curve").and_then(|o| o.get("curve"));
     if let Some(curve) = curve.and_then(|c| serde_json::from_value::<Path>(c.clone()).ok()) {
         let moved = curve.transformed(&DAffine2::from_translation(by));
-        text["on_curve"]["curve"] = serde_json::to_value(moved).expect("paths serialise");
+        text["on_curve"]["curve"] = serde_json::to_value(moved).expect("paths serialize");
     }
     Some(text)
 }

@@ -826,7 +826,7 @@ fn trimmed(n: f64) -> String {
 struct Pressed {
     response: egui::Response,
     times: u32,
-    /// Whether it can be pressed (not at its limit, not greyed out).
+    /// Whether it can be pressed (not at its limit, not grayed out).
     on: bool,
 }
 

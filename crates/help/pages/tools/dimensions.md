@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-09
+reviewed: 2026-12-26
 see-also: measure_inspect, set_size, document_variables
 ---
 

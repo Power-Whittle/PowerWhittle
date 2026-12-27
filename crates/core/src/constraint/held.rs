@@ -1,6 +1,6 @@
 //! Rules between shapes that hold until freed: Horizontal, Vertical, Parallel, Equal,
 //! Concentric and Fixed. Each is a [`Constraint`] like a kept snap: one point of a shape
-//! (a line's far end, an arc's centre or size, a node, the whole shape) kept where the rule
+//! (a line's far end, an arc's center or size, a node, the whole shape) kept where the rule
 //! puts it.
 
 use super::{Anchor, Constraint, Pin, node_before, span_start};
@@ -29,7 +29,7 @@ fn line(path: &Path, span: usize) -> Option<(Point, Point)> {
     }
 }
 
-/// An arc span's centre and radius.
+/// An arc span's center and radius.
 fn arc(path: &Path, span: usize) -> Option<(Point, f64)> {
     match path.segments.get(span)? {
         Segment::Arc { center, .. } => Some((*center, span_start(path, span)?.distance(*center))),
@@ -114,7 +114,7 @@ impl Constraint {
     }
 
     /// Arc span `span` of `vector` kept as big round as arc span `other_span` of `other`:
-    /// the shape grows or shrinks about that arc's centre.
+    /// the shape grows or shrinks about that arc's center.
     pub fn equal_radius(vector: EntityId, span: usize, other: EntityId, other_span: usize) -> Self {
         Self {
             vector,
@@ -126,7 +126,7 @@ impl Constraint {
         }
     }
 
-    /// Arc span `span` of `vector` kept on the centre of arc span `other_span` of `other`:
+    /// Arc span `span` of `vector` kept on the center of arc span `other_span` of `other`:
     /// the shape moves whole.
     pub fn concentric(vector: EntityId, span: usize, other: EntityId, other_span: usize) -> Self {
         Self {
@@ -150,7 +150,7 @@ impl Constraint {
         })
     }
 
-    /// The whole of `vector` held where it is now (its outline box's centre stays put).
+    /// The whole of `vector` held where it is now (its outline box's center stays put).
     pub fn fixed_shape(path: &Path, vector: EntityId) -> Self {
         Self {
             vector,

@@ -309,7 +309,7 @@ fn an_outline_that_crosses_itself_offsets_both_its_loops() {
 
 #[test]
 fn a_shape_over_the_backwards_loop_of_a_figure_eight_adds_to_it() {
-    // issue #1070: the backwards loop counted as minus one and cancelled the overlap
+    // issue #1070: the backwards loop counted as minus one and canceled the overlap
     let over_right = square(6.0, 3.0, 8.0);
     let joined = polygon::union(&[figure_eight(), over_right]);
     for at in [

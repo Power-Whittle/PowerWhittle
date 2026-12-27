@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: embellish, texture_area, vector_texture, performance
 ---
 

@@ -33,7 +33,7 @@ pub struct Params {
     pub name: String,
     /// Heights from the estimated depth, or from the picture itself when it is a depth map
     pub depth_from: DepthFrom,
-    /// Background by colour: how different from the photo's border a part must be to count
+    /// Background by color: how different from the photo's border a part must be to count
     /// as the subject. Raise it if bits of background are kept; 0 turns it off
     #[schemars(range(min = 0, max = 1))]
     pub background_cut_off: f64,
@@ -118,8 +118,8 @@ impl Command for ReliefFromPhoto {
         }
     }
 
-    /// A grey picture with no depth estimated for it is taken to be a depth map already,
-    /// so the form opens ready to carve it; a colour photo still asks for an estimate.
+    /// A gray picture with no depth estimated for it is taken to be a depth map already,
+    /// so the form opens ready to carve it; a color photo still asks for an estimate.
     fn initial_params(doc: &Document) -> Params {
         let depth_map = doc.chosen_bitmap().is_some_and(|photo| {
             !photo.grey.is_empty() && photo.rgb.is_empty() && photo.depth.is_empty()
@@ -278,8 +278,8 @@ fn shaped(photo: &Bitmap, p: &Params, cell: f64) -> Bitmap {
 }
 
 /// The depth to shape: the estimate for Estimated, and for Picture the picture's own tones,
-/// at full precision when it was imported with them (its depth then matches its greys to
-/// within a level, which an estimate never does), else its greys.
+/// at full precision when it was imported with them (its depth then matches its grays to
+/// within a level, which an estimate never does), else its grays.
 fn source(photo: &Bitmap, p: &Params) -> Vec<f32> {
     let greys = || photo.grey.iter().map(|&g| f32::from(g) / 255.0);
     let has_depth = photo.depth.len() == photo.grey.len();
@@ -365,7 +365,7 @@ mod tests {
         );
     }
 
-    /// `with_photo`'s picture with no estimate: its greys are all there is.
+    /// `with_photo`'s picture with no estimate: its grays are all there is.
     fn without_depth() -> Document {
         let mut doc = with_photo();
         let id = *doc.bitmaps.keys().next().unwrap();
@@ -430,7 +430,7 @@ mod tests {
 
     #[test]
     fn picture_keeps_a_16_bit_depth_map_s_own_tones() {
-        // a depth map imported at full precision: its depth is its own greys, finer
+        // a depth map imported at full precision: its depth is its own grays, finer
         let mut photo = without_depth().bitmaps.values().next().unwrap().clone();
         photo.depth = photo
             .grey
@@ -474,11 +474,11 @@ mod tests {
         let mut doc = with_photo();
         let opens = |doc: &Document| ReliefFromPhoto::initial_params(doc).depth_from;
         assert_eq!(opens(&doc), DepthFrom::Estimated);
-        // a plain grey picture is the depth map itself
+        // a plain gray picture is the depth map itself
         let id = *doc.bitmaps.keys().next().unwrap();
         doc.bitmaps.get_mut(&id).unwrap().depth.clear();
         assert_eq!(opens(&doc), DepthFrom::Picture);
-        // a colour photo is not
+        // a color photo is not
         doc.bitmaps.get_mut(&id).unwrap().rgb = vec![0; 144 * 3];
         assert_eq!(opens(&doc), DepthFrom::Estimated);
         assert_eq!(opens(&Document::default()), DepthFrom::Estimated);

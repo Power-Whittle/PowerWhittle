@@ -1,5 +1,5 @@
 //! Vector Unwrapper (rotary jobs): a closed cross-section of the turned shape becomes the
-//! open profile Two Rail Sweep needs. Round the chosen centre, the distance out to the
+//! open profile Two Rail Sweep needs. Round the chosen center, the distance out to the
 //! cross-section at each angle is laid out along the job's circumference, with legs down to
 //! its baseline at each end; two drive rails along the job's sides go on the "Unwrapped
 //! Vectors Drive Rails" layer. The rails and the profile are left selected in the order Two

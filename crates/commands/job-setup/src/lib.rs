@@ -53,7 +53,7 @@ pub enum RotaryZZero {
     #[default]
     #[schemars(title = "Material Top")]
     CylinderSurface,
-    /// The bit is zeroed on the turning axis, the centre line the rotary spins the material
+    /// The bit is zeroed on the turning axis, the center line the rotary spins the material
     /// round (touch off on the axis, not on the machine bed or the rotary's base). Every Z is
     /// a distance from the axis, so on a 50 mm blank a 3 mm deep cut is Z 22. Zero stays put
     /// when you change blanks, and an out-of-round blank still cuts to the right finished
@@ -139,7 +139,7 @@ pub struct Size {
     )]
     #[serde(default)]
     pub board_width: f64,
-    /// Lengths are shown in these; the job is always stored in millimetres
+    /// Lengths are shown in these; the job is always stored in millimeters
     #[schemars(extend("x-widget" = "row"))]
     pub units: Units,
 }
@@ -237,12 +237,12 @@ pub struct Params {
     pub resolution: Resolution,
     /// What the material is, from the Materials Library: toolpaths pick their bits' feeds
     /// and speeds for it (a layer naming its own material overrides it), and the 3D view
-    /// shows it in the matching colour from Toolpaths ▸ Preview Colors. Left empty, each
+    /// shows it in the matching color from Toolpaths ▸ Preview Colors. Left empty, each
     /// bit's own feeds
     #[serde(default)]
     #[schemars(title = "Material", extend("x-kind" = "material"))]
     pub material: String,
-    /// The material's colour in the 3D view. How the preview colours what the toolpaths cut
+    /// The material's color in the 3D view. How the preview colors what the toolpaths cut
     /// is Toolpaths ▸ Preview Colors, which this leaves as it is
     #[schemars(
         title = "Material Settings",
@@ -379,8 +379,8 @@ impl Command for JobSetup {
                 };
                 if !(0.0..p.size.diameter).contains(&p.support.beam) {
                     return Err(CommandError::InvalidParams(
-                        "set Centre Stock Diameter less than the material's diameter, or 0 \
-                         to leave no centre stock"
+                        "set Center Stock Diameter less than the material's diameter, or 0 \
+                         to leave no center stock"
                             .into(),
                     ));
                 }
@@ -458,7 +458,7 @@ impl Command for JobSetup {
     }
 }
 
-/// The material's colour in the 3D view: the colour picked on the form, or, when only the
+/// The material's color in the 3D view: the color picked on the form, or, when only the
 /// Material changed, the matching one from Preview Colors (Walnut's for "Walnut").
 fn preview_colour(doc: &Document, p: &Params) -> [u8; 3] {
     let material = p.material.trim();
@@ -472,7 +472,7 @@ fn preview_colour(doc: &Document, p: &Params) -> [u8; 3] {
 
 /// Home as `p` sets it, but with a Home Z still at the old clearance (never set by hand)
 /// following the clearance up or down: raising Clearance (Z1) to clear tall clamps must
-/// not leave the start and end moves travelling at the old, lower height.
+/// not leave the start and end moves traveling at the old, lower height.
 fn home_for(doc: &Document, p: &Params) -> Home {
     let mut home = p.home;
     if (home.z - doc.job.clearance).abs() < 1e-9 {
@@ -557,15 +557,11 @@ mod tests {
         p.material = "Hard Maple".into();
         p.colour = [1, 2, 3];
         run_on::<JobSetup>(&mut doc, &p);
-        assert_eq!(
-            doc.job.colour,
-            [1, 2, 3],
-            "a colour picked on the form wins"
-        );
+        assert_eq!(doc.job.colour, [1, 2, 3], "a color picked on the form wins");
         let mut p = JobSetup::initial_params(&doc);
         p.material = "Titanium Grade 5".into();
         run_on::<JobSetup>(&mut doc, &p);
-        assert_eq!(doc.job.colour, [1, 2, 3], "no preview colour for it: kept");
+        assert_eq!(doc.job.colour, [1, 2, 3], "no preview color for it: kept");
     }
 
     #[test]
@@ -758,7 +754,7 @@ mod tests {
             .map(|(&id, p)| (id, p.bounds()))
             .unwrap();
         run_on::<JobSetup>(&mut doc, &with(|p| p.datum.position = Datum::Centre));
-        // the 600 x 400 material now has its centre at 0, 0
+        // the 600 x 400 material now has its center at 0, 0
         let moved = Point::new(-300.0, -200.0);
         assert_eq!(doc.vectors[&vector].bounds().min, before.min + moved);
         assert_eq!(
@@ -819,7 +815,7 @@ mod tests {
         for beam in [80.0, -1.0] {
             let refused = JobSetup::run(&Document::default(), &held(Joined::Neither, beam));
             assert!(
-                matches!(&refused, Err(CommandError::InvalidParams(why)) if why.contains("Centre Stock Diameter")),
+                matches!(&refused, Err(CommandError::InvalidParams(why)) if why.contains("Center Stock Diameter")),
                 "{beam}: {:?}",
                 refused.err()
             );

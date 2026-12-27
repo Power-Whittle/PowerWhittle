@@ -12,9 +12,9 @@ height and depth it was made at, shown in your job's units, ready to turn, size 
 ## Turning the model with the rings
 
 While you import a model, three rings round it in the 3D view turn it: the **red** ring
-about **X**, the **green** ring about **Y** and the **blue** ring about **Z**, the same colours
+about **X**, the **green** ring about **Y** and the **blue** ring about **Z**, the same colors
 as the **X**, **Y** and **Z** boxes under **Interactive Rotation** and the arrows on the view
-cube. Drag the grey ball in the middle to turn it about all three.
+cube. Drag the gray ball in the middle to turn it about all three.
 
 Each ring has a pair of arrows, marked **X+** and **X−** on the red ring (Y+ and Y− on the
 green one, and so on). Drag along the ring the way the **+** arrow points and the angle in
@@ -38,15 +38,15 @@ Steps:
    model goes back to how its file has it: its top up, every turn back to 0.
 4. Moved it with **Align in Material**, a position or Depth Below Top? Press
    **⌖ Reset position** at the foot of **Position relative to Modeling Plane**. The model goes
-   back to where it came in: centred on the material, sitting on the zero plane (on a
+   back to where it came in: centered on the material, sitting on the zero plane (on a
    rotary job, back on the axis).
 
-**Import** is greyed until the model shows in the 3D view. If the file holds nothing that
+**Import** is grayed until the model shows in the 3D view. If the file holds nothing that
 can be placed, or a setting stops it from showing, the foot of the form says why in red:
-change that setting, or press **Cancel** (the orange back arrow beside **Import**). Hover the greyed button to see why it waits.
+change that setting, or press **Cancel** (the orange back arrow beside **Import**). Hover the grayed button to see why it waits.
 
 Nothing is imported until you press **Import**, so the reset buttons need no **Undo**. Undo
-takes back an import that is already made. Each reset button is greyed while there is
+takes back an import that is already made. Each reset button is grayed while there is
 nothing to put back.
 
 ## Where the model sits in the material
@@ -85,7 +85,7 @@ inside the material's outline, and the red, green and blue **X, Y, Z arrows** sh
 zero: on the outline's top for **Material Surface**, on the modeling plane for **Machine
 Bed**. A very big model (more faces than **Options ▸ Model preview faces**) is drawn the same
 way: the surface it makes, on the plane, with only its out-of-reach faces marked in red.
-See [the 3D view](help:view_3d) for the arrows' colours.
+See [the 3D view](help:view_3d) for the arrows' colors.
 
 Press **Apply** and the 3D view shows the model where the toolpaths will cut it: inside
 the board, with what is round it cut down to the model's base. A toolpath preview carves
@@ -94,13 +94,13 @@ the same place.
 ## Lining it up on the material, then resizing it
 
 **Align in Material** on the import form lines the model up with the material: against
-its left or right side, its front or back edge, or centred, and in height on the zero
-plane, half way up, or with its top at the material's top. A new model starts centred,
+its left or right side, its front or back edge, or centered, and in height on the zero
+plane, half way up, or with its top at the material's top. A new model starts centered,
 its bottom on the zero plane.
 
 The alignment is kept. Resize the model (below) and it is lined up again at its new size,
 measured from the material's corner (its 0,0). So a model aligned to the right side stays
-against the right side as it grows, and a centred one stays centred with nothing of it
+against the right side as it grows, and a centered one stays centered with nothing of it
 under the modeling plane.
 
 Type a **position** X or Y, or a **Depth Below Top**, and that number is used as you
@@ -114,7 +114,7 @@ nudging a setting never resizes it without you knowing:
 
 1. Click the padlock in the **Model Size** title, **🔒 Size locked**, to open it
    (**🔓 Size unlocked**). Until you do, X, Y, Z, **Keep proportions** and the **Scale to
-   Fit Material** button are greyed out (point at the button and it says to open the
+   Fit Material** button are grayed out (point at the button and it says to open the
    padlock first).
 2. Either type a new **X**, **Y** or **Z** (with Keep proportions ticked the other two
    follow), or press **Scale to Fit Material** at the foot of the same box. It makes the
@@ -122,7 +122,7 @@ nudging a setting never resizes it without you knowing:
    material's radius), turned the way it is now.
 3. Click the padlock again to lock the new size in.
 
-The picture beside the sizes shows which is which, in the same colours as the boxes and the
+The picture beside the sizes shows which is which, in the same colors as the boxes and the
 3D view's axes: **X** (red) along the front and **Y** (green) along the side, with their
 boxes in one row under the picture, and **Z** (blue) the height, its box beside the
 picture at the model's middle.
@@ -160,7 +160,7 @@ The 3D view always shows it exactly as it is, both while you import it and after
 **Import**: the same model, in the same place, inside the outline of the material.
 [4-Axis Rotary Machining](help:rotary_machining_toolpath) and the
 [Rotary Lathe](help:rotary_lathe_toolpath)'s Turn cut round that same shape, so a bit held
-off centre can reach under a ledge or into a hollow.
+off center can reach under a ledge or into a hollow.
 
 **Model Position in Material** (top at material top, gaps) is for flat jobs and does not
 move a full 3D model on a rotary job: it is cut where it sits. Where the material reaches

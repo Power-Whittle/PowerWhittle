@@ -11,7 +11,7 @@ Add-on** where the plan goes. You can add pieces and stock before it is installe
 ## Steps
 
 1. Open **Gadgets ▸ Cut List Optimizer**.
-2. Pick the **Units** in the toolbar: **Inches**, **Millimetres** or **Same as the job**. The
+2. Pick the **Units** in the toolbar: **Inches**, **Millimeters** or **Same as the job**. The
    choice is kept for every job, and the printed plan and CSV use it too.
 3. Add the pieces. Press **＋ Add Piece** and type a name, how many and its size; or pick
    shapes in the drawing and press **Add Selected Shapes** (their size then follows the shape);
@@ -22,9 +22,9 @@ Add-on** where the plan goes. You can add pieces and stock before it is installe
    ft) or **Your own size**. Set how many you have, or leave it at *as many as needed*. A
    thickness of 0 takes a piece of any thickness, and a blank material takes any material.
 5. Pick a **Cut preference** and tick what to **Optimize for**, then press **Optimize**.
-6. Each sheet shows below: saw pieces in tan, CNC blanks in blue, offcuts grey, and the saw cuts
+6. Each sheet shows below: saw pieces in tan, CNC blanks in blue, offcuts gray, and the saw cuts
    in red, numbered in the order to make them. Sizes read like a tape: inches to the nearest
-   1/16, millimetres to the tenth.
+   1/16, millimeters to the tenth.
 
 ## Knots, splits and figure to save: photo and areas
 
@@ -41,7 +41,7 @@ sheets gives one up to a line of its own, since each sheet's marks are its own.
    way or both. **Opacity** sets how solid it is drawn.
 3. In **Draw Areas**, press **＋ Rectangle** or **＋ Ellipse**. Drag the area into place, drag
    a corner to size it, and drag the round handle to turn it; hold Shift for a square or
-   circle, or to turn in steps of 15°. Or type its centre, size and turn.
+   circle, or to turn in steps of 15°. Or type its center, size and turn.
 4. Set each area's **Kind**:
    - **Scrap** (a knot or split): no piece holds it, but saw cuts may run through it.
    - **Keep** (a figure to save): no piece holds it and no cut crosses it, so it comes off
@@ -56,7 +56,7 @@ add-on at version 0.2.0 or later: an older one is asked to update.
 For a slab or any odd-shaped board, press **＋ Add Stock ▸ Slab from Photo…** and pick a photo of
 it, taken from straight above on a plain background.
 
-1. The slab's edge is found from the photo's colours and drawn dashed. It is a guide, not the
+1. The slab's edge is found from the photo's colors and drawn dashed. It is a guide, not the
    truth: drag any point that is wrong, right-click a point to take it out, or move
    **Tolerance** (raise it if the edge takes in floor, lower it if it cuts into the slab).
 2. Press **Use This Edge** once it looks right. Until then nothing is planned on the slab's

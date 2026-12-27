@@ -4,7 +4,7 @@
 use crate::look::Background;
 
 /// A picture ready to show or save: `width` x `height` pixels, row by row from the top, each
-/// red, green, blue and alpha in sRGB, alpha straight (the colour is never darkened by it).
+/// red, green, blue and alpha in sRGB, alpha straight (the color is never darkened by it).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Picture {
     pub width: u32,
@@ -66,7 +66,7 @@ pub fn compose(
         let toned = c.map(|v| tone(v * exposure));
         let row = (i / width.max(1) as usize) as f32 / (height.max(2) - 1) as f32;
         match background.colour_at(row) {
-            // see-through: the colour as it is, its coverage the alpha
+            // see-through: the color as it is, its coverage the alpha
             None => {
                 rgba.extend(toned.map(|v| byte(srgb(v))));
                 rgba.push(byte(a));

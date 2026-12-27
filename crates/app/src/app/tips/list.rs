@@ -117,7 +117,7 @@ const FIRST: &[Tip] = &[
         "units",
         Area::Start,
         "tips/units.svg",
-        "Switching between millimetres and inches converts every measurement in the job, so \
+        "Switching between millimeters and inches converts every measurement in the job, so \
          nothing changes size. Work in whichever your rulers and bits use.",
         "getting_started",
     ),
@@ -173,8 +173,8 @@ const FIRST: &[Tip] = &[
         "favourites",
         Area::Program,
         "tips/favourites.svg",
-        "Use a tool all the time? Right-click its button ▸ **Add to Favourites**, then \
-         right-click the page's tab to show just your favourites.",
+        "Use a tool all the time? Right-click its button ▸ **Add to Favorites**, then \
+         right-click the page's tab to show just your favorites.",
         "favourites",
     ),
     scene(
@@ -272,7 +272,7 @@ const FIRST: &[Tip] = &[
         "draw_rectangle_from_center",
         Area::Drawing,
         "draw_rectangle_from_center",
-        "To centre a rectangle on a point, pick **Center** under **Draw from** at the top of \
+        "To center a rectangle on a point, pick **Center** under **Draw from** at the top of \
          **Draw Rectangle**'s form, then drag from the middle out to a corner.",
     ),
     tool(
@@ -281,7 +281,7 @@ const FIRST: &[Tip] = &[
         "draw_circle_from_edge",
         "Pick **Edge** under **Draw from** in **Draw Circle**'s form to drag from one side \
          straight across to the other: handy when you know where a circle's edges must touch \
-         rather than where its centre is.",
+         rather than where its center is.",
     ),
     tool(
         "draw_polygon",
@@ -519,7 +519,7 @@ const FIRST: &[Tip] = &[
         "circular_copy",
         Area::Drawing,
         "circular_copy",
-        "**Circular Copy** spaces copies evenly round a centre, like the numbers on a clock. Tick \
+        "**Circular Copy** spaces copies evenly round a center, like the numbers on a clock. Tick \
          **Rotate copies** so each one turns with its place on the circle.",
     ),
     tool(
@@ -598,7 +598,7 @@ const FIRST: &[Tip] = &[
         Area::Drawing,
         "vector_texture",
         "**Create Vector Texture** fills a shape with wavy lines or decorative fills. Keep its \
-         **Smallest gap** wider than your bit cuts, or neighbouring cuts run together.",
+         **Smallest gap** wider than your bit cuts, or neighboring cuts run together.",
     ),
     tool(
         "embellish",
@@ -626,7 +626,7 @@ const FIRST: &[Tip] = &[
         Area::Drawing,
         "edit_picture",
         "A faint scan traces badly. **Edit Picture** raises a picture's contrast and brightness \
-         before you trace it, and a colour trace sees the change too.",
+         before you trace it, and a color trace sees the change too.",
     ),
     tool(
         "crop_bitmap",
@@ -696,7 +696,7 @@ const FIRST: &[Tip] = &[
         Area::Modelling,
         "smooth_selected_components",
         "Model looks bumpy? **Smooth Selected Components** averages each height with its \
-         neighbours: more **Passes** make it smoother.",
+         neighbors: more **Passes** make it smoother.",
     ),
     tool(
         "emboss",
@@ -800,7 +800,7 @@ const FIRST: &[Tip] = &[
         Area::Modelling,
         "two_rail_sweep",
         "**Two Rail Sweep** stretches a cross-section between two rails all the way along: \
-         frames, handles and curved mouldings.",
+         frames, handles and curved moldings.",
     ),
     tool(
         "extrude_and_weave",

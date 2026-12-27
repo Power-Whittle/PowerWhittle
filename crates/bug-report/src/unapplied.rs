@@ -45,7 +45,7 @@ pub fn note(ui: &mut egui::Ui, dirty: bool) {
     }
 }
 
-/// Apply, greyed out until something changes.
+/// Apply, grayed out until something changes.
 pub fn apply_button(ui: &mut egui::Ui, dirty: bool) -> bool {
     ui.add_enabled(dirty, egui::Button::new(powerwhittle_i18n::t!("Apply")))
         .on_hover_text(powerwhittle_i18n::t!(

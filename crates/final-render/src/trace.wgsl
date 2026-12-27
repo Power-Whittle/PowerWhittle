@@ -28,7 +28,7 @@ struct Scene {
     sun_colour: vec4<f32>,
     zenith: vec4<f32>,
     horizon: vec4<f32>,
-    // the material's colour, linear (w: 0 wood, 1 plain, 2 plastic, 3 metal), and its shine:
+    // the material's color, linear (w: 0 wood, 1 plain, 2 plastic, 3 metal), and its shine:
     // specular share, gloss, deepening power, scale
     colour: vec4<f32>,
     shine: vec4<f32>,
@@ -227,7 +227,7 @@ fn top_of(c: i32, r: i32, own: f32) -> f32 {
     return select(h, own, h <= EMPTY);
 }
 
-// the slope's normal at a cell's middle, from its neighbours either side
+// the slope's normal at a cell's middle, from its neighbors either side
 fn slope_normal(c: i32, r: i32, own: f32) -> vec3<f32> {
     let here = top_of(c, r, own);
     let dx = (top_of(c + 1, r, here) - top_of(c - 1, r, here)) * 0.5;
@@ -280,7 +280,7 @@ fn normal_at(hit: Hit, p: vec3<f32>) -> vec3<f32> {
     return n;
 }
 
-// ---- the material's colour: grain as surface.wgsl draws it, end grain on walls ----
+// ---- the material's color: grain as surface.wgsl draws it, end grain on walls ----
 
 fn waves(along: f32, pair: vec4<f32>, spacing: f32) -> f32 {
     return pair.x * spacing * sin(TAU * along / (pair.y * spacing))
@@ -311,7 +311,7 @@ fn linear_from_gamma(rgb: vec3<f32>) -> vec3<f32> {
     return select(high, low, rgb < vec3<f32>(0.04045));
 }
 
-// the colour of the material at `p` (mm) facing `n`, in cell (column, row), linear
+// the color of the material at `p` (mm) facing `n`, in cell (column, row), linear
 fn albedo_at(column: u32, row: u32, p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
     var colour = scene.colour.rgb;
     if scene.colour.w == 0.0 && scene.grain.w > 0.0 {
@@ -393,7 +393,7 @@ fn sky(d: vec3<f32>) -> vec3<f32> {
     return out;
 }
 
-// a mirror-like reflection's colour: the metal's own, else white
+// a mirror-like reflection's color: the metal's own, else white
 fn tint(albedo: vec3<f32>) -> vec3<f32> {
     return select(vec3<f32>(1.0), albedo, scene.colour.w == 3.0);
 }
@@ -462,7 +462,7 @@ fn see(origin: vec3<f32>, d: vec3<f32>) -> Seen {
     return seen;
 }
 
-// one sample of the light coming back along the ray: its colour, and 1 if it met material
+// one sample of the light coming back along the ray: its color, and 1 if it met material
 fn sample(origin: vec3<f32>, d: vec3<f32>, state: ptr<function, u32>) -> vec4<f32> {
     let first = see(origin, d);
     var out = vec4<f32>(0.0);

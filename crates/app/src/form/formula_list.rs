@@ -9,7 +9,7 @@ use powerwhittle_i18n::tr;
 
 use super::unit_mm;
 
-/// Millimetres in one of the units a box shows a setting stored in `stored` in, in a job in
+/// Millimeters in one of the units a box shows a setting stored in `stored` in, in a job in
 /// `units`; `None` for a box that is no length (a count, an angle, a percentage), which takes
 /// no units in its formulas. A speed is a length a minute, so its length part counts.
 pub fn box_mm(stored: Option<&str>, units: Units) -> Option<f64> {
@@ -156,7 +156,7 @@ mod tests {
         assert_eq!(line("T"), "T · Material thickness · 0.75 in");
         assert_eq!(line("depth"), "depth · Document variable · 0.25");
         assert_eq!(line("P"), "P · π, for circles · 3.1416");
-        assert_eq!(line("mm"), "mm · millimetres · 0.0394 in");
+        assert_eq!(line("mm"), "mm · millimeters · 0.0394 in");
         assert_eq!(line("ft"), "ft · feet, or ' · 12 in");
         assert_eq!(list.iter().filter(|e| e.unit).count(), 5);
     }

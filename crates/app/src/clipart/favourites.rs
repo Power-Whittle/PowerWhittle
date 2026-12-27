@@ -1,5 +1,5 @@
-//! Favourites: a star on each tile (shown while the pointer is over it, and always once
-//! set), Add to Favourites in the menu for many files at once, and Show ▸ Favourites. Kept
+//! Favorites: a star on each tile (shown while the pointer is over it, and always once
+//! set), Add to Favorites in the menu for many files at once, and Show ▸ Favorites. Kept
 //! as a tag nobody can type, so it follows the file like its tags do.
 
 use super::Clipart;
@@ -8,7 +8,7 @@ use powerwhittle_bug_report::hint::HoverHint as _;
 use powerwhittle_i18n::tr;
 use std::path::{Path, PathBuf};
 
-/// The star in the corner of `file`'s tile: click it to make the file a favourite or not.
+/// The star in the corner of `file`'s tile: click it to make the file a favorite or not.
 /// Drawn only once set, or while the tile is `hovered`.
 pub(super) fn star(
     ui: &egui::Ui,
@@ -55,7 +55,7 @@ pub(super) fn star(
     }
 }
 
-/// Add to Favourites (or Remove from Favourites, when all of `files` are), in a file's menu.
+/// Add to Favorites (or Remove from Favorites, when all of `files` are), in a file's menu.
 pub(super) fn menu(
     ui: &mut egui::Ui,
     clipart: &mut Clipart,

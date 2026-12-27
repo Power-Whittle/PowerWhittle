@@ -761,7 +761,7 @@ fn the_new_calls_are_read_from_their_path_query_and_body() {
     assert_eq!(
         post(address, "/api/v1/notes", r#"{"txt":"x"}"#).status,
         400,
-        "a misspelt field is refused"
+        "a misspelled field is refused"
     );
     assert_eq!(got("/api/v1/toolpaths"), "Toolpaths");
     assert_eq!(got("/api/v1/posts"), "Posts");

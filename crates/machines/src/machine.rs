@@ -73,7 +73,7 @@ pub struct Machine {
     /// [`Self::has_knife_axis`].
     pub knife_axis: powerwhittle_core::knife_axis::KnifeAxis,
     /// Areas of the bed a tool must never pass over in any job (clamps fixed to the bed),
-    /// in the machine's millimetres from the job's XY origin, as its G-code is.
+    /// in the machine's millimeters from the job's XY origin, as its G-code is.
     pub keep_out: Vec<Zone>,
     /// A drill bank: several drills on the head, dropped together to drill rows of holes in
     /// one plunge (Drill Bank Toolpath); `None` when the machine has none.
@@ -144,7 +144,7 @@ pub enum Firmware {
 pub const NO_A_AXIS: &str = "Standard GRBL supports only 3 axes (X, Y and Z). For an A axis, \
                              use custom firmware or your controller's own firmware.";
 
-/// Why Knife (C) is greyed out on a machine whose firmware has no 4th axis.
+/// Why Knife (C) is grayed out on a machine whose firmware has no 4th axis.
 pub const NO_KNIFE_AXIS: &str = "Standard GRBL supports only 3 axes (X, Y and Z), so it can't \
                                  turn a knife. A knife axis (C) needs grblHAL, FluidNC or \
                                  Mach3/Mach4: pick that firmware above if your controller runs it.";
@@ -498,7 +498,7 @@ impl Machines {
     }
 
     pub fn save(&self, path: &Path) -> Result<(), String> {
-        let json = serde_json::to_vec_pretty(self).expect("machines serialise");
+        let json = serde_json::to_vec_pretty(self).expect("machines serialize");
         powerwhittle_core::file::write_atomic(path, &json)
             .map_err(|e| format!("{}: {e}", path.display()))
     }

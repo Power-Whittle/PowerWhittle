@@ -146,7 +146,7 @@ impl Params {
         self.text_along != 0.0 || self.text_across != 0.0
     }
 
-    /// `text`'s letters, centred on the origin's baseline.
+    /// `text`'s letters, centered on the origin's baseline.
     fn letters(&self, text: &str) -> Result<Vec<Path>, CommandError> {
         let face = font::load(&self.font, false, false, text).map_err(CommandError::Failed)?;
         Ok(face.layout(text, self.text_height, Align::Center, Point::ZERO))
@@ -221,7 +221,7 @@ impl Params {
             self.arrow(end, -dir, side),
         ];
         let local = self.letters(&self.text(self.length_text(doc, length)))?;
-        // text centred above the middle of the line, turned with it, then moved as asked
+        // text centered above the middle of the line, turned with it, then moved as asked
         let middle = start.lerp(end, 0.5) + dir * self.text_along + side * (gap + self.text_across);
         let place = DAffine2::from_translation(middle) * DAffine2::from_angle(dir.to_angle());
         let letters: Vec<Path> = local.iter().map(|q| q.transformed(&place)).collect();
@@ -429,7 +429,7 @@ fn corner_arms(doc: &Document, at: Point, reach: f64, skip: Option<u64>) -> Opti
     best.map(|(_, a, b)| (a, b))
 }
 
-/// The centre and radius of the arc span of any vector nearest `at`, within `reach`; the
+/// The center and radius of the arc span of any vector nearest `at`, within `reach`; the
 /// vectors of group `skip` left out.
 fn nearest_arc(doc: &Document, at: Point, reach: f64, skip: Option<u64>) -> Option<(Point, f64)> {
     let mut best: Option<(f64, Point, f64)> = None;
@@ -533,7 +533,7 @@ impl Command for Dimensions {
             replaces: None,
             ..p.clone()
         })
-        .expect("params serialise");
+        .expect("params serialize");
         record[COMMAND] = Self::ID.into();
         c.set_text(group, Some(record));
         c.select(ids);

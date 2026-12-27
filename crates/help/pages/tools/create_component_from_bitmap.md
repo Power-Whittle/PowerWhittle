@@ -5,7 +5,7 @@ see-also: relief_from_photo, import_vectors_bitmap, component_properties
 
 ## Steps
 
-1. Turn a grey picture into a 3D relief: light parts high, dark parts low. Import the picture first.
+1. Turn a gray picture into a 3D relief: light parts high, dark parts low. Import the picture first.
 
    ![Step 1](pictures/create_component_from_bitmap/step-1.png)
 

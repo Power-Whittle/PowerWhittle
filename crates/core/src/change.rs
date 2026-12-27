@@ -625,7 +625,7 @@ impl Change {
         };
         if items.len() + doc.selected_components.len() < 2 {
             return Err(CommandError::Failed(
-                "pick the shapes to move, then last the shape to line them up on. To centre \
+                "pick the shapes to move, then last the shape to line them up on. To center \
                  one shape on the sheet, use Center in Material"
                     .into(),
             ));

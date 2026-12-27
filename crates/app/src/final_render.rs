@@ -76,7 +76,7 @@ pub struct State {
     /// The finished picture, once there is one.
     pub picture: Option<Arc<Picture>>,
     pub failed: Option<Failure>,
-    /// It is over: finished, stopped, cancelled or failed.
+    /// It is over: finished, stopped, canceled or failed.
     pub over: bool,
 }
 
@@ -144,7 +144,7 @@ impl Render {
                     }
                     (s.picture, s.done) = (Some(Arc::new(picture)), 1.0);
                 }
-                // cancelled: `doing` logs it stopped as it goes
+                // canceled: `doing` logs it stopped as it goes
                 Ok(None) => {}
                 Err(failure) => {
                     log::error!("{what} failed: {failure:?}");
@@ -212,7 +212,7 @@ pub fn fits(limits: &wgpu::Limits, pyramid: &Pyramid) -> Result<(), Failure> {
 
 /// What the card holds for the grid last drawn, built on the picture's own thread the
 /// first time it is drawn. One picture is made at a time: a new one waits for the last to
-/// let go (a cancelled one does within a batch).
+/// let go (a canceled one does within a batch).
 #[derive(Default)]
 pub struct Kept(Mutex<Option<(Arc<Grid>, Arc<Prepared>)>>);
 
@@ -483,7 +483,7 @@ fn read(card: &Card, source: &wgpu::Buffer, size: u64) -> Result<Vec<f32>, Failu
 }
 
 /// Makes `job`'s picture on `card`, telling `report` how far it has come. `None` when
-/// cancelled; a stopped picture is kept, marked not finished.
+/// canceled; a stopped picture is kept, marked not finished.
 #[expect(clippy::cast_precision_loss, reason = "tile counts")]
 pub fn run(
     card: &Card,

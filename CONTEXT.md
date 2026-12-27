@@ -24,7 +24,7 @@ _Avoid_: pitch, feed per rev (in the UI)
 A part that is round all the way along, such as a candlestick or table leg. Cut in **Lathe mode**, start to finish, by **Rotary Lathe**'s Turn.
 
 **Carved part**:
-A part that is not round, such as a statue. Needs the carving movements (**Typewriter**, locked angles, off centre) as well as or instead of **Lathe mode**.
+A part that is not round, such as a statue. Needs the carving movements (**Typewriter**, locked angles, off center) as well as or instead of **Lathe mode**.
 
 **Unwind**:
 The opposite of free turning: A is held to a set number of turns either way, then cuts back or spins back.
@@ -46,12 +46,12 @@ _Avoid_: Indexed (old strategy name), tilts
 The rest pass on a **Carved part**: a smaller bit cuts only what the earlier rotary toolpaths left. Its own toolpath.
 _Avoid_: rest machining (in the UI), sides then details
 
-**Off centre**:
+**Off center**:
 The bit held a fixed distance to one side of the turning axis, so the side of the ball reaches steep walls facing that way. One side or Both sides (a second pass held to the other side).
 
 **Offset**:
 The bit follows the surface: Y and Z move together all the time while A turns, the calculator choosing how far to the side at each point, to reach steep walls and overhangs in one pass. Not for **Lathe mode**. Planned last, though expected to be the most used, being the least effort for the user.
-_Avoid_: using Offset for the fixed **Off centre**
+_Avoid_: using Offset for the fixed **Off center**
 
 **Rings**:
 A movement where the bit holds one spot along the axis while A turns a full turn, then steps along and does the next. Each ring is level, so a groove or bead round the part comes out even on both sides, which a **Spiral** cannot do.
@@ -73,7 +73,7 @@ _Avoid_: lathe mode (that means free turning)
 
 **Air removal**:
 The step between making a toolpath's moves and posting them: the toolpaths being saved are cut in list order on the preview's material, and the cutting moves that stay clear of what the toolpaths before them in the same save left are taken out, the bit lifting over the air or crossing it at a fast feed. Air removal only removes air; it never re-plans passes, reorders cuts or changes a toolpath's shape.
-_Avoid_: path optimisation (too broad), start depth from another toolpath, rest machining (that is about the bits used before)
+_Avoid_: path optimization (too broad), start depth from another toolpath, rest machining (that is about the bits used before)
 
 **Across air**:
 How air removal gets the bit across air: **Lift and rapid** (the usual, only where quicker) or **Stay down at a fast feed** (the same path at the machine's top feed, slowing to the cutting feed before it meets material). A user setting in Options.
@@ -81,7 +81,7 @@ How air removal gets the bit across air: **Lift and rapid** (the usual, only whe
 ## Selecting
 
 **Reference shape**:
-A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a moulding's profile, the frame shapes are spaced inside. By default it is the shape picked last (rails: picked first); while the tool's form is open it is drawn magenta, numbered, and **Choose** in the form picks another with a click. Every tool gives them through `Command::references`. See ADR 0003.
+A selected shape a tool gives a job of its own: the boundary Trim Objects cuts against, the line Mirror flips about, the curve Distort Object follows, the rails of a sweep, a molding's profile, the frame shapes are spaced inside. By default it is the shape picked last (rails: picked first); while the tool's form is open it is drawn magenta, numbered, and **Choose** in the form picks another with a click. Every tool gives them through `Command::references`. See ADR 0003.
 _Avoid_: last selected, key object, cutter (a cutter is a bit)
 
 ## Modules

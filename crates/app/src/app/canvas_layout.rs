@@ -49,7 +49,7 @@ pub(super) struct CanvasState {
     pub form_for: Option<&'static str>,
 }
 
-/// The id of the list a Canvas header tab opens beside the modeling bar: Favourites,
+/// The id of the list a Canvas header tab opens beside the modeling bar: Favorites,
 /// Gadgets or a toolbar of your own.
 fn header_list_id() -> egui::Id {
     egui::Id::unique("canvas_header_list")
@@ -124,7 +124,7 @@ fn floating(ui: &egui::Ui) -> egui::Frame {
 }
 
 impl CutCraftApp {
-    /// Canvas: a thin header (Find a Tool, and Favourites, Gadgets and your own toolbars'
+    /// Canvas: a thin header (Find a Tool, and Favorites, Gadgets and your own toolbars'
     /// lists), then floating boxes over the view: the modeling bar of tool groups on the
     /// left and the toolpaths bar on the right, each with its flyout, the open form beside
     /// the toolpaths bar, and chips along the foot that open Sheets, Layers, Toolpaths and
@@ -165,7 +165,7 @@ impl CutCraftApp {
         }
         self.canvas_bar_rects = rects;
         let [modeling, _] = rects;
-        // a header list (Favourites, Gadgets, a toolbar of your own) floats beside the
+        // a header list (Favorites, Gadgets, a toolbar of your own) floats beside the
         // modeling bar on the left, never over it
         let beside = modeling
             .filter(|r| r.center().x < room.center().x)
@@ -369,7 +369,7 @@ impl CutCraftApp {
                     if ids.is_empty() {
                         ui.weak(tr!("layouts-no-tool-has-that-in"));
                     }
-                    // each with its ☆, to add it to Favourites straight from here
+                    // each with its ☆, to add it to Favorites straight from here
                     let mut starred = None;
                     let picked = egui::ScrollArea::vertical()
                         .max_height(10.0 * row)
@@ -424,7 +424,7 @@ impl CutCraftApp {
             .collect()
     }
 
-    /// Favourites' or Gadgets' tools for this machine, listed with no palette. Favourites keep
+    /// Favorites' or Gadgets' tools for this machine, listed with no palette. Favorites keep
     /// another way to draw a shape picked for them, as in every layout.
     fn canvas_list(&self, tab: &str) -> Vec<&'static str> {
         let tools = if tab == GADGETS {

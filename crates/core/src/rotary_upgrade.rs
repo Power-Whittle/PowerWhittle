@@ -1,5 +1,5 @@
 //! Old jobs open into the rotary toolpaths that took over from 4-Axis Rotary Machining's
-//! strategies: Radial and Off centre become a Rotary Finishing, Indexed a Rotary Locked
+//! strategies: Radial and Off center become a Rotary Finishing, Indexed a Rotary Locked
 //! Angles. Sides then details stays as it is: it still works, and no one new toolpath does
 //! all of it. The moves saved with the toolpath are kept as they are, so the job cuts the
 //! same until it is recalculated.
@@ -81,7 +81,7 @@ fn taken_over(old: &Value) -> Option<(&'static str, Value)> {
             // sooner when nothing worth another is left
             let faces = old.get("faces").and_then(Value::as_u64).unwrap_or(4);
             params.insert("most_angles".into(), json!(faces.clamp(1, 24)));
-            // the new one has no registration mark or centre support of its own
+            // the new one has no registration mark or center support of its own
             params.remove("registration_mark");
             params.remove("cut_support");
             "rotary_locked_angles_toolpath"

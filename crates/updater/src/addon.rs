@@ -84,7 +84,7 @@ pub const OFFICIAL: &[Official] = &[
 pub const TRANSLATIONS: &str = "Power-Whittle/PowerWhittle-Translations";
 
 /// Repositories known by more than one address, because they moved from `NoobyNull` to the
-/// Power-Whittle organisation, then were renamed from CutCraft-* to PowerWhittle-*. Each list
+/// Power-Whittle organization, then were renamed from CutCraft-* to PowerWhittle-*. Each list
 /// is one repository: an add-on installed from any of its addresses is the same add-on, so it
 /// keeps updating, and PowerWhittle's own add-ons stay its own. The address in [`OFFICIAL`] or
 /// [`TRANSLATIONS`] is preferred ([`current_address`]); the others are asked, in order, only

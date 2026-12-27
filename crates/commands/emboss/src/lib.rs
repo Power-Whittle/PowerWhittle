@@ -91,7 +91,7 @@ impl Command for Emboss {
     }
 }
 
-/// The mean height of each cell's shaped neighbours within `reach` cells (square window,
+/// The mean height of each cell's shaped neighbors within `reach` cells (square window,
 /// summed-area table so any reach costs the same).
 fn blur(part: &Component, reach: usize) -> Vec<f64> {
     let (w, h) = (part.columns, part.rows);

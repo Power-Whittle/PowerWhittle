@@ -5,7 +5,7 @@ see-also: google_ai, ornament, clipart_library, orientate_3d_model, decorative_r
 
 ## Steps
 
-1. Generate Border makes one repeating length of picture-frame moulding in a style you pick, ready to carve. It needs the free Borders add-on and your own [Google AI key](help:google_ai), with billing turned on.
+1. Generate Border makes one repeating length of picture-frame molding in a style you pick, ready to carve. It needs the free Borders add-on and your own [Google AI key](help:google_ai), with billing turned on.
 
    ![Step 1](pictures/generate_border/step-1.png)
 
@@ -27,10 +27,10 @@ see-also: google_ai, ornament, clipart_library, orientate_3d_model, decorative_r
 
 ## What you get
 
-Each border is saved as a pair with one name: a **depth map** (a grey picture, white the
+Each border is saved as a pair with one name: a **depth map** (a gray picture, white the
 highest) that is carved, and a **photo** of the same border that the Library shows on its
 tile. A small recipe file beside them remembers the style and the size you asked for, so the
-border comes into any job at that size, in millimetres or inches, whichever the job uses.
+border comes into any job at that size, in millimeters or inches, whichever the job uses.
 
 ![A border's depth map, left, and its photo, right](pictures/generate_border/depth-and-photo.png)
 
@@ -61,7 +61,7 @@ Under **Depth**:
   about the Borders add-on (see [Running unsigned code](help:addons)).
 - **Depth curve**: below 1 the middle heights rise, for a fuller carving; above 1 they fall,
   for crisper tops. 1 leaves them as they came.
-- **Smoothing**: smooths the small steps between greys so the carving isn't terraced.
+- **Smoothing**: smooths the small steps between grays so the carving isn't terraced.
 - **Seam blend**: how far in from each end the two ends are blended to meet.
 
 ## Your Google AI key

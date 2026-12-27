@@ -1,6 +1,6 @@
 use super::*;
 
-/// A photo `w` × `h` of a grey floor with a brown slab on it: a trapezoid, wide at the right.
+/// A photo `w` × `h` of a gray floor with a brown slab on it: a trapezoid, wide at the right.
 fn photo(w: usize, h: usize) -> Vec<u8> {
     let mut rgb = Vec::with_capacity(w * h * 3);
     for y in 0..h {

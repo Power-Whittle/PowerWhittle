@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: array_copy, circular_copy, text_on_a_curve
 ---
 

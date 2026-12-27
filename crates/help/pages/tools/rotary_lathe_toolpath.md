@@ -30,7 +30,7 @@ finished piece off.
 
    ![Step 5](pictures/rotary_lathe_toolpath/step-5.png)
 
-6. On the **Lathe** tab, **Holding stub** is how thick a stub is left on the axis, keeping the part joined on until it is cut free. If [Job Setup](help:job_setup) leaves centre stock (Holding the Part), Face and Turn leave at least that much; Part off cuts through it, as it is meant to cut the part free.
+6. On the **Lathe** tab, **Holding stub** is how thick a stub is left on the axis, keeping the part joined on until it is cut free. If [Job Setup](help:job_setup) leaves center stock (Holding the Part), Face and Turn leave at least that much; Part off cuts through it, as it is meant to cut the part free.
 
    ![Step 6](pictures/rotary_lathe_toolpath/step-6.png)
 

@@ -4,5 +4,5 @@ bars-grip-hint-fixed = { $bar }: right-click the dots to move it, float it or sn
 bars-add-to = Add to { $bar }
 bars-remove-from = Remove from { $bar }
 # src/app/favourites_bar.rs
-bars-favourites = Favourites
-bars-favourites-empty = No favourites yet: right-click a tool or a group ▸ Add to Favourites.
+bars-favourites = Favorites
+bars-favourites-empty = No favorites yet: right-click a tool or a group ▸ Add to Favorites.

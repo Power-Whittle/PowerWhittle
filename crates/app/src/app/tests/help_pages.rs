@@ -40,7 +40,7 @@ fn about_thanks_vectric_and_says_cut_craft_is_independent() {
     h.open_info(Info::About);
     h.frame(vec![]);
     h.frame(vec![]);
-    assert!(h.text_at("Acknowledgements").is_some());
+    assert!(h.text_at("Acknowledgments").is_some());
     let thanks = super::actions::ACKNOWLEDGEMENT;
     assert!(thanks.contains("Vectric Aspire"), "{thanks}");
     assert!(thanks.contains("not affiliated with"), "{thanks}");
@@ -386,13 +386,13 @@ fn the_design_page_shows_the_hovered_tools_guidance_under_its_icons() {
             .next
             .as_deref()
             .unwrap()
-            .starts_with("Drag from the centre"),
+            .starts_with("Drag from the center"),
         "{hovered:?}"
     );
     assert!(h.text_at("Draw Circle").is_some(), "the box shows its name");
     let hint = powerwhittle_bug_report::hint::current(&h.ctx).unwrap_or_default();
     assert!(
-        hint.starts_with("Draw Circle: Drag from the centre"),
+        hint.starts_with("Draw Circle: Drag from the center"),
         "{hint}"
     );
 }
@@ -879,7 +879,7 @@ fn orientate_3d_models_rings_turn_the_model_about_their_axis_and_the_sphere_abou
     let (rings, sphere) = h.turn_rings();
     let axes: Vec<&str> = rings.iter().map(|(a, _)| *a).collect();
     assert_eq!(axes, ["x", "y", "z"], "red, green and blue rings");
-    let (centre, _) = sphere.expect("the grey sphere");
+    let (centre, _) = sphere.expect("the gray sphere");
     let turn = |h: &Harness| h.form_value("turn").clone();
     assert_eq!(
         turn(&h)["mode"],
@@ -1015,7 +1015,7 @@ fn help_contents_opens_from_the_help_menu_with_or_without_a_job() {
             .iter()
             .filter(|i| !i.action.is_empty() && i.children.is_empty())
         {
-            assert!(h.available(&item.action), "{} is greyed", item.name);
+            assert!(h.available(&item.action), "{} is grayed", item.name);
         }
         h.choose_on_menu_bar("Help", &["Help Contents"]);
         assert_eq!(h.info(), Some(Info::Help("contents")));

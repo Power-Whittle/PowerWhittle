@@ -56,7 +56,7 @@ impl CutCraftApp {
     }
 
     /// Keys while Draw Arc or Draw Curve is open: C swaps an arc between three points on it
-    /// and its centre; with points clicked, Backspace takes the last back, and a curve is
+    /// and its center; with points clicked, Backspace takes the last back, and a curve is
     /// finished open by Space or Escape and closed by Tab. Another tool forgets the clicks.
     pub(super) fn click_keys(&mut self, ctx: &egui::Context) {
         use egui::{Key, Modifiers};

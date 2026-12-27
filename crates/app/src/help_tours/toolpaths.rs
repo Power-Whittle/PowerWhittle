@@ -29,7 +29,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Shape(CIRCLE_X - CIRCLE_R, CIRCLE_Y),
             },
             Step {
-                caption: "To make it an exact size, type the **Radius** (or the centre's X and Y) \
+                caption: "To make it an exact size, type the **Radius** (or the center's X and Y) \
                           in the form. The circle on the sheet follows what you type.",
                 setup: |_, _| {},
                 mark: Mark::At("field:radius"),
@@ -130,7 +130,7 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "Set the **Depth to Take Off** the top. A light skim of a \
-                          millimetre or so is usually enough to make it flat.",
+                          millimeter or so is usually enough to make it flat.",
                 setup: |app, _| set(app, "depth", 1.0.into()),
                 mark: Mark::At("field:depth"),
             },
@@ -279,7 +279,7 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "Clear the hole first with a Pocket toolpath. Then press \
-                          **Calculate**: the thread mill spirals round each centre.",
+                          **Calculate**: the thread mill spirals round each center.",
                 setup: |_, _| {},
                 mark: Mark::At("button:Calculate"),
             },
@@ -365,7 +365,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:strategy"),
             },
             Step {
-                caption: "Set the **Depth**: a shallow mark, often half a millimetre.",
+                caption: "Set the **Depth**: a shallow mark, often half a millimeter.",
                 setup: |_, _| {},
                 mark: Mark::At("field:depth"),
             },
@@ -576,7 +576,7 @@ pub(super) const TOURS: &[Tour] = &[
         tool: "moulding_toolpath",
         steps: &[
             Step {
-                caption: "A moulding sweeps a shape (the profile) along a path (the rail), like \
+                caption: "A molding sweeps a shape (the profile) along a path (the rail), like \
                           a picture frame's edge. Draw the rail, then the profile as an open \
                           line: across is its width, up is its height.",
                 setup: |app, ctx| {
@@ -596,7 +596,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::Everything,
             },
             Step {
-                caption: "On the Toolpaths page, press **Moulding** (under Edges and Inlays).",
+                caption: "On the Toolpaths page, press **Molding** (under Edges and Inlays).",
                 setup: |app, _| app.pages.set_pinned(Page::Toolpaths, true),
                 mark: Mark::At("tool:moulding_toolpath"),
             },
@@ -613,7 +613,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("button:Calculate"),
             },
             Step {
-                caption: "Press **Preview All Toolpaths** to see the moulding.",
+                caption: "Press **Preview All Toolpaths** to see the molding.",
                 setup: |app, ctx| {
                     calculate(app, ctx);
                     preview_3d(app, ctx);
@@ -770,7 +770,7 @@ pub(super) const TOURS: &[Tour] = &[
             },
             Step {
                 caption: "Pick the **Material**. Woods show their grain in the 3D view; \
-                          **Custom** is a plain colour of your own.",
+                          **Custom** is a plain color of your own.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "materials");
                     set(app, "material", "walnut".into());
@@ -778,9 +778,9 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:material"),
             },
             Step {
-                caption: "Choose how the preview colours what the toolpaths cut (**Machined \
-                          area**): the material's own colour, one colour, or each toolpath's \
-                          colour. Then press **OK**.",
+                caption: "Choose how the preview colors what the toolpaths cut (**Machined \
+                          area**): the material's own color, one color, or each toolpath's \
+                          color. Then press **OK**.",
                 setup: |_, _| {},
                 mark: Mark::At("field:machined_area"),
             },
@@ -815,7 +815,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:tool_database"),
             },
             Step {
-                caption: "**My Bits** are the bits you own; the makers' catalogues below are \
+                caption: "**My Bits** are the bits you own; the makers' catalogs below are \
                           for copying from. Click a bit to see its drawing and settings, or add \
                           your own. Every toolpath's **Select…** picks from My Bits, and \
                           brings that bit's feeds, speeds and depth per pass with it.",
@@ -859,7 +859,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("field:clearance"),
             },
             Step {
-                caption: "Give the zones a **Name** (they are labelled Clamp 1, Clamp 2…), then \
+                caption: "Give the zones a **Name** (they are labeled Clamp 1, Clamp 2…), then \
                           press **OK**. A toolpath that would cut into a zone is not made.",
                 setup: |_, _| {},
                 mark: Mark::At("field:name"),
@@ -1193,7 +1193,7 @@ pub(super) const TOURS: &[Tour] = &[
             Step {
                 caption: "On the **Laser Picture** tab, tick **Dither image** for materials that \
                           only burn or don't (such as some plastics): the laser switches fully on \
-                          and off in tiny dots to give the greys.",
+                          and off in tiny dots to give the grays.",
                 setup: |_, _| {},
                 mark: Mark::At("field:dither_image"),
             },

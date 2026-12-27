@@ -85,7 +85,7 @@ fn an_imported_model_shows_whole_on_the_bed_sized_in_three_with_the_rotary_choic
         lock.y < fit.y && fit.y < next.y,
         "in Model Size: {lock:?} {fit:?} {next:?}"
     );
-    // greyed while the size is locked: a click there leaves the size alone
+    // grayed while the size is locked: a click there leaves the size alone
     let scale = |h: &Harness| h.form_value("size")["scale"].clone();
     let before = scale(&h);
     h.click(fit, Modifiers::NONE);
@@ -188,7 +188,7 @@ fn a_full_model_imported_into_a_rotary_job_is_drawn_as_it_really_is_not_wrapped_
         "the wrapped surface leaves the full model out"
     );
     assert!(h.shows_turned(), "the job is shown round its axis");
-    // drawn where the import showed it, to the micrometre
+    // drawn where the import showed it, to the micrometer
     let shown = h.rotary_models();
     assert_eq!(shown.len(), importing.len());
     for ((a, _), (b, _)) in shown.iter().zip(&importing) {
@@ -313,7 +313,7 @@ fn an_old_job_s_rotary_machining_opens_as_the_new_toolpaths_and_recalculates() {
     let mut c = Change::builder(&doc);
     c.add_new_component(model);
     doc.apply(&c.finish()).unwrap();
-    // three toolpaths an older PowerWhittle made: Radial, Off centre and Indexed
+    // three toolpaths an older PowerWhittle made: Radial, Off center and Indexed
     for strategy in [
         cmd_rotary_machining_toolpath::Strategy::Radial,
         cmd_rotary_machining_toolpath::Strategy::OffCentre,

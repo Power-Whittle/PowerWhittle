@@ -21,7 +21,7 @@ pub enum Strategy {
     CutOutside,
     /// Inside the shapes by half the kerf, so the hole is the drawn size
     CutInside,
-    /// The beam's centre on the line
+    /// The beam's center on the line
     CutOn,
     /// Stripes across the shapes
     HatchFill,

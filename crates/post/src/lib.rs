@@ -73,8 +73,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 const MM_PER_INCH: f64 = 25.4;
-/// How far apart, mm, an arc's printed ends may be from its centre before the post nudges
-/// the centre a printed step to bring them closer (controllers allow 0.005 mm or so).
+/// How far apart, mm, an arc's printed ends may be from its center before the post nudges
+/// the center a printed step to bring them closer (controllers allow 0.005 mm or so).
 const CLOSE_ENOUGH: f64 = 0.0005;
 /// Numeric values a post can print; the ones in `LENGTHS` become inches for inch posts
 /// (feed rates are lengths per minute).
@@ -253,7 +253,7 @@ const WRITTEN: [&str; 28] = [
 // ponytail: arcs are fitted to cuts only, so the helical plunge arc and tape splitting blocks
 // are never written; posts using unknown variables in written blocks are refused
 /// The largest arc written when the post sets no `MAX_ARC_RADIUS`: flatter runs stay lines,
-/// so near-straight ones never print huge centres.
+/// so near-straight ones never print huge centers.
 // ponytail: the help's example MAX_ARC_RADIUS, in mm
 const LARGEST_ARC: f64 = 1000.0;
 
@@ -302,7 +302,7 @@ fn dwell(toolpath: &Toolpath) -> f64 {
 pub struct Post {
     pub name: String,
     pub extension: String,
-    /// Output in inches instead of millimetres.
+    /// Output in inches instead of millimeters.
     pub inches: bool,
     line_ending: String,
     numbering: Numbering,
@@ -725,7 +725,7 @@ impl Values {
             ("ArcMidXI", mid.x - from.x),
             ("ArcMidYI", mid.y - from.y),
             ("Radius", from.truncate().distance(arc.centre)),
-            // ponytail: radians anticlockwise (re/SPEC.md)
+            // ponytail: radians counterclockwise (re/SPEC.md)
             ("Angle", arc.sweep),
         ] {
             self.numbers.insert(label, value);

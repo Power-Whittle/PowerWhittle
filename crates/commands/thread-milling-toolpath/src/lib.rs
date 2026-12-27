@@ -1,4 +1,4 @@
-//! Thread Milling Toolpath: a single-point thread mill spirals round the centre of each
+//! Thread Milling Toolpath: a single-point thread mill spirals round the center of each
 //! selected vector, cutting an internal thread (a nut) or an external one (a bolt). The
 //! thread mill's tooth comes from the bit; jobs saved before thread mills were bits give
 //! its offset on the form.
@@ -29,17 +29,17 @@ pub enum Hand {
     /// Tightens turning clockwise, as most threads do
     #[default]
     RightHanded,
-    /// Tightens turning anticlockwise
+    /// Tightens turning counterclockwise
     LeftHanded,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CutDirection {
-    /// Spiralling down from the top of the thread
+    /// Spiraling down from the top of the thread
     #[default]
     Down,
-    /// Spiralling up from the bottom
+    /// Spiraling up from the bottom
     Up,
 }
 
@@ -135,7 +135,7 @@ pub enum PitchPreset {
 }
 
 impl PitchPreset {
-    /// The standard's major (largest) diameter in millimetres; none for Custom.
+    /// The standard's major (largest) diameter in millimeters; none for Custom.
     #[must_use]
     pub fn diameter(self) -> Option<f64> {
         let inch = |inches: f64| inches * 25.4;
@@ -169,7 +169,7 @@ impl PitchPreset {
         })
     }
 
-    /// The standard's pitch in millimetres; none for Custom.
+    /// The standard's pitch in millimeters; none for Custom.
     #[must_use]
     pub fn pitch(self) -> Option<f64> {
         let per_inch = |threads: f64| 25.4 / threads;
@@ -247,7 +247,7 @@ pub struct Params {
     /// Which way the bit spirals along the thread
     #[schemars(extend("x-group" = "Thread"))]
     pub cut_direction: CutDirection,
-    /// Internal threads: also draws a circle of the thread's minor diameter at each centre,
+    /// Internal threads: also draws a circle of the thread's minor diameter at each center,
     /// on the current layer, for a Pocket toolpath to clear the hole first
     #[serde(default)]
     #[schemars(title = "Create Circles for Internal Threads")]
@@ -322,7 +322,7 @@ impl Params {
         self.max_depth - self.tooth_offset()
     }
 
-    /// Radius of the circle the bit's centre runs round.
+    /// Radius of the circle the bit's center runs round.
     fn centre_radius(&self) -> f64 {
         let r = self.tool.diameter / 2.0;
         match self.thread_type {
@@ -340,7 +340,7 @@ impl Params {
         let top = -(self.start_depth + self.tooth_offset());
         let bottom = -(self.start_depth + self.max_depth);
         let turns = (top - bottom) / self.pitch();
-        // a right-handed thread climbs anticlockwise
+        // a right-handed thread climbs counterclockwise
         let climb = if self.thread_direction == Hand::RightHanded {
             1.0
         } else {
@@ -403,7 +403,7 @@ impl Params {
 }
 
 /// A warning when a selected vector is far from the thread's size: the thread is cut round
-/// its centre at the thread's own diameter, whatever the vector's size. A tapping hole is a
+/// its center at the thread's own diameter, whatever the vector's size. A tapping hole is a
 /// little under the thread's diameter, so only a difference of more than a quarter of the
 /// diameter (or two pitches, for small threads) is warned of.
 fn size_note(paths: &[Path], p: &Params, units: Units) -> Option<String> {
@@ -425,7 +425,7 @@ fn size_note(paths: &[Path], p: &Params, units: Units) -> Option<String> {
     };
     Some(format!(
         "{which} {} across but the thread is {} across: the thread is cut at its own size round \
-         the vector's centre. Pick the Thread size that fits, or type the Diameter.",
+         the vector's center. Pick the Thread size that fits, or type the Diameter.",
         units.length(first, 1),
         units.length(thread, 1),
     ))
@@ -486,7 +486,7 @@ impl Command for ThreadMillingToolpath {
         let (ids, paths) = doc.selected_paths(|_| true);
         if ids.is_empty() {
             return Err(CommandError::Failed(
-                "select the vectors to thread round their centres".into(),
+                "select the vectors to thread round their centers".into(),
             ));
         }
         let safe = doc.job.clearance;

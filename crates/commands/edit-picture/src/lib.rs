@@ -1,6 +1,6 @@
 //! Edit Picture: a picture's contrast, brightness and gamma, inverted if asked, and a border
-//! that fades its edges to white. A colour picture has its colours changed the same way, so a
-//! colour trace sees the edit too. Tracing in black and white uses the picture's grey, so
+//! that fades its edges to white. A color picture has its colors changed the same way, so a
+//! color trace sees the edit too. Tracing in black and white uses the picture's gray, so
 //! there is no separate Grayscale step.
 
 use powerwhittle_core::bitmap::Bitmap;
@@ -14,7 +14,7 @@ pub struct EditPicture;
 /// The picture's tones.
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Tones {
-    /// Above 0 the light and dark parts move apart; below, toward middle grey
+    /// Above 0 the light and dark parts move apart; below, toward middle gray
     #[schemars(range(min = -100, max = 100))]
     pub contrast: f64,
     /// Above 0 lighter, below darker
@@ -123,7 +123,7 @@ impl Command for EditPicture {
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
     clippy::cast_precision_loss,
-    reason = "grey levels are clamped to 0..=255 and pixel counts are small"
+    reason = "gray levels are clamped to 0..=255 and pixel counts are small"
 )]
 fn edited(picture: &Bitmap, params: &Params) -> Bitmap {
     let tones = &params.tones;
@@ -137,7 +137,7 @@ fn edited(picture: &Bitmap, params: &Params) -> Bitmap {
             v = 1.0 - v;
         }
         if params.border.add && reach > 0.0 {
-            // how far in from the border this pixel's centre is, in pixels
+            // how far in from the border this pixel's center is, in pixels
             let (x, y) = (
                 (i % picture.columns) as f64 + 0.5,
                 (i / picture.columns) as f64 + 0.5,
@@ -172,7 +172,7 @@ fn edited(picture: &Bitmap, params: &Params) -> Bitmap {
         .enumerate()
         .map(|(i, &tone)| adjust(i, f64::from(tone)) as f32)
         .collect();
-    // and each colour of a colour picture, three to a pixel
+    // and each color of a color picture, three to a pixel
     let rgb = picture
         .rgb
         .iter()
@@ -196,7 +196,7 @@ mod tests {
     use super::*;
     use powerwhittle_core::geometry::{Point, Rect};
 
-    /// A 20 × 10 picture in middle grey, apart from a black left half.
+    /// A 20 × 10 picture in middle gray, apart from a black left half.
     fn picture() -> Document {
         let grey = (0..200)
             .map(|i| if i % 20 < 10 { 0 } else { 128 })
@@ -257,7 +257,7 @@ mod tests {
         }));
         assert!(
             flat.iter().all(|&g| g == 128),
-            "no contrast is all middle grey"
+            "no contrast is all middle gray"
         );
         let inverted = after(&with(Tones {
             invert: true,
@@ -300,7 +300,7 @@ mod tests {
         );
         let b = &doc.bitmaps[&EntityId(1)];
         assert_eq!(b.rgb.len(), 600);
-        assert_eq!(b.rgb[..3], [255, 127, 0], "each colour inverted");
+        assert_eq!(b.rgb[..3], [255, 127, 0], "each color inverted");
     }
 
     #[test]

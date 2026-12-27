@@ -5,7 +5,7 @@
 //! by name.
 //!
 //! A model in an archive is known by a path inside the archive's path (`Letters.zip/A.stl`),
-//! so tags, favourites and previews work as they do for loose files; its fingerprint is the
+//! so tags, favorites and previews work as they do for loose files; its fingerprint is the
 //! archive's with the model's path in it. The archive is never written to: a model is
 //! read from it in the background, and taken out into the cache only to be opened.
 //! Paths that would lead out of the cache (`..`, absolute) and models over

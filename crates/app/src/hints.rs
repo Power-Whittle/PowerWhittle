@@ -23,15 +23,15 @@ pub const HINTS: &[(&str, &str)] = &[
     ),
     (
         "center_horizontally",
-        "Center Horizontally: moves the selected objects sideways so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
+        "Center Horizontally: moves the selected objects sideways so their centers line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center_vertically",
-        "Center Vertically: moves the selected objects up or down so their centres line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
+        "Center Vertically: moves the selected objects up or down so their centers line up with the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center",
-        "Center: moves the selected objects onto the centre of the one picked last, which stays put. A group, like a word of text, moves as one piece",
+        "Center: moves the selected objects onto the center of the one picked last, which stays put. A group, like a word of text, moves as one piece",
     ),
     (
         "center_horizontally_in_material",
@@ -186,7 +186,7 @@ pub const HINTS: &[(&str, &str)] = &[
     ),
     (
         "units_mm",
-        "Millimetres: shows and types sizes in millimetres",
+        "Millimeters: shows and types sizes in millimeters",
     ),
     ("units_inch", "Inches: shows and types sizes in inches"),
     (
@@ -267,7 +267,7 @@ pub const HINTS: &[(&str, &str)] = &[
     ),
     (
         "use_shaded_background",
-        "Shaded Background: fades the 3D view's background from light to dark instead of a plain colour",
+        "Shaded Background: fades the 3D view's background from light to dark instead of a plain color",
     ),
     (
         "use_shadow_shading",
@@ -275,7 +275,7 @@ pub const HINTS: &[(&str, &str)] = &[
     ),
     (
         "color_shaded_view",
-        "Colour Shaded View: shows the 3D model in its material's colour, wood with its grain, instead of plain grey",
+        "Color Shaded View: shows the 3D model in its material's color, wood with its grain, instead of plain gray",
     ),
     (
         "light_follows_viewer",

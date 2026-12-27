@@ -107,7 +107,7 @@ pub fn under_picture(fields: &[Field]) -> bool {
         .any(|f| f.under.as_deref() == Some(UNDER_PICTURE))
 }
 
-/// A section with its picture big on the left, its other settings beside it centred on the
+/// A section with its picture big on the left, its other settings beside it centered on the
 /// picture's height (Model Size's Z level with the model's middle), and the settings marked
 /// [`UNDER_PICTURE`] in one row under it (X and Y, under their arrows). Whether anything
 /// changed.
@@ -137,7 +137,7 @@ pub fn picture_box(
                 crate::lettered::Fit::Whole,
             );
         }
-        // centred on the picture by the height the settings took last time
+        // centered on the picture by the height the settings took last time
         let tall_id = ui.scope_id().with("picture_box_tall");
         let tall: f32 = ui.data(|d| d.get_temp(tall_id)).unwrap_or(edge);
         let used = ui

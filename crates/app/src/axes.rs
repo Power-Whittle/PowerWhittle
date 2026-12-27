@@ -1,4 +1,4 @@
-//! The X, Y and Z axes as the whole app shows them: one colour each (X red, Y green, Z
+//! The X, Y and Z axes as the whole app shows them: one color each (X red, Y green, Z
 //! blue), the same in the 2D view, the 3D view, the view cube and the forms' X, Y and Z
 //! boxes, and arrows that point both ways along an axis, the + way marked.
 
@@ -16,7 +16,7 @@ impl Axis {
     /// All three, in order.
     pub const ALL: [Self; 3] = [Self::X, Self::Y, Self::Z];
 
-    /// Its colour everywhere it is shown: red X, green Y, blue Z, each bright enough to read
+    /// Its color everywhere it is shown: red X, green Y, blue Z, each bright enough to read
     /// on the dark and the light theme and on the material.
     #[must_use]
     pub const fn colour(self) -> Color32 {
@@ -60,7 +60,7 @@ impl Axis {
     }
 }
 
-/// A label for a setting about `axis`: its name in the axis's colour, bold.
+/// A label for a setting about `axis`: its name in the axis's color, bold.
 #[must_use]
 pub fn label(text: &str, axis: Axis) -> egui::RichText {
     egui::RichText::new(text).strong().color(axis.colour())
@@ -102,7 +102,7 @@ pub fn both_ways(painter: &Painter, minus: Pos2, plus: Pos2, stroke: Stroke, siz
     head(painter, minus, -along, size, stroke.color);
 }
 
-/// Text at `at`, centred, in `colour`, with a faint shadow so it reads over anything.
+/// Text at `at`, centered, in `colour`, with a faint shadow so it reads over anything.
 pub fn tag(painter: &Painter, at: Pos2, text: &str, colour: Color32, font: &egui::FontId) {
     let shadow = Color32::from_black_alpha(160);
     let align = egui::Align2::CENTER_CENTER;
@@ -265,7 +265,7 @@ mod tests {
 
     #[test]
     fn a_rings_marks_go_where_it_stands_out_most_pointing_the_plus_way() {
-        // a flat ellipse drawn anticlockwise on screen (y down): widest at its ends
+        // a flat ellipse drawn counterclockwise on screen (y down): widest at its ends
         let points: Vec<Pos2> = (0..=36u8)
             .map(|i| {
                 let a = std::f32::consts::TAU * f32::from(i) / 36.0;

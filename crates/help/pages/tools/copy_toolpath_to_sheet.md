@@ -19,4 +19,4 @@ made from, so you don't set it up again. Right-click the toolpath in the Toolpat
 ## Good to know
 
 - The copy is out of date on its new sheet until you recalculate it there.
-- It is greyed out while the job has only one sheet: see [Add New Sheet](help:add_sheet).
+- It is grayed out while the job has only one sheet: see [Add New Sheet](help:add_sheet).

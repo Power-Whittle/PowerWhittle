@@ -38,7 +38,7 @@ pub struct Tiling {
     /// How far each tile's cuts run past its edges (at least the tool's radius for V-carving).
     /// Each tile file's zero is at the start of its overlap, so a file covers the tile and
     /// the overlap on both sides. A tile at the material's edge also holds every cut past
-    /// that edge (an outside profile's centreline, a lead-in): one running further out than
+    /// that edge (an outside profile's centerline, a lead-in): one running further out than
     /// the overlap goes below zero (or past the far side) by the difference, and the checks
     /// before saving measure each file with it. Laser toolpaths have none: their tiles meet
     /// edge to edge, so no seam burns twice
@@ -260,7 +260,7 @@ impl Tiling {
 
 /// `over` (`tile`, or it with its overlap) run on out without end wherever `tile` is at an
 /// edge of the material `area`: a cut past the material's edge (an outside profile's
-/// centreline, a lead-in) is in the tile at that edge, never left out of every tile.
+/// centerline, a lead-in) is in the tile at that edge, never left out of every tile.
 fn past_edges(over: Rect, tile: Rect, area: Rect) -> Rect {
     const FAR: f64 = 1e9;
     let at = |a: f64, b: f64| (a - b).abs() < 1e-9;
@@ -606,7 +606,7 @@ mod tests {
         use crate::testing::with_toolpath;
         let mut doc = with_toolpath();
         let area = doc.job.area();
-        // an outside profile's centreline, 5 mm out past the left and the top edges
+        // an outside profile's centerline, 5 mm out past the left and the top edges
         let cut = |x: f64, y: f64| Move {
             kind: MoveKind::Cut,
             to: DVec3::new(x, y, -1.0),

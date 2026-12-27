@@ -144,7 +144,7 @@ fn relief_from_photos_create_button_makes_the_relief_and_shows_it_in_3d() {
     assert!(h.text_at("Create").is_none(), "it now follows the form");
 }
 
-/// A colour photo with no depth yet: Create says what to do first, on the form.
+/// A color photo with no depth yet: Create says what to do first, on the form.
 #[test]
 fn relief_from_photo_without_depth_says_to_estimate_it_first() {
     use powerwhittle_core::bitmap::Bitmap;
@@ -250,7 +250,7 @@ fn estimate_depth_gives_the_photo_its_depth_from_the_add_on() {
     std::fs::remove_dir_all(addons).unwrap();
 }
 
-/// Estimate Depth on a colour photo, nothing made yet: the relief is made as soon as the
+/// Estimate Depth on a color photo, nothing made yet: the relief is made as soon as the
 /// depth comes back, and shown in 3D, so the button does what its name promises.
 #[cfg(unix)]
 #[test]
@@ -610,7 +610,7 @@ fn a_vector_behind_the_model_is_not_drawn_over_it() {
         job.height / 2.0,
     );
     h.show_view(View::ThreeD);
-    // lines drawn in the vectors' colour
+    // lines drawn in the vectors' color
     let lines = |h: &mut Harness, orbit, vectors| {
         h.given_orbit(orbit);
         h.given_vectors_in_3d(vectors);
@@ -995,7 +995,7 @@ fn esc_on_import_3d_model_cancels_the_import() {
         "Esc is the form's Cancel: the model is not imported"
     );
     assert!(
-        h.status_message().contains("cancelled"),
+        h.status_message().contains("canceled"),
         "{}",
         h.status_message()
     );
@@ -1017,7 +1017,7 @@ fn import_waits_for_a_model_that_was_placed() {
     assert_eq!(h.form_id().unwrap(), "orientate_3d_model");
     assert!(h.form_error().is_some(), "it says what went wrong");
     assert!(h.doc().components.is_empty());
-    let at = h.text_at("Import").expect("an Import button, greyed");
+    let at = h.text_at("Import").expect("an Import button, grayed");
     h.click(at, Modifiers::NONE);
     h.frame(vec![]);
     assert!(

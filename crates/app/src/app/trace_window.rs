@@ -1,8 +1,8 @@
 //! Trace Bitmap's trace window: the settings beside a large preview of what the trace makes
 //! (before and after, the result alone, or its outlines or middle lines over the picture), traced again as
 //! the settings change (Live updates) or when Update preview is clicked, off the window's
-//! thread and from a smaller copy of a big picture. In colour mode it lists the picture's
-//! colours in the groups they are traced as, to tick, merge and separate.
+//! thread and from a smaller copy of a big picture. In color mode it lists the picture's
+//! colors in the groups they are traced as, to tick, merge and separate.
 
 use super::CutCraftApp;
 use crate::form;
@@ -62,10 +62,10 @@ impl Look {
     }
 }
 
-/// How the colour list is ordered.
+/// How the color list is ordered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Sort {
-    /// By how light they are, darkest first, so alike colours sit together.
+    /// By how light they are, darkest first, so alike colors sit together.
     #[default]
     Similarity,
     /// Most of the picture first.
@@ -79,7 +79,7 @@ struct Picture {
     /// picture's pixels make one of its across.
     traced: Arc<Bitmap>,
     scale: f64,
-    /// The whole picture's colours, once worked out.
+    /// The whole picture's colors, once worked out.
     swatches: Option<Arc<Swatches>>,
     texture: egui::TextureHandle,
 }
@@ -113,7 +113,7 @@ pub(super) struct TraceView {
     pub(super) zoom: f32,
     pub(super) pan: egui::Vec2,
     pub(super) sort: Sort,
-    /// Swatches picked in the colour list or the preview, as `#rrggbb`.
+    /// Swatches picked in the color list or the preview, as `#rrggbb`.
     pub(super) selected: Vec<String>,
     picture: Option<Picture>,
     /// When the settings were first seen to differ from the preview's.
@@ -146,7 +146,7 @@ impl Default for TraceView {
 
 impl TraceView {
     #[cfg(test)]
-    /// How many colours the preview shown traced, once it has traced (an error: 0).
+    /// How many colors the preview shown traced, once it has traced (an error: 0).
     pub(super) fn traced_colours(&self) -> Option<usize> {
         self.shown
             .as_ref()
@@ -180,7 +180,7 @@ pub(super) fn fingerprint(b: &Bitmap) -> u64 {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct PaneMap {
     centre: egui::Pos2,
-    /// Points a millimetre.
+    /// Points a millimeter.
     scale: f32,
     middle: Point,
 }
@@ -233,7 +233,7 @@ fn start(picture: &Picture, params: Value, ctx: &egui::Context) -> Option<(Value
     let (traced, scale) = (Arc::clone(&picture.traced), picture.scale);
     let swatches = picture.swatches.clone();
     let (asked, wake) = (params.clone(), ctx.clone());
-    // the colours come from the copy traced: it only holds colours the picture has (its
+    // the colors come from the copy traced: it only holds colors the picture has (its
     // pixels are picked, not blended), so its swatches are near the whole picture's
     let spawned = powerwhittle_core::work::background("trace preview", move || {
         let made = preview(&traced, scale, swatches, asked);
@@ -243,7 +243,7 @@ fn start(picture: &Picture, params: Value, ctx: &egui::Context) -> Option<(Value
     spawned.ok().map(|_| (params, rx))
 }
 
-/// The preview of `params` traced off `b`: its shapes, drawn, and (colour mode) its colours.
+/// The preview of `params` traced off `b`: its shapes, drawn, and (color mode) its colors.
 fn preview(b: &Bitmap, scale: f64, swatches: Option<Arc<Swatches>>, params: Value) -> Made {
     let p: Params = match serde_json::from_value(params.clone()) {
         Ok(p) => p,
@@ -556,7 +556,7 @@ impl CutCraftApp {
         });
     }
 
-    /// The settings column: picture type, the form's fields, the colour list, the details
+    /// The settings column: picture type, the form's fields, the color list, the details
     /// line and Reset.
     fn trace_settings(&mut self, ui: &mut egui::Ui, view: &mut TraceView) {
         let units = self.doc.job.units;
@@ -650,7 +650,7 @@ impl CutCraftApp {
 }
 
 /// The preview panes, `size` in all: zoomed with the wheel, panned by dragging, a click
-/// picking the colour under it.
+/// picking the color under it.
 fn preview_panes(ui: &mut egui::Ui, view: &mut TraceView, size: egui::Vec2) {
     let (whole, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let Some(picture) = &view.picture else {
@@ -781,7 +781,7 @@ fn steer(
     }
 }
 
-/// The picked colours' pixels marked on the preview, so it is plain where they are.
+/// The picked colors' pixels marked on the preview, so it is plain where they are.
 fn mark_selected(
     painter: &egui::Painter,
     view: &TraceView,
@@ -844,7 +844,7 @@ fn paint_outlines(
     painter.rect_filled(at, 0.0, egui::Color32::WHITE);
     painter.image(picture.texture.id(), at, uv, tint);
     let Some(shapes) = shapes else { return };
-    // a colour few pictures have, to stand out over any of them
+    // a color few pictures have, to stand out over any of them
     let stroke = egui::Stroke::new(1.5, egui::Color32::from_rgb(235, 0, 170));
     let tolerance = 0.5 / f64::from(map.scale.max(0.01));
     for path in shapes.iter().flat_map(|t| &t.paths) {
@@ -887,7 +887,7 @@ pub(super) fn pick(selected: &mut Vec<String>, names: &[String], add: bool) {
     }
 }
 
-/// The colour list: each group traced as one colour, its swatches beside a tick for whether
+/// The color list: each group traced as one color, its swatches beside a tick for whether
 /// it is traced; Merge and Separate for the swatches picked. The parameters changed, if any.
 #[expect(
     clippy::too_many_lines,
@@ -1008,7 +1008,7 @@ fn colour_list(ui: &mut egui::Ui, view: &mut TraceView, p: &Params) -> Option<Va
     changed.and_then(|p| serde_json::to_value(p).ok())
 }
 
-/// Merge, Separate and Pick None under the colour list; the merged sets changed, if any.
+/// Merge, Separate and Pick None under the color list; the merged sets changed, if any.
 fn merge_buttons(ui: &mut egui::Ui, view: &mut TraceView, p: &Params) -> Option<Vec<Vec<String>>> {
     let merged_picked = p
         .merged
@@ -1056,7 +1056,7 @@ fn merge_buttons(ui: &mut egui::Ui, view: &mut TraceView, p: &Params) -> Option<
     merged
 }
 
-/// What the preview's trace made: shapes, nodes and colours, and whether it was traced off
+/// What the preview's trace made: shapes, nodes and colors, and whether it was traced off
 /// a smaller copy.
 fn details(ui: &mut egui::Ui, view: &TraceView) {
     let Some(shown) = &view.shown else {
@@ -1074,7 +1074,7 @@ fn details(ui: &mut egui::Ui, view: &TraceView) {
             let mut line = format!("{paths} {what}, {nodes} nodes");
             if shown.colours.is_some() {
                 use std::fmt::Write as _;
-                let _ = write!(line, ", {} colours traced", shapes.len());
+                let _ = write!(line, ", {} colors traced", shapes.len());
             }
             ui.label(line);
         }

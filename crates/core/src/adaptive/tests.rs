@@ -14,12 +14,12 @@ fn clearing(region: &[Path]) -> Clearing<'_> {
     }
 }
 
-/// Where the bit's centre may go for a pocket of `shapes` (a shape inside another an island).
+/// Where the bit's center may go for a pocket of `shapes` (a shape inside another an island).
 fn centre_region(shapes: &[Path]) -> Vec<Path> {
     polygon::offset_regions(&polygon::regions(shapes), -R, Corners::Round)
 }
 
-/// The tool centre's path through `pieces`, a polyline per piece that moves at depth,
+/// The tool center's path through `pieces`, a polyline per piece that moves at depth,
 /// with whether it is a cut.
 fn runs(pieces: &[Piece]) -> Vec<(Vec<Point>, bool)> {
     let mut out = vec![];
@@ -166,7 +166,7 @@ fn check_bite(name: &str, region: &[Path], pieces: &[Piece], bite: f64) {
     // what is left (in corners the bite can't reach) is thinner than a bite: the wall's
     // own pass takes it
     assert!(left <= bite, "{name}: material {left} mm thick left");
-    // never outside where the centre may go
+    // never outside where the center may go
     let rings: Vec<Vec<Point>> = polygon::offset_regions(region, 0.01, Corners::Round)
         .iter()
         .map(cut_points)
@@ -231,7 +231,7 @@ fn an_island_is_gone_round() {
     let region = centre_region(&[square(0.0, 0.0, 40.0), square(15.0, 15.0, 10.0)]);
     let pieces = clear(&clearing(&region));
     check("island", &region, &pieces);
-    // the bit's centre stays a radius from the island (15..25 square)
+    // the bit's center stays a radius from the island (15..25 square)
     for (run, _) in runs(&pieces) {
         for q in run {
             let off = (q - Point::splat(20.0)).abs() - Point::splat(5.0);
@@ -280,7 +280,7 @@ fn a_slot_two_bits_wide() {
 #[test]
 fn a_narrow_channel_is_swept_end_to_end_in_loops_from_wall_to_wall() {
     let p = Point::new;
-    // 20 mm wide narrowing to 12 over 100 mm: the bit's centre has 7 to 3 mm either side
+    // 20 mm wide narrowing to 12 over 100 mm: the bit's center has 7 to 3 mm either side
     let taper = Path::polyline(
         &[p(0.0, 0.0), p(100.0, 4.0), p(100.0, 16.0), p(0.0, 20.0)],
         true,
@@ -349,7 +349,7 @@ fn the_sweeps_loops_reach_wall_to_wall_turning_the_cut_direction() {
             along < 0.92 * circles,
             "{along} mm against {circles} in circles"
         );
-        // turning anticlockwise to climb: z of each turn's cross product is positive
+        // turning counterclockwise to climb: z of each turn's cross product is positive
         let turning: f64 = sweep
             .windows(3)
             .map(|w| (w[1] - w[0]).perp_dot(w[2] - w[1]))
@@ -447,9 +447,9 @@ fn corners_are_cleared_in_a_few_arcs_from_wall_to_wall() {
 }
 
 /// How far each whole loop of the spiral out from `centre` along `cut` strays from a
-/// smooth one (mm, root mean square), up to where it gets within `limit` of the centre's
+/// smooth one (mm, root mean square), up to where it gets within `limit` of the center's
 /// reach: each loop's distance from `centre` against its angle, less the best fit of a
-/// steady growth and a shift of centre.
+/// steady growth and a shift of center.
 #[expect(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
@@ -522,7 +522,7 @@ fn the_roughness_check_tells_a_smooth_spiral_from_a_wavy_one() {
             })
             .collect()
     };
-    let centre = Point::new(1.1, 2.0); // a little off centre: a shift is no wave
+    let centre = Point::new(1.1, 2.0); // a little off center: a shift is no wave
     let smooth = roughness(&spiral(0.0), centre, 100.0);
     let wavy = roughness(&spiral(0.1), centre, 100.0);
     assert!(smooth.len() >= 5, "{smooth:?}");
@@ -565,7 +565,7 @@ fn the_loops_out_stay_smooth_instead_of_passing_waves_on() {
         let limit = side / 2.0 - inset - R - bite;
         let r = roughness(&cut, *centre, limit);
         assert!(r.len() >= 4, "{side} mm square: {} loops", r.len());
-        // no loop strays more than a few hundredths of a millimetre (on main the outer
+        // no loop strays more than a few hundredths of a millimeter (on main the outer
         // loops strayed 0.12 by the outside of the 80 mm square, 0.43 of the 160), and the
         // last no more than the first: the waves die away instead of growing
         let most = r.iter().copied().fold(0.0, f64::max);

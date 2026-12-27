@@ -65,7 +65,7 @@ fn the_ribbon_shows_a_toolbar_as_a_tab_after_its_own() {
     // the new toolbar's tab is open at once
     assert_eq!(h.ribbon_toolbar(), Some(0));
     let tab = h.text_at("My Tools").expect("its tab");
-    let favourites = h.text_at("Favourites").expect("the built-in tabs");
+    let favourites = h.text_at("Favorites").expect("the built-in tabs");
     assert!(tab.x > favourites.x, "after the built-in tabs");
     click_tab(&mut h, "Model");
     assert_eq!(h.ribbon_toolbar(), None);

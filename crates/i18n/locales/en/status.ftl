@@ -24,7 +24,7 @@ status-notes-kept = Notes kept with { $name }
 # $what: what was being worked out, such as a toolpath's name.
 status-not-used-job-changed = { $what } was not used: the job changed while it worked. Try again
 # $what: what was being worked out.
-status-cancelled-nothing-changed = { $what } cancelled: nothing changed
+status-cancelled-nothing-changed = { $what } canceled: nothing changed
 status-already-up-to-date = Already up to date: nothing changed, so nothing was calculated
 
 ## Tool forms
@@ -41,14 +41,14 @@ status-exported = Exported { $path }
 status-shift-click-to-edit = Shift-click a shape this tool drew to edit it
 status-drawing-curves = Drawing curves (S swaps)
 status-drawing-lines = Drawing straight lines (S swaps)
-status-arc-by-centre = Arc by its centre: click the centre, the start, then where it stops (C swaps)
+status-arc-by-centre = Arc by its center: click the center, the start, then where it stops (C swaps)
 status-arc-through-points = Arc through three points: click its start, its end, then a point on it (C swaps)
 # $typed: what has been typed so far.
 status-next-point = Next point: { $typed }
 status-type-a-point = Type a length, x,y, or an angle A length L
 status-drawing-on-from-end = Drawing on from the end: Space or Esc finishes, Tab closes it
 
-## Tools applied, changed and cancelled
+## Tools applied, changed and canceled
 # $count: how many were saved.
 status-saved-job-sheets = { $count ->
         [one] Saved { $count } job sheet
@@ -68,8 +68,8 @@ status-changed = { $tool } changed
 # $warnings: each warning, separated by semicolons.
 status-warning = Warning: { $warnings }
 status-model-imported = Model imported
-# $tool: the tool whose form was cancelled.
-status-cancelled = { $tool } cancelled
+# $tool: the tool whose form was canceled.
+status-cancelled = { $tool } canceled
 
 ## Saving and sending toolpaths
 status-nothing-saved-job-changed = Nothing saved: the job changed while saving. Save again, so the checks before cutting look at it as it is now
@@ -147,7 +147,7 @@ status-title-bar-next-start = The title bar changes next time PowerWhittle start
 ## The 3D view's handles
 status-let-go-off-material = Let go off the material: nothing was changed
 status-pointer-off-material = The pointer is off the material: bring it back, or let go to cancel
-status-cancelled-nothing-done = Cancelled: nothing was changed
+status-cancelled-nothing-done = Canceled: nothing was changed
 status-removed-piece-cut-free = Removed the piece cut free, in the preview only: Preview All again brings it back
 status-tip-remove-cut-free = Tip: double-click a piece that is cut free (a part, or the waste round it) in the 3D view to take it away; tabs snap
 
@@ -170,7 +170,7 @@ status-sample-toolpaths-not-made = The sample's toolpaths could not be made: { $
 ## Saving toolpaths
 status-still-checking = Still checking the toolpaths before cutting: save again once the checks finish
 status-checked-after-work = The toolpaths are checked before cutting once the work running now is done: save again then
-status-checks-cancelled = The checks before cutting were cancelled: press Check Again, then save
+status-checks-cancelled = The checks before cutting were canceled: press Check Again, then save
 
 ## The Bit Library and the Materials Library
 # $error: why the library could not be read.
@@ -241,7 +241,7 @@ status-saves-other-jobs-none-suits = { $machine } now saves { $axis ->
     }, and none of its posts suits it: add one in Machine Configuration
 
 ## Importing
-status-import-cancelled = Import cancelled
+status-import-cancelled = Import canceled
 status-open-a-job-to-import = Open or make a job to import { $file } into
 
 ## After a crash
@@ -256,8 +256,8 @@ status-copied = Copied
 
 ## Tracing, tabs, joining ends and measuring
 status-tracing-whole-picture = Tracing the whole picture
-status-no-colours-traced = No colours traced: click one on the picture, or tick it in the trace window
-# $colours: the colours, separated by commas.
+status-no-colours-traced = No colors traced: click one on the picture, or tick it in the trace window
+# $colours: the colors, separated by commas.
 status-colours-to-trace = Colors to trace: { $colours }
 status-drop-tab-on-vector = drop a tab on a selected vector to move it there
 status-tab-moved = Tab moved

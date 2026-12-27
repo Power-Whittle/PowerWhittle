@@ -43,7 +43,7 @@ pub struct Turn {
     pub across: bool,
     /// Mirrored front to back, along the line.
     pub back: bool,
-    /// Turned about its middle, radians, anticlockwise.
+    /// Turned about its middle, radians, counterclockwise.
     pub angle: f64,
     /// A random size (`S`).
     pub size: bool,

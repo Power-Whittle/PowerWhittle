@@ -2,7 +2,7 @@
 
 Several tools give one or more selected shapes a job of their own (a **Reference shape**, see
 CONTEXT.md): Trim Objects' boundary, Mirror's line, Distort Object's curves or envelope, the
-rails of Two-Rail Sweep and Extrude and Weave, Moulding's profile, and the frame of Space
+rails of Two-Rail Sweep and Extrude and Weave, Molding's profile, and the frame of Space
 Horizontally/Vertically Inside Last Vector. They find it from pick order: the shape picked last
 (or, for rails, first). That order can't be seen, and after Ctrl+A it is the order the shapes
 were drawn.

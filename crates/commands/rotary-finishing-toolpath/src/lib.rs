@@ -3,7 +3,7 @@
 //!
 //! Round the part (the usual), A turns the bit all the way round the part, then it steps
 //! along; Along the part, the bit runs the whole length with A held still, then A turns a
-//! step and it runs back. The bit can be held to one side of the turning axis (Off centre),
+//! step and it runs back. The bit can be held to one side of the turning axis (Off center),
 //! so the side of the ball cuts rather than its slow-turning tip, from one side or from both
 //! in turn. It cuts only what is left: what the toolpaths above it in the list leave of the
 //! blank (unless Settings' advanced rotary mode says to finish the whole blank), so it never
@@ -34,13 +34,14 @@ pub enum Held {
     OverTheAxis,
     /// A set distance to one side of the turning axis: the side of the ball cuts, not its
     /// slow-turning tip, for a cleaner finish, and walls that face sideways are reached
+    #[schemars(title = "Off center")]
     OffCentre,
     /// A and the bit's place across the axis change together, so the bit meets the model
     /// square on: flat faces are cut with A still, steep sides by the side of the ball
     FollowsTheSurface,
 }
 
-/// Which sides of the axis an off-centre finish is held to.
+/// Which sides of the axis an off-center finish is held to.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Sides {
@@ -112,7 +113,7 @@ pub struct Params {
     /// A small notch at A=0, just past the end of the finish, so the part can be put back
     /// exactly as it was if a job has to be started again
     pub registration_mark: bool,
-    /// Cut away the centre stock Job Setup leaves along the axis (Holding the Part), down to
+    /// Cut away the center stock Job Setup leaves along the axis (Holding the Part), down to
     /// the model: for the last toolpath, once everything else is cut. The ends the part is
     /// kept joined at stay as they are
     pub cut_support: bool,

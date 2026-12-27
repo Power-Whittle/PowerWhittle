@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use wgpu::util::DeviceExt;
 
-/// How far the card's answers (f32) may stray from the CPU's (f64): a micrometre, a
+/// How far the card's answers (f32) may stray from the CPU's (f64): a micrometer, a
 /// thousandth of a preview cell and under what a machine resolves. The tests see a tenth of
 /// that at most.
 #[cfg(test)]
@@ -596,7 +596,7 @@ mod tests {
         };
         vec![
             shaped("end mill", ToolShape::EndMill, 6.0),
-            // narrower than a cell: it passes between centres
+            // narrower than a cell: it passes between centers
             shaped("fine end mill", ToolShape::EndMill, 0.4),
             shaped("ball nose", ToolShape::BallNose, 6.0),
             Tool {

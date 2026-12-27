@@ -20,4 +20,4 @@ see-also: node_edit, offset_vectors, profile_toolpath
 ## Good to know
 
 - A chamfer takes at most half of each side, so the chamfers at both ends of a side meet in its middle instead of folding the shape flat.
-- Chamfer here changes the vector's shape. To cut a bevelled edge with a V bit, use the [Chamfer toolpath](chamfer_toolpath.md) instead.
+- Chamfer here changes the vector's shape. To cut a beveled edge with a V bit, use the [Chamfer toolpath](chamfer_toolpath.md) instead.

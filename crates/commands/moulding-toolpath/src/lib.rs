@@ -1,5 +1,5 @@
-//! Moulding Toolpath: sweeps an open cross-section profile along drive rails, cutting the
-//! moulding in passes parallel to the rails, each as low as the bit can go without cutting
+//! Molding Toolpath: sweeps an open cross-section profile along drive rails, cutting the
+//! molding in passes parallel to the rails, each as low as the bit can go without cutting
 //! into the profile. Passes can be spaced along the profile's slope (vary stepover), and a
 //! larger clearance bit can rough it first in levels, leaving an allowance, its own toolpath.
 
@@ -26,18 +26,18 @@ pub enum CutDirection {
     #[default]
     #[schemars(title = "Climb (clockwise)")]
     Climb,
-    /// Anticlockwise round a closed rail, as you would push a hand router: gentler on a
+    /// Counterclockwise round a closed rail, as you would push a hand router: gentler on a
     /// light machine or a large form bit, sometimes rougher in the finish
-    #[schemars(title = "Conventional (anticlockwise)")]
+    #[schemars(title = "Conventional (counterclockwise)")]
     Conventional,
 }
 
-/// Mouldings saved before the cut direction could be chosen went anticlockwise.
+/// Moldings saved before the cut direction could be chosen went counterclockwise.
 fn conventional() -> CutDirection {
     CutDirection::Conventional
 }
 
-/// Mouldings saved before then went back and forth along an open rail.
+/// Moldings saved before then went back and forth along an open rail.
 fn both_ways() -> Ways {
     Ways::Both
 }
@@ -48,16 +48,16 @@ pub struct Params {
     /// What the toolpath is called in the toolpath list
     pub name: String,
     /// Mitred corners where the rails have sharp corners, instead of rolling round them
-    #[schemars(extend("x-group" = "Moulding"))]
+    #[schemars(extend("x-group" = "Molding"))]
     pub create_sharp_corners: bool,
     /// Carries the passes this far past both ends of the profile
     #[schemars(extend("x-unit" = "mm"), range(min = 0))]
-    #[schemars(extend("x-group" = "Moulding"))]
+    #[schemars(extend("x-group" = "Molding"))]
     pub boundary_offset: f64,
     /// Usually a ball nose; its stepover spaces the passes
     pub tool: Tool,
     /// Which way the passes go round the rails: climb (clockwise) or conventional
-    /// (anticlockwise), for any bit, a custom form bit too
+    /// (counterclockwise), for any bit, a custom form bit too
     #[serde(default = "conventional")]
     #[schemars(extend(
         "x-group" = "Cut Direction",
@@ -82,7 +82,7 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Vary Stepover")]
     pub vary_stepover: bool,
-    /// Use Larger Area Clearance Bit: the first of these roughs the moulding first, in
+    /// Use Larger Area Clearance Bit: the first of these roughs the molding first, in
     /// levels of its pass depth, as a toolpath of its own named [Clear]
     #[serde(default)]
     #[schemars(title = "Larger Area Clearance Bit")]
@@ -106,7 +106,7 @@ pub struct Params {
 impl Default for Params {
     fn default() -> Self {
         Self {
-            name: "Moulding".into(),
+            name: "Molding".into(),
             create_sharp_corners: false,
             boundary_offset: 0.0,
             tool: ToolDatabase::starter()
@@ -197,7 +197,7 @@ impl Command for MouldingToolpath {
 
     fn meta() -> Meta {
         Meta {
-            label: "Moulding Toolpath",
+            label: "Molding Toolpath",
             group: "Toolpath Operations",
             icon: "toolpaths/moulding_toolpath.png",
             shortcut: "",
@@ -405,7 +405,7 @@ fn clearance(
     (levels, flats)
 }
 
-/// The rails a moulding follows, and how passes along them are cut.
+/// The rails a molding follows, and how passes along them are cut.
 struct Sweep<'a> {
     rails: &'a [&'a Path],
     corners: Corners,
@@ -598,8 +598,8 @@ mod tests {
         let made = made(&p);
         assert_eq!(made.len(), 2);
         let (name, clear) = &made[0];
-        assert_eq!(name, "Moulding [Clear]");
-        assert_eq!(made[1].0, "Moulding");
+        assert_eq!(name, "Molding [Clear]");
+        assert_eq!(made[1].0, "Molding");
         #[expect(clippy::cast_possible_truncation, reason = "µm")]
         let mut levels: Vec<i64> = clear
             .iter()
@@ -661,7 +661,7 @@ mod tests {
             .collect()
     }
 
-    /// The way round each pass of a toolpath goes: positive anticlockwise.
+    /// The way round each pass of a toolpath goes: positive counterclockwise.
     fn windings(t: &Toolpath) -> Vec<f64> {
         let mut windings = vec![];
         let mut pass: Vec<Point> = vec![];
@@ -733,7 +733,7 @@ mod tests {
 
     #[test]
     fn along_an_open_rail_conventional_follows_it_and_climb_comes_back() {
-        // the profile hangs on the rail's right, as outside an anticlockwise closed rail
+        // the profile hangs on the rail's right, as outside an counterclockwise closed rail
         let single = |cut_direction| Params {
             cut_direction,
             ways: Ways::One,
@@ -771,7 +771,7 @@ mod tests {
             (new.cut_direction, new.ways),
             (CutDirection::Climb, Ways::One)
         );
-        // saved before the choice: anticlockwise round a closed rail, back and forth along an open one
+        // saved before the choice: counterclockwise round a closed rail, back and forth along an open one
         let mut saved = serde_json::to_value(&new).unwrap();
         let fields = saved.as_object_mut().unwrap();
         fields.remove("cut_direction");

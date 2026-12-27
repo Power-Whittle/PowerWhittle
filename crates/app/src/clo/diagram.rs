@@ -1,6 +1,6 @@
 //! The Cut List Optimizer's sheet diagrams: a sheet with its saw pieces, CNC blanks, offcuts,
 //! grain and numbered saw cuts, and a blank with its CNC parts. Sizes on them read the way a
-//! shop tape does: inches to the nearest 1/16, millimetres to the tenth.
+//! shop tape does: inches to the nearest 1/16, millimeters to the tenth.
 
 use super::plan::{Blank, Grain, Placement, Rect, Sheet};
 use eframe::egui;
@@ -11,13 +11,13 @@ use std::collections::BTreeMap;
 
 pub use powerwhittle_core::cut_list::shop_size;
 
-/// Millimetres as screen points: f32 holds any sheet size to far below a point.
+/// Millimeters as screen points: f32 holds any sheet size to far below a point.
 #[allow(clippy::cast_possible_truncation)]
 pub(super) fn pt(v: f64) -> f32 {
     v as f32
 }
 
-/// The colours the diagrams use, light or dark to suit the theme.
+/// The colors the diagrams use, light or dark to suit the theme.
 struct Colours {
     sheet: egui::Color32,
     saw: egui::Color32,
@@ -62,7 +62,7 @@ pub fn title(names: &Names, p: &Placement) -> String {
     }
 }
 
-/// Maps sheet millimetres (Y up, as the job is) into a screen rectangle `width` wide.
+/// Maps sheet millimeters (Y up, as the job is) into a screen rectangle `width` wide.
 struct Fit {
     origin: egui::Pos2,
     scale: f32,

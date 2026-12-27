@@ -276,7 +276,7 @@ pub fn design(field: &Field, sym: Symmetry, s: Settings, pre: &[Item]) -> Vec<It
     }
     let ai = reach_at(phi_m, ii);
     let rci = reach_at(-PI / 2.0, ii);
-    // the centre rosette: long petals toward the corners, short ones toward the sides
+    // the center rosette: long petals toward the corners, short ones toward the sides
     let r_ros = ai * gn.r(0.2, 0.26);
     let rc = g.max(r_ros * 0.28);
     let m = s.motifs;

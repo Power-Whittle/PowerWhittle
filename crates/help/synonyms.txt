@@ -52,7 +52,7 @@ measure, ruler, distance, dimension, dimensions
 crash, crashing, collision, hit, hitting, rapid into material
 checks, pre-cut checks, preflight, verify, safety check, sanity check, acknowledge, tick
 bit number, bit numbers, tool number, tool numbers, t number, atc, tool changer, automatic tool change
-generic bit, generic tool, maker's figures, manufacturer, catalogue, library
+generic bit, generic tool, maker's figures, manufacturer, catalogue, catalog, library
 bug report, report a bug, crash, crash report, crash log, error report, problem
 system, operating system, os, windows version, macos version, linux distribution, distro, computer details
 theme, dark mode, light mode, night mode, dark theme, light theme
@@ -98,3 +98,14 @@ surface speed, sfm, cutting speed, surface feet per minute
 material class, materials library, janka, hardness, shore d, brinell
 set archive, zip, zip file, archive, alphabet set, letter set, clipart pack, model pack, import model pack, import pack
 rendering, render, final render, photo, photorealistic, realistic picture, lifelike picture, beauty shot, mockup
+center, centre, centered, centred, middle
+centerline, centreline, center line, centre line
+gray, grey, grayscale, greyscale, grayed out, greyed out
+millimeter, millimetre, millimeters, millimetres, mm
+counterclockwise, anticlockwise, counter clockwise, ccw
+customize, customise
+analyze, analyse
+license, licence, licenses, licences
+modeling, modelling
+aluminum, aluminium
+fiber, fibre, fiberglass, fibreglass, fiberboard, fibreboard

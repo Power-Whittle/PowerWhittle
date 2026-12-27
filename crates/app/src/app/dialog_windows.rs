@@ -17,7 +17,7 @@ impl CutCraftApp {
         if !self.tool_changer_window {
             return;
         }
-        // a tool changer holds My Bits only, not a catalogue's
+        // a tool changer holds My Bits only, not a catalog's
         let tools: Vec<(String, u32)> = self
             .tools
             .my_tools()
@@ -116,7 +116,7 @@ impl CutCraftApp {
             .as_ref()
             .map_err(Clone::clone)
             .and_then(|p| self.plan(&form, p));
-        // `None` while the checks run, or once they were cancelled
+        // `None` while the checks run, or once they were canceled
         let found = match &plan {
             Ok(plan) => self.save_checks(plan, form.changes).map(<[_]>::to_vec),
             Err(_) => Some(vec![]),
@@ -306,7 +306,7 @@ impl CutCraftApp {
         }
     }
 
-    /// Save Toolpaths' buttons: Save Toolpaths, then Send to Machine (greyed until the
+    /// Save Toolpaths' buttons: Save Toolpaths, then Send to Machine (grayed until the
     /// machine has a files folder) and Machine Files; which was pressed, Machine Files with
     /// the machine's name and folders.
     fn save_buttons(
@@ -359,7 +359,7 @@ impl CutCraftApp {
         (save, send, manage, view)
     }
 
-    /// Gadgets ▸ Job Sheet Editor: the job sheets' title, colours, logo and sections,
+    /// Gadgets ▸ Job Sheet Editor: the job sheets' title, colors, logo and sections,
     /// kept with the options.
     pub(super) fn job_sheet_window(&mut self, ctx: &egui::Context) {
         if !self.job_sheet_window {
@@ -367,9 +367,9 @@ impl CutCraftApp {
         }
         let mut open = true;
         let schema = serde_json::to_value(schemars::schema_for!(fmt_create_job_sheet::Style))
-            .expect("a schema serialises");
+            .expect("a schema serializes");
         let fields = crate::form::fields(&schema);
-        let mut values = serde_json::to_value(&self.options.job_sheet).expect("a style serialises");
+        let mut values = serde_json::to_value(&self.options.job_sheet).expect("a style serializes");
         let units = self.doc.job.units;
         let (id, size) = (
             egui::Id::unique("job_sheet_editor"),
@@ -453,10 +453,10 @@ impl CutCraftApp {
         }
         let mut open = true;
         let schema = serde_json::to_value(schemars::schema_for!(fmt_part_labels::Style))
-            .expect("a schema serialises");
+            .expect("a schema serializes");
         let fields = crate::form::fields(&schema);
         let mut values =
-            serde_json::to_value(&self.options.part_labels).expect("a style serialises");
+            serde_json::to_value(&self.options.part_labels).expect("a style serializes");
         let units = self.doc.job.units;
         let count = fmt_cut_list::parts(&self.doc).len();
         let (id, size) = (
@@ -623,9 +623,9 @@ impl CutCraftApp {
         let result = self.stl_result;
         let mut open = true;
         let schema = serde_json::to_value(schemars::schema_for!(fmt_export_as_stl::Settings))
-            .expect("a schema serialises");
+            .expect("a schema serializes");
         let fields = crate::form::fields(&schema);
-        let mut values = serde_json::to_value(self.options.stl).expect("settings serialise");
+        let mut values = serde_json::to_value(self.options.stl).expect("settings serialize");
         let units = self.doc.job.units;
         let (id, size) = (
             egui::Id::unique("export_as_stl"),

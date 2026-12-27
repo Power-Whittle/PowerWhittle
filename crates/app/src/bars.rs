@@ -1,4 +1,4 @@
-//! Where a bar of tools sits, the same for every bar: Favourites, your own toolbars and the
+//! Where a bar of tools sits, the same for every bar: Favorites, your own toolbars and the
 //! Canvas palette. A bar is in the layout (a tab, a Rail list, a Classic section), snapped
 //! to a side of the drawing, or floating over it. A floating bar starts near the top left,
 //! goes where its grip is dragged and keeps its distance from the window corner it was left

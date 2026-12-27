@@ -2,7 +2,7 @@
 //! the picture's size. Plain data; the window names each one in Fluent.
 
 /// What the job is made of, as Final Rendering draws it: the woods with their grain, and the
-/// plain materials in their own colours.
+/// plain materials in their own colors.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Stock {
     #[default]
@@ -20,7 +20,7 @@ pub enum Stock {
     AcrylicBlack,
     Aluminium,
     Brass,
-    /// A solid colour of the job's own, sRGB: drawn plain.
+    /// A solid color of the job's own, sRGB: drawn plain.
     Custom([u8; 3]),
 }
 
@@ -33,7 +33,7 @@ pub enum Kind {
     Plain,
     /// Even with a soft shine (plastics).
     Plastic,
-    /// Its own colour in its reflections (aluminium, brass).
+    /// Its own color in its reflections (aluminum, brass).
     Metal,
 }
 
@@ -55,7 +55,7 @@ impl Stock {
         Self::Brass,
     ];
 
-    /// Its colour, sRGB: the 3D view's for the same material.
+    /// Its color, sRGB: the 3D view's for the same material.
     pub fn colour(self) -> [u8; 3] {
         match self {
             Self::Pine => [214, 160, 102],
@@ -107,15 +107,15 @@ impl Stock {
 pub enum Finish {
     /// Bare, as it comes off the machine: pale and dry.
     Raw,
-    /// Oiled: deeper colour, a soft sheen.
+    /// Oiled: deeper color, a soft sheen.
     Oil,
-    /// A satin varnish: the wood's own colour with a gentle shine.
+    /// A satin varnish: the wood's own color with a gentle shine.
     #[default]
     Satin,
 }
 
 /// How a surface reflects: its share of mirror-like reflection, how tight that is (a
-/// power: higher is glossier), and how its colour is deepened (a power on each channel,
+/// power: higher is glossier), and how its color is deepened (a power on each channel,
 /// then a scale).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shine {
@@ -254,9 +254,9 @@ impl Light {
 /// What is behind the job.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Background {
-    /// One colour, sRGB.
+    /// One color, sRGB.
     Plain([u8; 3]),
-    /// From the top colour down to the bottom one.
+    /// From the top color down to the bottom one.
     Gradient([u8; 3], [u8; 3]),
     /// Nothing: a PNG you can lay over anything.
     Transparent,
@@ -269,7 +269,7 @@ impl Default for Background {
 }
 
 impl Background {
-    /// Its colour `down` of the way from the top (0) to the bottom (1); none when
+    /// Its color `down` of the way from the top (0) to the bottom (1); none when
     /// see-through.
     #[expect(
         clippy::cast_possible_truncation,
@@ -364,7 +364,7 @@ mod tests {
                 assert_eq!(shine(stock, Finish::Raw), shine(stock, Finish::Oil));
             }
         }
-        // oil deepens a wood's colour and gives it a sheen raw wood has not
+        // oil deepens a wood's color and gives it a sheen raw wood has not
         let (raw, oil) = (
             shine(Stock::Oak, Finish::Raw),
             shine(Stock::Oak, Finish::Oil),

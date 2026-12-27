@@ -164,7 +164,7 @@ pub struct Params {
         range(min = -350, max = 350)
     )]
     pub arc: f64,
-    /// Text on an arc: the arc turned about its centre, anticlockwise
+    /// Text on an arc: the arc turned about its center, counterclockwise
     #[serde(default)]
     #[schemars(
         title = "Arc rotation",
@@ -319,7 +319,7 @@ impl Command for DrawText {
         };
         c.set_text(
             group,
-            Some(serde_json::to_value(spec).expect("params serialise")),
+            Some(serde_json::to_value(spec).expect("params serialize")),
         );
         c.select(ids);
         Ok(c.finish())
@@ -350,7 +350,7 @@ impl Params {
 }
 
 /// Rich text in its box: laid out at its sizes, then scaled to fit the box less its margin,
-/// centred across it and set against its top, middle or bottom.
+/// centered across it and set against its top, middle or bottom.
 fn rich_boxed(p: &Params) -> Result<Vec<Path>, CommandError> {
     let (wide, tall) = (p.box_size.x, p.box_size.y);
     ensure_positive("box width", wide)?;
@@ -398,7 +398,7 @@ fn picked_shape(doc: &Document, p: &Params) -> Option<Path> {
         .or_else(|| p.shape.clone())
 }
 
-/// The text scaled to fit the box (less the margin's share of its width), centred in it,
+/// The text scaled to fit the box (less the margin's share of its width), centered in it,
 /// then stretched into the room left over as the stretch settings ask.
 fn boxed(
     font: &font::Font,
@@ -525,7 +525,7 @@ fn unbent(font: &font::Font, p: &Params) -> Option<Rect> {
         .reduce(Rect::union)
 }
 
-/// The arc's centre and radius for the text `p` (arc not zero): the text's middle stays
+/// The arc's center and radius for the text `p` (arc not zero): the text's middle stays
 /// where it was, its width runs along the arc.
 fn arc_of(b: Rect, arc: f64) -> (Point, f64) {
     let radius = b.size().x / arc.to_radians().abs();
@@ -534,8 +534,8 @@ fn arc_of(b: Rect, arc: f64) -> (Point, f64) {
 }
 
 /// The text bent into an arc: each letter kept whole, its middle moved onto a circle round
-/// the arc's centre and turned to face out from it (bent down: in towards it), the text's
-/// middle staying put; then the whole turned about the centre by the arc's rotation.
+/// the arc's center and turned to face out from it (bent down: in towards it), the text's
+/// middle staying put; then the whole turned about the center by the arc's rotation.
 fn arched(font: &font::Font, p: &Params) -> Vec<Path> {
     let Some(b) = unbent(font, p) else {
         return vec![];
@@ -820,7 +820,7 @@ impl Command for BreakTextIntoLines {
             c.set_group_parent(group, around);
             c.set_text(
                 group,
-                Some(serde_json::to_value(one).expect("params serialise")),
+                Some(serde_json::to_value(one).expect("params serialize")),
             );
             selected.extend(ids);
         }
@@ -928,7 +928,7 @@ mod tests {
             .map(|id| doc.vectors[id].bounds())
             .reduce(Rect::union)
             .unwrap();
-        // "HI" is 18 wide by 10 tall: the width fills 80 % of 100, centred in the box
+        // "HI" is 18 wide by 10 tall: the width fills 80 % of 100, centered in the box
         assert!((b.size().x - 80.0).abs() < 1e-6, "{b:?}");
         assert!((b.center() - powerwhittle_core::geometry::Point::new(50.0, 25.0)).length() < 1e-6);
     }
@@ -1179,6 +1179,6 @@ mod tests {
             ..boxes("HIHIH")
         };
         let b = bounds_of(&after::<DrawText>(&p));
-        assert!(b.max.y < 10.0, "turned over below the centre: {b:?}");
+        assert!(b.max.y < 10.0, "turned over below the center: {b:?}");
     }
 }

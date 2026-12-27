@@ -1,6 +1,6 @@
 //! PowerWhittle's own 3D clipart (`.ccclip`): Model ▸ Export as 3D Clipart saves the selected
 //! components, baked into one with their shaping, as a component whose grid starts at the
-//! origin; Import Component / 3D Model puts one back, centred on the job, on the first
+//! origin; Import Component / 3D Model puts one back, centered on the job, on the first
 //! level. (`.3dclip` files are encrypted, so they are not read; see `re/SPEC.md`.)
 
 use powerwhittle_core::component::{Component, chosen_or_baked};

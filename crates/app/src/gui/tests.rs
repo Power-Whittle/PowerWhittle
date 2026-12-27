@@ -89,7 +89,7 @@ fn every_toolpath_group_is_on_exactly_one_sub_tab_or_always_shown() {
     let names: Vec<&str> = super::TOOLPATH_SUBTABS.iter().map(|t| t.name).collect();
     assert_eq!(
         names,
-        ["Create", "Preview", "Analyse", "Output"],
+        ["Create", "Preview", "Analyze", "Output"],
         "in the order a job goes"
     );
 }
@@ -180,7 +180,7 @@ fn a_toolpath_tool_is_found_on_its_sub_tab() {
     );
     assert_eq!(
         toolbar.toolpath_subtab_of("toolpath_summary", 0),
-        tab("Analyse")
+        tab("Analyze")
     );
     assert_eq!(
         toolbar.toolpath_subtab_of("save_toolpaths", 0),

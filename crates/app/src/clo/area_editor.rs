@@ -23,7 +23,7 @@ pub enum Mode {
 /// What is being dragged.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Drag {
-    /// The selected area, held this far from its centre, mm.
+    /// The selected area, held this far from its center, mm.
     Move(f64, f64),
     Resize,
     Turn,
@@ -329,7 +329,7 @@ fn fit(ui: &mut egui::Ui, p: &mut SheetPhoto, units: Units) {
         });
 }
 
-/// Sheet millimetres (Y up) on the screen and back.
+/// Sheet millimeters (Y up) on the screen and back.
 #[derive(Clone, Copy)]
 struct View {
     origin: egui::Pos2,
@@ -352,7 +352,7 @@ impl View {
         )
     }
 
-    /// Screen points as millimetres.
+    /// Screen points as millimeters.
     fn mm(self, points: f32) -> f64 {
         f64::from(points / self.scale)
     }

@@ -18,15 +18,15 @@ setting-the-block-of-material-drawn-7f65bf =
 setting-draw-vectors-in-3d-view-b510fa = Draw vectors in 3D view
 setting-the-vectors-drawn-over-the-5eda5a = The vectors drawn over the model (the 3D view's Vectors button)
 setting-use-color-shaded-view-35f7db = Use color shaded view
-setting-the-model-drawn-in-the-adddb9 =
-    The model drawn in the material's own colour, with a wood's grain; off draws it plain
-    grey, which can show small details better
+setting-the-model-drawn-in-the-bd6008 =
+    The model drawn in the material's own color, with a wood's grain; off draws it plain
+    gray, which can show small details better
 setting-light-follows-viewer-ab17e1 = Light follows viewer
 setting-the-light-shines-from-where-c143cb =
     The light shines from where you are looking, so the side facing you is never in the
     dark; off keeps it fixed above the job, like a lamp over the bench
 setting-use-shaded-background-c7d401 = Use shaded background
-setting-a-soft-colour-or-a-8e1f1c = A soft colour or a picture behind the job instead of a plain one
+setting-a-soft-color-or-a-97b321 = A soft color or a picture behind the job instead of a plain one
 setting-background-fc0abd = Background
 setting-shaded-background-style-0e89a7 = Shaded background style
 setting-what-fills-the-3d-view-350325 = What fills the 3D view behind the material, when the shaded background is on
@@ -74,7 +74,7 @@ setting-how-the-view-cube-in-bcfb92 =
     shaded looks like a solid block
 setting-view-cube-509dbd = View cube
 setting-flat-170fba = Flat
-setting-light-grey-with-crisp-bevels-991662 = Light grey with crisp bevels: easiest to read small
+setting-light-gray-with-crisp-bevels-a32dbe = Light gray with crisp bevels: easiest to read small
 setting-shaded-eb28ca = Shaded
 setting-shaded-as-a-solid-block-f36d2a = Shaded as a solid block lit from the upper left
 setting-view-cube-size-97243e = View cube size
@@ -108,8 +108,8 @@ setting-saved-toolpaths-leave-out-cutting-2d5ca7 =
     shorter files; 0 keeps every point, 0.1 mm is the most. The keep-out zones are
     checked on what is saved. Profile, pocket and other 2D toolpaths
 setting-3d-toolpath-tolerance-3728e8 = 3D toolpath tolerance
-setting-the-same-for-3d-roughing-7b50bc =
-    The same for 3D roughing, finishing, texture, moulding, rotary carving and turning, and
+setting-the-same-for-3d-roughing-b446b3 =
+    The same for 3D roughing, finishing, texture, molding, rotary carving and turning, and
     the like. A rotary toolpath's moves keep where the bit is held across the turning axis
 setting-v-carve-v-bit-carving-5d2ada = V-Carve (V-bit carving) toolpath tolerance
 setting-the-same-for-v-carving-a437b3 = The same for V-carving, prism, inlay and chamfer toolpaths
@@ -163,15 +163,15 @@ setting-every-pass-clears-its-whole-e64530 =
     Every pass clears its whole floor, never cutting more than a pass depth: the most
     moves, for hard woods and light machines
 setting-stay-down-1b43cc = Stay down
-setting-one-ring-round-the-floor-ada16a =
-    One ring round the floor each pass on the way down, the centre lines once in the last
+setting-one-ring-round-the-floor-7ca5a8 =
+    One ring round the floor each pass on the way down, the center lines once in the last
     pass; the bit stays down in each shape
 setting-lift-between-cuts-e085bd = Lift between cuts
-setting-as-stay-down-but-each-bc7538 =
-    As Stay down, but each stretch of centre line is cut once, lifting between them: the
+setting-as-stay-down-but-each-b6f82a =
+    As Stay down, but each stretch of center line is cut once, lifting between them: the
     fewest moves
 setting-v-carve-order-9fc763 = V-Carve order
-setting-the-order-a-new-v-04c538 = The order a new V-Carve toolpath that stays down carves its centre lines in
+setting-the-order-a-new-v-60411e = The order a new V-Carve toolpath that stays down carves its center lines in
 setting-round-the-shape-3b16b5 = Round the shape
 setting-the-same-way-round-every-cfb748 =
     The same way round every shape, out and back along each branch, so every point is
@@ -262,10 +262,10 @@ setting-with-tool-groups-folded-how-4b9962 =
     arrow before its group of tools opens; a quick click runs the tool shown. Longer if
     groups open by accident
 setting-fold-tool-groups-into-one-a32392 = Fold tool groups into one button
-setting-show-each-group-of-tools-fcef99 =
+setting-show-each-group-of-tools-13633d =
     Show each group of tools that do one job different ways (the circles, the text
     tools, the joins…) as one button with a small arrow, to open for the rest. Off shows
-    every tool in a labelled box, so none is missed
+    every tool in a labeled box, so none is missed
 setting-ribbon-icons-6c3dab = Ribbon icons
 setting-how-many-tools-each-group-178fa8 =
     How many tools each group shows as icons in the Ribbon layout. Compact shows those
@@ -326,9 +326,9 @@ setting-on-a-layer-of-their-f88c81 = On a layer of their own, Construction, and 
 setting-the-layer-they-are-on-f63e38 = The layer they are on
 setting-left-on-the-layer-they-56a96a = Left on the layer they are on
 setting-canvas-modeling-bar-5b0e7d = Canvas modeling bar
-setting-show-the-canvas-layout-s-f8564b =
+setting-show-the-canvas-layout-s-86ba50 =
     Show the Canvas layout's modeling bar: the drawing and modeling tools' groups,
-    floating on the left. Off leaves Find a Tool, your favourites and your own toolbars
+    floating on the left. Off leaves Find a Tool, your favorites and your own toolbars
 setting-canvas-toolpaths-bar-52709a = Canvas toolpaths bar
 setting-show-the-canvas-layout-s-022de8 =
     Show the Canvas layout's toolpaths bar: every kind of toolpath and saving for the
@@ -888,7 +888,7 @@ setting-where-each-line-or-curve-de9e2c = Where each line or curve starts and en
 setting-middle-points-7aca57 = Middle points
 setting-halfway-along-each-line-or-84218b = Halfway along each line or curve (a triangle marker)
 setting-arc-centers-1d3579 = Arc centers
-setting-the-centre-of-each-circle-7a0562 = The centre of each circle and arc (a plus marker)
+setting-the-center-of-each-circle-c7e5c8 = The center of each circle and arc (a plus marker)
 setting-quadrants-f63aa2 = Quadrants
 setting-the-top-bottom-left-and-8bc1a9 = The top, bottom, left and right of each circle and arc (a diamond marker)
 setting-intersections-6ca801 = Intersections
@@ -994,13 +994,13 @@ setting-a-double-sided-job-s-1ee3d5 = A double-sided job's other side, turned ov
 
 ## Draw Arc (draw_arc)
 setting-center-9fbea4 = Center
-setting-a-position-in-millimetres-72d1ab = A position in millimetres.
+setting-a-position-in-millimeters-a35bb9 = A position in millimeters.
 setting-x-0c1e27 = X
 setting-left-to-right-along-the-cae1c3 = Left to right, along the job's X axis
 setting-y-0c1c94 = Y
 setting-bottom-to-top-along-the-88af5d = Bottom to top, along the job's Y axis
 setting-radius-8111d3 = Radius
-setting-from-the-centre-to-the-9a603e = From the centre to the curve
+setting-from-the-center-to-the-90f158 = From the center to the curve
 setting-start-angle-e86330 = Start angle
 setting-measured-counter-clockwise-from-x-e93a91 = Measured counter-clockwise from +X
 setting-end-angle-af4685 = End angle
@@ -1010,7 +1010,7 @@ setting-where-the-arc-stops-measured-fd0f81 =
 
 ## Draw Circle (draw_circle)
 setting-center-point-475ac2 = Center Point
-setting-from-the-centre-to-the-ff9a6f = From the centre to the edge: half the width across
+setting-from-the-center-to-the-b09271 = From the center to the edge: half the width across
 
 ## Draw Ellipse (draw_ellipse)
 setting-width-42dfbf = Width
@@ -1033,10 +1033,10 @@ setting-rounded-26825a = Rounded
 setting-each-corner-rounded-off-outwards-cfedd8 = Each corner rounded off outwards, by the radius
 setting-notched-4ee010 = Notched
 setting-each-corner-cut-inwards-in-21ee05 = Each corner cut inwards in a quarter circle, by the radius
-setting-how-big-each-rounded-or-be84a7 = How big each rounded or notched corner is, from the corner's centre to its edge
+setting-how-big-each-rounded-or-6117c9 = How big each rounded or notched corner is, from the corner's center to its edge
 
 ## Draw Polygon (draw_polygon)
-setting-centre-to-vertex-21d427 = Centre to vertex
+setting-center-to-vertex-ee18c1 = Center to vertex
 setting-sides-d0fd77 = Sides
 setting-how-many-straight-sides-it-8dc210 = How many straight sides it has: 3 for a triangle, 6 for a hexagon
 setting-turns-the-shape-counter-clockwise-5a73c8 = Turns the shape counter-clockwise by this angle; at 0 a corner points straight up
@@ -1063,9 +1063,9 @@ setting-which-way-it-points-from-a273f8 = Which way it points from its start, co
 
 ## Draw Star (draw_star)
 setting-outer-radius-274142 = Outer radius
-setting-centre-to-point-tip-186aec = Centre to point tip
+setting-center-to-point-tip-16ce7a = Center to point tip
 setting-inner-radius-df3a93 = Inner radius
-setting-centre-to-the-notch-between-fe5671 = Centre to the notch between points
+setting-center-to-the-notch-between-9ae58f = Center to the notch between points
 setting-how-many-points-the-star-d8768c = How many points the star has
 setting-turns-the-star-counter-clockwise-656ce9 = Turns the star counter-clockwise by this angle; at 0 a point faces straight up
 
@@ -1080,9 +1080,9 @@ setting-left-to-right-and-top-377b23 = Left to right and top to bottom at once
 setting-about-e096de = About
 setting-what-the-selection-is-mirrored-eef649 = What the selection is mirrored about.
 setting-selection-ea34b5 = Selection
-setting-flipped-in-place-about-the-482d4c = Flipped in place, about the selection's own centre
-setting-job-centre-a1e897 = Job centre
-setting-about-the-job-s-centre-880c14 = About the job's centre lines
+setting-flipped-in-place-about-the-237d82 = Flipped in place, about the selection's own center
+setting-job-center-8ab37d = Job center
+setting-about-the-job-s-center-e9715a = About the job's center lines
 setting-left-773890 = Left
 setting-beside-the-selection-to-the-7e1de4 = Beside the selection, to the left: about its left edge
 setting-right-9e9f85 = Right
@@ -1122,8 +1122,8 @@ setting-bottom-right-3d4c14 = Bottom right
 setting-the-bottom-right-corner-of-23e5c1 = The bottom right corner of the selection's box
 setting-relative-rotated-251840 = Relative rotated
 setting-relative-moves-the-x-y-8438db = Relative moves: the X/Y offset turned by the angle below, so X runs along it
-setting-the-angle-the-offset-is-618e18 =
-    The angle the offset is turned by, anticlockwise from the X axis; shown with Relative
+setting-the-angle-the-offset-is-99283c =
+    The angle the offset is turned by, counterclockwise from the X axis; shown with Relative
     and Relative rotated ticked
 
 ## Rotate (rotate)
@@ -1143,7 +1143,7 @@ setting-the-height-or-with-percent-4edea0 =
     The height, or with Percent, the share of the present height. With Link XY, typing
     it works out the width to match; items one by one each take this height
 setting-percent-1537fa = Percent
-setting-width-and-height-are-percentages-a0885c = Width and height are percentages of the present size, not millimetres
+setting-width-and-height-are-percentages-3e11fa = Width and height are percentages of the present size, not millimeters
 setting-link-xy-b950d0 = Link XY
 setting-type-the-width-or-the-4cb99c =
     Type the width or the height and the other is worked out, so the shape is not
@@ -1205,9 +1205,9 @@ setting-thickness-d-c6f6ae = Thickness (D)
 setting-board-width-w-a8e2e7 = Board Width (W)
 setting-rotary-jobs-on-a-board-4f69bc = Rotary jobs on a board: how wide the board is, across the axis, lying flat at A=0
 setting-units-d4163c = Units
-setting-lengths-are-shown-in-these-c787b2 = Lengths are shown in these; the job is always stored in millimetres
+setting-lengths-are-shown-in-these-664ff0 = Lengths are shown in these; the job is always stored in millimeters
 setting-mm-2e1e0f = mm
-setting-lengths-shown-in-millimetres-f12c0f = Lengths shown in millimetres
+setting-lengths-shown-in-millimeters-b275f5 = Lengths shown in millimeters
 setting-inches-e53ee1 = inches
 setting-lengths-shown-in-inches-873dde = Lengths shown in inches
 setting-z-zero-position-8cbfb8 = Z Zero Position
@@ -1229,8 +1229,8 @@ setting-the-bit-is-zeroed-on-eda2c9 =
     depths go below zero, so a 3 mm deep cut is Z -3. Easiest when the blank is true; set
     zero again for each new blank
 setting-turning-axis-0e5937 = Turning Axis
-setting-the-bit-is-zeroed-on-5c7ed2 =
-    The bit is zeroed on the turning axis, the centre line the rotary spins the material
+setting-the-bit-is-zeroed-on-8a02f8 =
+    The bit is zeroed on the turning axis, the center line the rotary spins the material
     round (touch off on the axis, not on the machine bed or the rotary's base). Every Z is
     a distance from the axis, so on a 50 mm blank a 3 mm deep cut is Z 22. Zero stays put
     when you change blanks, and an out-of-round blank still cuts to the right finished
@@ -1246,7 +1246,6 @@ setting-the-material-s-bottom-left-935074 = The material's bottom left corner
 setting-the-material-s-top-left-59b826 = The material's top left corner
 setting-the-material-s-top-right-273ceb = The material's top right corner
 setting-the-material-s-bottom-right-cfa421 = The material's bottom right corner
-setting-centre-cee8e6 = Centre
 setting-the-middle-of-the-material-9cec9a = The middle of the material
 setting-use-offset-10c527 = Use offset
 setting-give-that-point-coordinates-other-dde2d3 = Give that point coordinates other than 0, 0
@@ -1276,12 +1275,12 @@ setting-the-tailstock-end-the-job-d05163 = The tailstock end (the job's end)
 setting-both-ends-the-material-is-0c2140 =
     Both ends: the material is left whole past the model at the chuck and the
     tailstock, and the part is sawn free at both
-setting-centre-stock-diameter-7a63ef = Centre Stock Diameter
-setting-leave-a-round-beam-of-500659 =
+setting-center-stock-diameter-c6a62d = Center Stock Diameter
+setting-leave-a-round-beam-of-ba39ec =
     Leave a round beam of material this far across along the turning axis, from the
     chuck to the tailstock, through the model and past it: the rotary toolpaths cut round
     it, so a long or thin part is held at both ends. 0 leaves none. Needs the material
-    turning true on the axis (centred in the chuck). A last toolpath with Cut Away the
+    turning true on the axis (centered in the chuck). A last toolpath with Cut Away the
     Support ticked takes it off
 setting-flip-direction-between-sides-f4868f = Flip Direction Between Sides
 setting-double-sided-jobs-how-the-896c20 = Double-sided jobs: how the material is turned over between sides
@@ -1299,14 +1298,14 @@ setting-3-million-points-5604d5 = 3 million points
 setting-highest-7x-slower-33c47d = Highest (7x slower)
 setting-7-million-points-1bb111 = 7 million points
 setting-material-d54f80 = Material
-setting-what-the-material-is-from-fa609c =
+setting-what-the-material-is-from-9bf54d =
     What the material is, from the Materials Library: toolpaths pick their bits' feeds
     and speeds for it (a layer naming its own material overrides it), and the 3D view
-    shows it in the matching colour from Toolpaths ▸ Preview Colors. Left empty, each
+    shows it in the matching color from Toolpaths ▸ Preview Colors. Left empty, each
     bit's own feeds
 setting-material-settings-a6656d = Material Settings
-setting-the-material-s-colour-in-3ac8c2 =
-    The material's colour in the 3D view. How the preview colours what the toolpaths cut
+setting-the-material-s-color-in-efd6e4 =
+    The material's color in the 3D view. How the preview colors what the toolpaths cut
     is Toolpaths ▸ Preview Colors, which this leaves as it is
 setting-rapid-z-gaps-above-material-0298c2 = Rapid Z Gaps above Material
 setting-how-high-the-bit-travels-1fe323 = How high the bit travels between cuts
@@ -1365,8 +1364,8 @@ setting-a-single-point-thread-mill-4591a0 =
     A single-point thread mill: a triangular tooth standing out from a narrower shank,
     for the Thread Milling toolpath
 setting-form-tool-12c5e7 = Form Tool
-setting-cuts-the-profile-it-was-ae6248 =
-    Cuts the profile it was given: half its section, drawn as a vector (a moulding or
+setting-cuts-the-profile-it-was-775aa7 =
+    Cuts the profile it was given: half its section, drawn as a vector (a molding or
     router bit's shape)
 setting-surfacing-bit-a58de8 = Surfacing Bit
 setting-a-wide-flat-bit-for-1c4fa5 =
@@ -1551,7 +1550,7 @@ setting-go-round-the-edge-once-d93fb8 =
     otherwise it goes round at each pass
 
 ## Drilling Toolpath (drilling_toolpath)
-setting-the-bit-drilled-at-each-367652 = The bit drilled at each hole's centre: make sure the right one is in the chuck
+setting-the-bit-drilled-at-each-8ef058 = The bit drilled at each hole's center: make sure the right one is in the chuck
 setting-use-peck-drilling-25843c = Use Peck Drilling
 setting-drill-in-pecks-of-the-5c8baa = Drill in pecks of the bit's pass depth, rising between them; off drills straight down
 setting-peck-drilling-3698ab = Peck Drilling
@@ -1577,8 +1576,8 @@ setting-drill-in-pecks-of-the-b20688 =
     drills straight down
 setting-how-far-above-the-start-e0b022 = How far above the start depth, or the last peck, the drills rise between pecks
 setting-pitch-tolerance-97dc1a = Pitch Tolerance
-setting-how-far-a-hole-s-d217a7 =
-    How far a hole's centre may be from where a drill comes down and still be drilled by
+setting-how-far-a-hole-s-38a9e9 =
+    How far a hole's center may be from where a drill comes down and still be drilled by
     it: a little for holes drawn slightly off the pitch
 setting-matching-holes-to-drills-03a364 = Matching Holes to Drills
 setting-diameter-tolerance-9fbb91 = Diameter Tolerance
@@ -1606,14 +1605,14 @@ setting-locked-vectors-are-drawn-but-c5b9a9 = Locked vectors are drawn but canno
 setting-what-this-layer-s-vectors-29f34d =
     What this layer's vectors are cut from, from the Materials Library; a toolpath
     over several layers cuts with the hardest. Left empty, the job's material
-setting-own-colour-4b02b5 = Own Colour
-setting-draw-this-layer-s-vectors-02a6f1 =
-    Draw this layer's vectors in a colour of its own, to tell them apart; unticked they
-    are drawn in the usual vector colour. A drawing brought in from a DXF keeps the
-    colours its layers had
-setting-colour-cca61d = Colour
-setting-the-colour-this-layer-s-2a0e97 =
-    The colour this layer's vectors are drawn in (greyed unless Own Colour is ticked);
+setting-own-color-6eace0 = Own Color
+setting-draw-this-layer-s-vectors-406288 =
+    Draw this layer's vectors in a color of its own, to tell them apart; unticked they
+    are drawn in the usual vector color. A drawing brought in from a DXF keeps the
+    colors its layers had
+setting-color-b43cf8 = Color
+setting-the-color-this-layer-s-b0bf29 =
+    The color this layer's vectors are drawn in (grayed unless Own Color is ticked);
     it changes only how they look, never how they are cut
 
 ## Set Current Layer (set_current_layer)
@@ -1642,9 +1641,9 @@ setting-smooth-shapes-how-pronounced-the-e1f54e = Smooth shapes: how pronounced 
 setting-base-bc2bf8 = Base
 setting-added-everywhere-inside-the-shape-61f4fd = Added everywhere inside the shape
 setting-scale-528e11 = Scale
-setting-the-profile-scaled-up-or-f0bf47 =
+setting-the-profile-scaled-up-or-a97343 =
     The profile scaled up or down to this height, its shape kept (0: as it rises).
-    Greyed while Total height is set, which sizes the shape instead
+    Grayed while Total height is set, which sizes the shape instead
 setting-total-height-6a6958 = Total height
 setting-the-whole-shape-base-and-bfcfe1 =
     The whole shape, base and all, scaled to this height (0: as made). Set it above the
@@ -1698,9 +1697,9 @@ setting-a-v-bit-its-stepover-dc5060 = A V-bit; its stepover sets how close toget
 setting-carving-style-b631f2 = Carving style
 setting-how-the-passes-are-cut-512afc = How the passes are cut, and how the bit gets from one cut to the next
 setting-carving-style-268192 = Carving Style
-setting-the-order-the-centre-lines-e62a57 = The order the centre lines are carved in
+setting-the-order-the-center-lines-c3c2a1 = The order the center lines are carved in
 setting-direction-fefc0a = Direction
-setting-which-end-of-each-stretch-829d04 = Which end of each stretch of centre line the bit starts at
+setting-which-end-of-each-stretch-9fc882 = Which end of each stretch of center line the bit starts at
 setting-end-mills-that-clear-the-5ae6fe =
     End mills that clear the flat bottom first, largest first (needs a flat depth): each
     makes a toolpath of its own, and each bit after it, the V-bit last, cuts only what
@@ -1857,12 +1856,12 @@ setting-bake-817ba0 = Bake
 setting-make-the-shape-and-base-e58484 =
     Make the shape and base height, fade and tilt permanent, then reset them: after
     Apply the form goes back to 100 % with this unticked, so it bakes only once
-setting-how-the-3d-view-colours-5e1b78 = How the 3D view colours it
+setting-how-the-3d-view-colors-ab5cfb = How the 3D view colors it
 setting-same-as-parent-afc803 = Same as Parent
-setting-takes-the-colour-of-the-125e62 = Takes the colour of the group or level it is in
+setting-takes-the-color-of-the-6da463 = Takes the color of the group or level it is in
 setting-solid-color-930303 = Solid Color
-setting-shown-in-its-own-colour-b899a8 = Shown in its own colour, picked below
-setting-its-colour-with-solid-color-eca446 = Its colour, with Solid Color (greyed with Same as Parent)
+setting-shown-in-its-own-color-10e8dd = Shown in its own color, picked below
+setting-its-color-with-solid-color-b587a9 = Its color, with Solid Color (grayed with Same as Parent)
 
 ## Delete Toolpath (delete_toolpath)
 setting-toolpath-036110 = Toolpath
@@ -1977,7 +1976,7 @@ setting-cut-direction-cdb05e = Cut Direction
 setting-climb-2c7b2a = Climb
 setting-clockwise-round-the-shapes-993e00 = Clockwise round the shapes
 setting-conventional-0ef65f = Conventional
-setting-anticlockwise-round-the-shapes-05d3a8 = Anticlockwise round the shapes
+setting-counterclockwise-round-the-shapes-f6cd92 = Counterclockwise round the shapes
 setting-passes-4b5a7c = Passes
 setting-every-pass-the-same-way-e656ab = Every pass the same way, or each back the way the last came
 setting-single-direction-d52f44 = Single direction
@@ -2008,7 +2007,7 @@ setting-how-far-a-scallop-may-b7a32b = How far a scallop may run back over the o
 setting-overlap-variation-percent-9e6c5c = Overlap variation percent
 setting-how-much-the-overlap-varies-ea4bf3 = How much the overlap varies, as a percentage of the most it may be
 setting-between-rows-of-scallops-f7f7ec = Between rows of scallops
-setting-direction-of-the-rows-anticlockwise-38c519 = Direction of the rows, anticlockwise from the X axis
+setting-direction-of-the-rows-counterclockwise-298cbb = Direction of the rows, counterclockwise from the X axis
 setting-keeps-the-texture-this-far-868788 = Keeps the texture this far in from the boundary (up to the bit radius in a recess)
 setting-seed-7208cc = Seed
 setting-another-number-gives-another-random-071b6d = Another number gives another random pattern
@@ -2305,13 +2304,13 @@ setting-which-way-the-thread-turns-27814c = Which way the thread turns to tighte
 setting-right-handed-e0a437 = Right handed
 setting-tightens-turning-clockwise-as-most-7c1ca1 = Tightens turning clockwise, as most threads do
 setting-left-handed-4b1438 = Left handed
-setting-tightens-turning-anticlockwise-5de546 = Tightens turning anticlockwise
+setting-tightens-turning-counterclockwise-9467e2 = Tightens turning counterclockwise
 setting-which-way-the-bit-spirals-3b1ce7 = Which way the bit spirals along the thread
-setting-spiralling-down-from-the-top-67f376 = Spiralling down from the top of the thread
-setting-spiralling-up-from-the-bottom-4c232f = Spiralling up from the bottom
+setting-spiraling-down-from-the-top-4d02da = Spiraling down from the top of the thread
+setting-spiraling-up-from-the-bottom-a91a03 = Spiraling up from the bottom
 setting-create-circles-for-internal-threads-77db3d = Create Circles for Internal Threads
-setting-internal-threads-also-draws-a-abaffd =
-    Internal threads: also draws a circle of the thread's minor diameter at each centre,
+setting-internal-threads-also-draws-a-13cfe3 =
+    Internal threads: also draws a circle of the thread's minor diameter at each center,
     on the current layer, for a Pocket toolpath to clear the hole first
 setting-use-vector-selection-order-1da86d = Use Vector Selection Order
 setting-thread-the-vectors-in-the-862c32 =
@@ -2323,20 +2322,20 @@ setting-from-the-bottom-of-the-bf2536 =
     a thread mill (a thread mill gives its own)
 setting-a-single-point-thread-mill-af41ec = A single-point thread mill; its diameter is tip to tip
 
-## Moulding Toolpath (moulding_toolpath)
+## Molding Toolpath (moulding_toolpath)
 setting-create-sharp-corners-7833c7 = Create sharp corners
 setting-mitred-corners-where-the-rails-c6511f = Mitred corners where the rails have sharp corners, instead of rolling round them
-setting-moulding-a44808 = Moulding
+setting-molding-07c853 = Molding
 setting-carries-the-passes-this-far-20f20f = Carries the passes this far past both ends of the profile
 setting-usually-a-ball-nose-its-03fc69 = Usually a ball nose; its stepover spaces the passes
-setting-which-way-the-passes-go-70a014 =
+setting-which-way-the-passes-go-4cacd0 =
     Which way the passes go round the rails: climb (clockwise) or conventional
-    (anticlockwise), for any bit, a custom form bit too
+    (counterclockwise), for any bit, a custom form bit too
 setting-climb-clockwise-d1633f = Climb (clockwise)
 setting-clockwise-round-a-closed-rail-3a091d = Clockwise round a closed rail: usually the cleaner finish, the usual choice on a CNC
-setting-conventional-anticlockwise-0fb3ca = Conventional (anticlockwise)
-setting-anticlockwise-round-a-closed-rail-17883a =
-    Anticlockwise round a closed rail, as you would push a hand router: gentler on a
+setting-conventional-counterclockwise-bc1990 = Conventional (counterclockwise)
+setting-counterclockwise-round-a-closed-rail-2bc0b8 =
+    Counterclockwise round a closed rail, as you would push a hand router: gentler on a
     light machine or a large form bit, sometimes rougher in the finish
 setting-every-pass-the-cut-direction-4f6f7e =
     Every pass the cut direction's way, or each pass back the way the last came (quicker
@@ -2346,8 +2345,8 @@ setting-space-the-passes-by-the-dace7a =
     Space the passes by the stepover along the profile's surface, so they come closer
     together where it is steep
 setting-larger-area-clearance-bit-983b2e = Larger Area Clearance Bit
-setting-use-larger-area-clearance-bit-735c64 =
-    Use Larger Area Clearance Bit: the first of these roughs the moulding first, in
+setting-use-larger-area-clearance-bit-e0f655 =
+    Use Larger Area Clearance Bit: the first of these roughs the molding first, in
     levels of its pass depth, as a toolpath of its own named [Clear]
 setting-machining-allowance-e31d67 = Machining allowance
 setting-material-the-clearance-bit-leaves-be8c33 = Material the clearance bit leaves on the profile for the finishing bit
@@ -2421,7 +2420,7 @@ setting-outside-the-shapes-by-half-0ba1f4 = Outside the shapes by half the kerf,
 setting-cut-inside-ea6f79 = Cut inside
 setting-inside-the-shapes-by-half-a4e424 = Inside the shapes by half the kerf, so the hole is the drawn size
 setting-cut-on-43a024 = Cut on
-setting-the-beam-s-centre-on-7a80a4 = The beam's centre on the line
+setting-the-beam-s-center-on-ba1976 = The beam's center on the line
 setting-hatch-fill-9263a2 = Hatch fill
 setting-stripes-across-the-shapes-a42739 = Stripes across the shapes
 setting-extra-offset-for-cutting-outside-c26852 = Extra offset for cutting outside or inside, to ease or tighten a fit
@@ -2560,8 +2559,8 @@ setting-estimated-14d749 = Estimated
 setting-the-depth-estimate-depth-worked-ea67ec = The depth Estimate Depth worked out for the photo
 setting-the-picture-is-already-a-063e81 = The picture is already a depth map (white nearest), made elsewhere
 setting-background-cut-off-ede194 = Background cut off
-setting-background-by-colour-how-different-a35823 =
-    Background by colour: how different from the photo's border a part must be to count
+setting-background-by-color-how-different-7cf04a =
+    Background by color: how different from the photo's border a part must be to count
     as the subject. Raise it if bits of background are kept; 0 turns it off
 setting-depth-cut-off-1003af = Depth cut off
 setting-background-by-distance-everything-farther-2e2ec3 =
@@ -2596,7 +2595,7 @@ setting-the-bit-you-will-carve-c7e707 =
 ## Generate Border (generate_border)
 setting-what-the-border-is-called-4b1881 = What the border is called in the Library (a number is added if the name is taken)
 setting-style-67ec76 = Style
-setting-the-look-of-the-moulding-55375c = The look of the moulding
+setting-the-look-of-the-molding-73f217 = The look of the molding
 setting-classical-baroque-ae5fc9 = Classical Baroque
 setting-ornate-acanthus-leaves-scrolls-and-9ce02a = Ornate acanthus leaves, scrolls and shell motifs, deeply carved
 setting-modern-minimalist-34ad8f = Modern Minimalist
@@ -2623,11 +2622,11 @@ setting-anything-to-add-to-the-623dbc =
     twisted rope". With Your Own Description, the whole description. Sent to Google
 setting-the-tile-s-shape-how-89378a = The tile's shape: how tall it is for its length
 setting-narrow-21-9-fade1d = Narrow (21:9)
-setting-21-long-to-9-high-88e629 = 21 long to 9 high: a narrow moulding
+setting-21-long-to-9-high-8d9a70 = 21 long to 9 high: a narrow molding
 setting-medium-16-9-6a3323 = Medium (16:9)
 setting-16-long-to-9-high-df9e56 = 16 long to 9 high
 setting-wide-4-3-4f5a78 = Wide (4:3)
-setting-4-long-to-3-high-243c58 = 4 long to 3 high: a wide moulding
+setting-4-long-to-3-high-b467a3 = 4 long to 3 high: a wide molding
 setting-one-repeat-end-to-end-234fc6 = One repeat, end to end. The border's height follows from its shape
 setting-depth-70218a = Depth
 setting-how-far-its-highest-point-55dbc4 = How far its highest point stands above its lowest
@@ -2640,8 +2639,8 @@ setting-depth-curve-1f32f1 = Depth curve
 setting-below-1-the-middle-heights-240270 =
     Below 1 the middle heights rise for a fuller carving; above 1 they fall for crisper
     tops. 1 leaves them as they came
-setting-smooths-the-steps-between-greys-a438d8 =
-    Smooths the steps between greys so the carving isn't terraced, as a share of the
+setting-smooths-the-steps-between-grays-35379c =
+    Smooths the steps between grays so the carving isn't terraced, as a share of the
     border's height. 0 for none
 setting-seam-blend-0743b4 = Seam blend
 setting-how-far-in-from-each-a401d1 =
@@ -2689,7 +2688,7 @@ setting-italic-b0c08d = Italic
 setting-text-alignment-0ac0af = Text alignment
 setting-how-the-lines-of-a-18b2a5 = How the lines of a block line up with each other and with the anchor.
 setting-lines-line-up-on-their-7690f5 = Lines line up on their left ends
-setting-each-line-centred-on-the-ae6422 = Each line centred on the others
+setting-each-line-centered-on-the-9e476f = Each line centered on the others
 setting-lines-line-up-on-their-94c2e4 = Lines line up on their right ends
 setting-baseline-to-baseline-as-a-4e4fd6 = Baseline to baseline, as a percentage of the font's own
 setting-text-height-13a239 = Text height
@@ -2732,7 +2731,7 @@ setting-text-the-line-bent-into-a3e712 =
     Text: the line bent into an arc, the angle the arc turns through; above zero it bends
     up, below zero down. Drag the green handles above and below the text to set it
 setting-arc-rotation-29a463 = Arc rotation
-setting-text-on-an-arc-the-40ea0f = Text on an arc: the arc turned about its centre, anticlockwise
+setting-text-on-an-arc-the-50490f = Text on an arc: the arc turned about its center, counterclockwise
 
 ## Break Block into Lines (break_text_into_lines)
 setting-the-text-group-9a6f10 = The text group
@@ -2762,17 +2761,17 @@ setting-centerline-31d296 = Centerline
 setting-one-line-down-the-middle-8aa8a1 =
     One line down the middle of each stroke, for engraving or V-carving a drawing,
     signature or lettering along its lines
-setting-how-the-picture-is-read-9d3ea2 = How the picture is read (black and white, or by colour).
+setting-how-the-picture-is-read-99f7f3 = How the picture is read (black and white, or by color).
 setting-black-and-white-222c90 = Black and white
 setting-the-picture-is-read-as-656767 = The picture is read as dark and light only
 setting-colors-bb4ed1 = Colors
-setting-a-colour-picture-cut-down-40c527 = A colour picture cut down to a few colours
+setting-a-color-picture-cut-down-91429f = A color picture cut down to a few colors
 setting-color-similarity-287a5f = Color similarity
-setting-colours-closer-than-this-count-8e660f =
-    Colours closer than this count as one: 0 keeps every colour apart, higher joins more
+setting-colors-closer-than-this-count-42273f =
+    Colors closer than this count as one: 0 keeps every color apart, higher joins more
     of them
 setting-threshold-897598 = Threshold
-setting-grey-levels-darker-than-this-3dad28 = Grey levels darker than this count as black (0 black … 255 white)
+setting-gray-levels-darker-than-this-726614 = Gray levels darker than this count as black (0 black … 255 white)
 setting-trace-color-ef81bd = Trace color
 setting-which-pixels-are-traced-in-5ac79c = Which pixels are traced (in black and white mode).
 setting-black-043744 = Black
@@ -2915,13 +2914,13 @@ setting-one-quarter-is-mirrored-into-b428e4 = One quarter is mirrored into the o
 setting-copies-up-the-job-the-041fb3 = Copies up the job, the original's row included
 setting-copies-across-the-job-the-279037 = Copies across the job, the original's column included
 setting-whether-x-and-y-below-251918 = Whether X and Y below are the gaps between copies or the distance between their starts
-setting-x-and-y-are-the-64c980 = X and Y are the space between neighbouring copies
+setting-x-and-y-are-the-969a2d = X and Y are the space between neighboring copies
 setting-x-and-y-are-from-e74621 = X and Y are from one copy's start to the next one's
 setting-across-the-distance-between-copies-f6cb2c = Across: the distance between copies side by side
 setting-up-the-distance-between-rows-e20ff7 = Up: the distance between rows of copies
-setting-how-the-copies-in-each-e42de2 =
+setting-how-the-copies-in-each-ab7838 =
     How the copies in each 2 × 2 block of the grid are turned: the original's corner as it
-    is, the others mirrored or turned about their own centres.
+    is, the others mirrored or turned about their own centers.
 setting-every-copy-as-the-original-ceeb8b = Every copy as the original
 setting-mirror-columns-e3e3bd = Mirror columns
 setting-every-other-column-mirrored-left-d04252 = Every other column mirrored left to right
@@ -2930,7 +2929,7 @@ setting-every-other-row-mirrored-top-2b6f67 = Every other row mirrored top to bo
 setting-mirror-both-704e6d = Mirror both
 setting-both-a-four-way-mirrored-0e374a = Both: a four-way mirrored block
 setting-rotate-0a0a2a = Rotate
-setting-every-other-copy-chequered-turned-60f80a = Every other copy, chequered, turned half round
+setting-every-other-copy-checkered-turned-44fa1a = Every other copy, checkered, turned half round
 setting-row-displacement-79cd0a = Row displacement
 setting-every-other-row-moved-along-b2c43f = Every other row moved along X by this
 setting-column-displacement-ed3e36 = Column displacement
@@ -2943,13 +2942,13 @@ setting-the-original-and-its-copies-4836f1 =
 ## Circular Copy (circular_copy)
 setting-how-many-in-all-the-a42aea = How many in all, the original included
 setting-around-249cac = Around
-setting-the-rotation-centre-6ed80d = The rotation centre
-setting-selection-centre-cf156c = Selection centre
-setting-the-middle-of-the-selection-a61a12 = The middle of the selection: move the centre to spread the copies out
+setting-the-rotation-center-3adb9b = The rotation center
+setting-selection-center-a8d2a2 = Selection center
+setting-the-middle-of-the-selection-fe8e30 = The middle of the selection: move the center to spread the copies out
 setting-point-a8ef31 = Point
 setting-the-point-x-y-01ffd5 = The point X, Y
-setting-of-the-centre-when-copying-a820d3 = Of the centre, when copying around a point
-setting-of-the-centre-when-copying-7b52c4 = Of the centre, when copying around a point: up the job
+setting-of-the-center-when-copying-5e9aa1 = Of the center, when copying around a point
+setting-of-the-center-when-copying-3f5eaa = Of the center, when copying around a point: up the job
 setting-angle-mode-3443db = Angle mode
 setting-whether-the-angle-below-is-ec9a72 = Whether the angle below is shared out among the copies or is the step between two
 setting-total-066d9d = Total
@@ -2983,7 +2982,7 @@ setting-spacing-by-distance-stretch-or-059af8 =
     Spacing by distance: stretch or shrink the distance a little so copies land on both
     ends
 setting-align-to-vector-fb8f9a = Align to vector
-setting-turn-each-copy-to-follow-1cd995 = Turn each copy to follow the vector, as if the object travelled along it facing +X
+setting-turn-each-copy-to-follow-c229eb = Turn each copy to follow the vector, as if the object traveled along it facing +X
 setting-reverse-direction-301ed8 = Reverse direction
 setting-run-along-each-vector-from-95f2a3 = Run along each vector from its end instead of its start
 setting-create-copies-on-new-layer-8bea00 = Create copies on new layer
@@ -2996,7 +2995,7 @@ setting-vectors-crossing-themselves-or-each-204ad7 = Vectors crossing themselves
 setting-zero-length-spans-3e11ac = Zero length spans
 setting-spans-or-whole-vectors-shorter-cd84b8 = Spans, or whole vectors, shorter than the tolerance
 setting-open-8b10e9 = Open
-setting-open-vectors-they-cannot-be-797eb5 = Open vectors: they cannot be pocketed or modelled
+setting-open-vectors-they-cannot-be-72d641 = Open vectors: they cannot be pocketed or modeled
 setting-fix-zero-length-spans-4b693f = Fix zero length spans
 setting-instead-of-selecting-problems-remove-c7e6c5 = Instead of selecting problems, remove the zero-length spans from the vectors checked
 setting-v-carving-mode-f30687 = V-Carving Mode
@@ -3217,7 +3216,7 @@ setting-the-text-starts-at-the-7943b0 =
     The text starts at the curve's start (a closed shape's top, or bottom for text
     under it)
 setting-middle-92c238 = Middle
-setting-the-text-is-centred-along-2a2f9e = The text is centred along the curve (on a closed shape's top, or bottom)
+setting-the-text-is-centered-along-acaa97 = The text is centered along the curve (on a closed shape's top, or bottom)
 setting-the-text-ends-at-the-857e55 = The text ends at the curve's end (a closed shape's top, or bottom)
 setting-letters-7c290a = Letters
 setting-whether-each-letter-leans-to-8951ac = Whether each letter leans to follow the curve or stays upright
@@ -3295,7 +3294,7 @@ setting-bandanna-61b3c4 = Bandanna
 setting-paisley-teardrops-with-flowers-and-267cae = Paisley teardrops with flowers and dots between, as on a bandanna
 setting-the-lines-angle-from-the-e1a287 = The lines' angle from the X axis
 setting-max-spacing-e8545c = Max. spacing
-setting-the-widest-gap-between-neighbouring-ef7802 = The widest gap between neighbouring lines
+setting-the-widest-gap-between-neighboring-a460e9 = The widest gap between neighboring lines
 setting-spacing-variation-2ea2eb = Spacing variation
 setting-0-keeps-the-lines-evenly-17b9bc = 0 keeps the lines evenly spaced; 100 lets the gaps run from nothing to the maximum
 setting-wavelength-f36718 = Wavelength
@@ -3306,9 +3305,9 @@ setting-noise-2ecf71 = Noise
 setting-randomness-in-the-waves-a04129 = Randomness in the waves
 setting-how-big-the-pattern-s-2127b9 = How big the pattern's parts are: a scroll's curl, a snowflake, a stone
 setting-smallest-gap-425130 = Smallest gap
-setting-the-least-room-between-two-0b14f5 =
+setting-the-least-room-between-two-43b9d4 =
     The least room between two lines, and between a line and the edge. Keep it wider than
-    your bit cuts, or neighbouring cuts run together: a 60° V-bit 1 mm deep cuts about
+    your bit cuts, or neighboring cuts run together: a 60° V-bit 1 mm deep cuts about
     1.2 mm wide
 setting-another-seed-gives-another-pattern-f2c886 = Another seed gives another pattern with the same settings
 setting-place-vectors-on-layer-124024 = Place vectors on layer
@@ -3440,7 +3439,7 @@ setting-small-movements-this-close-to-219e49 =
     Small movements this close to the path's end do not move it: the pointer has to
     reach the edge of the circle drawn there to pull the path on
 setting-end-vector-at-cursor-885c6c = End vector at cursor
-setting-stabilized-the-path-ends-where-c334c7 = Stabilized, the path ends where the pointer was let go, not at the circle's centre
+setting-stabilized-the-path-ends-where-fb7f2d = Stabilized, the path ends where the pointer was let go, not at the circle's center
 
 ## Draw Curve (draw_curve)
 setting-the-points-the-curve-passes-0e72ae =
@@ -3522,7 +3521,7 @@ setting-the-model-s-height-once-bb0157 =
     keeps that scale
 setting-the-numbers-in-the-file-48f6b9 = The numbers in the file are in these units
 setting-mm-dfff2f = Mm
-setting-the-file-was-drawn-in-fa983f = The file was drawn in millimetres
+setting-the-file-was-drawn-in-e198a5 = The file was drawn in millimeters
 setting-inches-732201 = Inches
 setting-the-file-was-drawn-in-824f2e = The file was drawn in inches
 setting-size-478e7c = Size
@@ -3530,8 +3529,8 @@ setting-the-padlock-on-the-size-a5c854 =
     The padlock on the size: open, X, Y, Z and Scale to Fit Material can change it; shut,
     the model keeps the size it has, so nothing resizes it by accident
 setting-position-relative-to-modeling-plane-5a6c04 = Position relative to Modeling Plane
-setting-where-the-model-sits-relative-eec65c = Where the model sits relative to the modelling plane.
-setting-where-the-model-s-lower-6f4dd4 = Where the model's lower-left corner goes when not centred
+setting-where-the-model-sits-relative-7b47d8 = Where the model sits relative to the modeling plane.
+setting-where-the-model-s-lower-55611f = Where the model's lower-left corner goes when not centered
 setting-depth-below-top-ae1ab8 = Depth Below Top
 setting-how-far-below-the-model-091f7a =
     How far below the model's top the zero plane (the material's surface) cuts it: what
@@ -3542,8 +3541,8 @@ setting-in-a-double-sided-job-63c8f0 = In a double-sided job, the model seen fro
 setting-discard-data-below-zero-plane-39cf52 = Discard data below zero plane
 setting-throw-away-the-part-of-2de4c2 = Throw away the part of the model below the zero plane, keeping only what is above
 setting-highlight-undercuts-ba7c38 = Highlight undercuts
-setting-colour-the-faces-a-cutter-9f001e =
-    Colour the faces a cutter from above cannot reach (turned down, or under an
+setting-color-the-faces-a-cutter-f64645 =
+    Color the faces a cutter from above cannot reach (turned down, or under an
     overhang) in the 3D view while the form is open
 setting-a-full-3d-model-is-c9c37b =
     A full 3D model is kept whole: in a double-sided job its underside goes to the other
@@ -3640,7 +3639,7 @@ setting-deposit-and-remove-a-component-678926 =
     Deposit and Remove: a component saved as a sculpting brush (a `.ccclip` file, Load
     Brush… below) pressed into the surface, its larger side the diameter; empty for the
     round brush
-setting-the-custom-brush-s-turn-1e450b = The custom brush's turn, degrees anticlockwise
+setting-the-custom-brush-s-turn-b84f8d = The custom brush's turn, degrees counterclockwise
 setting-dynamic-rotation-86e0d8 = Dynamic Rotation
 setting-the-custom-brush-turns-to-a26296 = The custom brush turns to follow the stroke
 setting-a-custom-brush-s-stroke-0e73d0 =
@@ -3680,7 +3679,7 @@ setting-hidden-levels-are-left-out-88f322 = Hidden levels are left out of the mo
 setting-raises-the-whole-level-on-4e45c6 = Raises the whole level on a flat plane this thick
 setting-mirror-mode-f9938d = Mirror Mode
 setting-a-level-s-mirror-mode-12824e = A level's mirror mode: which part of the job is drawn, the rest being its reflection.
-setting-no-mirroring-the-level-is-0a060c = No mirroring: the level is as modelled
+setting-no-mirroring-the-level-is-0e402a = No mirroring: the level is as modeled
 setting-the-left-half-is-copied-b658bc = The left half is copied, flipped, onto the right half
 setting-right-to-left-de077b = Right to Left
 setting-the-right-half-is-copied-5269fc = The right half is copied, flipped, onto the left half
@@ -3802,7 +3801,7 @@ setting-the-toolpath-to-make-a-2321ed = The toolpath to make a copy of
 ## Edit Picture (edit_picture)
 setting-the-picture-s-tones-b9cfa5 = The picture's tones.
 setting-contrast-56b993 = Contrast
-setting-above-0-the-light-and-4c6784 = Above 0 the light and dark parts move apart; below, toward middle grey
+setting-above-0-the-light-and-41cd90 = Above 0 the light and dark parts move apart; below, toward middle gray
 setting-brightness-84324a = Brightness
 setting-above-0-lighter-below-darker-fd8429 = Above 0 lighter, below darker
 setting-gamma-e618aa = Gamma
@@ -3841,10 +3840,10 @@ setting-variables-renamed-was-now-the-4f810d =
     name
 
 ## Preview Colors (materials)
-setting-what-the-3d-view-shows-dce2dc =
+setting-what-the-3d-view-shows-7bed21 =
     What the 3D view shows the job as. Only its look: feeds and speeds follow Job Setup's
-    Material, which picks the matching colour here
-setting-a-solid-colour-of-one-5ac43c = A solid colour of one's own
+    Material, which picks the matching color here
+setting-a-solid-color-of-one-985537 = A solid color of one's own
 setting-pine-b7ed83 = Pine
 setting-a-pale-softwood-with-a-dc77a4 = A pale softwood with a strong grain
 setting-maple-d92a46 = Maple
@@ -3862,34 +3861,34 @@ setting-a-deep-red-brown-hardwood-03e6a4 = A deep red-brown hardwood
 setting-walnut-7c770e = Walnut
 setting-a-dark-brown-hardwood-1186c4 = A dark brown hardwood
 setting-mdf-605ad6 = MDF
-setting-medium-density-fibreboard-even-with-9403cd = Medium-density fibreboard: even, with no grain
+setting-medium-density-fiberboard-even-with-210d53 = Medium-density fiberboard: even, with no grain
 setting-hdu-foam-fc9581 = HDU Foam
 setting-high-density-urethane-sign-foam-75d842 = High-density urethane sign foam
 setting-hdpe-white-629842 = HDPE (White)
 setting-white-high-density-polyethylene-plastic-14ab57 = White high-density polyethylene plastic
 setting-acrylic-black-df472e = Acrylic (Black)
 setting-black-acrylic-perspex-sheet-8d7d78 = Black acrylic (Perspex) sheet
-setting-aluminium-b64966 = Aluminium
-setting-aluminium-plate-shown-in-plain-1cf38d = Aluminium plate, shown in plain grey
+setting-aluminum-4ad2fb = Aluminum
+setting-aluminum-plate-shown-in-plain-6748d2 = Aluminum plate, shown in plain gray
 setting-brass-14348a = Brass
 setting-brass-plate-shown-in-gold-9dd15c = Brass plate, shown in gold
 setting-solid-color-244663 = Solid color
-setting-custom-s-solid-colour-d1cdc5 = Custom's solid colour
+setting-custom-s-solid-color-bbdf30 = Custom's solid color
 setting-machined-area-color-bf26c0 = Machined Area Color
-setting-how-the-preview-colours-what-e8a434 =
-    How the preview colours what the toolpaths cut; each toolpath's colour is the swatch
+setting-how-the-preview-colors-what-e5120c =
+    How the preview colors what the toolpaths cut; each toolpath's color is the swatch
     beside it in the toolpath list
 setting-material-color-d9e0f7 = Material color
-setting-the-material-s-own-colour-624d04 = The material's own colour, as the uncut surface
+setting-the-material-s-own-color-d17ecd = The material's own color, as the uncut surface
 setting-global-fill-color-999b28 = Global fill color
-setting-every-machined-area-in-the-3c1fdf = Every machined area in the one fill colour
-setting-each-toolpath-s-areas-in-3b17a3 = Each toolpath's areas in its own colour (none: the material's)
+setting-every-machined-area-in-the-c283be = Every machined area in the one fill color
+setting-each-toolpath-s-areas-in-c3aca6 = Each toolpath's areas in its own color (none: the material's)
 setting-lithophane-09589b = Lithophane
-setting-lit-from-behind-white-where-c3fa12 =
-    Lit from behind: white where nothing is left, the material's colour at full
+setting-lit-from-behind-white-where-15fb7f =
+    Lit from behind: white where nothing is left, the material's color at full
     thickness, between by what is left (added with the lithophane preview)
 setting-fill-color-21dfef = Fill color
-setting-the-one-colour-all-cut-82c639 = The one colour all cut areas are shown in
+setting-the-one-color-all-cut-be6af4 = The one color all cut areas are shown in
 setting-lithophane-light-3628cb = Lithophane light
 setting-how-a-lithophane-is-lit-4649db =
     How a lithophane is lit: to the left high contrast, to the right lighter, as with no
@@ -3983,11 +3982,11 @@ setting-tile-width-b5abed = Tile width
 setting-tile-width-along-x-db5a79 = Tile width (along X)
 setting-tile-height-fca444 = Tile height
 setting-tile-height-along-y-232665 = Tile height (along Y)
-setting-how-far-each-tile-s-e51d5a =
+setting-how-far-each-tile-s-5db648 =
     How far each tile's cuts run past its edges (at least the tool's radius for V-carving).
     Each tile file's zero is at the start of its overlap, so a file covers the tile and
     the overlap on both sides. A tile at the material's edge also holds every cut past
-    that edge (an outside profile's centreline, a lead-in): one running further out than
+    that edge (an outside profile's centerline, a lead-in): one running further out than
     the overlap goes below zero (or past the far side) by the difference, and the checks
     before saving measure each file with it. Laser toolpaths have none: their tiles meet
     edge to edge, so no seam burns twice
@@ -4023,7 +4022,7 @@ setting-whether-the-distance-below-is-9bc770 = Whether the distance below is the
 setting-spiral-pitch-e26b4e = Spiral Pitch
 setting-how-far-along-the-axis-f0c820 = How far along the axis a strand goes in one turn
 setting-spacing-between-strands-079ee3 = Spacing between strands
-setting-how-far-apart-neighbouring-strands-6b5b8f = How far apart neighbouring strands are along the axis
+setting-how-far-apart-neighboring-strands-ce1b9a = How far apart neighboring strands are along the axis
 setting-the-pitch-or-the-spacing-22efcf = The pitch, or the spacing between strands, as chosen above
 setting-which-way-the-strands-spiral-6a2c3a = Which way the strands spiral, like the thread of a screw
 setting-right-hand-726fb6 = Right hand
@@ -4178,9 +4177,9 @@ setting-the-bit-the-file-cuts-a1e49d =
     in the file)`), so saving it again still changes bits between them
 
 ## Quick Trace (quick_trace)
-setting-quick-trace-has-no-settings-aa0d3a =
+setting-quick-trace-has-no-settings-9cd1b8 =
     Quick Trace has no settings: it looks at the chosen picture and picks them itself, so a
-    colour picture comes out in its colours and a black and white or grey one as dark shapes.
+    color picture comes out in its colors and a black and white or gray one as dark shapes.
     Open Trace Bitmap to see a preview and change any of them.
 
 ## Rotary Roughing (rotary_roughing_toolpath)
@@ -4236,7 +4235,7 @@ setting-where-the-bit-is-held-af1ac8 =
     surface
 setting-over-the-axis-28664d = Over the axis
 setting-straight-over-the-turning-axis-8046b4 = Straight over the turning axis: the tip of the bit cuts
-setting-off-centre-07cf25 = Off centre
+setting-off-center-d27213 = Off center
 setting-a-set-distance-to-one-cfc04e =
     A set distance to one side of the turning axis: the side of the ball cuts, not its
     slow-turning tip, for a cleaner finish, and walls that face sideways are reached
@@ -4262,8 +4261,8 @@ setting-a-small-notch-at-a-94d0fa =
     A small notch at A=0, just past the end of the finish, so the part can be put back
     exactly as it was if a job has to be started again
 setting-cut-support-efe14c = Cut support
-setting-cut-away-the-centre-stock-3b5b5d =
-    Cut away the centre stock Job Setup leaves along the axis (Holding the Part), down to
+setting-cut-away-the-center-stock-a0dd83 =
+    Cut away the center stock Job Setup leaves along the axis (Holding the Part), down to
     the model: for the last toolpath, once everything else is cut. The ends the part is
     kept joined at stay as they are
 
@@ -4371,9 +4370,9 @@ setting-how-many-holes-in-each-323285 = How many holes in each row, left to righ
 setting-rows-up-eff2cc = Rows (up)
 setting-how-many-rows-of-holes-fa350e = How many rows of holes, bottom to top.
 setting-spacing-across-ff55a7 = Spacing across
-setting-from-one-hole-s-centre-78ec11 = From one hole's centre to the next one's, left to right.
+setting-from-one-hole-s-center-ea134b = From one hole's center to the next one's, left to right.
 setting-spacing-up-dce0b7 = Spacing up
-setting-from-one-hole-s-centre-9ed694 = From one hole's centre to the next one's, bottom to top.
+setting-from-one-hole-s-center-fa67fa = From one hole's center to the next one's, bottom to top.
 setting-hole-diameter-c90a9e = Hole diameter
 setting-how-wide-each-hole-is-8b8d3f = How wide each hole is drawn.
 
@@ -4382,7 +4381,7 @@ setting-draws-circles-spaced-evenly-round-db3365 = Draws circles spaced evenly r
 setting-number-of-holes-d854d2 = Number of holes
 setting-how-many-holes-spaced-evenly-0644bd = How many holes, spaced evenly round the circle.
 setting-pattern-diameter-f64ce4 = Pattern diameter
-setting-the-size-of-the-circle-bc8911 = The size of the circle the holes' centres sit on.
+setting-the-size-of-the-circle-e891e7 = The size of the circle the holes' centers sit on.
 setting-first-hole-at-degrees-62a986 = First hole at (degrees)
 setting-0-is-to-the-right-be5ad6 = 0 is to the right of the middle, 90 is straight up.
 

@@ -20,7 +20,7 @@ pub fn set(params: &mut Value, key: &str, sum: Option<&str>, per: f64, units: Un
     set_in(params, key, sum, per, units, None);
 }
 
-/// [`set`], saying too how many millimetres one of the box's units is (`None` for a box that
+/// [`set`], saying too how many millimeters one of the box's units is (`None` for a box that
 /// is no length, or not said), so a formula with units in it works out the same again.
 pub fn set_in(
     params: &mut Value,
@@ -55,9 +55,9 @@ pub fn set_in(
     }
 }
 
-/// How many millimetres one of the units of the box a remembered sum (`kept`, one entry under
+/// How many millimeters one of the units of the box a remembered sum (`kept`, one entry under
 /// [`KEY`]) was typed in is: as said, else from how many of the kept unit one shown was (a
-/// box in inches shows 1/25.4 of a millimetre), a millimetre box taken for one with no units
+/// box in inches shows 1/25.4 of a millimeter), a millimeter box taken for one with no units
 /// said. `None` for a box that is no length.
 pub fn box_units(kept: &Value) -> Option<f64> {
     if let Some(mm) = kept.get("mm") {

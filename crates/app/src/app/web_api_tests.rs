@@ -1009,7 +1009,7 @@ fn a_script_starts_a_new_job_with_its_own_job_setup_and_opens_one() {
         "job/new",
         Some(json!({ "settings": { "size": { "widht": 300 } } })),
     );
-    assert_eq!(status, 400, "a misspelt setting is refused: {e}");
+    assert_eq!(status, 400, "a misspelled setting is refused: {e}");
     assert!(e["error"].as_str().unwrap().contains("width"), "{e}");
     assert_ne!(h.app.screen, super::super::Screen::Job, "no job started");
     let (status, made) = call(

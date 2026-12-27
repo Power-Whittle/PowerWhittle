@@ -1,9 +1,9 @@
-//! Preview Colors: how the 3D view and the toolpath preview colour the job, and nothing
+//! Preview Colors: how the 3D view and the toolpath preview color the job, and nothing
 //! else: feeds and speeds come from Job Setup's Material. Picking a material sets the
-//! material's colour in the 3D view (Job Setup's Material Settings colour), and the 3D view
-//! draws a wood's grain over it; Custom is a solid colour of one's own. It also sets how the
-//! preview colours the areas the toolpaths cut. Picking a Material in Job Setup picks the
-//! matching colour here.
+//! material's color in the 3D view (Job Setup's Material Settings color), and the 3D view
+//! draws a wood's grain over it; Custom is a solid color of one's own. It also sets how the
+//! preview colors the areas the toolpaths cut. Picking a Material in Job Setup picks the
+//! matching color here.
 
 use powerwhittle_core::document::{Document, Job, MachinedArea};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta};
@@ -15,7 +15,7 @@ pub struct Materials;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Material {
-    /// A solid colour of one's own
+    /// A solid color of one's own
     #[default]
     Custom,
     /// A pale softwood with a strong grain
@@ -35,7 +35,7 @@ pub enum Material {
     Mahogany,
     /// A dark brown hardwood
     Walnut,
-    /// Medium-density fibreboard: even, with no grain
+    /// Medium-density fiberboard: even, with no grain
     #[schemars(title = "MDF")]
     Mdf,
     /// High-density urethane sign foam
@@ -47,17 +47,18 @@ pub enum Material {
     /// Black acrylic (Perspex) sheet
     #[schemars(title = "Acrylic (Black)")]
     AcrylicBlack,
-    /// Aluminium plate, shown in plain grey
+    /// Aluminum plate, shown in plain gray
+    #[schemars(title = "Aluminum")]
     Aluminium,
     /// Brass plate, shown in gold
     Brass,
 }
 
-/// Each material's colour in the 3D view, and a wood's grain: its lines' spacing (mm) and
-/// how much darker they are (a share of the colour).
+/// Each material's color in the 3D view, and a wood's grain: its lines' spacing (mm) and
+/// how much darker they are (a share of the color).
 type Entry = (Material, [u8; 3], Option<(f64, f32)>);
 const LIBRARY: [Entry; 14] = [
-    // the colour a new job starts with
+    // the color a new job starts with
     (Material::Pine, [214, 160, 102], Some((6.0, 0.28))),
     (Material::Maple, [238, 212, 168], Some((3.0, 0.12))),
     (Material::BirchPlywood, [226, 198, 152], Some((5.0, 0.15))),
@@ -75,7 +76,7 @@ const LIBRARY: [Entry; 14] = [
 ];
 
 impl Material {
-    /// Its colour; `None` for Custom.
+    /// Its color; `None` for Custom.
     pub fn colour(self) -> Option<[u8; 3]> {
         LIBRARY.iter().find(|e| e.0 == self).map(|e| e.1)
     }
@@ -86,7 +87,7 @@ impl Material {
     }
 
     /// The preview material for a Materials Library name (Job Setup's Material): "Hard
-    /// Maple" shows as Maple, "Aluminium 6061" as Aluminium. `None` when none looks like it.
+    /// Maple" shows as Maple, "Aluminum 6061" as Aluminum. `None` when none looks like it.
     pub fn matching(name: &str) -> Option<Self> {
         let name = name.to_lowercase();
         let words: [(&str, Self); 14] = [
@@ -123,10 +124,10 @@ impl Material {
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct Params {
     /// What the 3D view shows the job as. Only its look: feeds and speeds follow Job Setup's
-    /// Material, which picks the matching colour here
+    /// Material, which picks the matching color here
     #[schemars(extend("x-widget" = "drop-down"))]
     pub material: Material,
-    /// Custom's solid colour
+    /// Custom's solid color
     #[schemars(
         title = "Solid color",
         extend("x-kind" = "colour"),
@@ -134,12 +135,12 @@ pub struct Params {
     )]
     #[serde(default = "pine")]
     pub colour: [u8; 3],
-    /// How the preview colours what the toolpaths cut; each toolpath's colour is the swatch
+    /// How the preview colors what the toolpaths cut; each toolpath's color is the swatch
     /// beside it in the toolpath list
     #[schemars(title = "Machined Area Color", extend("x-widget" = "drop-down"))]
     #[serde(default)]
     pub machined_area: MachinedArea,
-    /// The one colour all cut areas are shown in
+    /// The one color all cut areas are shown in
     #[schemars(
         title = "Fill color",
         extend("x-kind" = "colour"),
@@ -241,7 +242,7 @@ mod tests {
         run_on::<Materials>(&mut doc, &custom);
         assert_eq!(doc.job.colour, [1, 2, 3]);
         assert_eq!(Materials::initial_params(&doc).material, Material::Custom);
-        // a solid colour of one's own, and the machined areas in a fill colour
+        // a solid color of one's own, and the machined areas in a fill color
         let p = Params {
             colour: [9, 9, 9],
             machined_area: MachinedArea::GlobalFillColor,
@@ -267,7 +268,7 @@ mod tests {
     fn a_new_job_is_pine_and_every_material_has_its_own_colour() {
         assert_eq!(Material::of(Job::default().colour), Material::Pine);
         for (m, c, _) in LIBRARY {
-            assert_eq!(Material::of(c), m, "{m:?} shares a colour");
+            assert_eq!(Material::of(c), m, "{m:?} shares a color");
         }
         assert!(Material::Walnut.grain().is_some(), "woods have grain");
         assert!(Material::Aluminium.grain().is_none() && Material::Custom.grain().is_none());

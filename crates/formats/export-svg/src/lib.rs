@@ -1,4 +1,4 @@
-//! Export vectors as SVG, in millimetres, the right way up.
+//! Export vectors as SVG, in millimeters, the right way up.
 
 use powerwhittle_core::document::Document;
 use powerwhittle_core::geometry::{Path, Segment, arc_sweep};
@@ -18,7 +18,7 @@ impl Exporter for ExportSvg {
     fn export(doc: &Document) -> Result<Vec<u8>, CommandError> {
         let (w, h) = (doc.job.width, doc.job.height);
         // the material fills the page wherever the datum is: shift its left edge to x = 0 and
-        // flip y down from its top edge, so the drawing reads upright in millimetres
+        // flip y down from its top edge, so the drawing reads upright in millimeters
         let area = doc.job.area();
         let (left, top) = (0.0 - area.min.x, area.max.y);
         let mut svg = format!(

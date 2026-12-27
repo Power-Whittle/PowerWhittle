@@ -19,7 +19,7 @@ pub const SCENE_BYTES: usize = (17 + MOST_LEVELS) * 16;
 pub const TRACE_GROUP: u32 = 8;
 pub const MEASURE_GROUP: u32 = 256;
 
-/// How the camera sees the job, in the material's own millimetres (its lower left corner at
+/// How the camera sees the job, in the material's own millimeters (its lower left corner at
 /// 0): the 3D view's camera, for any size of picture.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
@@ -31,7 +31,7 @@ pub struct View {
     pub up: [f64; 3],
     pub forward: [f64; 3],
     /// How far, on the plane through `middle`, the picture's shorter side reaches either way
-    /// from its centre, mm.
+    /// from its center, mm.
     pub half: f64,
     /// How far the picture is slid, mm on that plane (right, up).
     pub pan: [f64; 2],

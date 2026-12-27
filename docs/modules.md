@@ -74,7 +74,7 @@ button. A picture the set has no version of keeps its flat one.
 
 Each time a tool is used, its module is handed one request: the tool's id, its form settings
 (`params`), the module's own settings, the material's size, the job's units and the selected
-vectors, all in millimetres. It answers with the vectors it made, or an `error` in the user's
+vectors, all in millimeters. It answers with the vectors it made, or an `error` in the user's
 words saying what to do. PowerWhittle adds what it made to the job and selects it; a tool whose
 form **Applies** replaces the selected vectors with them. A path is kept as PowerWhittle keeps
 it in a job file:
@@ -132,7 +132,7 @@ No module may name `google_ai_key` or `ai_pictures_left` as a setting of its own
 PowerWhittle starts the program in the module's folder with the argument `run`, writes one
 request as JSON to its standard input, and reads one reply as JSON from its standard output
 (`crates/modules/src/protocol.rs`). The request holds the tool's id, its form settings, the
-module's own settings, the material's size and the selected vectors (millimetres). The reply
+module's own settings, the material's size and the selected vectors (millimeters). The reply
 holds the vectors made, or an `error` in the user's words saying what to do. A failure written
 to standard error is shown as the tool's error. A program is stopped after ten minutes.
 
@@ -144,7 +144,7 @@ to standard error is shown as the tool's error. A program is stopped after ten m
 When a module's tool is ready to ship with PowerWhittle itself, it becomes a built-in command,
 and every file it brought moves to where PowerWhittle keeps its own. Nothing on screen changes
 but its id (`module_frame_rust_frame` becomes `frame_selection`, say), so a user's shortcut,
-favourite or saved form settings for it need setting again.
+favorite or saved form settings for it need setting again.
 
 | The module's                         | Moves to                                                                   |
 |--------------------------------------|----------------------------------------------------------------------------|

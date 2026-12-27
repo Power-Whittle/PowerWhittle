@@ -1,6 +1,6 @@
 //! The Machine menu's windows: Machine Configuration Management (the
 //! machines, each one's details and associated posts; kept on Apply or OK) and Post-Processor
-//! Management (the post library: view, customise, edit, install, delete).
+//! Management (the post library: view, customize, edit, install, delete).
 
 use crate::capabilities::{Capabilities, CapabilityDb, Family, Filter, Moves};
 use crate::library::{Entry, Library, Source};
@@ -25,7 +25,7 @@ fn machine_window() -> egui::Id {
     egui::Id::unique("machine_configuration_management")
 }
 const WINDOW_SHARE: f32 = 0.4;
-/// Millimetres to an inch.
+/// Millimeters to an inch.
 const INCH: f64 = 25.4;
 
 /// The pictures the windows' buttons show, by icon path.
@@ -651,7 +651,7 @@ fn holder(ui: &mut egui::Ui, machine: &mut Machine) {
         });
 }
 
-/// Rotary (4th axis): where it lies, its centre line, which way and how fast A turns, and its
+/// Rotary (4th axis): where it lies, its center line, which way and how fast A turns, and its
 /// chuck and tailstock. Folded to one line, and shown only on a machine with a 4th axis its
 /// firmware can drive.
 fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
@@ -669,9 +669,9 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
         "Rotary (4th axis): along {}, {}",
         axis.along.letter(),
         if axis.centre_set {
-            "centre line found"
+            "center line found"
         } else {
-            "centre line not found yet"
+            "center line not found yet"
         }
     );
     // open while there is something still to set
@@ -682,8 +682,8 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
         .show(ui, |ui| {
             ui.weak(powerwhittle_i18n::t!(
                 "Where the rotary sits and which way it turns. Rotary jobs cut round its \
-                 turning axis, so the bit must sit exactly over it: a centre line out by half a \
-                 millimetre makes a round carving lumpy"
+                 turning axis, so the bit must sit exactly over it: a center line out by half a \
+                 millimeter makes a round carving lumpy"
             ));
             egui::Grid::new("machine_rotary_axis")
                 .num_columns(2)
@@ -715,7 +715,7 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
                                 .speed(0.01)
                                 .max_decimals(3)
                                 .suffix(length)
-                                .name(format!("Centre line {across}")),
+                                .name(format!("Center line {across}")),
                         )
                         .changed()
                     {
@@ -725,10 +725,10 @@ fn rotary(ui: &mut egui::Ui, machine: &mut Machine) {
                     ui.label("");
                     ui.checkbox(
                         &mut axis.centre_set,
-                        powerwhittle_i18n::t!("Centre line found"),
+                        powerwhittle_i18n::t!("Center line found"),
                     )
                     .on_hover_hint(powerwhittle_i18n::t!(
-                        "Tick once you have found the centre line on the machine and set \
+                        "Tick once you have found the center line on the machine and set \
                              the value above (Help: The 4th Axis and Your Firmware shows \
                              how). Until then, the checks before cutting ask about it"
                     ));
@@ -762,7 +762,7 @@ fn turning(
         ui.radio_value(
             &mut axis.clockwise,
             false,
-            powerwhittle_i18n::t!("Anticlockwise"),
+            powerwhittle_i18n::t!("Counterclockwise"),
         );
     });
     ui.end_row();
@@ -915,7 +915,7 @@ fn shown(value: f64, unit: &str) -> String {
 }
 
 /// The most slots a tool changer can be given here.
-// ponytail: a generous ceiling for router carousels; raise it for big machining centres
+// ponytail: a generous ceiling for router carousels; raise it for big machining centers
 const MOST_SLOTS: usize = 99;
 
 /// Automatic Tool Changer: how many slots, and what is loaded in them. Given the tool

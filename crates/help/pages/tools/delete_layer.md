@@ -17,7 +17,7 @@ see-also: add_layer, merge_visible_layers, layer_properties
 
 ## Good to know
 
-- It is greyed out on the last layer: a job always has one.
+- It is grayed out on the last layer: a job always has one.
 - To keep the vectors, move them first with [Move to Layer](help:move_to_layer).
 - To clear out every empty layer at once, use **Delete ▸ Empty**: see
   [Delete Items](help:delete_items).

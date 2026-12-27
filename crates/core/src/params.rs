@@ -4,7 +4,7 @@ use crate::geometry::{Point, Rect};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// A position in millimetres.
+/// A position in millimeters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Xy {
     /// Left to right, along the job's X axis

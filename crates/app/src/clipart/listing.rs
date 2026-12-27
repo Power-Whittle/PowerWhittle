@@ -5,7 +5,7 @@ use super::{BITMAPS, Entry, Greys, Importable, Kind, LOCKED, Listing, index, lim
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-/// Whether the picture at `path` is stored in shades of grey (read from its header only).
+/// Whether the picture at `path` is stored in shades of gray (read from its header only).
 pub(super) fn is_grey(path: &Path) -> bool {
     use image::ImageDecoder as _;
     image::ImageReader::open(path)
@@ -151,7 +151,7 @@ fn subfolders(folder: &Path) -> Vec<PathBuf> {
 }
 
 /// The files in `folder` (not the folders in it) that something imports, by name; a
-/// model's picture goes with it. `greys` remembers which pictures are greyscale, so each
+/// model's picture goes with it. `greys` remembers which pictures are grayscale, so each
 /// is read once.
 pub(super) fn list(folder: &Path, importable: &Importable, greys: &mut Greys) -> Listing {
     let Ok(read) = std::fs::read_dir(folder) else {

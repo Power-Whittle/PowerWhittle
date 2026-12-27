@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 pub struct RotaryAxis {
     /// Which way the rotary lies on the bed: along X (most hobby kits) or along Y.
     pub along: Along,
-    /// The centre line has been found on the machine (step by step in the help) and the
+    /// The center line has been found on the machine (step by step in the help) and the
     /// offsets below measured; until then the checks before cutting ask about it.
     pub centre_set: bool,
     /// Across the bed from work zero to the turning axis, mm: Y for a rotary along X, X for
@@ -267,7 +267,7 @@ impl Surroundings {
 /// 100 mm chuck, the size most hobby rotaries carry (the material's own swing when wider).
 pub const CHUCK_RADIUS: f64 = 50.0;
 
-/// How far out from the axis the tailstock's centre and quill are taken to reach, mm.
+/// How far out from the axis the tailstock's center and quill are taken to reach, mm.
 pub const TAILSTOCK_RADIUS: f64 = 20.0;
 
 #[cfg(test)]

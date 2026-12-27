@@ -1,11 +1,11 @@
-//! The view cube in the 3D view's corner: a dice with bevelled edges and corners whose 26
+//! The view cube in the 3D view's corner: a dice with beveled edges and corners whose 26
 //! parts each turn the view to look from there, and the buttons round it (Home, the two
 //! quarter turns and, looking straight at a face, the four nudges to the next face).
 
 use super::{Color32, DVec3, EDGE_ON, FontId, Orbit, Painter, Pos2, Rect, Shape, Vec2, Visuals};
 use std::sync::LazyLock;
 
-/// The view cube in a corner of the 3D view: a dice turned with the view whose faces, bevelled
+/// The view cube in a corner of the 3D view: a dice turned with the view whose faces, beveled
 /// edges and corners each turn the view to look from there (View Controller).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ViewCube {
@@ -30,7 +30,7 @@ pub enum CubeLook {
 pub enum CubeButton {
     /// Back to the Home view, the job fitted.
     Home,
-    /// A quarter turn anticlockwise about the line of sight.
+    /// A quarter turn counterclockwise about the line of sight.
     TurnLeft,
     /// A quarter turn clockwise about the line of sight.
     TurnRight,
@@ -81,14 +81,14 @@ pub const FACES: [(DVec3, DVec3, DVec3, &str); 6] = [
 ];
 
 /// One of the cube's 26 parts: the way it looks from (a face's, an edge's or a corner's,
-/// unit length) and its outline on the cube (each coordinate -1 to 1), anticlockwise seen
+/// unit length) and its outline on the cube (each coordinate -1 to 1), counterclockwise seen
 /// from outside.
 pub(super) struct Part {
     pub from: DVec3,
     pub outline: Vec<DVec3>,
 }
 
-/// Faces, bevelled edges and corners: each part the plane square to its direction, cut by
+/// Faces, beveled edges and corners: each part the plane square to its direction, cut by
 /// all the others.
 pub(super) static PARTS: LazyLock<Vec<Part>> = LazyLock::new(|| {
     let ways: Vec<DVec3> = (-1..=1)
@@ -356,7 +356,7 @@ impl ViewCube {
     }
 
     /// The job's X, Y and Z from a point off the cube's bottom left corner, in the axis
-    /// colours used everywhere, each with an arrow head and its letter: which way each axis
+    /// colors used everywhere, each with an arrow head and its letter: which way each axis
     /// runs, whichever way the view is turned, clear of the cube's names.
     pub(super) fn paint_axes(self, painter: &Painter, orbit: Orbit, font: &FontId) {
         use crate::axes::Axis;
@@ -394,7 +394,7 @@ impl ViewCube {
         }
     }
 
-    /// Draws `button` in its place, `hovered` lit and greyed when it can't be pressed.
+    /// Draws `button` in its place, `hovered` lit and grayed when it can't be pressed.
     pub fn paint_button(
         self,
         ui: &eframe::egui::Ui,
@@ -508,7 +508,7 @@ fn draw_mark(painter: &Painter, button: CubeButton, rect: Rect, (ink, back): (Co
     }
 }
 
-/// A part's colour in `look`: lit by its angle to a light over the viewer's upper left, the
+/// A part's color in `look`: lit by its angle to a light over the viewer's upper left, the
 /// faces lightest, the edges' bevels a little darker and the corners darker still, so each
 /// part stands out from the next.
 fn shade(orbit: Orbit, from: DVec3, look: CubeLook, dark: bool) -> Color32 {

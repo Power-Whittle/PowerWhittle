@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: select_all_open_vectors, select_all_duplicate_vectors, join_vectors
 ---
 

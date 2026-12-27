@@ -56,7 +56,7 @@ before this question existed, it asks once after you update. **Keep** leaves you
 it was.
 
 Before the layout changes, PowerWhittle [backs up your settings](help:backups), so the layout and
-favourites you had are kept.
+favorites you had are kept.
 
 Not sure where a tool went? Press **Ctrl+K** for [Find Tool](help:find_tool) and type part
-of its name. Your [favourites](help:favourites) are the same in every layout.
+of its name. Your [favorites](help:favourites) are the same in every layout.

@@ -215,7 +215,7 @@ const SCENES: &[Scene] = &[
             w.edit_capabilities(&app.posts, "PowerWhittle GRBL Arcs (mm) (*.nc)");
         }
     }),
-    // Help: The 4th axis and your firmware (standard GRBL: the 4th axis greyed out)
+    // Help: The 4th axis and your firmware (standard GRBL: the 4th axis grayed out)
     ("machine-firmware", machine_firmware),
     ("machine-rotary", |app, _| {
         if let Some(m) = app
@@ -1164,7 +1164,7 @@ fn tool_database(app: &mut CutCraftApp, ctx: &egui::Context) {
 }
 
 /// Machine Configuration for a machine on standard GRBL with a rotary added: the 4th axis
-/// greyed out, and the warning that says why.
+/// grayed out, and the warning that says why.
 fn machine_firmware(app: &mut CutCraftApp, ctx: &egui::Context) {
     ctx.set_embed_viewports(true);
     (app.info, app.form, app.tool_manager, app.machine_window) = (None, None, None, None);

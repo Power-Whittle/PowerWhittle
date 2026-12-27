@@ -60,7 +60,7 @@ fn moved(
 
 impl CutCraftApp {
     /// The mark toolpath `id`'s cells take in the preview: the same one all its life, so
-    /// its cuts keep its colour when a reorder moves it to another id.
+    /// its cuts keep its color when a reorder moves it to another id.
     pub(super) fn preview_mark(&self, id: EntityId) -> u32 {
         self.preview
             .marks
@@ -96,7 +96,7 @@ impl CutCraftApp {
 
     /// Toolpaths moved to other ids, old id to new: the toolpath an open form edits, the
     /// one Toolpath Summary is writing notes for, and the mark of each one's cells in the
-    /// preview (so they keep its colour) go with them.
+    /// preview (so they keep its color) go with them.
     pub(super) fn toolpaths_moved(&mut self, moved: &BTreeMap<EntityId, EntityId>) {
         let follow = |id: &mut Option<EntityId>| {
             if let Some(to) = id.and_then(|id| moved.get(&id)) {

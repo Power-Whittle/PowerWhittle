@@ -47,7 +47,7 @@ toolpath takes whatever vectors pass these filters each time it is calculated.
 
 - Right under the tick a line counts what passes now, such as **7 vectors match now (2 open,
   5 closed)**, and changes as you tick. While the form is open, the vectors that pass are lit
-  in the selection colour in the 2D view.
+  in the selection color in the 2D view.
 - **Select them** selects those vectors in the drawing, to see exactly which they are.
 - When nothing passes the line turns orange: the toolpath would cut nothing. Turn some
   filters off, or loosen them.

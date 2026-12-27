@@ -50,7 +50,7 @@ fn a_vectors_z_is_saved_with_the_job() {
     assert_eq!(back.vector_z(ids[0]), Some(-2.0));
 }
 
-/// Test strategy, a toolpath: one plunge `depth` deep at the centre of each selected vector.
+/// Test strategy, a toolpath: one plunge `depth` deep at the center of each selected vector.
 struct Plunge;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]

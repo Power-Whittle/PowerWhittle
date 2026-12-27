@@ -116,7 +116,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:draw_ellipse"),
             },
             Step {
-                caption: "Drag from the middle out to a corner of the box it fits in, or type the centre, width and height in the form.",
+                caption: "Drag from the middle out to a corner of the box it fits in, or type the center, width and height in the form.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "draw_ellipse");
                 },
@@ -141,7 +141,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:draw_polygon"),
             },
             Step {
-                caption: "Set the number of **Sides**, then drag from the middle out, or type the centre and radius.",
+                caption: "Set the number of **Sides**, then drag from the middle out, or type the center and radius.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "draw_polygon");
                 },
@@ -191,7 +191,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:draw_arc"),
             },
             Step {
-                caption: "Set the centre, radius, and the start and end angles. It runs anticlockwise from the start to the end.",
+                caption: "Set the center, radius, and the start and end angles. It runs counterclockwise from the start to the end.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "draw_arc");
                 },
@@ -468,7 +468,7 @@ pub(super) const TOURS: &[Tour] = &[
                 mark: Mark::At("tool:trace_bitmap"),
             },
             Step {
-                caption: "Choose black and white or colour, and how many colours. The preview shows the shapes; press **Apply** to keep them.",
+                caption: "Choose black and white or color, and how many colors. The preview shows the shapes; press **Apply** to keep them.",
                 setup: |app, ctx| {
                     app.invoke(ctx, "trace_bitmap");
                 },

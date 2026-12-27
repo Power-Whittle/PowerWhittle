@@ -81,7 +81,7 @@ fn a_model_imported_past_the_material_edge_shows_that_part_as_a_red_ghost() {
     h.frame(vec![]);
     assert!(
         h.importing_beyond().is_some_and(<[_]>::is_empty),
-        "centred, nothing is past the edge"
+        "centered, nothing is past the edge"
     );
     // half of the 20 mm pyramid past the material's right edge
     let area = h.doc().job.area();
@@ -141,7 +141,7 @@ fn scaling_an_import_to_fit_keeps_it_where_it_was_aligned_in_the_material() {
         // right first time: no stale frame with the model sunk or out of place
         h.frame(vec![]);
     };
-    // imported centred at 1:1, then scaled to fit: still centred, from the material's corner,
+    // imported centered at 1:1, then scaled to fit: still centered, from the material's corner,
     // its bottom still on the zero plane
     fit(&mut h);
     let (e, (_, hi)) = model(&h);
@@ -302,7 +302,7 @@ fn materials_shows_its_form_in_a_job_and_waits_for_one_on_the_start_page() {
         "the Toolpaths page flies out with it"
     );
     let start = Harness::at_start();
-    assert!(!start.available("materials"), "no job to colour");
+    assert!(!start.available("materials"), "no job to color");
     assert!(
         !start.available("wrapped_fluting_layout"),
         "nor for a gadget"
@@ -345,15 +345,15 @@ fn the_preview_paints_machined_areas_in_the_materials_a_fill_or_each_toolpaths_c
     let packed = |[r, g, b]: [u8; 3]| u32::from_be_bytes([1, r, g, b]);
     assert!(
         paints(&mut h).is_empty(),
-        "the material's colour paints nothing"
+        "the material's color paints nothing"
     );
-    // Toolpaths ▸ Preview Colors: one fill colour over every machined area
+    // Toolpaths ▸ Preview Colors: one fill color over every machined area
     let mut p = h.opening_settings("materials");
     p["machined_area"] = "global_fill_color".into();
     p["fill_colour"] = serde_json::json!([0, 0, 255]);
     h.run("materials", &p).unwrap();
     assert_eq!(paints(&mut h), [0, packed([0, 0, 255])].into());
-    // each toolpath's own colour: the drilling given red, the profile with no fill
+    // each toolpath's own color: the drilling given red, the profile with no fill
     p["machined_area"] = "toolpath_color".into();
     h.run("materials", &p).unwrap();
     h.frame(vec![]);

@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// Where PowerWhittle's releases are published. The repository was `NoobyNull/Cut-Craft`
-/// until it moved to the Power-Whittle organisation; versions that still ask there reach it
+/// until it moved to the Power-Whittle organization; versions that still ask there reach it
 /// through GitHub's redirect.
 pub const HOMES: [&str; 1] = ["Power-Whittle/PowerWhittle"];
 

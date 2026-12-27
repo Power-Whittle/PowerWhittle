@@ -20,7 +20,7 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
 - [Using it](#using-it)
 - [Reporting bugs](#reporting-bugs)
 - [Building from source](#building-from-source)
-- [Acknowledgements](#acknowledgements)
+- [Acknowledgments](#acknowledgements)
 - [How the code is laid out](#how-the-code-is-laid-out)
 - [License](#license)
 
@@ -34,8 +34,8 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
   along a path, dimensions.
 - Node editing, joining and closing vectors, fillets, offsets, weld / subtract / overlap,
   trimming, mirroring, array and circular copies, nesting.
-- Trace pictures into vectors, in black and white or colour: drag a box to trace part of a
-  picture, click its colours to pick them.
+- Trace pictures into vectors, in black and white or color: drag a box to trace part of a
+  picture, click its colors to pick them.
 - Drag selected objects to move them; the arrow keys nudge by a grid square (Shift: half,
   Ctrl + Shift: a tenth). Transform mode with handles for scaling and rotating.
 - Geometry, smart and grid snapping; guide lines dragged out of the rulers.
@@ -63,7 +63,7 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
 ### Toolpaths
 
 - Profile, pocket, drilling, V-carve / engrave, 3D roughing and finishing, chamfer, fluting,
-  prism carving, inlays, keyholes, moulding, rounding, thread milling, texture, sketch
+  prism carving, inlays, keyholes, molding, rounding, thread milling, texture, sketch
   carving (its areas shown in green before it is made), photo V-carve, quick engrave, drag
   knife.
 - **Rest machining** on any toolpath: only what earlier, larger tools left is cut.
@@ -79,9 +79,9 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
   - **Motion**: Straight, or Trochoidal, where the tool circles in small loops as it moves
     along, so only a sliver of its edge cuts at a time. The Cutting window sets the loops'
     width and step with a picture of them at the cutter's size, and Loops Turn which way
-    they turn, apart from the direction: anticlockwise
+    they turn, apart from the direction: counterclockwise
     loops cut climb and clockwise ones conventional (the spindle always turns clockwise),
-    so Climb or Conventional with Straight, Trochoidal anticlockwise or Trochoidal clockwise
+    so Climb or Conventional with Straight, Trochoidal counterclockwise or Trochoidal clockwise
     gives six ways to cut. A trochoidal pocket clears in looped bands from the outline in, then cuts once
     round the edge; a trochoidal profile loops in the waste beside the line, then cuts the
     line straight (with tabs, the loops stop at the tabs' tops) (Profile, Pocket).
@@ -109,7 +109,7 @@ please report them (see [Reporting bugs](#reporting-bugs)). It was called CutCra
   Tool Changer (by hand, or by bit number), and the G-code calls each bit by its slot.
   Without a changer, a tool's own number is used. Saving refuses tools that aren't loaded.
 - **Post-Processor Management**: PowerWhittle's own grbl / FluidNC posts (flat, and rotary on
-  A), plus any `.pp` post-processor you install or customise.
+  A), plus any `.pp` post-processor you install or customize.
 
 ### Files
 
@@ -241,7 +241,7 @@ can be opened again later from the File Operations group.
 - **Ctrl + X / C / V** cut, copy and paste the selected vectors. Copy puts them on the system
   clipboard, so a second PowerWhittle window can paste them.
 - **Units:** the `mm` / `in` button at the right of the status bar, or **Edit ▸ Units**,
-  switches the whole job between millimetres and inches: the material, depths, tab
+  switches the whole job between millimeters and inches: the material, depths, tab
   heights, every length reads in the new units and the part stays the same size. Each
   bit in the Bit Library has units of its own and reads in those whatever the job's.
 
@@ -366,7 +366,7 @@ like the others.
 icon that is missing leaves its button showing its name, and everything still works. The
 third-party icons and models are credited under **Help ▸ Credits** (the `credits` folder).
 
-## Acknowledgements
+## Acknowledgments
 
 PowerWhittle was inspired by **Vectric Aspire**, and our thanks go to Vectric for it. PowerWhittle
 follows Aspire's workflow so Aspire users feel at home, but it is an independent program

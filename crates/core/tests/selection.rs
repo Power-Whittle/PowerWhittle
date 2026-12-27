@@ -6,7 +6,7 @@ fn p(x: f64, y: f64) -> Point {
     Point::new(x, y)
 }
 
-/// Square A at 0..10, circle B centred (50,50) r 10, line C from (100,0) to (120,20).
+/// Square A at 0..10, circle B centered (50,50) r 10, line C from (100,0) to (120,20).
 fn doc() -> Document {
     let mut doc = Document::default();
     let mut c = Change::builder(&doc);
@@ -63,7 +63,7 @@ fn pick_ignores_the_empty_inside_of_shapes_and_far_points() {
     assert_eq!(
         doc.pick(p(50.0, 50.0), 0.5),
         None,
-        "centre of the circle is not on it"
+        "center of the circle is not on it"
     );
     assert_eq!(doc.pick(p(200.0, 200.0), 0.5), None);
 }

@@ -342,7 +342,7 @@ fn sun_dial(ui: &mut egui::Ui, settings: &mut Settings) -> bool {
     response.is_pointer_button_down_on()
 }
 
-/// A colour picker for one of the background's colours.
+/// A color picker for one of the background's colors.
 fn colour(ui: &mut egui::Ui, rgb: &mut [u8; 3], key: &str) {
     ui.label(tr!(key));
     ui.color_edit_button_srgb(rgb);
@@ -442,7 +442,7 @@ fn size(ui: &mut egui::Ui, size: &mut Size) {
     });
 }
 
-/// The picture, as big as fits, over a chequer where it is see-through, the bar over it
+/// The picture, as big as fits, over a checker where it is see-through, the bar over it
 /// while one warms up. Where it goes, and whether it is held (dragged).
 fn picture(
     ui: &mut egui::Ui,
@@ -520,7 +520,7 @@ fn percent(done: f32) -> u32 {
     (done.clamp(0.0, 1.0) * 100.0).floor() as u32
 }
 
-/// A grey chequer, where the picture is see-through.
+/// A gray checker, where the picture is see-through.
 fn chequer(painter: &egui::Painter, at: egui::Rect) {
     const SQUARE: f32 = 10.0;
     painter.rect_filled(at, 0.0, egui::Color32::from_gray(200));

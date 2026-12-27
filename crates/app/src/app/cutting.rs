@@ -45,7 +45,7 @@ struct Cutting {
     /// An offset pocket's ring order; a raster pocket's is `None`, as is a profile's
     rings: Option<String>,
     raster: bool,
-    /// An adaptive pocket: a steady bite, spiralling out, then once round the wall
+    /// An adaptive pocket: a steady bite, spiraling out, then once round the wall
     adaptive: bool,
     /// Raster rows and loops keep climb on a pass back (the job's Clearing Settings)
     keep_climb: bool,
@@ -76,7 +76,7 @@ impl Cutting {
     }
 
     /// Whether the first pass goes clockwise, seen from above: climb is clockwise round a
-    /// part or along a line, anticlockwise round a hole or in a pocket.
+    /// part or along a line, counterclockwise round a hole or in a pocket.
     fn clockwise(&self) -> bool {
         self.climb == matches!(self.at, At::Outside | At::On)
     }
@@ -167,7 +167,7 @@ impl Cutting {
     }
 }
 
-/// Clockwise or anticlockwise, in words.
+/// Clockwise or counterclockwise, in words.
 fn way(clockwise: bool) -> String {
     if clockwise {
         tr!("cutting-word-clockwise")
@@ -941,7 +941,7 @@ mod tests {
         let lines = cutting.told();
         assert!(lines[0].contains("climb"), "{lines:?}");
         assert!(lines.iter().all(|l| !l.contains("Pass 2")), "{lines:?}");
-        assert!(lines[2].contains("anticlockwise"), "{lines:?}");
+        assert!(lines[2].contains("counterclockwise"), "{lines:?}");
     }
 
     #[test]
@@ -953,7 +953,7 @@ mod tests {
         );
         assert_eq!(
             said(serde_json::json!({ "side": "inside", "direction": "climb" })),
-            "Cuts round the inside of each shape, going anticlockwise"
+            "Cuts round the inside of each shape, going counterclockwise"
         );
         assert!(said(serde_json::json!({ "side": "on" })).starts_with("Cuts along the line"));
         assert!(side_said("outside").starts_with("Cuts a part out"));
@@ -968,12 +968,12 @@ mod tests {
         }));
         assert_eq!(lines[0], "Pass 1: climb, clockwise round the part");
         assert!(
-            lines[1].contains("conventional, anticlockwise"),
+            lines[1].contains("conventional, counterclockwise"),
             "{lines:?}"
         );
-        // in a hole climb goes anticlockwise
+        // in a hole climb goes counterclockwise
         let lines = told(&serde_json::json!({ "side": "inside", "direction": "climb" }));
-        assert_eq!(lines[0], "Pass 1: climb, anticlockwise round the hole");
+        assert_eq!(lines[0], "Pass 1: climb, counterclockwise round the hole");
         // a pocket's rings from the outline in cut the other way
         let lines = told(&serde_json::json!({
             "rings": "outline_in", "strategy": "offset", "direction": "climb"
@@ -991,7 +991,7 @@ mod tests {
         }));
         assert_eq!(
             lines[0],
-            "Pass 1: conventional, anticlockwise round the part"
+            "Pass 1: conventional, counterclockwise round the part"
         );
         assert!(
             lines.iter().any(|l| l.contains("each loop cuts climb")),

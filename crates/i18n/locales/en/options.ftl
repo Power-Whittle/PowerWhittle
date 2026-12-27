@@ -30,7 +30,7 @@ options-unsigned-forget = Forget These Answers
     .tooltip = Unsigned gadgets and add-ons ask again before they next run. This happens at once, without Apply.
 options-unsigned-forgotten = Unsigned gadgets and add-ons will ask again before they next run.
 options-customize-toolbars = Customize Toolbars…
-    .tooltip = Every tool beside your toolbars and Favourites: add, take off, move, make, rename and delete
+    .tooltip = Every tool beside your toolbars and Favorites: add, take off, move, make, rename and delete
 # The Icons page.
 icons-flat = Flat (built in)
 icons-none-installed = No icon themes are installed. Get one in Gadgets ▸ Add-ons.
@@ -74,7 +74,7 @@ options-new = New
 options-new-count = { $count } new
 
 # Under each page's name: what the page is for, in a line.
-options-page-appearance = Colours, light or dark, text size and how busy the window looks.
+options-page-appearance = Colors, light or dark, text size and how busy the window looks.
 options-page-view-3d = What the 3D view draws, what is behind the job, and how the view turns.
 options-page-language = The language PowerWhittle's words are in.
 options-page-icons = The pictures on PowerWhittle's buttons.

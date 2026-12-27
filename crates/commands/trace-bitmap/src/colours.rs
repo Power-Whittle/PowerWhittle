@@ -1,7 +1,7 @@
-//! Colour mode's palette: every colour of the picture as a swatch (up to [`MOST_SWATCHES`],
-//! so flat artwork shows each of its colours and a photo a fair spread of them), joined into
+//! Color mode's palette: every color of the picture as a swatch (up to [`MOST_SWATCHES`],
+//! so flat artwork shows each of its colors and a photo a fair spread of them), joined into
 //! groups by how alike they look and by the swatches the user merged. Each group is traced
-//! as one colour.
+//! as one color.
 
 use std::collections::BTreeMap;
 
@@ -9,49 +9,46 @@ use std::collections::BTreeMap;
 pub const MOST_SWATCHES: usize = 48;
 
 /// Groups covering less of the picture than this share join the nearest larger group: the
-/// in-between colours along anti-aliased edges, which would otherwise trace as slivers.
-// ponytail: 0.2 %, small enough to keep a logo's small details as colours of their own
+/// in-between colors along anti-aliased edges, which would otherwise trace as slivers.
+// ponytail: 0.2 %, small enough to keep a logo's small details as colors of their own
 pub const SMALLEST_SHARE: f64 = 0.002;
 
-/// Colours are binned five bits a channel before they are counted.
+/// Colors are binned five bits a channel before they are counted.
 const BINS: usize = 1 << 15;
 
 fn bin(c: [u8; 3]) -> usize {
     (usize::from(c[0] >> 3) << 10) | (usize::from(c[1] >> 3) << 5) | usize::from(c[2] >> 3)
 }
 
-/// One colour of the picture and how many of its pixels are (nearest) that colour.
+/// One color of the picture and how many of its pixels are (nearest) that color.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Swatch {
     pub colour: [u8; 3],
     pub pixels: usize,
 }
 
-/// A picture's swatches, most used first, and which swatch each binned colour is.
+/// A picture's swatches, most used first, and which swatch each binned color is.
 #[derive(Clone, Debug)]
 pub struct Swatches {
     pub list: Vec<Swatch>,
     of_bin: Vec<u8>,
 }
 
-/// A colour as `#rrggbb`.
+/// A color as `#rrggbb`.
 #[must_use]
 pub fn hex([r, g, b]: [u8; 3]) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
-/// How light a colour looks, 0 to 255.
+/// How light a color looks, 0 to 255.
 #[must_use]
 pub fn lightness(c: [u8; 3]) -> f64 {
     0.299 * f64::from(c[0]) + 0.587 * f64::from(c[1]) + 0.114 * f64::from(c[2])
 }
 
-/// A colour in CIE L*a*b*, where distance follows how different colours look.
+/// A color in CIE L*a*b*, where distance follows how different colors look.
 #[must_use]
-#[expect(
-    clippy::many_single_char_names,
-    reason = "the colour space's own names"
-)]
+#[expect(clippy::many_single_char_names, reason = "the color space's own names")]
 pub fn lab(c: [u8; 3]) -> [f64; 3] {
     let linear = |v: u8| {
         let v = f64::from(v) / 255.0;
@@ -77,7 +74,7 @@ pub fn lab(c: [u8; 3]) -> [f64; 3] {
     [116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz)]
 }
 
-/// How different two colours look (CIE76 ΔE: about 2 is just noticeable, 100 is black from
+/// How different two colors look (CIE76 ΔE: about 2 is just noticeable, 100 is black from
 /// white).
 #[must_use]
 pub fn difference(a: [u8; 3], b: [u8; 3]) -> f64 {
@@ -85,7 +82,7 @@ pub fn difference(a: [u8; 3], b: [u8; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
 }
 
-/// A run of binned colours: each bin, its pixels and the sum of their channels.
+/// A run of binned colors: each bin, its pixels and the sum of their channels.
 type Entry = (usize, usize, [u64; 3]);
 
 #[expect(
@@ -107,7 +104,7 @@ fn mean(entries: &[Entry]) -> ([u8; 3], usize) {
 }
 
 impl Swatches {
-    /// The swatches of `rgb` (three bytes a pixel): every colour when there are few, else
+    /// The swatches of `rgb` (three bytes a pixel): every color when there are few, else
     /// [`MOST_SWATCHES`] cut by median cut, each the mean of the pixels it stands for.
     #[must_use]
     #[expect(
@@ -195,7 +192,7 @@ impl Swatches {
         }
     }
 
-    /// Which swatch colour `c` is: its own bin's, else the nearest.
+    /// Which swatch color `c` is: its own bin's, else the nearest.
     #[must_use]
     pub fn index(&self, c: [u8; 3]) -> usize {
         match self.of_bin[bin(c)] {
@@ -210,7 +207,7 @@ impl Swatches {
     }
 }
 
-/// Swatches traced as one colour.
+/// Swatches traced as one color.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Group {
     /// The pixel-weighted mean of its swatches.
@@ -221,7 +218,7 @@ pub struct Group {
 }
 
 impl Group {
-    /// The colour that names the group: its most used swatch's.
+    /// The color that names the group: its most used swatch's.
     #[must_use]
     pub fn key(&self, swatches: &Swatches) -> String {
         hex(swatches.list[self.swatches[0]].colour)
@@ -413,13 +410,13 @@ mod tests {
             ]
         );
         assert_eq!(s.index([200, 20, 20]), 1);
-        // a colour not in the picture: the nearest swatch
+        // a color not in the picture: the nearest swatch
         assert_eq!(s.index([30, 30, 190]), 2);
     }
 
     #[test]
     fn a_photo_is_cut_down_to_at_most_48_swatches_that_cover_every_pixel() {
-        // a smooth ramp through thousands of colours
+        // a smooth ramp through thousands of colors
         let mut rgb = vec![];
         for r in 0..64u8 {
             for g in 0..64u8 {

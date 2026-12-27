@@ -1,5 +1,5 @@
 //! PowerWhittle's own title bar, drawn in the menu bar's row so the window is one surface:
-//! the space beside the menus moves the window, its buttons minimise, maximise and close
+//! the space beside the menus moves the window, its buttons minimize, maximize and close
 //! it, and the window's edges resize it. Options ▸ Appearance gives back the desktop's.
 
 use super::egui;
@@ -31,7 +31,7 @@ fn maximised(ctx: &egui::Context) -> bool {
 }
 
 /// After the menus, in the menu bar: the window buttons at the right, the window's title
-/// centred, and the space between to drag the window by (twice clicked, it maximises).
+/// centered, and the space between to drag the window by (twice clicked, it maximizes).
 /// `before` draws, right to left, what goes just before the window buttons (Canvas's Find
 /// a Tool box).
 pub(super) fn controls(ui: &mut egui::Ui, title: &str, before: impl FnOnce(&mut egui::Ui)) {
@@ -54,7 +54,7 @@ pub(super) fn controls(ui: &mut egui::Ui, title: &str, before: impl FnOnce(&mut 
 }
 
 /// After the menus, in a Mac's menu row (which shares the title bar with the system's own
-/// buttons): the window's title centred, and the space to drag the window by.
+/// buttons): the window's title centered, and the space to drag the window by.
 pub(super) fn title_and_drag(ui: &mut egui::Ui, title: &str, before: impl FnOnce(&mut egui::Ui)) {
     let maximised = maximised(ui.ctx());
     // the menus' row, as tall as the title bar beside the traffic lights
@@ -66,7 +66,7 @@ pub(super) fn title_and_drag(ui: &mut egui::Ui, title: &str, before: impl FnOnce
 }
 
 /// The rest of the menus' row (`row`, top to bottom): dragged, it moves the window; twice
-/// clicked, it maximises.
+/// clicked, it maximizes.
 fn title_and_drag_space(ui: &mut egui::Ui, title: &str, maximised: bool, row: egui::Rangef) {
     let ctx = ui.ctx().clone();
     let rest = Rect::from_x_y_ranges(ui.available_rect_before_wrap().x_range(), row);
@@ -84,7 +84,7 @@ fn title_and_drag_space(ui: &mut egui::Ui, title: &str, maximised: bool, row: eg
     let colour = ui.visuals().text_color();
     let font = egui::TextStyle::Body.resolve(ui.style());
     let galley = ui.painter().layout_no_wrap(title.to_owned(), font, colour);
-    // centred on the window, or failing that in the space it has; left out if neither fits
+    // centered on the window, or failing that in the space it has; left out if neither fits
     let on_window = egui::pos2(ctx.content_rect().center().x, rest.center().y);
     let place = [on_window, rest.center()]
         .map(|centre| Rect::from_center_size(centre, galley.size()))
@@ -100,9 +100,9 @@ fn window_button(ui: &mut egui::Ui, button: Button, maximised: bool) -> egui::Re
     let (rect, response) =
         ui.allocate_exact_size(vec2(height * BUTTON_ASPECT, height), Sense::click());
     let label = match button {
-        Button::Minimise => t!("Minimise"),
+        Button::Minimise => t!("Minimize"),
         Button::Maximise if maximised => t!("Restore"),
-        Button::Maximise => t!("Maximise"),
+        Button::Maximise => t!("Maximize"),
         Button::Close => t!("Close"),
     };
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), &label));

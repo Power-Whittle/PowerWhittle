@@ -1,5 +1,5 @@
 //! Smooth Selected Components: softens the shape of each component picked in the component
-//! tree (the newest when none is) by averaging each height with its neighbours, once per
+//! tree (the newest when none is) by averaging each height with its neighbors, once per
 //! pass.
 
 use powerwhittle_core::component::Component;
@@ -49,7 +49,7 @@ impl Command for SmoothSelectedComponents {
         }
         if ids.is_empty() {
             return Err(CommandError::Failed(
-                "there are no components to smooth. Create one with a modelling tool first".into(),
+                "there are no components to smooth. Create one with a modeling tool first".into(),
             ));
         }
         if p.passes == 0 {
@@ -66,7 +66,7 @@ impl Command for SmoothSelectedComponents {
     }
 }
 
-/// `k` with each shaped height averaged with its shaped neighbours, `passes` times.
+/// `k` with each shaped height averaged with its shaped neighbors, `passes` times.
 fn smoothed(k: &Component, passes: u32) -> Component {
     let mut smooth = k.clone();
     let (w, h) = (smooth.columns, smooth.rows);

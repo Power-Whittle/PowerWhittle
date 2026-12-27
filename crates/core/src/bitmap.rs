@@ -1,4 +1,4 @@
-//! Bitmaps: imported pictures placed on the job, in grey levels, for strategies that carve
+//! Bitmaps: imported pictures placed on the job, in gray levels, for strategies that carve
 //! or burn an image (Photo V-Carve, Sketch Carving, Laser Picture).
 
 use crate::geometry::{Point, Rect};
@@ -9,13 +9,13 @@ pub struct Bitmap {
     pub name: String,
     pub columns: usize,
     pub rows: usize,
-    /// Grey level of each pixel row by row from the top: 0 black, 255 white.
+    /// Gray level of each pixel row by row from the top: 0 black, 255 white.
     #[serde(with = "crate::packed::u8s")]
     pub grey: Vec<u8>,
-    /// Where it lies on the job, in millimetres.
+    /// Where it lies on the job, in millimeters.
     pub rect: Rect,
     /// A depth map's tones at full precision, laid out as `grey`: 0 black to 1 white. Kept
-    /// for 16-bit and floating point pictures, which 256 grey levels would terrace; empty
+    /// for 16-bit and floating point pictures, which 256 gray levels would terrace; empty
     /// otherwise (added with depth maps).
     #[serde(
         default,
@@ -23,8 +23,8 @@ pub struct Bitmap {
         with = "crate::packed::f32s"
     )]
     pub depth: Vec<f32>,
-    /// Each pixel's colour, red, green and blue, laid out as `grey` (three bytes a pixel);
-    /// empty for a grey picture (added with colour tracing).
+    /// Each pixel's color, red, green and blue, laid out as `grey` (three bytes a pixel);
+    /// empty for a gray picture (added with color tracing).
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
@@ -49,7 +49,7 @@ impl Bitmap {
         let size = self.rect.max - self.rect.min;
         #[expect(clippy::cast_precision_loss, reason = "pixel counts")]
         let (cols, rows) = (self.columns as f64, self.rows as f64);
-        // pixel centres, from the top row down
+        // pixel centers, from the top row down
         let x = ((p.x - self.rect.min.x) / size.x * cols - 0.5).clamp(0.0, cols - 1.0);
         let y = ((self.rect.max.y - p.y) / size.y * rows - 0.5).clamp(0.0, rows - 1.0);
         #[expect(
@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn a_depth_map_gives_tones_finer_than_grey_levels() {
-        // one step of a 16-bit map is far below a grey level's 1/255
+        // one step of a 16-bit map is far below a gray level's 1/255
         let b = Bitmap {
             name: "deep".into(),
             columns: 2,

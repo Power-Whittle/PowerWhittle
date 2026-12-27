@@ -413,7 +413,7 @@ fn a_shape_is_only_tied_to_snaps_on_it() {
     let to = Anchor::Material { corner: 0 };
     // a click that drew nothing, far from the circle typed in later: no tie
     assert_eq!(pins(&circle, EntityId(1), &[(p(0.0, 0.0), to)], false), []);
-    // its centre, a point on its edge: tied
+    // its center, a point on its edge: tied
     for at in [
         p(50.0, 50.0),
         p(60.0, 50.0),

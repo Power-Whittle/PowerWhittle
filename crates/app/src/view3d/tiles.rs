@@ -61,7 +61,7 @@ pub fn halved(m: &Material) -> Material {
     };
     let cell = m.cell * 2.0;
     Material {
-        // a point's centre lands on the centre of the point it was taken from
+        // a point's center lands on the center of the point it was taken from
         origin: m.origin - Point::splat(m.cell / 2.0),
         columns,
         rows,
@@ -106,7 +106,7 @@ pub fn spans(columns: usize, rows: usize) -> Vec<[usize; 4]> {
 /// (`c0`, `r0`) of a grid `across` cells wide, the quads not `shown` (each named by its
 /// first corner) left out; with `under` (where the grid's flat bottom's vertices start),
 /// the bottom under the quads shown, so the preview is closed underneath. They index the
-/// grid's own heights ([`gpu::heights`]), so neighbouring tiles share their edges and the
+/// grid's own heights ([`gpu::heights`]), so neighboring tiles share their edges and the
 /// shading and shadows run on across them.
 pub struct Tile {
     bytes: Vec<u8>,
@@ -465,7 +465,7 @@ mod tests {
             );
             assert_eq!(h.heights[r * 5], 0.0);
         }
-        // a point's centre is on the centre of the one it came from
+        // a point's center is on the center of the one it came from
         let centre = |m: &Material, c: usize| m.origin.x + (c as f64 + 0.5) * m.cell;
         assert!((centre(&h, 2) - centre(&m, 4)).abs() < 1e-12);
         assert!(

@@ -1,10 +1,10 @@
 //! The checks on toolpaths: collisions of the holder and collet, the tool changer's slots, keep-out
-//! zones and Analyse.
+//! zones and Analyze.
 
 use super::*;
 
 /// Rail and Ribbon have what Classic has beside its buttons (Matthew, 2026-11-17): the
-/// checks before cutting, the favourites and the hovered tool's guidance.
+/// checks before cutting, the favorites and the hovered tool's guidance.
 #[test]
 fn rail_and_ribbon_browsers_show_the_checks_before_cutting() {
     use crate::options::WindowLayout;
@@ -25,7 +25,7 @@ fn rail_and_ribbon_browsers_show_the_checks_before_cutting() {
         assert!(
             h.text_at("Make a toolpath (or tick one in the list) to check it here")
                 .is_some(),
-            "{layout:?}: the Analyse checks"
+            "{layout:?}: the Analyze checks"
         );
     }
 }
@@ -802,7 +802,7 @@ fn the_chamfer_form_says_when_it_goes_deeper_than_the_v() {
 
 #[test]
 fn analyse_checks_off_the_window_thread_so_the_window_keeps_drawing() {
-    // Matthew's lock-up (v0.6.10): Analyse ran the checks before cutting on a 3D finish of
+    // Matthew's lock-up (v0.6.10): Analyze ran the checks before cutting on a 3D finish of
     // 12.7 million moves inside the frame, and the window (and with the card busy, his
     // desktop) froze for over ten minutes. They now run with their progress over the window.
     let mut h = analysing();
@@ -843,7 +843,7 @@ fn cancelled_checks_say_so_and_check_again_runs_them() {
     h.given_first_checks_cancelled();
     h.frame(vec![]);
     assert!(
-        h.text_at("The checks were cancelled, so nothing has been checked yet")
+        h.text_at("The checks were canceled, so nothing has been checked yet")
             .is_some()
     );
     assert!(!h.busy(), "not started again by itself");
@@ -870,7 +870,7 @@ fn checks_waiting_on_other_work_say_so_rather_than_cancelled() {
     assert!(
         h.text_at("The checks start once the work running now is done")
             .is_some(),
-        "waiting, not cancelled"
+        "waiting, not canceled"
     );
     assert!(h.text_at("Check Again").is_none(), "nothing to run again");
     go.send(()).ok();
@@ -896,7 +896,7 @@ fn save_toolpaths_waits_for_cancelled_checks_rather_than_saving_unchecked() {
         "not saved unchecked"
     );
     assert!(
-        h.status_message().contains("were cancelled"),
+        h.status_message().contains("were canceled"),
         "{}",
         h.status_message()
     );
@@ -1194,7 +1194,7 @@ fn the_collet_nut_coming_down_over_a_clamp_is_marked_after_a_preview() {
 
 #[test]
 fn checks_asked_for_while_other_work_runs_wait_their_turn_without_holding_up_the_window() {
-    // Save Toolpaths and the Analyse tab can both ask for checks in one frame; the second
+    // Save Toolpaths and the Analyze tab can both ask for checks in one frame; the second
     // must not wait on the first on the window's thread, nor be kept as started
     use crate::files::ToolChanges;
     let mut h = Harness::new();
@@ -1283,7 +1283,7 @@ fn saving_without_ticking_warnings_lets_them_through_still_shown() {
     );
     // the warnings still show, the last of them a scroll down the list
     let list = h.text_at("Material known for every toolpath").unwrap();
-    assert!(h.scroll_to(list, "Bits from a maker's catalogue").is_some());
+    assert!(h.scroll_to(list, "Bits from a maker's catalog").is_some());
 }
 
 /// The `M6 T…` line of each file `texts` holds, in order.

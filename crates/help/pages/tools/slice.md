@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-01
+reviewed: 2026-12-26
 see-also: scale_model_z_height, orientate_3d_model, segment_3d_model
 ---
 

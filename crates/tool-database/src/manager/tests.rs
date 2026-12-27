@@ -249,7 +249,7 @@ fn tools_without_data_for_the_material_are_greyed_or_hidden() {
     let shown = drawn(&mut m, &ctx);
     assert!(
         shown.contains(&set) && shown.contains(&unset),
-        "greyed, still listed"
+        "grayed, still listed"
     );
     m.hide_unset = true;
     let shown = drawn(&mut m, &ctx);
@@ -563,8 +563,8 @@ fn tree_buttons_add_copy_and_delete_in_the_copy_only() {
     );
 }
 
-/// The starter tools as My Bits, with an "Amana" catalogue of two tools; the
-/// catalogue's first tool's index.
+/// The starter tools as My Bits, with an "Amana" catalog of two tools; the
+/// catalog's first tool's index.
 fn with_catalogue() -> (Manager, usize) {
     let mut db = ToolDatabase::starter();
     let catalogue = ToolDatabase {
@@ -599,7 +599,7 @@ fn a_catalogue_tool_is_copied_into_my_tools_not_edited_or_loaded() {
     assert_eq!(
         m.changer.as_ref().unwrap().slots[0],
         None,
-        "a catalogue's tool is not loaded"
+        "a catalog's tool is not loaded"
     );
     m.pick = Some(Pick::Tool(i));
     m.act(TreeAction::Copy);
@@ -611,7 +611,7 @@ fn a_catalogue_tool_is_copied_into_my_tools_not_edited_or_loaded() {
     assert_eq!(m.draft.tools[mine].group, "Amana/End Mills");
     m.load_into(mine, Some(1));
     assert_eq!(m.changer.as_ref().unwrap().slot_of("46171"), Some(1));
-    // a catalogue tool or its groups are not deleted one by one; the catalogue is
+    // a catalog tool or its groups are not deleted one by one; the catalog is
     m.pick = Some(Pick::Tool(i));
     m.act(TreeAction::Delete);
     assert_eq!(m.draft.tools.len(), before + 1);
@@ -621,7 +621,7 @@ fn a_catalogue_tool_is_copied_into_my_tools_not_edited_or_loaded() {
     assert_eq!(
         m.draft.tools.len(),
         before - 1,
-        "the catalogue goes, the copy stays"
+        "the catalog goes, the copy stays"
     );
     assert_eq!(m.draft.catalogues, Vec::<String>::new());
     assert_eq!(m.changer.as_ref().unwrap().slot_of("46171"), Some(1));
@@ -645,7 +645,7 @@ fn new_tools_and_groups_picked_in_a_catalogue_go_in_my_tools() {
     assert!(!m.draft.is_catalogue_group(&g), "{g}");
     let mine = m.draft.my_tools().count();
     m.copy_group_to_mine("Catalogues/Amana");
-    m.copy_group_to_mine("Catalogues");
+    m.copy_group_to_mine("Catalogs");
     assert_eq!(m.draft.my_tools().count(), mine + 2, "each copied once");
 }
 
@@ -663,7 +663,7 @@ fn selecting_a_catalogue_tool_copies_it_into_my_tools() {
     assert_eq!(
         Manager::selecting(&m.draft, "46171").pick,
         Some(Pick::Tool(mine)),
-        "the copy opens, not the catalogue's"
+        "the copy opens, not the catalog's"
     );
 }
 
@@ -681,15 +681,15 @@ fn a_tool_s_group_follows_its_maker_and_type_until_moved() {
     m.draft.tools[mine].shape = ToolShape::BallNose;
     frame(&mut m, &ctx);
     assert_eq!(m.draft.tools[mine].group, "Amana Tool/Ball Noses");
-    m.draft.tools[mine].group = "Favourites".into();
+    m.draft.tools[mine].group = "Favorites".into();
     frame(&mut m, &ctx);
     m.draft.tools[mine].manufacturer = "Whiteside".into();
     frame(&mut m, &ctx);
     assert_eq!(
-        m.draft.tools[mine].group, "Favourites",
+        m.draft.tools[mine].group, "Favorites",
         "moved by hand: stays"
     );
-    // a catalogue's tool is drawn read-only, and the window still draws it
+    // a catalog's tool is drawn read-only, and the window still draws it
     m.pick = Some(Pick::Tool(i));
     frame(&mut m, &ctx);
     assert_eq!(m.draft.tools[i].group, "Catalogues/Amana/Up-cut");

@@ -74,7 +74,7 @@ impl<A: 'static> Busy<A> {
     /// Starts `work` on its own thread, `then` to be given its answer (or why there is none)
     /// on the window's; `ctx` is woken when it is done. `kind` names the sort of job for
     /// [`eta`]'s history ("calculate:pocket-toolpath"): its time left starts from how long
-    /// the last one took, and a job that succeeds ([`Outcome`]) without being cancelled is
+    /// the last one took, and a job that succeeds ([`Outcome`]) without being canceled is
     /// remembered under it, timed as its thread finishes.
     pub fn start<T: Outcome + Send + 'static>(
         what: &str,
@@ -571,7 +571,7 @@ mod tests {
         let (go, wait) = std::sync::mpsc::channel::<()>();
         let (seen, saw) = std::sync::mpsc::channel::<()>();
         let busy: Busy<State> = Busy::start(
-            "Cancelling",
+            "Canceling",
             kind,
             None,
             move || {
@@ -584,7 +584,7 @@ mod tests {
         go.send(()).unwrap();
         saw.recv().unwrap();
         std::thread::sleep(Duration::from_millis(50));
-        assert_eq!(eta::usual(kind), None, "cancelled: not timed");
+        assert_eq!(eta::usual(kind), None, "canceled: not timed");
     }
 
     #[test]

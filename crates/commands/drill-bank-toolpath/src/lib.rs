@@ -43,7 +43,7 @@ pub struct Params {
     #[serde(default)]
     #[schemars(title = "Dwell", extend("x-unit" = "s"), range(min = 0))]
     pub dwell: f64,
-    /// How far a hole's centre may be from where a drill comes down and still be drilled by
+    /// How far a hole's center may be from where a drill comes down and still be drilled by
     /// it: a little for holes drawn slightly off the pitch
     #[serde(default = "tolerance")]
     #[schemars(
@@ -129,7 +129,7 @@ impl Command for DrillBankToolpath {
         let (ids, paths) = doc.selected_paths(|path| path.closed);
         if ids.is_empty() {
             return Err(CommandError::Failed(
-                "select the circles to drill: each is drilled at its centre by a drill its size"
+                "select the circles to drill: each is drilled at its center by a drill its size"
                     .into(),
             ));
         }

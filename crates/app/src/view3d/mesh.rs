@@ -17,7 +17,7 @@ pub fn mesh(material: &Material, orbit: Orbit, framing: Framing, look: &Look, ar
             m.heights[row * m.columns + column],
         )
     };
-    // quads in job space, a colour per corner
+    // quads in job space, a color per corner
     let mut quads: Vec<([DVec3; 4], [Color32; 4])> = match look.wrap {
         Some(wrap) => wrapped_quads(m, wrap, look.light)
             .into_iter()
