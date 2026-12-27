@@ -17,7 +17,7 @@ Quick reference for running the CutCraft crash-report relay. Design and the API 
 | Secret | `ADMIN_TOKEN` (a Worker secret; it only signs in while no security key is registered) |
 | Daily clean-up | cron `17 3 * * *` (03:17 UTC) |
 
-It is **not** hosted on myminiapp.dev: `cutcraft.myminiapp.dev` and `cutcraft-preview.myminiapp.dev` are separate sites.
+It is **not** hosted on myminiapp.dev: `powerwhittle.myminiapp.dev` and `cutcraft-preview.myminiapp.dev` are separate sites.
 
 ## Signing in
 
