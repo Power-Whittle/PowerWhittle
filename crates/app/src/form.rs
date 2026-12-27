@@ -23,6 +23,14 @@ pub mod row_split;
 
 /// Choices with this many options or fewer are radio buttons; more make a drop-down.
 const MOST_RADIOS: usize = 5;
+/// How many rows an open drop-down shows before it scrolls: egui's own height showed about
+/// five of a long list such as the materials (#1004).
+const LIST_ROWS: f32 = 16.0;
+
+/// How tall an open drop-down's list may be: [`LIST_ROWS`] rows of the theme's own.
+pub(crate) fn list_height(ui: &egui::Ui) -> f32 {
+    LIST_ROWS * (ui.spacing().interact_size.y + ui.spacing().item_spacing.y)
+}
 /// The corner picker's size, in rows of the theme's interactive height.
 // ponytail: fixed ratio until a preferences dialog exists
 const CORNER_PICKER_ROWS: f32 = 3.0;
@@ -727,6 +735,7 @@ fn pick_material(ui: &mut egui::Ui, value: &mut Value, look: &Look, job_default:
     let before = name.clone();
     egui::ComboBox::from_id_salt(ui.next_auto_id())
         .selected_text(shown)
+        .height(list_height(ui))
         .show_ui(ui, |ui| {
             ui.selectable_value(&mut name, String::new(), none.as_str());
             material_choices(ui, &mut name, library);

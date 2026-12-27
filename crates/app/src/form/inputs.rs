@@ -439,6 +439,7 @@ pub(super) fn drop_down(ui: &mut egui::Ui, options: &[Choice], current: &str) ->
         .map_or(current.to_owned(), |o| o.label.clone());
     egui::ComboBox::from_id_salt(ui.next_auto_id())
         .selected_text(shown)
+        .height(super::list_height(ui))
         .show_ui(ui, |ui| {
             for o in options {
                 if ui.selectable_label(o.value == current, &o.label).clicked() {
