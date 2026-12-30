@@ -40,6 +40,18 @@ pub(super) struct CanvasState {
     /// Where the open group's icon was drawn: its list opens level with it, so the pointer
     /// goes straight across to it (#1035)
     pub group_icon: Option<egui::Rect>,
+    /// The open group's list was clicked open, so (on hover too) it stays till its icon is
+    /// clicked again, a tool is picked, Esc, or a click elsewhere (#1146)
+    pub kept: bool,
+    /// Where the pointer was last over the open group's icon: heading from there toward
+    /// the list, it may cross other groups without opening them
+    pub aim_from: Option<egui::Pos2>,
+    /// Another group pointed at on the way to the list, and since when: resting on it
+    /// that long opens it after all
+    pub passing: Option<(&'static str, f64)>,
+    /// The group whose list was closed by a click or Esc with the pointer on its icon:
+    /// pointing does not open it again till the pointer has left the icon
+    pub shut: Option<&'static str>,
     pub chip: Option<usize>,
     /// The bar or list the open form's tool was picked from (Matthew, 2026-12-03: "if the
     /// tool launches from menu x, stay on menu x"), for the form to float beside it; none
@@ -47,6 +59,17 @@ pub(super) struct CanvasState {
     pub form_from: Option<egui::Id>,
     /// The form `form_from` is for: another form opened another way has none
     pub form_for: Option<&'static str>,
+}
+
+impl CanvasState {
+    /// Closes the open group's list (Esc), if one is open; whether one was.
+    pub fn close_list(&mut self) -> bool {
+        let Some(open) = self.group.take() else {
+            return false;
+        };
+        self.shut = Some(open);
+        true
+    }
 }
 
 /// The id of the list a Canvas header tab opens beside the modeling bar: Favorites,
@@ -513,13 +536,23 @@ impl CutCraftApp {
             }
         }
         let list = self.canvas_flyout(ui, at, pivot, group.name, &tools);
-        // on hover, the list closes once the pointer moves away from both it and the palette
         let near = |rect: egui::Rect, at: egui::Pos2| rect.expand(2.0 * gap).contains(at);
-        if hover
-            && ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO)
+        let away = |at: egui::Pos2| !near(bar, at) && !near(list, at);
+        if self.canvas.kept {
+            // a clicked-open list closes on a click away from it and the palette
+            if ui.input(|i| i.pointer.primary_pressed())
+                && let Some(at) = ui.input(|i| i.pointer.interact_pos())
+                && away(at)
+                && !egui::Popup::is_any_open(ui.ctx())
+            {
+                self.canvas.group = None;
+            }
+        } else if hover
+            // on hover, the list closes once the pointer moves away from both it and the
+            // palette; not while a drag begun on them (the list's scroll bar) goes on (#1145)
+            && ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO && !i.pointer.any_down())
             && let Some(at) = ui.ctx().pointer_hover_pos()
-            && !near(bar, at)
-            && !near(list, at)
+            && away(at)
             && !egui::Popup::is_any_open(ui.ctx())
         {
             self.canvas.group = None;
@@ -573,11 +606,20 @@ impl CutCraftApp {
                 if let Some(action) = app.group_menu_on(&response, group.name) {
                     app.invoke(ui.ctx(), &action);
                 }
-                if hover && response.hovered() {
-                    app.canvas.group = Some(group.name);
-                } else if response.clicked() {
-                    app.canvas.group =
-                        (hover || app.canvas.group != Some(group.name)).then_some(group.name);
+                if response.clicked() {
+                    // a click keeps the list open; on the open one, it closes it
+                    let open = app.canvas.group == Some(group.name);
+                    let closing = open && (!hover || app.canvas.kept);
+                    app.canvas.group = (!closing).then_some(group.name);
+                    app.canvas.kept = !closing;
+                    app.canvas.passing = None;
+                    app.canvas.shut = closing.then_some(group.name);
+                } else if !response.hovered() {
+                    if app.canvas.shut == Some(group.name) {
+                        app.canvas.shut = None;
+                    }
+                } else if hover && app.canvas.shut != Some(group.name) {
+                    app.point_at_group(ui, group.name);
                 }
                 if app.canvas.group == Some(group.name) {
                     app.canvas.group_icon = Some(response.rect);
@@ -597,6 +639,52 @@ impl CutCraftApp {
                 }
             });
         }
+    }
+
+    /// On hover, the pointer over group `name`'s icon: its list opens, unless another's is
+    /// kept open by a click, or the pointer is only crossing it on its way to the open list
+    /// (#1146), where resting on it a moment opens it all the same.
+    fn point_at_group(&mut self, ui: &egui::Ui, name: &'static str) {
+        let Some(at) = ui.ctx().pointer_hover_pos() else {
+            return;
+        };
+        let open = self.canvas.group;
+        if open == Some(name) || open.is_none() {
+            if open.is_none() {
+                self.canvas.kept = false;
+            }
+            self.canvas.group = Some(name);
+            self.canvas.aim_from = Some(at);
+            self.canvas.passing = None;
+            return;
+        }
+        if self.canvas.kept {
+            return;
+        }
+        let list = ui
+            .ctx()
+            .memory(|m| m.area_rect(egui::Id::unique("canvas_flyout")));
+        let heading = self
+            .canvas
+            .aim_from
+            .zip(list)
+            .is_some_and(|(from, list)| heading_for(from, list, at));
+        let now = ui.input(|i| i.time);
+        let since = match self.canvas.passing {
+            Some((passing, since)) if passing == name => since,
+            _ => now,
+        };
+        if heading && now - since < REST_TO_OPEN {
+            self.canvas.passing = Some((name, since));
+            #[expect(clippy::cast_possible_truncation, reason = "a fraction of a second")]
+            let left = (REST_TO_OPEN - (now - since)) as f32;
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_secs_f32(left.max(0.0)));
+            return;
+        }
+        self.canvas.group = Some(name);
+        self.canvas.aim_from = Some(at);
+        self.canvas.passing = None;
     }
 
     /// A list of tools by icon and name, floating at `at` under its name, as big as what it
@@ -787,4 +875,27 @@ fn palette_rows(room: f32, step: f32) -> usize {
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let rows = (room / step.max(1.0)).floor().max(1.0) as usize;
     rows
+}
+
+/// How long, in seconds, the pointer rests on another group crossed on the way to the open
+/// list before that group's list opens instead.
+const REST_TO_OPEN: f64 = 0.3;
+
+/// Whether the pointer, now `at`, is heading from `from` (on the open group's icon) for
+/// `list`: inside the triangle from `from` to the list's facing edge.
+fn heading_for(from: egui::Pos2, list: egui::Rect, at: egui::Pos2) -> bool {
+    let (a, b) = if list.left() >= from.x {
+        (list.left_top(), list.left_bottom())
+    } else if list.right() <= from.x {
+        (list.right_top(), list.right_bottom())
+    } else if list.top() >= from.y {
+        (list.left_top(), list.right_top())
+    } else {
+        (list.left_bottom(), list.right_bottom())
+    };
+    let side = |p: egui::Pos2, q: egui::Pos2| (q - p).x * (at - p).y - (q - p).y * (at - p).x;
+    let (d1, d2, d3) = (side(from, a), side(a, b), side(b, from));
+    let negative = d1 < 0.0 || d2 < 0.0 || d3 < 0.0;
+    let positive = d1 > 0.0 || d2 > 0.0 || d3 > 0.0;
+    !(negative && positive)
 }
