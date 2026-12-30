@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-11-29
+reviewed: 2026-12-29
 see-also: import_vectors_bitmap, vector_validator, join_vectors, layer_properties, show_hide
 ---
 
@@ -44,6 +44,11 @@ Where the layers come from:
 - **DXF**: the file's own layer list, with each layer's color.
 - **SVG**: the layers made in most drawing programs. A layer's color is the color most of its lines are drawn
   in. Shapes not on any layer go on the current layer.
+
+  Text in an SVG does not come in, as drawing it needs the font it was set in. In the
+  program that made the file, turn the text into paths (often called outlines or curves)
+  and save it again. To cut lettering, you can also write it here with
+  [Draw Text](help:draw_text).
 - **Job files** (`.crv3d`): each vector goes on its layer by name. Their colors are not
   read yet, so they use the usual vector color.
 
