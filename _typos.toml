@@ -12,6 +12,12 @@ claus = "claus"         # Santa Claus, a Library tag family
 alo = "alo"             # alo/ahi: a's low and high, in rest.rs
 fpr = "fpr"             # gpg's fingerprint record
 vermillion = "vermillion"  # the Okabe-Ito colour name
+# word stems in the British-to-American spelling lists (tool_names.rs, american_words.rs)
+normalis = "normalis"
+summar = "summar"
+priorit = "priorit"
+categor = "categor"
+ises = "ises"
 
 [default]
 extend-ignore-re = [

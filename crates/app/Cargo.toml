@@ -14,7 +14,7 @@ chrono.workspace = true
 powerwhittle-core.workspace = true
 powerwhittle-priority.workspace = true
 powerwhittle-border-tile.workspace = true
-keyring = { version = "3.6", features = ["apple-native", "windows-native", "async-secret-service", "async-io", "crypto-rust"] }
+keyring = "4.2"
 powerwhittle-vtdb = { path = "../vtdb" }
 powerwhittle-tool-database = { path = "../tool-database" }
 powerwhittle-bug-report = { path = "../bug-report" }
