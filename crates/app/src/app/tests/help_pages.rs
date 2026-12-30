@@ -165,17 +165,13 @@ fn the_credits_window_thanks_lists_and_searches_every_credit() {
     );
     h.search_credits("usvg");
     h.frame(vec![]);
-    // usvg is under MIT in one version and the MPL in older ones
+    // both versions of usvg in the build are credited under MIT
     assert!(
-        h.text_at(&format!("Showing 2 of {total}")).is_some(),
+        h.text_at(&format!("Showing 1 of {total}")).is_some(),
         "{:?}",
         h.texts()
     );
-    assert!(
-        h.texts()
-            .iter()
-            .any(|t| t.starts_with("Mozilla Public License 2.0: "))
-    );
+    assert!(h.texts().iter().any(|t| t.starts_with("MIT License: ")));
     h.search_credits("no-such-library");
     h.frame(vec![]);
     assert!(

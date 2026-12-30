@@ -45,7 +45,7 @@ schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 roxmltree = "0.19"
-usvg = "0.37"
+usvg = { version = "0.51", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

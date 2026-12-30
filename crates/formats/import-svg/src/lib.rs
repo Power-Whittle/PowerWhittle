@@ -9,7 +9,6 @@ use powerwhittle_core::import_layers::{FileLayer, ImportLayers};
 use powerwhittle_core::{Change, CommandError, FileFormat, Importer};
 use std::collections::BTreeMap;
 use usvg::tiny_skia_path::{self as skia, PathSegment};
-use usvg::{NodeKind, TreeParsing};
 
 /// usvg resolves every unit to CSS pixels at 96 per inch.
 const MM_PER_PX: f64 = 25.4 / 96.0;
@@ -26,12 +25,11 @@ impl Importer for ImportSvg {
     fn import(doc: &Document, bytes: &[u8]) -> Result<Change, CommandError> {
         let text = String::from_utf8_lossy(bytes);
         let (shown, found) = svg_layers(&text);
-        let mut tree = usvg::Tree::from_data(shown.as_bytes(), &usvg::Options::default())
+        // no text support compiled in: <text> is left out, as a font is needed to draw it
+        let (options, resolvers) = (usvg::Options::default(), usvg::Resolvers::default());
+        let tree = usvg::Tree::from_str(&shown, &options, &resolvers)
             .map_err(|e| CommandError::Failed(format!("not a readable SVG: {e}")))?;
-        tree.calculate_abs_transforms();
-        let to_px =
-            usvg::utils::view_box_to_transform(tree.view_box.rect, tree.view_box.aspect, tree.size);
-        let height_mm = f64::from(tree.size.height()) * MM_PER_PX;
+        let height_mm = f64::from(tree.size().height()) * MM_PER_PX;
 
         let mut c = Change::builder(doc);
         let mut ids = vec![];
@@ -39,25 +37,12 @@ impl Importer for ImportSvg {
         let mut placed: Vec<(Path, Option<usize>)> = vec![];
         // per layer, how many of its paths are drawn in each color
         let mut colours: Vec<BTreeMap<[u8; 3], usize>> = vec![BTreeMap::new(); found.len()];
-        for node in tree.root.descendants() {
-            let NodeKind::Path(ref path) = *node.borrow() else {
-                continue;
-            };
-            let layer = node.ancestors().find_map(|a| match *a.borrow() {
-                NodeKind::Group(ref g) if !g.id.is_empty() => {
-                    found.iter().position(|l| l.id == g.id)
-                }
-                _ => None,
-            });
+        for (path, layer) in paths_in(tree.root(), &found, None) {
             if let (Some(at), Some(colour)) = (layer, drawn_in(path)) {
                 *colours[at].entry(colour).or_default() += 1;
             }
-            // a path's points are in its parent group's space
-            let group = node.parent().and_then(|g| match *g.borrow() {
-                NodeKind::Group(ref g) => Some(g.abs_transform),
-                _ => None,
-            });
-            let t = to_px.pre_concat(group.unwrap_or_default());
+            // from the path's own points to the page's pixels (the viewBox included)
+            let t = path.abs_transform();
             let to_mm = |p: skia::Point| {
                 let mut q = p;
                 t.map_point(&mut q);
@@ -66,7 +51,7 @@ impl Importer for ImportSvg {
                     height_mm - f64::from(q.y) * MM_PER_PX,
                 )
             };
-            placed.extend(subpaths(&path.data, to_mm).into_iter().map(|p| (p, layer)));
+            placed.extend(subpaths(path.data(), to_mm).into_iter().map(|p| (p, layer)));
         }
         if placed.is_empty() {
             return Err(CommandError::Failed(
@@ -102,8 +87,8 @@ impl Importer for ImportSvg {
         }
         if !real_size(bytes) {
             let (w, h) = (
-                f64::from(tree.size.width()) * MM_PER_PX,
-                f64::from(tree.size.height()) * MM_PER_PX,
+                f64::from(tree.size().width()) * MM_PER_PX,
+                f64::from(tree.size().height()) * MM_PER_PX,
             );
             let size = match doc.job.units {
                 Units::Mm => format!("{w:.1} x {h:.1} mm"),
@@ -277,13 +262,36 @@ fn shown_tag(tag: &str) -> String {
     shown
 }
 
+/// Every path in `group` and the groups inside it, in drawing order, each with the index in
+/// `found` of the innermost layer it is on, if any (`layer` is the one `group` is on).
+fn paths_in<'t>(
+    group: &'t usvg::Group,
+    found: &[SvgLayer],
+    layer: Option<usize>,
+) -> Vec<(&'t usvg::Path, Option<usize>)> {
+    let mut out = vec![];
+    for node in group.children() {
+        match node {
+            usvg::Node::Path(path) => out.push((path.as_ref(), layer)),
+            usvg::Node::Group(g) => {
+                // every layer was given an id, so a group without one is not a layer
+                let here = found
+                    .iter()
+                    .position(|l| !l.id.is_empty() && l.id == g.id());
+                out.extend(paths_in(g, found, here.or(layer)));
+            }
+            usvg::Node::Image(_) | usvg::Node::Text(_) => {}
+        }
+    }
+    out
+}
+
 /// The color a path is drawn in: its stroke's, else its fill's, if a plain color.
 fn drawn_in(path: &usvg::Path) -> Option<[u8; 3]> {
     let paint = path
-        .stroke
-        .as_ref()
-        .map(|s| &s.paint)
-        .or_else(|| path.fill.as_ref().map(|f| &f.paint))?;
+        .stroke()
+        .map(usvg::Stroke::paint)
+        .or_else(|| path.fill().map(usvg::Fill::paint))?;
     match paint {
         usvg::Paint::Color(c) => Some([c.red, c.green, c.blue]),
         _ => None,
@@ -616,6 +624,73 @@ mod tests {
             .unwrap();
         assert_eq!(doc.vectors_on(mine).count(), 2);
         assert!(!doc.layers.iter().any(|l| l.name == "Outline"));
+    }
+
+    fn bounds_on(doc: &Document, layer: &str) -> Rect {
+        doc.vectors_on(named(doc, layer).id)
+            .map(|id| doc.vectors[&id].bounds())
+            .reduce(Rect::union)
+            .unwrap()
+    }
+
+    fn near(a: Rect, b: Rect) -> bool {
+        a.min.distance(b.min) < 1e-3 && a.max.distance(b.max) < 1e-3
+    }
+
+    #[test]
+    fn a_path_deep_inside_a_layer_is_on_it_and_where_its_groups_put_it() {
+        // 1 user unit = 1 mm; the layer moves by (10, 0), a group in it by (0, 20) and doubles
+        let doc = import(
+            r##"<svg xmlns="http://www.w3.org/2000/svg"
+                xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+                width="100mm" height="100mm" viewBox="0 0 100 100">
+              <g inkscape:groupmode="layer" id="layer1" inkscape:label="Outer" transform="translate(10 0)">
+                <g transform="translate(0 20) scale(2)" opacity="0.5">
+                  <g><rect x="1" y="1" width="5" height="5" stroke="#ff0000" fill="none"/></g>
+                </g>
+              </g>
+            </svg>"##,
+        );
+        assert_eq!(top_down(&doc), ["Outer", "Layer 1"]);
+        assert_eq!(doc.vectors_on(named(&doc, "Outer").id).count(), 1);
+        assert_eq!(named(&doc, "Outer").colour, Some([255, 0, 0]));
+        // x 12..22, y from the top 22..32, so 68..78 from the bottom
+        let want = Rect::new(Point::new(12.0, 68.0), Point::new(22.0, 78.0));
+        let got = bounds_on(&doc, "Outer");
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn a_transform_on_the_shape_itself_is_applied() {
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="10" transform="translate(30 40) rotate(90)" stroke="black" fill="none"/></svg>"#,
+        );
+        // turned a quarter about (30, 40): x 20..30, y from the top 40..50
+        let want = Rect::new(Point::new(20.0, 50.0), Point::new(30.0, 60.0));
+        let got = all_bounds(&doc);
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn a_view_box_scales_the_drawing_to_the_given_size() {
+        // 50 units across a 100 mm page: everything doubles
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 50 50"><rect x="5" y="5" width="10" height="20" stroke="black" fill="none"/></svg>"#,
+        );
+        let want = Rect::new(Point::new(10.0, 50.0), Point::new(30.0, 90.0));
+        let got = all_bounds(&doc);
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn text_is_left_out() {
+        // text needs its font, so it comes in only when saved as paths
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><text x="10" y="50" font-size="20">Hi</text><rect x="0" y="0" width="10" height="10" stroke="black" fill="none"/></svg>"#,
+        );
+        assert_eq!(doc.vectors.len(), 1);
+        let only_text = r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><text x="1" y="5">Hi</text></svg>"#;
+        assert!(ImportSvg::import(&Document::default(), only_text.as_bytes()).is_err());
     }
 
     #[test]
