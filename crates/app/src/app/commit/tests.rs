@@ -113,6 +113,7 @@ fn every_command_declares_the_form_it_had() {
             "insert_level",
             "plate_production",
             "quick_trace",
+            "shape_builder",
             "texture_area",
             "turn_and_spin",
             "two_rail_sweep",

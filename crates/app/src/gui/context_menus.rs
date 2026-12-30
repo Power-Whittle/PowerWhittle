@@ -555,6 +555,20 @@ pub fn component_menu(doc: &Document, id: EntityId, component: &Component) -> Ve
         MenuItem::separator(),
         MenuItem::form::<ComponentProperties>("Properties", &properties),
     ];
+    // a shape Shape Builder made: its form, on it, to change its shapes
+    if let Some(kept) = cmd_shape_builder::kept_params(component) {
+        let params = cmd_shape_builder::Params {
+            replaces: Some(id),
+            ..kept
+        };
+        menu.splice(
+            0..0,
+            [
+                MenuItem::form::<cmd_shape_builder::ShapeBuilder>("Edit in Shape Builder", &params),
+                MenuItem::separator(),
+            ],
+        );
+    }
     // an imported model: again from its file, to orientate or size it afresh
     if component.source.is_some() {
         let again = format!("{REIMPORT_MODEL}{}", id.0);

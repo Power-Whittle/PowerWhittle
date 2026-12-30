@@ -161,6 +161,7 @@ impl MenuSystem {
                                 i("Two Rail Sweep"),
                                 i("Extrude and Weave"),
                                 i("Turn and Spin"),
+                                a("Shape Builder", "shape_builder"),
                                 a("Create Texture Area", "texture_area"),
                                 a("Create Decorative Relief", "decorative_relief"),
                                 a("Ornament", "ornament"),

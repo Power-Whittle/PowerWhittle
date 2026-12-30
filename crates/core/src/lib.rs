@@ -57,6 +57,7 @@ pub mod rest;
 pub mod retract;
 pub mod rotary_axis;
 pub mod rotary_upgrade;
+pub mod sdf;
 pub mod selection;
 pub mod selector;
 pub mod simplify;

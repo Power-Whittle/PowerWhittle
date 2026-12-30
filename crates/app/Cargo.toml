@@ -158,6 +158,7 @@ cmd-move-node = { path = "../commands/move-node" }
 cmd-text-on-a-curve = { path = "../commands/text-on-a-curve" }
 cmd-nest-parts = { path = "../commands/nest-parts" }
 cmd-two-rail-sweep = { path = "../commands/two-rail-sweep" }
+cmd-shape-builder = { path = "../commands/shape-builder" }
 cmd-extrude-and-weave = { path = "../commands/extrude-and-weave" }
 cmd-turn-and-spin = { path = "../commands/turn-and-spin" }
 cmd-dimensions = { path = "../commands/dimensions" }

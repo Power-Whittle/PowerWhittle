@@ -2160,6 +2160,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "cmd-shape-builder"
+version = "6.0.0"
+dependencies = [
+ "glam",
+ "powerwhittle-core",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cmd-sheet-properties"
 version = "6.0.0"
 dependencies = [
@@ -6123,6 +6134,7 @@ dependencies = [
  "cmd-send-to-sheet",
  "cmd-set-current-layer",
  "cmd-set-size",
+ "cmd-shape-builder",
  "cmd-sheet-properties",
  "cmd-show-hide",
  "cmd-sketch-carving-toolpath",

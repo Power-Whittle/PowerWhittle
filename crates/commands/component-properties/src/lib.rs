@@ -26,6 +26,14 @@ pub struct Params {
         extend("x-icon" = "modeling/combine_{}.png")
     )]
     pub combine: Combine,
+    /// Merge and Low: rounds the crease where this component meets the model under it,
+    /// like a fillet this many mm across (0: a sharp join)
+    #[schemars(
+        extend("x-unit" = "mm", "x-enable-when" = {"combine": ["merge", "low"]}),
+        range(min = 0)
+    )]
+    #[serde(default)]
+    pub blend: f64,
     /// Hidden components are left out of the model
     pub visible: bool,
     /// Height as a percentage of the component's own
@@ -121,6 +129,7 @@ impl Default for Params {
             component: EntityId(1),
             name: "Component".into(),
             combine: Combine::Add,
+            blend: 0.0,
             visible: true,
             shape_height: shaping.shape_height,
             base_height: shaping.base_height,
@@ -152,6 +161,7 @@ impl Params {
             component,
             name: c.name.clone(),
             combine: c.combine,
+            blend: c.blend,
             visible: c.visible,
             shape_height: c.shaping.shape_height,
             base_height: c.shaping.base_height,
@@ -236,9 +246,15 @@ impl Command for ComponentProperties {
                 "set shape height to 0 or more".into(),
             ));
         }
+        if p.blend < 0.0 {
+            return Err(CommandError::InvalidParams(
+                "set blend to 0 or more: 0 is a sharp join".into(),
+            ));
+        }
         let mut after = Component {
             name: ensure_named(&p.name)?,
             combine: p.combine,
+            blend: p.blend,
             visible: p.visible,
             shaping: p.shaping(),
             colour: (p.appearance == Appearance::SolidColor).then_some(p.colour),
@@ -351,6 +367,29 @@ mod tests {
         };
         run_on::<ComponentProperties>(&mut doc, &p);
         assert_eq!(doc.components[&EntityId(1)].colour, None);
+    }
+
+    #[test]
+    fn blend_is_kept_on_the_component_and_read_back() {
+        let mut doc = domed();
+        let p = Params {
+            combine: Combine::Merge,
+            blend: 3.0,
+            ..ComponentProperties::initial_params(&doc)
+        };
+        run_on::<ComponentProperties>(&mut doc, &p);
+        assert!((doc.components[&EntityId(1)].blend - 3.0).abs() < 1e-12);
+        assert!((ComponentProperties::initial_params(&doc).blend - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_negative_blend_is_refused() {
+        let doc = domed();
+        let p = Params {
+            blend: -1.0,
+            ..ComponentProperties::initial_params(&doc)
+        };
+        assert!(ComponentProperties::run(&doc, &p).is_err());
     }
 
     #[test]

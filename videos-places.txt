@@ -275,6 +275,7 @@ help:set_current_layer
 help:set_size
 help:settings
 help:setup_material
+help:shape_builder
 help:sheet_properties
 help:show_hide
 help:show_toolpath_group

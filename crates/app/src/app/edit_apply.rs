@@ -218,15 +218,21 @@ impl CutCraftApp {
         {
             return Some(cmd.id());
         }
-        let shaped = self.doc.selection.is_empty()
-            && self.doc.selected_components.iter().any(|id| {
-                self.doc
-                    .components
-                    .get(id)
-                    .and_then(|k| k.shape.as_ref())
-                    .is_some_and(cmd_create_shape::made_here)
-            });
-        shaped.then_some(cmd_create_shape::CreateShape::ID)
+        let kept_by = |made_here: fn(&Value) -> bool| {
+            self.doc.selection.is_empty()
+                && self.doc.selected_components.iter().any(|id| {
+                    self.doc
+                        .components
+                        .get(id)
+                        .and_then(|k| k.shape.as_ref())
+                        .is_some_and(made_here)
+                })
+        };
+        // Shape Builder first: Create Shape claims kept settings that name no tool
+        if kept_by(cmd_shape_builder::made_here) {
+            return Some(cmd_shape_builder::ShapeBuilder::ID);
+        }
+        kept_by(cmd_create_shape::made_here).then_some(cmd_create_shape::CreateShape::ID)
     }
 
     /// See [`Self::made_to_edit`].

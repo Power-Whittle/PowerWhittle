@@ -225,6 +225,7 @@ tooltip-select-layer-vectors = Select Vectors on Layer: selects every vector on 
 tooltip-send-to-sheet = Copy / Move to Sheet: the selected vectors onto another sheet, each keeping its layer and group; moving takes them off this one
 tooltip-set-current-layer = Set Current Layer: picks the layer you are working on
 tooltip-set-size = Set Size: the selection, or each selected item on its own, sized to a width and height (in millimeters, or as a percentage of the size it has), about an anchor point
+tooltip-shape-builder = Shape Builder: a 3D component built from simple shapes (balls, boxes, rods, rings, cones and raised vectors) that melt into each other where they meet, with a Blend that rounds each seam
 tooltip-sheet-properties = Sheet Properties: renames a sheet, the name shown for it in the Sheets list
 tooltip-show-hide = Show / Hide: the right-click visibility family (Show This, Show Only This, Show All But This, Show All, Hide This, Hide All) for layers, toolpaths or components, built from each kind's properties command
 tooltip-sketch-carving-toolpath = Sketch Carving Toolpath: carves the lines of a sketch drawn from a picture or the 3D model: wherever it is darker (or lower) than its surroundings

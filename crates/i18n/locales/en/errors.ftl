@@ -62,6 +62,7 @@ error-the-components-have-no-shape-22e869 = the components have no shape. Select
 
 ## commands/component-properties/src/lib.rs
 error-set-shape-height-to-0-03822c = set shape height to 0 or more
+error-set-blend-to-0-or-cc2cea = set blend to 0 or more: 0 is a sharp join
 
 ## commands/construction-lines/src/lib.rs
 error-the-selected-vectors-are-construction-8e3909 = the selected vectors are construction lines already. Select a solid line to make it one
@@ -430,6 +431,14 @@ error-the-vectors-are-on-that-3cb610 = the vectors are on that sheet already. Pi
 error-the-selection-has-no-area-5845c1 = the selection has no area to resize. Select objects that are not flat lines
 error-the-selected-components-have-no-73f8ca = the selected components have no height to set. Give them height with a modeling tool first
 
+## commands/shape-builder/src/lib.rs
+error-select-the-closed-vectors-to-dfd178 = select the closed vectors to raise, or untick Use selected vectors
+error-the-shapes-leave-nothing-to-062f66 = the shapes leave nothing to see from above: check the sizes are more than 0 and a subtracted shape does not cover everything
+error-set-the-cell-size-to-dd482d = set the cell size to 0 (the job's) or more
+
+## commands/shape-builder/src/rows.rs
+error-add-a-shape-to-the-f5c550 = add a shape to the list: press + under Shapes
+
 ## commands/sketch-carving-toolpath/src/lib.rs
 error-import-the-picture-to-sketch-d3e3ec = import the picture to sketch first
 error-there-is-no-3d-model-bd1f9d = there is no 3D model to sketch. Create one with a modeling tool first
@@ -565,6 +574,9 @@ error-a-drill-bank-s-holes-bfcbb2 = a drill bank's holes go where its drills are
 ## core/src/nodes.rs
 error-that-vector-cannot-be-edited-a6e9cd = that vector cannot be edited: its layer is hidden or locked, or it was deleted. Show or unlock its layer, or pick another vector
 error-there-is-no-node-there-622bc8 = there is no node there. Click on a node
+
+## core/src/sdf.rs
+error-set-the-cell-size-to-455382 = set the cell size to more than 0
 
 ## core/src/vfont.rs
 error-not-a-single-line-font-bc6e21 = not a single-line font

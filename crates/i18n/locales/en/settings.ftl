@@ -1831,6 +1831,10 @@ setting-hidden-toolpaths-are-not-drawn-2b9bbc = Hidden toolpaths are not drawn o
 ## Component Properties (component_properties)
 setting-what-the-component-is-called-a0dc97 = What the component is called in the component tree
 setting-combine-mode-d69be5 = Combine Mode
+setting-blend-b6c378 = Blend
+setting-merge-and-low-rounds-the-c2ef20 =
+    Merge and Low: rounds the crease where this component meets the model under it,
+    like a fillet this many mm across (0: a sharp join)
 setting-hidden-components-are-left-out-871b15 = Hidden components are left out of the model
 setting-shape-height-0a7bc1 = Shape Height
 setting-height-as-a-percentage-of-733b72 = Height as a percentage of the component's own
@@ -3140,6 +3144,73 @@ setting-closed-rails-the-inside-of-c9b3d5 =
     Closed rails: the inside of the inner one filled to the height the cross-sections
     reach at it
 
+## Shape Builder (shape_builder)
+setting-builds-a-3d-component-from-47ab9c =
+    Builds a 3D component from simple shapes joined one after another. Each shape is added
+    to, cut from or overlapped with everything above it in the list, and its Blend rounds the
+    seam where it meets them like a fillet, so the shapes flow into one smooth part. The
+    heights are the shape as seen from above, so it carves like any other component.
+setting-shapes-dd03ef = Shapes
+setting-the-shapes-joined-in-order-0a024f =
+    The shapes, joined in order from the top: each one onto everything above it. The first
+    shape's Operation is not used
+setting-which-shape-it-is-df476c = Which shape it is
+setting-sphere-2da338 = Sphere
+setting-a-ball-its-middle-is-d721b2 = A ball. Its middle is at X, Y, Z: at Z 0 half of it is above the board, a dome
+setting-box-cb7ed2 = Box
+setting-a-block-width-by-depth-c13c7d = A block Width by Depth by Height, its edges rounded by Round
+setting-cylinder-eb260f = Cylinder
+setting-an-upright-rod-height-tall-d26dc0 = An upright rod Height tall
+setting-capsule-da456c = Capsule
+setting-a-rod-lying-along-x-fefed4 = A rod lying along X with round ends, Width long overall
+setting-ring-87478b = Ring
+setting-a-ring-lying-flat-radius-d54a88 = A ring lying flat: Radius to the middle of its tube, the tube Round thick
+setting-cone-6c978a = Cone
+setting-a-point-rising-height-above-75ea39 = A point rising Height above a round base at Z
+setting-raised-vector-ee285c = Raised vector
+setting-a-vector-raised-height-from-ccf159 =
+    A vector raised Height from Z, its top edge rounded by Round. Made by Use selected
+    vectors; X and Y move it
+setting-operation-8e02a6 = Operation
+setting-how-it-joins-the-shapes-87d400 = How it joins the shapes above it
+setting-added-to-the-shapes-above-286ee8 = Added to the shapes above
+setting-cut-out-of-the-shapes-02c5a2 = Cut out of the shapes above
+setting-intersect-21bf86 = Intersect
+setting-only-where-it-overlaps-the-99a867 = Only where it overlaps the shapes above
+setting-where-its-middle-is-left-78c8e7 = Where its middle is, left to right
+setting-where-its-middle-is-front-af7694 = Where its middle is, front to back
+setting-how-high-its-middle-is-09e4e8 =
+    How high its middle is (a cone's or raised vector's: its base) above the board's top.
+    Below 0 sinks it into the board
+setting-how-big-round-it-is-6ae8ad =
+    How big round it is: a ball's, rod's, cone base's, or a ring's to the middle of its
+    tube
+setting-how-wide-it-is-left-8b20ec = How wide it is left to right (a capsule's length)
+setting-how-deep-a-box-is-cac512 = How deep a box is front to back
+setting-how-tall-it-is-0b0bcb = How tall it is
+setting-how-much-its-edges-are-0a80c4 = How much its edges are rounded over (a ring's: how thick its tube is each way)
+setting-turned-about-its-middle-counterclockwise-8ffb7b = Turned about its middle, counterclockwise
+setting-rounds-the-seam-where-it-215f8e =
+    Rounds the seam where it meets the shapes above it, like a fillet this many mm across
+    (0: a sharp seam). Bigger melts them together more
+setting-use-selected-vectors-0fb98d = Use selected vectors
+setting-add-a-raised-shape-for-56b1c7 =
+    Add a raised shape for each selected closed vector, as tall as Vector height with its
+    top edge rounded by Vector edge round. The new rows stay in the list when you edit
+    the shape again
+setting-vector-height-2c60ad = Vector height
+setting-how-tall-the-raised-vectors-72bfd5 = How tall the raised vectors stand
+setting-vector-edge-round-dd0033 = Vector edge round
+setting-how-much-the-raised-vectors-214c2c = How much the raised vectors' top edges are rounded over
+setting-mirror-left-right-1fb761 = Mirror left right
+setting-copies-the-shapes-across-the-06b235 = Copies the shapes across the job's middle, left to right
+setting-mirror-top-bottom-6eee6c = Mirror top bottom
+setting-copies-the-shapes-across-the-128482 = Copies the shapes across the job's middle, top to bottom
+setting-cell-size-618b06 = Cell size
+setting-the-size-of-each-square-82c99c =
+    The size of each square the heights are worked out on (0: the job's modeling
+    resolution). Smaller is smoother but slower
+
 ## Nest Parts (nest_parts)
 setting-bit-diameter-d5166b = Bit diameter
 setting-the-cut-out-bit-the-0491b1 = The cut-out bit: the least gap left between parts
@@ -4035,7 +4106,6 @@ setting-a-groove-round-the-piece-4fbb47 = A groove round the piece where the str
 ## Celtic Weave Creator (celtic_weave)
 setting-the-knot-grid-s-size-c47675 = The knot grid's size in cells
 setting-how-many-cells-tall-the-5d2bab = How many cells tall the knot grid is
-setting-cell-size-618b06 = Cell size
 setting-the-size-of-each-square-e574f2 = The size of each square cell of the grid: bigger cells make a bigger knot
 setting-cuts-50a130 = Cuts
 setting-crossings-the-strands-turn-at-190459 = Crossings the strands turn at rather than cross
@@ -4335,7 +4405,6 @@ setting-a-small-notch-at-a-74552c =
 setting-the-bit-a-square-end-a1b221 =
     The bit: a square end mill leaves a flat face. Its stepover spaces the turns along
     the part and its pass depth the steps down
-setting-operation-8e02a6 = Operation
 setting-what-the-lathe-does-6cf93f = What the lathe does
 setting-lathe-e94e05 = Lathe
 setting-face-122cfc = Face
