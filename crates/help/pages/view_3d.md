@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-16
-see-also: job_setup, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail, final_rendering
+reviewed: 2026-12-30
+see-also: job_setup, layout_canvas, check_zeroing, 3d_finishing_toolpath, 3d_roughing_toolpath, create_shape, preview_detail, final_rendering
 ---
 
 # 3D View
@@ -25,6 +25,8 @@ up to the [Preview detail](help:preview_detail) slider on the Toolpaths page's P
   buttons, does nothing to the view under it. To have these buttons in a row of their own
   above the view instead, set **Options ▸ Appearance ▸ 3D view buttons** to **In a row**
   (see [Settings](help:settings)).
+- In the [Canvas layout](help:layout_canvas), the bar and the view cube sit beside the
+  Modeling and Toolpaths bars, never under them.
 
 ## A picture to share
 
