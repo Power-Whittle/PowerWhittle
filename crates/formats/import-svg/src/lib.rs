@@ -618,6 +618,73 @@ mod tests {
         assert!(!doc.layers.iter().any(|l| l.name == "Outline"));
     }
 
+    fn bounds_on(doc: &Document, layer: &str) -> Rect {
+        doc.vectors_on(named(doc, layer).id)
+            .map(|id| doc.vectors[&id].bounds())
+            .reduce(Rect::union)
+            .unwrap()
+    }
+
+    fn near(a: Rect, b: Rect) -> bool {
+        a.min.distance(b.min) < 1e-3 && a.max.distance(b.max) < 1e-3
+    }
+
+    #[test]
+    fn a_path_deep_inside_a_layer_is_on_it_and_where_its_groups_put_it() {
+        // 1 user unit = 1 mm; the layer moves by (10, 0), a group in it by (0, 20) and doubles
+        let doc = import(
+            r##"<svg xmlns="http://www.w3.org/2000/svg"
+                xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+                width="100mm" height="100mm" viewBox="0 0 100 100">
+              <g inkscape:groupmode="layer" id="layer1" inkscape:label="Outer" transform="translate(10 0)">
+                <g transform="translate(0 20) scale(2)" opacity="0.5">
+                  <g><rect x="1" y="1" width="5" height="5" stroke="#ff0000" fill="none"/></g>
+                </g>
+              </g>
+            </svg>"##,
+        );
+        assert_eq!(top_down(&doc), ["Outer", "Layer 1"]);
+        assert_eq!(doc.vectors_on(named(&doc, "Outer").id).count(), 1);
+        assert_eq!(named(&doc, "Outer").colour, Some([255, 0, 0]));
+        // x 12..22, y from the top 22..32, so 68..78 from the bottom
+        let want = Rect::new(Point::new(12.0, 68.0), Point::new(22.0, 78.0));
+        let got = bounds_on(&doc, "Outer");
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn a_transform_on_the_shape_itself_is_applied() {
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="10" transform="translate(30 40) rotate(90)" stroke="black" fill="none"/></svg>"#,
+        );
+        // turned a quarter about (30, 40): x 20..30, y from the top 40..50
+        let want = Rect::new(Point::new(20.0, 50.0), Point::new(30.0, 60.0));
+        let got = all_bounds(&doc);
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn a_view_box_scales_the_drawing_to_the_given_size() {
+        // 50 units across a 100 mm page: everything doubles
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 50 50"><rect x="5" y="5" width="10" height="20" stroke="black" fill="none"/></svg>"#,
+        );
+        let want = Rect::new(Point::new(10.0, 50.0), Point::new(30.0, 90.0));
+        let got = all_bounds(&doc);
+        assert!(near(got, want), "{got:?} vs {want:?}");
+    }
+
+    #[test]
+    fn text_is_left_out() {
+        // text needs its font, so it comes in only when saved as paths
+        let doc = import(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><text x="10" y="50" font-size="20">Hi</text><rect x="0" y="0" width="10" height="10" stroke="black" fill="none"/></svg>"#,
+        );
+        assert_eq!(doc.vectors.len(), 1);
+        let only_text = r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><text x="1" y="5">Hi</text></svg>"#;
+        assert!(ImportSvg::import(&Document::default(), only_text.as_bytes()).is_err());
+    }
+
     #[test]
     fn hiding_inside_a_style_or_attribute_is_found_and_taken_out() {
         let tag = r#"<g id="a" style="opacity:1; display : none ;fill:red" visibility="hidden">"#;
