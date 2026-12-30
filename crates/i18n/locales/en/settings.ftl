@@ -3189,7 +3189,7 @@ setting-how-wide-it-is-left-8b20ec = How wide it is left to right (a capsule's l
 setting-how-deep-a-box-is-cac512 = How deep a box is front to back
 setting-how-tall-it-is-0b0bcb = How tall it is
 setting-how-much-its-edges-are-0a80c4 = How much its edges are rounded over (a ring's: how thick its tube is each way)
-setting-turned-about-its-middle-anticlockwise-d640e1 = Turned about its middle, anticlockwise
+setting-turned-about-its-middle-counterclockwise-8ffb7b = Turned about its middle, counterclockwise
 setting-rounds-the-seam-where-it-215f8e =
     Rounds the seam where it meets the shapes above it, like a fillet this many mm across
     (0: a sharp seam). Bigger melts them together more

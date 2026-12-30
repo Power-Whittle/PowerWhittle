@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-20
+reviewed: 2026-12-29
 see-also: create_shape, component_properties, two_rail_sweep
 icon: modeling/shape_builder.png
 ---
@@ -14,12 +14,24 @@ seen from above, so it carves like any other component.
 
 1. Shape Builder makes a 3D part from simple shapes that melt into each other where they meet. Open **Model** and press **Shape Builder** (under Shape Creation).
 
+   ![Step 1](pictures/shape_builder/step-1.png)
+
 2. Each entry under **Shapes** is one shape: pick its kind, where it is and how big. **Blend** rounds the seam where it meets the shapes above it; **+** adds another shape.
+
+   ![Step 2](pictures/shape_builder/step-2.png)
 
 3. Press **Create**. The shapes become one component; press **E** on it to change them.
 
+   ![Step 3](pictures/shape_builder/step-3.png)
+
+## What Create makes first
+
 Pressing **Create** without changing anything makes two balls melted together in the middle of
-the job, so you can see what Blend does before building your own.
+the job, so you can see what Blend does before building your own. Each ball's radius is a tenth of
+the job's shorter side, and they sit down in the board till their tops stand half their radius
+high (or half the board's thickness, if that is less), so they show as two wide, low domes on any
+size of job, with board left around them. Any part of a shape below the top of the board is left out: it is
+inside the board, with nothing to carve.
 
 ## Settings
 

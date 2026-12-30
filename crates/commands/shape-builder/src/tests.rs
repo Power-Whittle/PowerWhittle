@@ -19,10 +19,24 @@ fn create_with_no_changes_makes_two_melted_balls_in_the_middle_of_the_job() {
     run_on::<ShapeBuilder>(&mut doc, &p);
     assert_eq!(doc.components.len(), 1);
     let (_, c) = newest(&doc);
-    let middle = doc.job.area().center();
-    // each ball's middle is 15 high
-    let ball = top_at(c, middle.x - 14.0, middle.y).unwrap();
-    assert!((ball - 15.0).abs() < 0.3, "{ball}");
+    let area = doc.job.area();
+    let middle = area.center();
+    // big enough to see on the job: a tenth of its shorter side, sunk into the board till
+    // its top stands half its radius high, or half the board's thickness if that is less, so
+    // the board shows around it
+    let radius = area.size().min_element() / 10.0;
+    let top = (0.5 * radius).min(0.5 * doc.job.thickness);
+    assert!((p.shapes[0].radius - radius).abs() < 1e-9);
+    let ball = top_at(c, middle.x - 0.6 * radius, middle.y).unwrap();
+    assert!(
+        (ball - top).abs() < 0.3,
+        "{ball}, not {top}, for a ball of radius {radius}"
+    );
+    assert!(
+        ball < doc.job.thickness,
+        "{ball} on a board {}",
+        doc.job.thickness
+    );
     // between them the blend fills higher than the balls alone would
     let hard = Params {
         shapes: p
@@ -56,7 +70,7 @@ fn e_on_it_opens_its_settings_and_a_change_remakes_the_same_component() {
     let mut again = ShapeBuilder::initial_params(&doc);
     assert_eq!(again.replaces, Some(id));
     assert_eq!(again.shapes.len(), 2);
-    again.shapes[1].radius = 20.0;
+    again.shapes[1].radius *= 1.5;
     run_on::<ShapeBuilder>(&mut doc, &again);
     assert_eq!(doc.components.len(), 1, "remade, not added");
     let (same, after) = newest(&doc);
@@ -74,7 +88,10 @@ fn selected_vectors_become_raised_shapes_kept_for_editing() {
     let p = Params {
         shapes: vec![],
         use_selected_vectors: true,
-        ..Params::starting_at(Point::new(110.0, 110.0))
+        ..Params::starting_on(
+            Rect::new(Point::new(0.0, 0.0), Point::new(220.0, 220.0)),
+            20.0,
+        )
     };
     run_on::<ShapeBuilder>(&mut doc, &p);
     let (id, c) = newest(&doc);
@@ -188,4 +205,28 @@ fn mirror_left_to_right_copies_across_the_middle() {
     run_on::<ShapeBuilder>(&mut doc, &p);
     let (_, c) = newest(&doc);
     assert!(top_at(c, middle.x - 30.0, middle.y).unwrap() > 7.0);
+}
+
+#[test]
+fn a_shape_sunk_into_the_board_keeps_only_what_stands_above_its_top() {
+    // a ball whose middle is under the board's top: the rim below the top is inside the
+    // board and was kept as heights under 0, which the 3D view drew as a white board
+    let mut doc = sample_document();
+    let middle = doc.job.area().center();
+    let p = Params {
+        shapes: vec![Row {
+            x: middle.x,
+            y: middle.y,
+            z: -20.0,
+            radius: 40.0,
+            ..Row::default()
+        }],
+        ..Params::default()
+    };
+    run_on::<ShapeBuilder>(&mut doc, &p);
+    let (_, c) = newest(&doc);
+    let below: Vec<f64> = c.heights.iter().copied().filter(|h| *h < 0.0).collect();
+    assert!(below.is_empty(), "heights under the board's top: {below:?}");
+    let top = top_at(c, middle.x, middle.y).unwrap();
+    assert!((top - 20.0).abs() < 0.3, "{top}");
 }

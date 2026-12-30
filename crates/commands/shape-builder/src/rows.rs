@@ -96,7 +96,7 @@ pub struct Row {
         range(min = 0)
     )]
     pub round: f64,
-    /// Turned about its middle, anticlockwise
+    /// Turned about its middle, counterclockwise
     #[schemars(
         title = "Angle",
         extend("x-unit" = "°", "x-show-when" = {"kind": ["box", "capsule", "extrude"]})

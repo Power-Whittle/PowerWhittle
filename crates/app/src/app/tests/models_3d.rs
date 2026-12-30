@@ -823,7 +823,8 @@ fn e_on_a_shape_builder_component_opens_shape_builder_on_it() {
     h.frame(vec![key(Key::E)]);
     assert_eq!(h.form_id(), Some("shape_builder"), "not Create Shape");
     let mut edited = h.form_settings().clone();
-    edited["shapes"][1]["radius"] = 25.0.into();
+    let radius = edited["shapes"][1]["radius"].as_f64().unwrap();
+    edited["shapes"][1]["radius"] = (1.5 * radius).into();
     h.apply_form("shape_builder", &edited).unwrap();
     assert_eq!(h.doc().components.len(), 1, "remade, not added");
     assert!(h.doc().components[&id].extent().size().x > wide + 5.0);

@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "cmd-shape-builder"
-version = "5.0.0"
+version = "6.0.0"
 dependencies = [
  "glam",
  "powerwhittle-core",

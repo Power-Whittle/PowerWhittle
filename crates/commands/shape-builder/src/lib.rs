@@ -8,7 +8,7 @@ pub use rows::{Operation, Row, RowKind};
 
 use powerwhittle_core::component::{Combine, Component};
 use powerwhittle_core::document::{Document, EntityId};
-use powerwhittle_core::geometry::{Path, Point};
+use powerwhittle_core::geometry::{Path, Point, Rect};
 use powerwhittle_core::{Change, Command, CommandError, Form, Meta, ensure_named};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -77,19 +77,27 @@ fn vector_round() -> f64 {
 }
 
 impl Params {
-    /// Two balls side by side, melted together, over `middle`: what pressing Create with no
-    /// changes makes, so the first try shows what the tool does.
-    pub fn starting_at(middle: Point) -> Self {
-        let ball = |dx: f64, blend: f64| Row {
-            x: middle.x + dx,
+    /// Two balls side by side, melted together, in the middle of `job` on a board `thickness`
+    /// thick: what pressing Create with no changes makes, so the first try shows what the
+    /// tool does. They are sized to the job (a tenth of its shorter side) and sunk into the
+    /// board till their tops stand half their radius high, or half the board's thickness if
+    /// that is less, so on any job they show as two wide low domes whose seam Blend has
+    /// filled, with board left around them.
+    pub fn starting_on(job: Rect, thickness: f64) -> Self {
+        let middle = job.center();
+        let radius = job.size().min_element() / 10.0;
+        let top = (0.5 * radius).min(0.5 * thickness);
+        let ball = |side: f64, blend: f64| Row {
+            x: middle.x + side * 0.6 * radius,
             y: middle.y,
-            radius: 15.0,
+            z: top - radius,
+            radius,
             blend,
             ..Row::default()
         };
         Self {
             name: "Blended Shape".into(),
-            shapes: vec![ball(-14.0, 0.0), ball(14.0, 8.0)],
+            shapes: vec![ball(-1.0, 0.0), ball(1.0, 0.5 * radius)],
             use_selected_vectors: false,
             vector_height: vector_height(),
             vector_round: vector_round(),
@@ -104,7 +112,10 @@ impl Params {
 
 impl Default for Params {
     fn default() -> Self {
-        Self::starting_at(Point::new(50.0, 50.0))
+        Self::starting_on(
+            Rect::new(Point::new(0.0, 0.0), Point::new(100.0, 100.0)),
+            20.0,
+        )
     }
 }
 
@@ -166,7 +177,7 @@ impl Command for ShapeBuilder {
                     ..kept_params(doc.components.get(&id)?)?
                 })
             })
-            .unwrap_or_else(|| Params::starting_at(doc.job.area().center()))
+            .unwrap_or_else(|| Params::starting_on(doc.job.area(), doc.job.thickness))
     }
 
     fn run(doc: &Document, p: &Params) -> Result<Change, CommandError> {

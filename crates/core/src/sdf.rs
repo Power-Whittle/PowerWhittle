@@ -198,8 +198,9 @@ impl Node {
         Some(Rect::new(Point::new(lo.x, lo.y), Point::new(hi.x, hi.y)))
     }
 
-    /// The shape's heights over its area in `cell`-mm squares, sampled at their centres
-    /// (NaN where it misses): the area, the heights row by row from the bottom, and how many
+    /// The shape's heights above the board's top (Z 0) over its area in `cell`-mm squares,
+    /// sampled at their centers (NaN where it misses, or lies under Z 0, inside the board):
+    /// the area, the heights row by row from the bottom, and how many
     /// columns. Refused when it would take more than `most` cells.
     #[expect(
         clippy::cast_possible_truncation,
@@ -225,7 +226,10 @@ impl Node {
             .flat_map(|row| (0..columns).map(move |column| (column, row)))
             .map(|(column, row)| {
                 let at = area.min + Point::new(column as f64 + 0.5, row as f64 + 0.5) * cell;
-                self.height_at(at, tolerance).unwrap_or(f64::NAN)
+                // a part under the board's top is inside the board: nothing to carve
+                self.height_at(at, tolerance)
+                    .filter(|h| *h >= 0.0)
+                    .unwrap_or(f64::NAN)
             })
             .collect();
         Ok((area, heights, columns))
