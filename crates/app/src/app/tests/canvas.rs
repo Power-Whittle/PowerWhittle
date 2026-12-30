@@ -695,3 +695,129 @@ fn the_2d_preview_buttons_start_clear_of_the_modeling_bar() {
         );
     }
 }
+
+/// Points at the palette's first group (opening its list, on hover) and gives back where
+/// its icon was drawn.
+fn point_at_first_group(h: &mut Harness) -> egui::Rect {
+    h.frame(vec![Event::PointerMoved(first_group(h))]);
+    h.frame(vec![]);
+    h.frame(vec![]);
+    assert_eq!(h.open_canvas_group(), Some(h.canvas_groups()[0].name));
+    h.open_canvas_group_icon().expect("the open group's icon")
+}
+
+/// Somewhere on the drawing, clear of the palette and its list.
+fn far(h: &Harness) -> egui::Pos2 {
+    egui::pos2(0.6 * h.window.x, 0.5 * h.window.y)
+}
+
+#[test]
+fn on_hover_a_click_on_a_group_keeps_its_list_open_till_its_icon_is_clicked_again() {
+    // #1146: "by clicking the main icon it should allow the toolpaths options to remain in
+    // view"
+    let mut h = canvas();
+    let icon = point_at_first_group(&mut h);
+    let group = h.open_canvas_group();
+    h.press(icon.center(), true, Modifiers::NONE);
+    h.press(icon.center(), false, Modifiers::NONE);
+    h.frame(vec![Event::PointerMoved(far(&h))]);
+    h.frame(vec![]);
+    assert_eq!(h.open_canvas_group(), group, "the clicked list stays");
+    h.frame(vec![Event::PointerMoved(icon.center())]);
+    h.press(icon.center(), true, Modifiers::NONE);
+    h.press(icon.center(), false, Modifiers::NONE);
+    h.frame(vec![]);
+    assert!(h.open_canvas_group().is_none(), "a second click closes it");
+}
+
+#[test]
+fn a_clicked_list_closes_on_a_click_elsewhere_and_on_esc() {
+    let mut h = canvas();
+    let icon = point_at_first_group(&mut h);
+    h.press(icon.center(), true, Modifiers::NONE);
+    h.press(icon.center(), false, Modifiers::NONE);
+    let away = far(&h);
+    h.frame(vec![Event::PointerMoved(away)]);
+    h.press(away, true, Modifiers::NONE);
+    h.press(away, false, Modifiers::NONE);
+    h.frame(vec![]);
+    assert!(
+        h.open_canvas_group().is_none(),
+        "a click elsewhere closes it"
+    );
+
+    let icon = point_at_first_group(&mut h);
+    h.press(icon.center(), true, Modifiers::NONE);
+    h.press(icon.center(), false, Modifiers::NONE);
+    h.frame(vec![escape()]);
+    h.frame(vec![]);
+    assert!(h.open_canvas_group().is_none(), "Esc closes it");
+}
+
+#[test]
+fn a_drag_begun_in_the_list_keeps_it_open_wherever_the_pointer_goes() {
+    // #1145: dragging the list sideways (its scroll bar) closed it as soon as the pointer
+    // strayed off it
+    let mut h = canvas();
+    point_at_first_group(&mut h);
+    let group = h.open_canvas_group();
+    let list = flyout(&h);
+    let inside = list.center_bottom() - egui::vec2(0.0, 4.0);
+    h.frame(vec![Event::PointerMoved(inside)]);
+    h.press(inside, true, Modifiers::NONE);
+    for t in [0.25, 0.5, 0.75, 1.0] {
+        let at = inside.lerp(far(&h), t);
+        h.frame(vec![Event::PointerMoved(at)]);
+        assert_eq!(h.open_canvas_group(), group, "still open at {at:?}");
+    }
+    h.press(far(&h), false, Modifiers::NONE);
+    h.frame(vec![Event::PointerMoved(far(&h) + egui::vec2(5.0, 0.0))]);
+    h.frame(vec![]);
+    assert!(
+        h.open_canvas_group().is_none(),
+        "let go away from it, it closes"
+    );
+}
+
+#[test]
+fn heading_for_the_list_across_the_next_group_keeps_the_list_till_the_pointer_rests() {
+    // #1146: going for a tool low in the list, the pointer cut across the group below and
+    // the list turned into that group's before it got there
+    let mut h = canvas();
+    let icon = point_at_first_group(&mut h);
+    let group = h.open_canvas_group();
+    let list = flyout(&h);
+    assert!(
+        list.left() > icon.right(),
+        "the list is to the right: {list:?}"
+    );
+    // just into the next group's icon, on a line toward the list's lower rows
+    let on_the_way = egui::pos2(icon.right() - 2.0, icon.bottom() + 4.0);
+    let next = h.canvas_groups()[1].name;
+    h.frame(vec![Event::PointerMoved(on_the_way)]);
+    assert_eq!(
+        h.open_canvas_group(),
+        group,
+        "passing over the next group keeps this list"
+    );
+    // resting there, it was meant: the next group's list opens
+    for _ in 0..6 {
+        h.frame(vec![]);
+    }
+    assert_eq!(
+        h.open_canvas_group(),
+        Some(next),
+        "resting opens the next group"
+    );
+}
+
+#[test]
+fn going_straight_down_the_palette_opens_each_group_at_once() {
+    let mut h = canvas();
+    let icon = point_at_first_group(&mut h);
+    let next = h.canvas_groups()[1].name;
+    let below = icon.center() + egui::vec2(0.0, icon.height());
+    h.frame(vec![Event::PointerMoved(below)]);
+    h.frame(vec![]);
+    assert_eq!(h.open_canvas_group(), Some(next));
+}

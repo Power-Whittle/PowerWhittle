@@ -305,8 +305,11 @@ impl CutCraftApp {
                 i.consume_shortcut(&KeyboardShortcut::new(Modifiers::NONE, Key::Escape))
             })
         {
-            // a window in front (Find Tool, the library's Properties) closes alone
-            let in_front = self.search.take().is_some() || self.clipart.close_properties();
+            // a window in front (Find Tool, the library's Properties, a Canvas tool list)
+            // closes alone
+            let in_front = self.search.take().is_some()
+                || self.clipart.close_properties()
+                || self.canvas.close_list();
             if !in_front {
                 self.escape_closes();
             }

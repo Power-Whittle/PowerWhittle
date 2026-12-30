@@ -124,6 +124,11 @@ impl Harness {
         self.app.canvas.group
     }
 
+    /// Where the open Canvas palette group's icon was drawn, if one is open.
+    pub(in super::super) fn open_canvas_group_icon(&self) -> Option<egui::Rect> {
+        self.app.canvas.group_icon
+    }
+
     /// Opens the Canvas palette group `name`'s list, as pointing at it does.
     pub(in super::super) fn open_canvas_group_list(&mut self, name: &'static str) {
         self.app.canvas.group = Some(name);

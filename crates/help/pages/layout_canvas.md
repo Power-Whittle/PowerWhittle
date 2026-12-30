@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-12
+reviewed: 2026-12-29
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
@@ -26,13 +26,20 @@ them.
    column, so every group shows.
 2. Point at an icon. The group's tools are listed beside the bar, on the drawing's side,
    level with that icon (a long list near the foot moves up to fit), by icon and name.
-   Move the pointer straight across to it: it stays open on the way. The list is only as
+   Move the pointer across to it, straight or slanting toward a tool lower down: it stays
+   open on the way, even where the pointer crosses another group's icon (rest on that icon
+   a moment to open its list instead). The list is only as
    big as its tools, and wide enough for the longest name, so no name is cut short. Point
    at a tool to see what it does and what to do first.
 3. Click a tool. Its settings open stuck to the Toolpaths bar, on the side facing the
    middle of the window, and the list closes. Beside a bar running down their top is level
    with the bar's; drag the bar past the middle and they flip to its other side. Under (or,
    in the lower half, over) a bar turned across, their left end lines up with the bar's. Moving the pointer away from the bar and the list closes it too.
+
+To keep a list open while you look it over, **click** the group's icon: the list then stays
+when the pointer leaves it, until you click the icon again, pick a tool, click somewhere
+else or press **Esc**. A list also stays open while you drag inside it, such as its scroll
+bar, wherever the pointer goes.
 
 The floating settings are as tall as what they show: a short tab makes a short form, and
 it grows or shrinks at once when you pick another tab. Only a form taller than the window
