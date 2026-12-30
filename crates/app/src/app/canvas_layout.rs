@@ -345,6 +345,29 @@ impl CutCraftApp {
         });
     }
 
+    /// `room` narrowed past the Canvas layout's modeling and toolpaths bars (none in other
+    /// layouts) where one lies beside the band `line` of it, `gap` clear: a bar on the left
+    /// half pushes its left edge right, one on the right half its right edge left. The views'
+    /// own buttons and the view cube go in what is left, so a bar never covers them.
+    pub(super) fn clear_of_canvas_bars(
+        &self,
+        mut room: egui::Rect,
+        line: egui::Rangef,
+        gap: f32,
+    ) -> egui::Rect {
+        for bar in self.canvas_bar_rects.into_iter().flatten() {
+            if !bar.y_range().intersects(line) {
+                continue;
+            }
+            if bar.center().x < room.center().x {
+                room.min.x = room.min.x.max(bar.right() + gap);
+            } else {
+                room.max.x = room.max.x.min(bar.left() - gap);
+            }
+        }
+        room
+    }
+
     /// The header's Find a Tool box (Ctrl+K puts the keyboard in it): the tools whose names
     /// hold what is typed drop down under it; a click runs one, Enter the first, Escape
     /// clears it.

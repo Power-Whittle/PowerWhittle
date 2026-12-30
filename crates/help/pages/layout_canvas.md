@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-29
+reviewed: 2026-12-30
 see-also: interface_layout, layout_ribbon, layout_rail, layout_classic, favourites, find_tool, toolbars, save_toolpaths, view_gcode, machine_files
 ---
 
@@ -11,9 +11,9 @@ off); everything else floats over the view, so you see the most of your job. Two
 it, both at once: the **Modeling** bar on the left, for drawing and modeling, and the
 **Toolpaths** bar on the right, for making toolpaths and saving them for your machine.
 
-The view's own buttons along the top of the 2D view (such as **Draw 2D Toolpath Previews**
-and the view directions) start beside the bars, never under them, so you can always click
-them.
+The views' own buttons along their top sit beside the bars, never under them, so you can
+always click them: in the 2D view **Draw 2D Toolpath Previews** and the view directions, in
+the [3D view](help:view_3d) **Top**, **Front**, **Fit** and the rest, and the view cube.
 
 ![The Canvas layout, light theme on the left and dark on the right](pictures/layouts/canvas-light-and-dark.png)
 

@@ -821,3 +821,36 @@ fn going_straight_down_the_palette_opens_each_group_at_once() {
     h.frame(vec![]);
     assert_eq!(h.open_canvas_group(), Some(next));
 }
+
+#[test]
+fn the_3d_view_buttons_and_cube_start_clear_of_the_tool_columns() {
+    // the Modeling column covered Top, the first of the 3D view's buttons, and the Toolpaths
+    // column covered the view cube's side and its turn buttons
+    let mut h = canvas();
+    h.invoke("view_3d");
+    h.frame(vec![]);
+    h.frame(vec![]);
+    let modeling = palette(&h);
+    let toolpaths = h
+        .toolpaths_bar_rect()
+        .expect("the toolpaths column is drawn");
+    let buttons = h.buttons();
+    for name in ["Top", "Front", "Right", "Iso", "Fit"] {
+        let Some((_, rect)) = buttons.iter().find(|(n, _)| n == name) else {
+            panic!("the {name} button: {buttons:?}");
+        };
+        for column in [modeling, toolpaths] {
+            assert!(
+                !rect.intersects(column),
+                "{name} at {rect:?} is under a column at {column:?}"
+            );
+        }
+    }
+    let cube = h.view_cube().rect();
+    for column in [modeling, toolpaths] {
+        assert!(
+            !cube.intersects(column),
+            "the view cube at {cube:?} is under a column at {column:?}"
+        );
+    }
+}
