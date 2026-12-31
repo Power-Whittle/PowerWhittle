@@ -1,4 +1,4 @@
-- ▶ Watch buttons for YouTube help videos on help pages and tips
-- Choose a pocket's path and motion apart: rows of trochoidal loops
-- Auto clearing for pockets: adaptive with thin-bite feeds
-- Drop Final Rendering turntable, stills only
+- Write the app's English in American spelling
+- Help videos now public (2026-12-29)
+- Drop-downs show a good run of a long list, such as the materials
+- Upgrade usvg to 0.51 to drop rustybuzz
