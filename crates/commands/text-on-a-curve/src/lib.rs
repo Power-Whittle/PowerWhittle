@@ -158,12 +158,15 @@ impl Command for TextOnACurve {
             .ok_or_else(refuse)?;
         let letters: Vec<EntityId> = doc.group_members_of(group);
         let spec = &doc.texts[&group];
+        // turned, mirrored or stretched since it was drawn (Move, Rotate, Mirror, Set Size)
+        let place = powerwhittle_core::text_placement::of(spec);
         // a selected curve, or the one curved text was laid on before
         let curve = doc
             .selection
             .iter()
             .find(|id| !letters.contains(id))
-            .map(|id| doc.vectors[id].clone())
+            // a curve picked on the sheet, where the text's settings lay it out
+            .map(|id| doc.vectors[id].transformed(&place.inverse()))
             .or_else(|| Path::deserialize(&spec["on_curve"]["curve"]).ok())
             .ok_or_else(refuse)?;
         let text = spec["text"].as_str().unwrap_or_default();
@@ -234,7 +237,9 @@ impl Command for TextOnACurve {
             c.remove(id);
         }
         c.set_text(group, Some(kept));
-        let ids: Vec<_> = placed.into_iter().map(|q| c.add(q)).collect();
+        let ids: Vec<_> = (placed.iter())
+            .map(|q| c.add(q.transformed(&place)))
+            .collect();
         for &id in &ids {
             c.set_group(id, Some(group));
         }

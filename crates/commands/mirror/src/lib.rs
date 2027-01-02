@@ -150,9 +150,13 @@ impl Command for Mirror {
             return Ok(Change::copy_vectors(doc, &mirrored, &[t]));
         }
         let mut c = Change::builder(doc);
+        let mut moved = std::collections::BTreeMap::new();
         for id in mirrored {
             c.replace(id, doc.vectors[&id].transformed(&t));
+            moved.insert(id, t);
         }
+        // text mirrored whole stays text
+        c.carry_texts(&moved);
         Ok(c.finish())
     }
 }

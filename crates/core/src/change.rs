@@ -15,7 +15,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 mod apply;
 mod builder;
-use apply::{shadowed, shift_of, shifted_text, sized_text};
+use apply::shadowed;
+mod texts;
 
 /// The order spaced objects are laid out in, from the low end (left, bottom) of the span.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -524,7 +525,8 @@ impl Change {
 
     /// [`Self::transform_selected`] with the selected vectors taken as `items` (see
     /// [`Document::selected_items`]): every member of an item gets the one transform
-    /// worked out from the whole item's bounds.
+    /// worked out from the whole item's bounds. Text moved, turned, mirrored or sized whole
+    /// stays text where it now is (see [`ChangeBuilder::carry_texts`]).
     pub fn transform_items(
         doc: &Document,
         items: &[Vec<EntityId>],
@@ -540,6 +542,7 @@ impl Change {
             return Err(CommandError::NothingSelected);
         }
         let mut c = Self::builder(doc);
+        let mut moved: BTreeMap<EntityId, DAffine2> = BTreeMap::new();
         for item in items {
             let Some(bounds) = item
                 .iter()
@@ -552,9 +555,11 @@ impl Change {
             if t != DAffine2::IDENTITY {
                 for id in item {
                     c.replace(*id, doc.vectors[id].transformed(&t));
+                    moved.insert(*id, t);
                 }
             }
         }
+        c.carry_texts(&moved);
         for id in components {
             let component = &doc.components[&id];
             let t = f(component.extent());
@@ -591,57 +596,6 @@ impl Change {
             }
         }
         Ok(c.finish())
-    }
-
-    /// [`Self::transform_items`] for Set Size: text sized as a whole, the same share both
-    /// ways, stays text, its settings sized with it, so Edit Text makes it again as it is
-    /// now. Text stretched more one way than the other, or only partly sized, can't be made
-    /// again from its settings: it becomes curves, and the change says so. Another tool's
-    /// text (a dimension's) is left as it is.
-    pub fn size_items(
-        doc: &Document,
-        items: &[Vec<EntityId>],
-        f: impl Fn(Rect) -> DAffine2,
-    ) -> Result<Self, CommandError> {
-        let mut moved: BTreeMap<EntityId, DAffine2> = BTreeMap::new();
-        for item in items {
-            let bounds = item
-                .iter()
-                .map(|id| doc.vectors[id].bounds())
-                .reduce(Rect::union);
-            if let Some(t) = bounds.map(&f) {
-                moved.extend(item.iter().map(|&id| (id, t)));
-            }
-        }
-        let sized = Self::transform_items(doc, items, f)?;
-        let mut c = Self::builder(doc);
-        let mut curves = 0;
-        for (&group, text) in &doc.texts {
-            if text.get("command").is_some() {
-                continue;
-            }
-            let ts: Vec<Option<&DAffine2>> = (doc.group_members_of(group).iter())
-                .map(|id| moved.get(id).filter(|t| **t != DAffine2::IDENTITY))
-                .collect();
-            if ts.iter().all(Option::is_none) {
-                continue;
-            }
-            let kept = match ts[0] {
-                Some(t) if ts.iter().all(|other| *other == Some(t)) => sized_text(text, t),
-                _ => None,
-            };
-            if kept.is_none() {
-                curves += 1;
-            }
-            c.set_text(group, kept);
-        }
-        if curves > 0 {
-            c.note(powerwhittle_i18n::tr!(
-                "set-size-text-to-curves",
-                count = curves
-            ));
-        }
-        Ok(sized.then(c.finish()))
     }
 
     /// Moves each selected path by `offset(its bounds, the selection's bounds)`: every align

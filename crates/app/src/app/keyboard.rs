@@ -617,8 +617,12 @@ impl CutCraftApp {
         let from = &self.clipboard_from;
         let ids = if from.groups.len() == self.clipboard.len() {
             let paths = self.clipboard.iter().cloned().zip(from.groups.clone());
-            let shift = Some(Point::ZERO);
-            c.add_regrouped(paths.collect(), &from.texts, &from.names, shift)
+            c.add_regrouped(
+                paths.collect(),
+                &from.texts,
+                &from.names,
+                &powerwhittle_core::glam::DAffine2::IDENTITY,
+            )
         } else {
             self.clipboard.iter().map(|p| c.add(p.clone())).collect()
         };

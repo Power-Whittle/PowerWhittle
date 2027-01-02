@@ -181,6 +181,12 @@ pub struct Params {
     #[schemars(skip)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaces: Option<u64>,
+    /// Where the text was turned, mirrored or stretched to after it was drawn (see
+    /// [`powerwhittle_core::text_placement`]): applied to the letters laid out from the
+    /// rest. None while it is where the settings put it
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub placed: Option<[f64; 6]>,
 }
 
 fn hundred() -> f64 {
@@ -226,6 +232,7 @@ impl Default for Params {
             arc_rotation: 0.0,
             spacing: font::Spacing::default(),
             replaces: None,
+            placed: None,
         }
     }
 }
@@ -300,6 +307,13 @@ impl Command for DrawText {
                 "enter some text the font can draw".into(),
             ));
         }
+        // turned, mirrored or stretched since it was drawn: laid out, then put there
+        let placed = p.placement();
+        let paths: Vec<Path> = if placed == DAffine2::IDENTITY {
+            paths
+        } else {
+            paths.iter().map(|q| q.transformed(&placed)).collect()
+        };
         let group = p
             .replaces
             .filter(|g| doc.texts.contains_key(g))
@@ -334,6 +348,21 @@ impl Params {
         !self.styles.is_empty()
             || self.lines.iter().any(|l| *l != rich::LineLook::default())
             || self.upright.is_some()
+    }
+
+    /// Where the text is turned, mirrored or stretched to: none, or the one it keeps.
+    #[must_use]
+    pub fn placement(&self) -> DAffine2 {
+        self.placed.map_or(
+            DAffine2::IDENTITY,
+            powerwhittle_core::text_placement::from_array,
+        )
+    }
+
+    /// `at` (on the sheet) where the text's settings lay it out: undoing its placement.
+    #[must_use]
+    pub fn unplaced(&self, at: Point) -> Point {
+        self.placement().inverse().transform_point2(at)
     }
 
     fn rich_base(&self) -> rich::Base<'_> {
@@ -394,7 +423,8 @@ fn picked_shape(doc: &Document, p: &Params) -> Option<Path> {
     ids.iter()
         .zip(paths)
         .find(|(id, _)| !own.contains(id))
-        .map(|(_, path)| path)
+        // a shape picked on the sheet, where the text's settings lay it out
+        .map(|(_, path)| path.transformed(&p.placement().inverse()))
         .or_else(|| p.shape.clone())
 }
 
@@ -571,7 +601,8 @@ fn arched(font: &font::Font, p: &Params) -> Vec<Path> {
 
 /// The two green handles that bend the text `p` into an arc: above and below the middle of
 /// the text as it is before it bends, a quarter of the text height clear of it. None for
-/// Text in a Box or text the font cannot draw.
+/// Text in a Box or text the font cannot draw. On the sheet: where the text is turned,
+/// mirrored or stretched to, they are too.
 #[must_use]
 pub fn arc_handles(p: &Params) -> Option<[Point; 2]> {
     if p.mode != Mode::Text {
@@ -581,9 +612,10 @@ pub fn arc_handles(p: &Params) -> Option<[Point; 2]> {
     let b = unbent(&face, p)?;
     let clear = p.height / 4.0;
     let x = b.center().x;
+    let place = p.placement();
     Some([
-        Point::new(x, b.max.y + clear),
-        Point::new(x, b.min.y - clear),
+        place.transform_point2(Point::new(x, b.max.y + clear)),
+        place.transform_point2(Point::new(x, b.min.y - clear)),
     ])
 }
 
@@ -669,8 +701,10 @@ fn glyph_places(p: &Params) -> Result<Vec<font::Placed>, String> {
 
 /// What a click at `at`, within `reach`, falls between in the text `p` lays out: two letters
 /// (nearest the middle of the room between them, within the line's height), or two lines
-/// (between the lower line's capitals and the upper line's baseline).
+/// (between the lower line's capitals and the upper line's baseline). `at` is on the
+/// sheet, where the text is turned, mirrored or stretched to.
 pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> {
+    let at = p.unplaced(at);
     // ponytail: no kerning clicks on arched text; flatten it, kern, bend it again
     if p.arc != 0.0 {
         return Ok(None);
@@ -812,8 +846,11 @@ impl Command for BreakTextIntoLines {
                 replaces: None,
                 ..text.clone()
             };
+            let place = text.placement();
             let paths = face.layout_spaced(line, one.height, one.align, anchor, &one.spacing);
-            let ids: Vec<_> = paths.into_iter().map(|path| c.add(path)).collect();
+            // each line placed as the block was
+            let paths = paths.iter().map(|q| q.transformed(&place));
+            let ids: Vec<_> = paths.map(|path| c.add(path)).collect();
             for &id in &ids {
                 c.set_group(id, Some(group));
             }
@@ -830,10 +867,14 @@ impl Command for BreakTextIntoLines {
 }
 
 impl Interactive for DrawText {
-    /// A click places the anchor.
+    /// A click places the anchor (where the text's settings lay it out, when it is turned,
+    /// mirrored or stretched).
     fn from_drag(drag: Drag, current: &Params) -> Params {
         Params {
-            anchor: Xy::new(drag.start.x, drag.start.y),
+            anchor: {
+                let at = current.unplaced(drag.start);
+                Xy::new(at.x, at.y)
+            },
             ..current.clone()
         }
     }
@@ -969,6 +1010,72 @@ mod tests {
     mod break_block {
         use super::*;
         powerwhittle_core::contract_tests!(BreakTextIntoLines, two_lines);
+    }
+
+    /// #1170: text turned since it was drawn is laid out, then turned; a click on it, its
+    /// green handles and a shape picked for it all go by where it now lies.
+    #[test]
+    fn turned_text_is_laid_out_turned_and_found_where_it_lies() {
+        let turn = DAffine2::from_angle(std::f64::consts::FRAC_PI_2);
+        let plain = boxes("HI\nHI");
+        let turned = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(&turn)),
+            ..plain.clone()
+        };
+        let (a, b) = (after::<DrawText>(&plain), after::<DrawText>(&turned));
+        // the letters alone, not what the document held before
+        let letters = |doc: &Document| -> Vec<Path> {
+            let group = *doc.texts.keys().next().unwrap();
+            (doc.group_members_of(group).iter())
+                .map(|id| doc.vectors[id].clone())
+                .collect()
+        };
+        let (mut a, mut b) = (letters(&a), letters(&b));
+        for q in &mut a {
+            *q = q.transformed(&turn);
+        }
+        a.sort_by(|x, y| {
+            x.start
+                .x
+                .total_cmp(&y.start.x)
+                .then(x.start.y.total_cmp(&y.start.y))
+        });
+        b.sort_by(|x, y| {
+            x.start
+                .x
+                .total_cmp(&y.start.x)
+                .then(x.start.y.total_cmp(&y.start.y))
+        });
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(&b) {
+            assert!(x.start.distance(y.start) < 1e-9, "{x:?} {y:?}");
+        }
+        let on = |at: Point| turn.transform_point2(at);
+        let letters = gap_at(&turned, on(Point::new(19.0, 15.0)), 1.0).unwrap();
+        assert_eq!(letters, Some(Gap::Letters { line: 1, index: 0 }));
+        let [up, down] = arc_handles(&plain).unwrap();
+        assert_eq!(arc_handles(&turned).unwrap(), [on(up), on(down)]);
+        assert!(
+            turned
+                .unplaced(on(Point::new(3.0, 4.0)))
+                .distance(Point::new(3.0, 4.0))
+                < 1e-12
+        );
+    }
+
+    /// An app that does not know a setting a later one saved still opens the text: it just
+    /// leaves that setting out (so an older one makes turned text again unturned).
+    #[test]
+    fn text_settings_with_one_this_app_does_not_know_still_open() {
+        let mut saved = serde_json::to_value(boxes("HI")).unwrap();
+        saved["a_later_setting"] = serde_json::json!([1, 2]);
+        let p: Params = serde_json::from_value(saved).unwrap();
+        assert_eq!(p.text, "HI");
+        assert_eq!(
+            p.placement(),
+            DAffine2::IDENTITY,
+            "none saved, none made up"
+        );
     }
 
     #[test]
