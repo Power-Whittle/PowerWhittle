@@ -94,7 +94,7 @@ fn sized_text(text: &Value, t: &DAffine2) -> Option<Value> {
     if let Some(height) = text.get_mut("height") {
         times(height);
     }
-    if text.get("box_size").is_some() {
+    if text.get("box_size").is_some_and(Value::is_object) {
         times(&mut text["box_size"]["x"]);
         times(&mut text["box_size"]["y"]);
     }

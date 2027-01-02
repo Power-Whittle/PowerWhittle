@@ -705,6 +705,10 @@ fn glyph_places(p: &Params) -> Result<Vec<font::Placed>, String> {
 /// sheet, where the text is turned, mirrored or stretched to.
 pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> {
     let at = p.unplaced(at);
+    // `reach` is on the sheet: as far along each way of the text as laid out, however
+    // it is stretched
+    let m = p.placement().matrix2;
+    let (rx, ry) = (reach / m.x_axis.length(), reach / m.y_axis.length());
     // ponytail: no kerning clicks on arched text; flatten it, kern, bend it again
     if p.arc != 0.0 {
         return Ok(None);
@@ -716,8 +720,8 @@ pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> 
             continue;
         }
         let middle = f64::midpoint(a.right, b.left);
-        let half = ((b.left - a.right) / 2.0).abs() + reach;
-        let band = a.baseline - reach..=a.baseline + p.height + reach;
+        let half = ((b.left - a.right) / 2.0).abs() + rx;
+        let band = a.baseline - ry..=a.baseline + p.height + ry;
         if (at.x - middle).abs() <= half && band.contains(&at.y) {
             return Ok(Some(Gap::Letters {
                 line: a.line,
@@ -738,9 +742,7 @@ pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> 
     for pair in baselines.windows(2) {
         let (lower, upper) = (pair[0] + p.height, pair[1]);
         let (lo, hi) = (lower.min(upper), lower.max(upper));
-        if (lo - reach..=hi + reach).contains(&at.y)
-            && (left - reach..=right + reach).contains(&at.x)
-        {
+        if (lo - ry..=hi + ry).contains(&at.y) && (left - rx..=right + rx).contains(&at.x) {
             return Ok(Some(Gap::Lines));
         }
     }
@@ -1061,6 +1063,30 @@ mod tests {
                 .distance(Point::new(3.0, 4.0))
                 < 1e-12
         );
+    }
+
+    /// #1170: a click's reach is a distance on the sheet, however the text is stretched:
+    /// on text stretched four times as wide a click 3 mm past the gap misses, and on text
+    /// shrunk to a quarter a click 0.9 mm past it still lands.
+    #[test]
+    fn a_click_reaches_as_far_on_the_sheet_on_stretched_or_shrunk_text() {
+        let stretched = |x: f64, y: f64| Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(
+                &DAffine2::from_scale(Point::new(x, y)),
+            )),
+            ..boxes("HI\nHI")
+        };
+        // the test font butts H and I together at x = 20 as laid out; y = 15 is mid-letter
+        let wide = stretched(4.0, 1.0);
+        assert_eq!(
+            gap_at(&wide, Point::new(4.0 * 20.0 + 3.0, 15.0), 1.0),
+            Ok(None)
+        );
+        let hit = gap_at(&wide, Point::new(4.0 * 20.0 + 0.9, 15.0), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+        let small = stretched(0.25, 0.25);
+        let hit = gap_at(&small, Point::new(0.25 * 20.0 + 0.9, 0.25 * 15.0), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
     }
 
     /// An app that does not know a setting a later one saved still opens the text: it just
