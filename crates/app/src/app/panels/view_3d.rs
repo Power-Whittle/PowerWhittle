@@ -533,8 +533,7 @@ impl CutCraftApp {
         self.views_drawn.drawn_3d(area);
         // the ViewCube over the view's corner, so the view does not see its clicks
         let font = egui::TextStyle::Body.resolve(ui.style());
-        let half = self.options.view_3d.cube_size.half();
-        let cube = view3d::ViewCube::new(area, half, ui.spacing().item_spacing.x);
+        let (cube, clear) = self.view_cube_place(ui, area);
         let on_cube = ui.interact(
             cube.rect(),
             ui.scope_id().with("view_cube"),
@@ -631,8 +630,20 @@ impl CutCraftApp {
         }
         self.view_3d_menu(ui, &response, fit);
         if floating {
-            self.view_3d_bar(ui, area, cube.rect().left());
+            self.view_3d_bar(ui, clear, cube.rect().left());
         }
+    }
+
+    /// Where the view cube goes over `area`, and the part of the view's top that the cube and
+    /// the bar of buttons share: clear of the Canvas layout's tool columns floating over the
+    /// view, so a column never covers them.
+    fn view_cube_place(&self, ui: &egui::Ui, area: egui::Rect) -> (view3d::ViewCube, egui::Rect) {
+        let half = self.options.view_3d.cube_size.half();
+        let gap = ui.spacing().item_spacing.x;
+        let reach = view3d::ViewCube::new(area, half, gap).rect().height() + 2.0 * gap;
+        let clear =
+            self.clear_of_canvas_bars(area, egui::Rangef::new(area.top(), area.top() + reach), gap);
+        (view3d::ViewCube::new(clear, half, gap), clear)
     }
 
     /// The standard views and the rest in a small bar over the 3D view's top left, up to

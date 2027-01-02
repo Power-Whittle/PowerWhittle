@@ -21,16 +21,7 @@ impl CutCraftApp {
         // the Canvas layout's bars float over the view: the buttons start past a bar beside
         // their row, never under it (#1036)
         let line = egui::Rangef::new(room.top(), room.top() + edge);
-        for bar in self.canvas_bar_rects.into_iter().flatten() {
-            if !bar.y_range().intersects(line) {
-                continue;
-            }
-            if bar.center().x < room.center().x {
-                room.min.x = room.min.x.max(bar.right() + gap.x);
-            } else {
-                room.max.x = room.max.x.min(bar.left() - gap.x);
-            }
-        }
+        room = self.clear_of_canvas_bars(room, line, gap.x);
         let in_hand = |id: &str| self.view_tool.is_some_and(|t| t.id() == id);
         let mut clicked = None;
         // The toolpath drawing toggles over the top left of the 2D view

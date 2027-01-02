@@ -2879,7 +2879,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [md-5 0.10.6](https://crates.io/crates/md-5), [sha1 0.10.7](https://crates.io/crates/sha1), [sha2 0.10.9](https://crates.io/crates/sha2)
+Used by: [md-5 0.10.6](https://crates.io/crates/md-5), [sha2 0.10.9](https://crates.io/crates/sha2)
 
 ```
 Copyright (c) 2006-2009 Graydon Hoare
@@ -3290,7 +3290,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [tiny_http 0.12.0](https://crates.io/crates/tiny_http)
+Used by: [tiny_http 0.12.2](https://crates.io/crates/tiny_http)
 
 ```
 Copyright (c) 2014-2019 The tiny-http contributors
@@ -3808,7 +3808,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [hkdf 0.12.4](https://crates.io/crates/hkdf)
+Used by: [hkdf 0.13.0](https://crates.io/crates/hkdf)
 
 ```
 Copyright (c) 2015-2018 Vlad Filippov
@@ -3903,7 +3903,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [futures-core 0.3.34](https://crates.io/crates/futures-core), [futures-io 0.3.34](https://crates.io/crates/futures-io), [futures-macro 0.3.34](https://crates.io/crates/futures-macro), [futures-sink 0.3.34](https://crates.io/crates/futures-sink), [futures-task 0.3.34](https://crates.io/crates/futures-task), [futures-util 0.3.34](https://crates.io/crates/futures-util)
+Used by: [futures-core 0.3.34](https://crates.io/crates/futures-core), [futures-io 0.3.34](https://crates.io/crates/futures-io), [futures-macro 0.3.34](https://crates.io/crates/futures-macro), [futures-task 0.3.34](https://crates.io/crates/futures-task), [futures-util 0.3.34](https://crates.io/crates/futures-util)
 
 ```
 Copyright (c) 2016 Alex Crichton
@@ -4159,7 +4159,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [keyring 3.6.3](https://crates.io/crates/keyring)
+Used by: [apple-native-keyring-store 1.0.3](https://crates.io/crates/apple-native-keyring-store), [keyring-core 1.1.1](https://crates.io/crates/keyring-core), [keyring 4.2.0](https://crates.io/crates/keyring), [zbus-secret-service-keyring-store 1.0.1](https://crates.io/crates/zbus-secret-service-keyring-store)
 
 ```
 Copyright (c) 2016 keyring Developers
@@ -4192,10 +4192,10 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [secret-service 4.0.0](https://crates.io/crates/secret-service)
+Used by: [windows-native-keyring-store 1.1.0](https://crates.io/crates/windows-native-keyring-store)
 
 ```
-Copyright (c) 2016 secret-service Developers
+Copyright (c) 2016 keyring Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -4324,10 +4324,10 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [cipher 0.4.4](https://crates.io/crates/cipher)
+Used by: [cipher 0.5.3](https://crates.io/crates/cipher)
 
 ```
-Copyright (c) 2016-2020 RustCrypto Developers
+Copyright (c) 2016-2025 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -4357,7 +4357,43 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [digest 0.10.7](https://crates.io/crates/digest), [hmac 0.12.1](https://crates.io/crates/hmac)
+Used by: [sha2 0.11.3](https://crates.io/crates/sha2)
+
+```
+Copyright (c) 2016-2026 The RustCrypto Project Developers
+Copyright (c) 2016 Artyom Pavlov
+Copyright (c) 2009-2013 Mozilla Foundation
+Copyright (c) 2006-2009 Graydon Hoare
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [digest 0.10.7](https://crates.io/crates/digest), [hmac 0.12.1](https://crates.io/crates/hmac), [hmac 0.13.0](https://crates.io/crates/hmac)
 
 ```
 Copyright (c) 2017 Artyom Pavlov
@@ -4821,10 +4857,11 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [aes 0.8.4](https://crates.io/crates/aes)
+Used by: [digest 0.11.3](https://crates.io/crates/digest)
 
 ```
-Copyright (c) 2018 Artyom Pavlov
+Copyright (c) 2017-2025 RustCrypto Developers
+Copyright (c) 2017 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -5145,7 +5182,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## MIT License
 
-Used by: [block-buffer 0.10.4](https://crates.io/crates/block-buffer), [block-padding 0.3.3](https://crates.io/crates/block-padding)
+Used by: [block-buffer 0.10.4](https://crates.io/crates/block-buffer)
 
 ```
 Copyright (c) 2018-2019 The RustCrypto Project Developers
@@ -5178,10 +5215,44 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [cbc 0.1.2](https://crates.io/crates/cbc)
+Used by: [cbc 0.2.1](https://crates.io/crates/cbc)
 
 ```
 Copyright (c) 2018-2022 RustCrypto Developers
+Copyright (c) 2018 Artyom Pavlov
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [aes 0.9.4](https://crates.io/crates/aes)
+
+```
+Copyright (c) 2018-2024 The RustCrypto Project Developers
 Copyright (c) 2018 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
@@ -5217,6 +5288,39 @@ Used by: [getrandom 0.2.17](https://crates.io/crates/getrandom)
 ```
 Copyright (c) 2018-2024 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [block-buffer 0.12.3](https://crates.io/crates/block-buffer), [block-padding 0.4.2](https://crates.io/crates/block-padding)
+
+```
+Copyright (c) 2018-2025 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -5832,6 +5936,39 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
+Used by: [const-oid 0.10.3](https://crates.io/crates/const-oid), [cpufeatures 0.3.2](https://crates.io/crates/cpufeatures)
+
+```
+Copyright (c) 2020-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
 Used by: [crypto-common 0.1.7](https://crates.io/crates/crypto-common)
 
 ```
@@ -5875,6 +6012,39 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## MIT License
+
+Used by: [crypto-common 0.2.2](https://crates.io/crates/crypto-common)
+
+```
+Copyright (c) 2021-2026 RustCrypto Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
 ```
 
 ## MIT License
@@ -5939,40 +6109,6 @@ THE SOFTWARE.
 
 ## MIT License
 
-Used by: [inout 0.1.4](https://crates.io/crates/inout)
-
-```
-Copyright (c) 2022 The RustCrypto Project Developers
-Copyright (c) 2022 Artyom Pavlov
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-## MIT License
-
 Used by: [strict-num 0.1.1](https://crates.io/crates/strict-num)
 
 ```
@@ -6031,6 +6167,73 @@ Used by: [egui_commonmark 0.26.0](https://crates.io/crates/egui_commonmark), [eg
 
 ```
 Copyright (c) 2022-2025 Erlend Walstad
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [inout 0.2.6](https://crates.io/crates/inout)
+
+```
+Copyright (c) 2022-2025 The RustCrypto Project Developers
+Copyright (c) 2022 Artyom Pavlov
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [cmov 0.5.4](https://crates.io/crates/cmov), [hybrid-array 0.4.16](https://crates.io/crates/hybrid-array)
+
+```
+Copyright (c) 2022-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -6206,6 +6409,39 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
+Used by: [cpubits 0.1.1](https://crates.io/crates/cpubits)
+
+```
+Copyright (c) 2023-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
 Used by: [deranged 0.5.9](https://crates.io/crates/deranged)
 
 ```
@@ -6233,7 +6469,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [zbus 4.4.0](https://crates.io/crates/zbus), [zbus 5.19.0](https://crates.io/crates/zbus), [zbus_macros 4.4.0](https://crates.io/crates/zbus_macros), [zbus_macros 5.19.0](https://crates.io/crates/zbus_macros), [zbus_names 4.3.5](https://crates.io/crates/zbus_names), [zbus_xml 5.2.1](https://crates.io/crates/zbus_xml), [zvariant 4.2.0](https://crates.io/crates/zvariant), [zvariant 5.15.1](https://crates.io/crates/zvariant), [zvariant_derive 4.2.0](https://crates.io/crates/zvariant_derive), [zvariant_derive 5.15.1](https://crates.io/crates/zvariant_derive)
+Used by: [zbus 5.19.2](https://crates.io/crates/zbus), [zbus_macros 5.19.2](https://crates.io/crates/zbus_macros), [zbus_names 4.3.5](https://crates.io/crates/zbus_names), [zbus_xml 5.2.1](https://crates.io/crates/zbus_xml), [zvariant 5.15.2](https://crates.io/crates/zvariant), [zvariant_derive 5.15.1](https://crates.io/crates/zvariant_derive)
 
 ```
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -6291,6 +6527,72 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [secret-service 5.2.0](https://crates.io/crates/secret-service)
+
+```
+Copyright (c) 2025 secret-service Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by: [ctutils 0.4.9](https://crates.io/crates/ctutils)
+
+```
+Copyright (c) 2025-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ```
 
@@ -6683,7 +6985,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [rand 0.8.8](https://crates.io/crates/rand), [rand 0.9.5](https://crates.io/crates/rand), [rand_chacha 0.3.1](https://crates.io/crates/rand_chacha), [rand_chacha 0.9.0](https://crates.io/crates/rand_chacha), [rand_core 0.6.4](https://crates.io/crates/rand_core), [rand_core 0.9.5](https://crates.io/crates/rand_core)
+Used by: [rand 0.9.5](https://crates.io/crates/rand), [rand_chacha 0.9.0](https://crates.io/crates/rand_chacha), [rand_core 0.9.5](https://crates.io/crates/rand_core)
 
 ```
 Copyright 2018 Developers of the Rand project
@@ -7876,7 +8178,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [accesskit 0.25.2](https://crates.io/crates/accesskit), [accesskit_atspi_common 0.21.1](https://crates.io/crates/accesskit_atspi_common), [accesskit_consumer 0.39.2](https://crates.io/crates/accesskit_consumer), [accesskit_macos 0.27.2](https://crates.io/crates/accesskit_macos), [accesskit_unix 0.24.1](https://crates.io/crates/accesskit_unix), [accesskit_windows 0.35.2](https://crates.io/crates/accesskit_windows), [block2 0.5.1](https://crates.io/crates/block2), [block2 0.6.2](https://crates.io/crates/block2), [candle-core 0.11.1](https://crates.io/crates/candle-core), [candle-nn 0.11.1](https://crates.io/crates/candle-nn), [candle-transformers 0.11.1](https://crates.io/crates/candle-transformers), [chrono 0.4.45](https://crates.io/crates/chrono), [dispatch2 0.3.1](https://crates.io/crates/dispatch2), [dispatch 0.2.0](https://crates.io/crates/dispatch), [dpi 0.1.2](https://crates.io/crates/dpi), [ecolor 0.37.0](https://crates.io/crates/ecolor), [eframe 0.37.0](https://crates.io/crates/eframe), [egui-wgpu 0.37.0](https://crates.io/crates/egui-wgpu), [egui-winit 0.37.0](https://crates.io/crates/egui-winit), [egui 0.37.0](https://crates.io/crates/egui), [egui_extras 0.37.0](https://crates.io/crates/egui_extras), [emath 0.37.0](https://crates.io/crates/emath), [epaint 0.37.0](https://crates.io/crates/epaint), [fluent-langneg 0.13.1](https://crates.io/crates/fluent-langneg), [htmlescape 0.3.1](https://crates.io/crates/htmlescape), [i_key_sort 0.12.0](https://crates.io/crates/i_key_sort), [i_overlay 9.1.0](https://crates.io/crates/i_overlay), [intl_pluralrules 7.0.2](https://crates.io/crates/intl_pluralrules), [libm 0.2.16](https://crates.io/crates/libm), [minisign-verify 0.3.0](https://crates.io/crates/minisign-verify), [mlua-sys 0.13.0](https://crates.io/crates/mlua-sys), [objc-sys 0.3.5](https://crates.io/crates/objc-sys), [objc2-app-kit 0.2.2](https://crates.io/crates/objc2-app-kit), [objc2-app-kit 0.3.2](https://crates.io/crates/objc2-app-kit), [objc2-core-foundation 0.3.2](https://crates.io/crates/objc2-core-foundation), [objc2-core-graphics 0.3.2](https://crates.io/crates/objc2-core-graphics), [objc2-encode 4.1.0](https://crates.io/crates/objc2-encode), [objc2-foundation 0.2.2](https://crates.io/crates/objc2-foundation), [objc2-foundation 0.3.2](https://crates.io/crates/objc2-foundation), [objc2-metal 0.3.2](https://crates.io/crates/objc2-metal), [objc2-quartz-core 0.3.2](https://crates.io/crates/objc2-quartz-core), [objc2 0.5.3](https://crates.io/crates/objc2), [objc2 0.6.5](https://crates.io/crates/objc2), [ownedbytes 0.9.0](https://crates.io/crates/ownedbytes), [profiling 1.0.18](https://crates.io/crates/profiling), [pulp-wasm-simd-flag 0.1.1](https://crates.io/crates/pulp-wasm-simd-flag), [tantivy-bitpacker 0.27.0](https://crates.io/crates/tantivy-bitpacker), [tantivy-columnar 0.27.0](https://crates.io/crates/tantivy-columnar), [tantivy-common 0.27.0](https://crates.io/crates/tantivy-common), [tantivy-query-grammar 0.27.0](https://crates.io/crates/tantivy-query-grammar), [tantivy-sstable 0.27.0](https://crates.io/crates/tantivy-sstable), [tantivy-stacker 0.27.0](https://crates.io/crates/tantivy-stacker), [tantivy-tokenizer-api 0.7.0](https://crates.io/crates/tantivy-tokenizer-api), [type-map 0.5.1](https://crates.io/crates/type-map), [windows-collections 0.3.2](https://crates.io/crates/windows-collections), [windows-core 0.62.2](https://crates.io/crates/windows-core), [windows-future 0.3.2](https://crates.io/crates/windows-future), [windows-implement 0.60.2](https://crates.io/crates/windows-implement), [windows-interface 0.59.3](https://crates.io/crates/windows-interface), [windows-link 0.2.1](https://crates.io/crates/windows-link), [windows-numerics 0.3.1](https://crates.io/crates/windows-numerics), [windows-result 0.4.1](https://crates.io/crates/windows-result), [windows-strings 0.5.1](https://crates.io/crates/windows-strings), [windows-sys 0.52.0](https://crates.io/crates/windows-sys), [windows-sys 0.59.0](https://crates.io/crates/windows-sys), [windows-sys 0.60.2](https://crates.io/crates/windows-sys), [windows-sys 0.61.2](https://crates.io/crates/windows-sys), [windows-targets 0.52.6](https://crates.io/crates/windows-targets), [windows-targets 0.53.5](https://crates.io/crates/windows-targets), [windows-threading 0.2.1](https://crates.io/crates/windows-threading), [windows 0.62.2](https://crates.io/crates/windows), [windows_x86_64_gnu 0.52.6](https://crates.io/crates/windows_x86_64_gnu), [windows_x86_64_gnu 0.53.1](https://crates.io/crates/windows_x86_64_gnu), [windows_x86_64_msvc 0.52.6](https://crates.io/crates/windows_x86_64_msvc), [windows_x86_64_msvc 0.53.1](https://crates.io/crates/windows_x86_64_msvc)
+Used by: [accesskit 0.25.2](https://crates.io/crates/accesskit), [accesskit_atspi_common 0.21.1](https://crates.io/crates/accesskit_atspi_common), [accesskit_consumer 0.39.2](https://crates.io/crates/accesskit_consumer), [accesskit_macos 0.27.2](https://crates.io/crates/accesskit_macos), [accesskit_unix 0.24.1](https://crates.io/crates/accesskit_unix), [accesskit_windows 0.35.2](https://crates.io/crates/accesskit_windows), [block2 0.5.1](https://crates.io/crates/block2), [block2 0.6.2](https://crates.io/crates/block2), [candle-core 0.11.1](https://crates.io/crates/candle-core), [candle-nn 0.11.1](https://crates.io/crates/candle-nn), [candle-transformers 0.11.1](https://crates.io/crates/candle-transformers), [chrono 0.4.45](https://crates.io/crates/chrono), [dispatch2 0.3.1](https://crates.io/crates/dispatch2), [dispatch 0.2.0](https://crates.io/crates/dispatch), [dpi 0.1.2](https://crates.io/crates/dpi), [ecolor 0.37.0](https://crates.io/crates/ecolor), [eframe 0.37.0](https://crates.io/crates/eframe), [egui-wgpu 0.37.0](https://crates.io/crates/egui-wgpu), [egui-winit 0.37.0](https://crates.io/crates/egui-winit), [egui 0.37.0](https://crates.io/crates/egui), [egui_extras 0.37.0](https://crates.io/crates/egui_extras), [emath 0.37.0](https://crates.io/crates/emath), [epaint 0.37.0](https://crates.io/crates/epaint), [fluent-langneg 0.13.1](https://crates.io/crates/fluent-langneg), [htmlescape 0.3.1](https://crates.io/crates/htmlescape), [i_key_sort 0.12.0](https://crates.io/crates/i_key_sort), [i_overlay 9.1.0](https://crates.io/crates/i_overlay), [intl_pluralrules 7.0.2](https://crates.io/crates/intl_pluralrules), [libm 0.2.16](https://crates.io/crates/libm), [minisign-verify 0.3.0](https://crates.io/crates/minisign-verify), [mlua-sys 0.13.0](https://crates.io/crates/mlua-sys), [objc-sys 0.3.5](https://crates.io/crates/objc-sys), [objc2-app-kit 0.2.2](https://crates.io/crates/objc2-app-kit), [objc2-app-kit 0.3.2](https://crates.io/crates/objc2-app-kit), [objc2-core-foundation 0.3.2](https://crates.io/crates/objc2-core-foundation), [objc2-core-graphics 0.3.2](https://crates.io/crates/objc2-core-graphics), [objc2-encode 4.1.0](https://crates.io/crates/objc2-encode), [objc2-foundation 0.2.2](https://crates.io/crates/objc2-foundation), [objc2-foundation 0.3.2](https://crates.io/crates/objc2-foundation), [objc2-metal 0.3.2](https://crates.io/crates/objc2-metal), [objc2-quartz-core 0.3.2](https://crates.io/crates/objc2-quartz-core), [objc2 0.5.3](https://crates.io/crates/objc2), [objc2 0.6.5](https://crates.io/crates/objc2), [ownedbytes 0.9.0](https://crates.io/crates/ownedbytes), [profiling 1.0.18](https://crates.io/crates/profiling), [pulp-wasm-simd-flag 0.1.1](https://crates.io/crates/pulp-wasm-simd-flag), [tantivy-bitpacker 0.27.0](https://crates.io/crates/tantivy-bitpacker), [tantivy-columnar 0.27.0](https://crates.io/crates/tantivy-columnar), [tantivy-common 0.27.0](https://crates.io/crates/tantivy-common), [tantivy-query-grammar 0.27.0](https://crates.io/crates/tantivy-query-grammar), [tantivy-sstable 0.27.0](https://crates.io/crates/tantivy-sstable), [tantivy-stacker 0.27.0](https://crates.io/crates/tantivy-stacker), [tantivy-tokenizer-api 0.7.0](https://crates.io/crates/tantivy-tokenizer-api), [type-map 0.5.1](https://crates.io/crates/type-map), [windows-collections 0.3.2](https://crates.io/crates/windows-collections), [windows-core 0.62.2](https://crates.io/crates/windows-core), [windows-future 0.3.2](https://crates.io/crates/windows-future), [windows-implement 0.60.2](https://crates.io/crates/windows-implement), [windows-interface 0.59.3](https://crates.io/crates/windows-interface), [windows-link 0.2.1](https://crates.io/crates/windows-link), [windows-numerics 0.3.1](https://crates.io/crates/windows-numerics), [windows-result 0.4.1](https://crates.io/crates/windows-result), [windows-strings 0.5.1](https://crates.io/crates/windows-strings), [windows-sys 0.52.0](https://crates.io/crates/windows-sys), [windows-sys 0.59.0](https://crates.io/crates/windows-sys), [windows-sys 0.61.2](https://crates.io/crates/windows-sys), [windows-targets 0.52.6](https://crates.io/crates/windows-targets), [windows-threading 0.2.1](https://crates.io/crates/windows-threading), [windows 0.62.2](https://crates.io/crates/windows), [windows_x86_64_gnu 0.52.6](https://crates.io/crates/windows_x86_64_gnu), [windows_x86_64_msvc 0.52.6](https://crates.io/crates/windows_x86_64_msvc)
 
 ```
 MIT License
@@ -8243,7 +8545,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: [adler2 2.0.1](https://crates.io/crates/adler2), [async-channel 2.5.0](https://crates.io/crates/async-channel), [async-executor 1.14.1](https://crates.io/crates/async-executor), [async-fs 2.2.0](https://crates.io/crates/async-fs), [async-io 2.6.0](https://crates.io/crates/async-io), [async-lock 3.5.0](https://crates.io/crates/async-lock), [async-process 2.5.0](https://crates.io/crates/async-process), [async-signal 0.2.14](https://crates.io/crates/async-signal), [async-task 4.7.1](https://crates.io/crates/async-task), [async-trait 0.1.92](https://crates.io/crates/async-trait), [atomic-waker 1.1.2](https://crates.io/crates/atomic-waker), [blocking 1.7.0](https://crates.io/crates/blocking), [concurrent-queue 2.5.0](https://crates.io/crates/concurrent-queue), [daachorse 3.0.3](https://crates.io/crates/daachorse), [dary_heap 0.3.9](https://crates.io/crates/dary_heap), [displaydoc 0.2.7](https://crates.io/crates/displaydoc), [dyn-clone 1.0.20](https://crates.io/crates/dyn-clone), [endi 1.1.1](https://crates.io/crates/endi), [enumn 0.1.14](https://crates.io/crates/enumn), [erased-serde 0.4.11](https://crates.io/crates/erased-serde), [event-listener-strategy 0.5.4](https://crates.io/crates/event-listener-strategy), [event-listener 5.4.2](https://crates.io/crates/event-listener), [fastrand 2.5.0](https://crates.io/crates/fastrand), [futures-lite 2.6.1](https://crates.io/crates/futures-lite), [glam 0.30.10](https://crates.io/crates/glam), [inventory 0.3.25](https://crates.io/crates/inventory), [itoa 1.0.18](https://crates.io/crates/itoa), [khronos-egl 6.0.0](https://crates.io/crates/khronos-egl), [linux-raw-sys 0.12.1](https://crates.io/crates/linux-raw-sys), [linux-raw-sys 0.4.15](https://crates.io/crates/linux-raw-sys), [minimal-lexical 0.2.1](https://crates.io/crates/minimal-lexical), [monostate-impl 0.1.18](https://crates.io/crates/monostate-impl), [monostate 0.1.18](https://crates.io/crates/monostate), [once_cell 1.21.4](https://crates.io/crates/once_cell), [oneshot 0.1.13](https://crates.io/crates/oneshot), [ordered-stream 0.2.0](https://crates.io/crates/ordered-stream), [parking 2.2.1](https://crates.io/crates/parking), [paste 1.0.15](https://crates.io/crates/paste), [pastey 0.2.3](https://crates.io/crates/pastey), [pin-project-lite 0.2.19](https://crates.io/crates/pin-project-lite), [piper 0.2.5](https://crates.io/crates/piper), [polling 3.11.0](https://crates.io/crates/polling), [prettyplease 0.3.0](https://crates.io/crates/prettyplease), [proc-macro-crate 3.5.0](https://crates.io/crates/proc-macro-crate), [proc-macro2 1.0.107](https://crates.io/crates/proc-macro2), [quote 1.0.47](https://crates.io/crates/quote), [ref-cast-impl 1.0.27](https://crates.io/crates/ref-cast-impl), [ref-cast 1.0.27](https://crates.io/crates/ref-cast), [rustc-hash 1.1.0](https://crates.io/crates/rustc-hash), [rustix 0.38.44](https://crates.io/crates/rustix), [rustix 1.1.6](https://crates.io/crates/rustix), [rustversion 1.0.23](https://crates.io/crates/rustversion), [semver 1.0.28](https://crates.io/crates/semver), [seq-macro 0.3.6](https://crates.io/crates/seq-macro), [serde 1.0.230](https://crates.io/crates/serde), [serde_core 1.0.230](https://crates.io/crates/serde_core), [serde_derive 1.0.230](https://crates.io/crates/serde_derive), [serde_derive_internals 0.30.0](https://crates.io/crates/serde_derive_internals), [serde_ignored 0.1.14](https://crates.io/crates/serde_ignored), [serde_json 1.0.157](https://crates.io/crates/serde_json), [serde_repr 0.1.21](https://crates.io/crates/serde_repr), [smol_str 0.2.2](https://crates.io/crates/smol_str), [syn 2.0.119](https://crates.io/crates/syn), [syn 3.0.9](https://crates.io/crates/syn), [thiserror-impl 1.0.69](https://crates.io/crates/thiserror-impl), [thiserror-impl 2.0.21](https://crates.io/crates/thiserror-impl), [thiserror 1.0.69](https://crates.io/crates/thiserror), [thiserror 2.0.21](https://crates.io/crates/thiserror), [typed-path 0.13.0](https://crates.io/crates/typed-path), [typeid 1.0.3](https://crates.io/crates/typeid), [typetag-impl 0.2.23](https://crates.io/crates/typetag-impl), [typetag 0.2.23](https://crates.io/crates/typetag), [unic-langid-impl 0.9.6](https://crates.io/crates/unic-langid-impl), [unic-langid 0.9.6](https://crates.io/crates/unic-langid), [unicode-ident 1.0.27](https://crates.io/crates/unicode-ident), [utf8-zero 0.8.1](https://crates.io/crates/utf8-zero), [x11-dl 2.21.0](https://crates.io/crates/x11-dl), [xdg-home 1.3.0](https://crates.io/crates/xdg-home), [zbus-lockstep-macros 0.5.2](https://crates.io/crates/zbus-lockstep-macros), [zbus-lockstep 0.5.2](https://crates.io/crates/zbus-lockstep), [zbus_names 3.0.0](https://crates.io/crates/zbus_names), [zmij 1.0.23](https://crates.io/crates/zmij), [zvariant_utils 2.1.0](https://crates.io/crates/zvariant_utils), [zvariant_utils 4.2.0](https://crates.io/crates/zvariant_utils)
+Used by: [adler2 2.0.1](https://crates.io/crates/adler2), [async-channel 2.5.0](https://crates.io/crates/async-channel), [async-executor 1.14.1](https://crates.io/crates/async-executor), [async-io 2.6.0](https://crates.io/crates/async-io), [async-lock 3.5.0](https://crates.io/crates/async-lock), [async-process 2.5.0](https://crates.io/crates/async-process), [async-signal 0.2.14](https://crates.io/crates/async-signal), [async-task 4.7.1](https://crates.io/crates/async-task), [async-trait 0.1.92](https://crates.io/crates/async-trait), [atomic-waker 1.1.2](https://crates.io/crates/atomic-waker), [blocking 1.7.0](https://crates.io/crates/blocking), [concurrent-queue 2.5.0](https://crates.io/crates/concurrent-queue), [daachorse 3.0.3](https://crates.io/crates/daachorse), [dary_heap 0.3.9](https://crates.io/crates/dary_heap), [displaydoc 0.2.7](https://crates.io/crates/displaydoc), [dyn-clone 1.0.20](https://crates.io/crates/dyn-clone), [endi 1.1.1](https://crates.io/crates/endi), [enumn 0.1.14](https://crates.io/crates/enumn), [erased-serde 0.4.11](https://crates.io/crates/erased-serde), [event-listener-strategy 0.5.4](https://crates.io/crates/event-listener-strategy), [event-listener 5.4.2](https://crates.io/crates/event-listener), [fastrand 2.5.0](https://crates.io/crates/fastrand), [futures-lite 2.6.1](https://crates.io/crates/futures-lite), [glam 0.30.10](https://crates.io/crates/glam), [inventory 0.3.25](https://crates.io/crates/inventory), [itoa 1.0.18](https://crates.io/crates/itoa), [khronos-egl 6.0.0](https://crates.io/crates/khronos-egl), [linux-raw-sys 0.12.1](https://crates.io/crates/linux-raw-sys), [linux-raw-sys 0.4.15](https://crates.io/crates/linux-raw-sys), [minimal-lexical 0.2.1](https://crates.io/crates/minimal-lexical), [monostate-impl 0.1.18](https://crates.io/crates/monostate-impl), [monostate 0.1.18](https://crates.io/crates/monostate), [once_cell 1.21.4](https://crates.io/crates/once_cell), [oneshot 0.1.13](https://crates.io/crates/oneshot), [ordered-stream 0.2.0](https://crates.io/crates/ordered-stream), [parking 2.2.1](https://crates.io/crates/parking), [paste 1.0.15](https://crates.io/crates/paste), [pastey 0.2.3](https://crates.io/crates/pastey), [pin-project-lite 0.2.19](https://crates.io/crates/pin-project-lite), [piper 0.2.5](https://crates.io/crates/piper), [polling 3.11.0](https://crates.io/crates/polling), [prettyplease 0.3.0](https://crates.io/crates/prettyplease), [proc-macro-crate 3.5.0](https://crates.io/crates/proc-macro-crate), [proc-macro2 1.0.107](https://crates.io/crates/proc-macro2), [quote 1.0.47](https://crates.io/crates/quote), [ref-cast-impl 1.0.27](https://crates.io/crates/ref-cast-impl), [ref-cast 1.0.27](https://crates.io/crates/ref-cast), [rustc-hash 1.1.0](https://crates.io/crates/rustc-hash), [rustix 0.38.44](https://crates.io/crates/rustix), [rustix 1.1.6](https://crates.io/crates/rustix), [rustversion 1.0.23](https://crates.io/crates/rustversion), [semver 1.0.28](https://crates.io/crates/semver), [seq-macro 0.3.6](https://crates.io/crates/seq-macro), [serde 1.0.230](https://crates.io/crates/serde), [serde_core 1.0.230](https://crates.io/crates/serde_core), [serde_derive 1.0.230](https://crates.io/crates/serde_derive), [serde_derive_internals 0.30.0](https://crates.io/crates/serde_derive_internals), [serde_ignored 0.1.14](https://crates.io/crates/serde_ignored), [serde_json 1.0.157](https://crates.io/crates/serde_json), [serde_repr 0.1.21](https://crates.io/crates/serde_repr), [smol_str 0.2.2](https://crates.io/crates/smol_str), [syn 2.0.119](https://crates.io/crates/syn), [syn 3.0.9](https://crates.io/crates/syn), [thiserror-impl 1.0.69](https://crates.io/crates/thiserror-impl), [thiserror-impl 2.0.21](https://crates.io/crates/thiserror-impl), [thiserror 1.0.69](https://crates.io/crates/thiserror), [thiserror 2.0.21](https://crates.io/crates/thiserror), [typed-path 0.13.0](https://crates.io/crates/typed-path), [typeid 1.0.3](https://crates.io/crates/typeid), [typetag-impl 0.2.23](https://crates.io/crates/typetag-impl), [typetag 0.2.23](https://crates.io/crates/typetag), [unic-langid-impl 0.9.6](https://crates.io/crates/unic-langid-impl), [unic-langid 0.9.6](https://crates.io/crates/unic-langid), [unicode-ident 1.0.27](https://crates.io/crates/unicode-ident), [utf8-zero 0.8.1](https://crates.io/crates/utf8-zero), [x11-dl 2.21.0](https://crates.io/crates/x11-dl), [zbus-lockstep-macros 0.5.2](https://crates.io/crates/zbus-lockstep-macros), [zbus-lockstep 0.5.2](https://crates.io/crates/zbus-lockstep), [zmij 1.0.23](https://crates.io/crates/zmij), [zvariant_utils 4.2.1](https://crates.io/crates/zvariant_utils)
 
 ```
 Permission is hereby granted, free of charge, to any
@@ -8661,7 +8963,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [nix 0.29.0](https://crates.io/crates/nix), [nix 0.31.3](https://crates.io/crates/nix)
+Used by: [nix 0.31.3](https://crates.io/crates/nix)
 
 ```
 The MIT License (MIT)
