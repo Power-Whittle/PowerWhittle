@@ -278,14 +278,18 @@ impl CutCraftApp {
     // ----- what the job holds
 
     /// `GET toolpaths`: each toolpath with its time, after the checks before cutting run
-    /// on each (off the window's thread, as Save Toolpaths' do).
+    /// on them (off the window's thread, as Save Toolpaths' do). They are checked together,
+    /// in the order they cut, so each is checked against the material the ones before it
+    /// left, not against uncut wood.
     fn web_toolpaths(&mut self) -> Started {
         if let Err(e) = self.job_needed() {
             return Started::Now(Err(e));
         }
-        self.start_web_checks(self.doc.toolpaths.keys().map(|&id| vec![id]).collect());
-        Started::AfterBusy(Box::new(|app| {
-            let checks = app.web_checks_found()?;
+        let ids: Vec<EntityId> = self.doc.toolpaths.keys().copied().collect();
+        self.start_web_checks(vec![ids.clone()]);
+        Started::AfterBusy(Box::new(move |app| {
+            let found = app.web_checks_found()?.into_values().flatten().collect();
+            let checks = each_toolpaths(&ids, found);
             Ok(job::toolpaths(
                 &app.doc,
                 &|t| app.estimated_minutes(t),
@@ -928,4 +932,40 @@ fn web_verdict(found: &[Finding], gcode: &Gcode) -> Result<(Vec<String>, Vec<Str
         )));
     }
     Ok((errors, warnings))
+}
+
+/// `found`, the checks before cutting on the toolpaths `ids` together, as each toolpath's
+/// row lists them: a finding about one toolpath under that toolpath, one about the whole job
+/// under every toolpath.
+fn each_toolpaths(ids: &[EntityId], found: Vec<Finding>) -> BTreeMap<EntityId, Vec<Finding>> {
+    let mut each: BTreeMap<EntityId, Vec<Finding>> = ids.iter().map(|&id| (id, vec![])).collect();
+    for finding in found {
+        match finding.toolpath {
+            Some(id) => each.entry(id).or_default().push(finding),
+            None => each.values_mut().for_each(|f| f.push(finding.clone())),
+        }
+    }
+    each
+}
+
+#[cfg(test)]
+mod each_toolpaths_tests {
+    use super::*;
+    use powerwhittle_core::preflight::{Check, Severity};
+
+    #[test]
+    fn a_finding_is_listed_under_its_toolpath_and_one_about_the_job_under_every_one() {
+        let (a, b) = (EntityId(1), EntityId(2));
+        let said =
+            |m: &str, about| Finding::new(Severity::Warning, Check::Reach, m.into()).about(about);
+        let each = each_toolpaths(&[a, b], vec![said("a's", Some(a)), said("the job's", None)]);
+        let messages = |id| {
+            each[&id]
+                .iter()
+                .map(|f| f.message.as_str())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(messages(a), ["a's", "the job's"]);
+        assert_eq!(messages(b), ["the job's"]);
+    }
 }
