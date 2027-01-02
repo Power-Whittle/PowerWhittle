@@ -63,23 +63,38 @@ Nothing of a bug report is kept here but a count per network hash, for the caps.
 
 Replies: **201** `{url}` of the issue; **400**/**413** refused as it is; **429** with
 `Retry-After` (`BUG_IP_DAILY` a network a day, `BUG_DAILY_LIMIT` in all); **502** GitHub refused
-it (the error says why); **503** bug reports are not set up (a token missing). On any failure the
+it (the error says why); **503** bug reports are not set up (neither the app nor both tokens). On any failure the
 app opens the report in the browser instead. Big pictures cost CPU time: on the free plan's
 10 ms a request may be cut off, which the app treats as any other failure.
 
 Setting up (once): make the public repository named in `BUG_PICTURE_REPO` with a first commit
-(a README). Then two fine-grained tokens, owner Power-Whittle, because a token's permissions
-cover every repository it names:
+(a README). Then the relay signs in to GitHub as a GitHub App, so every report shows as the
+app's bot (`powerwhittle-reports[bot]`), never as a person. A personal token would make every
+anonymous report look as if its owner had sent it.
 
-- `BUG_PICTURE_TOKEN`: repository `BUG_PICTURE_REPO` only, **Contents: Read and write**.
-- `BUG_TOKEN`: repository `BUG_REPO` only, **Issues: Read and write**. No Contents, so it can't
-  touch code.
+1. Make the app: Power-Whittle's **Settings ▸ Developer settings ▸ GitHub Apps ▸ New GitHub
+   App**. Name it (say *PowerWhittle Reports*; the bot is named after it), any homepage URL
+   (the repository's), **Webhook: Active** off. Repository permissions: **Contents: Read and
+   write** and **Issues: Read and write**, nothing else. *Where can this GitHub App be
+   installed?* **Only on this account**. Create it.
+2. On the app's page, note its **App ID**, then **Generate a private key**. A `.pem` file
+   downloads.
+3. **Install App** ▸ Power-Whittle ▸ **Only select repositories**: `BUG_REPO` and
+   `BUG_PICTURE_REPO`.
+4. Give the relay the ID and the key (the `.pem` as it is), and deploy:
 
 ```sh
-npx wrangler secret put BUG_PICTURE_TOKEN
-npx wrangler secret put BUG_TOKEN
+npx wrangler secret put BUG_APP_ID          # paste the App ID
+npx wrangler secret put BUG_APP_KEY < key.pem
 npx wrangler deploy
 ```
+
+Each report asks the app for two tokens that each reach one repository with one permission:
+the pictures token can write only `BUG_PICTURE_REPO`'s contents, the issue token only
+`BUG_REPO`'s issues, so neither can touch code. Tokens last an hour and are reused until near
+their end. Once the app works, the old personal tokens can go: delete `BUG_TOKEN` and
+`BUG_PICTURE_TOKEN` (`npx wrangler secret delete …`) and revoke them on GitHub. Until the app is
+set up, the relay still uses them if they are there.
 
 ## Deploying (once)
 

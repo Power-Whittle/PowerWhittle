@@ -2,6 +2,7 @@
 //! thread, answered between frames as clicks would be.
 
 use super::Harness;
+use powerwhittle_core::document::Units;
 use powerwhittle_web_api::State;
 use serde_json::{Value, json};
 use std::fmt::Write as _;
@@ -1429,4 +1430,66 @@ fn replies_name_the_units_the_settings_were_read_in() {
     let (status, drawn) = call(&mut h, at, "POST", "run", Some(circle));
     assert_eq!(status, 200, "{drawn}");
     assert_eq!(drawn["settings_units"], "mm", "{drawn}");
+}
+
+#[test]
+fn a_new_job_takes_units_as_the_answers_name_them() {
+    // #1067: answers say "mm" and "in", so job/new takes them too, in any case
+    let (mut h, at) = switched_on();
+    for (units, job) in [
+        ("in", Units::Inch),
+        ("mm", Units::Mm),
+        ("IN", Units::Inch),
+        ("Mm", Units::Mm),
+        ("inches", Units::Inch),
+        ("MM", Units::Mm),
+        ("Inch", Units::Inch),
+    ] {
+        let (status, made) = call(
+            &mut h,
+            at,
+            "POST",
+            "job/new",
+            Some(json!({ "settings": { "size": { "units": units } }, "discard": true })),
+        );
+        assert_eq!(status, 200, "{units}: {made}");
+        assert_eq!(h.app.doc.job.units, job, "{units}");
+    }
+    let (status, e) = call(
+        &mut h,
+        at,
+        "POST",
+        "job/new",
+        Some(json!({ "settings": { "size": { "units": "feet" } }, "discard": true })),
+    );
+    assert_eq!(
+        status, 409,
+        "refused like any setting Job Setup will not take: {e}"
+    );
+    assert!(
+        e["error"]
+            .as_str()
+            .is_some_and(|m| m.contains("use \"mm\" or \"in\"")),
+        "{e}"
+    );
+    assert_eq!(h.app.doc.job.units, Units::Inch, "the open job kept");
+}
+
+#[test]
+fn job_setup_run_takes_units_as_the_answers_name_them() {
+    let (mut h, at) = switched_on();
+    let setup =
+        |units: &str| json!({ "command": "job_setup", "params": { "size": { "units": units } } });
+    let (status, done) = call(&mut h, at, "POST", "run", Some(setup("in")));
+    assert_eq!(status, 200, "{done}");
+    assert_eq!(h.app.doc.job.units, Units::Inch);
+    let (status, e) = call(&mut h, at, "POST", "run", Some(setup("feet")));
+    assert_ne!(status, 200, "{e}");
+    assert!(
+        e["error"]
+            .as_str()
+            .is_some_and(|m| m.contains("use \"mm\" or \"in\"")),
+        "{e}"
+    );
+    assert_eq!(h.app.doc.job.units, Units::Inch, "kept");
 }
