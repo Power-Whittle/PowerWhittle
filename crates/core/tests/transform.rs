@@ -328,7 +328,7 @@ fn copies_of_a_group_are_groups_of_their_own_and_moved_text_stays_text() {
 }
 
 #[test]
-fn a_mirrored_copy_of_text_is_grouped_curves() {
+fn a_mirrored_copy_of_text_stays_text_kept_mirrored() {
     let mut doc = plaque_and_grouped_word();
     doc.texts.insert(7, serde_json::json!({"text": "II"}));
     let word = [EntityId(2), EntityId(3)];
@@ -337,10 +337,9 @@ fn a_mirrored_copy_of_text_is_grouped_curves() {
         .unwrap();
     let g = doc.vector_groups[&EntityId(4)];
     assert_eq!(doc.vector_groups[&EntityId(5)], g);
-    assert!(
-        !doc.texts.contains_key(&g),
-        "mirrored letters cannot be edited as text"
-    );
+    // #1170: still text, its placement the mirror, so Edit Text makes it mirrored again
+    let placed = powerwhittle_core::text_placement::of(&doc.texts[&g]);
+    assert!(placed.abs_diff_eq(flip, 1e-12), "{:?}", doc.texts.get(&g));
 }
 
 #[test]
@@ -441,4 +440,20 @@ mod rotary_solids {
             other => panic!("{other:?}"),
         }
     }
+}
+
+/// #1170: text settings with no box (a null one) sized evenly keep no box, not one of nulls.
+#[test]
+fn text_with_a_null_box_sized_evenly_keeps_no_box() {
+    let mut doc = plaque_and_grouped_word();
+    doc.texts.insert(
+        7,
+        serde_json::json!({"text": "II", "height": 10.0, "box_size": null}),
+    );
+    let word = [EntityId(2), EntityId(3)];
+    let twice = DAffine2::from_scale(Point::new(2.0, 2.0));
+    doc.apply(&Change::transform_items(&doc, &[word.to_vec()], |_| twice).unwrap())
+        .unwrap();
+    assert_eq!(doc.texts[&7]["height"], 20.0);
+    assert!(doc.texts[&7]["box_size"].is_null(), "{}", doc.texts[&7]);
 }

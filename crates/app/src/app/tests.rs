@@ -59,6 +59,7 @@ mod shortcut_list;
 mod simple_tool_saves;
 mod snapping_and_guides;
 mod split_views;
+mod text_placement;
 mod tool_database;
 mod toolpath_list;
 mod toolpaths;

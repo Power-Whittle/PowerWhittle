@@ -549,31 +549,6 @@ fn set_size_keeps_text_editable_at_its_new_size() {
     assert!(near_rect(h.doc().selection_bounds().unwrap(), sized));
 }
 
-/// Text stretched more one way than the other can't be made again by Draw Text, so it
-/// becomes curves, and Set Size says so.
-#[test]
-fn set_size_says_it_turns_text_stretched_unevenly_into_curves() {
-    let mut h = Harness::new();
-    hi_text(&mut h);
-    let drawn = h.doc().selection_bounds().unwrap();
-    set_size(&mut h, drawn.size().x * 2.0, drawn.size().y, false);
-    let sized = h.doc().selection_bounds().unwrap();
-    assert!(
-        (sized.size().x - drawn.size().x * 2.0).abs() < 1e-9,
-        "{sized:?}"
-    );
-    assert!(h.doc().texts.is_empty(), "curves now");
-    let note = h.tool_note().unwrap_or_default().to_owned();
-    assert!(note.contains("curves"), "{note:?}");
-    // the status bar says it too, and so what the Web API answers
-    assert!(
-        h.status_message().contains("curves"),
-        "{}",
-        h.status_message()
-    );
-    assert!(!h.available("edit_text"));
-}
-
 /// Each kind of text (in a box, arched, with letters of their own sizes, kerned, fitted in a
 /// shape, laid on a curve) sized evenly stays text, and is made again just where it is now.
 #[test]

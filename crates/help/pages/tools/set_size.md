@@ -1,6 +1,6 @@
 ---
-reviewed: 2027-01-01
-see-also: transform, measure_inspect, dimensions, scale_model_z_height, draw_text, convert_text_to_curves
+reviewed: 2027-01-02
+see-also: transform, measure_inspect, dimensions, scale_model_z_height, edit_text, convert_text_to_curves
 ---
 
 ## Steps
@@ -19,16 +19,16 @@ see-also: transform, measure_inspect, dimensions, scale_model_z_height, draw_tex
 
 ## Sizing text
 
-Text you size with **Link XY** ticked (or with the width and height grown by the same share)
-stays text. [Edit Text](help:draw_text) still opens it, at its new size, so you can change its
-words or font later. This works for every kind of text: plain, arched, in a box, in a shape,
-and [text on a curve](help:text_on_a_curve).
+Text you size stays text, whether you keep **Link XY** ticked or stretch it more one way
+than the other. [Edit Text](help:edit_text) still opens it, and when you change its words or
+font it is made again at its new size, stretched just as you left it. This works for plain,
+arched, boxed and in-a-shape text, and for [text on a curve](help:text_on_a_curve).
 
-Text stretched more one way than the other can't stay text, because Edit Text can only make
-letters sized evenly. Set Size turns it into curves, as
-[Convert Text to Curves](help:convert_text_to_curves) would, and says so. The same happens if
-only some of its letters are selected. To keep it editable, undo, select the whole text and
-size it again with **Link XY** ticked.
+Sized evenly, the text's own size changes too, so Edit Text shows its new height. Stretched
+unevenly, the stretch is kept with the text, and Edit Text shows the height it had before.
+
+If only some letters of a text are selected, they can't be kept as text: they become curves,
+and the status bar says so. Press **Undo** to get the text back, then select all of it.
 
 ## Sizing components and their heights
 

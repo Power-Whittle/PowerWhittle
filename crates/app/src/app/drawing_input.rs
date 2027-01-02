@@ -130,7 +130,11 @@ impl CutCraftApp {
                 p.spacing.line_pitch = (p.spacing.line_pitch + way * LINE_STEP).max(LINE_STEP);
             }
             _ if modifiers.shift => return self.shift_click_shape("draw_text", at, reach),
-            _ => p.anchor = powerwhittle_core::params::Xy::new(at.x, at.y),
+            _ => {
+                // where the text is turned or mirrored, its anchor where the settings lay it out
+                let at = p.unplaced(at);
+                p.anchor = powerwhittle_core::params::Xy::new(at.x, at.y);
+            }
         }
         let value = serde_json::to_value(&p).expect("text settings serialize");
         if let Some(form) = self.form.as_mut() {
@@ -161,7 +165,9 @@ impl CutCraftApp {
             .iter()
             .any(|h| h.distance(drag.start) <= reach)
             .then(|| {
-                let rise = cmd_draw_text::arc_rise(&p) + drag.end.y - drag.start.y;
+                // up and down as the text reads, however it is turned
+                let rise =
+                    cmd_draw_text::arc_rise(&p) + p.unplaced(drag.end).y - p.unplaced(drag.start).y;
                 cmd_draw_text::Params {
                     arc: cmd_draw_text::arc_from_rise(&p, rise),
                     ..p

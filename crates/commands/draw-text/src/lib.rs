@@ -181,6 +181,12 @@ pub struct Params {
     #[schemars(skip)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaces: Option<u64>,
+    /// Where the text was turned, mirrored or stretched to after it was drawn (see
+    /// [`powerwhittle_core::text_placement`]): applied to the letters laid out from the
+    /// rest. None while it is where the settings put it
+    #[schemars(skip)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub placed: Option<[f64; 6]>,
 }
 
 fn hundred() -> f64 {
@@ -226,6 +232,7 @@ impl Default for Params {
             arc_rotation: 0.0,
             spacing: font::Spacing::default(),
             replaces: None,
+            placed: None,
         }
     }
 }
@@ -300,6 +307,13 @@ impl Command for DrawText {
                 "enter some text the font can draw".into(),
             ));
         }
+        // turned, mirrored or stretched since it was drawn: laid out, then put there
+        let placed = p.placement();
+        let paths: Vec<Path> = if placed == DAffine2::IDENTITY {
+            paths
+        } else {
+            paths.iter().map(|q| q.transformed(&placed)).collect()
+        };
         let group = p
             .replaces
             .filter(|g| doc.texts.contains_key(g))
@@ -334,6 +348,21 @@ impl Params {
         !self.styles.is_empty()
             || self.lines.iter().any(|l| *l != rich::LineLook::default())
             || self.upright.is_some()
+    }
+
+    /// Where the text is turned, mirrored or stretched to: none, or the one it keeps.
+    #[must_use]
+    pub fn placement(&self) -> DAffine2 {
+        self.placed.map_or(
+            DAffine2::IDENTITY,
+            powerwhittle_core::text_placement::from_array,
+        )
+    }
+
+    /// `at` (on the sheet) where the text's settings lay it out: undoing its placement.
+    #[must_use]
+    pub fn unplaced(&self, at: Point) -> Point {
+        self.placement().inverse().transform_point2(at)
     }
 
     fn rich_base(&self) -> rich::Base<'_> {
@@ -394,7 +423,8 @@ fn picked_shape(doc: &Document, p: &Params) -> Option<Path> {
     ids.iter()
         .zip(paths)
         .find(|(id, _)| !own.contains(id))
-        .map(|(_, path)| path)
+        // a shape picked on the sheet, where the text's settings lay it out
+        .map(|(_, path)| path.transformed(&p.placement().inverse()))
         .or_else(|| p.shape.clone())
 }
 
@@ -571,7 +601,8 @@ fn arched(font: &font::Font, p: &Params) -> Vec<Path> {
 
 /// The two green handles that bend the text `p` into an arc: above and below the middle of
 /// the text as it is before it bends, a quarter of the text height clear of it. None for
-/// Text in a Box or text the font cannot draw.
+/// Text in a Box or text the font cannot draw. On the sheet: where the text is turned,
+/// mirrored or stretched to, they are too.
 #[must_use]
 pub fn arc_handles(p: &Params) -> Option<[Point; 2]> {
     if p.mode != Mode::Text {
@@ -581,9 +612,10 @@ pub fn arc_handles(p: &Params) -> Option<[Point; 2]> {
     let b = unbent(&face, p)?;
     let clear = p.height / 4.0;
     let x = b.center().x;
+    let place = p.placement();
     Some([
-        Point::new(x, b.max.y + clear),
-        Point::new(x, b.min.y - clear),
+        place.transform_point2(Point::new(x, b.max.y + clear)),
+        place.transform_point2(Point::new(x, b.min.y - clear)),
     ])
 }
 
@@ -669,8 +701,22 @@ fn glyph_places(p: &Params) -> Result<Vec<font::Placed>, String> {
 
 /// What a click at `at`, within `reach`, falls between in the text `p` lays out: two letters
 /// (nearest the middle of the room between them, within the line's height), or two lines
-/// (between the lower line's capitals and the upper line's baseline).
+/// (between the lower line's capitals and the upper line's baseline). `at` is on the
+/// sheet, where the text is turned, mirrored or stretched to.
 pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> {
+    // `reach` is on the sheet: the furthest a click that near moves along each way of the
+    // text as laid out (the rows of the placement's inverse), however it is turned,
+    // stretched or sheared. Text squashed flat has no gaps to click.
+    let m = p.placement().matrix2;
+    let det = m.determinant();
+    if det.abs() < 1e-12 {
+        return Ok(None);
+    }
+    let (rx, ry) = (
+        reach * m.y_axis.length() / det.abs(),
+        reach * m.x_axis.length() / det.abs(),
+    );
+    let at = p.unplaced(at);
     // ponytail: no kerning clicks on arched text; flatten it, kern, bend it again
     if p.arc != 0.0 {
         return Ok(None);
@@ -682,8 +728,8 @@ pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> 
             continue;
         }
         let middle = f64::midpoint(a.right, b.left);
-        let half = ((b.left - a.right) / 2.0).abs() + reach;
-        let band = a.baseline - reach..=a.baseline + p.height + reach;
+        let half = ((b.left - a.right) / 2.0).abs() + rx;
+        let band = a.baseline - ry..=a.baseline + p.height + ry;
         if (at.x - middle).abs() <= half && band.contains(&at.y) {
             return Ok(Some(Gap::Letters {
                 line: a.line,
@@ -704,9 +750,7 @@ pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> 
     for pair in baselines.windows(2) {
         let (lower, upper) = (pair[0] + p.height, pair[1]);
         let (lo, hi) = (lower.min(upper), lower.max(upper));
-        if (lo - reach..=hi + reach).contains(&at.y)
-            && (left - reach..=right + reach).contains(&at.x)
-        {
+        if (lo - ry..=hi + ry).contains(&at.y) && (left - rx..=right + rx).contains(&at.x) {
             return Ok(Some(Gap::Lines));
         }
     }
@@ -812,8 +856,11 @@ impl Command for BreakTextIntoLines {
                 replaces: None,
                 ..text.clone()
             };
+            let place = text.placement();
             let paths = face.layout_spaced(line, one.height, one.align, anchor, &one.spacing);
-            let ids: Vec<_> = paths.into_iter().map(|path| c.add(path)).collect();
+            // each line placed as the block was
+            let paths = paths.iter().map(|q| q.transformed(&place));
+            let ids: Vec<_> = paths.map(|path| c.add(path)).collect();
             for &id in &ids {
                 c.set_group(id, Some(group));
             }
@@ -830,10 +877,14 @@ impl Command for BreakTextIntoLines {
 }
 
 impl Interactive for DrawText {
-    /// A click places the anchor.
+    /// A click places the anchor (where the text's settings lay it out, when it is turned,
+    /// mirrored or stretched).
     fn from_drag(drag: Drag, current: &Params) -> Params {
         Params {
-            anchor: Xy::new(drag.start.x, drag.start.y),
+            anchor: {
+                let at = current.unplaced(drag.start);
+                Xy::new(at.x, at.y)
+            },
             ..current.clone()
         }
     }
@@ -969,6 +1020,119 @@ mod tests {
     mod break_block {
         use super::*;
         powerwhittle_core::contract_tests!(BreakTextIntoLines, two_lines);
+    }
+
+    /// #1170: text turned since it was drawn is laid out, then turned; a click on it, its
+    /// green handles and a shape picked for it all go by where it now lies.
+    #[test]
+    fn turned_text_is_laid_out_turned_and_found_where_it_lies() {
+        let turn = DAffine2::from_angle(std::f64::consts::FRAC_PI_2);
+        let plain = boxes("HI\nHI");
+        let turned = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(&turn)),
+            ..plain.clone()
+        };
+        let (a, b) = (after::<DrawText>(&plain), after::<DrawText>(&turned));
+        // the letters alone, not what the document held before
+        let letters = |doc: &Document| -> Vec<Path> {
+            let group = *doc.texts.keys().next().unwrap();
+            (doc.group_members_of(group).iter())
+                .map(|id| doc.vectors[id].clone())
+                .collect()
+        };
+        let (mut a, mut b) = (letters(&a), letters(&b));
+        for q in &mut a {
+            *q = q.transformed(&turn);
+        }
+        a.sort_by(|x, y| {
+            x.start
+                .x
+                .total_cmp(&y.start.x)
+                .then(x.start.y.total_cmp(&y.start.y))
+        });
+        b.sort_by(|x, y| {
+            x.start
+                .x
+                .total_cmp(&y.start.x)
+                .then(x.start.y.total_cmp(&y.start.y))
+        });
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(&b) {
+            assert!(x.start.distance(y.start) < 1e-9, "{x:?} {y:?}");
+        }
+        let on = |at: Point| turn.transform_point2(at);
+        let letters = gap_at(&turned, on(Point::new(19.0, 15.0)), 1.0).unwrap();
+        assert_eq!(letters, Some(Gap::Letters { line: 1, index: 0 }));
+        let [up, down] = arc_handles(&plain).unwrap();
+        assert_eq!(arc_handles(&turned).unwrap(), [on(up), on(down)]);
+        assert!(
+            turned
+                .unplaced(on(Point::new(3.0, 4.0)))
+                .distance(Point::new(3.0, 4.0))
+                < 1e-12
+        );
+    }
+
+    /// #1170: a click's reach is a distance on the sheet, however the text is stretched:
+    /// on text stretched four times as wide a click 3 mm past the gap misses, and on text
+    /// shrunk to a quarter a click 0.9 mm past it still lands.
+    #[test]
+    fn a_click_reaches_as_far_on_the_sheet_on_stretched_or_shrunk_text() {
+        let stretched = |x: f64, y: f64| Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(
+                &DAffine2::from_scale(Point::new(x, y)),
+            )),
+            ..boxes("HI\nHI")
+        };
+        // the test font butts H and I together at x = 20 as laid out; y = 15 is mid-letter
+        let wide = stretched(4.0, 1.0);
+        assert_eq!(
+            gap_at(&wide, Point::new(4.0 * 20.0 + 3.0, 15.0), 1.0),
+            Ok(None)
+        );
+        let hit = gap_at(&wide, Point::new(4.0 * 20.0 + 0.9, 15.0), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+        let small = stretched(0.25, 0.25);
+        let hit = gap_at(&small, Point::new(0.25 * 20.0 + 0.9, 0.25 * 15.0), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+    }
+
+    /// #1170: on sheared text (turned, then stretched unevenly) a click less than `reach`
+    /// from a gap on the sheet still lands in it.
+    #[test]
+    fn a_click_reaches_as_far_on_the_sheet_on_sheared_text() {
+        let shear = DAffine2::from_cols(Point::new(1.0, 0.0), Point::new(1.0, 1.0), Point::ZERO);
+        let sheared = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(&shear)),
+            ..boxes("HI\nHI")
+        };
+        // the gap at (20, 15) as laid out is here on the sheet; 0.85 mm from it
+        let gap = shear.transform_point2(Point::new(20.0, 15.0));
+        let hit = gap_at(&sheared, gap + Point::new(0.6, -0.6), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+        // and text squashed flat has no gaps to click, rather than a crash
+        let flat = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(
+                &DAffine2::from_scale(Point::new(1.0, 0.0)),
+            )),
+            ..boxes("HI\nHI")
+        };
+        assert!(gap_at(&flat, gap, 1.0).is_ok());
+    }
+
+    /// An app that does not know a setting a later one saved still opens the text: it just
+    /// leaves that setting out (so an older one makes turned text again unturned).
+    #[test]
+    fn text_settings_with_one_this_app_does_not_know_still_open() {
+        let mut saved = serde_json::to_value(boxes("HI")).unwrap();
+        saved["a_later_setting"] = serde_json::json!([1, 2]);
+        let p: Params = serde_json::from_value(saved).unwrap();
+        assert_eq!(p.text, "HI");
+        assert_eq!(
+            p.placement(),
+            DAffine2::IDENTITY,
+            "none saved, none made up"
+        );
     }
 
     #[test]

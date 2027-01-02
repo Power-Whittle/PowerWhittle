@@ -65,6 +65,7 @@ pub mod snap;
 pub mod spell;
 #[cfg(feature = "testing")]
 pub mod testing;
+pub mod text_placement;
 pub mod texture_area;
 pub mod tiling;
 pub mod tool_copies;

@@ -461,6 +461,8 @@ impl CutCraftApp {
                 // what only this one run needs is not a setting to keep
                 if let Some(o) = settings.as_object_mut() {
                     o.remove("replaces");
+                    // where the last text was turned to is that text's, not a setting for the next
+                    o.remove(powerwhittle_core::text_placement::KEY);
                 }
                 MadeBy {
                     tool: c.id().to_owned(),

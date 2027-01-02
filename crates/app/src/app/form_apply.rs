@@ -715,6 +715,8 @@ impl CutCraftApp {
         let mut settings = params.clone();
         if let Some(o) = settings.as_object_mut() {
             o.remove("replaces");
+            // where the last text was turned to is that text's, not a setting for the next
+            o.remove(powerwhittle_core::text_placement::KEY);
         }
         let after = powerwhittle_core::document::MadeBy {
             tool: id.to_owned(),

@@ -2,14 +2,14 @@
 
 use super::{
     BTreeMap, Bitmap, Change, ChangeBuilder, Component, DAffine2, Document, Edit, EntityId, Guide,
-    Job, Layer, LayerId, Level, Path, Point, Selection, Sheet, SheetObjects, StoredVector,
-    Toolpath, shadowed, shift_of, shifted_text,
+    Job, Layer, LayerId, Level, Path, Selection, Sheet, SheetObjects, StoredVector, Toolpath,
+    shadowed,
 };
 
 impl ChangeBuilder<'_> {
     /// Adds a copy of each of `originals` under each of `transforms`, on its original's
     /// layer: the originals then the copies, in order. Each copy of a group is a group of its
-    /// own with the original's part name, and stays text when it is only moved.
+    /// own with the original's part name, and text stays text, placed as the copy is.
     pub fn copies(
         &mut self,
         doc: &Document,
@@ -44,7 +44,7 @@ impl ChangeBuilder<'_> {
                 .zip(&chains)
                 .map(|(id, chain)| (doc.vectors[id].transformed(t), chain.clone()))
                 .collect();
-            let copies = self.add_regrouped(paths, &doc.texts, &doc.part_names, shift_of(t));
+            let copies = self.add_regrouped(paths, &doc.texts, &doc.part_names, t);
             for (&id, &copy) in originals.iter().zip(&copies) {
                 self.move_to_layer(copy, doc.layer_of(id));
                 // a copy of a construction line is one too
@@ -59,15 +59,15 @@ impl ChangeBuilder<'_> {
 
     /// Adds `paths`, each with the groups it was in where it came from, innermost first
     /// (empty: none). Each of those groups becomes one new group here, held in the new
-    /// group of the next one out, with its part name from `names` and, when the copy is
-    /// only moved (by `shift`), its text settings from `texts`, moved with it. A dimension's
+    /// group of the next one out, with its part name from `names` and its text settings
+    /// from `texts`, placed as `placed` (what made the copy) places the paths. A dimension's
     /// copy is plain curves unless it lies on the original (Paste).
     pub fn add_regrouped(
         &mut self,
         paths: Vec<(Path, Vec<u64>)>,
         texts: &BTreeMap<u64, serde_json::Value>,
         names: &BTreeMap<u64, String>,
-        shift: Option<Point>,
+        placed: &DAffine2,
     ) -> Vec<EntityId> {
         let mut new_groups: BTreeMap<u64, u64> = BTreeMap::new();
         let mut ids = Vec::with_capacity(paths.len());
@@ -81,7 +81,9 @@ impl ChangeBuilder<'_> {
                     let g = self.next_group();
                     new_groups.insert(old, g);
                     self.set_part_name(g, names.get(&old).cloned());
-                    let text = shift.and_then(|by| shifted_text(texts.get(&old)?, by));
+                    let text = texts
+                        .get(&old)
+                        .and_then(|t| super::texts::placed_text(t, placed));
                     self.set_text(g, text);
                     g
                 };

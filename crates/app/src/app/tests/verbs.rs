@@ -33,7 +33,7 @@ mod window;
 mod windows;
 
 /// The test files moved onto the verbs, each with its source: they never reach into the app.
-const THROUGH_THE_HARNESS: [(&str, &str); 36] = [
+const THROUGH_THE_HARNESS: [(&str, &str); 37] = [
     ("announcements.rs", include_str!("announcements.rs")),
     ("go_to.rs", include_str!("go_to.rs")),
     ("layers_sheets.rs", include_str!("layers_sheets.rs")),
@@ -49,6 +49,7 @@ const THROUGH_THE_HARNESS: [(&str, &str); 36] = [
     ("unsigned_code.rs", include_str!("unsigned_code.rs")),
     ("rotary.rs", include_str!("rotary.rs")),
     ("moving.rs", include_str!("moving.rs")),
+    ("text_placement.rs", include_str!("text_placement.rs")),
     ("calculating.rs", include_str!("calculating.rs")),
     ("keys_and_mouse.rs", include_str!("keys_and_mouse.rs")),
     ("machines.rs", include_str!("machines.rs")),

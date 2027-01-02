@@ -1,8 +1,8 @@
 //! Applying a change to a document, and putting it back when an edit fails partway.
 
 use super::{
-    ApplyError, BTreeMap, Bitmap, Change, Component, DAffine2, Document, Edit, EntityId, Level,
-    Path, Point, Sheet, SheetObjects, Toolpath,
+    ApplyError, BTreeMap, Bitmap, Change, Component, Document, Edit, EntityId, Level, Sheet,
+    SheetObjects, Toolpath,
 };
 
 /// What [`Document::apply`] puts back when an edit fails partway: the document apart from
@@ -391,93 +391,6 @@ pub(super) fn insert_new<T>(
     }
     map.insert(id, value);
     Ok(())
-}
-
-/// How far `t` moves things, when all it does is move them.
-pub(super) fn shift_of(t: &DAffine2) -> Option<Point> {
-    (t.matrix2 == glam::DMat2::IDENTITY).then_some(t.translation)
-}
-
-/// Text settings `text` for its letters moved by `by`: its anchor, and the curve it was laid
-/// on, go with them. `None` for another tool's settings moved anywhere (a dimension's name
-/// their tool under `command`): they point at what was measured, which the copy is not at.
-pub(super) fn shifted_text(text: &serde_json::Value, by: Point) -> Option<serde_json::Value> {
-    if text.get("command").is_some() && by != Point::ZERO {
-        return None;
-    }
-    let mut text = text.clone();
-    if let (Some(x), Some(y)) = (text["anchor"]["x"].as_f64(), text["anchor"]["y"].as_f64()) {
-        text["anchor"] = serde_json::json!({ "x": x + by.x, "y": y + by.y });
-    }
-    let curve = text.get("on_curve").and_then(|o| o.get("curve"));
-    if let Some(curve) = curve.and_then(|c| serde_json::from_value::<Path>(c.clone()).ok()) {
-        let moved = curve.transformed(&DAffine2::from_translation(by));
-        text["on_curve"]["curve"] = serde_json::to_value(moved).expect("paths serialize");
-    }
-    Some(text)
-}
-
-/// Text settings `text` for its letters sized by `t`, when `t` only moves them and sizes them
-/// the same share both ways: every length in them (the letters' height and sizes, the box,
-/// the shape, the kerning, the curve and its offset) sized with them, so the text made again
-/// from them is where the letters are now. `None` for any other `t`: Draw Text can't stretch
-/// or turn letters.
-pub(super) fn sized_text(text: &serde_json::Value, t: &DAffine2) -> Option<serde_json::Value> {
-    let m = t.matrix2;
-    let s = m.x_axis.x;
-    let even = m.x_axis.y == 0.0 && m.y_axis.x == 0.0 && (m.y_axis.y - s).abs() <= 1e-9 * s;
-    if !(s > 0.0 && even) {
-        return None;
-    }
-    let mut text = text.clone();
-    let times = |v: &mut serde_json::Value| {
-        if let Some(n) = v.as_f64() {
-            *v = (n * s).into();
-        }
-    };
-    if let (Some(x), Some(y)) = (text["anchor"]["x"].as_f64(), text["anchor"]["y"].as_f64()) {
-        let at = t.transform_point2(Point::new(x, y));
-        text["anchor"] = serde_json::json!({ "x": at.x, "y": at.y });
-    }
-    if let Some(height) = text.get_mut("height") {
-        times(height);
-    }
-    if text.get("box_size").is_some() {
-        times(&mut text["box_size"]["x"]);
-        times(&mut text["box_size"]["y"]);
-    }
-    if let Some(styles) = text.get_mut("styles").and_then(|s| s.as_array_mut()) {
-        for style in styles {
-            if let Some(size) = style.get_mut("size") {
-                times(size);
-            }
-        }
-    }
-    if let Some(kerns) = (text.get_mut("spacing"))
-        .and_then(|s| s.get_mut("kerning"))
-        .and_then(|k| k.as_array_mut())
-    {
-        for kern in kerns {
-            if let Some(extra) = kern.get_mut(2) {
-                times(extra);
-            }
-        }
-    }
-    let path_sized = |v: &mut serde_json::Value| {
-        if let Ok(path) = serde_json::from_value::<Path>(v.clone()) {
-            *v = serde_json::to_value(path.transformed(t)).expect("paths serialize");
-        }
-    };
-    if let Some(shape) = text.get_mut("shape").filter(|s| !s.is_null()) {
-        path_sized(shape);
-    }
-    if let Some(on_curve) = text.get_mut("on_curve").filter(|o| o.is_object()) {
-        path_sized(&mut on_curve["curve"]);
-        if let Some(offset) = on_curve.get_mut("params").and_then(|p| p.get_mut("offset")) {
-            times(offset);
-        }
-    }
-    Some(text)
 }
 
 /// `id` as a change has left it (`pending`, where `None` is removed), else as in `doc`.

@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-04
+reviewed: 2027-01-02
 see-also: move, set_size, rotate, view_3d
 ---
 
@@ -34,3 +34,11 @@ them. To put something back after a drag, use **Undo** (Ctrl+Z): the drag is mad
 Press **Escape** before you let go to cancel the drag with nothing changed. To set an exact
 move or turn instead, use [Move](help:move) or [Rotate](help:rotate).
 
+
+## Text stays text
+
+Text you drag, turn or stretch by its handles stays text: [Edit Text](help:edit_text) still opens it, and when you change
+its words or font it is made again just where it is now, at its new size and angle. This works for plain,
+arched, boxed and in-a-shape text, and for [text on a curve](help:text_on_a_curve). If
+only some letters of a text are selected, they can't be kept as text: they become curves,
+and the status bar says so. Press **Undo** to get the text back, then select all of it.
