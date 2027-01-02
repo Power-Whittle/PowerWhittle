@@ -91,6 +91,18 @@ impl Output<'_> {
     /// The form's toolpaths, file by file: a file for each tool in turn unless the tool
     /// changer or pauses change them (and the post can).
     pub(super) fn plan(&self, form: &SaveForm, post: &Post) -> Result<Plan, String> {
+        let plan = self.cut_order(form)?;
+        Ok(if by_tool(form, post) {
+            files::by_tool(self.doc, plan)
+        } else {
+            plan
+        })
+    }
+
+    /// The form's toolpaths, file by file, in the order they cut: as listed, or each bit's
+    /// together with Group by bit; before the files are split for a post that can't change
+    /// bits, which keeps that order.
+    pub(super) fn cut_order(&self, form: &SaveForm) -> Result<Plan, String> {
         let plan = files::save_plan(
             self.doc,
             form.mode,
@@ -99,14 +111,9 @@ impl Output<'_> {
             form.group,
         )?;
         // Group by bit: each bit's toolpaths cut together, before the files are split
-        let plan = if self.machine.is_some_and(|m| m.group_by_bit) {
+        Ok(if self.machine.is_some_and(|m| m.group_by_bit) {
             let merge = form.group && form.mode == files::SaveMode::VisibleToMultipleFiles;
             files::grouped_by_bit(self.doc, &plan, merge)
-        } else {
-            plan
-        };
-        Ok(if by_tool(form, post) {
-            files::by_tool(self.doc, plan)
         } else {
             plan
         })

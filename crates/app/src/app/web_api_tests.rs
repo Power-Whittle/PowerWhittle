@@ -1551,3 +1551,56 @@ fn job_setup_run_takes_units_as_the_answers_name_them() {
     );
     assert_eq!(h.app.doc.job.units, Units::Inch, "kept");
 }
+
+/// A hidden toolpath is not saved, so it clears nothing for the shown ones: a shown V-carve
+/// over a hidden pocket still warns of the wood it cuts into. The hidden pocket is checked
+/// on its own.
+#[test]
+fn the_toolpath_list_leaves_hidden_toolpaths_out_of_the_cutting() {
+    let (mut h, at) = v_carved_into_a_pocket(6.35);
+    h.app.doc.toolpaths.values_mut().next().unwrap().visible = false;
+    let (status, list) = call(&mut h, at, "GET", "toolpaths", None);
+    assert_eq!(status, 200, "{list}");
+    assert_eq!(list["toolpaths"][0]["visible"], false, "{list}");
+    assert!(shank_rubs(&list, 1), "{list}");
+}
+
+/// With Group by bit the list checks the toolpaths in the order Save Toolpaths cuts them:
+/// a pocket made after the V-carve into its floor, with the same bit as a pocket before it,
+/// cuts before the V-carve.
+#[test]
+fn the_toolpath_list_checks_in_the_order_group_by_bit_cuts() {
+    use std::collections::BTreeSet;
+    let (mut h, at) = switched_on();
+    let vectors = |h: &Harness| h.app.doc.vectors.keys().copied().collect::<BTreeSet<_>>();
+    let mut pocket = h.opening_settings("pocket_toolpath");
+    pocket["depth"] = 6.35.into();
+    // a small pocket off to the side first, with the end mill
+    h.rectangle(150.0, 20.0, 20.0, 20.0);
+    let aside = vectors(&h);
+    h.app.select(aside.iter().copied(), false);
+    h.run("pocket_toolpath", &pocket).unwrap();
+    // the V-carve, starting on the floor of a pocket not made yet
+    h.rectangle(50.0, 40.0, 40.0, 20.0);
+    let inner: Vec<_> = vectors(&h).difference(&aside).copied().collect();
+    h.app.select(inner.iter().copied(), false);
+    let mut carve = h.opening_settings("vcarve_engrave_toolpath");
+    carve["start_depth"] = 6.35.into();
+    h.run("vcarve_engrave_toolpath", &carve).unwrap();
+    // the pocket round it, with the end mill again
+    let before = vectors(&h);
+    h.rectangle(20.0, 20.0, 100.0, 60.0);
+    let outline: Vec<_> = vectors(&h).difference(&before).copied().collect();
+    h.app.select(outline, false);
+    h.run("pocket_toolpath", &pocket).unwrap();
+    h.given_machine();
+    // in list order the V-carve cuts before the pocket round it
+    h.edit_machine(|m| m.group_by_bit = false);
+    let (status, list) = call(&mut h, at, "GET", "toolpaths", None);
+    assert_eq!(status, 200, "{list}");
+    assert!(shank_rubs(&list, 1), "{list}");
+    // grouped by bit, both pockets cut first
+    h.edit_machine(|m| m.group_by_bit = true);
+    let (_, list) = call(&mut h, at, "GET", "toolpaths", None);
+    assert!(!shank_rubs(&list, 1), "{list}");
+}

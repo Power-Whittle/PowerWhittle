@@ -278,18 +278,34 @@ impl CutCraftApp {
     // ----- what the job holds
 
     /// `GET toolpaths`: each toolpath with its time, after the checks before cutting run
-    /// on them (off the window's thread, as Save Toolpaths' do). They are checked together,
-    /// in the order they cut, so each is checked against the material the ones before it
-    /// left, not against uncut wood.
+    /// on them (off the window's thread, as Save Toolpaths' do). The shown toolpaths are
+    /// checked together, in the order Save Toolpaths cuts them (each bit's together with
+    /// Group by bit), so each is checked against the material the ones before it left, not
+    /// against uncut wood. A hidden toolpath is left out of that, as Save Toolpaths leaves
+    /// it out, and is checked on its own, into uncut wood.
     fn web_toolpaths(&mut self) -> Started {
         if let Err(e) = self.job_needed() {
             return Started::Now(Err(e));
         }
-        let ids: Vec<EntityId> = self.doc.toolpaths.keys().copied().collect();
-        self.start_web_checks(vec![ids.clone()]);
+        let form = self.web_save_form(&Gcode::default());
+        // no shown toolpaths: nothing to cut together
+        let shown: Vec<EntityId> = (self.output().cut_order(&form).ok())
+            .map_or_default(|plan| plan.into_iter().flatten().collect());
+        let hidden: Vec<EntityId> = (self.doc.toolpaths.keys())
+            .filter(|id| !shown.contains(id))
+            .copied()
+            .collect();
+        let mut plans = vec![shown.clone()];
+        plans.extend(hidden.iter().map(|&id| vec![id]));
+        self.start_web_checks(plans);
         Started::AfterBusy(Box::new(move |app| {
-            let found = app.web_checks_found()?.into_values().flatten().collect();
-            let checks = each_toolpaths(&ids, found);
+            let mut found = app.web_checks_found()?;
+            let mut checks = (shown.first()).map_or_default(|first| {
+                each_toolpaths(&shown, found.remove(first).unwrap_or_default())
+            });
+            for id in hidden {
+                checks.insert(id, found.remove(&id).unwrap_or_default());
+            }
             Ok(job::toolpaths(
                 &app.doc,
                 &|t| app.estimated_minutes(t),
