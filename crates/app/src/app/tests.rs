@@ -10,6 +10,8 @@ mod backups;
 mod typed_then_applied;
 #[path = "web_api_tests.rs"]
 mod web_api;
+#[path = "web_api_toolpath_list_tests.rs"]
+mod web_api_toolpath_list;
 
 mod calculating;
 mod canvas;

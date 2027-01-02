@@ -97,6 +97,7 @@ pub(crate) fn sources() -> Vec<PathBuf> {
                 && ![
                     "app/tests.rs",
                     "web_api_tests.rs",
+                    "web_api_toolpath_list_tests.rs",
                     "hard_coded_text.rs",
                     "help_coverage.rs",
                     "screenshots.rs",
