@@ -1,6 +1,6 @@
 ---
-reviewed: 2026-12-26
-see-also: transform, measure_inspect, dimensions, scale_model_z_height
+reviewed: 2027-01-01
+see-also: transform, measure_inspect, dimensions, scale_model_z_height, draw_text, convert_text_to_curves
 ---
 
 ## Steps
@@ -16,6 +16,19 @@ see-also: transform, measure_inspect, dimensions, scale_model_z_height
 3. Type the width or height; keep **Link** ticked to keep its proportions. Then press **Apply**.
 
    ![Step 3](pictures/set_size/step-3.png)
+
+## Sizing text
+
+Text you size with **Link XY** ticked (or with the width and height grown by the same share)
+stays text. [Edit Text](help:draw_text) still opens it, at its new size, so you can change its
+words or font later. This works for every kind of text: plain, arched, in a box, in a shape,
+and [text on a curve](help:text_on_a_curve).
+
+Text stretched more one way than the other can't stay text, because Edit Text can only make
+letters sized evenly. Set Size turns it into curves, as
+[Convert Text to Curves](help:convert_text_to_curves) would, and says so. The same happens if
+only some of its letters are selected. To keep it editable, undo and size it again with
+**Link XY** ticked.
 
 ## Sizing components and their heights
 

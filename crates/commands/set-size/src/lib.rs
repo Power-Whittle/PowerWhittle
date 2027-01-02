@@ -194,7 +194,7 @@ impl Command for SetSize {
         let (sized, factors) = if p.mode == Mode::ScaleItemsIndividually {
             // each item (a group, or an outline with what lies inside it) about its own
             // anchor; one without area stays as it is, and so does one without height
-            let sized = Change::transform_items(doc, &doc.selected_items(true), |b| {
+            let sized = Change::size_items(doc, &doc.selected_items(true), |b| {
                 scale(b.size()).map_or(DAffine2::IDENTITY, |by| about(b, by))
             })?;
             let factor = |id: EntityId| match p.scale_z {
@@ -215,7 +215,7 @@ impl Command for SetSize {
                 ));
             };
             let t = about(bounds, by);
-            let sized = Change::transform_selected(doc, |_| t)?;
+            let sized = Change::size_items(doc, &doc.selected_items(false), |_| t)?;
             let factor = match p.scale_z {
                 ScaleZ::AutoScaleZ => Some(auto(by)),
                 ScaleZ::SetZHeight if set_z => {
