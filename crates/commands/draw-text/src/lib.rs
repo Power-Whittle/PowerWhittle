@@ -704,11 +704,19 @@ fn glyph_places(p: &Params) -> Result<Vec<font::Placed>, String> {
 /// (between the lower line's capitals and the upper line's baseline). `at` is on the
 /// sheet, where the text is turned, mirrored or stretched to.
 pub fn gap_at(p: &Params, at: Point, reach: f64) -> Result<Option<Gap>, String> {
-    let at = p.unplaced(at);
-    // `reach` is on the sheet: as far along each way of the text as laid out, however
-    // it is stretched
+    // `reach` is on the sheet: the furthest a click that near moves along each way of the
+    // text as laid out (the rows of the placement's inverse), however it is turned,
+    // stretched or sheared. Text squashed flat has no gaps to click.
     let m = p.placement().matrix2;
-    let (rx, ry) = (reach / m.x_axis.length(), reach / m.y_axis.length());
+    let det = m.determinant();
+    if det.abs() < 1e-12 {
+        return Ok(None);
+    }
+    let (rx, ry) = (
+        reach * m.y_axis.length() / det.abs(),
+        reach * m.x_axis.length() / det.abs(),
+    );
+    let at = p.unplaced(at);
     // ponytail: no kerning clicks on arched text; flatten it, kern, bend it again
     if p.arc != 0.0 {
         return Ok(None);
@@ -1087,6 +1095,29 @@ mod tests {
         let small = stretched(0.25, 0.25);
         let hit = gap_at(&small, Point::new(0.25 * 20.0 + 0.9, 0.25 * 15.0), 1.0);
         assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+    }
+
+    /// #1170: on sheared text (turned, then stretched unevenly) a click less than `reach`
+    /// from a gap on the sheet still lands in it.
+    #[test]
+    fn a_click_reaches_as_far_on_the_sheet_on_sheared_text() {
+        let shear = DAffine2::from_cols(Point::new(1.0, 0.0), Point::new(1.0, 1.0), Point::ZERO);
+        let sheared = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(&shear)),
+            ..boxes("HI\nHI")
+        };
+        // the gap at (20, 15) as laid out is here on the sheet; 0.85 mm from it
+        let gap = shear.transform_point2(Point::new(20.0, 15.0));
+        let hit = gap_at(&sheared, gap + Point::new(0.6, -0.6), 1.0);
+        assert_eq!(hit, Ok(Some(Gap::Letters { line: 1, index: 0 })));
+        // and text squashed flat has no gaps to click, rather than a crash
+        let flat = Params {
+            placed: Some(powerwhittle_core::text_placement::to_array(
+                &DAffine2::from_scale(Point::new(1.0, 0.0)),
+            )),
+            ..boxes("HI\nHI")
+        };
+        assert!(gap_at(&flat, gap, 1.0).is_ok());
     }
 
     /// An app that does not know a setting a later one saved still opens the text: it just
