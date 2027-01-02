@@ -3,7 +3,7 @@
 
 use super::Harness;
 use super::web_api::{call, switched_on};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::net::SocketAddr;
 
 /// A 100 x 60 mm pocket `pocket` deep, then a V-carve of a 40 x 20 mm rectangle inside it
