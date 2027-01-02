@@ -3,9 +3,10 @@
 use super::{Deserialize, Point, Rect, Serialize};
 
 /// Display units. The document always stores millimeters.
-#[derive(
-    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
-)]
+///
+/// Saved as `"Mm"` or `"Inch"`; read from `mm`, `in`, `inch` or `inches` in any case too, so a
+/// Web API call can send the same `"mm"` or `"in"` every answer shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, schemars::JsonSchema)]
 pub enum Units {
     /// Lengths shown in millimeters
     #[default]
@@ -14,6 +15,28 @@ pub enum Units {
     /// Lengths shown in inches
     #[schemars(title = "inches")]
     Inch,
+}
+
+impl<'de> Deserialize<'de> for Units {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Named;
+        impl serde::de::Visitor<'_> for Named {
+            type Value = Units;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("units \"mm\" or \"in\"")
+            }
+            fn visit_str<E: serde::de::Error>(self, text: &str) -> Result<Units, E> {
+                match text.to_ascii_lowercase().as_str() {
+                    "mm" => Ok(Units::Mm),
+                    "in" | "inch" | "inches" => Ok(Units::Inch),
+                    _ => Err(E::custom(format!(
+                        "units \"{text}\" are not known: use \"mm\" or \"in\""
+                    ))),
+                }
+            }
+        }
+        d.deserialize_str(Named)
+    }
 }
 
 impl Units {
@@ -611,5 +634,44 @@ mod unit_tests {
         }
         assert_eq!(Units::Mm.surface_speed_suffix(), "m/min");
         assert_eq!(Units::Inch.surface_speed_suffix(), "ft/min");
+    }
+
+    #[test]
+    fn units_read_mm_or_in_in_any_case_and_the_old_names_still_work() {
+        for (text, units) in [
+            ("mm", Units::Mm),
+            ("MM", Units::Mm),
+            ("Mm", Units::Mm),
+            ("in", Units::Inch),
+            ("IN", Units::Inch),
+            ("In", Units::Inch),
+            ("inch", Units::Inch),
+            ("Inch", Units::Inch),
+            ("INCH", Units::Inch),
+            ("inches", Units::Inch),
+            ("Inches", Units::Inch),
+            ("INCHES", Units::Inch),
+        ] {
+            let read: Units = serde_json::from_str(&format!("\"{text}\""))
+                .unwrap_or_else(|e| panic!("{text}: {e}"));
+            assert_eq!(read, units, "{text}");
+        }
+    }
+
+    #[test]
+    fn units_still_save_as_mm_and_inch_and_read_back() {
+        for (units, saved) in [(Units::Mm, "\"Mm\""), (Units::Inch, "\"Inch\"")] {
+            assert_eq!(serde_json::to_string(&units).unwrap(), saved);
+            assert_eq!(serde_json::from_str::<Units>(saved).unwrap(), units);
+        }
+    }
+
+    #[test]
+    fn wrong_units_say_to_use_mm_or_in() {
+        for text in ["\"feet\"", "\"\"", "\"millimeters\""] {
+            let err = serde_json::from_str::<Units>(text).unwrap_err().to_string();
+            assert!(err.contains("use \"mm\" or \"in\""), "{text}: {err}");
+        }
+        assert!(serde_json::from_str::<Units>("3").is_err());
     }
 }
