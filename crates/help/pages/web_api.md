@@ -216,7 +216,9 @@ Toolpaths page's buttons, each with its progress window as usual.
   **New**, with **OK** pressed in **Job Setup**. Settings left out are what Job Setup starts
   with (your **Set as Default** settings, if you saved some); **GET commands/job_setup**
   lists them all. Settings Job Setup will not take are refused, and the job open stays
-  as it was.
+  as it was. Give the job's units as `{"size": {"units": "in"}}` or `"mm"`, the names every
+  answer uses, in any case; `"inch"` and `"inches"` work too. The same goes for
+  **POST run** with `job_setup`.
 - **POST job/open** `{"path": "/home/me/sign.pwjob"}`: **Open** on that job file.
 
   Neither throws away unsaved changes: they are refused until you save, or send

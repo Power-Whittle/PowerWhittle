@@ -1,12 +1,15 @@
 // Bug reports from Report a Bug, for people who aren't collaborators on the repository (or
 // have no GitHub account at all). The app sends the report's text and its pictures here; the
 // pictures go to a public pictures repository (BUG_PICTURE_REPO, with BUG_PICTURE_TOKEN) and
-// the report becomes an issue in BUG_REPO (with BUG_TOKEN). Two tokens, because a fine-grained
-// token's permissions cover every repository it names: the pictures token can write only the
-// pictures repository, and the issue token only BUG_REPO's issues, so neither can touch code.
+// the report becomes an issue in BUG_REPO. The relay signs in as the PowerWhittle Reports app
+// (github-app.js), so the issue shows as the app's bot, never as a person; until the app is set
+// up it falls back to two fine-grained tokens (BUG_PICTURE_TOKEN, BUG_TOKEN), which show as
+// whoever made them. Either way two tokens, one a repository: the pictures token can write only
+// the pictures repository, and the issue token only BUG_REPO's issues, so neither can touch code.
 // Nothing about a bug report is stored here but its count, for the per-network and daily caps.
 import { dayOf, setting } from './rules.js';
 import { zeroBits } from './guard.js';
+import { appToken, usesApp } from './github-app.js';
 
 export const BUG_MAX_BODY_BYTES = 40 * 1024 * 1024;
 export const MAX_TEXT_BYTES = 60 * 1024;
@@ -122,13 +125,19 @@ async function github(env, token, method, path, body) {
   return answer;
 }
 
+/** The token for the pictures repository's contents: the app's when it is set up. */
+const pictureToken = (env, now) => (usesApp(env) ? appToken(env, env.BUG_PICTURE_REPO, { contents: 'write' }, now) : env.BUG_PICTURE_TOKEN);
+/** The token for BUG_REPO's issues: the app's when it is set up. */
+const issueToken = (env, now) => (usesApp(env) ? appToken(env, env.BUG_REPO, { issues: 'write' }, now) : env.BUG_TOKEN);
+
 /** Puts the pictures in the pictures repository; their names and addresses. */
 async function uploadPictures(env, bug, now) {
   if (!bug.pictures.length) return [];
   const folder = `${dayOf(now.toISOString())}/${hex(crypto.getRandomValues(new Uint8Array(6)))}`;
   const links = [];
+  const token = await pictureToken(env, now);
   for (const [i, p] of bug.pictures.entries()) {
-    const answer = await github(env, env.BUG_PICTURE_TOKEN, 'PUT', `/repos/${env.BUG_PICTURE_REPO}/contents/${folder}/${i + 1}-${p.name}`, {
+    const answer = await github(env, token, 'PUT', `/repos/${env.BUG_PICTURE_REPO}/contents/${folder}/${i + 1}-${p.name}`, {
       message: `Picture for bug report: ${bug.title}`.slice(0, 200),
       content: p.data,
     });
@@ -138,13 +147,14 @@ async function uploadPictures(env, bug, now) {
 }
 
 /** Opens the issue, labelled `bug` (without the label when the repository refuses it). */
-async function openIssue(env, bug, links) {
+async function openIssue(env, bug, links, now) {
   const issue = { title: bug.title, body: issueBody(bug, links) };
+  const token = await issueToken(env, now);
   try {
-    return await github(env, env.BUG_TOKEN, 'POST', `/repos/${env.BUG_REPO}/issues`, { ...issue, labels: ['bug'] });
+    return await github(env, token, 'POST', `/repos/${env.BUG_REPO}/issues`, { ...issue, labels: ['bug'] });
   } catch (e) {
     if (e.status !== 422) throw e;
-    return github(env, env.BUG_TOKEN, 'POST', `/repos/${env.BUG_REPO}/issues`, issue);
+    return github(env, token, 'POST', `/repos/${env.BUG_REPO}/issues`, issue);
   }
 }
 
@@ -173,7 +183,8 @@ export const bugSettings = (env) => ({
  * back when GitHub refuses, so a report that wasn't filed doesn't use up the allowance.
  */
 export async function takeBug(request, env, now, { ipHash, count, uncount, refuse, json }) {
-  if (!env.BUG_TOKEN || !env.BUG_PICTURE_TOKEN || !env.BUG_REPO || !env.BUG_PICTURE_REPO) {
+  const signsIn = usesApp(env) || (env.BUG_TOKEN && env.BUG_PICTURE_TOKEN);
+  if (!signsIn || !env.BUG_REPO || !env.BUG_PICTURE_REPO) {
     return json({ error: 'Bug reports are not set up on this service.' }, 503);
   }
   const declared = Number(request.headers.get('content-length') ?? 0);
@@ -201,7 +212,7 @@ export async function takeBug(request, env, now, { ipHash, count, uncount, refus
   await count(BUG_COUNT, now);
   let issue;
   try {
-    issue = await openIssue(env, bug, await uploadPictures(env, bug, now));
+    issue = await openIssue(env, bug, await uploadPictures(env, bug, now), now);
   } catch (e) {
     await uncount(BUG_COUNT, now);
     return json({ error: `The bug report could not be filed: ${e.message}` }, 502);
