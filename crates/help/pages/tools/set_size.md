@@ -27,8 +27,8 @@ and [text on a curve](help:text_on_a_curve).
 Text stretched more one way than the other can't stay text, because Edit Text can only make
 letters sized evenly. Set Size turns it into curves, as
 [Convert Text to Curves](help:convert_text_to_curves) would, and says so. The same happens if
-only some of its letters are selected. To keep it editable, undo and size it again with
-**Link XY** ticked.
+only some of its letters are selected. To keep it editable, undo, select the whole text and
+size it again with **Link XY** ticked.
 
 ## Sizing components and their heights
 

@@ -564,7 +564,13 @@ fn set_size_says_it_turns_text_stretched_unevenly_into_curves() {
     );
     assert!(h.doc().texts.is_empty(), "curves now");
     let note = h.tool_note().unwrap_or_default().to_owned();
-    assert!(note.contains("curves"), "{note:?} {}", h.status_message());
+    assert!(note.contains("curves"), "{note:?}");
+    // the status bar says it too, and so what the Web API answers
+    assert!(
+        h.status_message().contains("curves"),
+        "{}",
+        h.status_message()
+    );
     assert!(!h.available("edit_text"));
 }
 

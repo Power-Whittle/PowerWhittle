@@ -439,7 +439,9 @@ pub(super) fn sized_text(text: &serde_json::Value, t: &DAffine2) -> Option<serde
         let at = t.transform_point2(Point::new(x, y));
         text["anchor"] = serde_json::json!({ "x": at.x, "y": at.y });
     }
-    times(&mut text["height"]);
+    if let Some(height) = text.get_mut("height") {
+        times(height);
+    }
     if text.get("box_size").is_some() {
         times(&mut text["box_size"]["x"]);
         times(&mut text["box_size"]["y"]);
