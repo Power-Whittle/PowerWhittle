@@ -126,6 +126,12 @@ fn a_corner_handle_dragged_keeps_text_editable_as_it_is_now() {
     }
     let dragged = letters(&h);
     assert!(!same(&drawn, &dragged, 1e-3), "the drag stretched the text");
+    let now = h.doc().selection_bounds().unwrap();
+    assert!(
+        now.min.distance(bounds.min) < 1e-6,
+        "the far corner stayed: {now:?}"
+    );
+    assert!(now.size().x > bounds.size().x + 5.0, "stretched: {now:?}");
     edit_text_again(&mut h);
     assert!(same(&letters(&h), &dragged, 1e-6));
 }
@@ -231,4 +237,114 @@ fn moving_some_letters_makes_curves_and_undo_brings_the_text_back() {
     assert!(same(&letters(&h), &drawn, 1e-9));
     select_text(&mut h);
     assert!(h.available("edit_text"));
+}
+
+/// A new text is drawn where its settings say, however the last text edited was turned.
+#[test]
+fn new_text_after_editing_turned_text_is_not_turned() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    rotate_90(&mut h);
+    edit_text_again(&mut h);
+    h.select([]);
+    let mut p = h.opening_settings("draw_text");
+    assert!(
+        p.get("placed").is_none_or(serde_json::Value::is_null),
+        "{p}"
+    );
+    p["text"] = "I".into();
+    h.run("draw_text", &p).unwrap();
+    h.close_form();
+    let new = h.doc().selection_bounds().unwrap();
+    assert!(
+        new.size().x < new.size().y * 2.0 && new.size().y > 1.0,
+        "{new:?}"
+    );
+}
+
+/// Turned, then sized evenly or moved: the form still shows the size the letters are.
+#[test]
+fn turned_text_sized_evenly_shows_its_new_height() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let height = h.doc().texts.values().next().unwrap()["height"]
+        .as_f64()
+        .unwrap();
+    rotate_90(&mut h);
+    let width = h.doc().selection_bounds().unwrap().size().x;
+    run_tool(
+        &mut h,
+        "set_size",
+        &serde_json::json!({"width": width * 2.0}),
+    );
+    run_tool(
+        &mut h,
+        "move",
+        &serde_json::json!({"relative": true, "x": 5.0, "y": 3.0}),
+    );
+    let sized = letters(&h);
+    let text = h.doc().texts.values().next().unwrap().clone();
+    assert!(
+        (text["height"].as_f64().unwrap() - 2.0 * height).abs() < 1e-6,
+        "{text}"
+    );
+    edit_text_again(&mut h);
+    assert!(same(&letters(&h), &sized, 1e-6));
+}
+
+/// Dragging text by its letters moves it; Edit Text makes it again where it was dropped.
+#[test]
+fn text_dragged_by_its_letters_is_made_again_where_it_was_dropped() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let drawn = letters(&h);
+    let b = h.doc().selection_bounds().unwrap();
+    let origin = h.doc().job.area().min;
+    // the middle of the first letter's left stroke (the boxes font draws box outlines)
+    let on = drawn[0][0] - origin;
+    h.drag(h.at(on.x, on.y), h.at(on.x + 12.0, on.y + 6.0));
+    let moved = h.doc().selection_bounds().unwrap();
+    assert!(
+        (moved.min - b.min).distance(Point::new(12.0, 6.0)) < 0.6,
+        "{moved:?}"
+    );
+    let dropped = letters(&h);
+    edit_text_again(&mut h);
+    assert!(same(&letters(&h), &dropped, 1e-6));
+}
+
+/// A turned block broken into lines leaves each line where it lay, each still turned.
+#[test]
+fn a_turned_block_broken_into_lines_keeps_each_line_where_it_lay() {
+    let mut h = Harness::new();
+    text_with(&mut h, &serde_json::json!({"text": "HI\nHI"}));
+    rotate_90(&mut h);
+    let mut turned: Vec<Point> = letters(&h).concat();
+    let block = *h.doc().texts.keys().next().unwrap();
+    h.run(
+        "break_text_into_lines",
+        &serde_json::json!({ "group": block }),
+    )
+    .unwrap();
+    h.close_form();
+    assert_eq!(h.doc().texts.len(), 2, "a text per line");
+    let doc = h.doc();
+    let mut lines: Vec<Point> = (doc.texts.keys())
+        .flat_map(|g| doc.group_members_of(*g))
+        .flat_map(|id| doc.vectors[&id].flatten(0.05))
+        .collect();
+    let order = |a: &Point, b: &Point| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y));
+    turned.sort_by(order);
+    lines.sort_by(order);
+    assert_eq!(turned.len(), lines.len());
+    assert!(
+        turned
+            .iter()
+            .zip(&lines)
+            .all(|(a, b)| a.distance(*b) < 1e-6)
+    );
+    assert!(
+        (doc.texts.values()).all(|t| t.get(powerwhittle_core::text_placement::KEY).is_some()),
+        "each line still turned, so Edit Text keeps it where it is"
+    );
 }

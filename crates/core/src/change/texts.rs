@@ -24,7 +24,7 @@ impl ChangeBuilder<'_> {
             if text.get("command").is_some() {
                 continue;
             }
-            let ts: Vec<Option<&DAffine2>> = (self.doc.group_members_of(group).iter())
+            let ts: Vec<Option<&DAffine2>> = (self.doc.members_under(group).iter())
                 .map(|id| moved.get(id).filter(|t| **t != DAffine2::IDENTITY))
                 .collect();
             if ts.iter().all(Option::is_none) {
@@ -59,9 +59,9 @@ pub(super) fn placed_text(text: &Value, t: &DAffine2) -> Option<Value> {
         return None;
     }
     let placed = text_placement::of(text);
-    if placed == DAffine2::IDENTITY
-        && let Some(sized) = sized_text(text, t)
-    {
+    // a move or an even sizing is one still, seen from how the text is placed: it goes into
+    // the settings, so the form keeps showing the sizes the letters have
+    if let Some(sized) = sized_text(text, &(placed.inverse() * *t * placed)) {
         return Some(sized);
     }
     let mut text = text.clone();
@@ -76,7 +76,8 @@ pub(super) fn placed_text(text: &Value, t: &DAffine2) -> Option<Value> {
 fn sized_text(text: &Value, t: &DAffine2) -> Option<Value> {
     let m = t.matrix2;
     let s = m.x_axis.x;
-    let even = m.x_axis.y == 0.0 && m.y_axis.x == 0.0 && (m.y_axis.y - s).abs() <= 1e-9 * s;
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * s.abs();
+    let even = near(m.x_axis.y, 0.0) && near(m.y_axis.x, 0.0) && near(m.y_axis.y, s);
     if !(s > 0.0 && even) {
         return None;
     }

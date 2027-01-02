@@ -1,5 +1,5 @@
 ---
-reviewed: 2026-12-03
+reviewed: 2027-01-02
 see-also: draw_text, convert_text_to_curves
 ---
 
@@ -21,3 +21,6 @@ each line. Each line can then be moved, sized or edited on its own, and stays ed
 - It is on the right-click menu under **Text**, grayed out unless the selected text has more
   than one line.
 - Change the words of a line afterwards with [Edit Text](help:edit_text).
+
+Each line stays where it was, even when the block was turned, mirrored or stretched, and each
+stays text that [Edit Text](help:edit_text) can change.
