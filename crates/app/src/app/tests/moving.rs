@@ -492,3 +492,183 @@ fn cut_craft_opens_to_a_blank_job_unless_classic_startup_flow_is_ticked() {
     h.start_up();
     assert_eq!(h.screen(), Screen::Start);
 }
+
+/// Draws "HI" in the test font: its letters are selected.
+fn hi_text(h: &mut Harness) {
+    let mut text = h.default_settings("draw_text");
+    text["text"] = "HI".into();
+    text["font"] = "Test Boxes".into();
+    h.run("draw_text", &text).unwrap();
+    h.close_form();
+}
+
+/// Set Size on the selection with `width` and `height`, Link XY ticked or not.
+fn set_size(h: &mut Harness, width: f64, height: f64, link: bool) {
+    let mut p = h.opening_settings("set_size");
+    p["keep_proportions"] = link.into();
+    p["width"] = width.into();
+    p["height"] = height.into();
+    h.run("set_size", &p).unwrap();
+}
+
+/// Edit Text on the selected text, OK'd as it opens: the text made again from its settings.
+fn edit_text_again(h: &mut Harness) {
+    h.invoke("edit_text");
+    assert_eq!(h.form_id(), Some("draw_text"));
+    let again = h.form_settings().clone();
+    h.run("draw_text", &again).unwrap();
+    h.close_form();
+}
+
+fn near_rect(a: powerwhittle_core::geometry::Rect, b: powerwhittle_core::geometry::Rect) -> bool {
+    a.min.distance(b.min) < 1e-6 && a.max.distance(b.max) < 1e-6
+}
+
+/// #1022: text sized with its proportions kept stays text, at its new size: Edit Text
+/// makes it again where it is now, not at the size it was drawn.
+#[test]
+fn set_size_keeps_text_editable_at_its_new_size() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let drawn = h.doc().selection_bounds().unwrap();
+    set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
+    let sized = h.doc().selection_bounds().unwrap();
+    assert!(
+        (sized.size().x - drawn.size().x * 2.0).abs() < 1e-9,
+        "{sized:?}"
+    );
+    assert_eq!(h.doc().texts.len(), 1, "still text");
+    edit_text_again(&mut h);
+    let edited = h.doc().selection_bounds().unwrap();
+    assert!(near_rect(edited, sized), "{edited:?} was {sized:?}");
+    // the same with Link XY off, both sides grown by the same share
+    set_size(&mut h, sized.size().x * 1.5, sized.size().y * 1.5, false);
+    let sized = h.doc().selection_bounds().unwrap();
+    assert_eq!(h.doc().texts.len(), 1, "still text");
+    edit_text_again(&mut h);
+    assert!(near_rect(h.doc().selection_bounds().unwrap(), sized));
+}
+
+/// Text stretched more one way than the other can't be made again by Draw Text, so it
+/// becomes curves, and Set Size says so.
+#[test]
+fn set_size_says_it_turns_text_stretched_unevenly_into_curves() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let drawn = h.doc().selection_bounds().unwrap();
+    set_size(&mut h, drawn.size().x * 2.0, drawn.size().y, false);
+    let sized = h.doc().selection_bounds().unwrap();
+    assert!(
+        (sized.size().x - drawn.size().x * 2.0).abs() < 1e-9,
+        "{sized:?}"
+    );
+    assert!(h.doc().texts.is_empty(), "curves now");
+    let note = h.tool_note().unwrap_or_default().to_owned();
+    assert!(note.contains("curves"), "{note:?}");
+    // the status bar says it too, and so what the Web API answers
+    assert!(
+        h.status_message().contains("curves"),
+        "{}",
+        h.status_message()
+    );
+    assert!(!h.available("edit_text"));
+}
+
+/// Each kind of text (in a box, arched, with letters of their own sizes, kerned, fitted in a
+/// shape, laid on a curve) sized evenly stays text, and is made again just where it is now.
+#[test]
+fn set_size_keeps_every_kind_of_text_editable() {
+    let kinds: [(&str, serde_json::Value); 5] = [
+        (
+            "in a box",
+            serde_json::json!({"mode": "text_in_a_box", "box_size": {"x": 40.0, "y": 15.0}}),
+        ),
+        ("arched", serde_json::json!({"arc": 90.0})),
+        (
+            "sized letters",
+            serde_json::json!({"styles": [{"start": 0, "end": 1, "size": 18.0}]}),
+        ),
+        (
+            "kerned",
+            serde_json::json!({"spacing": {"kerning": [[0, 0, 3.0]], "line_pitch": 1.0}}),
+        ),
+        (
+            "in a shape",
+            serde_json::json!({"mode": "in_a_shape", "border": 10.0}),
+        ),
+    ];
+    for (kind, settings) in kinds {
+        let mut h = Harness::new();
+        if kind == "in a shape" {
+            h.rectangle(0.0, 0.0, 60.0, 30.0);
+        }
+        let mut text = h.default_settings("draw_text");
+        text["text"] = "HI".into();
+        text["font"] = "Test Boxes".into();
+        for (key, value) in settings.as_object().unwrap() {
+            text[key] = value.clone();
+        }
+        h.run("draw_text", &text).unwrap();
+        h.close_form();
+        let letters = h.doc().selection.clone();
+        assert!(!letters.is_empty(), "{kind}: drawn");
+        let drawn = h.doc().selection_bounds().unwrap();
+        set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
+        let sized = h.doc().selection_bounds().unwrap();
+        assert_eq!(h.doc().texts.len(), 1, "{kind}: still text");
+        edit_text_again(&mut h);
+        let edited = h.doc().selection_bounds().unwrap();
+        // text in a shape is fitted to it again, its letter height searched to 0.01 mm
+        let within = if kind == "in a shape" { 0.05 } else { 1e-6 };
+        let off = edited
+            .min
+            .distance(sized.min)
+            .max(edited.max.distance(sized.max));
+        assert!(off < within, "{kind}: {edited:?} was {sized:?}");
+    }
+}
+
+/// Text laid on a curve, sized evenly, is laid again on its curve sized with it.
+#[test]
+fn set_size_keeps_text_on_a_curve_on_its_curve() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let letters: Vec<_> = h.doc().selection.iter().copied().collect();
+    h.rectangle(0.0, -40.0, 80.0, 20.0);
+    let curve: Vec<_> = h.doc().selection.iter().copied().collect();
+    h.select(letters.iter().chain(&curve).copied());
+    let laid = h.opening_settings("text_on_a_curve");
+    h.run("text_on_a_curve", &laid).unwrap();
+    h.close_form();
+    let group = *h.doc().texts.keys().next().unwrap();
+    let on_it = h.doc().group_members_of(group);
+    h.select(on_it);
+    let drawn = h.doc().selection_bounds().unwrap();
+    set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
+    let sized = h.doc().selection_bounds().unwrap();
+    assert_eq!(h.doc().texts.len(), 1, "still text");
+    let again = h.opening_settings("text_on_a_curve");
+    h.run("text_on_a_curve", &again).unwrap();
+    h.close_form();
+    let laid_again = h.doc().group_members_of(group);
+    h.select(laid_again);
+    let remade = h.doc().selection_bounds().unwrap();
+    assert!(near_rect(remade, sized), "{remade:?} was {sized:?}");
+}
+
+/// Sizing only some letters of a text can't be made again from its settings either: it
+/// becomes curves, and Set Size says so.
+#[test]
+fn set_size_of_some_letters_turns_the_text_into_curves() {
+    let mut h = Harness::new();
+    hi_text(&mut h);
+    let first = *h.doc().selection.iter().next().unwrap();
+    // one letter alone, as picking inside the group can leave it
+    h.select([first]);
+    assert_eq!(h.doc().selection.len(), 1, "one letter selected");
+    let drawn = h.doc().selection_bounds().unwrap();
+    set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
+    assert!(h.doc().texts.is_empty(), "curves now");
+    let note = h.tool_note().unwrap_or_default().to_owned();
+    assert!(note.contains("curves"), "{note:?}");
+}

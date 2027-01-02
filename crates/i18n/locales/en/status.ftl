@@ -282,3 +282,9 @@ rules-about = { $kind }: { $means }. Kept until you free it.{ $still }
 rules-about-still = { " " }The magenta shape stays still and the other one moves.
 rules-choose-hover = Click the shape that should stay still. Otherwise the shape you picked last stays still.
 status-choose-rule-reference = Click the shape that should stay still (it turns magenta). Esc stops choosing.
+# Set Size stretched text more one way than the other (or sized only some of its letters), so
+# it can no longer be edited as text. $count: how many blocks of text.
+set-size-text-to-curves = { $count ->
+    [one] The text was stretched more one way than the other, or only some of its letters were sized, so it is curves now: Edit Text can only make letters sized evenly. To keep it editable, undo, select the whole text and size it with Link XY ticked.
+   *[other] { $count } blocks of text were stretched more one way than the other, or only some of their letters were sized, so they are curves now: Edit Text can only make letters sized evenly. To keep them editable, undo, select the whole texts and size them with Link XY ticked.
+}
