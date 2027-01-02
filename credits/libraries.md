@@ -6469,7 +6469,7 @@ SOFTWARE.
 
 ## MIT License
 
-Used by: [zbus 5.19.2](https://crates.io/crates/zbus), [zbus_macros 5.19.2](https://crates.io/crates/zbus_macros), [zbus_names 4.3.5](https://crates.io/crates/zbus_names), [zbus_xml 5.2.1](https://crates.io/crates/zbus_xml), [zvariant 5.15.2](https://crates.io/crates/zvariant), [zvariant_derive 5.15.1](https://crates.io/crates/zvariant_derive)
+Used by: [zbus 5.19.3](https://crates.io/crates/zbus), [zbus_macros 5.19.3](https://crates.io/crates/zbus_macros), [zbus_names 4.3.5](https://crates.io/crates/zbus_names), [zbus_xml 5.2.1](https://crates.io/crates/zbus_xml), [zvariant 5.15.2](https://crates.io/crates/zvariant), [zvariant_derive 5.15.1](https://crates.io/crates/zvariant_derive)
 
 ```
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
