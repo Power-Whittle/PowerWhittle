@@ -636,13 +636,13 @@ fn set_size_keeps_text_on_a_curve_on_its_curve() {
     let letters: Vec<_> = h.doc().selection.iter().copied().collect();
     h.rectangle(0.0, -40.0, 80.0, 20.0);
     let curve: Vec<_> = h.doc().selection.iter().copied().collect();
-    h.app.select(letters.iter().chain(&curve).copied(), false);
+    h.select(letters.iter().chain(&curve).copied());
     let laid = h.opening_settings("text_on_a_curve");
     h.run("text_on_a_curve", &laid).unwrap();
     h.close_form();
     let group = *h.doc().texts.keys().next().unwrap();
     let on_it = h.doc().group_members_of(group);
-    h.app.select(on_it, false);
+    h.select(on_it);
     let drawn = h.doc().selection_bounds().unwrap();
     set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
     let sized = h.doc().selection_bounds().unwrap();
@@ -651,7 +651,7 @@ fn set_size_keeps_text_on_a_curve_on_its_curve() {
     h.run("text_on_a_curve", &again).unwrap();
     h.close_form();
     let laid_again = h.doc().group_members_of(group);
-    h.app.select(laid_again, false);
+    h.select(laid_again);
     let remade = h.doc().selection_bounds().unwrap();
     assert!(near_rect(remade, sized), "{remade:?} was {sized:?}");
 }
@@ -664,8 +664,7 @@ fn set_size_of_some_letters_turns_the_text_into_curves() {
     hi_text(&mut h);
     let first = *h.doc().selection.iter().next().unwrap();
     // one letter alone, as picking inside the group can leave it
-    h.app.doc.selection.clear();
-    h.app.doc.selection.insert(first);
+    h.select([first]);
     assert_eq!(h.doc().selection.len(), 1, "one letter selected");
     let drawn = h.doc().selection_bounds().unwrap();
     set_size(&mut h, drawn.size().x * 2.0, 0.0, true);
